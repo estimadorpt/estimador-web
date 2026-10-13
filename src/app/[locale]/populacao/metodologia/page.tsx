@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: POPULATION_ROUTES.methodology,
     title: pt ? 'Como foi feita a população sintética de Portugal' : 'How the synthetic population of Portugal was made',
     description: pt
-      ? 'O que é uma população sintética, como foi gerada em cinco passos, o que dizem a dimensão e o erro de cada freguesia, privacidade, usos, limitações e como citar.'
-      : 'What a synthetic population is, how it was generated in five steps, what each parish’s size and error say, privacy, suitable uses, limitations and how to cite it.',
+      ? 'O que é uma população sintética, como foi gerada em cinco passos, a dimensão e o erro de cada freguesia, privacidade, usos, limitações e como citar.'
+      : 'What a synthetic population is, how it was made in five steps, each parish’s size and error, privacy, suitable uses, limitations and how to cite it.',
   });
 }
 

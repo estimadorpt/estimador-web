@@ -59,7 +59,8 @@ describe('no quality grade anywhere on the population pages (contract 2.0)', () 
 describe('every surface that showed the grade shows the size band and the release’s note', () => {
   it('the parish page: the band, its note and the error beside its band’s median', () => {
     const page = source('src/components/population/parish/ParishPage.tsx');
-    expect(page).toContain('SIZE_BAND_COPY[place.sizeBand].label[locale]');
+    // The note opens with its band, so the site's label stands in only when there is no note.
+    expect(page).toContain("{!note && <><b className=\"text-[17px]\">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>");
     expect(page).toContain('bandNote(meta.size_bands, place.sizeBand, locale)');
     expect(page).toContain('parishError(place.error, place.sizeBand, meta.size_bands, locale)');
     expect(page).toContain('#dimensao');

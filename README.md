@@ -12,7 +12,7 @@ The visual identity is the interval mark on paper: see `/marca` on the site for 
 
 In the order the site lists them, by what is live:
 
-- **População** (`/populacao`): an open synthetic population of Portugal, parish by parish, generated from the 2021 Census. Look up a parish, play the daily Mystery parish, download the microdata, and read the quality tier and methodology of the release.
+- **População** (`/populacao`): an open synthetic population of Portugal, parish by parish, generated from the 2021 Census. Look up a parish, play the daily Mystery parish, download the microdata, and read each parish's size band and error and the release's methodology.
 - **Liga Portugal** (`/desporto/liga`): a Bayesian model that simulates the rest of the season after every matchday: title, top-three and relegation probabilities, points ranges, club pages, a simulator and a prediction game against the model. Its next-matchday forecasts are scored against the closing market on `/desporto/liga/modelo`.
 - **Eleições** (`/eleicoes/arquivo`): the presidential 2026 and parliamentary 2025 forecasts, kept as they were published, with how to read them.
 - **Economia** (`/economia`): in preparation. Explainers on how to read prices, work and activity; no figures until the section is published.

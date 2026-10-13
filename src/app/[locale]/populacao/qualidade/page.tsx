@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: POPULATION_ROUTES.quality,
     title: qualityFinding(releasePassed(scorecard), pt ? 'pt' : 'en').metaTitle,
     description: pt
-      ? `Critérios de publicação, ajuste às tabelas do INE por tamanho de freguesia, a dimensão e o erro de cada freguesia, privacidade e limitações conhecidas da versão ${POPULATION_RELEASE}.`
+      ? `Critérios de publicação, ajuste às tabelas do INE, dimensão e erro de cada freguesia, privacidade e limitações conhecidas da versão ${POPULATION_RELEASE}.`
       : `Release gates, fit to INE’s tables by parish size, each parish’s size and error, privacy and the known limitations of release ${POPULATION_RELEASE}.`,
   });
 }

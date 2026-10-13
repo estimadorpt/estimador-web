@@ -142,6 +142,31 @@ reproductions, quoted here for the producer; the site prints none of these count
     packaging code's commit and says the repository is not public yet. Make it public, or
     name the repository, when that changes.
 
+## Asks for v1.1, contract 2.0 (2026-10-13, branch `populacao/quality-v2`)
+
+Found while switching the site to the v1.1 quality schema (doc 221 §12–§13), rehearsed on
+a v1.0.3 handoff converted to the 2.0 shape (never published). The site shows the notes
+verbatim, so each of these reaches the page as written.
+
+34. **The Portuguese band notes address the reader as *você*.** `_SIZE_BAND_NOTE_TEXT`
+    says "leia com cuidado as células com poucas pessoas" and "Para células pequenas, some
+    ao nível do concelho"; the site writes *tu* everywhere ("lê", "soma ao concelho").
+    *Web:* prints the notes as published (`bandNote`). A change of wording is a new
+    package, so it belongs before the v1.1 packaging, not after.
+35. **`one_run` says "(R = 1)".** A reader does not know R. *Web:* shows `one_run` on the
+    quality page only, verbatim. Dropping the parenthesis (or saying "uma única
+    execução do modelo") would let the parish pages quote it too.
+36. **`quality.csv` grows about 4.5 times** (668 KB in v1.0.3, about 3.0 MB in the
+    rehearsal) because both notes repeat on every row. *Web:* the download sizes in
+    `POPULATION_DOWNLOADS` are re-pinned from release.json at the sync anyway; say so in
+    the release notes if the size matters to anyone.
+37. **Each note opens with its band** ("Menos de 500 residentes: …", "Entre 2000 e 10 000
+    residentes."), which `size_band_label` already carries, and writes "2000" where the
+    site writes "2 000". *Web:* the parish register prints the note alone (no site label
+    before it); the hub, quality and methodology cards put the site's band label above
+    the note, so the band reads twice there. Notes without the band head would read once
+    everywhere.
+
 ## Site decisions taken without the producer (round 3 owner calls)
 
 Where the audit left an owner call, the site took the conservative option. Each can be

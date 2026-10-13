@@ -456,9 +456,11 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       label: pt ? 'Dimensão' : 'Size',
       value: (
         <>
-          <b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}
-          {/* What the band means, in the release's own words, on screen rather than in a tooltip (CL3-05). */}
-          <span className="font-normal">{note}{subsetNote && ` ${subsetNote}`}</span>{' '}
+          {/* What the band means, in the release's own words, on screen rather than in a tooltip
+              (CL3-05). Each note opens with its band ("Menos de 500 residentes: …"), so the site's
+              label is printed only when the release carries no note. */}
+          {!note && <><b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}</>}
+          <span className="font-normal">{note}{subsetNote && `${note ? ' ' : ''}${subsetNote}`}</span>{' '}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
             {pt ? 'As quatro dimensões' : 'The four sizes'}
           </Link>
