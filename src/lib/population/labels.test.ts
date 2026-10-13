@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PopulationMeta } from '@/types/population';
 import { parishCitation, releaseCitation } from './cite';
-import { bandNote, bandNotesFor, formatFit, isSizeBand, parishError, RECIPE_CAVEAT, RECIPE_COPY, REASON_COPY, SIZE_BAND_COPY, SIZE_BAND_ORDER, sourceLine } from './labels';
+import { bandNote, bandNotesFor, errorPoints, formatErrorPercent, formatErrorPoints, formatFit, isSizeBand, parishError, RECIPE_CAVEAT, RECIPE_COPY, REASON_COPY, SIZE_BAND_COPY, SIZE_BAND_ORDER, sourceLine } from './labels';
 
 // Contract 2.0 fixtures (src/test-fixtures/population-v2/README.md): the release on
 // disk stays v1.0.3 until the v1.1 sync, and this code no longer reads its grades.
@@ -27,22 +27,48 @@ describe('size band wording (contract 2.0: no A/B/C grade)', () => {
       expect(bandNote(meta.size_bands, band, 'pt')).toBe(meta.size_bands[band].note_pt);
       expect(bandNote(meta.size_bands, band, 'en')).toBe(meta.size_bands[band].note_en);
     }
-    // The producer's notes quote the 12 fitted person tables; the site retypes none of them.
-    expect(meta.size_bands.lt_500.note_pt).toMatch(/^Menos de 500 residentes/);
-    expect(meta.size_bands.gt_10k.note_en).toContain('12 person tables');
+    // The wording is the release's (rewritten in the model package for v1.1, DECISIONS §28):
+    // the site retypes none of it and tests none of it.
     expect(bandNote(null, 'lt_500', 'pt')).toBeNull();
     expect(bandNotesFor(meta.size_bands, 'en')).toEqual(Object.fromEntries(SIZE_BAND_ORDER.map(band => [band, meta.size_bands[band].note_en])));
   });
 
-  it('prints a parish’s error at three decimals beside its band’s median, and nothing for an unscored parish', () => {
+  it('writes an error as a share of an average cell, by the producer’s rule (DECISIONS §28)', () => {
+    // estimador-microsynthesis commands/package.py `_percent`: whole from 9.95%, one decimal below, ties to even.
+    expect(formatErrorPercent(0.104, 'pt')).toBe('10%');
+    expect(formatErrorPercent(0.0167, 'pt')).toBe('1,7%');
+    expect(formatErrorPercent(0.0167, 'en')).toBe('1.7%');
+    expect(formatErrorPercent(0.0995, 'pt')).toBe('10%');
+    expect(formatErrorPercent(0.0994, 'pt')).toBe('9,9%');
+    expect(formatErrorPercent(0, 'pt')).toBe('0,0%');
+    expect(formatErrorPercent(0.0125, 'en')).toBe('1.2%'); // 1.25 exactly: Python rounds the tie to even
+    expect(formatErrorPoints(0.0364, 'pt')).toBe('3,6 pontos percentuais');
+    expect(formatErrorPoints(0.0009, 'en')).toBe('0.1 percentage points');
+    expect(errorPoints(0.01, 'pt')).toEqual({ digits: '1,0', unit: 'pontos percentuais' });
+    expect(errorPoints(0.104, 'en')).toEqual({ digits: '10', unit: 'percentage points' });
+  });
+
+  it('formats a band median the way the release’s notes quote it (the rehearsal fixture’s notes)', () => {
+    // The fixture's notes are the producer's July wording, measured on the same medians;
+    // regenerating the fixture from the rewritten notes may drop this cross-check.
+    for (const band of SIZE_BAND_ORDER) {
+      const median = meta.size_bands[band].person_srmse_median!.median;
+      expect(meta.size_bands[band].note_pt, band).toContain(`${formatErrorPercent(median, 'pt')} de uma célula média`);
+      expect(meta.size_bands[band].note_en, band).toContain(`${formatErrorPercent(median, 'en')} of an average cell`);
+    }
+  });
+
+  it('prints a parish’s error beside its band’s median, both as percentages, and nothing for an unscored parish', () => {
     const median = meta.size_bands['2k_10k'].person_srmse_median!.median;
-    expect(parishError(0.015385571822865877, '2k_10k', meta.size_bands, 'pt')).toEqual({ value: '0,015', typical: formatFit(median, 'pt') });
-    expect(parishError(0.015385571822865877, '2k_10k', meta.size_bands, 'en')!.value).toBe('0.015');
+    expect(parishError(0.015385571822865877, '2k_10k', meta.size_bands, 'pt')).toEqual({ value: '1,5%', typical: formatErrorPercent(median, 'pt') });
+    expect(parishError(0.015385571822865877, '2k_10k', meta.size_bands, 'en')!.value).toBe('1.5%');
     // An exact fit is an error of 0, printed as such.
-    expect(parishError(0, 'lt_500', meta.size_bands, 'pt')!.value).toBe('0,000');
+    expect(parishError(0, 'lt_500', meta.size_bands, 'pt')!.value).toBe('0,0%');
     expect(parishError(null, 'lt_500', meta.size_bands, 'pt')).toBeNull();
     // Without the release's measurements, the error alone.
-    expect(parishError(0.05, 'lt_500', null, 'pt')).toEqual({ value: '0,050', typical: null });
+    expect(parishError(0.05, 'lt_500', null, 'pt')).toEqual({ value: '5,0%', typical: null });
+    // The raw column value, three decimals, stays available for the data page.
+    expect(formatFit(0.05, 'pt')).toBe('0,050');
   });
 
   it('keeps the grade out of the reason copy (1.0-only codes stay, worded without a grade)', () => {

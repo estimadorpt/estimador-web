@@ -25,10 +25,9 @@ import {
   constraintLabel,
   formatCount,
   formatDay,
-  formatFit,
 } from '@/components/population/quality/copy';
 import { POPULATION_DOWNLOADS, POPULATION_PUBLISHED, POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
-import { bandNote, HONESTY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
+import { bandNote, errorPoints, formatErrorPercent, HONESTY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
 import { loadPopulationMeta, loadPopulationScorecard } from '@/lib/utils/population-data-loader';
 import { createPageMetadata } from '@/lib/metadata';
 
@@ -73,13 +72,6 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
   setRequestLocale(locale);
   const pt = locale === 'pt';
   const [scorecard, meta] = await Promise.all([loadPopulationScorecard(), loadPopulationMeta()]);
-  // The run-to-run spread was measured on a test bed, a few parishes per band: its size, from the release's own record.
-  const bedParishes = meta
-    ? SIZE_BAND_ORDER.reduce((sum, band) => sum + (meta.size_bands?.[band]?.run_to_run_spread?.parishes ?? 0), 0)
-    : 0;
-  // Said only when the release's own record shows it: under 500 residents the spread is at least half the band's typical error.
-  const smallSpread = meta?.size_bands?.lt_500?.run_to_run_spread;
-  const smallBarelyReproducible = Boolean(smallSpread && smallSpread.median >= 0.5 * smallSpread.typical_error);
 
   // No band verdict (MR2-02, round-1 M-15): the July pre-registered ranges were
   // set for an out-of-fit check with an earlier engine, and the errors on this
@@ -219,7 +211,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                       label: SIZE_BAND[stratum.key]?.[locale] ?? (pt ? stratum.label : stratum.label_en),
                       note: pt ? `${formatCount(stratum.n_parishes, locale)} freguesias` : `${formatCount(stratum.n_parishes, locale)} parishes`,
                       value: stratum.person_srmse_median.value,
-                      display: formatFit(stratum.person_srmse_median.value, locale),
+                      display: formatErrorPercent(stratum.person_srmse_median.value, locale),
                     }))}
                   />
                 </DataCard>
@@ -240,7 +232,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                       key: table.key,
                       label: constraintLabel(table.key, { pt: table.label, en: table.label_en }, locale),
                       value: table.srmse_median.value,
-                      display: formatFit(table.srmse_median.value, locale),
+                      display: formatErrorPercent(table.srmse_median.value, locale),
                     }))}
                   />
                 </DataCard>
@@ -286,49 +278,58 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 ? 'Todas as freguesias são publicadas, e todas respondem com os seus próprios números; a página de cada uma mostra no topo a sua dimensão, pelos residentes que o INE contou, e o seu erro típico, ao lado da mediana da sua dimensão. A dimensão diz com que cuidado ler os números, mas não esconde nada. As notas e os erros abaixo vêm com os dados desta versão e foram medidos nas suas freguesias.'
                 : 'Every parish is published, and every parish answers with its own figures; each parish page shows at the top its size, by the residents INE counted, and its typical error, beside the median for its size. The size says how carefully to read the numbers, but it hides nothing. The notes and errors below come with this release’s data and were measured on its parishes.'}</p>}
             >
-              {/* The four cards hold the same five rows (band, count, the release's note,
-                  the band's measured error, the run-to-run spread), on one subgrid from md,
-                  so their hairlines line up and they end together. Smallest first: the
-                  natural order of the bands, never an order by error. */}
+              {/* The four cards hold the same four rows (band, count, the release's note, and
+                  the band's measured error beside its run-to-run spread), on one subgrid from
+                  md, so their hairlines line up and they end together. Smallest first: the
+                  natural order of the bands, never an order by error. The two figures sit side
+                  by side with no verdict on them: the reader compares (DECISIONS §28). */}
               <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
                 {SIZE_BAND_ORDER.map(band => {
                   const entry = meta.size_bands?.[band];
                   const measured = entry?.person_srmse_median;
                   const spread = entry?.run_to_run_spread;
                   return (
-                    <div key={band} className="flex flex-col border-t border-ink pt-3 md:row-span-5 md:grid md:grid-rows-subgrid">
+                    <div key={band} className="flex flex-col border-t border-ink pt-3 md:row-span-4 md:grid md:grid-rows-subgrid">
                       <QualityBadge kind={band} locale={locale} className="self-start justify-self-start text-[15px]" />
                       <div className="mt-3">
                         <p className="fig text-3xl text-ink">{formatCount(meta.counts.size_bands?.[band] ?? 0, locale)}</p>
                         <p className="text-sm text-graphite">{pt ? 'freguesias' : 'parishes'}</p>
                       </div>
                       <p className="mt-4 text-sm leading-relaxed text-ink">{bandNote(meta.size_bands, band, locale)}</p>
-                      <p className="mt-3 border-t border-grid pt-3 text-sm leading-relaxed text-graphite">
-                        {measured
-                          ? (pt
-                            ? <>Erro típico, mediana das freguesias: <span className="fig text-ink">{formatFit(measured.median, locale)}</span> (metade entre {formatFit(measured.q25, locale)} e {formatFit(measured.q75, locale)}).</>
-                            : <>Typical error, median across parishes: <span className="fig text-ink">{formatFit(measured.median, locale)}</span> (half between {formatFit(measured.q25, locale)} and {formatFit(measured.q75, locale)}).</>)
-                          : (pt ? 'Sem erro medido nesta versão.' : 'No measured error in this release.')}
-                      </p>
-                      <p className="mt-3 border-t border-grid pt-3 text-sm leading-relaxed text-graphite">
-                        {spread
-                          ? (pt
-                            ? <>Treinado de novo, o modelo muda o erro de uma freguesia em cerca de <span className="fig text-ink">{formatFit(spread.median, locale)}</span> (medido em {formatCount(spread.parishes, locale)} freguesias de teste).</>
-                            : <>Trained again, the model moves a parish’s error by about <span className="fig text-ink">{formatFit(spread.median, locale)}</span> (measured on {formatCount(spread.parishes, locale)} test parishes).</>)
-                          : null}
-                      </p>
+                      <dl className="mt-3 grid grid-cols-2 gap-x-4 border-t border-grid pt-3 text-sm leading-relaxed text-graphite">
+                        <div>
+                          <dt>{pt ? 'Erro típico (mediana)' : 'Typical error (median)'}</dt>
+                          <dd className="fig mt-0.5 text-xl text-ink">{measured ? formatErrorPercent(measured.median, locale) : '—'}</dd>
+                          <dd className="mt-0.5">
+                            {measured
+                              ? (pt
+                                ? `de uma célula média; metade das freguesias entre ${formatErrorPercent(measured.q25, locale)} e ${formatErrorPercent(measured.q75, locale)}`
+                                : `of an average cell; half the parishes between ${formatErrorPercent(measured.q25, locale)} and ${formatErrorPercent(measured.q75, locale)}`)
+                              : (pt ? 'sem erro medido nesta versão' : 'no measured error in this release')}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{pt ? 'Muda entre treinos' : 'Moves between trainings'}</dt>
+                          <dd className="fig mt-0.5 text-xl text-ink">{spread ? errorPoints(spread.median, locale).digits : '—'}</dd>
+                          <dd className="mt-0.5">
+                            {spread
+                              ? (pt
+                                ? `${errorPoints(spread.median, locale).unit}, medido em ${formatCount(spread.parishes, locale)} freguesias de teste`
+                                : `${errorPoints(spread.median, locale).unit}, measured on ${formatCount(spread.parishes, locale)} test parishes`)
+                              : (pt ? 'não medido' : 'not measured')}
+                          </dd>
+                        </div>
+                      </dl>
                     </div>
                   );
                 })}
               </div>
               <p className="mt-6 max-w-3xl text-sm leading-relaxed text-ink">{meta.one_run?.[locale]}</p>
-              {bedParishes > 0 && (
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
-                  {pt
-                    ? `A variação entre treinos foi medida num conjunto de teste de ${formatCount(bedParishes, locale)} freguesias, treinando o modelo duas vezes com sementes diferentes; não é uma medida do país inteiro.${smallBarelyReproducible ? ' Abaixo de 500 residentes, é quase do tamanho do próprio erro: duas freguesias pequenas com erros parecidos não se distinguem.' : ''}`
-                    : `The run-to-run variation was measured on a test set of ${formatCount(bedParishes, locale)} parishes, training the model twice with different seeds; it is not a measurement of the whole country.${smallBarelyReproducible ? ' Under 500 residents it is almost as large as the error itself: two small parishes with similar errors cannot be told apart.' : ''}`}
-                </p>
-              )}
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
+                {pt
+                  ? '«Muda entre treinos» é quanto o erro de uma freguesia mudou quando o modelo foi treinado duas vezes, com sementes diferentes, num conjunto de freguesias de teste de cada dimensão: é uma medida desse teste, não do país inteiro.'
+                  : '“Moves between trainings” is how much a parish’s error moved when the model was trained twice, with different seeds, on a set of test parishes of each size: it measures that test, not the whole country.'}
+              </p>
               {meta.counts.suppressed_cells > 0 && meta.minimum_cell > 0 ? (
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
                   {pt

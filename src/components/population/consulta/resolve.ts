@@ -86,3 +86,27 @@ export function targetFor(entry: readonly [string, string] | undefined, locale: 
   // tests can import it.
   return `/${locale}${POPULATION_ROUTES.parish(code)}/${copy ? `#${copy.anchor}` : ''}`;
 }
+
+/**
+ * Where an earlier release's link lookup lives once the release is replaced:
+ * the sync keeps its q/ files at their old address and drops the rest
+ * (DECISIONS §28). Null for anything that is not a plain release and bucket.
+ */
+export function replacedLookupPath(release: string, bucket: string): string | null {
+  if (!/^\d+\.\d+\.\d+$/.test(release) || !/^[0-9a-f]$/.test(bucket)) return null;
+  return `/data/population/v${release}/q/${bucket}.json`;
+}
+
+/**
+ * The name of the current release's equivalent of an old link: the card's
+ * title and its place ("Pessoas com 65+ que vivem sozinhas · Aguada de
+ * Cima"), or Portugal's ages. Null for a row the site cannot place.
+ */
+export function equivalentLabel(entry: readonly [string, string] | undefined, placeName: string | null, locale: 'pt' | 'en'): string | null {
+  if (!entry) return null;
+  const [code, recipe] = entry;
+  if (code === 'PT') return locale === 'pt' ? 'Idades em Portugal' : 'Ages in Portugal';
+  const copy = Object.prototype.hasOwnProperty.call(RECIPE_COPY, recipe) ? RECIPE_COPY[recipe as PortraitRecipe] : undefined;
+  const place = placeName ?? code;
+  return copy ? `${copy.short[locale]} · ${place}` : place;
+}

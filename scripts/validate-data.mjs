@@ -263,6 +263,35 @@ feed(`${populationDir}/meta.json`, meta => {
   return null;
 });
 feed(`${populationDir}/scorecard.json`, card => (isObject(card) && card.status === 'ok' ? null : 'scorecard status is not ok'));
+// The site serves one release (DECISIONS §28). An earlier release keeps only its
+// link lookup (q/), so its permalinks open the "release replaced" page; the sync
+// drops the rest and rewrites its manifest. Anything else there is a leftover.
+for (const entry of fs.readdirSync(path.join(DATA, 'population'), { withFileTypes: true })) {
+  if (entry.name === `v${POPULATION_RELEASE}`) continue;
+  const dir = `population/${entry.name}`;
+  if (!entry.isDirectory() || !/^v\d+\.\d+\.\d+$/.test(entry.name)) {
+    problems.push(`${dir}: not a release directory; only v${POPULATION_RELEASE} and replaced releases' link lookups live here`);
+    continue;
+  }
+  feed(`${dir}/manifest.json`, manifest => {
+    if (!isObject(manifest) || !isObject(manifest.files)) return 'no file list';
+    if (manifest.data_status !== 'replaced' || manifest.replaced_by !== POPULATION_RELEASE) {
+      return `an earlier release must be dropped to its link lookup (data_status "replaced", replaced_by ${POPULATION_RELEASE}); re-run the population sync`;
+    }
+    const listed = Object.keys(manifest.files);
+    if (listed.some(relative => !/^q\/[0-9a-f]\.json$/.test(relative))) return 'keeps files other than its link lookup (q/)';
+    const onDisk = fs.readdirSync(path.join(DATA, dir), { recursive: true, withFileTypes: true })
+      .filter(file => file.isFile())
+      .map(file => path.relative(path.join(DATA, dir), path.join(file.parentPath ?? file.path, file.name)).split(path.sep).join('/'))
+      .filter(relative => relative !== 'manifest.json');
+    if (onDisk.some(relative => !listed.includes(relative))) return 'holds files its manifest does not list';
+    const bad = listed.filter(relative => {
+      const file = path.join(DATA, dir, relative);
+      return !fs.existsSync(file) || createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== manifest.files[relative];
+    }).length;
+    return bad ? `${bad} lookup file(s) missing or changed` : null;
+  });
+}
 
 // ---- report ----------------------------------------------------------------
 

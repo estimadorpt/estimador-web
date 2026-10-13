@@ -209,11 +209,58 @@ export function bandNotesFor(bands: Pick<PopulationMeta, 'size_bands'>['size_ban
 }
 
 /**
- * A parish's error (`person_srmse_median`) and its band's typical error (the
- * median over the band's parishes, measured on this release), both at three
- * decimals, as the quality page prints every SRMSE. Null when the parish is
- * not scored. The two are printed side by side, never as "better" or "worse":
- * one run cannot rank parishes.
+ * An SRMSE as a share of an average cell, the way the release's own notes
+ * write it (DECISIONS §28: percentages everywhere): 0.104 → "10%", 0.0167 →
+ * "1,7%" ("1.7%" in English). The rule is the producer's `_percent`
+ * (estimador-microsynthesis commands/package.py): whole percent from 9.95%,
+ * one decimal below it, and a tie on the decimal goes to the even digit, as
+ * Python's format does. 0 is an exact fit ("0,0%").
+ */
+export function formatErrorPercent(value: number, locale: Locale): string {
+  return `${percentDigits(value * 100, locale)}%`;
+}
+
+/**
+ * A change in that error, in percentage points of an average cell (the
+ * run-to-run spread): 0.0364 → "3,6 pontos percentuais".
+ */
+export function formatErrorPoints(value: number, locale: Locale): string {
+  const { digits, unit } = errorPoints(value, locale);
+  return `${digits} ${unit}`;
+}
+
+/** The same, in two parts, for a figure printed over its unit. */
+export function errorPoints(value: number, locale: Locale): { digits: string; unit: string } {
+  const digits = percentDigits(value * 100, locale);
+  const one = digits === '1';
+  const unit = locale === 'pt'
+    ? (one ? 'ponto percentual' : 'pontos percentuais')
+    : (one ? 'percentage point' : 'percentage points');
+  return { digits, unit };
+}
+
+/** The producer's digits for a percentage: whole from 9.95, else one decimal; ties to even; pt-PT comma. */
+function percentDigits(pct: number, locale: Locale): string {
+  const decimals = pct >= 9.95 ? 0 : 1;
+  let text = pct.toFixed(decimals);
+  // toFixed rounds an exact tie up; Python's format rounds it to even. The
+  // exact decimal expansion says whether the double is a tie.
+  const exact = pct.toFixed(20);
+  const [whole, fraction = ''] = exact.split('.');
+  const kept = decimals === 0 ? whole : `${whole}.${fraction.slice(0, 1)}`;
+  if (/^50*$/.test(fraction.slice(decimals))) {
+    const last = Number(kept.replace('.', '').slice(-1));
+    if (last % 2 === 0) text = kept;
+  }
+  return locale === 'pt' ? text.replace('.', ',') : text;
+}
+
+/**
+ * A parish's error (`person_srmse_median`) and its band's median (over the
+ * band's parishes, measured on this release), both as a share of an average
+ * cell ("1,5%"), the way the release's notes write them. Null when the parish
+ * is not scored. The two are printed side by side, never as "better" or
+ * "worse": one run cannot rank parishes.
  */
 export function parishError(
   error: number | null | undefined,
@@ -223,7 +270,7 @@ export function parishError(
 ): { value: string; typical: string | null } | null {
   if (error == null || !Number.isFinite(error)) return null;
   const typical = bands?.[band]?.person_srmse_median?.median;
-  return { value: formatFit(error, locale), typical: typical == null ? null : formatFit(typical, locale) };
+  return { value: formatErrorPercent(error, locale), typical: typical == null ? null : formatErrorPercent(typical, locale) };
 }
 
 /**
@@ -250,7 +297,11 @@ export const CONSTRAINT_LABEL: Record<string, Text> = {
   p_age_single: { pt: 'Idade ano a ano', en: 'Single-year age' },
 };
 
-/** Fit statistics are shown with three decimals, as the model card prints them. */
+/**
+ * A fit statistic at three decimals, as the model card prints it. The pages
+ * print errors as percentages (`formatErrorPercent`, DECISIONS §28); this stays
+ * for the raw column values the data page quotes.
+ */
 export function formatFit(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
     minimumFractionDigits: 3,

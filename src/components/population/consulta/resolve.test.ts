@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { POPULATION_DATA_DIR, POPULATION_RELEASE } from '@/lib/config/population';
-import { isQueryId, isQueryIdPrefix, lookupEntry, parseCanonicalPath, queryBucket, targetFor } from './resolve';
+import { equivalentLabel, isQueryId, isQueryIdPrefix, lookupEntry, parseCanonicalPath, queryBucket, replacedLookupPath, targetFor } from './resolve';
 
 const ID = 'q1_a003203a0ac9a3446835';
 const R = POPULATION_RELEASE;
@@ -110,5 +110,21 @@ describe('targetFor', () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
+  });
+});
+
+describe('links to a replaced release (DECISIONS §28)', () => {
+  it('reads the replaced release’s kept lookup at its old address, and nothing that is not a plain release', () => {
+    expect(replacedLookupPath('1.0.3', 'd')).toBe('/data/population/v1.0.3/q/d.json');
+    expect(replacedLookupPath('../1.0.3', 'd')).toBeNull();
+    expect(replacedLookupPath('1.0.3', 'meta')).toBeNull();
+    expect(replacedLookupPath('0.9-fixture', 'a')).toBeNull();
+  });
+
+  it('names the current equivalent by the card’s title and its place, or Portugal’s ages', () => {
+    expect(equivalentLabel(['010103', 'elders_alone'], 'Aguada de Cima', 'pt')).toBe('Pessoas com 65+ que vivem sozinhas · Aguada de Cima');
+    expect(equivalentLabel(['010103', 'elders_alone'], null, 'en')).toMatch(/ · 010103$/);
+    expect(equivalentLabel(['PT', 'national_age'], null, 'pt')).toBe('Idades em Portugal');
+    expect(equivalentLabel(undefined, null, 'pt')).toBeNull();
   });
 });

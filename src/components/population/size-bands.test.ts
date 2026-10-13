@@ -59,8 +59,8 @@ describe('no quality grade anywhere on the population pages (contract 2.0)', () 
 describe('every surface that showed the grade shows the size band and the release’s note', () => {
   it('the parish page: the band, its note and the error beside its band’s median', () => {
     const page = source('src/components/population/parish/ParishPage.tsx');
-    // The note opens with its band, so the site's label stands in only when there is no note.
-    expect(page).toContain("{!note && <><b className=\"text-[17px]\">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>");
+    // The rewritten notes do not repeat the band (DECISIONS §28): the site's label always heads them.
+    expect(page).toContain('<b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>');
     expect(page).toContain('bandNote(meta.size_bands, place.sizeBand, locale)');
     expect(page).toContain('parishError(place.error, place.sizeBand, meta.size_bands, locale)');
     expect(page).toContain('#dimensao');
@@ -93,6 +93,26 @@ describe('every surface that showed the grade shows the size band and the releas
     expect(source('src/app/[locale]/populacao/qualidade/page.tsx')).toContain('meta.counts.suppressed_cells > 0 && meta.minimum_cell > 0');
     expect(source('src/components/population/quality/MethodologyBlocks.tsx')).toContain('suppressed > 0 && meta.minimum_cell > 0');
     expect(source('src/components/population/parish/how-to-read.ts')).toContain('suppressed && meta.minimum_cell > 0');
+  });
+
+  it('prints the parish error and every band median as a share of an average cell, never as a decimal (DECISIONS §28)', () => {
+    for (const file of [
+      'src/components/population/parish/ParishPage.tsx',
+      'src/app/[locale]/populacao/qualidade/page.tsx',
+      'src/components/population/hub/KeyFacts.tsx',
+      'src/components/population/quality/MethodologyBlocks.tsx',
+    ]) {
+      expect(source(file), file).not.toMatch(/formatFit\(/);
+    }
+    expect(source('src/components/population/parish/ParishPage.tsx')).toContain('de uma célula média');
+    expect(source('src/app/[locale]/populacao/qualidade/page.tsx')).toContain('formatErrorPercent(measured.median, locale)');
+  });
+
+  it('shows each band’s error and its run-to-run spread side by side, with no cut-off deciding what to say (DECISIONS §28)', () => {
+    const quality = source('src/app/[locale]/populacao/qualidade/page.tsx');
+    expect(quality).toContain("formatErrorPercent(measured.median, locale)");
+    expect(quality).toContain('errorPoints(spread.median, locale).digits');
+    expect(quality).not.toMatch(/typical_error|smallBarely|bedParishes|não se distinguem|cannot be told apart/);
   });
 
   it('fills the map by size band only, never by the error (one run cannot rank parishes)', () => {

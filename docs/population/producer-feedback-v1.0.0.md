@@ -144,6 +144,13 @@ reproductions, quoted here for the producer; the site prints none of these count
 
 ## Asks for v1.1, contract 2.0 (2026-10-13, branch `populacao/quality-v2`)
 
+*Update 2026-10-13 (DECISIONS §28):* 34, 35 and 37 are taken up in the model package (the
+notes are rewritten in the site's voice: *tu*, no "(R = 1)", no band name at the start;
+Bernardo reviews them before v1.1 is packaged). The site reads them verbatim from
+`metadata.quality_schema` and heads each with its own band label. 36 stands. The site now
+prints every error as a share of an average cell, with the producer's `_percent` rule
+(`formatErrorPercent`), so the panel and the notes agree.
+
 Found while switching the site to the v1.1 quality schema (doc 221 §12–§13), rehearsed on
 a v1.0.3 handoff converted to the 2.0 shape (never published). The site shows the notes
 verbatim, so each of these reaches the page as written.

@@ -44,8 +44,8 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
           ? 'Esta freguesia não foi avaliada nesta versão: não tem erro publicado.'
           : 'This parish was not scored in this release: it has no published error.')
         : (pt
-          ? `Mede quão perto a freguesia ficou das 12 tabelas de pessoas que o INE publicou para ela e a que o modelo foi ajustado (0 seria igual), e mostra-se ao lado da mediana das freguesias com ${band}. Não mede as combinações que o INE não publica, como a maior parte das perguntas desta página, e não muda de onde vêm os números.`
-          : `It measures how close the parish came to the 12 person tables INE published for it and the model was fitted to (0 would be identical), shown beside the median for parishes of ${band}. It does not measure combinations INE does not publish, such as most of the questions on this page, and it does not change where the numbers come from.`),
+          ? `Mede quão perto a freguesia ficou das 12 tabelas de pessoas que o INE publicou para ela e a que o modelo foi ajustado, em percentagem de uma célula média (0% seria igual), e mostra-se ao lado da mediana das freguesias com ${band}. Não mede as combinações que o INE não publica, como a maior parte das perguntas desta página, e não muda de onde vêm os números.`
+          : `It measures how close the parish came to the 12 person tables INE published for it and the model was fitted to, as a share of an average cell (0% would be identical), shown beside the median for parishes of ${band}. It does not measure combinations INE does not publish, such as most of the questions on this page, and it does not change where the numbers come from.`),
     },
   ];
   if (municipalityFigures) {

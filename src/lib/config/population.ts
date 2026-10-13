@@ -3,8 +3,10 @@
  *
  * Bumping the release means: run `./scripts/sync-data.sh population` against the
  * new handoff (it writes public/data/population/v<release>/), change RELEASE
- * here, and update the download links. Old versioned data stays readable until
- * it is deleted, so shared links can say which release they used.
+ * here, and update the download links. The site serves one release (DECISIONS
+ * §28): the sync drops an earlier release's data and keeps only its link lookup
+ * (v<old>/q/), so an old link opens a "release replaced" page that points to
+ * the same question in this release.
  */
 export const POPULATION_RELEASE = '1.0.3';
 

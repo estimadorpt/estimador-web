@@ -16,7 +16,9 @@ files. This script:
    query_id from its query; a contract 1.0 bundle is refused;
 3. writes compact, self-contained files under public/data/population/v<release>/:
    meta.json, places.json, national.json, parish/<code>.json, game/*, q/<x>.json,
-   scorecard.json (verbatim), release.json and manifest.json;
+   scorecard.json (verbatim), release.json and manifest.json, and drops every earlier
+   release's data but its link lookup (q/), so its links open a "release replaced" page
+   (DECISIONS §28);
 4. rebuilds every one of the 24,737 responses from the files it wrote and deep-compares
    it with the bundle, so the site shows the responses as they are (handoff §3):
    nothing is recomputed, rounded or re-decided here.
@@ -719,7 +721,49 @@ def main() -> int:
 
     total = sum((dest / rel).stat().st_size for rel in files) + (dest / "manifest.json").stat().st_size
     print(f"wrote {len(files) + 1} files, {total / 1e6:.1f} MB, to {dest.relative_to(WEB)}")
+    for line in drop_replaced_releases(dest):
+        print(line)
     return 0
+
+
+def drop_replaced_releases(dest: Path) -> list[str]:
+    """Drop every earlier release's data beside `dest`, keeping only its link lookup.
+
+    DECISIONS §28 (2026-10-13): the site serves one release. An earlier release keeps
+    only `q/` (its query ids -> [parish, recipe], 1.3 MB for v1.0.3), so its permalinks
+    open a "release replaced" page that links to the same question in the current
+    release; every answer, parish file, game and scorecard of it goes. Its manifest is
+    rewritten to list just those files (unchanged bytes, their hashes carried over) and
+    names the release that replaced it, so validate-data still catches a hand edit.
+    """
+    notes = []
+    for old in sorted(dest.parent.glob("v*")):
+        if old == dest or not old.is_dir() or not re.fullmatch(r"v\d+\.\d+\.\d+", old.name):
+            continue
+        manifest_path = old / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+        kept = {rel: digest for rel, digest in manifest.get("files", {}).items() if rel.startswith("q/")}
+        for entry in old.iterdir():
+            if entry.name in ("q", "manifest.json"):
+                continue
+            shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
+        if not kept or not (old / "q").is_dir():
+            shutil.rmtree(old)
+            notes.append(f"dropped {old.name} (no link lookup to keep)")
+            continue
+        for extra in sorted((old / "q").iterdir()):
+            if f"q/{extra.name}" not in kept:
+                extra.unlink()
+        manifest_path.write_text(json.dumps({
+            "schema": "estimador-population-web-manifest/v1",
+            "release_version": manifest.get("release_version", old.name[1:]),
+            "contract_version": manifest.get("contract_version"),
+            "data_status": "replaced",
+            "replaced_by": RELEASE,
+            "files": dict(sorted(kept.items())),
+        }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        notes.append(f"dropped {old.name}'s data; kept its {len(kept)} link lookup files (replaced by v{RELEASE})")
+    return notes
 
 
 def portrait_index_honesty(src: Path, recipe_order: list[str]) -> dict:

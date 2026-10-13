@@ -21,7 +21,7 @@ import { fetchMeta, fetchParish, fetchPlaces } from '@/lib/population/client';
 import { parishCitation, SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { formatCount } from '@/lib/population/format';
 import { GUESS_RECIPES } from '@/lib/population/guess';
-import { bandNote, formatFit, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import { bandNote, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { breadcrumbJsonLd, jsonLd } from '@/lib/structured-data';
 import { indexPlaces, NEARBY_KEY, normaliseParishCode, regionSlug, regionTitle, type Parish, type PlaceIndex } from '@/lib/population/places';
 import { shareCardModel } from '@/lib/population/share-card';
@@ -456,10 +456,10 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       label: pt ? 'Dimensão' : 'Size',
       value: (
         <>
-          {/* What the band means, in the release's own words, on screen rather than in a tooltip
-              (CL3-05). Each note opens with its band ("Menos de 500 residentes: …"), so the site's
-              label is printed only when the release carries no note. */}
-          {!note && <><b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}</>}
+          <b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}
+          {/* What the band means, in the release's own words (metadata quality_schema, read
+              verbatim; from v1.1 the notes no longer repeat the band, DECISIONS §28), on screen
+              rather than in a tooltip (CL3-05). */}
           <span className="font-normal">{note}{subsetNote && `${note ? ' ' : ''}${subsetNote}`}</span>{' '}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
             {pt ? 'As quatro dimensões' : 'The four sizes'}
@@ -471,15 +471,16 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       label: pt ? 'Erro típico' : 'Typical error',
       value: error ? (
         <>
+          {/* A share of an average cell, as the release's notes write it (DECISIONS §28). */}
           <b className="fig text-[17px]">{error.value}</b>{' '}
           <span className="font-normal">
             {pt
-              ? 'nas 12 tabelas de pessoas do INE a que o modelo foi ajustado (0 seria igual a essas tabelas).'
-              : 'on the 12 INE person tables the model was fitted to (0 would match those tables).'}
+              ? 'de uma célula média, nas 12 tabelas de pessoas do INE a que o modelo foi ajustado (0% seria igual a essas tabelas).'
+              : 'of an average cell, on the 12 INE person tables the model was fitted to (0% would match those tables).'}
             {error.typical && (pt ? ` Mediana desta dimensão: ${error.typical}.` : ` Median for this size: ${error.typical}.`)}
             {spread && (pt
-              ? ` Treinado de novo, o modelo muda o erro de uma freguesia desta dimensão em cerca de ${formatFit(spread.median, locale)} (medido em ${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
-              : ` Trained again, the model moves the error of a parish of this size by about ${formatFit(spread.median, locale)} (measured on ${formatCount(spread.parishes, locale)} test parishes): it cannot rank parishes.`)}
+              ? ` Treinado de novo, o modelo muda o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (medido em ${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
+              : ` Trained again, the model moves the error of a parish of this size by about ${formatErrorPoints(spread.median, locale)} (measured on ${formatCount(spread.parishes, locale)} test parishes): it cannot rank parishes.`)}
           </span>
         </>
       ) : (
