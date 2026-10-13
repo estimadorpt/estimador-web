@@ -32,8 +32,8 @@ function entries(locale: Locale): Entry[] {
       kicker: pt ? 'Qualidade' : 'Quality',
       title: pt ? 'A população gerada, medida contra o INE' : 'The generated population, measured against INE',
       text: pt
-        ? 'A população gerada comparada com as tabelas que o INE publica, e o que quer dizer cada nível de qualidade.'
-        : 'The generated population set against the tables INE publishes, and what each quality tier means.',
+        ? 'A população gerada comparada com as tabelas que o INE publica, e o que dizem a dimensão e o erro de cada freguesia.'
+        : 'The generated population set against the tables INE publishes, and what each parish’s size and error say.',
       action: pt ? 'Ver a qualidade' : 'See the quality',
       href: POPULATION_ROUTES.quality,
     },

@@ -20,7 +20,7 @@ The result does not come straight out of a neural network: a model invents possi
 2. **Fit each parish to its tables.** For each parish the model invents many possible households (the candidates), avoiding the combinations INE publishes as zero in that parish (a mask). The mask restricts the candidates, but the result can still leave some people in those combinations: in the fitted person tables, about 7,900 entries (see "Where the data are weakest"). It then gives more weight to the candidates that bring the totals closer to INE's tables for the parish, changing each one's weight as little as possible (a maximum-entropy tilt). Before that, a check would refuse any parish whose tables imply totals that are inconsistent with one another; none of the 3,092 was refused.
 3. **Draw whole households.** A person cannot be split: whole households are drawn from the candidates, as close as possible to the counts the parish's tables ask for (an integer allocation). In parishes of under 500 people that draw is solved to the optimum (an exact selection, with no approximation), which still does not guarantee INE's total. <AllocationGap />
 4. **Add the residents of collective quarters.** People living in care homes and other collective quarters are appended after the fit, from INE's published counts, as partial records: sex and age come from those counts, education is imputed from similar records, and the family nucleus and the work fields are left empty (the [column dictionary](/en/populacao/dados/#dicionario) says which). Fine occupation codes are derived at this stage.
-5. **Publish with a declared schema and a quality tier.** Every published column has a declared meaning, and the [column dictionary](/en/populacao/dados/#dicionario) explains each one; everything else is dropped, with the reason recorded. The release carries no link between partners. Each parish comes out with a quality tier, A, B or C (see "Every parish answers, with a quality tier").
+5. **Publish with a declared schema, each parish's size and its error.** Every published column has a declared meaning, and the [column dictionary](/en/populacao/dados/#dicionario) explains each one; everything else is dropped, with the reason recorded. The release carries no link between partners. Each parish comes out with its size, by INE's residents, and its typical error (see "Every parish answers, with its size and its error").
 
 ## Fitted fields and derived fields
 
@@ -34,13 +34,13 @@ In the downloadable microdata, each column also carries its provenance: generate
 
 To see the idea with invented people, in an imagined neighbourhood, there is an [illustrated example](/en/populacao/miniatura/). It uses no data from this population.
 
-## Every parish answers, with a quality tier
+## Every parish answers, with its size and its error
 
-Always. All 3,092 parishes are published, and every one answers every question with its own figures. Each has a quality tier, which combines how close the generated population comes to INE's tables and the number of residents. The tier is a reading guide, not a filter: it hides no figure, it says how carefully to read it. A small parish has few people in each table, and each person weighs more.
+Always. All 3,092 parishes are published, and every one answers every question with its own figures. Each states its size, by the residents INE counted (under 500, 500 to 1,999, 2,000 to 10,000, over 10,000), and its typical error: how close it came to the 12 INE person tables the model was fitted to, beside the median for parishes of the same size. The size is a reading guide, not a filter: it hides no figure, it says how carefully to read it. A small parish has few people in each table, and each person weighs more.
 
-Parishes with fewer than 500 residents always sit in tier C. Among the tier C parishes of 500 or more, the worst table is almost always single-year age, which is scored but is not one of the fitted person tables, and which the site's answers do not use: in those parishes the tier C caution applies mostly to anyone using single-year age from the microdata. Each parish page says what put it in its tier. The terms used to measure the fit (typical error, worst table) are explained, with an example, in the [quality page's glossary](/en/populacao/qualidade/#glossario).
+What each size means comes with this release's data, with the typical error measured on its parishes. This release is a single run of the model: a parish's error carries no interval and cannot rank parishes; the [quality page](/en/populacao/qualidade/#dimensao) says how much it moves when the model is trained again. The terms used to measure the fit (typical error, worst table) are explained, with an example, in the [quality page's glossary](/en/populacao/qualidade/#glossario).
 
-<Tiers />
+<SizeBands />
 
 <PublicationRules />
 

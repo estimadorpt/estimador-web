@@ -2,28 +2,31 @@ import { NoMargin } from '@/components/instrument';
 import { QualityBadge } from '@/components/population/QualityBadge';
 import { Link } from '@/i18n/routing';
 import { POPULATION_ROUTES } from '@/lib/config/population';
-import { HONESTY, TIER_COPY, type Locale } from '@/lib/population/labels';
+import { bandNote, HONESTY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
+import type { PopulationMeta, SizeBand } from '@/types/population';
 import { formatCount } from './places';
-
-const TIERS = ['A', 'B', 'C'] as const;
 
 /**
  * What the release contains: the generated persons and households (the
- * release's own counts), the parishes, and how many parishes sit in each
- * quality tier (meta.counts.tiers: a count of places, not a statistic). Every
- * parish answers with its own numbers; the tier says how closely they follow
- * INE's tables. The generated total is not INE's resident count, so the row
+ * release's own counts), the parishes, and how many parishes sit in each size
+ * band (meta.counts.size_bands, by INE's residents: a count of places, not a
+ * statistic), each with the release's own note on reading it. Every parish
+ * answers with its own numbers; the band says how far they can be read on
+ * their own. The generated total is not INE's resident count, so the row
  * says so and links to the gap on /dados (MR2-V02). The counts are a ruled
  * register of figures (a rule above each, the label, the figure), with the
  * sign of a single model run and the honesty line before them: no tiles.
  */
-export function KeyFacts({ locale, persons, households, parishes, municipalities, tiers }: {
+export function KeyFacts({ locale, persons, households, parishes, municipalities, sizeBands, bands }: {
   locale: Locale;
   persons: number;
   households: number;
   parishes: number;
   municipalities: number;
-  tiers: Record<'A' | 'B' | 'C', number>;
+  /** Parishes per size band (meta.counts.size_bands). */
+  sizeBands: Record<SizeBand, number>;
+  /** The release's notes per band (meta.size_bands). */
+  bands: PopulationMeta['size_bands'];
 }) {
   const pt = locale === 'pt';
   const n = (value: number) => formatCount(value, locale);
@@ -64,22 +67,22 @@ export function KeyFacts({ locale, persons, households, parishes, municipalities
         </Link>
       </p>
       <div className="mt-8">
-        <h3 className="text-[19px] leading-6 text-ink">{pt ? 'Três níveis de qualidade' : 'Three quality tiers'}</h3>
+        <h3 className="text-[19px] leading-6 text-ink">{pt ? 'Quatro dimensões de freguesia' : 'Four parish sizes'}</h3>
         <p className="mt-1 max-w-3xl text-sm leading-relaxed text-graphite">
           {pt
-            ? 'Cada freguesia tem um nível de qualidade, que junta o ajuste às tabelas do INE e o número de residentes. O nível não esconde nada: diz com que cuidado ler os números.'
-            : 'Each parish has a quality tier, which combines the fit to INE’s tables and the number of residents. The tier hides nothing: it says how carefully to read the numbers.'}
+            ? 'Cada freguesia tem a sua dimensão, pelos residentes que o INE contou, e o seu erro típico face às tabelas do INE, ambos no topo da sua página. A dimensão não esconde nada: diz com que cuidado ler os números.'
+            : 'Each parish has its size, by the residents INE counted, and its typical error against INE’s tables, both at the top of its page. The size hides nothing: it says how carefully to read the numbers.'}
         </p>
-        <ul className="mt-3 grid gap-x-8 gap-y-5 md:grid-cols-3">
-          {TIERS.map(tier => (
-            <li key={tier} className="border-t border-ink pt-2">
+        <ul className="mt-3 grid gap-x-8 gap-y-5 md:grid-cols-2 xl:grid-cols-4">
+          {SIZE_BAND_ORDER.map(band => (
+            <li key={band} className="border-t border-ink pt-2">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <QualityBadge kind={tier} locale={locale} className="text-[15px]" />
+                <QualityBadge kind={band} locale={locale} className="text-[15px]" />
                 <span className="text-[13px] text-graphite">
-                  <span className="fig text-[20px] text-ink">{n(tiers[tier])}</span> {pt ? 'freguesias' : 'parishes'}
+                  <span className="fig text-[20px] text-ink">{n(sizeBands[band] ?? 0)}</span> {pt ? 'freguesias' : 'parishes'}
                 </span>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-graphite">{TIER_COPY[tier].meaning[locale]}</p>
+              <p className="mt-2 text-sm leading-relaxed text-graphite">{bandNote(bands, band, locale)}</p>
             </li>
           ))}
         </ul>

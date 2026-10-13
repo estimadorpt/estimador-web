@@ -235,7 +235,10 @@ feed('elections/presidential-2026/second_round_blank_null.json', value =>
 // ---- population (synthetic population release) ----------------------------
 // The compact files from scripts/sync-population.py. Every file must match the
 // hash the sync recorded, so a hand edit or a half-finished sync fails here;
-// fixture or draft data can never reach a release build.
+// fixture or draft data can never reach a release build. The site reads contract
+// 2.0 (data release v1.1: size bands, no A/B/C grade); a contract 1.0 sync (the
+// graded v1.0.x releases) is refused by name, because the site and the data switch
+// together (DECISIONS §27).
 
 const POPULATION_RELEASE = '1.0.3';
 const populationDir = `population/v${POPULATION_RELEASE}`;
@@ -243,7 +246,9 @@ feed(`${populationDir}/manifest.json`, manifest => {
   if (!isObject(manifest) || !isObject(manifest.files)) return 'no file list';
   if (manifest.release_version !== POPULATION_RELEASE) return `release ${manifest.release_version}, site expects ${POPULATION_RELEASE}`;
   if (manifest.data_status !== 'release') return `data_status "${manifest.data_status}" cannot be published`;
-  if (!String(manifest.contract_version).startsWith('1.')) return `unsupported contract ${manifest.contract_version}`;
+  if (!String(manifest.contract_version).startsWith('2.')) {
+    return `contract ${manifest.contract_version}: this site reads contract 2.0 (the v1.1 release, size bands and no A/B/C grade); sync the v1.1 handoff (./scripts/sync-data.sh population) and set POPULATION_RELEASE to it`;
+  }
   let bad = 0;
   for (const [relative, digest] of Object.entries(manifest.files)) {
     const file = path.join(DATA, populationDir, relative);
@@ -254,6 +259,7 @@ feed(`${populationDir}/manifest.json`, manifest => {
 feed(`${populationDir}/meta.json`, meta => {
   if (!isObject(meta) || !isObject(meta.counts)) return 'no counts';
   if (meta.counts.parishes !== 3092) return `${meta.counts.parishes} parishes, expected 3092`;
+  if (!isObject(meta.size_bands) || !isObject(meta.counts.size_bands)) return 'no size bands (a contract 1.0 sync?)';
   return null;
 });
 feed(`${populationDir}/scorecard.json`, card => (isObject(card) && card.status === 'ok' ? null : 'scorecard status is not ok'));

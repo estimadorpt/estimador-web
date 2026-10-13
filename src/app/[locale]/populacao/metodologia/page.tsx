@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: POPULATION_ROUTES.methodology,
     title: pt ? 'Como foi feita a população sintética de Portugal' : 'How the synthetic population of Portugal was made',
     description: pt
-      ? 'O que é uma população sintética, como foi gerada em cinco passos, o que quer dizer cada nível de qualidade, privacidade, usos, limitações e como citar.'
-      : 'What a synthetic population is, how it was generated in five steps, what each quality tier means, privacy, suitable uses, limitations and how to cite it.',
+      ? 'O que é uma população sintética, como foi gerada em cinco passos, o que dizem a dimensão e o erro de cada freguesia, privacidade, usos, limitações e como citar.'
+      : 'What a synthetic population is, how it was generated in five steps, what each parish’s size and error say, privacy, suitable uses, limitations and how to cite it.',
   });
 }
 
@@ -54,8 +54,8 @@ export default async function PopulationMethodology({ params }: { params: Promis
         eyebrow={pt ? `População sintética · versão ${POPULATION_RELEASE}` : `Synthetic population · release ${POPULATION_RELEASE}`}
         title={pt ? 'Como foi feita a população sintética' : 'How the synthetic population was made'}
         lede={pt
-          ? 'Pessoas e agregados inventados por um modelo e depois escolhidos para ficar o mais perto possível das tabelas dos Censos 2021 de cada freguesia, e o que quer dizer o nível de qualidade de cada uma.'
-          : 'People and households invented by a model and then chosen to come as close as possible to each parish’s 2021 Census tables, and what each parish’s quality tier means.'}
+          ? 'Pessoas e agregados inventados por um modelo e depois escolhidos para ficar o mais perto possível das tabelas dos Censos 2021 de cada freguesia, e o que dizem a dimensão e o erro de cada uma.'
+          : 'People and households invented by a model and then chosen to come as close as possible to each parish’s 2021 Census tables, and what each parish’s size and error say.'}
         meta={<><span>{pt ? 'Censos 2021 (INE)' : '2021 Census (INE)'}</span><span>{pt ? `Versão de ${formatDay(POPULATION_PUBLISHED, locale)}` : `Release dated ${formatDay(POPULATION_PUBLISHED, locale)}`}</span></>}
       />
       <div className="mx-auto w-full max-w-7xl px-4 py-10 md:py-14"><div className="max-w-3xl">

@@ -4,7 +4,7 @@ import { Callout } from '@/components/mdx/Callout';
 import { QualityBadge } from '@/components/population/QualityBadge';
 import { Link } from '@/i18n/routing';
 import { POPULATION_DOWNLOADS, POPULATION_ROUTES } from '@/lib/config/population';
-import { DIMENSION_LABEL, HONESTY, RECIPE_CAVEAT, RECIPE_COPY, TIER_COPY, type Locale } from '@/lib/population/labels';
+import { bandNote, DIMENSION_LABEL, HONESTY, RECIPE_CAVEAT, RECIPE_COPY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
 import type { PopulationMeta, PopulationReleaseInfo, PopulationScorecard } from '@/types/population';
 import { SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { ACCIDENTAL_MATCHES, INTENDED_USES, LIMITATIONS, NON_USES, NOVELTY, REPLACED, formatCount, generatedGap } from './copy';
@@ -133,17 +133,18 @@ export function methodologyBlocks({ locale, meta, release, scorecard, ineResiden
         </dl>
       );
     },
-    Tiers: () => (
+    // The four size bands, each with its parish count and the release's own note (meta.size_bands).
+    SizeBands: () => (
       <ul className="my-6 list-none space-y-4 pl-0 font-sans">
-        {(['A', 'B', 'C'] as const).map(tier => (
-          <li key={tier} className="max-w-none border-t border-ink pt-2 text-base">
+        {SIZE_BAND_ORDER.map(band => (
+          <li key={band} className="max-w-none border-t border-ink pt-2 text-base">
             <div className="flex flex-wrap items-baseline gap-3">
-              <QualityBadge kind={tier} locale={locale} />
+              <QualityBadge kind={band} locale={locale} />
               <span className="text-sm tabular-nums text-graphite">
-                <span className="fig text-ink">{formatCount(meta.counts.tiers[tier], locale)}</span> {pt ? 'freguesias' : 'parishes'}
+                <span className="fig text-ink">{formatCount(meta.counts.size_bands?.[band] ?? 0, locale)}</span> {pt ? 'freguesias' : 'parishes'}
               </span>
             </div>
-            <p className="mb-0 mt-2 text-[15px] leading-relaxed text-ink">{TIER_COPY[tier].meaning[locale]}</p>
+            <p className="mb-0 mt-2 text-[15px] leading-relaxed text-ink">{bandNote(meta.size_bands, band, locale)}</p>
           </li>
         ))}
       </ul>
@@ -157,8 +158,8 @@ export function methodologyBlocks({ locale, meta, release, scorecard, ineResiden
           show: true,
           title: pt ? 'Publicar.' : 'Publish.',
           body: pt
-            ? 'O resultado da freguesia passa as regras de qualidade e é mostrado com o seu nível.'
-            : 'The parish result passes the quality rules and is shown with its tier.',
+            ? 'O resultado da freguesia passa as regras de qualidade e é mostrado com a sua dimensão e o seu erro típico.'
+            : 'The parish result passes the quality rules and is shown with its size and its typical error.',
         },
         {
           show: (decisions.fallback ?? 0) > 0,
@@ -188,11 +189,12 @@ export function methodologyBlocks({ locale, meta, release, scorecard, ineResiden
             // One decision only (since v1.0.1): a sentence, not a one-item list.
             <p className="mb-5">
               {pt
-                ? 'Nesta versão, todas as perguntas são respondidas com os números da própria freguesia, e a página de cada freguesia diz o seu nível de qualidade.'
-                : 'In this release, every question is answered with the parish’s own figures, and each parish page states its quality tier.'}
+                ? 'Nesta versão, todas as perguntas são respondidas com os números da própria freguesia, e a página de cada freguesia diz a sua dimensão e o seu erro típico.'
+                : 'In this release, every question is answered with the parish’s own figures, and each parish page states its size and its typical error.'}
             </p>
           )}
-          {suppressed > 0 ? (
+          {/* "Fewer than N" only when a minimum applies: contract 2.0 answers say 0, "no cell suppressed". */}
+          {suppressed > 0 && meta.minimum_cell > 0 ? (
             <p className="mb-5">
               {pt
                 ? `Dentro de um resultado publicado, uma categoria com menos de ${meta.minimum_cell} pessoas ou agregados gerados aparece como «Suprimido», nunca como zero.`

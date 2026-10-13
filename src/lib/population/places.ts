@@ -5,7 +5,7 @@
  * the household count is the generated population's (each collective living
  * quarter counts as one household) and is never attributed to INE.
  */
-import type { PlaceRow, PopulationPlaces } from '@/types/population';
+import type { PlaceRow, PopulationPlaces, SizeBand } from '@/types/population';
 
 export interface Parish {
   code: string;
@@ -14,14 +14,15 @@ export interface Parish {
   municipalityName: string;
   region: string;
   regionName: string;
-  tier: 'A' | 'B' | 'C';
+  /** The parish's size band, by INE's residents (places.json; contract 2.0 replaced the A/B/C grade with it). */
+  sizeBand: SizeBand;
   /** "parish": the parish's own figures; "municipality": the município's, labelled as such. */
   level: 'parish' | 'municipality';
   /** INE, Censos 2021: residents. */
   censusPopulation: number;
   /** The generated population's households (collective quarters count one each). Not INE's. */
   generatedHouseholds: number;
-  /** The count the quality tier was decided on (quality.csv publication_population). */
+  /** quality.csv publication_population: the smaller of INE's and the generated count (from v1.1 it decides nothing). */
   publicationPopulation: number;
   lat: number;
   lon: number;
@@ -42,7 +43,7 @@ export function indexPlaces(data: PopulationPlaces): PlaceIndex {
   const municipalities = data.municipalities.map(([code, name, region]) => ({ code, name, region }));
   const municipalityByCode = new Map(municipalities.map(m => [m.code, m]));
   const parishes = data.parishes.map((row: PlaceRow) => {
-    const [code, name, municipality, tier, level, censusPopulation, generatedHouseholds, lat, lon, publicationPopulation] = row;
+    const [code, name, municipality, sizeBand, level, censusPopulation, generatedHouseholds, lat, lon, publicationPopulation] = row;
     const muni = municipalityByCode.get(municipality);
     const region = muni ? regionById.get(muni.region) : undefined;
     return {
@@ -52,7 +53,7 @@ export function indexPlaces(data: PopulationPlaces): PlaceIndex {
       municipalityName: muni?.name ?? municipality,
       region: muni?.region ?? '',
       regionName: region?.name ?? '',
-      tier,
+      sizeBand,
       level: level === 'p' ? ('parish' as const) : ('municipality' as const),
       censusPopulation,
       generatedHouseholds,

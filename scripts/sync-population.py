@@ -4,13 +4,16 @@
     ~/code/estimador-microsynthesis/.venv/bin/python scripts/sync-population.py
     ./scripts/sync-data.sh population          # same, through the sync entry point
 
-The modelling repository hands over a contract-v1 bundle (107 MB, 24,737 approved
-query responses), a scorecard, parish portraits, the Freguesia Misteriosa deck and a
-release package (doc 206). None of that can ship as it is: Azure Static Web Apps Free
-allows 250 MB and 15,000 files. This script:
+The modelling repository hands over a contract-2.0 bundle (data release v1.1; v1.0.x
+was contract 1.0, 107 MB, 24,737 approved query responses), a scorecard, parish
+portraits, the Freguesia Misteriosa deck and a release package (docs 206 and 221 §13).
+None of that can ship as it is: Azure Static Web Apps Free allows 250 MB and 15,000
+files. This script:
 
 1. verifies every input against the SHA-256 the handoff pins;
-2. validates the bundle against contract v1, recomputing each query_id from its query;
+2. validates the bundle against contract 2.0 (no A/B/C grade: each parish answer carries
+   its size band and its error, which must equal quality.csv's), recomputing each
+   query_id from its query; a contract 1.0 bundle is refused;
 3. writes compact, self-contained files under public/data/population/v<release>/:
    meta.json, places.json, national.json, parish/<code>.json, game/*, q/<x>.json,
    scorecard.json (verbatim), release.json and manifest.json;
@@ -34,24 +37,37 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-RELEASE = "1.0.3"
-PUBLISHED = "2026-10-05"
-CONTRACT = "1.0"
+# The v1.1 handoff (contract 2.0, DECISIONS §26-§27, doc 221 §12-§13). The release date,
+# the input hashes and the model hash are written by the handoff commit, from the
+# handoff doc, when the v1.1 package exists; until then every one is None and the script
+# refuses to run, so nothing can be synced against an unpinned input. (v1.0.3, contract
+# 1.0, was pinned from doc 206 §7: bundle 3a55f0a0…, checksums 0992bcfe…, model
+# 062e2ad7…; this script no longer reads that shape.)
+RELEASE = "1.1.0"
+PUBLISHED: str | None = None
+CONTRACT = "2.0"
 
-# doc 206 §7 (v1.0.3, supersedes v1.0.1 and v1.0.2; full hashes where the handoff
-# gives them, prefixes where it abbreviates). `checksums` is the package's after the
-# 2026-10-06 relabelling to CC BY-NC 4.0 (c5a00967... as built on 2026-10-05): only the
-# licence texts, ERRATA.md and metadata.json changed; every data file is byte-identical.
-PINNED = {
-    "bundle": "3a55f0a06de2ba26e5eaf615504d7afc4b2955846d4d2cd4b77f4b61a4800589",
-    "scorecard": "f1c590aed8b47e7aa8cc94c13e5799869c5db0a4eed48b9650dbb93d073fade1",
-    "checksums": "0992bcfec9595df4fc2102349a6692e570ebc4322377e85438d795dc5a4ab8d8",
-    "portrait_index": "556d71e5",
-    "mystery_deck": "fc1e7c8a",
-    "responses_index": "72460ec7",
-    "bindings": "b239c637",
+PINNED: dict[str, str | None] = {
+    "bundle": None,
+    "scorecard": None,
+    "checksums": None,
+    "portrait_index": None,
+    "mystery_deck": None,
+    "responses_index": None,
+    "bindings": None,
 }
-MODEL_SHA256 = "062e2ad784886b7287536233f853db151c57615d2b1a952fb2e12368581e76d3"
+MODEL_SHA256: str | None = None
+
+# Contract 2.0's size bands (the release ruler's, by INE residents) and the quality
+# object's fields: anything else, a 1.0 grade above all, is refused.
+SIZE_BANDS = ("lt_500", "500_2k", "2k_10k", "gt_10k")
+QUALITY_FIELDS = {"decision", "size_band", "person_srmse_median", "reasons", "fallback_geography", "minimum_cell"}
+# quality.csv (quality schema 2, doc 221 §3.1): what the sync reads, and what must be gone.
+QUALITY_COLUMNS = {"freguesia", "municipio", "municipio_name", "census_population", "publication_population",
+                   "n_households", "size_band", "size_band_label", "reliability_note_pt", "reliability_note_en",
+                   "person_srmse_median", "worst_constraint", "worst_constraint_srmse", "published",
+                   "suppression_reason"}
+QUALITY_REMOVED = {"quality_tier", "fallback_geography"}
 
 PARISH_COUNT = 3092
 GAME_CHUNK = 32
@@ -126,6 +142,13 @@ def main() -> int:
         print(f"--game-epoch must be YYYY-MM-DD, not {args.game_epoch}", file=sys.stderr)
         return 1
 
+    unpinned = [name for name, value in {"PUBLISHED": PUBLISHED, "MODEL_SHA256": MODEL_SHA256,
+                                          **{f"PINNED[{k!r}]": v for k, v in PINNED.items()}}.items() if not value]
+    if unpinned:
+        print(f"the v{RELEASE} handoff is not pinned yet ({', '.join(unpinned)}): set them from the handoff "
+              "doc before syncing; nothing was written", file=sys.stderr)
+        return 1
+
     src = Path(args.source)
     public = src / "data/products/public"
     package = src / "data/products/release" / f"pt-synthpop-v{RELEASE}"
@@ -166,7 +189,11 @@ def main() -> int:
     glossary = json.loads((package / "public/reason_glossary.json").read_text(encoding="utf-8"))
 
     # ---- 2. contract validation ---------------------------------------------------
-    problems.check(bundle["contract_version"] == CONTRACT, "bundle contract_version is not 1.0")
+    if bundle.get("contract_version") != CONTRACT:
+        # A 1.0 bundle is the graded v1.0.x shape: this site reads 2.0 only (DECISIONS §27).
+        print(f"bundle contract_version is {bundle.get('contract_version')!r}, not {CONTRACT}: this site reads "
+              "contract 2.0 (size band and error, no A/B/C grade); nothing was written", file=sys.stderr)
+        return 1
     problems.check(bundle["release_version"] == RELEASE, "bundle release_version mismatch")
     problems.check(bundle["data_status"] == "release", "bundle is not release data")
     problems.check(scorecard.get("status") == "ok", "scorecard status is not ok")
@@ -195,6 +222,9 @@ def main() -> int:
 
     coordinates_seen: dict[str, set] = defaultdict(set)
     decisions = Counter()
+    # Each parish's band and error, as its answers state them: every answer of a parish
+    # must carry the same pair (they describe the parish), checked against quality.csv below.
+    parish_quality: dict[str, tuple] = {}
     for r in responses:
         qid = r["query_id"]
         problems.check(query_id(r["query"]) == qid, f"{qid}: query_id does not hash from its query")
@@ -206,6 +236,18 @@ def main() -> int:
         q = r["quality"]
         decisions[q["decision"]] += 1
         problems.check(q["minimum_cell"] == minimum_cell, f"{qid}: minimum_cell differs")
+        problems.check(set(q) == QUALITY_FIELDS, f"{qid}: quality fields {sorted(set(q) ^ QUALITY_FIELDS)} are not contract 2.0's")
+        geo = r["query"]["geography"]
+        band, error = q.get("size_band"), q.get("person_srmse_median")
+        if geo["level"] == "freguesia":
+            problems.check(band in SIZE_BANDS, f"{qid}: size_band {band!r} is not one of the four")
+            problems.check(error is None or (isinstance(error, (int, float)) and error >= 0), f"{qid}: person_srmse_median {error!r}")
+            if q["decision"] == "publish":
+                problems.check(error is not None, f"{qid}: a published parish answer carries its error")
+            seen = parish_quality.setdefault(geo["code"], (band, error))
+            problems.check(seen == (band, error), f"{qid}: size_band/person_srmse_median differ between the parish's answers")
+        else:
+            problems.check(band is None and error is None, f"{qid}: size_band and person_srmse_median are null outside a parish")
         if q["decision"] == "refuse":
             problems.check(r["cells"] == [], f"{qid}: refused response carries cells")
         if q["decision"] == "fallback":
@@ -225,14 +267,38 @@ def main() -> int:
         print("\n".join(problems[:40]), file=sys.stderr)
         print(f"{len(problems)} contract problem(s)", file=sys.stderr)
         return 1
-    print(f"contract v1 valid: {len(responses)} responses, decisions {dict(decisions)}")
+    print(f"contract {CONTRACT} valid: {len(responses)} responses, decisions {dict(decisions)}, minimum_cell {minimum_cell}")
 
     # ---- geography: names, municípios, anchor points -----------------------------
     atlas = json.loads((WEB / "scripts/data/caop-2021-places.json").read_text(encoding="utf-8"))
     quality_rows = {}
     with (package / "quality/quality.csv").open(encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
+        reader = csv.DictReader(handle)
+        columns = set(reader.fieldnames or ())
+        for row in reader:
             quality_rows[row["freguesia"]] = row
+    schema = metadata.get("quality_schema") or {}
+    if schema.get("version") != 2 or not QUALITY_COLUMNS <= columns or columns & QUALITY_REMOVED:
+        print(f"quality.csv is not quality schema 2 (metadata quality_schema.version {schema.get('version')!r}; "
+              f"missing {sorted(QUALITY_COLUMNS - columns)}; still carries {sorted(columns & QUALITY_REMOVED)})",
+              file=sys.stderr)
+        return 1
+    bands_meta = {band["key"]: band for band in schema["size_bands"]}
+    problems.check(set(bands_meta) == set(SIZE_BANDS), "metadata quality_schema.size_bands are not the four bands")
+
+    def csv_error(row: dict):
+        return float(row["person_srmse_median"]) if row["person_srmse_median"] != "" else None
+
+    for code, row in quality_rows.items():
+        problems.check(row["size_band"] in SIZE_BANDS, f"{code}: quality.csv size_band {row['size_band']!r}")
+        problems.check(row["published"] in ("true", "false"), f"{code}: quality.csv published {row['published']!r}")
+        band = bands_meta.get(row["size_band"], {})
+        # The note is the band's, stated once in metadata and repeated on every row.
+        problems.check(row["reliability_note_pt"] == band.get("note_pt") and row["reliability_note_en"] == band.get("note_en"),
+                       f"{code}: reliability note differs from metadata quality_schema")
+        if code in parish_quality:
+            problems.check(parish_quality[code] == (row["size_band"], csv_error(row)),
+                           f"{code}: answers say {parish_quality[code]}, quality.csv says {(row['size_band'], csv_error(row))}")
 
     import pyarrow.parquet as pq  # noqa: E402  (only needed here)
 
@@ -289,11 +355,10 @@ def main() -> int:
             if cell["suppressed"]:
                 row.append(cell["suppression_reason"])
             cells.append(row)
+        # The band and the error are the parish's, stored once in its file (checked equal above).
         record = {
             "id": r["query_id"],
             "decision": q["decision"],
-            "requested_tier": q["requested_tier"],
-            "resolved_tier": q["resolved_tier"],
             "reasons": q["reasons"],
             "cells": cells,
         }
@@ -301,8 +366,8 @@ def main() -> int:
             record["resolved"] = r["resolved_geography"]["code"]
         return record
 
-    def rebuild(record: dict, recipe: dict, geography: dict) -> dict:
-        """Inverse of compact(): the exact contract-v1 response."""
+    def rebuild(record: dict, recipe: dict, geography: dict, parish: tuple | None = None) -> dict:
+        """Inverse of compact(): the exact contract-2.0 response (`parish` = its band and error)."""
         query = {
             "contract_version": CONTRACT,
             "release_version": RELEASE,
@@ -338,8 +403,8 @@ def main() -> int:
             "resolved_geography": resolved,
             "quality": {
                 "decision": record["decision"],
-                "requested_tier": record["requested_tier"],
-                "resolved_tier": record["resolved_tier"],
+                "size_band": parish[0] if parish else None,
+                "person_srmse_median": parish[1] if parish else None,
                 "reasons": record["reasons"],
                 "fallback_geography": fallback,
                 "minimum_cell": minimum_cell,
@@ -352,7 +417,7 @@ def main() -> int:
 
     # Each template's query comes from the pinned bundle itself, never from the
     # manifest in the producer's working tree (which may already describe the
-    # next release). The manifest only supplies the order and the minimum tier.
+    # next release). The manifest only supplies the order.
     queries_of: dict[str, list] = defaultdict(list)
     for r in responses:
         queries_of[recipe_of[r["query_id"]]].append(r["query"])
@@ -369,7 +434,7 @@ def main() -> int:
         template = templates.get(name if name == "national_age" else f"portrait_{name}", {})
         if template and template["query"]["filters"] != shape["filters"]:
             print(f"  note: the producer's working-tree manifest has changed template {name} since this release; the bundle is used")
-        recipes[name] = {**shape, "minimum_tier": template.get("minimum_tier"), "surfaces": sorted(surfaces_of[name])}
+        recipes[name] = {**shape, "surfaces": sorted(surfaces_of[name])}
     recipe_order = [k.removeprefix("portrait_") for k in portrait_keys]
     if sorted(recipe_order) != sorted(n for n in recipes if n != "national_age"):
         print("the manifest's portrait templates differ from the bundle's", file=sys.stderr)
@@ -392,15 +457,17 @@ def main() -> int:
     problems.check(all(len(v) == len(recipe_order) for v in per_parish.values()), "a parish lacks one of the portrait recipes")
 
     status_of = {p["freguesia"]: p["status"] for p in portrait_index["portraits"]}
-    tier_counts = Counter()
+    band_counts = Counter()
     for code, recs in per_parish.items():
         row = quality_rows[code]
-        tier_counts[row["quality_tier"]] += 1
+        band_counts[row["size_band"]] += 1
         derived = "publish" if any(r["decision"] == "publish" for r in recs.values()) else "fallback"
         problems.check(status_of.get(code) == derived, f"{code}: portrait index status differs from the responses")
         for rec in recs.values():
             if rec["decision"] == "fallback":
-                problems.check(rec["resolved"] == row["fallback_geography"], f"{code}: fallback município differs from quality.csv")
+                # Only a parish a draft floor withheld falls back, to its own município (doc 221 §4, §12).
+                problems.check(row["published"] == "false" and rec["resolved"] == row["municipio"],
+                               f"{code}: a fallback must be an unpublished parish answered by its own município")
     if problems:
         print("\n".join(problems[:40]), file=sys.stderr)
         return 1
@@ -420,19 +487,23 @@ def main() -> int:
         # The município whose figures the portrait shows: only when a response
         # actually fell back (v1.0.0). From v1.0.1 every parish answers itself.
         fallback_code = next((r["resolved"] for r in per_parish[code].values() if r["decision"] == "fallback"), None)
+        band, error = parish_quality[code]
         write(f"parish/{code}.json", {
             "code": code,
             "caop_name": caop_name[code],
-            "tier": row["quality_tier"],
+            # The parish's size band and error, as every one of its answers states them
+            # (and quality.csv: checked equal in step 2). Stored once, not per answer.
+            "size_band": band,
+            "person_srmse_median": error,
             "status": status_of[code],
             "fallback": None if not fallback_code else {"code": fallback_code, "name": muni_name[fallback_code[:4]]},
             # Enough to draw the parish page's hero from this one file, before
             # places.json (every parish) arrives. Names are the atlas's (CAOP
-            # 2021). census_population is INE's resident count;
-            # generated_households is the GENERATED population's household
+            # 2021). census_population is INE's resident count (the size band's
+            # basis); generated_households is the GENERATED population's household
             # count (each collective living quarter counts as one), never INE's;
-            # publication_population is the count the quality tier was decided
-            # on (quality.csv: the smaller of the generated and INE counts).
+            # publication_population is quality.csv's smaller of the generated and
+            # INE counts, which from v1.1 decides nothing.
             "place": {
                 "name": meta_p["name"],
                 "municipality": meta_p["municipality"],
@@ -443,16 +514,11 @@ def main() -> int:
                 "census_population": int(row["census_population"]),
                 "generated_households": int(row["n_households"]),
                 "publication_population": int(row["publication_population"]),
-                # quality.csv's one worst table and its SRMSE (release columns, verbatim),
-                # so a tier C page can say which table set the tier (MR2-03). A code
-                # (e.g. srmse_p_age_single), labelled by the site, never shown raw.
-                "worst_constraint": row["worst_constraint"],
-                "worst_constraint_srmse": float(row["worst_constraint_srmse"]),
-                # The typical error (median of the 12 fitted person tables' SRMSE),
-                # the tiers' first criterion: a tier C page whose worst table is
-                # single-year age only says the answers may be close to INE's tables
-                # when this one is within tier B's limit too (P202).
-                "person_srmse_median": float(row["person_srmse_median"]),
+                # quality.csv's worst of the same 12 fitted person tables and its SRMSE
+                # (release columns, verbatim; null when not scored). A code (e.g.
+                # srmse_p_educ), labelled by the site, never shown raw.
+                "worst_constraint": row["worst_constraint"] or None,
+                "worst_constraint_srmse": float(row["worst_constraint_srmse"]) if row["worst_constraint_srmse"] else None,
             },
             "responses": {name: per_parish[code][name] for name in recipe_order},
         })
@@ -465,7 +531,7 @@ def main() -> int:
         record = json.loads((dest / f"parish/{code}.json").read_text(encoding="utf-8"))
         geography = {"level": "freguesia", "code": code, "name": record["caop_name"]}
         for name, rec in record["responses"].items():
-            rebuilt = rebuild(rec, recipes[name], geography)
+            rebuilt = rebuild(rec, recipes[name], geography, (record["size_band"], record["person_srmse_median"]))
             if rebuilt != by_id[rec["id"]]:
                 if mismatches < 3:
                     original = by_id[rec["id"]]
@@ -489,7 +555,7 @@ def main() -> int:
             code,
             meta_p["name"],
             meta_p["municipality"],
-            row["quality_tier"],
+            row["size_band"],
             "p" if status_of[code] == "publish" else "f",
             int(row["census_population"]),
             int(row["n_households"]),
@@ -511,19 +577,21 @@ def main() -> int:
         # Not INE's: the generated population's households, each collective
         # living quarter counted as one (quality.csv n_households).
         "households_source": "generated (synthetic population; each collective living quarter counts as one household)",
-        "columns": ["code", "name", "municipality", "tier", "level", "census_population", "generated_households", "lat", "lon", "publication_population"],
+        "columns": ["code", "name", "municipality", "size_band", "level", "census_population", "generated_households", "lat", "lon", "publication_population"],
         "regions": regions,
         "municipalities": municipalities,
         "parishes": parishes,
     })
 
     # ---- Freguesia Misteriosa ------------------------------------------------------------
+    problems.check(deck.get("schema") == "estimador-freguesia-misteriosa/v2", f"mystery deck schema {deck.get('schema')!r} is not v2")
     candidates = sorted(deck["candidates"], key=lambda c: c["daily_order"])
     problems.check([c["daily_order"] for c in candidates] == list(range(len(candidates))), "deck daily_order is not 0..n-1")
     problems.check([s["freguesia"] for s in deck["curation"]["schedule"]] == [c["freguesia"] for c in candidates[: len(deck["curation"]["schedule"])]],
                    "deck schedule is not the head of daily_order")
     for c in candidates:
         problems.check(status_of.get(c["freguesia"]) == "publish", f"deck candidate {c['freguesia']} is not a published parish")
+        problems.check(c.get("size_band") == quality_rows[c["freguesia"]]["size_band"], f"deck candidate {c['freguesia']}: size_band differs from quality.csv")
         bound = set(surfaces["game"])
         problems.check(all(clue["query_id"] in bound for clue in c["clues"]), f"deck candidate {c['freguesia']} uses an unbound clue")
     if problems:
@@ -537,7 +605,7 @@ def main() -> int:
             entries.append({
                 "order": c["daily_order"],
                 "code": code,
-                "tier": c["quality_tier"],
+                "size_band": c["size_band"],
                 "responses": {name: per_parish[code][name] for name in recipe_order},
             })
         write(f"game/chunk-{n:03d}.json", entries)
@@ -548,7 +616,7 @@ def main() -> int:
         "candidates": len(candidates),
         "chunk_size": GAME_CHUNK,
         "chunks": chunks,
-        "eligible_tiers": deck["selection"]["eligible_quality_tiers"],
+        "eligible_size_bands": deck["selection"]["eligible_size_bands"],
         "curation_rule": deck["curation"]["rule"],
         "honesty": deck["honesty"],
         "geography": deck["geography_schema"],
@@ -583,8 +651,9 @@ def main() -> int:
         "model_sha256": metadata["model_sha256"],
         "code_commit": metadata["code_commit"],
         "counts": metadata["counts"],
-        "quality_summary": metadata["quality_summary"],
-        "quality_tier_policy": metadata["quality_tier_policy"],
+        # What the quality file's columns mean (quality schema 2), verbatim: the size bands
+        # with their notes and measured errors, the run-to-run spread, the one-run rule.
+        "quality_schema": metadata["quality_schema"],
         "attribution": metadata["ine_attribution"],
         "column_dictionary": metadata["column_dictionary"],
         "label_maps": metadata["label_maps"],
@@ -594,7 +663,7 @@ def main() -> int:
     })
 
     write("meta.json", {
-        "schema": "estimador-population-web/v1",
+        "schema": "estimador-population-web/v2",
         "release_version": RELEASE,
         "contract_version": CONTRACT,
         "data_status": "release",
@@ -612,12 +681,27 @@ def main() -> int:
             "game": deck["honesty"],
         },
         "coordinates": {dim: sorted(values) for dim, values in sorted(coordinates_seen.items())},
+        # Each band's note (the text every parish page shows), the error measured on its
+        # parishes and the run-to-run spread, from metadata quality_schema.size_bands.
+        "size_bands": {
+            key: {
+                "key": key,
+                "label": bands_meta[key]["label"],
+                "parishes": bands_meta[key]["parishes"],
+                "note_pt": bands_meta[key]["note_pt"],
+                "note_en": bands_meta[key]["note_en"],
+                "person_srmse_median": bands_meta[key]["person_srmse_median"],
+                "run_to_run_spread": bands_meta[key]["run_to_run_spread"],
+            }
+            for key in SIZE_BANDS
+        },
+        "one_run": schema["one_run"],
         "counts": {
             "persons": scorecard["provenance"]["n_persons"],
             "households": scorecard["provenance"]["n_households"],
             "parishes": PARISH_COUNT,
             "municipalities": len(municipalities),
-            "tiers": dict(sorted(tier_counts.items())),
+            "size_bands": {key: band_counts.get(key, 0) for key in SIZE_BANDS},
             "decisions": dict(sorted(decisions.items())),
             "responses": len(responses),
             "suppressed_cells": sum(1 for r in responses for c in r["cells"] if c["suppressed"]),

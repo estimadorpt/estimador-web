@@ -36,6 +36,7 @@ import {
 import { indexPlaces } from './places';
 import { POPULATION_DATA_DIR, POPULATION_GAME_EPOCH } from '@/lib/config/population';
 import type { GameEntry, GameIndex, PopulationPlaces } from '@/types/population';
+import { RELEASE_2_ON_DISK } from '@/test-fixtures/population-v2/on-disk';
 
 const DATA = path.resolve(import.meta.dirname, '../../../public/data', POPULATION_DATA_DIR);
 const index = JSON.parse(readFileSync(path.join(DATA, 'game/index.json'), 'utf8')) as GameIndex;
@@ -142,28 +143,29 @@ describe('the day’s parish', () => {
     }
   });
 
-  it('draws from every parish, of any tier, each answering with its own figures', () => {
+  // Contract 2.0 only (the v1.1 sync): the deck lists size bands, not grades.
+  it.runIf(RELEASE_2_ON_DISK)('draws from every parish, of any size, each answering with its own figures', () => {
     expect(index.candidates).toBe(places.parishes.length);
     expect(index.chunks).toBe(Math.ceil(index.candidates / index.chunk_size));
-    expect([...index.eligible_tiers].sort()).toEqual(['A', 'B', 'C']);
+    expect([...index.eligible_size_bands].sort()).toEqual(['2k_10k', '500_2k', 'gt_10k', 'lt_500']);
     const read = (chunk: number) => JSON.parse(readFileSync(path.join(DATA, `game/chunk-${String(chunk).padStart(3, '0')}.json`), 'utf8')) as GameEntry[];
     const entries = Array.from({ length: index.chunks }, (_, chunk) => read(chunk)).flat();
     expect(new Set(entries.map(e => e.code)).size).toBe(index.candidates);
-    const tiers = { A: 0, B: 0, C: 0 };
+    const bands: Record<string, number> = { lt_500: 0, '500_2k': 0, '2k_10k': 0, gt_10k: 0 };
     for (const entry of entries) {
-      tiers[entry.tier] += 1;
-      expect(entry.tier).toBe(places.byCode.get(entry.code)!.tier);
+      bands[entry.size_band] += 1;
+      expect(entry.size_band).toBe(places.byCode.get(entry.code)!.sizeBand);
       for (const response of Object.values(entry.responses)) {
         expect(response.decision).toBe('publish');
-        expect(response.resolved_tier).toBe(entry.tier);
+        expect(Object.keys(response)).not.toContain('resolved_tier');
         expect(response.cells.every(cell => cell.length === 3)).toBe(true);
       }
     }
-    expect(tiers).toEqual({ A: 776, B: 705, C: 1611 });
-    // Day 0 (the publication date) is a tier C parish.
+    expect(bands).toEqual({ lt_500: 882, '500_2k': 1215, '2k_10k': 755, gt_10k: 240 });
+    // Day 0 (the publication date): Candoso (São Martinho), 1,234 residents.
     const first = read(0).find(e => e.order === answerOrder(0, index.candidates))!;
     expect(first.code).toBe('030857');
-    expect(first.tier).toBe('C');
+    expect(first.size_band).toBe('500_2k');
   });
 });
 

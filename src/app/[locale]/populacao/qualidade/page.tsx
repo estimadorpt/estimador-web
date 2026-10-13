@@ -28,10 +28,9 @@ import {
   formatFit,
 } from '@/components/population/quality/copy';
 import { POPULATION_DOWNLOADS, POPULATION_PUBLISHED, POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
-import { HONESTY, RECIPE_COPY, TIER_COPY, type Locale } from '@/lib/population/labels';
-import { loadPopulationMeta, loadPopulationPlaces, loadPopulationScorecard } from '@/lib/utils/population-data-loader';
+import { bandNote, HONESTY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
+import { loadPopulationMeta, loadPopulationScorecard } from '@/lib/utils/population-data-loader';
 import { createPageMetadata } from '@/lib/metadata';
-import type { PortraitRecipe } from '@/types/population';
 
 /**
  * The page's finding, read from the scorecard: the release passed its gates
@@ -63,116 +62,29 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: POPULATION_ROUTES.quality,
     title: qualityFinding(releasePassed(scorecard), pt ? 'pt' : 'en').metaTitle,
     description: pt
-      ? `Critérios de publicação, ajuste às tabelas do INE por tamanho de freguesia, níveis de qualidade, privacidade e limitações conhecidas da versão ${POPULATION_RELEASE}.`
-      : `Release gates, fit to INE’s tables by parish size, quality tiers, privacy and the known limitations of release ${POPULATION_RELEASE}.`,
+      ? `Critérios de publicação, ajuste às tabelas do INE por tamanho de freguesia, a dimensão e o erro de cada freguesia, privacidade e limitações conhecidas da versão ${POPULATION_RELEASE}.`
+      : `Release gates, fit to INE’s tables by parish size, each parish’s size and error, privacy and the known limitations of release ${POPULATION_RELEASE}.`,
   });
 }
-
-/** How to read a parish of each tier: one concrete line each (the shared fact is said once, above the cards). */
-const TIER_READING: Record<'A' | 'B' | 'C', { pt: string; en: string }> = {
-  A: {
-    pt: 'Lê os números como um retrato próximo das tabelas do INE para a freguesia.',
-    en: 'Read the figures as a portrait close to INE’s tables for the parish.',
-  },
-  B: {
-    // "pode dizer só o tamanho": under 2,000 residents B is not always a size verdict; some of these parishes also miss A's fit (METH3-02, POP3-ACC-03).
-    pt: 'Também próximo das tabelas; numa freguesia com menos de 2 000 residentes, o B pode dizer só o tamanho, não um ajuste pior.',
-    en: 'Also close to the tables; in a parish of under 2,000 residents, B may reflect only its size, not a weaker fit.',
-  },
-  C: {
-    pt: 'Com poucas pessoas, uma ou duas mudam uma percentagem: lê com cuidado as categorias pequenas e evita tirar conclusões de uma só.',
-    en: 'With few people, one or two shift a share: read the small categories with care and draw no conclusion from one alone.',
-  },
-};
-
-/**
- * Tier C holds two kinds of parish (MR2-03): small ones, C for their size, and
- * 500+ ones, C for their worst table, which in almost all of them is
- * single-year age (705 of 728 in quality.csv `worst_constraint`), or, in a
- * couple, for their typical error alone (POP3-ACC-06). The counts shown are
- * read from places.json (tier and the count the tier uses, publication_population),
- * and the lead says so: the size chart above counts INE's residents, which
- * puts one parish (160707) on the other side of 500 (POP3-ACC-04).
- */
-function tierCReadings(small: number, large: number, locale: Locale): Array<{ key: string; lead: string; body: string }> {
-  const pt = locale === 'pt';
-  return [
-    {
-      key: 'small',
-      lead: pt ? `Menos de 500 na contagem de publicação (${formatCount(small, locale)}):` : `Under 500 on the publication count (${formatCount(small, locale)}):`,
-      body: pt
-        ? 'são C pelo tamanho. Cada pergunta conta só o seu grupo (por exemplo, quem vive sozinho), que pode ser de poucas pessoas: uma ou duas mudam uma percentagem, e 100% pode ser uma ou duas. O topo da página de cada freguesia diz quantos residentes tem.'
-        : 'they are C for their size. Each question counts only its own group (for example, those who live alone), which can be a handful of people: one or two shift a share, and 100% can be one or two. The top of each parish page says how many residents it has.',
-    },
-    {
-      key: 'large',
-      lead: pt ? `500 ou mais na contagem de publicação (${formatCount(large, locale)}):` : `500 or more on the publication count (${formatCount(large, locale)}):`,
-      body: pt
-        ? 'são C pela pior tabela (quase sempre a idade ano a ano) ou, em poucas, pelo erro típico. A idade ano a ano fica fora das 12 tabelas de pessoas do ajuste e as respostas do site não a usam: nessas freguesias, a cautela vale sobretudo para quem usar essa coluna dos microdados. O ficheiro de qualidade diz a pior tabela de cada uma, e a página de cada freguesia diz o que a pôs no nível C.'
-        : 'they are C for their worst table (almost always single-year age) or, in a few, for their typical error. Single-year age sits outside the 12 fitted person tables and the site’s answers do not use it: in those parishes the caution applies mostly to anyone using that column of the microdata. The quality file names each one’s worst table, and each parish page says what put it in tier C.',
-    },
-  ];
-}
-
-/**
- * Card C's reading when the two readings below the cards are shown: a pointer to
- * them. TIER_READING.C (the reading when places.json does not load) speaks of small
- * numbers only, which is one of the two kinds of C parish and repeats the first
- * reading word for word.
- */
-const TIER_C_POINTER = {
-  pt: 'O nível C junta dois tipos de freguesia, que se leem de maneira diferente: vê abaixo.',
-  en: 'Tier C holds two kinds of parish, read in different ways: see below.',
-};
-
-const TIER_PAGE: Record<'A' | 'B' | 'C', { pt: string; en: string }> = {
-  A: {
-    pt: 'Na página da freguesia, todas as perguntas são respondidas com os números da própria freguesia, e o nível aparece no topo.',
-    en: 'On the parish page, every question is answered with the parish’s own figures, and the tier is shown at the top.',
-  },
-  B: {
-    pt: 'Os números são os da própria freguesia, mas os cruzamentos mais finos são recusados:',
-    en: 'The figures are the parish’s own, but the finest cross-tabulations are refused:',
-  },
-  C: {
-    pt: 'A página mostra os números do concelho, e diz qual é. Nunca são apresentados como sendo da freguesia.',
-    en: 'The page shows the municipality’s figures, and names it. They are never presented as the parish’s.',
-  },
-};
 
 export default async function PopulationQuality({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = raw === 'en' ? 'en' : 'pt';
   setRequestLocale(locale);
   const pt = locale === 'pt';
-  const [scorecard, meta, places] = await Promise.all([loadPopulationScorecard(), loadPopulationMeta(), loadPopulationPlaces()]);
-  // Tier C by the count the tier uses (places.json publication_population): the two readings in the note under the tier cards.
-  const tierC = places?.parishes.filter(row => row[3] === 'C') ?? [];
-  const tierCLarge = tierC.filter(row => row[9] >= 500).length;
-  const tierCSmall = tierC.length - tierCLarge;
+  const [scorecard, meta] = await Promise.all([loadPopulationScorecard(), loadPopulationMeta()]);
+  // The run-to-run spread was measured on a test bed, a few parishes per band: its size, from the release's own record.
+  const bedParishes = meta
+    ? SIZE_BAND_ORDER.reduce((sum, band) => sum + (meta.size_bands?.[band]?.run_to_run_spread?.parishes ?? 0), 0)
+    : 0;
+  // Said only when the release's own record shows it: under 500 residents the spread is at least half the band's typical error.
+  const smallSpread = meta?.size_bands?.lt_500?.run_to_run_spread;
+  const smallBarelyReproducible = Boolean(smallSpread && smallSpread.median >= 0.5 * smallSpread.typical_error);
 
-  // Only A-tier questions: the cross-tabulations a B parish does not get.
-  const aOnly = meta
-    ? meta.recipe_order.filter(recipe => meta.recipes[recipe]?.minimum_tier === 'A').map(recipe => RECIPE_COPY[recipe as PortraitRecipe].short[locale])
-    : [];
-
-  // What a tier means for its parish page, from this release's own decisions:
-  // a fallback or a refusal is only described when the release takes one
-  // (none has since v1.0.1: every parish answers with its own figures).
-  const takesFallback = (meta?.counts.decisions.fallback ?? 0) > 0;
-  // Tier C's two readings (small parishes, and 500+ ones C for their worst table) need places.json's counts.
-  const showTierCReadings = !takesFallback && Boolean(places);
-  const tierOnPage = (tier: 'A' | 'B' | 'C'): string => {
-    if (tier === 'B' && aOnly.length > 0) return `${TIER_PAGE.B[locale]} ${aOnly.join(', ').toLowerCase()}.`;
-    if (tier === 'C' && takesFallback) return TIER_PAGE.C[locale];
-    // Since v1.0.1 every tier answers with its own figures (said once, above the cards): a reading per tier instead.
-    return TIER_READING[tier][locale];
-  };
-
-  // No band verdict (MR2-02, round-1 M-15): the scorecard's pre-registered
-  // ranges were set for an out-of-fit check with the earlier engine, and the
-  // errors on this page are in-sample, so `band_reading`, `band_position` and
-  // the strata notes are never rendered.
+  // No band verdict (MR2-02, round-1 M-15): the July pre-registered ranges were
+  // set for an out-of-fit check with an earlier engine, and the errors on this
+  // page are in-sample. From v1.1 the scorecard no longer carries them
+  // (DECISIONS §26 D6), and the size bands' notes are the release's own.
 
   const source = pt
     ? `Avaliação da versão ${POPULATION_RELEASE} · Censos 2021 (INE)`
@@ -335,8 +247,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               </div>
               <p className="mt-4 max-w-3xl text-sm leading-relaxed text-graphite">
                 {pt
-                  ? 'Com poucas pessoas, cada uma pesa mais em cada tabela: por isso cada freguesia tem um nível de qualidade, mostrado no topo da sua página.'
-                  : 'With few people, each one weighs more in every table: that is why every parish carries a quality tier, shown at the top of its page.'}
+                  ? 'Com poucas pessoas, cada uma pesa mais em cada tabela: por isso a página de cada freguesia mostra no topo a sua dimensão e o seu erro típico, ao lado da mediana da sua dimensão.'
+                  : 'With few people, each one weighs more in every table: that is why every parish page shows its size and its typical error at the top, beside the median for its size.'}
               </p>
               <div id="tabelas" className="mt-8 border-t border-rule pt-3">
                 <h3 className="text-[19px] leading-6 text-ink">{pt ? 'As tabelas usadas' : 'The tables used'}</h3>
@@ -356,8 +268,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-graphite">
                   {pt
-                    ? 'A ficha de avaliação publica a mediana só das 12 tabelas de pessoas do gráfico. A idade ano a ano também é medida e entra na «pior tabela» que decide o nível (na maior parte das freguesias, é essa a pior), mas não é uma das 21 tabelas da cobertura nem das 12 tabelas de pessoas do ajuste. O ficheiro de qualidade traz, para cada freguesia, a pior tabela e o seu erro (worst_constraint); a página de dados diz que tabela é cada código.'
-                    : 'The scorecard publishes a median only for the 12 person tables in the chart. Single-year age is also measured and counts towards the “worst table” that decides the tier (in most parishes it is the worst one), but it is not one of the 21 coverage tables nor of the 12 fitted person tables. The quality file gives, for each parish, its worst table and that table’s error (worst_constraint); the data page says which table each code is.'}
+                    ? 'A ficha de avaliação publica a mediana só das 12 tabelas de pessoas do gráfico. A idade ano a ano também é medida, à parte: não é uma das 21 tabelas da cobertura nem das 12 tabelas de pessoas do ajuste, e não entra no erro típico nem na «pior tabela» de cada freguesia. O ficheiro de qualidade traz, para cada freguesia, o seu erro típico, a pior das 12 tabelas e o seu erro (worst_constraint); a página de dados diz que tabela é cada código.'
+                    : 'The scorecard publishes a median only for the 12 person tables in the chart. Single-year age is also measured, apart: it is not one of the 21 coverage tables nor of the 12 fitted person tables, and it counts towards neither a parish’s typical error nor its “worst table”. The quality file gives, for each parish, its typical error, the worst of the 12 tables and that table’s error (worst_constraint); the data page says which table each code is.'}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-graphite">
                   {pt
@@ -368,53 +280,60 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
             </Section>
 
             <Section
-              id="niveis"
-              title={pt ? 'Os três níveis de qualidade' : 'The three quality tiers'}
+              id="dimensao"
+              title={pt ? 'A dimensão e o erro de cada freguesia' : 'Each parish’s size and error'}
               lede={<p>{pt
-                ? 'Todas as freguesias são publicadas, e todas respondem com os seus próprios números; a página de cada uma mostra o nível no topo. O nível junta o ajuste às tabelas do INE e o número de residentes, e diz com que cuidado ler os números, mas não esconde nada. As contagens são as da versão publicada.'
-                : 'Every parish is published, and every parish answers with its own figures; each parish page shows its tier at the top. The tier combines the fit to INE’s tables and the number of residents, and says how carefully to read the numbers, but it hides nothing. The counts are the published release’s.'}</p>}
+                ? 'Todas as freguesias são publicadas, e todas respondem com os seus próprios números; a página de cada uma mostra no topo a sua dimensão, pelos residentes que o INE contou, e o seu erro típico, ao lado da mediana da sua dimensão. A dimensão diz com que cuidado ler os números, mas não esconde nada. As notas e os erros abaixo vêm com os dados desta versão e foram medidos nas suas freguesias.'
+                : 'Every parish is published, and every parish answers with its own figures; each parish page shows at the top its size, by the residents INE counted, and its typical error, beside the median for its size. The size says how carefully to read the numbers, but it hides nothing. The notes and errors below come with this release’s data and were measured on its parishes.'}</p>}
             >
-              {/* The three cards hold the same four rows (badge, count, meaning, reading),
-                  on one subgrid from md, so their hairlines line up and they end together;
-                  tier C's two size readings follow as one note under the row, instead of
-                  making card C twice as tall as A and B, and card C's reading points to it.
-                  The columns are as wide as their text is long (C's meaning is about twice
-                  A's): with equal thirds, A carried an 80 to 100px band above its hairline
-                  and a 50px one under its reading. From md to lg, A and B share a row and
-                  C takes the next one, whole. */}
-              <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 md:gap-y-0 lg:grid-cols-[1fr_1.3fr_1.4fr]">
-                {(['A', 'B', 'C'] as const).map(tier => (
-                  <div key={tier} className={`flex flex-col border-t border-ink pt-3 md:row-span-4 md:grid md:grid-rows-subgrid ${tier === 'C' ? 'md:col-span-2 md:mt-6 lg:col-span-1 lg:mt-0' : ''}`}>
-                    <QualityBadge kind={tier} locale={locale} className="self-start justify-self-start text-[15px]" />
-                    <div className="mt-3">
-                      <p className="fig text-3xl text-ink">{formatCount(meta.counts.tiers[tier], locale)}</p>
-                      <p className="text-sm text-graphite">{pt ? 'freguesias' : 'parishes'}</p>
+              {/* The four cards hold the same five rows (band, count, the release's note,
+                  the band's measured error, the run-to-run spread), on one subgrid from md,
+                  so their hairlines line up and they end together. Smallest first: the
+                  natural order of the bands, never an order by error. */}
+              <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
+                {SIZE_BAND_ORDER.map(band => {
+                  const entry = meta.size_bands?.[band];
+                  const measured = entry?.person_srmse_median;
+                  const spread = entry?.run_to_run_spread;
+                  return (
+                    <div key={band} className="flex flex-col border-t border-ink pt-3 md:row-span-5 md:grid md:grid-rows-subgrid">
+                      <QualityBadge kind={band} locale={locale} className="self-start justify-self-start text-[15px]" />
+                      <div className="mt-3">
+                        <p className="fig text-3xl text-ink">{formatCount(meta.counts.size_bands?.[band] ?? 0, locale)}</p>
+                        <p className="text-sm text-graphite">{pt ? 'freguesias' : 'parishes'}</p>
+                      </div>
+                      <p className="mt-4 text-sm leading-relaxed text-ink">{bandNote(meta.size_bands, band, locale)}</p>
+                      <p className="mt-3 border-t border-grid pt-3 text-sm leading-relaxed text-graphite">
+                        {measured
+                          ? (pt
+                            ? <>Erro típico, mediana das freguesias: <span className="fig text-ink">{formatFit(measured.median, locale)}</span> (metade entre {formatFit(measured.q25, locale)} e {formatFit(measured.q75, locale)}).</>
+                            : <>Typical error, median across parishes: <span className="fig text-ink">{formatFit(measured.median, locale)}</span> (half between {formatFit(measured.q25, locale)} and {formatFit(measured.q75, locale)}).</>)
+                          : (pt ? 'Sem erro medido nesta versão.' : 'No measured error in this release.')}
+                      </p>
+                      <p className="mt-3 border-t border-grid pt-3 text-sm leading-relaxed text-graphite">
+                        {spread
+                          ? (pt
+                            ? <>Treinado de novo, o modelo muda o erro de uma freguesia em cerca de <span className="fig text-ink">{formatFit(spread.median, locale)}</span> (medido em {formatCount(spread.parishes, locale)} freguesias de teste).</>
+                            : <>Trained again, the model moves a parish’s error by about <span className="fig text-ink">{formatFit(spread.median, locale)}</span> (measured on {formatCount(spread.parishes, locale)} test parishes).</>)
+                          : null}
+                      </p>
                     </div>
-                    <p className="mt-4 text-sm leading-relaxed text-ink">{TIER_COPY[tier].meaning[locale]}</p>
-                    <p className="mt-3 border-t border-grid pt-3 text-sm leading-relaxed text-graphite">
-                      {tier === 'C' && showTierCReadings ? TIER_C_POINTER[locale] : tierOnPage(tier)}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
-              {showTierCReadings && (
-                <ul className="mt-6 grid gap-x-8 gap-y-3 border-t border-rule pt-3 text-sm leading-relaxed text-graphite md:grid-cols-2">
-                  {tierCReadings(tierCSmall, tierCLarge, locale).map(reading => (
-                    <li key={reading.key}><span className="font-semibold text-ink">{reading.lead}</span> {reading.body}</li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-graphite">
-                {pt ? 'Os limiares de cada nível: ' : 'Each tier’s thresholds: '}
-                {pt
-                  ? 'A, erro típico até 0,10, a pior tabela até 0,18 e 2 000 ou mais residentes; B, até 0,15 e 0,26 com 500 ou mais residentes; C, as restantes. Uma freguesia com menos de 500 residentes fica no nível C. Os limiares de 500 e 2 000 usam a contagem de publicação, a menor entre os residentes do INE e as pessoas geradas: uma freguesia em que o INE contou 500 pessoas pode ficar abaixo de 500 nessa contagem.'
-                  : 'A, typical error up to 0.10, worst table up to 0.18 and 2,000 or more residents; B, up to 0.15 and 0.26 with 500 or more residents; C, the rest. A parish under 500 residents sits in tier C. The 500 and 2,000 thresholds use the publication count, the smaller of INE’s residents and the generated people: a parish where INE counted 500 people can fall below 500 on that count.'}
-              </p>
-              {meta.counts.suppressed_cells > 0 ? (
+              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-ink">{meta.one_run?.[locale]}</p>
+              {bedParishes > 0 && (
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
                   {pt
-                    ? `Em qualquer nível, uma categoria com menos de ${meta.minimum_cell} pessoas ou agregados gerados aparece como «Suprimido», nunca como zero.`
-                    : `At any tier, a category with fewer than ${meta.minimum_cell} generated people or households shows as “Suppressed”, never as zero.`}
+                    ? `A variação entre treinos foi medida num conjunto de teste de ${formatCount(bedParishes, locale)} freguesias, treinando o modelo duas vezes com sementes diferentes; não é uma medida do país inteiro.${smallBarelyReproducible ? ' Abaixo de 500 residentes, é quase do tamanho do próprio erro: duas freguesias pequenas com erros parecidos não se distinguem.' : ''}`
+                    : `The run-to-run variation was measured on a test set of ${formatCount(bedParishes, locale)} parishes, training the model twice with different seeds; it is not a measurement of the whole country.${smallBarelyReproducible ? ' Under 500 residents it is almost as large as the error itself: two small parishes with similar errors cannot be told apart.' : ''}`}
+                </p>
+              )}
+              {meta.counts.suppressed_cells > 0 && meta.minimum_cell > 0 ? (
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
+                  {pt
+                    ? `Em qualquer dimensão, uma categoria com menos de ${meta.minimum_cell} pessoas ou agregados gerados aparece como «Suprimido», nunca como zero.`
+                    : `At any size, a category with fewer than ${meta.minimum_cell} generated people or households shows as “Suppressed”, never as zero.`}
                 </p>
               ) : (
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">{HONESTY.zero[locale]}</p>

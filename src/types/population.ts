@@ -3,22 +3,29 @@
  * receives it.
  *
  * Two layers:
- * - the producer's public contract v1 (`PublicResponseV1` and friends), which
- *   is what every public number is, and
+ * - the producer's public contract 2.0 (`PublicResponseV1` and friends; the
+ *   type names keep the producer's "V1"), which is what every public number is.
+ *   Contract 2.0 (data release v1.1, doc 221 §12) has no quality grade: a
+ *   parish answer carries its size band and its error instead. And
  * - the compact files `scripts/sync-population.py` writes under
  *   `public/data/population/v<release>/`, which rebuild those responses
  *   exactly (`rebuildResponse` in src/lib/population/compact.ts).
  */
 
-// ---- contract v1 (producer: portugal_synthpop.public_contract) --------------
+// ---- contract 2.0 (producer: portugal_synthpop.public_contract) -------------
 
-export type ContractVersion = '1.0';
+export type ContractVersion = '2.0';
 export type PublicDataStatus = 'fixture' | 'draft' | 'release';
 export type PublicSurface = 'story' | 'scorecard' | 'portrait' | 'game' | 'tabulator';
 export type StorageBackend = 'static_json' | 'duckdb_wasm';
 export type GeographyLevel = 'freguesia' | 'municipio' | 'national';
 export type PublicationDecision = 'publish' | 'fallback' | 'refuse';
-export type QualityTier = 'A' | 'B' | 'C' | 'suppressed' | 'unscored';
+/**
+ * The release ruler's four size bands, by INE's residents (Censos 2021): a
+ * parish's band says how far its figures can be read on their own. It replaced
+ * the A/B/C grade in contract 2.0.
+ */
+export type SizeBand = 'lt_500' | '500_2k' | '2k_10k' | 'gt_10k';
 export type ReasonCode =
   | 'population_below_500'
   | 'eval_incomplete'
@@ -93,10 +100,17 @@ export interface PublicResponseV1 {
   resolved_geography: GeographyRef;
   quality: {
     decision: PublicationDecision;
-    requested_tier: QualityTier;
-    resolved_tier: QualityTier | null;
+    /** The requested parish's size band; null for a município or Portugal. */
+    size_band: SizeBand | null;
+    /**
+     * The requested parish's error: the median of the 12 fitted person tables'
+     * SRMSE (0 would match INE's tables). Null when not scored, and for a
+     * município or Portugal.
+     */
+    person_srmse_median: number | null;
     reasons: string[];
     fallback_geography: GeographyRef | null;
+    /** The cell minimum the query applied; 0 = no cell suppressed. */
     minimum_cell: number;
   };
   display: PublicDisplay;
@@ -129,7 +143,6 @@ export interface PopulationRecipe {
   filters: QueryFilter[];
   measure: 'share';
   normalization: 'grand_total' | 'row';
-  minimum_tier: QualityTier;
   surfaces: PublicSurface[];
 }
 
@@ -155,11 +168,15 @@ export type CompactCell =
   | [values: string[], share: number, display: string]
   | [values: string[], share: null, display: string, reason: string];
 
+/**
+ * A response as the sync stores it. Its size band and error are the parish's,
+ * stored once in the parish file (`ParishRecord.size_band` /
+ * `person_srmse_median`), not per response; the sync checks every response
+ * carries exactly those.
+ */
 export interface CompactResponse {
   id: string;
   decision: PublicationDecision;
-  requested_tier: QualityTier;
-  resolved_tier: QualityTier | null;
   reasons: ReasonCode[];
   cells: CompactCell[];
   /** The município code (DDCC00) the response resolved to, on a fallback. */
@@ -170,7 +187,14 @@ export interface ParishRecord {
   code: string;
   /** Upper-case CAOP name, as in the query (it is part of the query_id hash). */
   caop_name: string;
-  tier: 'A' | 'B' | 'C';
+  /** The parish's size band (quality.csv `size_band`, by INE's residents), as every one of its answers states it. */
+  size_band: SizeBand;
+  /**
+   * The parish's error, as every one of its answers states it (quality.csv
+   * `person_srmse_median`: the median SRMSE of the 12 fitted person tables;
+   * null = not scored).
+   */
+  person_srmse_median: number | null;
   status: 'publish' | 'fallback';
   fallback: { code: string; name: string } | null;
   /**
@@ -195,13 +219,11 @@ export interface ParishPlace {
   census_population: number;
   /** The generated population's households (each collective living quarter counts as one). Not INE's. */
   generated_households: number;
-  /** quality.csv: the count the quality tier was decided on (the smaller of the generated and INE counts). */
+  /** quality.csv: the smaller of the generated and INE counts (from v1.1 it decides nothing; the band is INE's residents). */
   publication_population: number;
-  /** quality.csv's one worst table (code, e.g. `srmse_p_age_single`) and its SRMSE, verbatim (MR2-03). */
-  worst_constraint?: string;
-  worst_constraint_srmse?: number;
-  /** quality.csv's typical error: the median SRMSE of the 12 fitted person tables (the tiers' first criterion), verbatim. */
-  person_srmse_median?: number;
+  /** quality.csv's worst of the same 12 fitted person tables (code, e.g. `srmse_p_educ`) and its SRMSE, verbatim; null when not scored. */
+  worst_constraint?: string | null;
+  worst_constraint_srmse?: number | null;
 }
 
 export interface NationalRecord {
@@ -211,8 +233,31 @@ export interface NationalRecord {
   response: CompactResponse;
 }
 
+/**
+ * One size band as the release describes it (metadata.json
+ * `quality_schema.size_bands[]`, copied by the sync): its note in both
+ * languages, and the numbers the note quotes, measured on this release.
+ */
+export interface PopulationSizeBand {
+  key: SizeBand;
+  /** The producer's short label ("<500"); the site prints its own words (`SIZE_BAND`). */
+  label: string;
+  parishes: number;
+  /** The band's reliability note, verbatim from the release (identical to quality.csv `reliability_note_*`). */
+  note_pt: string;
+  note_en: string;
+  /** Median and quartiles of the band's published parishes' `person_srmse_median`; null without an evaluation. */
+  person_srmse_median: { median: number; q25: number; q75: number } | null;
+  /**
+   * How much a parish's error moves when the model is trained again with
+   * another seed (absolute, in the error's own units), measured on a 24-parish
+   * test bed: stated once per band, never per parish.
+   */
+  run_to_run_spread: { parishes: number; median: number; q25: number; q75: number; max: number; typical_error: number };
+}
+
 export interface PopulationMeta {
-  schema: 'estimador-population-web/v1';
+  schema: 'estimador-population-web/v2';
   release_version: string;
   contract_version: ContractVersion;
   data_status: PublicDataStatus;
@@ -230,12 +275,17 @@ export interface PopulationMeta {
     game: { message_pt: string; message_en: string; ranking_claims: boolean };
   };
   coordinates: Record<string, string[]>;
+  /** The four size bands, keyed by band, with the release's notes. */
+  size_bands: Record<SizeBand, PopulationSizeBand>;
+  /** The release is one run: no range per parish, no ranking by error (metadata `quality_schema.one_run`). */
+  one_run: { pt: string; en: string };
   counts: {
     persons: number;
     households: number;
     parishes: number;
     municipalities: number;
-    tiers: Record<'A' | 'B' | 'C', number>;
+    /** Parishes per size band (quality.csv `size_band`): a count of places, not a statistic. */
+    size_bands: Record<SizeBand, number>;
     /** Only the decisions the release takes (publish only since v1.0.1). */
     decisions: Partial<Record<PublicationDecision, number>>;
     responses: number;
@@ -244,7 +294,7 @@ export interface PopulationMeta {
 }
 
 /**
- * [code, name, municipality (DDCC), tier, level ("p" parish figures, "f"
+ * [code, name, municipality (DDCC), size band, level ("p" parish figures, "f"
  * município), INE residents, generated households, lat, lon, publication
  * population]. The household
  * count is the generated population's (each collective living quarter counts
@@ -254,13 +304,13 @@ export type PlaceRow = [
   code: string,
   name: string,
   municipality: string,
-  tier: 'A' | 'B' | 'C',
+  sizeBand: SizeBand,
   level: 'p' | 'f',
   censusPopulation: number,
   generatedHouseholds: number,
   lat: number,
   lon: number,
-  /** quality.csv: the count the tier was decided on (the smaller of the generated and INE counts). */
+  /** quality.csv: the smaller of the generated and INE counts (decides nothing from v1.1). */
   publicationPopulation: number,
 ];
 
@@ -293,7 +343,7 @@ export interface GameIndex {
   candidates: number;
   chunk_size: number;
   chunks: number;
-  eligible_tiers: string[];
+  eligible_size_bands: SizeBand[];
   curation_rule: string;
   honesty: { message_pt: string; message_en: string; ranking_claims: boolean };
   geography: Record<string, unknown>;
@@ -302,7 +352,7 @@ export interface GameIndex {
 export interface GameEntry {
   order: number;
   code: string;
-  tier: 'A' | 'B' | 'C';
+  size_band: SizeBand;
   responses: Record<PortraitRecipe, CompactResponse>;
 }
 
@@ -329,35 +379,13 @@ export interface PopulationScorecard {
     child_deficit: ScorecardValue;
     n_failures: number;
     passes_gate: boolean;
-    /** Share strictly inside a pre-registered range (0 when every band sits below it, i.e. better). Never shown. */
-    coverage_in_band: number;
-    /**
-     * From v1.0.2: the producer's own reading of the size bands against their
-     * pre-registered (informational) ranges, in words. Not rendered:
-     * informational ranges from an earlier engine and an out-of-fit check (MR2-02).
-     */
-    band_reading?: {
-      pt: string;
-      en: string;
-      share_at_or_better_than_range: number;
-      parishes_by_position: Record<'below' | 'inside' | 'above', number>;
-      ranges_gate_release: boolean;
-    };
   };
   constraints: Array<{ key: string; label: string; label_en: string; srmse_median: ScorecardValue; was_constrained: boolean }>;
   /**
    * Size-band strata. The quality page shows each band's name (the site's own
-   * `SIZE_BAND` label), its parish count and its `person_srmse_median`, and
-   * nothing else. `in_band`, `acceptance` and `release_decision` are internal
-   * (informational ranges; `in_band` is false for a band *better* than its
-   * range). From v1.0.2 each band also carries `band_position` and a producer
-   * note in words (`note_pt` / `note_en`; before v1.0.2 `note_pt` held a
-   * status code). None of these is read or shown: the ranges were set for an
-   * out-of-fit check with an earlier engine and the page's errors are
-   * in-sample, so the site renders no band verdict (MR2-02;
-   * trust-pages.test.ts keeps `band_position`, the notes and `acceptance` off
-   * the quality page). They are typed only because scorecard.json is kept
-   * verbatim.
+   * `SIZE_BAND` label), its parish count and its `person_srmse_median`. From
+   * v1.1 the strata carry nothing else (the July ranges and their verdicts left
+   * the scorecard, DECISIONS §26 D6).
    */
   strata: Array<{
     key: string;
@@ -366,10 +394,6 @@ export interface PopulationScorecard {
     label_en: string;
     n_parishes: number;
     person_srmse_median: ScorecardValue;
-    band_position?: 'below' | 'inside' | 'above';
-    note_pt?: string;
-    note_en?: string;
-    [internal: string]: unknown;
   }>;
   retrodiction: { status: string; reason?: string };
   external_checks: unknown[];
@@ -413,12 +437,42 @@ export interface PopulationReleaseInfo {
   model_sha256: string;
   code_commit: string;
   counts: Record<string, number>;
-  quality_summary: Record<string, number>;
-  quality_tier_policy: Record<string, unknown>;
+  /** metadata.json `quality_schema` (version 2), verbatim: what the quality file's columns mean, stated once. */
+  quality_schema: PopulationQualitySchema;
   attribution: { pt: string; en: string; cite_as: string };
   column_dictionary: { households: Record<string, ReleaseColumn>; persons: Record<string, ReleaseColumn> };
   label_maps: Record<string, Record<string, string>>;
   checksums_sha256: string;
   package_bytes: number;
   files: Array<{ path: string; bytes: number; sha256: string }>;
+}
+
+/**
+ * metadata.json `quality_schema` (doc 221 §3.4): version 2 replaced the A/B/C
+ * grade with each parish's size band, its band's note and its error.
+ */
+export interface PopulationQualitySchema {
+  version: 2;
+  error: {
+    column: 'person_srmse_median';
+    statistic: string;
+    columns: string[];
+    metric: string;
+    worst_constraint: string;
+    scope: string;
+    [extra: string]: unknown;
+  };
+  size_bands: Array<Omit<PopulationSizeBand, 'parishes'> & {
+    minimum_persons: number | null;
+    maximum_persons: number | null;
+    parishes: number;
+    parishes_published: number;
+    parishes_scored: number;
+  }>;
+  size_band_basis: Record<string, unknown>;
+  run_to_run_spread: Record<string, unknown>;
+  replicates: number;
+  one_run: { pt: string; en: string };
+  removed: Record<string, string>;
+  [extra: string]: unknown;
 }

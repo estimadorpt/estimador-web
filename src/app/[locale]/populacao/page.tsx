@@ -17,7 +17,7 @@ import { ArrowRight } from 'lucide-react';
 import { createPageMetadata } from '@/lib/metadata';
 import { readCells } from '@/lib/population/compact';
 import { formatCount } from '@/lib/population/format';
-import { HONESTY, type Locale } from '@/lib/population/labels';
+import { bandNotesFor, HONESTY, type Locale } from '@/lib/population/labels';
 import { loadPopulationMeta, loadPopulationNational, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
 import type { Metadata } from 'next';
 
@@ -105,7 +105,8 @@ export default async function PopulationHub({ params }: { params: Promise<{ loca
             households={meta.counts.households}
             parishes={meta.counts.parishes}
             municipalities={meta.counts.municipalities}
-            tiers={meta.counts.tiers}
+            sizeBands={meta.counts.size_bands}
+            bands={meta.size_bands}
           />
         ) : (
           <p className="border-t border-rule pt-3 text-sm text-graphite">
@@ -119,10 +120,10 @@ export default async function PopulationHub({ params }: { params: Promise<{ loca
           <h2 id="mapa" className="border-b border-ink pb-2 text-[26px] leading-7 md:text-[28px] md:leading-8">{pt ? 'O mapa das freguesias' : 'The parish map'}</h2>
           <p className="mb-4 mt-3 max-w-3xl text-[15px] leading-relaxed text-graphite">
             {pt
-              ? 'Aproxima um distrito, depois um concelho, e escolhe uma freguesia. O preenchimento de cada freguesia é só o seu nível de qualidade (A em branco, B tracejado, C quadriculado), que junta o ajuste às tabelas do INE e o número de residentes; não é um número da população gerada.'
-              : 'Zoom into a district, then a municipality, and pick a parish. A parish’s fill is only its quality tier (A plain, B hatched, C cross-hatched), which combines the fit to INE’s tables and the number of residents; it is not a figure from the generated population.'}
+              ? 'Aproxima um distrito, depois um concelho, e escolhe uma freguesia. O preenchimento de cada freguesia é só a sua dimensão, pelos residentes do INE (mais de 10 000 em branco; quanto menos residentes, mais tracejado); não é um número da população gerada.'
+              : 'Zoom into a district, then a municipality, and pick a parish. A parish’s fill is only its size, by INE’s residents (over 10,000 plain; the fewer residents, the denser the hatching); it is not a figure from the generated population.'}
           </p>
-          <PopulationMap locale={locale} />
+          <PopulationMap locale={locale} bandNotes={meta ? bandNotesFor(meta.size_bands, locale) : undefined} />
         </section>
 
         {ageCells && (

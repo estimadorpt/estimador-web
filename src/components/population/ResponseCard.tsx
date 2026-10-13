@@ -137,11 +137,16 @@ export function CardFooter({ source, id, title, recipe, locale }: { source: stri
   );
 }
 
+/** The answer's own reasons, in the site's words (a contract 2.0 refusal says eval_incomplete, a fallback population_below_500). */
+function reasonText(record: CompactResponse, locale: Locale): string {
+  return record.reasons.map(reason => REASON_COPY[reason]?.[locale]).filter(Boolean).join(' ');
+}
+
 function statusLine(record: CompactResponse, locale: Locale, placeName: string, fallbackName?: string | null) {
   if (record.decision === 'refuse') {
     return {
       badge: <QualityBadge kind="refused" locale={locale} />,
-      text: REASON_COPY.use_municipio_or_wait_for_v1_1[locale],
+      text: reasonText(record, locale) || null,
       where: placeName,
     };
   }
@@ -150,13 +155,13 @@ function statusLine(record: CompactResponse, locale: Locale, placeName: string, 
     return {
       badge: <QualityBadge kind="municipality" locale={locale} label={locale === 'pt' ? `Concelho de ${name}` : `${name} municipality`} />,
       text: locale === 'pt'
-        ? `Valores do concelho, que inclui ${placeName}. ${REASON_COPY.joint_not_publication_grade.pt}`
-        : `Figures for the municipality, which includes ${placeName}. ${REASON_COPY.joint_not_publication_grade.en}`,
+        ? `Valores do concelho, que inclui ${placeName}. ${reasonText(record, locale)}`.trim()
+        : `Figures for the municipality, which includes ${placeName}. ${reasonText(record, locale)}`.trim(),
       where: locale === 'pt' ? `(concelho de ${name})` : `(${name} municipality)`,
     };
   }
-  // Every answer since v1.0.1 is the parish's own: the page states that and the tier
-  // once, at the top, so a published card carries no status line of its own.
+  // Every answer since v1.0.1 is the parish's own: the page states that and the size
+  // band once, at the top, so a published card carries no status line of its own.
   return { badge: null, text: null, where: `(${placeName})` };
 }
 

@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { POPULATION_DATA_DIR, POPULATION_RELEASE } from '@/lib/config/population';
+import { POPULATION_RELEASE } from '@/lib/config/population';
 import type { ParishRecord, PopulationMeta } from '@/types/population';
 import { HONESTY } from './labels';
 import { drawShareCard, SHARE_CARD, SHARE_CARD_DIVIDER, SHARE_CARD_FONTS, shareCardModel, wrapLines } from './share-card';
 
-const DIR = path.join(process.cwd(), 'public/data', POPULATION_DATA_DIR);
+// Contract 2.0 fixtures (src/test-fixtures/population-v2/README.md): v1.0.3's cells in
+// the 2.0 shape, until the v1.1 release is synced.
+const DIR = path.join(process.cwd(), 'src/test-fixtures/population-v2/web');
 const json = <T,>(file: string): T => JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8')) as T;
 const meta = json<PopulationMeta>('meta.json');
 const parish = (code: string) => json<ParishRecord>(`parish/${code}.json`);
@@ -25,7 +27,7 @@ function asFallback(record: ParishRecord, name: string): ParishRecord {
 }
 
 describe('shareCardModel', () => {
-  it('quotes up to three published cells with their population, in the reader’s number format (tier A)', () => {
+  it('quotes up to three published cells with their population, in the reader’s number format (2,000 to 10,000 residents)', () => {
     const model = shareCardModel({ record: parish('010103'), recipes: meta.recipes, name: 'Aguada de Cima', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'pt' });
     // The parish's name, as the page's h1 gives it: a name, not a question.
     expect(model.title).toBe('Aguada de Cima');
@@ -37,7 +39,7 @@ describe('shareCardModel', () => {
       'Agregados privados de uma só pessoa: 19,8%',
     ]);
     expect(model.scopeNote).toBeNull();
-    expect(model.tierNote).toBe('Nível A · números da própria freguesia.');
+    expect(model.bandNote).toBe('2\u00a0000 a 10\u00a0000 residentes (INE) · números da própria freguesia.');
     expect(model.honesty).toBe(HONESTY.synthetic.pt);
     expect(model.footer).toBe(`População sintética v${POPULATION_RELEASE} de 5 out. 2026 · estimador.pt`);
     expect(model.fileName).toBe('estimador-010103-aguada-de-cima.png');
@@ -56,9 +58,9 @@ describe('shareCardModel', () => {
     expect(en.footer).toContain('of 5 Oct 2026 · estimador.pt/en/populacao/freguesia/010103');
   });
 
-  it('quotes a tier C parish’s own figures and says to read them with more care', () => {
+  it('quotes a parish’s own figures with its size band, never a grade', () => {
     const record = parish('010122');
-    expect(record.tier).toBe('C');
+    expect(record.size_band).toBe('2k_10k');
     const model = shareCardModel({ record, recipes: meta.recipes, name: 'União das freguesias de Barrô e Aguada de Baixo', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'pt' });
     expect(model.facts).toHaveLength(3);
     for (const fact of model.facts) {
@@ -66,31 +68,32 @@ describe('shareCardModel', () => {
       expect(fact.label).not.toContain('concelho');
     }
     expect(model.scopeNote).toBeNull();
-    expect(model.tierNote).toBe('Nível C · números da própria freguesia, a ler com mais cuidado.');
+    expect(model.bandNote).toBe('2\u00a0000 a 10\u00a0000 residentes (INE) · números da própria freguesia.');
     const en = shareCardModel({ record, recipes: meta.recipes, name: 'X', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'en' });
-    expect(en.tierNote).toBe('Tier C · the parish’s own figures, to read with more care.');
+    expect(en.bandNote).toBe('2,000 to 10,000 residents (INE) · the parish’s own figures.');
+    expect(`${model.bandNote} ${en.bandNote}`).not.toMatch(/N[íi]vel|Tier/);
   });
 
-  it('names a small parish’s INE residents in the tier line, since the card travels on its own (PRO3-02, Mosteiro 480107)', () => {
+  it('names a small parish’s INE residents in the band line, since the card travels on its own (PRO3-02, Mosteiro 480107)', () => {
     const record = parish('480107');
-    const { census_population: census, publication_population: publication } = record.place!;
-    expect(publication).toBeLessThan(500);
-    const input = { record, recipes: meta.recipes, name: 'Mosteiro', municipalityName: 'Lajes das Flores', regionName: 'Açores', region: 'azores', censusPopulation: census, publicationPopulation: publication };
+    const census = record.place!.census_population;
+    expect(record.size_band).toBe('lt_500');
+    const input = { record, recipes: meta.recipes, name: 'Mosteiro', municipalityName: 'Lajes das Flores', regionName: 'Açores', region: 'azores', censusPopulation: census };
     const pt = shareCardModel({ ...input, locale: 'pt' });
-    expect(pt.tierNote).toBe(`Nível C · ${census} residentes (INE) · números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`);
+    expect(pt.bandNote).toBe(`${census} residentes (INE) · números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`);
     const en = shareCardModel({ ...input, locale: 'en' });
-    expect(en.tierNote).toBe(`Tier C · ${census} residents (INE) · the parish’s own figures: with so few people, each one weighs a lot in a percentage.`);
-    // 500 or more on the tier's count: no resident count on the card (Fátima, 142106).
+    expect(en.bandNote).toBe(`${census} residents (INE) · the parish’s own figures: with so few people, each one weighs a lot in a percentage.`);
+    // Over 10,000 residents: the band, no resident count on the card (Fátima, 142106).
     const fatima = parish('142106');
-    expect(shareCardModel({ record: fatima, recipes: meta.recipes, name: 'Fátima', municipalityName: 'Ourém', regionName: 'Santarém', locale: 'pt', censusPopulation: fatima.place!.census_population, publicationPopulation: fatima.place!.publication_population }).tierNote)
-      .toBe('Nível C · números da própria freguesia, a ler com mais cuidado.');
+    expect(shareCardModel({ record: fatima, recipes: meta.recipes, name: 'Fátima', municipalityName: 'Ourém', regionName: 'Santarém', locale: 'pt', censusPopulation: fatima.place!.census_population }).bandNote)
+      .toBe('Mais de 10\u00a0000 residentes (INE) · números da própria freguesia.');
   });
 
   it('names the município on every fact of a fallback record (synthetic)', () => {
     const model = shareCardModel({ record: asFallback(parish('010122'), 'Águeda'), recipes: meta.recipes, name: 'União das freguesias de Barrô e Aguada de Baixo', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'pt' });
     expect(model.facts).toHaveLength(3);
     expect(model.facts[0].text).toMatch(/^Pessoas com 65\+ em agregados privados que vivem sozinhas \(concelho de Águeda\): \d+,\d%$/);
-    expect(model.tierNote).toBeNull();
+    expect(model.bandNote).toBeNull();
     for (const fact of model.facts) {
       expect(fact.fallback).toBe(true);
       expect(fact.label).toContain('(concelho de Águeda)');
