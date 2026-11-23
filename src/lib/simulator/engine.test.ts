@@ -109,6 +109,15 @@ describe('blendSwing', () => {
     const ld = [[0.6, 0.3, 0.1], [0.4, 0.3, 0.3]];
     blendSwing(ln, ln, ld).forEach((row, i) => row.forEach((v, j) => expect(v).toBeCloseTo(ld[i][j], 12)));
   });
+
+  it('takes the uniform half alone in a circle where no list with national votes stood (the guard the Python lacks)', () => {
+    // Neither list had a vote in the second circle: no proportional half to blend.
+    const [, empty] = blendSwing([0.5, 0.5], [0.6, 0.4], [[0.6, 0.4], [0, 0]]);
+    expect(empty.every(Number.isFinite)).toBe(true);
+    // Uniform: max(0 + (0.5 − 0.6), 0) = 0 and 0 + (0.5 − 0.4) = 0.1, normalised.
+    expect(empty[0]).toBeCloseTo(0, 12);
+    expect(empty[1]).toBeCloseTo(1, 12);
+  });
 });
 
 describe('dhondt', () => {
