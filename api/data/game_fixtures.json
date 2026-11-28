@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "generated_at": "2026-11-28T14:05:11Z",
+  "generated_at": "2026-11-28T17:35:04Z",
   "n_matchdays": 34,
   "matchdays": [
     {
@@ -1577,8 +1577,8 @@
           "p_home": 0.3042,
           "p_draw": 0.3101,
           "p_away": 0.3857,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 0,
+          "away_goals": 2,
           "published_at": "2026-11-07T14:04:04.117253+00:00",
           "probs_source": "md11.json"
         },
@@ -1592,8 +1592,8 @@
           "p_home": 0.4541,
           "p_draw": 0.2603,
           "p_away": 0.2855,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 0,
+          "away_goals": 0,
           "published_at": "2026-11-07T14:04:04.117253+00:00",
           "probs_source": "md11.json"
         },
