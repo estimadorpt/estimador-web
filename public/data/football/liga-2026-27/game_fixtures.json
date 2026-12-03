@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "generated_at": "2026-11-29T23:04:55Z",
+  "generated_at": "2026-12-03T16:24:16Z",
   "n_matchdays": 34,
   "matchdays": [
     {
@@ -1658,21 +1658,6 @@
           "probs_source": "md11.json"
         },
         {
-          "id": "md12-benfica-vs-famalicao",
-          "home": "Benfica",
-          "away": "Famalicao",
-          "kickoff": "2026-11-30T20:15:00Z",
-          "kickoff_confirmed": true,
-          "locks_at": "2026-11-30T20:15:00Z",
-          "p_home": 0.7203,
-          "p_draw": 0.1748,
-          "p_away": 0.1049,
-          "home_goals": null,
-          "away_goals": null,
-          "published_at": "2026-11-07T14:04:04.117253+00:00",
-          "probs_source": "md11.json"
-        },
-        {
           "id": "md12-casa-pia-vs-sc-braga",
           "home": "Casa Pia",
           "away": "SC Braga",
@@ -1682,8 +1667,23 @@
           "p_home": 0.1516,
           "p_draw": 0.2192,
           "p_away": 0.6292,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 1,
+          "away_goals": 1,
+          "published_at": "2026-11-07T14:04:04.117253+00:00",
+          "probs_source": "md11.json"
+        },
+        {
+          "id": "md12-benfica-vs-famalicao",
+          "home": "Benfica",
+          "away": "Famalicao",
+          "kickoff": "2026-11-30T20:15:00Z",
+          "kickoff_confirmed": true,
+          "locks_at": "2026-11-30T20:15:00Z",
+          "p_home": 0.7203,
+          "p_draw": 0.1748,
+          "p_away": 0.1049,
+          "home_goals": 4,
+          "away_goals": 0,
           "published_at": "2026-11-07T14:04:04.117253+00:00",
           "probs_source": "md11.json"
         }
