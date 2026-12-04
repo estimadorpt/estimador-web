@@ -161,12 +161,17 @@ export function seatTotal(seats: ReadonlyArray<{ party: string; seats: number }>
   return parties.reduce((sum, p) => sum + (seats.find(s => s.party === p)?.seats ?? 0), 0);
 }
 
-/** Simulations laid out by one party's lead over another in votes, and who wins most seats in each. */
+/** Simulations laid out by one party's lead over another in votes, and which of the two wins more seats. */
 export interface LeadHistogram {
   a: string;
   b: string;
-  /** One bar per whole point of lead (a − b, in points), from the lowest to the highest. */
+  /**
+   * One bar per whole point of lead (a − b, in points), from the lowest to the highest; each draw
+   * counts for `a` or `b`, whichever wins more seats, or 'tie'.
+   */
   bins: Array<{ x: number; counts: Record<string, number> }>;
+  /** Over every draw: how often `a` wins more seats than `b`, `b` more than `a`, or they tie. */
+  share: Record<string, number>;
   /**
    * The lead in votes from which `a` wins more seats than `b` in at least half the simulations
    * (the lowest edge of the first such bar, in whole points; negative when `a` needs fewer votes);
@@ -178,10 +183,11 @@ export interface LeadHistogram {
 
 /**
  * The draws by `a`'s lead over `b` in national votes (each seat draw carries its votes as `vote`),
- * one bar per point, the tails folded into the end bars (the outer half per cent each side).
- * Each draw counts for the party with most seats, or 'tie'.
+ * one bar per point. The outer half per cent each side is left off the bars (folded into the end
+ * bars it drew a spike there) but counts in `share`. Only `a` and `b` matter: the chart answers
+ * which of the two wins more seats, whoever comes first overall.
  */
-export function leadHistogram(draws: readonly SeatDraw[], a: string, b: string, parties: readonly string[]): LeadHistogram | null {
+export function leadHistogram(draws: readonly SeatDraw[], a: string, b: string): LeadHistogram | null {
   const rows = draws
     .map(d => ({ d, vote: d.vote as unknown as Record<string, number> | undefined }))
     .filter((r): r is { d: SeatDraw; vote: Record<string, number> } => r.vote != null && r.vote[a] != null && r.vote[b] != null);
@@ -191,19 +197,21 @@ export function leadHistogram(draws: readonly SeatDraw[], a: string, b: string, 
   const lo = Math.floor(quantileSorted(sorted, 0.005));
   const hi = Math.floor(quantileSorted(sorted, 0.995));
   const bins = new Map<number, Record<string, number>>();
-  const beats = new Map<number, { yes: number; n: number }>();
-  for (let x = lo; x <= hi; x++) { bins.set(x, {}); beats.set(x, { yes: 0, n: 0 }); }
+  for (let x = lo; x <= hi; x++) bins.set(x, {});
+  const total: Record<string, number> = { [a]: 0, [b]: 0, tie: 0 };
   rows.forEach((r, i) => {
-    const x = Math.min(hi, Math.max(lo, Math.floor(leads[i])));
-    const who = leaderOf(r.d, parties);
-    const c = bins.get(x)!;
-    c[who] = (c[who] ?? 0) + 1;
-    const bt = beats.get(x)!;
-    bt.n++;
-    if (seatsOf(r.d, a) > seatsOf(r.d, b)) bt.yes++;
+    const sa = seatsOf(r.d, a);
+    const sb = seatsOf(r.d, b);
+    const who = sa > sb ? a : sb > sa ? b : 'tie';
+    total[who]++;
+    const c = bins.get(Math.floor(leads[i]));
+    if (c) c[who] = (c[who] ?? 0) + 1;
   });
   const list = [...bins.entries()].map(([x, counts]) => ({ x, counts }));
-  const crossing = [...beats.entries()].sort((p, q) => p[0] - q[0]).find(([, v]) => v.n >= 20 && v.yes / v.n >= 0.5);
-  const crossover = crossing ? crossing[0] : null;
-  return { a, b, bins: list, crossover, draws: rows.length };
+  const crossing = list.find(({ counts }) => {
+    const n = (counts[a] ?? 0) + (counts[b] ?? 0) + (counts.tie ?? 0);
+    return n >= 20 && (counts[a] ?? 0) / n >= 0.5;
+  });
+  const share = Object.fromEntries(Object.entries(total).map(([k, v]) => [k, v / rows.length]));
+  return { a, b, bins: list, share, crossover: crossing ? crossing.x : null, draws: rows.length };
 }

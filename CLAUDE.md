@@ -810,8 +810,12 @@ test pins a value.
   of its range and drew the margin in the party's pale colour, a second language beside the yellow band. Seats lead the
   Resumo page and the homepage hero as `SeatTable`, every margin on one ruler. Do not bring the columns back):
   - **Poll line ends** print the page's own vote shares (`PollingChart` `endValues`), so the chart and the figures agree.
-  - **`LeadHistogram`** (Deputados): every simulation by the leader's lead over the runner-up in votes, coloured by who
-    wins most seats, with the shares in a legend above. It needs each seat draw's national vote shares, which the export
+  - **`LeadHistogram`** (Deputados): every simulation by the leader's lead over the runner-up in votes, coloured by which
+    of the two wins more seats (two colours and seat ties only: the first version coloured by who comes first overall,
+    AD included, and the owner found it hard to read, 4 December 2026), with the two shares in a legend above, a kicker
+    ("PS contra Chega") so those shares are not read as first place, and a note with a leader line on the bar beside the
+    tie in votes where the party behind on votes still wins more seats. The outer half per cent each side is left off
+    the bars, not folded into the end bars. The page's h1 names a third party's chance of first place from 5%. It needs each seat draw's national vote shares, which the export
     writes as `vote` on every row of the build-only seat file (estimador-elections `attach_vote_shares`); without them the
     page falls back to the plain odds. `leadHistogram` and `leadTitle` (the lead in votes from which the leader wins more seats than the runner-up).
 - **Círculos** (rebuilt 4 December 2026, owner's choice on a decision card; the archive's `DistrictSummary` cards spoke

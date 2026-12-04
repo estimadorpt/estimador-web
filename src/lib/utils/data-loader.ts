@@ -246,7 +246,7 @@ export async function loadLegislativeNowcast() {
       // The two parties most often first, and the simulations by the first's lead over the second.
       leadHistogram: (() => {
         const [a, b] = Object.entries(summary.first).sort((x, y) => y[1] - x[1]).map(([p]) => p);
-        return a && b ? leadHistogram(draws, a, b, order) : null;
+        return a && b ? leadHistogram(draws, a, b) : null;
       })(),
       districtForecast,
       contestedSeats,

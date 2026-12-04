@@ -58,7 +58,8 @@ describe('nowcast headings', () => {
     expect(trendTitle([{ party: 'AD', change: -0.5 }], '2025', 'pt')).toBe('As sondagens desde as eleições de 2025');
     expect(gapTitle([{ name: 'Intercampus', polls: 15, gap: { AD: -3.4, PS: -1.8 }, above: { AD: 0, PS: 2 } }], 'pt')).toBe('A Intercampus dá sempre menos à AD do que a estimativa: 3,4 pontos, em média');
     expect(gapTitle([{ name: 'Intercampus', polls: 3, gap: { AD: -3.4 }, above: { AD: 0 } }], 'pt')).toBe('Nenhuma empresa se afasta muito da estimativa');
-    expect(firstTitle({ PS: 0.526, CH: 0.347, AD: 0.104 }, 'pt')).toBe('O PS tem 53% de hipóteses de eleger mais deputados; o Chega, 35%');
+    expect(firstTitle({ PS: 0.526, CH: 0.347, AD: 0.104 }, 'pt')).toBe('O PS tem 53% de hipóteses de eleger mais deputados; o Chega, 35%; a AD, 10%');
+    expect(firstTitle({ PS: 0.6, CH: 0.37, AD: 0.03 }, 'pt')).toBe('O PS tem 60% de hipóteses de eleger mais deputados; o Chega, 37%');
     expect(emigrationTitle(0.0545, ['2024', '2025'], 'pt')).toBe('Repartir os 4 deputados da emigração como em 2024 ou em 2025 muda o vencedor uma vez em vinte');
     expect(emigrationTitle(0.004, ['2024', '2025'], 'pt')).toBe('Repartir os 4 deputados da emigração como em 2024 ou em 2025 quase nunca muda o vencedor');
   });
@@ -112,9 +113,12 @@ describe('the lead histogram', () => {
   }) as unknown as SeatDraw[];
 
   it('bins the simulations by lead and finds where the result settles', () => {
-    const h = leadHistogram(draws, 'PS', 'CH', ['PS', 'CH', 'AD'])!;
+    const h = leadHistogram(draws, 'PS', 'CH')!;
     expect(h.draws).toBe(400);
     expect(h.bins.reduce((n, b) => n + Object.values(b.counts).reduce((x, y) => x + y, 0), 0)).toBe(400);
+    // Only the two parties (or a seat tie) colour the bars, whoever comes first overall.
+    expect(new Set(h.bins.flatMap(b => Object.keys(b.counts)))).toEqual(new Set(['PS', 'CH']));
+    expect(h.share.PS + h.share.CH + h.share.tie).toBeCloseTo(1, 9);
     expect(h.crossover).toBe(0);
     expect(leadTitle(h, 'pt')).toBe('Basta ao PS ter mais votos do que o Chega para eleger mais deputados');
     expect(leadTitle({ ...h, crossover: 1 }, 'pt')).toBe('Para eleger mais deputados do que o Chega, o PS precisa de cerca de um ponto de vantagem nos votos');
@@ -122,7 +126,14 @@ describe('the lead histogram', () => {
   });
 
   it('falls back when the seats do not follow the votes, and needs the votes', () => {
-    expect(leadTitle({ a: 'PS', b: 'CH', crossover: null }, 'pt')).toBe('Quem fica em primeiro, conforme a vantagem do PS sobre o Chega');
-    expect(leadHistogram(draws.map(d => ({ ...d, vote: undefined })), 'PS', 'CH', ['PS', 'CH', 'AD'])).toBeNull();
+    expect(leadTitle({ a: 'PS', b: 'CH', crossover: null }, 'pt')).toBe('Quem elege mais deputados, o PS ou o Chega, conforme a diferença nos votos');
+    expect(leadHistogram(draws.map(d => ({ ...d, vote: undefined })), 'PS', 'CH')).toBeNull();
+  });
+
+  it('leaves the outer tails off the bars instead of piling them into the end bars', () => {
+    const wide = Array.from({ length: 1000 }, (_, i) => ({ PS: 80, CH: 70, AD: 60, vote: { PS: 0.3 + (i === 999 ? 0.3 : (i % 20) / 1000), CH: 0.3, AD: 0.2 } })) as unknown as SeatDraw[];
+    const h = leadHistogram(wide, 'PS', 'CH')!;
+    expect(h.bins.at(-1)!.x).toBeLessThan(30);
+    expect(h.share.PS).toBe(1);
   });
 });

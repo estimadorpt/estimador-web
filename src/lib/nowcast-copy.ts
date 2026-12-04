@@ -229,9 +229,11 @@ export function firstTitle(first: Record<string, number>, locale: NowcastLocale)
   if (!two || one[1] > 0.99) {
     return locale === 'pt' ? `${Art(one[0])} tem ${pct(one[1])} de hipóteses de eleger mais deputados` : (one[1] > 0.99 ? `${partyName(one[0])} is more than 99% likely to win the most seats` : `${partyName(one[0])} has a ${pct(one[1])} chance of winning the most seats`);
   }
+  // A third party with 5% or more is named too: the chart below the heading shows only the first two.
+  const three = ranked[2] && ranked[2][1] >= 0.05 ? ranked[2] : null;
   return locale === 'pt'
-    ? `${Art(one[0])} tem ${pct(one[1])} de hipóteses de eleger mais deputados; ${art(two[0])}, ${pct(two[1])}`
-    : `${partyName(one[0])} has a ${pct(one[1])} chance of winning the most seats; ${partyName(two[0])}, ${pct(two[1])}`;
+    ? `${Art(one[0])} tem ${pct(one[1])} de hipóteses de eleger mais deputados; ${art(two[0])}, ${pct(two[1])}${three ? `; ${art(three[0])}, ${pct(three[1])}` : ''}`
+    : `${partyName(one[0])} has a ${pct(one[1])} chance of winning the most seats; ${partyName(two[0])}, ${pct(two[1])}${three ? `; ${partyName(three[0])}, ${pct(three[1])}` : ''}`;
 }
 
 /** The majorities block: which groups without Chega reach 116 almost always, and which almost never. */
@@ -267,8 +269,8 @@ export function leadTitle(h: { a: string; b: string; crossover: number | null },
   const x = h.crossover;
   if (x == null || x > 5 || x < -5) {
     return locale === 'pt'
-      ? `Quem fica em primeiro, conforme a vantagem ${deArt(h.a)} sobre ${art(h.b)}`
-      : `Who comes first, by ${partyName(h.a)}'s lead over ${partyName(h.b)}`;
+      ? `Quem elege mais deputados, ${art(h.a)} ou ${art(h.b)}, conforme a diferença nos votos`
+      : `Which wins more seats, ${partyName(h.a)} or ${partyName(h.b)}, by the gap in votes`;
   }
   if (x === 0) {
     return locale === 'pt'

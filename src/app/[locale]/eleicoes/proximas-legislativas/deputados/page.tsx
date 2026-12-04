@@ -5,7 +5,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { loadLegislativeNowcast, TWO_THIRDS } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
-import { emigrationTitle, firstTitle, leadTitle, majoritiesTitle, partyName } from '@/lib/nowcast-copy';
+import { art, deArt, emigrationTitle, firstTitle, leadTitle, majoritiesTitle, partyName } from '@/lib/nowcast-copy';
 import { groupLabel } from '@/lib/nowcast-overview';
 import { seatTotal } from '@/lib/nowcast-summary';
 import { Header } from '@/components/Header';
@@ -55,7 +55,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const nowcast = await loadLegislativeNowcast();
   if (!nowcast.available) notFound();
   const { file, seats, majorities, otherSums, twoThirds, patterns, leaderChange, patternYears, votes, leadHistogram: leadHist } = nowcast;
-  const histOutcomes = leadHist ? [...Object.entries(seats.first).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p), ...(seats.tie > 0 ? ['tie'] : [])] : [];
+  const histOutcomes = leadHist ? [leadHist.a, leadHist.b, ...((leadHist.share.tie ?? 0) >= 0.005 ? ['tie'] : [])] : [];
   const { run, previous } = file;
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
   const shortDate = (iso: string) => formatElectionShortDate(iso, locale);
@@ -90,18 +90,19 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
           <section aria-labelledby="primeiro-titulo" className="max-w-3xl">
             {leadHist ? (
               <>
-                <h2 id="primeiro-titulo" className="text-[21px] leading-[27px] text-ink">{leadTitle(leadHist, loc)}</h2>
+                <p className="text-[12.5px] text-graphite">{pt ? `${partyName(leadHist.a)} contra ${partyName(leadHist.b)}` : `${partyName(leadHist.a)} against ${partyName(leadHist.b)}`}</p>
+                <h2 id="primeiro-titulo" className="mt-0.5 text-[21px] leading-[27px] text-ink">{leadTitle(leadHist, loc)}</h2>
                 <div className="mt-3">
-                  <LeadHistogram h={leadHist} first={seats.first} tie={seats.tie} locale={locale} />
+                  <LeadHistogram h={leadHist} locale={locale} />
                 </div>
                 <ChartTable
-                  caption={pt ? 'Cenários por vantagem nos votos e quem elege mais deputados' : 'Scenarios by lead in votes and who wins most seats'}
+                  caption={pt ? `Por diferença nos votos: qual elege mais deputados, ${art(leadHist.a)} ou ${art(leadHist.b)}` : `By the gap in votes: which wins more seats, ${partyName(leadHist.a)} or ${partyName(leadHist.b)}`}
                   summaryLabel={pt ? 'Ver como tabela' : 'Show as a table'}
-                  columns={[pt ? 'Vantagem, pontos' : 'Lead, points', ...histOutcomes.map(o => (o === 'tie' ? (pt ? 'Empate' : 'Tie') : partyName(o))), pt ? 'Cenários' : 'Scenarios']}
+                  columns={[pt ? `Vantagem ${deArt(leadHist.a)}, pontos` : `${partyName(leadHist.a)} lead, points`, ...histOutcomes.map(o => (o === 'tie' ? (pt ? 'Empate' : 'Tie') : pt ? `${partyName(o)} elege mais` : `${partyName(o)} wins more`)), pt ? 'Probabilidade da diferença' : 'Chance of the gap']}
                   align={['left', ...histOutcomes.map(() => 'right' as const), 'right']}
                   rows={leadHist.bins.map(b => {
                     const n = Object.values(b.counts).reduce((x, y) => x + y, 0);
-                    return [`${edge(b.x)} ${pt ? 'a' : 'to'} ${edge(b.x + 1)}`, ...histOutcomes.map(o => (n ? `${Math.round((100 * (b.counts[o] ?? 0)) / n)}%` : '—')), String(n)];
+                    return [`${edge(b.x)} ${pt ? 'a' : 'to'} ${edge(b.x + 1)}`, ...histOutcomes.map(o => (n ? `${Math.round((100 * (b.counts[o] ?? 0)) / n)}%` : '—')), `${dec((100 * n) / leadHist.draws)}%`];
                   })}
                 />
               </>
