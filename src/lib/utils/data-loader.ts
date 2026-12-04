@@ -31,6 +31,7 @@ import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/l
 import { firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
+import type { SimulatorData } from '@/lib/simulator/engine';
 
 // Load data from the public directory
 export async function loadJsonData<T>(filename: string, subdirectory?: string): Promise<T> {
@@ -153,6 +154,23 @@ export async function loadParliamentaryArchive() {
 }
 
 export type ParliamentaryArchive = Awaited<ReturnType<typeof loadParliamentaryArchive>>;
+
+/**
+ * The 2025 result by circle for the seat simulator and the last-seat table
+ * (written by estimador-elections `src/simulator_export.py`). Small (about 7 KB),
+ * so the page passes it whole to the client component. Null when missing: the
+ * page then leaves both sections out.
+ */
+export async function loadSimulatorData(): Promise<SimulatorData | null> {
+  try {
+    return await loadJsonData<SimulatorData>('simulator.json', PARLIAMENTARY_DIR);
+  } catch (error) {
+    // validate-data requires the file, so this is a malformed or unreadable one: say so in the
+    // build log rather than drop both sections without a trace.
+    console.warn('[elections] simulator.json could not be read; the last-seat and simulator sections are left out.', error);
+    return null;
+  }
+}
 
 /**
  * Who could reach a majority without Chega, the question the page answers
