@@ -59,7 +59,6 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
           lede={pt
             ? `Muda a percentagem de cada partido, ou o voto de um grupo de eleitores (abstenção incluída), e o parlamento segue, círculo a círculo, pelo método de Hondt. Parte do resultado oficial de ${electionDate}, não de uma previsão, e não tem margem.`
             : `Change each party’s share, or the vote of a group of voters (abstention included), and the parliament follows, circle by circle, by the D’Hondt method. It starts from the official result of ${electionDate}, not from a forecast, and has no margin.`}
-          meta={<span>{pt ? `Eleição de ${electionDate}, mapa de mandatos de 2025` : `Election of ${electionDate}, 2025 seat map`}</span>}
         />
         <div className="mx-auto max-w-7xl space-y-8 px-4 pb-12 pt-2">
           <DataCard

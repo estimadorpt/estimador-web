@@ -408,7 +408,7 @@ export default async function ParliamentaryArchivePage({
                   : 'The seat simulator starts from these votes: change each party’s share, or the vote of a group of voters, and see the seats they would give.'}
               </p>
               <TextLink href="/eleicoes/simulador" locale={locale}>
-                {pt ? 'Abrir o simulador de mandatos' : 'Open the seat simulator'}{arrow}
+                {pt ? 'Abrir o simulador de mandatos' : 'Open the seat simulator'}<span aria-hidden="true">&nbsp;→</span>
               </TextLink>
             </div>
           </div>
