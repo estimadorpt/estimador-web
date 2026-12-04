@@ -71,6 +71,7 @@ export default async function NowcastDistrictsPage({ params }: { params: Promise
             contestedData={contestedSeats}
             closeLeadNote={closeLeadNote}
             headingLevel={3}
+            contestedShown={districtForecast.length}
             seatChangeBaseline={pt
               ? `Os +1 e −1 comparam cada partido com o seu número de deputados mais frequente nesse círculo, e não com ${prevYear}.`
               : `The +1 and −1 compare each party with its own most frequent seat count in that district, not with ${prevYear}.`}

@@ -56,7 +56,7 @@ the current one underlined in forced colours; the logo link is "estimador.pt —
 inicial" / "estimador.pt — home".
 
 The footer (`SiteFooter.tsx`, under a 2px ink rule) lists, under "Secções", População, Liga
-Portugal and "Eleições · arquivo" (one link to `/eleicoes/arquivo`, `footer.electionsArchive`),
+Portugal, "Próximas legislativas" (the live nowcast, `elections.navNowcast`) and "Eleições · arquivo" (one link to `/eleicoes/arquivo`, `footer.electionsArchive`),
 and Economia once it publishes; "O projeto" includes "Reutilizar e citar" (`/sobre#reutilizar`,
 `footer.reuse`); its blurb is the line (semibold), the descriptor and the reading rule (the
 three marks, see "Design Language"). The owner's name appears only in the footer's credit line
@@ -803,7 +803,8 @@ test pins a value.
   `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
 - **Sondagens**: the trend since 2025 with every poll as a dot, how each pollster compares with the estimate, every poll.
 - **Deputados**: first place, majorities, two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration
-  patterns, the small parties against proportionality.
+  patterns (the table's two columns are the two parties most often first, read from the figures), the small parties
+  against proportionality.
 - **El País-style charts** (owner's pick, 26 Nov 2026, after Kiko Llaneras's election thread; on 4 December 2026 the owner
   judged them over-indexed on El País, and the seat columns, `SeatBars`, were removed: they printed each figure at the top
   of its range and drew the margin in the party's pale colour, a second language beside the yellow band. Seats lead the
@@ -813,7 +814,7 @@ test pins a value.
     wins most seats, with the shares in a legend above. It needs each seat draw's national vote shares, which the export
     writes as `vote` on every row of the build-only seat file (estimador-elections `attach_vote_shares`); without them the
     page falls back to the plain odds. `leadHistogram` and `leadTitle` (the lead in votes from which the leader wins more seats than the runner-up).
-- **Círculos**: the existing `DistrictSummary` until the export carries district seat draws (planned: the contested seat in
+- **Círculos**: the existing `DistrictSummary`, with a card for every contested district (`contestedShown`; the archive keeps nine), until the export carries district seat draws (planned: the contested seat in
   each district, as in the owner's mock of 26 Nov 2026).
 - The homepage leads with it (`NowcastHero`, see "Homepage"), with the Resumo page's headline, standfirst and seat
   table (`nowcastOverview`, `src/lib/nowcast-overview.ts`, read by both).
