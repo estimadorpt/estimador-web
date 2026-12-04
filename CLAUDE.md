@@ -16,7 +16,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is also the order of what is live, and the site lists its sections in it everywhere: the
 header (Início, População, Liga Portugal, Eleições, Sobre; Economia joins only once it publishes),
-the footer's "Secções", the homepage, `/sobre`'s status list, `/metodologia` and the descriptor.
+the footer's "Secções", the homepage (under its lead, the live nowcast: see "Homepage"), `/sobre`'s
+status list, `/metodologia` and the descriptor.
 
 **One name for football: "Liga Portugal"** (both locales) for the section wherever it is
 named as a place on the site: the header item (`nav.sport`), its menu, the footer
@@ -55,7 +56,7 @@ the current one underlined in forced colours; the logo link is "estimador.pt —
 inicial" / "estimador.pt — home".
 
 The footer (`SiteFooter.tsx`, under a 2px ink rule) lists, under "Secções", População, Liga
-Portugal and "Eleições · arquivo" (one link to `/eleicoes/arquivo`, `footer.electionsArchive`),
+Portugal, "Próximas legislativas" (the live nowcast, `elections.navNowcast`) and "Eleições · arquivo" (one link to `/eleicoes/arquivo`, `footer.electionsArchive`),
 and Economia once it publishes; "O projeto" includes "Reutilizar e citar" (`/sobre#reutilizar`,
 `footer.reuse`); its blurb is the line (semibold), the descriptor and the reading rule (the
 three marks, see "Design Language"). The owner's name appears only in the footer's credit line
@@ -401,6 +402,18 @@ The site's live readings as instruments (`src/app/[locale]/page.tsx`, pieces in
 line as the page's h1 (`brandLine`, small), "Sobre o projeto", and on the right the reading rule.
 Then:
 
+- **Próximas legislativas**, the hero (`NowcastHero`, full width; owner's call, 4 December 2026:
+  "given that we have a legislativa nowcast, I think we need to make it the hero"): `ChannelHead`
+  ("Próximas legislativas", the estimate's date and the last poll's), the Resumo page's h1 as the
+  finding (`overviewTitle`) and its standfirst (`overviewLede`), the no-election-called line
+  (`home.nowcastNote`), then the seat table (`SeatTable` and its key, three fifths from `lg`:
+  every party's margin on one ruler, in the yellow band the reading rule above it defines; the
+  owner on the seat columns first shipped there, 4 December 2026: "over indexed on El País") and,
+  beside it, who could govern without Chega (`GovernBlock`, the Resumo page's own block), the
+  source line and one link to the whole estimate (`TextLink`). The finding is 34/46 and, from
+  `lg`, 56px: the one finding on the site above 46. The headline, standfirst, seat rows and source
+  line come from `nowcastOverview` (`src/lib/nowcast-overview.ts`), which the Resumo page also
+  reads, so the homepage never says something the page it links to does not.
 - **Liga Portugal** (`LigaInstrument`, two thirds of the first row from `lg`): `ChannelHead`
   ("Liga Portugal", serial "J8", "previsão de 11 out. 2026, 00:11"), the finding as a large
   display line (`titleFinding`), a standfirst with the count of seasons (`titleSeasons`), how many
@@ -417,19 +430,26 @@ Then:
   release counts from `meta.json` in one sentence (`home.populationText`), the no-margin sign and
   `HONESTY.synthetic` before any further figure, the parish search, today's Freguesia misteriosa
   and the open data as text links.
-- **Eleições** (`ElectionsPanel` standard variant): the live nowcast first when its files are there (its leader for most seats and the share of draws, `home.nowcast*`, linked to `/eleicoes/proximas-legislativas`), then the archive: one dated finding per election, read
+- **Eleições** (`ElectionsPanel` standard variant, serial "arquivo" while the nowcast leads,
+  the page passes it no nowcast): in the standard layout the live nowcast first when its files are there (the
+  estimated seats of the top three, `home.nowcast*`, linked to `/eleicoes/proximas-legislativas`), then the archive: one dated finding per election, read
   from its own files ("António José Seguro vencia a 2.ª volta em mais de 99% das simulações";
   "A AD elegia mais deputados do que qualquer outro partido em mais de 99% das simulações", from
   the 9 000 seat draws), each with a link to its archive page.
 - **Economia** appears only once it publishes (`EconomyPanel`); while it is in preparation the
   homepage says nothing about it. There are no shortcut chips, pills, paintings or status dots.
 
-Election mode is an editorial setting in `src/lib/config/homepage.ts` (`HOMEPAGE = { mode:
-'election', election: '<id>' }`; preview with `HOMEPAGE_MODE=election
-HOMEPAGE_ELECTION=presidential-2026 npm run build`): the configured election's lead panel comes
+What leads is an editorial setting in `src/lib/config/homepage.ts`. It ships as `HOMEPAGE = {
+mode: 'nowcast' }`: the hero above; when the nowcast's files are missing or fail the loader's
+checks, the build logs a warning and the page keeps the standard layout (the Liga and the
+population first, the nowcast inside the elections channel). `{ mode: 'standard' }` is that
+layout on purpose. Election mode (`{ mode: 'election', election: '<id>' }`; preview with
+`HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build`, and
+`HOMEPAGE_MODE=standard` or `nowcast` the same way): the configured election's lead panel comes
 first, then the same first row; an id without published data falls back to the standard layout
 with a build-log warning, and a past election is labelled an archived forecast. Every number on
-the page comes from the loaders; the copy lives under `home` in `messages/*.json`.
+the page comes from the loaders; the panels' copy lives under `home` in `messages/*.json`, the
+Liga instrument's and the hero's inline, as on their own pages.
 
 ## Economy section
 
@@ -771,30 +791,42 @@ test pins a value.
 - **The headings** (`src/lib/nowcast-copy.ts`): each is a rule over those figures with a fallback (`overviewTitle`,
   `overviewLede`, `governTitle`, `pollsTitle`, `trendTitle`, `gapTitle`, `firstTitle`, `majoritiesTitle`, `emigrationTitle`;
   `nowcast-copy.test.ts` holds the wording on fixtures, never on the live files). `partyName` writes Chega and Livre in full
-  (the seat bar and the trend's end labels use it too). Poll outlets come from the source link only when it is the outlet's own
+  (the parliament bar and the trend's end labels use it too). Poll outlets come from the source link only when it is the outlet's own
   site (`src/lib/nowcast-polls.ts`).
 - **Resumo**: the h1 (who leads on seats, the largest change the margin does not cover), the standfirst (top three seats, the
   majority, the odds of first place in words), the seat table (`SeatTable`: seats, 90% band with the 2025 square and the 116
   line for parties of 20 seats or more, the change since 2025, the vote share), the three latest polls as published, who can
   govern without Chega (`ParliamentBar` and the sums; the sums with Chega folded under "E com o Chega?", owner: a coalition with
-  Chega is close to impossible, so they never lead), the method folded at `#metodo`.
+  Chega is close to impossible, so they never lead), the method folded at `#metodo`. That block is
+  `GovernBlock` (`src/components/nowcast/GovernBlock.tsx`), shared with the homepage hero; its heading and its
+  rows are decided by the same figures, the estimated seats the rows print (`governSums` in
+  `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
 - **Sondagens**: the trend since 2025 with every poll as a dot, how each pollster compares with the estimate, every poll.
 - **Deputados**: first place, majorities, two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration
-  patterns, the small parties against proportionality.
-- **El País-style charts** (owner's pick, 26 Nov 2026, after Kiko Llaneras's election thread):
-  - **`SeatBars`** (`src/components/nowcast/SeatBars.tsx`, top of Resumo): one column per party, the party's colour up to
-    the low end of the 90% range, the same colour pale up to the high end, an ink line at the central figure, a black square
-    at 2025, the figure on top and the range and change under the name. It is the one place the margin is drawn in the
-    party's pale colour instead of the yellow band (yellow blocks that size drowned the parties); the seat table is its twin,
-    folded.
+  patterns (the table's two columns are the two parties most often first, read from the figures), the small parties
+  against proportionality.
+- **El País-style charts** (owner's pick, 26 Nov 2026, after Kiko Llaneras's election thread; on 4 December 2026 the owner
+  judged them over-indexed on El País, and the seat columns, `SeatBars`, were removed: they printed each figure at the top
+  of its range and drew the margin in the party's pale colour, a second language beside the yellow band. Seats lead the
+  Resumo page and the homepage hero as `SeatTable`, every margin on one ruler. Do not bring the columns back):
   - **Poll line ends** print the page's own vote shares (`PollingChart` `endValues`), so the chart and the figures agree.
   - **`LeadHistogram`** (Deputados): every simulation by the leader's lead over the runner-up in votes, coloured by who
     wins most seats, with the shares in a legend above. It needs each seat draw's national vote shares, which the export
     writes as `vote` on every row of the build-only seat file (estimador-elections `attach_vote_shares`); without them the
     page falls back to the plain odds. `leadHistogram` and `leadTitle` (the lead in votes from which the leader wins more seats than the runner-up).
-- **Círculos**: the existing `DistrictSummary` until the export carries district seat draws (planned: the contested seat in
-  each district, as in the owner's mock of 26 Nov 2026).
-- The homepage's elections channel shows the same estimated seats (`home.nowcastFinding`).
+- **Círculos** (rebuilt 4 December 2026, owner's choice on a decision card; the archive's `DistrictSummary` cards spoke
+  ENSC and "limiar" and never showed the change since 2025): one table of the 20 districts (`DistrictTable`,
+  `src/components/nowcast/DistrictTable.tsx`; a block per district on phones), most open first: the two parties ahead in
+  votes, the most likely change since the last election, and the seats that are open (each party's chance of at least
+  one seat more, or one fewer, than its own most likely number, from 20%, two parties a line). The rows, the tally and the
+  h1 are `districtRows`, `districtTally` and `districtsTitle` (`src/lib/nowcast-districts.ts`, tested on invented
+  districts). What the files hold: `contested_summary.json`'s `delta_previous` is each district's single most frequent
+  allocation minus the last election's, so the districts do not add up to the national estimate (the page's key says so;
+  never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
+  frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
+  contested seat in each district, as in the owner's mock of 26 Nov 2026).
+- The homepage leads with it (`NowcastHero`, see "Homepage"), with the Resumo page's headline, standfirst and seat
+  table (`nowcastOverview`, `src/lib/nowcast-overview.ts`, read by both).
 
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one forest ink on every cell, the red and blue ramps capped where it still reaches 4.5:1, `election-heatmap.test.ts` sweeps them)

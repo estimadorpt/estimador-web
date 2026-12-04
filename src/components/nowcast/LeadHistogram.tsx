@@ -1,5 +1,5 @@
 import { partyColors } from '@/lib/config/colors';
-import { partyName } from '@/lib/nowcast-copy';
+import { art, deArt, partyName } from '@/lib/nowcast-copy';
 import type { LeadHistogram as LeadHistogramData } from '@/lib/nowcast-summary';
 
 const colour = (p: string) => (p === 'tie' ? '#b5b5b5' : partyColors[p as keyof typeof partyColors] ?? '#5e5e5e');
@@ -38,7 +38,7 @@ export function LeadHistogram({ h, first, tie, locale }: { h: LeadHistogramData;
         <span>{pt ? `${partyName(h.a)} à frente` : `${partyName(h.a)} ahead`} →</span>
       </div>
       <div className="relative mt-1 h-[180px] border-b border-ink sm:h-[220px]" role="img" aria-label={pt
-        ? `Cenários conforme a vantagem ${h.a === 'AD' ? 'da' : 'do'} ${partyName(h.a)} sobre ${h.b === 'AD' ? 'a' : 'o'} ${partyName(h.b)} nos votos; a cor diz quem elege mais deputados. ${outcomes.map(o => `${name(o)}: ${pct(share(o))}`).join('; ')}.`
+        ? `Cenários conforme a vantagem ${deArt(h.a)} sobre ${art(h.b)} nos votos; a cor diz quem elege mais deputados. ${outcomes.map(o => `${name(o)}: ${pct(share(o))}`).join('; ')}.`
         : `Scenarios by ${partyName(h.a)}'s lead over ${partyName(h.b)} in votes, coloured by who wins most seats. ${outcomes.map(o => `${name(o)}: ${pct(share(o))}`).join('; ')}.`}>
         <div className="absolute inset-0 flex items-end gap-px" aria-hidden="true">
           {h.bins.map(b => (
@@ -56,7 +56,7 @@ export function LeadHistogram({ h, first, tie, locale }: { h: LeadHistogramData;
       </div>
       <figcaption className="mt-1 text-[12.5px] text-graphite">
         {pt
-          ? `Vantagem ${h.a === 'AD' ? 'da' : 'do'} ${partyName(h.a)} sobre ${h.b === 'AD' ? 'a' : 'o'} ${partyName(h.b)} nos votos, em pontos. A cor mostra quem elege mais deputados.`
+          ? `Vantagem ${deArt(h.a)} sobre ${art(h.b)} nos votos, em pontos. A cor mostra quem elege mais deputados.`
           : `${partyName(h.a)}'s lead over ${partyName(h.b)} in votes, in points. The colour shows who wins most seats.`}
       </figcaption>
     </figure>

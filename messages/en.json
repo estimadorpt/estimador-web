@@ -306,7 +306,7 @@
     "electionsFindingSeats": "{party} won more seats than any other party in {p} of the simulations",
     "electionsUncertainty": "Every estimate carries its credible interval.",
     "electionsForecastAsOf": "forecast of {date}",
-    "electionsLeadRunoffLabel": "Runoff on {date} · of the valid vote · {interval}",
+    "electionsLeadRunoffLabel": "Runoff on {date}, of the valid vote, {interval}",
     "moreMethodology": "Methodology for each section",
     "moreArticle": "Latest analysis",
     "electionsForecastRunoff": "forecast of {date} for the runoff",

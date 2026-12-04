@@ -6,6 +6,7 @@ import { setRequestLocale } from '@/i18n/request-locale';
 import { loadLegislativeNowcast, TWO_THIRDS } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
 import { emigrationTitle, firstTitle, leadTitle, majoritiesTitle, partyName } from '@/lib/nowcast-copy';
+import { groupLabel } from '@/lib/nowcast-overview';
 import { seatTotal } from '@/lib/nowcast-summary';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
@@ -63,10 +64,14 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const source = { polls: file.polls.length, from: longDate(firstPoll?.fieldwork_end ?? previous.date), to: longDate(run.last_poll), locale };
   const emigrationNote = pt ? `Os 4 deputados da emigração repartidos como em ${patternYears.join(' e ')}.` : `The 4 emigration seats shared out as in ${patternYears.join(' and ')}.`;
   const ranked = Object.entries(seats.first).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]);
-  const label = (parties: readonly string[]) => (parties.length > 3 ? (pt ? 'Esquerda' : 'The left') : parties.map(partyName).join(pt ? ' e ' : ' and '));
+  const label = (parties: readonly string[]) => (parties.length > 3 ? (pt ? 'Esquerda' : 'The left') : groupLabel(parties, locale));
   const smallSeats = seatTotal(seats.seats, SMALL);
   const smallVotes = SMALL.reduce((sum, p) => sum + (votes[p] ?? 0), 0);
   const proportional = Math.round((smallVotes / 100) * 230);
+  /** A bar's edge in the histogram's twin: "+3", "−2", and a plain "0". */
+  const edge = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
+  // The emigration table's two columns: the two parties most often first, read from the figures.
+  const [firstA, firstB] = ranked.map(([p]) => p);
 
 
   return (
@@ -96,7 +101,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                   align={['left', ...histOutcomes.map(() => 'right' as const), 'right']}
                   rows={leadHist.bins.map(b => {
                     const n = Object.values(b.counts).reduce((x, y) => x + y, 0);
-                    return [`${b.x >= 0 ? '+' : '−'}${Math.abs(b.x)} ${pt ? 'a' : 'to'} ${b.x + 1 >= 0 ? '+' : '−'}${Math.abs(b.x + 1)}`, ...histOutcomes.map(o => (n ? `${Math.round((100 * (b.counts[o] ?? 0)) / n)}%` : '—')), String(n)];
+                    return [`${edge(b.x)} ${pt ? 'a' : 'to'} ${edge(b.x + 1)}`, ...histOutcomes.map(o => (n ? `${Math.round((100 * (b.counts[o] ?? 0)) / n)}%` : '—')), String(n)];
                   })}
                 />
               </>
@@ -131,7 +136,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                 <caption className="sr-only">{pt ? 'Hipóteses das somas com o Chega.' : 'The chances of the sums with Chega.'}</caption>
                 <tbody>
                   {otherSums.map(m => <ProbRow key={m.parties.join('+')} label={pt ? `${label(m.parties)}, maioria` : `${label(m.parties)}, majority`} parties={m.parties} p={m.reach} locale={locale} />)}
-                  <ProbRow label={pt ? 'AD, Chega e IL, dois terços' : 'AD, Chega and IL, two-thirds'} parties={['AD', 'CH', 'IL']} p={twoThirds.right.reach} locale={locale} />
+                  <ProbRow label={pt ? `${label(['AD', 'IL', 'CH'])}, dois terços` : `${label(['AD', 'IL', 'CH'])}, two-thirds`} parties={['AD', 'IL', 'CH']} p={twoThirds.right.reach} locale={locale} />
                 </tbody>
               </table>
             </Disclosure>
@@ -139,20 +144,24 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
 
           <Block kicker={pt ? 'Emigração, 4 deputados' : 'Emigration, 4 seats'} title={emigrationTitle(leaderChange, patternYears, loc)}>
             <table className="mt-3 w-full border-collapse border-t border-ink text-[14.5px]">
-              <caption className="sr-only">{pt ? 'Hipóteses de o PS e o Chega ficarem em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of PS and Chega coming first, depending on how the emigration seats are shared out.'}</caption>
+              <caption className="sr-only">{firstB
+                ? (pt ? 'Hipóteses de os dois partidos mais vezes à frente ficarem em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of the two parties most often ahead coming first, depending on how the emigration seats are shared out.')
+                : (pt ? 'Hipóteses de o partido mais vezes à frente ficar em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of the party most often ahead coming first, depending on how the emigration seats are shared out.')}</caption>
               <thead>
                 <tr className="border-b border-grid text-[12.5px] text-graphite">
                   <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Se os 4 deputados se repartirem como em' : 'If the 4 seats are shared out as in'}</th>
-                  <th scope="col" className="text-right font-normal">{pt ? 'PS em 1.º' : 'PS first'}</th>
-                  <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Chega em 1.º' : 'Chega first'}</th>
+                  {[firstA, firstB].filter(Boolean).map((party, i) => (
+                    <th key={party} scope="col" className={`${i ? 'pl-3 ' : ''}text-right font-normal`}>{pt ? `${partyName(party)} em 1.º` : `${partyName(party)} first`}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {patterns.map(p => (
                   <tr key={p.pattern} className="border-b border-grid">
                     <th scope="row" className="py-1.5 text-left font-normal text-ink">{p.year} <span className="text-graphite">({PATTERN_SEATS[p.year] ?? ''})</span></th>
-                    <td className="text-right tabular-nums text-ink">{Math.round(100 * (p.outright.PS ?? 0))}%</td>
-                    <td className="pl-3 text-right tabular-nums text-ink">{Math.round(100 * (p.outright.CH ?? 0))}%</td>
+                    {[firstA, firstB].filter(Boolean).map((party, i) => (
+                      <td key={party} className={`${i ? 'pl-3 ' : ''}text-right tabular-nums text-ink`}>{Math.round(100 * (p.outright[party] ?? 0))}%</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
