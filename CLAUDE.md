@@ -406,7 +406,9 @@ Then:
   "given that we have a legislativa nowcast, I think we need to make it the hero"): `ChannelHead`
   ("Próximas legislativas", the estimate's date and the last poll's), the Resumo page's h1 as the
   finding (`overviewTitle`) and its standfirst (`overviewLede`), the no-election-called line
-  (`home.nowcastNote`), then `SeatBars` with its table twin folded (three fifths from `lg`) and,
+  (`home.nowcastNote`), then the seat table (`SeatTable` and its key, three fifths from `lg`:
+  every party's margin on one ruler, in the yellow band the reading rule above it defines; the
+  owner on the seat columns first shipped there, 4 December 2026: "over indexed on El País") and,
   beside it, who could govern without Chega (`GovernBlock`, the Resumo page's own block), the
   source line and one link to the whole estimate (`TextLink`). The finding is 34/46 and, from
   `lg`, 56px: the one finding on the site above 46. The headline, standfirst, seat rows and source
