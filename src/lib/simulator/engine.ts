@@ -1,5 +1,5 @@
 /**
- * The seat simulator's engine ("Mover votos", /eleicoes/legislativas): national votes in,
+ * The seat simulator's engine ("Mover votos", /eleicoes/simulador): national votes in,
  * seats per circle out, with the last seat of every circle.
  *
  * It starts from the 2025 result (`public/data/elections/parliamentary-2025/simulator.json`,

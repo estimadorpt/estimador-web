@@ -67,6 +67,7 @@ export function Header() {
     electionsArchive: t('elections.navArchiveGuide'),
     electionsPresidential: t('elections.navPresidential'),
     electionsNowcast: t('elections.navNowcast'),
+    electionsSimulator: t('elections.navSimulator'),
     electionsParliamentary: t('elections.navParliamentary'),
     electionsMethodology: t('elections.navMethodology'),
     economics: t('nav.economics'),

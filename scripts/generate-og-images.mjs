@@ -81,6 +81,17 @@ const COPY = {
       { label: 'Freguesias', value: parishes, note: 'INE, Censos 2021' },
     ],
     populationFooter: (version) => `Versão ${version} · CC BY-NC 4.0, dados do INE CC BY 4.0`,
+    simulatorSection: 'Simulador de mandatos',
+    simulatorAside: (date) => `eleição de ${date}`,
+    simulatorStatement: 'Muda o voto de 2025 e vê o parlamento que daria',
+    simulatorCaveat: 'Cenário, não previsão: o resultado oficial com os votos que mudares, sem margem.',
+    simulatorRegister: (seats, circles, groups) => [
+      { label: 'Deputados', value: seats },
+      { label: 'Círculos', value: circles },
+      { label: 'Grupos de eleitores', value: groups, note: 'INE, Censos 2021' },
+    ],
+    simulatorFooter: 'Resultados oficiais (SGMAI), contas estimador.pt',
+    simulatorAlt: (statement, date) => `Simulador de mandatos, sobre a eleição de ${date}: ${statement}.`,
   },
   en: {
     brandHeadline: BRAND_COPY.line.en,
@@ -116,6 +127,17 @@ const COPY = {
       { label: 'Parishes', value: parishes, note: 'INE, 2021 Census' },
     ],
     populationFooter: (version) => `Version ${version} · CC BY-NC 4.0, INE data CC BY 4.0`,
+    simulatorSection: 'Seat simulator',
+    simulatorAside: (date) => `election of ${date}`,
+    simulatorStatement: 'Change the 2025 vote and see the parliament it would give',
+    simulatorCaveat: 'A scenario, not a forecast: the official result with the votes you change, with no margin.',
+    simulatorRegister: (seats, circles, groups) => [
+      { label: 'Seats', value: seats },
+      { label: 'Circles', value: circles },
+      { label: 'Groups of voters', value: groups, note: 'INE, 2021 Census' },
+    ],
+    simulatorFooter: 'Official results (SGMAI), estimador.pt calculations',
+    simulatorAlt: (statement, date) => `Seat simulator, on the election of ${date}: ${statement}.`,
   },
 };
 
@@ -124,6 +146,7 @@ const SITE_PATH = {
   liga: '/desporto/liga',
   economy: '/economia',
   population: '/populacao',
+  simulator: '/eleicoes/simulador',
 };
 
 /**
@@ -230,6 +253,17 @@ function populationMeta() {
   const latest = releases.at(-1);
   const file = latest && path.join(dir, latest, 'meta.json');
   return file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+/**
+ * The seat simulator's two files, as the page reads them (written by estimador-elections
+ * `src/simulator_export.py` and `src/simulator_groups_export.py`), or null without the first.
+ */
+function simulatorData() {
+  const dir = path.join(PUBLIC_DIR, 'data', 'elections', 'parliamentary-2025');
+  const read = name => (fs.existsSync(path.join(dir, name)) ? JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) : null);
+  const results = read('simulator.json');
+  return results?.circles?.length ? { results, groups: read('simulator-groups.json') } : null;
 }
 
 /* --------------------------------------------------------------- cards ---- */
@@ -367,6 +401,30 @@ function populationCard(meta, locale) {
   return { node, alt: copy.populationAlt(midSentence(statement), meta.release_version, date) };
 }
 
+/**
+ * The simulator page's card: what the reader does there, the no-margin sign beside the words
+ * that say it is a scenario on the 2025 result, and what it works on (seats, circles and, when
+ * the group file is there, the groups of voters), all read from the files the page reads.
+ */
+function simulatorCard({ results, groups }, locale) {
+  const copy = COPY[locale];
+  const seats = results.circles.reduce((sum, circle) => sum + circle.seats, 0);
+  const groupCount = groups?.sex && groups?.age && groups?.edu ? groups.sex.length * groups.age.length * groups.edu.length : 0;
+  const register = copy.simulatorRegister(formatCount(seats, locale), formatCount(results.circles.length, locale), formatCount(groupCount, locale))
+    .filter(item => item.value !== '0');
+  const date = formatDate(results.election, locale);
+  const node = populationLayout({
+    head: { title: copy.simulatorSection, aside: copy.simulatorAside(date) },
+    statement: copy.simulatorStatement,
+    caveat: copy.simulatorCaveat,
+    register,
+    footerLeft: copy.simulatorFooter,
+    footerRight: printedUrl(locale, SITE_PATH.simulator),
+  });
+  const statement = copy.simulatorStatement;
+  return { node, alt: copy.simulatorAlt(`${statement[0].toLowerCase()}${statement.slice(1)}`, date) };
+}
+
 /* --------------------------------------------------------------- output --- */
 
 const CARD_FILE = /^og-image-.+-[0-9a-f]{8}\.png$/;
@@ -489,6 +547,7 @@ async function main() {
   const liga = latestLigaMatchday();
   const economy = economyDashboard();
   const population = populationMeta();
+  const simulator = simulatorData();
   const economyIsPublished = economyPublished();
   const manifestPath = path.join(PUBLIC_DIR, 'og-manifest.json');
   const committed = readManifest(manifestPath);
@@ -514,6 +573,7 @@ async function main() {
       liga ? [SITE_PATH.liga, ligaCard(liga, locale), `og-image-liga-${locale}`] : null,
       economy ? [SITE_PATH.economy, economyCard(economy, locale, economyIsPublished), `og-image-economia-${locale}`] : null,
       population ? [SITE_PATH.population, populationCard(population, locale), `og-image-populacao-${locale}`] : null,
+      simulator ? [SITE_PATH.simulator, simulatorCard(simulator, locale), `og-image-simulador-${locale}`] : null,
     ].filter(Boolean);
 
     for (const [route, card, basename] of sections) {

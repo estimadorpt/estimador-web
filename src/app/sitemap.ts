@@ -48,6 +48,7 @@ const ROUTE_HINTS: Record<string, { changeFrequency: Frequency; priority: number
   '/eleicoes/legislativas': { changeFrequency: 'yearly', priority: 0.7 },
   '/eleicoes/legislativas/mapa': { changeFrequency: 'yearly', priority: 0.6 },
   '/eleicoes/arquivo': { changeFrequency: 'yearly', priority: 0.6 },
+  '/eleicoes/simulador': { changeFrequency: 'yearly', priority: 0.7 },
   '/artigos': { changeFrequency: 'weekly', priority: 0.7 },
   '/sobre': { changeFrequency: 'monthly', priority: 0.5 },
   '/metodologia': { changeFrequency: 'monthly', priority: 0.5 },
