@@ -407,8 +407,9 @@ Then:
   ("Próximas legislativas", the estimate's date and the last poll's), the Resumo page's h1 as the
   finding (`overviewTitle`) and its standfirst (`overviewLede`), the no-election-called line
   (`home.nowcastNote`), then `SeatBars` with its table twin folded (three fifths from `lg`) and,
-  beside it, who could govern without Chega (`governTitle`, `ParliamentBar`, the sums), the
-  source line and one link to the whole estimate. The headline, standfirst, seat rows and source
+  beside it, who could govern without Chega (`GovernBlock`, the Resumo page's own block), the
+  source line and one link to the whole estimate (`TextLink`). The finding is 34/46 and, from
+  `lg`, 56px: the one finding on the site above 46. The headline, standfirst, seat rows and source
   line come from `nowcastOverview` (`src/lib/nowcast-overview.ts`), which the Resumo page also
   reads, so the homepage never says something the page it links to does not.
 - **Liga Portugal** (`LigaInstrument`, two thirds of the first row from `lg`): `ChannelHead`
@@ -428,7 +429,7 @@ Then:
   `HONESTY.synthetic` before any further figure, the parish search, today's Freguesia misteriosa
   and the open data as text links.
 - **Eleições** (`ElectionsPanel` standard variant, serial "arquivo" while the nowcast leads,
-  `nowcastAbove`): in the standard layout the live nowcast first when its files are there (the
+  the page passes it no nowcast): in the standard layout the live nowcast first when its files are there (the
   estimated seats of the top three, `home.nowcast*`, linked to `/eleicoes/proximas-legislativas`), then the archive: one dated finding per election, read
   from its own files ("António José Seguro vencia a 2.ª volta em mais de 99% das simulações";
   "A AD elegia mais deputados do que qualquer outro partido em mais de 99% das simulações", from
@@ -794,7 +795,11 @@ test pins a value.
   majority, the odds of first place in words), the seat table (`SeatTable`: seats, 90% band with the 2025 square and the 116
   line for parties of 20 seats or more, the change since 2025, the vote share), the three latest polls as published, who can
   govern without Chega (`ParliamentBar` and the sums; the sums with Chega folded under "E com o Chega?", owner: a coalition with
-  Chega is close to impossible, so they never lead), the method folded at `#metodo`.
+  Chega is close to impossible, so they never lead), the method folded at `#metodo`. That block is
+  `GovernBlock` (`src/components/nowcast/GovernBlock.tsx`), shared with the homepage hero; its heading and its
+  rows are decided by the same figures, the estimated seats the rows print (`governSums` in
+  `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
+  `SeatBars`' scale top is a multiple of 50 (`seatScaleTop`), so the middle gridline is a whole number of seats.
 - **Sondagens**: the trend since 2025 with every poll as a dot, how each pollster compares with the estimate, every poll.
 - **Deputados**: first place, majorities, two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration
   patterns, the small parties against proportionality.

@@ -207,3 +207,12 @@ export function leadHistogram(draws: readonly SeatDraw[], a: string, b: string, 
   const crossover = crossing ? crossing[0] : null;
   return { a, b, bins: list, crossover, draws: rows.length };
 }
+
+/**
+ * The seat chart's scale top (`SeatBars`): the highest range end or 2025 figure, rounded up to
+ * the next 50 seats, so the middle gridline is always a whole number of seats (a top of 125
+ * printed "62.5").
+ */
+export function seatScaleTop(rows: ReadonlyArray<{ hi: number; before: number | null }>): number {
+  return Math.max(50, Math.ceil(Math.max(...rows.map(r => Math.max(r.hi, r.before ?? 0))) / 50) * 50);
+}

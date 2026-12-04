@@ -1,12 +1,10 @@
 import { partyColors } from '@/lib/config/colors';
 import { partyName } from '@/lib/nowcast-copy';
+import { seatScaleTop } from '@/lib/nowcast-summary';
 import { formatSignedNumber } from '@/lib/typography';
 import type { SeatRowData } from './parts';
 
 const colour = (p: string) => partyColors[p as keyof typeof partyColors] ?? '#5e5e5e';
-
-/** The scale's top: the highest range end, rounded up to the next 25 seats. */
-const scaleTop = (rows: readonly SeatRowData[]) => Math.max(50, Math.ceil(Math.max(...rows.map(r => Math.max(r.hi, r.before ?? 0))) / 25) * 25);
 
 /**
  * One column per party, after El País's seat chart (Kiko Llaneras, 26 Nov 2026; the owner asked
@@ -18,7 +16,7 @@ const scaleTop = (rows: readonly SeatRowData[]) => Math.max(50, Math.ceil(Math.m
  */
 export function SeatBars({ rows, locale, label }: { rows: readonly SeatRowData[]; locale: string; label: string }) {
   const pt = locale !== 'en';
-  const top = scaleTop(rows);
+  const top = seatScaleTop(rows);
   const y = (v: number) => `${(Math.min(v, top) / top) * 100}%`;
   const grid = [0, top / 2, top];
   return (

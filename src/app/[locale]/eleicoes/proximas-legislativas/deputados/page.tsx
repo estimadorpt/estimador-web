@@ -6,6 +6,7 @@ import { setRequestLocale } from '@/i18n/request-locale';
 import { loadLegislativeNowcast, TWO_THIRDS } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
 import { emigrationTitle, firstTitle, leadTitle, majoritiesTitle, partyName } from '@/lib/nowcast-copy';
+import { groupLabel } from '@/lib/nowcast-overview';
 import { seatTotal } from '@/lib/nowcast-summary';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
@@ -63,7 +64,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const source = { polls: file.polls.length, from: longDate(firstPoll?.fieldwork_end ?? previous.date), to: longDate(run.last_poll), locale };
   const emigrationNote = pt ? `Os 4 deputados da emigração repartidos como em ${patternYears.join(' e ')}.` : `The 4 emigration seats shared out as in ${patternYears.join(' and ')}.`;
   const ranked = Object.entries(seats.first).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]);
-  const label = (parties: readonly string[]) => (parties.length > 3 ? (pt ? 'Esquerda' : 'The left') : parties.map(partyName).join(pt ? ' e ' : ' and '));
+  const label = (parties: readonly string[]) => (parties.length > 3 ? (pt ? 'Esquerda' : 'The left') : groupLabel(parties, locale));
   const smallSeats = seatTotal(seats.seats, SMALL);
   const smallVotes = SMALL.reduce((sum, p) => sum + (votes[p] ?? 0), 0);
   const proportional = Math.round((smallVotes / 100) * 230);

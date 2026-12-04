@@ -4,7 +4,7 @@ import { Action } from '@/components/brand/Action';
 import { ELECTION_ROUTES } from '@/lib/config/homepage';
 import { PARLIAMENTARY_2025_FORECAST_CUTOFF, PRESIDENTIAL_2026_SECOND_ROUND_DATE } from '@/lib/config/elections';
 import { credibleIntervalLabel, formatElectionLongDate, formatElectionPercent, formatElectionProbability } from '@/lib/election-display';
-import { loadForecastData, loadLegislativeNowcast, loadSecondRoundData } from '@/lib/utils/data-loader';
+import { loadForecastData, loadSecondRoundData, type LegislativeNowcast } from '@/lib/utils/data-loader';
 import { ChannelHead } from '@/components/instrument';
 import { likeliestWinner, mostSeats, partyWithArticle } from '@/lib/election-findings';
 import type { ElectionConfig } from '@/types';
@@ -25,13 +25,16 @@ export interface ElectionSnapshot {
  * Election mode: the selected election leads, with its real forecast date, its
  * state named carefully and one strong action; uncertainty stays visible.
  */
-export async function ElectionsPanel({ locale, variant, elections, current, nowcastAbove = false }: {
+export async function ElectionsPanel({ locale, variant, elections, current, nowcast = null }: {
   locale: string;
   variant: 'support' | 'lead';
   elections: ElectionConfig[];
   current?: { election: ElectionConfig; snapshot: ElectionSnapshot } | null;
-  /** The live nowcast leads the page (`NowcastHero`): this channel is then the archive alone. */
-  nowcastAbove?: boolean;
+  /**
+   * The live nowcast, as the page loaded it, to show first in this channel; null when the
+   * page already leads with it (`NowcastHero`), and the channel is then the archive alone.
+   */
+  nowcast?: LegislativeNowcast | null;
 }) {
   const t = await getTranslations({ locale, namespace: 'home' });
   const tSections = await getTranslations({ locale, namespace: 'sections' });
@@ -120,22 +123,21 @@ export async function ElectionsPanel({ locale, variant, elections, current, nowc
     return e.id === 'presidential-2026' ? t('electionsForecastRunoff', { date }) : t('electionsForecastAsOf', { date });
   };
 
-  // The live legislative nowcast leads the channel when its files are there and
-  // the page does not already lead with it; its finding is read from the seat
-  // draws like the archive's.
-  const nowcast = nowcastAbove ? { available: false as const } : await loadLegislativeNowcast();
-  // Its finding is the estimated seats of the top three, as on the page's table.
-  const nowcastLeader = nowcast.available ? nowcast.file.national[0]?.party ?? null : null;
+  // The live legislative nowcast leads the channel when the page hands it over
+  // with its files there; its finding is the estimated seats of the top three,
+  // as on its own page's table.
+  const live = nowcast?.available ? nowcast : null;
+  const nowcastLeader = live?.file.national[0]?.party ?? null;
 
   return (
     <section aria-labelledby="home-elections" className="min-w-0">
-      <ChannelHead id="home-elections" title={t('electionsKicker')} href={nowcast.available ? '/eleicoes/proximas-legislativas' : '/eleicoes/arquivo'} locale={locale} serial={nowcast.available ? undefined : tSections('archiveSection').toLowerCase()} />
-      {nowcast.available && nowcastLeader && (
+      <ChannelHead id="home-elections" title={t('electionsKicker')} href={live ? '/eleicoes/proximas-legislativas' : '/eleicoes/arquivo'} locale={locale} serial={live ? undefined : tSections('archiveSection').toLowerCase()} />
+      {live && nowcastLeader && (
         <div className="min-w-0 border-b border-rule py-3">
           <p className="text-[13px] text-graphite">
-            <span className="font-semibold text-ink">{t('nowcastTitle')}</span>{', '}{t('nowcastDate', { date: longDate(nowcast.file.run.as_of), poll: longDate(nowcast.file.run.last_poll) })}
+            <span className="font-semibold text-ink">{t('nowcastTitle')}</span>{', '}{t('nowcastDate', { date: longDate(live.file.run.as_of), poll: longDate(live.file.run.last_poll) })}
           </p>
-          <p className="disp mt-1 text-[22px] leading-[1.08] md:text-[24px]">{t('nowcastFinding', { seats: [...nowcast.parliament].sort((a, b) => b.seats - a.seats).slice(0, 3).map(r => `${partyName(r.party)} ${r.seats}`).join(', ') })}</p>
+          <p className="disp mt-1 text-[22px] leading-[1.08] md:text-[24px]">{t('nowcastFinding', { seats: [...live.parliament].sort((a, b) => b.seats - a.seats).slice(0, 3).map(r => `${partyName(r.party)} ${r.seats}`).join(', ') })}</p>
           <p className="mt-1 max-w-[70ch] text-[13px] text-graphite">{t('nowcastNote')}</p>
           <Link href="/eleicoes/proximas-legislativas" locale={locale} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline underline-offset-4">
             {t('nowcastOpen')}&nbsp;<span aria-hidden="true">→</span>

@@ -5,7 +5,9 @@
  * page it links to does not.
  */
 import { PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
-import { overviewLede, overviewTitle, partyName, type NowcastLocale } from '@/lib/nowcast-copy';
+import { majorityThreshold } from '@/lib/config/blocs';
+import { governTitle, overviewLede, overviewTitle, partyName, type NowcastLocale } from '@/lib/nowcast-copy';
+import { seatTotal } from '@/lib/nowcast-summary';
 import type { SeatRowData } from '@/components/nowcast/parts';
 import type { LegislativeNowcast } from '@/lib/utils/data-loader';
 
@@ -53,4 +55,21 @@ export function groupLabel(parties: readonly string[], locale: string): string {
   const and = locale === 'en' ? ' and ' : ' e ';
   const names = parties.map(partyName);
   return names.length > 1 ? `${names.slice(0, -1).join(', ')}${and}${names.at(-1)}` : names.join('');
+}
+
+/**
+ * Who could govern without Chega: each group's estimated seats and the heading over them.
+ * Both are decided by the same figures, the seats the rows print: the heading says a group
+ * "teria maioria" exactly when its sum reaches 116. (The heading used to count the share of
+ * draws that reach 116, which could name a group whose printed sum fell a seat short, or
+ * leave out one whose sum reached it.)
+ */
+export function governSums(
+  seats: ReadonlyArray<{ party: string; seats: number }>,
+  majorities: ReadonlyArray<{ parties: readonly string[] }>,
+  locale: string,
+): { sums: Array<{ parties: readonly string[]; total: number }>; title: string } {
+  const sums = majorities.map(m => ({ parties: m.parties, total: seatTotal(seats, m.parties) }));
+  const title = governTitle(sums.map(s => ({ parties: s.parties, reach: s.total >= majorityThreshold ? 1 : 0 })), locale === 'en' ? 'en' : 'pt');
+  return { sums, title };
 }

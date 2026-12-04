@@ -2,10 +2,9 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
-import { majorityThreshold } from '@/lib/config/blocs';
-import { loadLegislativeNowcast, NOWCAST_HOUSE_ORDER } from '@/lib/utils/data-loader';
+import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
-import { governTitle, partyName, trendTitle } from '@/lib/nowcast-copy';
+import { partyName, trendTitle } from '@/lib/nowcast-copy';
 import { groupLabel, nowcastOverview } from '@/lib/nowcast-overview';
 import { onModelBase } from '@/lib/legislative-nowcast';
 import { seatTotal } from '@/lib/nowcast-summary';
@@ -15,11 +14,11 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { TextLink } from '@/components/brand/TextLink';
 import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
-import { ParliamentBar } from '@/components/charts/ParliamentBar';
 import { PollingChart } from '@/components/charts/PollingChart';
 import { NowcastNav } from '@/components/nowcast/NowcastNav';
 import { NowcastSource, SeatKey, SeatTable, SumRow } from '@/components/nowcast/parts';
 import { SeatBars } from '@/components/nowcast/SeatBars';
+import { GovernBlock } from '@/components/nowcast/GovernBlock';
 
 const PATH = '/eleicoes/proximas-legislativas';
 
@@ -68,7 +67,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
     );
   }
 
-  const { file, seats, majorities, otherSums, votes } = nowcast;
+  const { file, seats, otherSums, votes } = nowcast;
   const { run, previous } = file;
   const shortDate = (iso: string) => formatElectionShortDate(iso, locale);
   const count = (n: number) => formatElectionNumber(n, locale);
@@ -82,8 +81,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
     Object.entries(onModelBase(poll.shares, file.parties)).filter(([, share]) => share > 0).map(([party, share]) => ({ date: poll.fieldwork_end, party, share })),
   );
 
-  // Who can govern without Chega, and the sums with it (folded: a coalition with Chega is not on the table).
-  const house = NOWCAST_HOUSE_ORDER.map(p => seats.seats.find(s => s.party === p)).filter((s): s is { party: string; seats: number } => s != null);
+  // Who can govern without Chega is GovernBlock; the sums with it are folded (a coalition with Chega is not on the table).
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
   const source = { polls: file.polls.length, from: longDate(firstPoll), to: longDate(run.last_poll), locale };
   const diag = run.diagnostics;
@@ -122,22 +120,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           </section>
 
           <section aria-labelledby="governar-titulo" className="max-w-2xl border-t border-ink pt-3">
-            <h2 id="governar-titulo" className="text-[21px] leading-[27px] text-ink">{governTitle(majorities, loc)}</h2>
-            <div className="mt-3">
-              <p className="mb-2 text-[12.5px] text-graphite">{pt ? 'Os 230 deputados, da esquerda para a direita' : 'The 230 seats, left to right'}</p>
-              <ParliamentBar
-                seats={house}
-                majority={majorityThreshold}
-                label={house.map(s => `${partyName(s.party)} ${s.seats}`).join(', ')}
-                majorityLabel={pt ? `${majorityThreshold} para a maioria` : `${majorityThreshold} for a majority`}
-                locale={locale}
-              />
-              <table className="mt-4 w-full border-collapse border-t border-ink">
-                <caption className="sr-only">{pt ? 'Deputados de cada soma de partidos sem o Chega, face aos 116 da maioria.' : 'Seats for each group of parties without Chega, against the 116 of a majority.'}</caption>
-                <tbody>
-                  {[...majorities].reverse().map(m => <SumRow key={m.parties.join('+')} parties={m.parties} label={groupLabel(m.parties, locale)} total={seatTotal(seats.seats, m.parties)} locale={locale} />)}
-                </tbody>
-              </table>
+            <GovernBlock nowcast={nowcast} locale={locale} heading="h2" headingId="governar-titulo" headingClassName="text-[21px] leading-[27px] text-ink">
               <Disclosure summary={pt ? 'E com o Chega?' : 'And with Chega?'} className="mt-1">
                 <table className="w-full border-collapse">
                   <caption className="sr-only">{pt ? 'Somas de deputados com o Chega.' : 'Seat sums with Chega.'}</caption>
@@ -146,7 +129,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
                   </tbody>
                 </table>
               </Disclosure>
-            </div>
+            </GovernBlock>
           </section>
 
           <section id="metodo" aria-label={pt ? 'Como fazemos' : 'How we do it'} className="border-t border-ink pt-2">

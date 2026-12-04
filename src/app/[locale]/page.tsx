@@ -92,7 +92,9 @@ export default async function HomePage({
   const economyNow = economyState(economy?.as_of ?? economy?.vintage_date);
 
   const snapshot = config.mode === 'election' && config.election ? await electionSnapshot(config.election) : null;
-  const nowcast = config.mode === 'nowcast' ? await loadLegislativeNowcast() : null;
+  // Read once for the page: the hero in nowcast mode, else the first block of the
+  // elections channel. A configured election on the lead shows neither.
+  const nowcast = snapshot ? null : await loadLegislativeNowcast();
   const layout = resolveHomepageLayout(config, { electionHasData: id => snapshot?.id === id, nowcastAvailable: nowcast?.available === true });
   if (layout.fallback) console.warn(`[homepage] ${config.mode} mode requested${config.mode === 'election' ? ` (${config.election ?? 'no id'})` : ''} but ${layout.fallback}; using the standard layout`);
   const current = layout.election && snapshot ? { election: layout.election, snapshot } : null;
@@ -100,7 +102,8 @@ export default async function HomePage({
 
   const economyArticle = getArticlesBySection('economics', locale)[0] ?? null;
   const latestArticle = getMDXArticlesByLocale(locale)[0] ?? null;
-  const articleDate = new Intl.DateTimeFormat(locale === "pt" ? "pt-PT" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
+  // An article's date is a calendar day (midnight UTC), so it is printed in UTC whatever the build machine's zone.
+  const articleDate = new Intl.DateTimeFormat(locale === "pt" ? "pt-PT" : "en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
   return (
     <div className="min-h-screen bg-paper">
@@ -151,7 +154,7 @@ export default async function HomePage({
 
         {!current && (
           <div className="mt-12">
-            <ElectionsPanel locale={locale} variant="support" elections={ALL_ELECTIONS} current={null} nowcastAbove={lead != null} />
+            <ElectionsPanel locale={locale} variant="support" elections={ALL_ELECTIONS} current={null} nowcast={lead ? null : nowcast} />
           </div>
         )}
 
