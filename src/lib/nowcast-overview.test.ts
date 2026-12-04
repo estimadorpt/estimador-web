@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { governSums, groupLabel, nowcastOverview, type AvailableNowcast } from './nowcast-overview';
-import { seatScaleTop } from './nowcast-summary';
 
 describe('groupLabel', () => {
   it('names a group of parties as a reader writes it', () => {
@@ -61,18 +60,5 @@ describe('governSums', () => {
     // One seat short: the row says "faltam 1", and the heading leaves them out.
     expect(governSums(seats(104, 11), groups, 'en').title).toBe('Without Chega, only a deal between PS and AD would have a majority');
     expect(governSums([{ party: 'PS', seats: 50 }, { party: 'AD', seats: 50 }], groups, 'pt').title).toBe('Sem o Chega, nenhuma combinação alcança os 116 deputados');
-  });
-});
-
-describe('seatScaleTop', () => {
-  it('keeps the middle gridline a whole number of seats', () => {
-    for (const hi of [3, 49, 50, 51, 92, 100, 101, 116, 149, 151, 230]) {
-      const top = seatScaleTop([{ hi, before: null }]);
-      expect(top).toBeGreaterThanOrEqual(Math.max(50, hi));
-      expect(Number.isInteger(top / 2)).toBe(true);
-    }
-    expect(seatScaleTop([{ hi: 92, before: 91 }])).toBe(100);
-    expect(seatScaleTop([{ hi: 101, before: 60 }])).toBe(150);
-    expect(seatScaleTop([{ hi: 40, before: 120 }])).toBe(150);
   });
 });

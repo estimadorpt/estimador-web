@@ -791,7 +791,7 @@ test pins a value.
 - **The headings** (`src/lib/nowcast-copy.ts`): each is a rule over those figures with a fallback (`overviewTitle`,
   `overviewLede`, `governTitle`, `pollsTitle`, `trendTitle`, `gapTitle`, `firstTitle`, `majoritiesTitle`, `emigrationTitle`;
   `nowcast-copy.test.ts` holds the wording on fixtures, never on the live files). `partyName` writes Chega and Livre in full
-  (the seat bar and the trend's end labels use it too). Poll outlets come from the source link only when it is the outlet's own
+  (the parliament bar and the trend's end labels use it too). Poll outlets come from the source link only when it is the outlet's own
   site (`src/lib/nowcast-polls.ts`).
 - **Resumo**: the h1 (who leads on seats, the largest change the margin does not cover), the standfirst (top three seats, the
   majority, the odds of first place in words), the seat table (`SeatTable`: seats, 90% band with the 2025 square and the 116
@@ -801,16 +801,13 @@ test pins a value.
   `GovernBlock` (`src/components/nowcast/GovernBlock.tsx`), shared with the homepage hero; its heading and its
   rows are decided by the same figures, the estimated seats the rows print (`governSums` in
   `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
-  `SeatBars`' scale top is a multiple of 50 (`seatScaleTop`), so the middle gridline is a whole number of seats.
 - **Sondagens**: the trend since 2025 with every poll as a dot, how each pollster compares with the estimate, every poll.
 - **Deputados**: first place, majorities, two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration
   patterns, the small parties against proportionality.
-- **El País-style charts** (owner's pick, 26 Nov 2026, after Kiko Llaneras's election thread):
-  - **`SeatBars`** (`src/components/nowcast/SeatBars.tsx`, top of Resumo): one column per party, the party's colour up to
-    the low end of the 90% range, the same colour pale up to the high end, an ink line at the central figure, a black square
-    at 2025, the figure on top and the range and change under the name. It is the one place the margin is drawn in the
-    party's pale colour instead of the yellow band (yellow blocks that size drowned the parties); the seat table is its twin,
-    folded.
+- **El País-style charts** (owner's pick, 26 Nov 2026, after Kiko Llaneras's election thread; on 4 December 2026 the owner
+  judged them over-indexed on El País, and the seat columns, `SeatBars`, were removed: they printed each figure at the top
+  of its range and drew the margin in the party's pale colour, a second language beside the yellow band. Seats lead the
+  Resumo page and the homepage hero as `SeatTable`, every margin on one ruler. Do not bring the columns back):
   - **Poll line ends** print the page's own vote shares (`PollingChart` `endValues`), so the chart and the figures agree.
   - **`LeadHistogram`** (Deputados): every simulation by the leader's lead over the runner-up in votes, coloured by who
     wins most seats, with the shares in a legend above. It needs each seat draw's national vote shares, which the export
@@ -819,7 +816,7 @@ test pins a value.
 - **Círculos**: the existing `DistrictSummary` until the export carries district seat draws (planned: the contested seat in
   each district, as in the owner's mock of 26 Nov 2026).
 - The homepage leads with it (`NowcastHero`, see "Homepage"), with the Resumo page's headline, standfirst and seat
-  columns (`nowcastOverview`, `src/lib/nowcast-overview.ts`, read by both).
+  table (`nowcastOverview`, `src/lib/nowcast-overview.ts`, read by both).
 
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one forest ink on every cell, the red and blue ramps capped where it still reaches 4.5:1, `election-heatmap.test.ts` sweeps them)

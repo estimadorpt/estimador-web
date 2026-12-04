@@ -4,7 +4,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
-import { partyName, trendTitle } from '@/lib/nowcast-copy';
+import { trendTitle } from '@/lib/nowcast-copy';
 import { groupLabel, nowcastOverview } from '@/lib/nowcast-overview';
 import { onModelBase } from '@/lib/legislative-nowcast';
 import { seatTotal } from '@/lib/nowcast-summary';
@@ -17,7 +17,6 @@ import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
 import { PollingChart } from '@/components/charts/PollingChart';
 import { NowcastNav } from '@/components/nowcast/NowcastNav';
 import { NowcastSource, SeatKey, SeatTable, SumRow } from '@/components/nowcast/parts';
-import { SeatBars } from '@/components/nowcast/SeatBars';
 import { GovernBlock } from '@/components/nowcast/GovernBlock';
 
 const PATH = '/eleicoes/proximas-legislativas';
@@ -102,11 +101,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
 
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
           <section aria-label={pt ? 'Deputados e votos' : 'Seats and votes'} className="max-w-2xl">
-            <SeatBars rows={rows} locale={locale} label={rows.map(r => (pt ? `${partyName(r.party)} ${r.seats} deputados, entre ${r.lo} e ${r.hi}` : `${partyName(r.party)} ${r.seats} seats, ${r.lo} to ${r.hi}`)).join('; ')} />
-            <Disclosure summary={pt ? 'Ver como tabela, com os votos' : 'Show as a table, with the votes'} className="mt-1">
-              <SeatTable rows={rows} locale={locale} sinceYear={prevYear} />
-              <SeatKey locale={locale} />
-            </Disclosure>
+            <SeatTable rows={rows} locale={locale} sinceYear={prevYear} />
+            <SeatKey locale={locale} />
             <NowcastSource {...source} note={emigrationNote} />
           </section>
 
