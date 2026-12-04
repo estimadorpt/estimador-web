@@ -150,7 +150,8 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
       // On a phone, a count of 3 let Plot fall back to yearly ticks, and a chart of 17 months
       // printed one date. Ask for the shortest step that gives at most four ticks.
       const spanMonths = (day(series.dates[lastIndex]).getTime() - day(series.dates[0]).getTime()) / (30.44 * 86_400_000);
-      const step = [1, 2, 3, 6, 12].find(m => spanMonths / m <= 4);
+      // Under two months a monthly step leaves one tick or none, so Plot picks by count there.
+      const step = spanMonths >= 2 ? [1, 2, 3, 6, 12].find(m => spanMonths / m <= 4) : undefined;
       const phoneTicks = step ? `${step} months` : 3;
       const gap = (13 / (containerHeight - marginTop - marginBottom)) * yMax;
       const labels = latest.reduce<Array<Point & { ly: number }>>((acc, d) => {

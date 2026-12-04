@@ -144,7 +144,9 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
 
           <Block kicker={pt ? 'Emigração, 4 deputados' : 'Emigration, 4 seats'} title={emigrationTitle(leaderChange, patternYears, loc)}>
             <table className="mt-3 w-full border-collapse border-t border-ink text-[14.5px]">
-              <caption className="sr-only">{pt ? 'Hipóteses de os dois partidos mais vezes à frente ficarem em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of the two parties most often ahead coming first, depending on how the emigration seats are shared out.'}</caption>
+              <caption className="sr-only">{firstB
+                ? (pt ? 'Hipóteses de os dois partidos mais vezes à frente ficarem em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of the two parties most often ahead coming first, depending on how the emigration seats are shared out.')
+                : (pt ? 'Hipóteses de o partido mais vezes à frente ficar em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of the party most often ahead coming first, depending on how the emigration seats are shared out.')}</caption>
               <thead>
                 <tr className="border-b border-grid text-[12.5px] text-graphite">
                   <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Se os 4 deputados se repartirem como em' : 'If the 4 seats are shared out as in'}</th>
