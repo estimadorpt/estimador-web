@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { SiteFooter } from '@/components/SiteFooter';
 import { Link } from "@/i18n/routing";
 import { loadLigaSamples, loadLigaWithDeltas, loadUpcomingFixtures } from "@/lib/utils/football-data-loader";
-import { loadEconomyDashboard, loadPresidentialData, loadForecastData } from "@/lib/utils/data-loader";
+import { loadEconomyDashboard, loadLegislativeNowcast, loadPresidentialData, loadForecastData } from "@/lib/utils/data-loader";
 import { ECONOMY_PUBLISHED, economyState } from "@/lib/config/economy-status";
 import { loadPopulationMeta } from "@/lib/utils/population-data-loader";
 import { getArticlesBySection, getMDXArticlesByLocale } from "@/lib/mdx-articles";
@@ -15,6 +15,7 @@ import { PopulationPanel } from "@/components/home/PopulationPanel";
 import { LigaInstrument, pointsQuantiles } from "@/components/home/LigaInstrument";
 import { EconomyPanel } from "@/components/home/EconomyPanel";
 import { ElectionsPanel, type ElectionSnapshot } from "@/components/home/ElectionsPanel";
+import { NowcastHero } from "@/components/home/NowcastHero";
 import { setRequestLocale } from '@/i18n/request-locale';
 import { CONTAINER_CLASS } from '@/components/brand/Container';
 import { ChannelHead, ReadingRule } from "@/components/instrument";
@@ -56,14 +57,16 @@ async function electionSnapshot(id: string): Promise<ElectionSnapshot | null> {
 }
 
 /**
- * The homepage: the site's live readings as instruments, in the order of
- * what is live. The Liga (the finding, the clubs with a title chance on one
- * ruler, relegation, the next games and their stakes) and the synthetic
- * population (what it is, the counter-sign of a single run, the parish
- * search) share the first row; the election archive follows with one dated
- * finding per election. The economy appears only once it publishes. In
- * election mode (src/lib/config/homepage.ts) the configured election leads.
- * Every number on the page comes from the loaders; nothing is typed in.
+ * The homepage: the site's live readings as instruments. In nowcast mode (the
+ * shipped setting, src/lib/config/homepage.ts) the live legislative nowcast
+ * leads, full width: its finding, the seats and who could govern. Under it
+ * the Liga (the finding, the clubs with a title chance on one ruler,
+ * relegation, the next games and their stakes) and the synthetic population
+ * (what it is, the counter-sign of a single run, the parish search) share a
+ * row; the election archive follows with one dated finding per election. The
+ * economy appears only once it publishes. In election mode the configured
+ * election leads instead. Every number on the page comes from the loaders;
+ * nothing is typed in.
  */
 export default async function HomePage({
   params,
@@ -89,9 +92,11 @@ export default async function HomePage({
   const economyNow = economyState(economy?.as_of ?? economy?.vintage_date);
 
   const snapshot = config.mode === 'election' && config.election ? await electionSnapshot(config.election) : null;
-  const layout = resolveHomepageLayout(config, { electionHasData: id => snapshot?.id === id });
-  if (layout.fallback) console.warn(`[homepage] election mode requested (${config.election ?? 'no id'}) but ${layout.fallback}; using the standard layout`);
+  const nowcast = config.mode === 'nowcast' ? await loadLegislativeNowcast() : null;
+  const layout = resolveHomepageLayout(config, { electionHasData: id => snapshot?.id === id, nowcastAvailable: nowcast?.available === true });
+  if (layout.fallback) console.warn(`[homepage] ${config.mode} mode requested${config.mode === 'election' ? ` (${config.election ?? 'no id'})` : ''} but ${layout.fallback}; using the standard layout`);
   const current = layout.election && snapshot ? { election: layout.election, snapshot } : null;
+  const lead = layout.nowcast && nowcast?.available ? nowcast : null;
 
   const economyArticle = getArticlesBySection('economics', locale)[0] ?? null;
   const latestArticle = getMDXArticlesByLocale(locale)[0] ?? null;
@@ -113,13 +118,19 @@ export default async function HomePage({
           <p className="text-[13px] leading-5 text-graphite"><ReadingRule locale={locale} /></p>
         </div>
 
+        {lead && (
+          <div className="mt-6">
+            <NowcastHero locale={locale} nowcast={lead} />
+          </div>
+        )}
+
         {current && (
           <div className="mt-6">
             <ElectionsPanel locale={locale} variant="lead" elections={ALL_ELECTIONS} current={current} />
           </div>
         )}
 
-        <div className="mt-6 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className={`${lead ? 'mt-14' : 'mt-6'} grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]`}>
           {liga.prediction ? (
             <LigaInstrument
               locale={locale}
@@ -140,7 +151,7 @@ export default async function HomePage({
 
         {!current && (
           <div className="mt-12">
-            <ElectionsPanel locale={locale} variant="support" elections={ALL_ELECTIONS} current={null} />
+            <ElectionsPanel locale={locale} variant="support" elections={ALL_ELECTIONS} current={null} nowcastAbove={lead != null} />
           </div>
         )}
 
@@ -155,7 +166,7 @@ export default async function HomePage({
           {latestArticle && (
             <span>
               {t('moreArticle')}: <Link href={`/artigos/${latestArticle.slug}`} locale={locale} className="font-semibold text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">{latestArticle.title}</Link>
-              {latestArticle.date && <span> · {articleDate.format(new Date(latestArticle.date))}</span>}
+              {latestArticle.date && <span>, {articleDate.format(new Date(latestArticle.date))}</span>}
             </span>
           )}
         </p>

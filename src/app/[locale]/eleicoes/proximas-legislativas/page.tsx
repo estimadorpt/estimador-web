@@ -3,10 +3,10 @@ import { getTranslations } from 'next-intl/server';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { majorityThreshold } from '@/lib/config/blocs';
-import { PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
 import { loadLegislativeNowcast, NOWCAST_HOUSE_ORDER } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
-import { governTitle, overviewLede, overviewTitle, partyName, trendTitle } from '@/lib/nowcast-copy';
+import { governTitle, partyName, trendTitle } from '@/lib/nowcast-copy';
+import { groupLabel, nowcastOverview } from '@/lib/nowcast-overview';
 import { onModelBase } from '@/lib/legislative-nowcast';
 import { seatTotal } from '@/lib/nowcast-summary';
 import { Header } from '@/components/Header';
@@ -68,21 +68,13 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
     );
   }
 
-  const { file, seats, majorities, otherSums, votes, singleMajority, patternYears } = nowcast;
+  const { file, seats, majorities, otherSums, votes } = nowcast;
   const { run, previous } = file;
-  const longDate = (iso: string) => formatElectionLongDate(iso, locale);
   const shortDate = (iso: string) => formatElectionShortDate(iso, locale);
   const count = (n: number) => formatElectionNumber(n, locale);
-  const prevYear = previous.date.slice(0, 4);
-  const prevMonth = new Date(`${previous.date}T12:00:00Z`).toLocaleDateString(pt ? 'pt-PT' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const firstPoll = [...file.polls].sort((a, b) => a.fieldwork_end.localeCompare(b.fieldwork_end))[0];
-
-  // Every party, most seats first: the seats, the 90% range, 2025 and the vote share.
-  const rows = [...seats.seats]
-    .sort((a, b) => b.seats - a.seats)
-    .map(s => ({ party: s.party, seats: s.seats, lo: seats.range[s.party].lo, hi: seats.range[s.party].hi, before: PARLIAMENTARY_2025_SEATS[s.party] ?? null, vote: votes[s.party] ?? 0 }));
-  const title = overviewTitle(rows.filter(r => r.before != null).map(r => ({ ...r, before: r.before! })), seats.first, loc);
-  const lede = overviewLede(rows.slice(0, 3), seats.first, singleMajority, prevMonth, loc);
+  // The headline, standfirst and seat rows, shared with the homepage hero.
+  const { rows, title, lede, prevYear, firstPoll, emigrationNote } = nowcastOverview(nowcast, locale);
+  const patternYears = nowcast.patternYears;
 
   // The polls since the last election: the trend with every poll as a dot, on the estimate's base.
   const changes = file.national.map(r => ({ party: r.party, change: (votes[r.party] ?? 0) - 100 * (previous.shares[r.party] ?? 0) }));
@@ -92,11 +84,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
 
   // Who can govern without Chega, and the sums with it (folded: a coalition with Chega is not on the table).
   const house = NOWCAST_HOUSE_ORDER.map(p => seats.seats.find(s => s.party === p)).filter((s): s is { party: string; seats: number } => s != null);
-  const groupLabel = (parties: readonly string[]) => (parties.length > 3 ? parties.map(partyName).join(', ').replace(/, ([^,]+)$/, pt ? ' e $1' : ' and $1') : parties.map(partyName).join(pt ? ' e ' : ' and '));
-  const emigrationNote = pt
-    ? `Votos em percentagem dos oito maiores partidos. Os 4 deputados da emigração repartidos como em ${patternYears.join(' e ')}.`
-    : `Votes as a share of the eight largest parties. The 4 emigration seats shared out as in ${patternYears.join(' and ')}.`;
-  const source = { polls: file.polls.length, from: longDate(firstPoll?.fieldwork_end ?? previous.date), to: longDate(run.last_poll), locale };
+  const longDate = (iso: string) => formatElectionLongDate(iso, locale);
+  const source = { polls: file.polls.length, from: longDate(firstPoll), to: longDate(run.last_poll), locale };
   const diag = run.diagnostics;
 
   return (
@@ -146,14 +135,14 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
               <table className="mt-4 w-full border-collapse border-t border-ink">
                 <caption className="sr-only">{pt ? 'Deputados de cada soma de partidos sem o Chega, face aos 116 da maioria.' : 'Seats for each group of parties without Chega, against the 116 of a majority.'}</caption>
                 <tbody>
-                  {[...majorities].reverse().map(m => <SumRow key={m.parties.join('+')} parties={m.parties} label={groupLabel(m.parties)} total={seatTotal(seats.seats, m.parties)} locale={locale} />)}
+                  {[...majorities].reverse().map(m => <SumRow key={m.parties.join('+')} parties={m.parties} label={groupLabel(m.parties, locale)} total={seatTotal(seats.seats, m.parties)} locale={locale} />)}
                 </tbody>
               </table>
               <Disclosure summary={pt ? 'E com o Chega?' : 'And with Chega?'} className="mt-1">
                 <table className="w-full border-collapse">
                   <caption className="sr-only">{pt ? 'Somas de deputados com o Chega.' : 'Seat sums with Chega.'}</caption>
                   <tbody>
-                    {otherSums.map(m => <SumRow key={m.parties.join('+')} parties={m.parties} label={groupLabel(m.parties)} total={seatTotal(seats.seats, m.parties)} locale={locale} />)}
+                    {otherSums.map(m => <SumRow key={m.parties.join('+')} parties={m.parties} label={groupLabel(m.parties, locale)} total={seatTotal(seats.seats, m.parties)} locale={locale} />)}
                   </tbody>
                 </table>
               </Disclosure>

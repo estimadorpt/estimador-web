@@ -16,7 +16,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is also the order of what is live, and the site lists its sections in it everywhere: the
 header (Início, População, Liga Portugal, Eleições, Sobre; Economia joins only once it publishes),
-the footer's "Secções", the homepage, `/sobre`'s status list, `/metodologia` and the descriptor.
+the footer's "Secções", the homepage (under its lead, the live nowcast: see "Homepage"), `/sobre`'s
+status list, `/metodologia` and the descriptor.
 
 **One name for football: "Liga Portugal"** (both locales) for the section wherever it is
 named as a place on the site: the header item (`nav.sport`), its menu, the footer
@@ -401,6 +402,15 @@ The site's live readings as instruments (`src/app/[locale]/page.tsx`, pieces in
 line as the page's h1 (`brandLine`, small), "Sobre o projeto", and on the right the reading rule.
 Then:
 
+- **Próximas legislativas**, the hero (`NowcastHero`, full width; owner's call, 4 December 2026:
+  "given that we have a legislativa nowcast, I think we need to make it the hero"): `ChannelHead`
+  ("Próximas legislativas", the estimate's date and the last poll's), the Resumo page's h1 as the
+  finding (`overviewTitle`) and its standfirst (`overviewLede`), the no-election-called line
+  (`home.nowcastNote`), then `SeatBars` with its table twin folded (three fifths from `lg`) and,
+  beside it, who could govern without Chega (`governTitle`, `ParliamentBar`, the sums), the
+  source line and one link to the whole estimate. The headline, standfirst, seat rows and source
+  line come from `nowcastOverview` (`src/lib/nowcast-overview.ts`), which the Resumo page also
+  reads, so the homepage never says something the page it links to does not.
 - **Liga Portugal** (`LigaInstrument`, two thirds of the first row from `lg`): `ChannelHead`
   ("Liga Portugal", serial "J8", "previsão de 11 out. 2026, 00:11"), the finding as a large
   display line (`titleFinding`), a standfirst with the count of seasons (`titleSeasons`), how many
@@ -417,19 +427,26 @@ Then:
   release counts from `meta.json` in one sentence (`home.populationText`), the no-margin sign and
   `HONESTY.synthetic` before any further figure, the parish search, today's Freguesia misteriosa
   and the open data as text links.
-- **Eleições** (`ElectionsPanel` standard variant): the live nowcast first when its files are there (its leader for most seats and the share of draws, `home.nowcast*`, linked to `/eleicoes/proximas-legislativas`), then the archive: one dated finding per election, read
+- **Eleições** (`ElectionsPanel` standard variant, serial "arquivo" while the nowcast leads,
+  `nowcastAbove`): in the standard layout the live nowcast first when its files are there (the
+  estimated seats of the top three, `home.nowcast*`, linked to `/eleicoes/proximas-legislativas`), then the archive: one dated finding per election, read
   from its own files ("António José Seguro vencia a 2.ª volta em mais de 99% das simulações";
   "A AD elegia mais deputados do que qualquer outro partido em mais de 99% das simulações", from
   the 9 000 seat draws), each with a link to its archive page.
 - **Economia** appears only once it publishes (`EconomyPanel`); while it is in preparation the
   homepage says nothing about it. There are no shortcut chips, pills, paintings or status dots.
 
-Election mode is an editorial setting in `src/lib/config/homepage.ts` (`HOMEPAGE = { mode:
-'election', election: '<id>' }`; preview with `HOMEPAGE_MODE=election
-HOMEPAGE_ELECTION=presidential-2026 npm run build`): the configured election's lead panel comes
+What leads is an editorial setting in `src/lib/config/homepage.ts`. It ships as `HOMEPAGE = {
+mode: 'nowcast' }`: the hero above; when the nowcast's files are missing or fail the loader's
+checks, the build logs a warning and the page keeps the standard layout (the Liga and the
+population first, the nowcast inside the elections channel). `{ mode: 'standard' }` is that
+layout on purpose. Election mode (`{ mode: 'election', election: '<id>' }`; preview with
+`HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build`, and
+`HOMEPAGE_MODE=standard` or `nowcast` the same way): the configured election's lead panel comes
 first, then the same first row; an id without published data falls back to the standard layout
 with a build-log warning, and a past election is labelled an archived forecast. Every number on
-the page comes from the loaders; the copy lives under `home` in `messages/*.json`.
+the page comes from the loaders; the panels' copy lives under `home` in `messages/*.json`, the
+Liga instrument's and the hero's inline, as on their own pages.
 
 ## Economy section
 
@@ -794,7 +811,8 @@ test pins a value.
     page falls back to the plain odds. `leadHistogram` and `leadTitle` (the lead in votes from which the leader wins more seats than the runner-up).
 - **Círculos**: the existing `DistrictSummary` until the export carries district seat draws (planned: the contested seat in
   each district, as in the owner's mock of 26 Nov 2026).
-- The homepage's elections channel shows the same estimated seats (`home.nowcastFinding`).
+- The homepage leads with it (`NowcastHero`, see "Homepage"), with the Resumo page's headline, standfirst and seat
+  columns (`nowcastOverview`, `src/lib/nowcast-overview.ts`, read by both).
 
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one forest ink on every cell, the red and blue ramps capped where it still reaches 4.5:1, `election-heatmap.test.ts` sweeps them)

@@ -25,7 +25,14 @@ export interface ElectionSnapshot {
  * Election mode: the selected election leads, with its real forecast date, its
  * state named carefully and one strong action; uncertainty stays visible.
  */
-export async function ElectionsPanel({ locale, variant, elections, current }: { locale: string; variant: 'support' | 'lead'; elections: ElectionConfig[]; current?: { election: ElectionConfig; snapshot: ElectionSnapshot } | null }) {
+export async function ElectionsPanel({ locale, variant, elections, current, nowcastAbove = false }: {
+  locale: string;
+  variant: 'support' | 'lead';
+  elections: ElectionConfig[];
+  current?: { election: ElectionConfig; snapshot: ElectionSnapshot } | null;
+  /** The live nowcast leads the page (`NowcastHero`): this channel is then the archive alone. */
+  nowcastAbove?: boolean;
+}) {
   const t = await getTranslations({ locale, namespace: 'home' });
   const tSections = await getTranslations({ locale, namespace: 'sections' });
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
@@ -66,7 +73,7 @@ export async function ElectionsPanel({ locale, variant, elections, current }: { 
           <Kicker status={past(election) ? t('electionsArchived') : t('electionsForecast')}>{t('electionsKicker')}</Kicker>
           <h2 id="home-elections-title" className="mt-3 max-w-xl text-[2rem] leading-[1.06] md:text-[2.4rem]">{electionName(election)}</h2>
           <p className="mt-3 text-[13px] font-semibold text-graphite">
-            {longDate(election.date)}{updatedAt ? ` · ${t('electionsForecastAsOf', { date: longDate(updatedAt) })}` : ''}
+            {longDate(election.date)}{updatedAt ? `, ${t('electionsForecastAsOf', { date: longDate(updatedAt) })}` : ''}
           </p>
         </div>
         <div className="min-w-0 px-5 pb-5 pt-4 md:px-7 md:pb-6">
@@ -113,9 +120,10 @@ export async function ElectionsPanel({ locale, variant, elections, current }: { 
     return e.id === 'presidential-2026' ? t('electionsForecastRunoff', { date }) : t('electionsForecastAsOf', { date });
   };
 
-  // The live legislative nowcast leads the channel when its files are there;
-  // its finding is read from the seat draws like the archive's.
-  const nowcast = await loadLegislativeNowcast();
+  // The live legislative nowcast leads the channel when its files are there and
+  // the page does not already lead with it; its finding is read from the seat
+  // draws like the archive's.
+  const nowcast = nowcastAbove ? { available: false as const } : await loadLegislativeNowcast();
   // Its finding is the estimated seats of the top three, as on the page's table.
   const nowcastLeader = nowcast.available ? nowcast.file.national[0]?.party ?? null : null;
 
@@ -139,7 +147,7 @@ export async function ElectionsPanel({ locale, variant, elections, current }: { 
         {elections.filter(e => ELECTION_ROUTES[e.id]).map(e => (
           <li key={e.id} className="min-w-0 border-t border-rule py-3">
             <p className="text-[13px] text-graphite">
-              <span className="font-semibold text-ink">{electionName(e)}</span>{' · '}{dateLine(e, forecastCutoffs[e.id])}
+              <span className="font-semibold text-ink">{electionName(e)}</span>{', '}{dateLine(e, forecastCutoffs[e.id])}
             </p>
             {findings[e.id] && <p className="disp mt-1 text-[22px] leading-[1.08] md:text-[24px]">{findings[e.id]}</p>}
             <Link href={ELECTION_ROUTES[e.id]} locale={locale} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline underline-offset-4">
