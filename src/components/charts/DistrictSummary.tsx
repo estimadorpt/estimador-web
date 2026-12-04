@@ -36,14 +36,9 @@ interface DistrictSummaryProps {
    * run; the live nowcast passes its own sentence.
    */
   seatChangeBaseline?: string;
-  /**
-   * How many contested districts get a card. 9 by default (the archive's three rows of three);
-   * the live nowcast passes the number of districts, so the heading's count and the cards agree.
-   */
-  contestedShown?: number;
 }
 
-export function DistrictSummary({ districtData, contestedData, closeLeadNote, headingLevel = 3, seatChangeBaseline, contestedShown = 9 }: DistrictSummaryProps) {
+export function DistrictSummary({ districtData, contestedData, closeLeadNote, headingLevel = 3, seatChangeBaseline }: DistrictSummaryProps) {
   const t = useTranslations("forecast");
   const locale = useLocale();
   const Heading = headingLevel === 4 ? 'h4' : 'h3';
@@ -108,7 +103,7 @@ export function DistrictSummary({ districtData, contestedData, closeLeadNote, he
               district's gains and losses need not balance. */}
           <p className="text-xs text-graphite mb-4">{seatChangeBaseline ?? t("seatChangeBaseline")}</p>
           <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
-            {contestedDistricts.slice(0, contestedShown).map(district => {
+            {contestedDistricts.slice(0, 9).map(district => {
               // Every party past the 5% mark, not the first three: Lisboa's
               // CDU +1 (43%) was hidden behind three other rows (AEE3-V01).
               const partiesWithChanges = seatChangesOf(contestedData?.districts?.[district.district_name]);

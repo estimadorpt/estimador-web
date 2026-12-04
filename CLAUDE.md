@@ -814,8 +814,17 @@ test pins a value.
     wins most seats, with the shares in a legend above. It needs each seat draw's national vote shares, which the export
     writes as `vote` on every row of the build-only seat file (estimador-elections `attach_vote_shares`); without them the
     page falls back to the plain odds. `leadHistogram` and `leadTitle` (the lead in votes from which the leader wins more seats than the runner-up).
-- **Círculos**: the existing `DistrictSummary`, with a card for every contested district (`contestedShown`; the archive keeps nine), until the export carries district seat draws (planned: the contested seat in
-  each district, as in the owner's mock of 26 Nov 2026).
+- **Círculos** (rebuilt 4 December 2026, owner's choice on a decision card; the archive's `DistrictSummary` cards spoke
+  ENSC and "limiar" and never showed the change since 2025): one table of the 20 districts (`DistrictTable`,
+  `src/components/nowcast/DistrictTable.tsx`; a block per district on phones), most open first: the two parties ahead in
+  votes, the most likely change since the last election, and the seats that are open (each party's chance of at least
+  one seat more, or one fewer, than its own most likely number, from 20%, two parties a line). The rows, the tally and the
+  h1 are `districtRows`, `districtTally` and `districtsTitle` (`src/lib/nowcast-districts.ts`, tested on invented
+  districts). What the files hold: `contested_summary.json`'s `delta_previous` is each district's single most frequent
+  allocation minus the last election's, so the districts do not add up to the national estimate (the page's key says so;
+  never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
+  frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
+  contested seat in each district, as in the owner's mock of 26 Nov 2026).
 - The homepage leads with it (`NowcastHero`, see "Homepage"), with the Resumo page's headline, standfirst and seat
   table (`nowcastOverview`, `src/lib/nowcast-overview.ts`, read by both).
 

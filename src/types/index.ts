@@ -57,6 +57,8 @@ export interface DistrictForecast {
 export interface ContestedDistrict {
   ENSC: number;
   delta2024?: Record<string, number>;
+  /** The live nowcast's files: the district's most frequent allocation minus its seats at the previous election. */
+  delta_previous?: Record<string, number>;
   parties?: Record<string, Record<string, number>>;
 }
 
