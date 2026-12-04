@@ -18,11 +18,12 @@ export async function SiteFooter({ locale }: { locale: string }) {
   const hasArticles = getMDXArticlesByLocale(locale).length > 0;
 
   // Ordered by what is live, as in the header: population, the Liga, the
-  // election archive, then the economy once it publishes.
+  // live nowcast, the election archive, then the economy once it publishes.
   const sections: FooterItem[] = [
     { href: '/populacao', label: t('nav.population') },
     // One public name for football, the league's own (CLAUDE.md).
     { href: '/desporto/liga', label: t('nav.liga') },
+    { href: '/eleicoes/proximas-legislativas', label: t('elections.navNowcast') },
     // One entry for both archived forecasts, as the header groups them under
     // "Eleições": the archive's own page leads to each (CL3-06).
     { href: '/eleicoes/arquivo', label: t('footer.electionsArchive') },

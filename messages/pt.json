@@ -253,6 +253,7 @@
   },
   "elections": {
     "navPresidential": "Presidenciais 2026 · arquivo",
+    "navNowcast": "Próximas legislativas",
     "navParliamentary": "Legislativas 2025 · arquivo",
     "navArchiveGuide": "Todas as eleições (arquivo)",
     "navMethodology": "Metodologia"
@@ -290,6 +291,11 @@
     "economyTitleLive": "A economia, na última leitura",
     "economyFinding": "Atividade {pulse} homólogo · risco de recessão {recession}",
     "economyAction": "Ver a leitura e a evidência",
+    "nowcastTitle": "Próximas legislativas",
+    "nowcastDate": "estimativa de {date}, sondagens até {poll}",
+    "nowcastFinding": "Deputados estimados: {seats}",
+    "nowcastNote": "Não há eleições marcadas: é o resultado que as sondagens davam se a votação fosse no dia da última.",
+    "nowcastOpen": "Ver a estimativa",
     "electionsKicker": "Eleições",
     "electionsText": "São as previsões tal como foram publicadas antes do voto, não os resultados oficiais.",
     "electionsArchived": "Arquivo",
@@ -300,7 +306,7 @@
     "electionsFindingSeats": "{party} elegia mais deputados do que qualquer outro partido em {p} das simulações",
     "electionsUncertainty": "Cada estimativa traz o seu intervalo de credibilidade.",
     "electionsForecastAsOf": "previsão de {date}",
-    "electionsLeadRunoffLabel": "2.ª volta a {date} · dos votos válidos · {interval}",
+    "electionsLeadRunoffLabel": "2.ª volta a {date}, dos votos válidos. {interval}.",
     "moreMethodology": "Metodologia de cada secção",
     "moreArticle": "Última análise",
     "electionsForecastRunoff": "previsão de {date} para a 2.ª volta",

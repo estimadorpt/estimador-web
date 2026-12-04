@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOMEPAGE, STANDARD_LAYOUT, homepageConfig, resolveHomepageLayout } from './homepage';
+import { HOMEPAGE, NOWCAST_LAYOUT, STANDARD_LAYOUT, homepageConfig, resolveHomepageLayout } from './homepage';
 
 const withData = { electionHasData: () => true };
 const withoutData = { electionHasData: () => false };
@@ -35,14 +35,39 @@ describe('homepage mode', () => {
     expect(resolveHomepageLayout({ mode: 'election' }, withData).fallback).toBe('unknown-election');
   });
 
+  it('leads with the live nowcast when its files are there', () => {
+    const layout = resolveHomepageLayout({ mode: 'nowcast' }, { ...withoutData, nowcastAvailable: true });
+    expect(layout).toEqual(NOWCAST_LAYOUT);
+    expect(layout.nowcast).toBe(true);
+    expect(layout.election).toBeUndefined();
+    expect(layout.fallback).toBeUndefined();
+  });
+
+  it('falls back to the standard layout when the nowcast is not available', () => {
+    for (const readiness of [{ ...withData, nowcastAvailable: false }, withData]) {
+      const layout = resolveHomepageLayout({ mode: 'nowcast' }, readiness);
+      expect(layout.nowcast).toBeUndefined();
+      expect(layout.lead).toBe('population');
+      expect(layout.fallback).toBe('no-data');
+    }
+  });
+
+  it('never leads with the nowcast outside nowcast mode', () => {
+    expect(resolveHomepageLayout({ mode: 'standard' }, { ...withData, nowcastAvailable: true }).nowcast).toBeUndefined();
+    expect(resolveHomepageLayout({ mode: 'election', election: 'presidential-2026' }, { ...withData, nowcastAvailable: true }).nowcast).toBeUndefined();
+  });
+
   it('honours the preview override and ignores anything else', () => {
     expect(homepageConfig({ HOMEPAGE_MODE: 'election', HOMEPAGE_ELECTION: 'presidential-2026' })).toEqual({ mode: 'election', election: 'presidential-2026' });
+    expect(homepageConfig({ HOMEPAGE_MODE: 'standard' }).mode).toBe('standard');
+    expect(homepageConfig({ HOMEPAGE_MODE: 'nowcast' }).mode).toBe('nowcast');
     expect(homepageConfig({ HOMEPAGE_MODE: 'carnival' })).toEqual(HOMEPAGE);
     expect(homepageConfig({})).toEqual(HOMEPAGE);
   });
 
-  it('ships in standard mode', () => {
-    expect(HOMEPAGE.mode).toBe('standard');
+  // Owner's call, 4 December 2026: the live legislative nowcast is the homepage's hero.
+  it('ships with the live nowcast leading', () => {
+    expect(HOMEPAGE.mode).toBe('nowcast');
   });
 
   // The economy is in preparation (economy-status.json): its panel is the
@@ -52,6 +77,8 @@ describe('homepage mode', () => {
       resolveHomepageLayout({ mode: 'standard' }, withData),
       resolveHomepageLayout({ mode: 'election', election: 'presidential-2026' }, withData),
       resolveHomepageLayout({ mode: 'election', election: 'presidential-2026' }, withoutData),
+      resolveHomepageLayout({ mode: 'nowcast' }, { ...withData, nowcastAvailable: true }),
+      resolveHomepageLayout({ mode: 'nowcast' }, withoutData),
     ];
     for (const layout of layouts) {
       expect(layout.lead).not.toBe('economy');

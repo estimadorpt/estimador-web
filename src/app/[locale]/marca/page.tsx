@@ -507,14 +507,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) para tudo. Uma coluna mais estreita é uma medida alinhada à esquerda dentro dele, nunca uma segunda caixa centrada.</>,
               'Filetes: 1 px border-rule entre instrumentos, border-grid entre linhas de tabela, 1 px border-ink sob a cabeça de um instrumento ou de uma tabela, 2 px de tinta por cima do rodapé.',
               'Pontos de quebra: sm 640, md 768, lg 1024, xl 1280. O contentor para nos 1280 px, por isso nada se reorganiza acima disso: num ecrã largo a página ganha margens, não colunas.',
-              'Página inicial: Liga em dois terços e a população no último terço a partir de lg; empilhados abaixo.',
+              'Página inicial: abre com a estimativa das próximas legislativas a toda a largura (a conclusão a 34/46 e, a partir de lg, 56 px, o único sítio onde passa dos 46; os deputados em três quintos e quem pode governar ao lado). Por baixo, a Liga em dois terços e a população no último terço a partir de lg; empilhados abaixo.',
               'Alvos de toque com 44 px pelo menos (min-h-11); campos de formulário com 44 a 48 px, etiqueta visível e 16 px de letra abaixo de 640 px.',
               'scroll-padding-top de 5rem no html, para as âncoras não ficarem debaixo do cabeçalho.',
             ] : [
               <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) for everything. A narrower column is a left-aligned measure inside it, never a second centred box.</>,
               'Rules: 1px border-rule between instruments, border-grid between table rows, 1px border-ink under an instrument’s or a table’s head, 2px of ink above the footer.',
               'Breakpoints: sm 640, md 768, lg 1024, xl 1280. The container stops at 1280px, so nothing rearranges above it: a wide screen gains margins, not columns.',
-              'Homepage: the Liga in two thirds and the population in the last third from lg; stacked below.',
+              'Homepage: it opens with the estimate for the next parliamentary election at full width (the finding at 34/46 and, from lg, 56px, the one place it goes past 46; the seats in three fifths and who could govern beside them). Under it, the Liga in two thirds and the population in the last third from lg; stacked below.',
               'Tap targets at least 44px (min-h-11); form fields 44 to 48px, with a visible label and 16px type below 640px.',
               'scroll-padding-top of 5rem on html, so anchors do not land under the header.',
             ]} />
@@ -726,6 +726,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 ['Publicamos os ficheiros', 'O produtor empacota o bundle', 'Quem publica é o estimador.pt: "nós". Sem jargão de produção.'],
                 ['Liga Portugal', 'Desporto, campeonato português', 'Um só nome para a secção, nas duas línguas.'],
                 ['Dados para compreender Portugal.', 'Dados incríveis para compreender Portugal!', 'Sem adjetivos de venda, pontos de exclamação nem emoji.'],
+                ['Estimativa de 24 nov. 2026, com sondagens até 23 nov.', 'Estimativa de 24 nov. 2026 · sondagens até 23 nov.', 'Sem pontos a meio (·) entre palavras: uma frase, uma vírgula ou outra linha.'],
               ] : [
                 ['Porto win the league in half of the simulated seasons', 'Who will win the league?', 'A headline states the result; questions are for when the reader is asked something.'],
                 ['82 points, 72–91 (90%)', 'Around 80 points, with some uncertainty', 'Uncertainty is drawn and printed, not declared.'],
@@ -734,6 +735,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 ['We publish the files', 'The producer packages the bundle', 'The publisher is estimador.pt: "we". No production jargon.'],
                 ['Liga Portugal', 'The Liga, Portuguese league', 'One name for the section; "the Liga" reads as Spain’s.'],
                 ['Data to understand Portugal.', 'Amazing data to understand Portugal!', 'No sales adjectives, exclamation marks or emoji.'],
+                ['Estimate of 24 Nov 2026, with polls up to 23 Nov', 'Estimate of 24 Nov 2026 · polls up to 23 Nov', 'No middle dots (·) between words: a sentence, a comma or another line.'],
               ]} />
             </Part>
             <Part title={pt ? 'Mais regras' : 'More rules'}>

@@ -448,7 +448,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
             <p className="mt-1 text-[13px] tabular-nums text-ink">
               {changes.length === 0
                 ? (pt ? 'Mandatos como em 2025' : 'Seats as in 2025')
-                : changes.map(p => `${listName(p, locale)} ${num(seatsOf(result, p))} (${signed(seatsOf(result, p) - seatsOf(base, p))})`).join(' · ')}
+                : changes.map(p => `${listName(p, locale)} ${num(seatsOf(result, p))} (${signed(seatsOf(result, p) - seatsOf(base, p))})`).join(', ')}
             </p>
           </div>
         </div>

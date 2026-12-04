@@ -1,11 +1,15 @@
 import type { ElectionConfig } from '@/types';
 import { getElectionById } from './elections';
 
-export type HomepageMode = 'standard' | 'election';
+export type HomepageMode = 'standard' | 'election' | 'nowcast';
 export type HomeSection = 'population' | 'football' | 'economy' | 'elections';
 
 export interface HomepageConfig {
-  /** 'standard' leads with the population atlas; 'election' leads with one configured election. */
+  /**
+   * 'nowcast' leads with the live legislative nowcast (/eleicoes/proximas-legislativas);
+   * 'election' leads with one configured election; 'standard' opens with the Liga and the
+   * population side by side.
+   */
   mode: HomepageMode;
   /** The election that leads in election mode: an id from src/lib/config/elections.ts. */
   election?: string;
@@ -14,7 +18,12 @@ export interface HomepageConfig {
 /**
  * Editorial setting for the homepage hierarchy.
  *
- * To lead with an election during coverage, change this to
+ * Since 4 December 2026 the live legislative nowcast leads (owner's call: "given that we
+ * have a legislativa nowcast, I think we need to make it the hero"). When its files are
+ * missing or fail the loader's checks, the build logs a warning and the page keeps the
+ * standard layout; nothing else moves.
+ *
+ * To lead with an archived or configured election instead, change this to
  * `{ mode: 'election', election: 'presidential-2026' }` (an id that exists in
  * src/lib/config/elections.ts) and rebuild. Nothing else moves: the same four
  * sections are placed in a different order and size. If that election has no
@@ -24,12 +33,12 @@ export interface HomepageConfig {
  * For a local preview without editing this file:
  *   HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build
  */
-export const HOMEPAGE: HomepageConfig = { mode: 'standard' };
+export const HOMEPAGE: HomepageConfig = { mode: 'nowcast' };
 
 /** The configured setting, with the environment override used for previews. */
 export function homepageConfig(env: Record<string, string | undefined> = process.env): HomepageConfig {
   const mode = env.HOMEPAGE_MODE;
-  if (mode === 'election' || mode === 'standard') {
+  if (mode === 'election' || mode === 'standard' || mode === 'nowcast') {
     return { mode, election: env.HOMEPAGE_ELECTION ?? HOMEPAGE.election };
   }
   return HOMEPAGE;
@@ -41,7 +50,9 @@ export interface HomepageLayout {
   support: [HomeSection, HomeSection];
   /** The election on the lead, only in election mode with published data. */
   election?: ElectionConfig;
-  /** Why an election-mode request was not honoured. */
+  /** The live legislative nowcast leads, only in nowcast mode with its files there. */
+  nowcast?: true;
+  /** Why an election- or nowcast-mode request was not honoured. */
   fallback?: 'unknown-election' | 'no-data';
 }
 
@@ -58,14 +69,27 @@ export const STANDARD_LAYOUT: HomepageLayout = {
 };
 
 /**
+ * The nowcast leads; the Liga and the population keep their shared first row
+ * under it, and the election archive and the economy follow.
+ */
+export const NOWCAST_LAYOUT: HomepageLayout = {
+  lead: 'elections',
+  secondary: 'football',
+  support: ['population', 'economy'],
+  nowcast: true,
+};
+
+/**
  * Placement only. Election mode needs an election that exists in the registry
- * and has data behind it; anything less falls back to the standard layout and
- * says why, so the page never invents a live election.
+ * and has data behind it, and nowcast mode needs the nowcast's files; anything
+ * less falls back to the standard layout and says why, so the page never
+ * invents a live election.
  */
 export function resolveHomepageLayout(
   config: HomepageConfig,
-  readiness: { electionHasData: (id: string) => boolean },
+  readiness: { electionHasData: (id: string) => boolean; nowcastAvailable?: boolean },
 ): HomepageLayout {
+  if (config.mode === 'nowcast') return readiness.nowcastAvailable ? NOWCAST_LAYOUT : { ...STANDARD_LAYOUT, fallback: 'no-data' };
   if (config.mode !== 'election') return STANDARD_LAYOUT;
   const election = config.election ? getElectionById(config.election) : undefined;
   if (!election) return { ...STANDARD_LAYOUT, fallback: 'unknown-election' };
