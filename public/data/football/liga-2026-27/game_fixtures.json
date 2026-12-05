@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "generated_at": "2026-12-05T22:05:30Z",
+  "generated_at": "2026-12-05T22:34:53Z",
   "n_matchdays": 34,
   "matchdays": [
     {
@@ -1456,21 +1456,6 @@
           "probs_source": "md10.json"
         },
         {
-          "id": "md11-nacional-vs-academico-viseu",
-          "home": "Nacional",
-          "away": "Academico Viseu",
-          "kickoff": "2026-11-08T15:30:00Z",
-          "kickoff_confirmed": true,
-          "locks_at": "2026-11-08T15:30:00Z",
-          "p_home": 0.4273,
-          "p_draw": 0.2732,
-          "p_away": 0.2995,
-          "home_goals": 1,
-          "away_goals": 0,
-          "published_at": "2026-10-31T14:04:49.757726+00:00",
-          "probs_source": "md10.json"
-        },
-        {
           "id": "md11-santa-clara-vs-gil-vicente",
           "home": "Santa Clara",
           "away": "Gil Vicente",
@@ -1482,6 +1467,21 @@
           "p_away": 0.2968,
           "home_goals": 1,
           "away_goals": 2,
+          "published_at": "2026-10-31T14:04:49.757726+00:00",
+          "probs_source": "md10.json"
+        },
+        {
+          "id": "md11-nacional-vs-academico-viseu",
+          "home": "Nacional",
+          "away": "Academico Viseu",
+          "kickoff": "2026-11-08T15:30:00Z",
+          "kickoff_confirmed": true,
+          "locks_at": "2026-11-08T15:30:00Z",
+          "p_home": 0.4273,
+          "p_draw": 0.2732,
+          "p_away": 0.2995,
+          "home_goals": 1,
+          "away_goals": 0,
           "published_at": "2026-10-31T14:04:49.757726+00:00",
           "probs_source": "md10.json"
         },
@@ -1749,8 +1749,8 @@
           "p_home": 0.6457,
           "p_draw": 0.2096,
           "p_away": 0.1448,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 3,
+          "away_goals": 2,
           "published_at": "2026-11-28T14:04:24.564888+00:00",
           "probs_source": "md12.json"
         },
