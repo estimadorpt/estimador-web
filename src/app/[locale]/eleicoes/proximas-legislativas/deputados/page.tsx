@@ -16,6 +16,7 @@ import { NowcastNav } from '@/components/nowcast/NowcastNav';
 import { NowcastSource, ProbRow } from '@/components/nowcast/parts';
 import { LeadHistogram } from '@/components/nowcast/LeadHistogram';
 import { ChartTable } from '@/components/viz/ChartTable';
+import { TextLink } from '@/components/brand/TextLink';
 
 const PATH = '/eleicoes/proximas-legislativas/deputados';
 const SMALL = ['IL', 'L', 'CDU', 'BE', 'PAN'];
@@ -173,6 +174,18 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
             <p className="mt-2 text-[15.5px] leading-6 text-ink">{pt ? `Os cinco somam ${dec(smallVotes)}% dos votos dos oito maiores partidos.` : `Together they have ${dec(smallVotes)}% of the votes of the eight largest parties.`}</p>
             <NowcastSource {...source} note={emigrationNote} />
           </Block>
+
+          {/* The seat simulator works on the 2025 result, not on this estimate: the line says so,
+              so the reader does not expect today's seats when the page opens. */}
+          <section className="max-w-2xl border-t border-rule pt-3">
+            <TextLink href="/eleicoes/simulador" locale={locale} className="text-[15.5px]">
+              {pt ? 'Muda os votos e vê os deputados que dariam' : 'Change the votes and see the seats they would give'}
+              <span aria-hidden="true">&nbsp;→</span>
+            </TextLink>
+            <p className="text-[14px] leading-5 text-graphite">
+              {pt ? 'O simulador de mandatos parte do resultado oficial de 2025, não desta estimativa.' : 'The seat simulator starts from the official 2025 result, not from this estimate.'}
+            </p>
+          </section>
         </div>
       </main>
       <SiteFooter locale={locale} />

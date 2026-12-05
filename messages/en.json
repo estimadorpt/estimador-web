@@ -254,6 +254,7 @@
   "elections": {
     "navPresidential": "Presidential 2026 · archive",
     "navNowcast": "Next parliamentary election",
+    "navSimulator": "Seat simulator",
     "navParliamentary": "Parliamentary 2025 · archive",
     "navArchiveGuide": "All elections (archive)",
     "navMethodology": "Methodology"

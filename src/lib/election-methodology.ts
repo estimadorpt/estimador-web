@@ -54,7 +54,7 @@ export function electionMethodHref(section: keyof typeof ELECTION_METHOD_ANCHORS
  * src/content/methodology/eleicoes/. The /metodologia hub keeps the old
  * #eleicoes and #segunda-volta-2026 anchors on its elections row.
  */
-export const ELECTION_METHODOLOGY_REVISED = '2026-11-23';
+export const ELECTION_METHODOLOGY_REVISED = '2026-12-04';
 
 export function electionMethodologySource(locale: string): string {
   const file = (l: string) => path.join(process.cwd(), 'src/content/methodology/eleicoes', `${l}.mdx`);

@@ -25,6 +25,18 @@
       }
     },
     {
+      "route": "/og-image-liga-en-ca2d78dd.png",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/og-image-liga-pt-e6eb4b57.png",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
       "route": "/og-image-*.png",
       "headers": {
         "cache-control": "public, max-age=31536000, immutable"
@@ -261,6 +273,11 @@
     {
       "route": "/eleicoes/metodologia",
       "redirect": "/pt/eleicoes/metodologia/",
+      "statusCode": 301
+    },
+    {
+      "route": "/eleicoes/simulador",
+      "redirect": "/pt/eleicoes/simulador/",
       "statusCode": 301
     },
     {

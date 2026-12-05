@@ -25,7 +25,8 @@ import { Link } from '@/i18n/routing';
 import type { Metadata } from 'next';
 import { ElectionSummaryStats } from '@/components/ElectionSummaryStats';
 import { LastSeatsTable } from '@/components/simulator/LastSeatsTable';
-import { MoveVotes } from '@/components/simulator/MoveVotes';
+import { ScenarioForward } from '@/components/simulator/ScenarioForward';
+import { TextLink } from '@/components/brand/TextLink';
 import { listName, toList, withArticle } from '@/components/simulator/copy';
 import { setRequestLocale } from '@/i18n/request-locale';
 
@@ -207,7 +208,6 @@ export default async function ParliamentaryArchivePage({
           {simulator && (
             <>
               <a href="#ultimos-mandatos" className={`tap-target ${linkClass}`}>{pt ? 'Últimos mandatos' : 'Last seats'}</a>
-              <a href="#mover-votos" className={`tap-target ${linkClass}`}>{pt ? 'Mover votos' : 'Move votes'}</a>
             </>
           )}
           <a href="#evidence" className={`tap-target ${linkClass}`}>{t('presidential.navEvidence')}</a>
@@ -355,15 +355,16 @@ export default async function ParliamentaryArchivePage({
       </>
       )}
 
-      {/* After the forecast, the result: two sections from the official 2025
-          count (not the forecast's run), each in the one chart frame. */}
+      {/* After the forecast, the result: the last seats, from the official 2025
+          count (not the forecast's run), then the way to the seat simulator,
+          which has a page of its own (/eleicoes/simulador). */}
       {simulator && closeSeats && (
         <section className="pb-12">
           <div className="max-w-7xl mx-auto px-4 space-y-12">
             <p className="max-w-3xl border-t border-rule pt-8 text-sm text-graphite">
               {pt
-                ? `As duas secções seguintes partem do resultado oficial de ${electionDate}, não da previsão.`
-                : `The next two sections start from the official result of ${electionDate}, not from the forecast.`}
+                ? `A secção seguinte parte do resultado oficial de ${electionDate}, não da previsão.`
+                : `The next section starts from the official result of ${electionDate}, not from the forecast.`}
             </p>
 
             <div id="ultimos-mandatos">
@@ -394,29 +395,21 @@ export default async function ParliamentaryArchivePage({
               </DataCard>
             </div>
 
-            <div id="mover-votos">
+            {/* The simulator's old place: a scenario link made here goes on to the
+                simulator page (ScenarioForward), and the anchor keeps a way there. */}
+            <div id="mover-votos" className="max-w-3xl border-t border-rule pt-6">
+              <ScenarioForward href={`/${locale}/eleicoes/simulador/`} />
               <h2 className={sectionTitleClass}>
                 {pt ? 'Muda o voto de 2025 e vê o parlamento que daria' : 'Change the 2025 vote and see the parliament it would give'}
               </h2>
-              <DataCard
-                title={pt ? 'Mandatos com os votos que escolheres, sobre o mapa de 2025' : 'Seats with the votes you choose, on the 2025 map'}
-                badge={pt ? 'Cenário, não previsão' : 'A scenario, not a forecast'}
-                subtitle={pt
-                  ? 'Muda a percentagem de cada partido, ou o voto de um grupo de eleitores (abstenção incluída), e o parlamento ao lado segue, círculo a círculo, pelo método de Hondt. É um cenário sem margem.'
-                  : 'Change each party’s share, or the vote of a group of voters (abstention included), and the parliament beside it follows, circle by circle, by the D’Hondt method. It is a scenario with no margin.'}
-                source={pt
-                  ? 'Fonte: resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração); por grupos, também INE, Censos 2021, e Estudo Eleitoral Português 2024 (ICS); contas estimador.pt'
-                  : 'Source: official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration circles); by group, also INE, Censos 2021, and the Portuguese Election Study 2024 (ICS); estimador.pt calculations'}
-                {...resultsFrame}
-                methodologyHref={electionMethodHref('simulator', locale)}
-              >
-                <MoveVotes
-                  data={simulator}
-                  locale={pt ? 'pt' : 'en'}
-                  anchorId="mover-votos"
-                  groupsMethodHref={electionMethodHref('simulatorGroups', locale)}
-                />
-              </DataCard>
+              <p className="text-[15.5px] leading-6 text-ink">
+                {pt
+                  ? 'O simulador de mandatos parte destes votos: muda a percentagem de cada partido, ou o voto de um grupo de eleitores, e vê os deputados que dariam.'
+                  : 'The seat simulator starts from these votes: change each party’s share, or the vote of a group of voters, and see the seats they would give.'}
+              </p>
+              <TextLink href="/eleicoes/simulador" locale={locale}>
+                {pt ? 'Abrir o simulador de mandatos' : 'Open the seat simulator'}<span aria-hidden="true">&nbsp;→</span>
+              </TextLink>
             </div>
           </div>
         </section>
