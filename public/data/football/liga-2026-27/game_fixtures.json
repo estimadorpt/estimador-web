@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "generated_at": "2026-12-06T15:30:21Z",
+  "generated_at": "2026-12-06T17:35:11Z",
   "n_matchdays": 34,
   "matchdays": [
     {
@@ -1764,8 +1764,8 @@
           "p_home": 0.4576,
           "p_draw": 0.2666,
           "p_away": 0.2758,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 2,
+          "away_goals": 2,
           "published_at": "2026-11-28T14:04:24.564888+00:00",
           "probs_source": "md12.json"
         },
@@ -1779,8 +1779,8 @@
           "p_home": 0.3024,
           "p_draw": 0.2945,
           "p_away": 0.403,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 1,
+          "away_goals": 0,
           "published_at": "2026-11-28T14:04:24.564888+00:00",
           "probs_source": "md12.json"
         },
@@ -1897,21 +1897,6 @@
           "probs_source": "md13.json"
         },
         {
-          "id": "md14-moreirense-vs-famalicao",
-          "home": "Moreirense",
-          "away": "Famalicao",
-          "kickoff": "2026-12-13T15:30:00Z",
-          "kickoff_confirmed": true,
-          "locks_at": "2026-12-13T15:30:00Z",
-          "p_home": 0.2931,
-          "p_draw": 0.2883,
-          "p_away": 0.4186,
-          "home_goals": null,
-          "away_goals": null,
-          "published_at": "2026-12-04T22:34:06.036073+00:00",
-          "probs_source": "md13.json"
-        },
-        {
           "id": "md14-casa-pia-vs-nacional",
           "home": "Casa Pia",
           "away": "Nacional",
@@ -1921,6 +1906,21 @@
           "p_home": 0.3835,
           "p_draw": 0.2805,
           "p_away": 0.3359,
+          "home_goals": null,
+          "away_goals": null,
+          "published_at": "2026-12-04T22:34:06.036073+00:00",
+          "probs_source": "md13.json"
+        },
+        {
+          "id": "md14-moreirense-vs-famalicao",
+          "home": "Moreirense",
+          "away": "Famalicao",
+          "kickoff": "2026-12-13T15:30:00Z",
+          "kickoff_confirmed": true,
+          "locks_at": "2026-12-13T15:30:00Z",
+          "p_home": 0.2931,
+          "p_draw": 0.2883,
+          "p_away": 0.4186,
           "home_goals": null,
           "away_goals": null,
           "published_at": "2026-12-04T22:34:06.036073+00:00",

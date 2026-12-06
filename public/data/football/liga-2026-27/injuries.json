@@ -1,12 +1,12 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-05",
+  "snapshot_date": "2026-12-06",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 15,
-  "n_injuries": 8,
-  "n_suspensions": 7,
+  "n_out": 18,
+  "n_injuries": 9,
+  "n_suspensions": 9,
   "teams": [
     {
       "team": "Benfica",
@@ -43,6 +43,15 @@
       "value_out_eur": 4200000,
       "squad_value_eur": 42250000,
       "share_of_squad": 0.0994
+    },
+    {
+      "team": "Rio Ave",
+      "as_of": "2026-12-06",
+      "opponent": "Casa Pia",
+      "n_out": 2,
+      "value_out_eur": 3000000,
+      "squad_value_eur": 35030000,
+      "share_of_squad": 0.0856
     },
     {
       "team": "Vitoria SC",
@@ -100,18 +109,18 @@
     },
     {
       "team": "Casa Pia",
-      "as_of": "2026-11-30",
-      "opponent": "SC Braga",
-      "n_out": 0,
+      "as_of": "2026-12-06",
+      "opponent": "Rio Ave",
+      "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 22150000,
       "share_of_squad": 0.0
     },
     {
       "team": "Estrela Amadora",
-      "as_of": "2026-11-28",
-      "opponent": "Vitoria SC",
-      "n_out": 0,
+      "as_of": "2026-12-06",
+      "opponent": "Gil Vicente",
+      "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 19300000,
       "share_of_squad": 0.0
@@ -127,8 +136,8 @@
     },
     {
       "team": "Gil Vicente",
-      "as_of": "2026-11-29",
-      "opponent": "Estoril",
+      "as_of": "2026-12-06",
+      "opponent": "Estrela Amadora",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 28300000,
@@ -150,15 +159,6 @@
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 467100000,
-      "share_of_squad": 0.0
-    },
-    {
-      "team": "Rio Ave",
-      "as_of": "2026-11-28",
-      "opponent": "Arouca",
-      "n_out": 1,
-      "value_out_eur": 0,
-      "squad_value_eur": 35030000,
       "share_of_squad": 0.0
     },
     {
@@ -200,6 +200,15 @@
       "market_value_eur": 18000000
     },
     {
+      "player": "Domingos Jose Gabriel Bandeira",
+      "team": "Casa Pia",
+      "kind": "suspension",
+      "position": "Defender",
+      "reason": "Card suspension",
+      "expected_return": "2026-12-06",
+      "market_value_eur": null
+    },
+    {
       "player": "Samuel Amissah",
       "team": "Estoril",
       "kind": "suspension",
@@ -236,6 +245,15 @@
       "market_value_eur": 400000
     },
     {
+      "player": "Bénito",
+      "team": "Estrela Amadora",
+      "kind": "suspension",
+      "position": "Midfielder",
+      "reason": "Card suspension",
+      "expected_return": "2026-12-06",
+      "market_value_eur": null
+    },
+    {
       "player": "Raphael Guzzo",
       "team": "Maritimo",
       "kind": "suspension",
@@ -261,6 +279,15 @@
       "reason": "Broken ankle",
       "expected_return": "2027-01-10",
       "market_value_eur": 700000
+    },
+    {
+      "player": "Marios Vrousai",
+      "team": "Rio Ave",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": null,
+      "expected_return": "2026-12-31",
+      "market_value_eur": 3000000
     },
     {
       "player": "Zé Carlos",
