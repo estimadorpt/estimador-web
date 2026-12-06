@@ -4,9 +4,9 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 18,
-  "n_injuries": 9,
-  "n_suspensions": 9,
+  "n_out": 14,
+  "n_injuries": 8,
+  "n_suspensions": 6,
   "teams": [
     {
       "team": "Benfica",
@@ -27,6 +27,15 @@
       "share_of_squad": 0.0358
     },
     {
+      "team": "Vitoria SC",
+      "as_of": "2026-12-06",
+      "opponent": "Estoril",
+      "n_out": 2,
+      "value_out_eur": 6500000,
+      "squad_value_eur": 46000000,
+      "share_of_squad": 0.1413
+    },
+    {
       "team": "SC Braga",
       "as_of": "2026-12-05",
       "opponent": "Arouca",
@@ -36,15 +45,6 @@
       "share_of_squad": 0.0387
     },
     {
-      "team": "Estoril",
-      "as_of": "2026-11-29",
-      "opponent": "Gil Vicente",
-      "n_out": 4,
-      "value_out_eur": 4200000,
-      "squad_value_eur": 42250000,
-      "share_of_squad": 0.0994
-    },
-    {
       "team": "Rio Ave",
       "as_of": "2026-12-06",
       "opponent": "Casa Pia",
@@ -52,15 +52,6 @@
       "value_out_eur": 3000000,
       "squad_value_eur": 35030000,
       "share_of_squad": 0.0856
-    },
-    {
-      "team": "Vitoria SC",
-      "as_of": "2026-11-28",
-      "opponent": "Estrela Amadora",
-      "n_out": 2,
-      "value_out_eur": 2500000,
-      "squad_value_eur": 46000000,
-      "share_of_squad": 0.0543
     },
     {
       "team": "Maritimo",
@@ -114,6 +105,15 @@
       "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 22150000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Estoril",
+      "as_of": "2026-12-06",
+      "opponent": "Vitoria SC",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 42250000,
       "share_of_squad": 0.0
     },
     {
@@ -209,42 +209,6 @@
       "market_value_eur": null
     },
     {
-      "player": "Samuel Amissah",
-      "team": "Estoril",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Red card suspension",
-      "expected_return": "2026-11-29",
-      "market_value_eur": null
-    },
-    {
-      "player": "Xeka",
-      "team": "Estoril",
-      "kind": "suspension",
-      "position": "Midfielder",
-      "reason": "Red card suspension",
-      "expected_return": "2026-11-29",
-      "market_value_eur": 800000
-    },
-    {
-      "player": "Ricard Sánchez",
-      "team": "Estoril",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Disciplinary suspension",
-      "expected_return": "2026-11-29",
-      "market_value_eur": 3000000
-    },
-    {
-      "player": "Fabrício Garcia",
-      "team": "Estoril",
-      "kind": "injury",
-      "position": "Forward",
-      "reason": "Ligament injury",
-      "expected_return": "2026-11-30",
-      "market_value_eur": 400000
-    },
-    {
       "player": "Bénito",
       "team": "Estrela Amadora",
       "kind": "suspension",
@@ -317,13 +281,13 @@
       "market_value_eur": 16000000
     },
     {
-      "player": "Toni Borevković",
+      "player": "Gustavo Silva",
       "team": "Vitoria SC",
       "kind": "suspension",
-      "position": "Defender",
+      "position": "Forward",
       "reason": "Yellow card accumulation",
-      "expected_return": "2026-11-28",
-      "market_value_eur": null
+      "expected_return": "2026-12-06",
+      "market_value_eur": 4000000
     },
     {
       "player": "João Mendes",
