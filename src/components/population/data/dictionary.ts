@@ -27,9 +27,8 @@ export const DESCRIPTION_OVERRIDES: Record<string, string> = {
   'persons.age': 'Age in completed years, generated as a single year; for residents of collective quarters, drawn inside the published 5-year band.',
   'persons.age_group': '‘0 - 14 anos’ if age < 15, else ‘15 e mais anos’, derived from age.',
   'persons.industry_section': 'CAE Rev. 3 section of the activity, A..U with S split into S_94_96 / S_95; employed only. Fitted per parish to INE’s employed × sex × industry table (12370) once the households are chosen (from v1.2; see the quality page).',
-  // v1.2 (DECISIONS §65, C2). Which columns, if any, are null for these residents
-  // (nucleus_id above all) is producer ask (e) of 10 Dec: add it once the model card says.
-  'persons.is_institutional': '1 = resident of a collective living quarter. From v1.2 generated with the rest of the population, from INE’s published counts, with the same fields as everyone else, work included; the person tables of the fit count them, the household and home questions do not.',
+  // v1.2 (DECISIONS §65; facts sheet (e), 10 Dec).
+  'persons.is_institutional': '1 = resident of a collective living quarter. From v1.2 generated with the rest of the population as a one-person unit and fitted to INE table 12381 (parish × sex × age group × type of quarters); personal fields, work included, come from the same model as everyone else’s. No family nucleus: the household’s hh_type_top and n_nuclei are null. The person tables of the fit count them; the household and home questions do not.',
   // The single-member defect is v1.0's; keep or drop it from v1.2's model card (ask (d)).
   'persons.nucleus_id': 'Family-nucleus membership inside the household: ‘0’ = in no nucleus, ‘1’..‘5’ = the person’s nucleus (a label, numbered by first appearance in age-descending member order; not a rank). Known defect: INE’s nucleus has at least two members, and some generated nuclei have one. It does not identify couples: the release carries no partner link.',
   'persons.occupation_code': 'CPP 2010 3-digit minor group; employed only. Derived inside the generated occupation_major from INE table 12306’s per-parish × sex shares (else the município’s, else the national ones), so it rolls up to occupation_major exactly.',
@@ -94,19 +93,20 @@ export function columnDescription(table: 'persons' | 'households', name: string,
 
 
 /**
- * Portuguese names for the eight multi-country groups of the census-facts
- * columns (birth_country, citizenship_country, abroad_country), which INE's
- * code list leaves unnamed (census thread, doc 240; runbook §2). Keyed by the
- * group codes the census thread's table uses; check the codes and each
- * group's members against the Mac file before wiring them into /dados.
+ * Portuguese names for the multi-country groups of the census-facts layer's
+ * 22 country groups (13 single countries named by INE's code list, these 8,
+ * and OTHER), which INE's code list leaves unnamed. Codes and members from the
+ * v1.2 facts sheet (g), 10 Dec; the census-facts thread holds the published
+ * labels: compare before wiring them into /dados.
  */
 export const COUNTRY_GROUP_LABELS: Record<string, { pt: string; en: string }> = {
-  BENL: { pt: 'Bélgica, Países Baixos e Luxemburgo', en: 'Belgium, the Netherlands and Luxembourg' },
-  EU_OTHER: { pt: 'Outros países da UE', en: 'Other EU countries' },
-  EAST: { pt: 'Europa de Leste', en: 'Eastern Europe' },
+  BENL: { pt: 'Bélgica e Países Baixos', en: 'Belgium and the Netherlands' },
+  EU: { pt: 'Outros países da UE', en: 'Other EU countries' },
+  EAST: { pt: 'Ucrânia, Moldávia e Rússia', en: 'Ukraine, Moldova and Russia' },
   USCA: { pt: 'Estados Unidos e Canadá', en: 'United States and Canada' },
-  SASIA: { pt: 'Sul da Ásia', en: 'South Asia' },
   AMER: { pt: 'Outros países da América', en: 'Other countries of the Americas' },
+  SASIA: { pt: 'Índia, Nepal, Bangladesh e Paquistão', en: 'India, Nepal, Bangladesh and Pakistan' },
+  CHINA: { pt: 'China', en: 'China' },
   AFR: { pt: 'Outros países de África', en: 'Other African countries' },
   OTHER: { pt: 'Outros países', en: 'Other countries' },
 };

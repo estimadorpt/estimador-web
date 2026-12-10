@@ -41,13 +41,14 @@ export const RELEASE_GATES: Text[] = [
  * What a resident of a collective living quarter carries in the microdata
  * (is_institutional = 1). From v1.2 the generator writes these residents with
  * everyone else (DECISIONS §65, C2): they keep their seed record's attributes,
- * work included, and the person tables count them (contract §2b). Column by
- * column (nucleus_id above all) is producer ask (e) of 10 Dec: add it here
- * once the model card states it, and not before.
+ * work included, and the person tables count them (contract §2b). Facts sheet (e),
+ * 10 Dec: drawn exactly to INE 12381 (parish × sex × age group × institution
+ * type) as one-person units, decoded by the same network as everyone else;
+ * no kin or family-nucleus fields, hh_type_top and n_nuclei null.
  */
 export const INSTITUTIONAL_RECORDS: Text = {
-  pt: 'As pessoas que vivem em lares e noutros alojamentos coletivos são geradas com o resto da população, a partir das contagens publicadas pelo INE, e têm os mesmos campos que as outras, trabalho incluído. As tabelas de pessoas do ajuste contam-nas; as perguntas sobre agregados e casas contam só os agregados privados.',
-  en: 'People living in care homes and other collective quarters are generated with the rest of the population, from INE’s published counts, and carry the same fields as everyone else, work included. The fitted person tables count them; the questions about households and homes count private households only.',
+  pt: 'As pessoas que vivem em lares e noutros alojamentos coletivos são geradas e ajustadas com o resto da população, à tabela do INE que as conta por freguesia, sexo, grupo etário e tipo de alojamento. Os seus campos pessoais, trabalho incluído, vêm do mesmo modelo que os das outras pessoas; não têm núcleo familiar nem tipo de agregado. As tabelas de pessoas do ajuste contam-nas; as perguntas sobre agregados e casas contam só os agregados privados.',
+  en: 'People living in care homes and other collective quarters are generated and fitted with the rest of the population, to INE’s table that counts them by parish, sex, age group and type of quarters. Their personal fields, work included, come from the same model as everyone else’s; they have no family nucleus and no household type. The fitted person tables count them; the questions about households and homes count private households only.',
 };
 
 /**
@@ -65,37 +66,9 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
       en: 'Occupation (CPP major group), industry (CAE section), place of work or study and means of transport are fitted per parish from release 1.2, but only once the whole households have been chosen: the households do not change to match these tables, the work fields of the people already in them do. The quality page says how close each one comes to INE’s tables.',
     },
   },
-  // From here to 'Otimização com limite de tempo': v1.0's model-card figures. Replace
-  // each from v1.2's model card (producer ask (d) of 10 Dec) or drop it at the bump.
-  {
-    title: { pt: 'Algumas combinações que o INE publica como zero', en: 'Some combinations INE publishes as zero' },
-    body: {
-      // Model card, "Rare combinations". Its causal clause ("so the model has no cell for them") is attributed, not restated, until the producer explains the mechanism.
-      pt: 'Cerca de 22 000 pessoas ficam numa combinação que o INE publica como zero para a sua freguesia. A maior parte está na tabela de atividade dos agregados, que fica fora do ajuste como verificação independente. Nas tabelas de pessoas do ajuste são cerca de 7 900 entradas (no máximo 0,08% das pessoas; uma pessoa pode contar em mais de uma tabela), sobretudo em trabalho × escolaridade, escolaridade, condição perante o trabalho e estado civil. A ficha do modelo liga-as a combinações que não aparecem na amostra de treino.',
-      en: 'About 22,000 people sit in a combination that INE publishes as zero for their parish. Most are in the household-activity table, which is held out of the fit as an independent check. In the fitted person tables there are about 7,900 such entries (at most 0.08% of people; one person can count in more than one table), mostly in labour × education, education, labour-force status and marital status. The model card links them to combinations that do not occur in the training sample.',
-    },
-  },
-  {
-    title: { pt: 'Células pequenas podem faltar', en: 'Small published cells may be missing' },
-    body: {
-      pt: 'Cerca de 47 000 células pequenas das tabelas publicadas não são reproduzidas; 87% delas têm uma só pessoa.',
-      en: 'About 47,000 small published cells are not reproduced; 87% of them hold a single person.',
-    },
-  },
-  {
-    title: { pt: 'Algumas famílias invulgares', en: 'A few unusual families' },
-    body: {
-      pt: 'Bem menos de 1% dos núcleos familiares têm uma forma que os agregados reais da amostra não têm: por exemplo, um núcleo sem ninguém com 15 ou mais anos, ou uma diferença de idade entre mãe e filho acima de 50 anos.',
-      en: 'Well under 1% of family units have a shape that real households in the sample do not have: for example a family unit without a member aged 15 or over, or a mother–child gap above 50 years.',
-    },
-  },
-  {
-    title: { pt: 'Otimização com limite de tempo', en: 'Clock-bound optimisation' },
-    body: {
-      pt: 'Em 116 freguesias grandes, a última fase de pesquisa parou no limite de tempo e não por ter convergido. Estes resultados dependem da velocidade da máquina; o nosso registo interno diz como terminou cada uma (não faz parte dos ficheiros publicados).',
-      en: 'In 116 large parishes the final search stopped at its time budget rather than at convergence. These results depend on machine speed; our internal record names how each one ended (it is not part of the published files).',
-    },
-  },
+  // v1.0's four model-card figures (zero cells, small cells, unusual families,
+  // clock-bound parishes) are dropped until v1.2's model card gives its own
+  // (facts sheet (d), 10 Dec): add them back here from that card, not from v1.0's.
   {
     title: { pt: 'Residentes em alojamentos coletivos são registos parciais', en: 'Residents of collective quarters are partial records' },
     body: {

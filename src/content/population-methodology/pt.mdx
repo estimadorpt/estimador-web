@@ -8,7 +8,7 @@ A versão <Release /> é uma população gerada de novo, não uma correção da 
 
 - **O trabalho entra no ajuste.** A profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte passam a ser ajustados às tabelas do INE de cada freguesia, depois de escolhidos os agregados (ver «Onde os dados são mais fracos»).
 - **As casas também.** O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados freguesia a freguesia.
-- **Quem vive em alojamentos coletivos é gerado com o resto da população**, com os mesmos campos que as outras pessoas, em vez de ser acrescentado depois do ajuste.
+- **Quem vive em alojamentos coletivos é gerado com o resto da população**, e ajustado à tabela do INE que o conta por freguesia, em vez de ser acrescentado depois do ajuste.
 - **Novas perguntas em cada freguesia**: sobre a origem (quem já viveu no estrangeiro, onde nasceram) e a escolaridade (quem não sabe ler nem escrever), ajustadas a tabelas do INE por freguesia, e uma secção «Modelado» com números que nenhuma tabela de freguesia fixa (o rendimento declarado, onde viviam em 2019, a frequência de ensino), cada um com a fonte que o ancora.
 
 A história desta página conta o método com uma freguesia inventada e vale para as duas versões.
@@ -81,7 +81,7 @@ O resultado não sai diretamente do gerador: ele inventa pessoas e agregados pos
 
 <Beat at="mask">
 
-O modelo evita as combinações que o INE publica como zero nessa freguesia (uma máscara). Nesta não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. A máscara restringe os candidatos, mas o resultado pode ainda deixar algumas pessoas nessas combinações: nas tabelas de pessoas do ajuste, cerca de 7 900 entradas (ver «Onde os dados são mais fracos»).
+O modelo evita as combinações que o INE publica como zero nessa freguesia (uma máscara). Nesta não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. A máscara restringe os candidatos, mas o resultado pode ainda deixar algumas pessoas nessas combinações.
 
 </Beat>
 
@@ -115,7 +115,7 @@ Na freguesia do início eram 2. A população sintética dá uma resposta possí
 
 ### 4. Acrescentar quem vive em alojamentos coletivos
 
-As pessoas que vivem em lares e noutros alojamentos coletivos entram a partir das contagens publicadas pelo INE. Desde a versão 1.2 são geradas com o resto da população e têm os mesmos campos que as outras pessoas, trabalho incluído (o [dicionário de colunas](/pt/populacao/dados/#dicionario) diz o que cada coluna traz para elas).
+As pessoas que vivem em lares e noutros alojamentos coletivos entram a partir das contagens publicadas pelo INE. Desde a versão 1.2 são geradas e ajustadas com o resto da população, com os campos pessoais vindos do mesmo modelo, trabalho incluído, e sem núcleo familiar (o [dicionário de colunas](/pt/populacao/dados/#dicionario) diz o que cada coluna traz para elas).
 
 Na freguesia inventada, além das 10 casas, o INE conta 5 pessoas num lar.
 

@@ -572,16 +572,16 @@ export const CONSTRAINT_LABEL: Record<string, Text> = {
   p_union: { pt: 'União de facto', en: 'De facto union' },
   p_age_single: { pt: 'Idade ano a ano', en: 'Single-year age' },
   // v1.2: the work tables fitted per parish after the household choice
-  // (contract §2b) and the home tables bound per parish (§2c). Keys as the
-  // contract names them; check them against v1.2's scorecard at the bump.
+  // (contract §2b) and the home tables bound per parish (§2c). Keys from the
+  // v1.2 facts sheet (f), 10 Dec: the scorecard's srmse_ prefix dropped.
   w_occupation: { pt: 'Profissão (grande grupo da CPP)', en: 'Occupation (CPP major group)' },
   w_industry: { pt: 'Ramo de atividade (secção da CAE)', en: 'Industry (CAE section)' },
   w_worklocation: { pt: 'Local de trabalho ou estudo', en: 'Place of work or study' },
   w_transport: { pt: 'Meio de transporte', en: 'Means of transport' },
-  hh_tenure: { pt: 'Regime de ocupação da casa', en: 'Tenure of the home' },
-  hh_rooms: { pt: 'Divisões por casa', en: 'Rooms per home' },
-  hh_building_period: { pt: 'Época de construção do edifício', en: 'When the building was built' },
-  hh_accessibility: { pt: 'Acessibilidade a cadeira de rodas', en: 'Wheelchair accessibility' },
+  h_tenure: { pt: 'Regime de ocupação da casa', en: 'Tenure of the home' },
+  h_rooms: { pt: 'Divisões por casa', en: 'Rooms per home' },
+  h_building_period: { pt: 'Época de construção do edifício', en: 'When the building was built' },
+  h_accessibility: { pt: 'Acessibilidade a cadeira de rodas', en: 'Wheelchair accessibility' },
 };
 
 /** Fit statistics are shown with three decimals, as the model card prints them. */
