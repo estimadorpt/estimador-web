@@ -39,7 +39,7 @@ describe('the dictionary agrees with the page and the model card (PRO2-04, POP2-
       const { text, edited } = columnDescription('persons', name, release.column_dictionary.persons[name]);
       expect(edited).toBe(true);
       expect(text).not.toMatch(/per-parish INE target/);
-      expect(text).toContain('not fitted');
+      expect(text).toContain('Fitted per parish'); // v1.2 fits the work tables (contract §2b)
     }
   });
 
@@ -58,14 +58,11 @@ describe('the dictionary agrees with the page and the model card (PRO2-04, POP2-
 describe('collective quarters and the household-type answer (round 3: PRO3-10, METH3-20, POP3-ACC-01, POP3-ACC-05)', () => {
   const persons = (name: string) => columnDescription('persons', name, release.column_dictionary.persons[name]).text;
 
-  it('says which person columns are null for every resident of a collective quarter', () => {
+  it('says residents of collective quarters are generated with everyone else (v1.2, DECISIONS §65)', () => {
     const institutional = persons('is_institutional');
-    for (const column of ['nucleus_id', 'sitprof_code', 'activity_sector_code', 'occupation_major', 'occupation_code', 'industry_section', 'work_location_type', 'transport_mode']) {
-      expect(institutional, column).toContain(column);
-      expect(release.column_dictionary.persons[column], column).toBeDefined();
-    }
-    expect(institutional).toContain('education imputed');
-    expect(persons('nucleus_id')).toMatch(/Null for every resident of a collective living quarter/);
+    expect(institutional).toContain('generated with the rest of the population');
+    expect(institutional).not.toMatch(/appended after the fit|imputed/);
+    expect(persons('nucleus_id')).not.toMatch(/Null for every resident/);
   });
 
   it('prints no tenure share of its own (the producer’s 0.16% does not reproduce)', () => {

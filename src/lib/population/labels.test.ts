@@ -157,13 +157,10 @@ describe('source lines (round 4: POP3-ACC-01, POP3-ACC-V02)', () => {
     expect(Object.keys(RECIPE_CAVEAT)).toEqual(['household_type']);
   });
 
-  it('says education and employment include collective-quarters residents filled in after the fit', () => {
-    for (const recipe of ['education', 'employment'] as const) {
-      expect(sourceLine(recipe, 'pt')).toContain('alojamentos coletivos');
-      expect(sourceLine(recipe, 'en')).toContain('collective quarters');
-    }
-    for (const recipe of ['age', 'household_size', 'elders_alone'] as const) {
-      expect(sourceLine(recipe, 'pt')).not.toContain('alojamentos coletivos');
+  it('no longer says collective-quarters residents were filled in after the fit (v1.2 generates them)', () => {
+    for (const recipe of ['education', 'employment', 'age', 'household_size', 'elders_alone'] as const) {
+      expect(sourceLine(recipe, 'pt')).not.toContain('depois do ajuste');
+      expect(sourceLine(recipe, 'en')).not.toContain('after the fit');
     }
   });
 });

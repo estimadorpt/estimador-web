@@ -2,6 +2,17 @@
 
 This page explains, for a general reader, why a synthetic population is needed, how the Synthetic Population of Portugal (release <Release />) was generated, what it can and cannot be used for, and where its limits are. The full technical account is the <ModelCardLink>model card</ModelCardLink>.
 
+## What is new in release 1.2
+
+Release <Release /> is a population generated anew, not a correction of 1.0.3: the people and households are different, so the parish answers change. What changes:
+
+- **Work is fitted.** Occupation, industry, place of work or study and means of transport are now fitted to each parish’s INE tables, once the households have been chosen (see “Where the data are weakest”).
+- **So are homes.** Tenure, number of rooms, when the building was built and wheelchair accessibility are fitted parish by parish.
+- **Residents of collective quarters are generated with the rest of the population**, with the same fields as everyone else, instead of being appended after the fit.
+- **New questions in every parish**: on origin (who has lived abroad, where people were born) and schooling (who cannot read or write), tilted to INE’s parish tables, and a “Modelled” section with figures no parish table fixes (declared income, where people lived in 2019, school attendance), each with the source that anchors it.
+
+The story on this page tells the method with an invented parish and holds for both releases.
+
 ## Generated people, not real ones
 
 A synthetic population is a set of computer-generated people and households, one record per person, whose totals follow the tables INE published from the 2021 Census for each parish. No record is a real person. It can serve as a foundation layer for demographic analysis, but it does not replace official statistics.
@@ -104,7 +115,7 @@ In the parish we began with, it was 2. The synthetic population gives a possible
 
 ### 4. Add the residents of collective quarters
 
-People living in care homes and other collective quarters are appended after the fit, from INE's published counts, as partial records: sex and age come from those counts, education is imputed from similar records, and the family nucleus and the work fields are left empty (the [column dictionary](/en/populacao/dados/#dicionario) says which). Fine occupation codes are derived at this stage.
+People living in care homes and other collective quarters come from INE's published counts. From release 1.2 they are generated with the rest of the population and carry the same fields as everyone else, work included (the [column dictionary](/en/populacao/dados/#dicionario) says what each column holds for them).
 
 In the invented parish, besides the 10 homes, INE counts 5 people in a care home.
 
@@ -174,16 +185,16 @@ The details are on the [quality page](/en/populacao/qualidade/#privacidade).
 
 ## Where the data are weakest
 
-These are the limitations of the generated population, the same from release 1.0.0 to <Release />, declared rather than hidden:
+These are the limitations of the population generated for release <Release />, declared rather than hidden:
 
 <Limitations />
 
 ## Corrections and new releases
 
-- The releases published on GitHub (1.0.0, 1.0.1 and 1.0.3) stay available and citable; 1.0.2 was never published. Each answer's permanent link names the release it refers to; a parish page always shows the current release, so cite it with the date you read it.
+- The releases published on GitHub (1.0.0, 1.0.1, 1.0.3 and <Release />) stay available and citable; 1.0.2 and 1.1 were never published. Each answer's permanent link names the release it refers to; a parish page always shows the current release, so cite it with the date you read it.
 - Corrections are recorded in a public <ErrataLink>errata log</ErrataLink>.
 - A revision of INE's sources triggers a documented patch or a new evaluation.
-- The next release (1.1) will be a corrected synthetic population for 2021. A later release, with 2025 data, will say which fields were updated to 2025, which were carried forward from 2021, and which are newly modelled.
+- A later release, with 2025 data, will say which fields were updated to 2025, which were carried forward from 2021, and which are newly modelled.
 - The model weights are not published: that would require its own memorisation, privacy and licence review.
 
 ## How to cite

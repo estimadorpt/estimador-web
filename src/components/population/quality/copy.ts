@@ -10,6 +10,7 @@
  */
 import { CONSTRAINT_LABEL, formatFit, type Locale } from '@/lib/population/labels';
 import { formatCount } from '@/lib/population/format';
+import { POPULATION_PUBLISHED, POPULATION_RELEASE } from '@/lib/config/population';
 
 type Text = Record<Locale, string>;
 
@@ -38,15 +39,15 @@ export const RELEASE_GATES: Text[] = [
 
 /**
  * What a resident of a collective living quarter carries in the microdata
- * (v1.0.3 persons file, is_institutional = 1): appended after the fit, with
- * sex and age from INE's counts and education imputed (the release's column
- * dictionary says "hot-decked"); the other personal columns are filled, with
- * the same age rules as everyone else; nucleus_id and the work columns are
- * null for all of them. The /dados dictionary row lists the columns.
+ * (is_institutional = 1). From v1.2 the generator writes these residents with
+ * everyone else (DECISIONS §65, C2): they keep their seed record's attributes,
+ * work included, and the person tables count them (contract §2b). Column by
+ * column (nucleus_id above all) is producer ask (e) of 10 Dec: add it here
+ * once the model card states it, and not before.
  */
 export const INSTITUTIONAL_RECORDS: Text = {
-  pt: 'As pessoas que vivem em lares e noutros alojamentos coletivos são acrescentadas depois do ajuste, a partir das contagens publicadas pelo INE. O sexo e a idade vêm dessas contagens e a escolaridade é imputada a partir de registos semelhantes; a condição perante o trabalho, o estado civil e a nacionalidade estão preenchidos. Ficam vazios, por conceção, o núcleo familiar e os campos de trabalho (situação na profissão, setor, profissão, ramo, local de trabalho e meio de transporte).',
-  en: 'People living in care homes and other collective quarters are appended after the fit, from INE’s published counts. Sex and age come from those counts and education is imputed from similar records; employment status, marital status and nationality are filled. By design, the family nucleus and the work fields (status in employment, sector, occupation, industry, place of work and means of transport) are left empty.',
+  pt: 'As pessoas que vivem em lares e noutros alojamentos coletivos são geradas com o resto da população, a partir das contagens publicadas pelo INE, e têm os mesmos campos que as outras, trabalho incluído. As tabelas de pessoas do ajuste contam-nas; as perguntas sobre agregados e casas contam só os agregados privados.',
+  en: 'People living in care homes and other collective quarters are generated with the rest of the population, from INE’s published counts, and carry the same fields as everyone else, work included. The fitted person tables count them; the questions about households and homes count private households only.',
 };
 
 /**
@@ -58,12 +59,14 @@ export const INSTITUTIONAL_RECORDS: Text = {
  */
 export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
-    title: { pt: 'Trabalho e deslocações são os atributos mais fracos', en: 'Workplace and commuting are the weakest attributes' },
+    title: { pt: 'O trabalho é ajustado depois da escolha dos agregados', en: 'Work is fitted after the households are chosen' },
     body: {
-      pt: 'O local de trabalho ou estudo, o meio de transporte, o ramo de atividade (secção da CAE) e a profissão (grande grupo da CPP) ficam muito mais longe das tabelas publicadas do que as tabelas demográficas e de agregado. São avaliados, mas por conceção não entram no ajuste: o modelo gera-os, condicionados à região. Do trabalho, entram no ajuste a condição perante o trabalho, o setor de atividade em quatro grandes grupos e a situação na profissão (ver «Que tabelas foram usadas?»).',
-      en: 'Work or study location, transport mode, industry (CAE section) and occupation (CPP major group) sit much further from the published tables than the demographic and household tables do. They are scored but, by design, not fitted: the model generates them, conditioned on the region. Of the work fields, labour-force status, the four-group activity sector and status in employment are fitted (see “Which tables were used?”).',
+      pt: 'A profissão (grande grupo da CPP), o ramo de atividade (secção da CAE), o local de trabalho ou estudo e o meio de transporte entram no ajuste de cada freguesia desde a versão 1.2, mas só depois de escolhidos os agregados inteiros: os agregados não mudam para acertar estas tabelas, mudam os campos de trabalho de quem já lá vive. A página de qualidade diz quão perto cada uma fica das tabelas do INE.',
+      en: 'Occupation (CPP major group), industry (CAE section), place of work or study and means of transport are fitted per parish from release 1.2, but only once the whole households have been chosen: the households do not change to match these tables, the work fields of the people already in them do. The quality page says how close each one comes to INE’s tables.',
     },
   },
+  // From here to 'Otimização com limite de tempo': v1.0's model-card figures. Replace
+  // each from v1.2's model card (producer ask (d) of 10 Dec) or drop it at the bump.
   {
     title: { pt: 'Algumas combinações que o INE publica como zero', en: 'Some combinations INE publishes as zero' },
     body: {
@@ -103,11 +106,12 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
     },
   },
   {
-    // From the release's column dictionary (hh_tenure_code, n_divisions, nucleus_id), which said it only in English.
-    title: { pt: 'Habitação e núcleos familiares', en: 'Housing and family nuclei' },
+    // v1.2: the four home tables are bound per parish (contract §2c). The v1.0
+    // line on single-member nuclei waits for v1.2's model card (ask (d)).
+    title: { pt: 'Casas: só os alojamentos clássicos de residência habitual', en: 'Homes: habitual classical dwellings only' },
     body: {
-      pt: 'O regime de ocupação (proprietário ou arrendatário) e o número de divisões da casa são publicados nos microdados, mas não são ajustados por freguesia: nas aldeias, a população gerada tem mais arrendatários do que a real. E alguns núcleos familiares gerados têm uma só pessoa, quando no INE um núcleo tem sempre pelo menos duas.',
-      en: 'Tenure (owner or tenant) and the number of rooms are published in the microdata but not fitted per parish: in villages the generated population has more renters than the real one. And some generated family nuclei have a single member, where INE’s nucleus always has at least two.',
+      pt: 'O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados, freguesia a freguesia, às tabelas do INE, mas só existem para os agregados privados em alojamentos clássicos de residência habitual: ficam vazios para os outros agregados privados e para quem vive em alojamentos coletivos.',
+      en: 'Tenure, number of rooms, when the building was built and wheelchair accessibility are fitted, parish by parish, to INE’s tables, but exist only for private households in habitual classical dwellings: they are empty for other private households and for residents of collective quarters.',
     },
   },
 ];
@@ -138,7 +142,8 @@ const listOf = (items: string[], and: string) => `${items.slice(0, -1).join(', '
  */
 export const FITTED_TABLES: Text[] = [
   { pt: 'Pessoas por agregado e núcleos familiares por agregado', en: 'People per household and family nuclei per household' },
-  { pt: 'Acessibilidade do alojamento a pessoas em cadeira de rodas (BGRI)', en: 'Dwelling wheelchair accessibility (BGRI)' },
+  { pt: 'Regime de ocupação, divisões, época de construção do edifício e acessibilidade a cadeira de rodas (BGRI)', en: 'Tenure, rooms, when the building was built and wheelchair accessibility (BGRI)' },
+  { pt: 'Profissão, ramo de atividade, local de trabalho ou estudo e meio de transporte, depois da escolha dos agregados', en: 'Occupation, industry, place of work or study and means of transport, after the households are chosen' },
   {
     pt: `As 12 tabelas de pessoas do gráfico acima: ${listOf(FITTED_PERSON_KEYS.map(key => lower(CONSTRAINT_LABEL[key].pt)), 'e')}`,
     en: `The 12 person tables in the chart above: ${listOf(FITTED_PERSON_KEYS.map(key => lower(CONSTRAINT_LABEL[key].en)), 'and')}`,
@@ -146,10 +151,8 @@ export const FITTED_TABLES: Text[] = [
 ];
 
 export const SCORED_ONLY_TABLES: Text[] = [
-  { pt: 'Local de trabalho ou estudo', en: 'Place of work or study' },
-  { pt: 'Meio de transporte', en: 'Means of transport' },
-  { pt: 'Ramo de atividade (secção da CAE)', en: 'Industry (CAE section)' },
-  { pt: 'Profissão (grande grupo da CPP)', en: 'Occupation (CPP major group)' },
+  // v1.2: the four work tables moved to FITTED_TABLES. Whether 12462 (below) is
+  // inside the work fit (DECISIONS §64) is for v1.2's scorecard to say.
   { pt: 'Agregados por número de pessoas empregadas, e por pessoas ativas e dependentes', en: 'Households by number of employed people, and by active and dependent people' },
 ];
 
@@ -216,29 +219,27 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
 ];
 
 /**
- * The publication day's four releases (doc 206 §5–§7; ERRATA): v1.0.3
- * replaced v1.0.0, v1.0.1 and v1.0.2, all of 2026-10-05. A historical fact,
- * so it is written out, not read from the current release's metadata.
+ * The release history, written out (a historical fact, not read from the
+ * current release's metadata). v1.2 replaces v1.0.3 with a population
+ * generated anew; v1.1 was run (p14) but never published. v1.0.3 itself
+ * replaced v1.0.0 to v1.0.2, all of 2026-10-05 (doc 206 §5–§7; ERRATA).
  */
 export const SUPERSEDED: Text = {
-  pt: 'A versão 1.0.3 substituiu as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026. A 1.0.0 aplicava às respostas do site limiares de lançamento que escondiam cerca de metade das respostas das freguesias; a 1.0.1 retirou-os, e cada freguesia passou a responder com os seus próprios números; a 1.0.2 passou as perguntas sobre agregados para os agregados privados e corrigiu a apresentação; a 1.0.3 corrigiu a coluna nuts2 dos microdados, que passou a seguir as regiões NUTS II de 2013. As pessoas e os agregados gerados são os mesmos nas quatro versões.',
-  en: 'Release 1.0.3 replaced releases 1.0.0, 1.0.1 and 1.0.2, all of 5 October 2026. Release 1.0.0 applied launch thresholds to the site’s answers that hid about half of the parish answers; 1.0.1 removed them, so every parish answers with its own figures; 1.0.2 asked the household questions of private households and fixed the presentation; 1.0.3 corrected the microdata’s nuts2 column to the 2013 NUTS II regions. The generated people and households are the same in all four releases.',
+  pt: `A versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, substituiu a versão 1.0.3. É uma população gerada de novo: as pessoas e os agregados não são os da 1.0.3, e as respostas das freguesias mudam por isso. Novidades: os campos de trabalho e de casa ajustados a cada freguesia, quem vive em alojamentos coletivos gerado com o resto da população, e novas perguntas sobre a origem, a escolaridade e o rendimento. A versão 1.1 não chegou a ser publicada. A 1.0.3 tinha substituído as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026, com a mesma população gerada.`,
+  en: `Release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, replaced release 1.0.3. It is a population generated anew: the people and households are not 1.0.3’s, so the parish answers change. New: the work and home fields fitted to each parish, residents of collective quarters generated with the rest of the population, and new questions on origin, schooling and income. Release 1.1 was never published. Release 1.0.3 had replaced releases 1.0.0, 1.0.1 and 1.0.2, all of 5 October 2026, with the same generated population.`,
 };
 
-/**
- * The history in one sentence, for the pages that point to /dados#versao.
- * GitHub has v1.0.0, v1.0.1 and v1.0.3 (v1.0.3 went up after midnight, on
- * 6 October in Lisbon); v1.0.2 was never released there.
- */
+/** The history in one sentence, for the pages that point to /dados#versao. */
 export const REPLACED: Text = {
-  pt: 'Esta é a versão 1.0.3, que substituiu três versões datadas de 5 de outubro de 2026 (a 1.0.2 nunca chegou ao GitHub); a população gerada é a mesma em todas.',
-  en: 'This is release 1.0.3, which replaced three releases dated 5 October 2026 (1.0.2 never reached GitHub); the generated population is the same in all of them.',
+  pt: `Esta é a versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, que substituiu a 1.0.3 com uma população gerada de novo (a 1.1 não chegou a ser publicada).`,
+  en: `This is release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, which replaced 1.0.3 with a population generated anew (1.1 was never published).`,
 };
 
 /**
  * When GitHub shows a release as published, where that differs from the
  * release's own date (release.json `published`, CITATION.cff): v1.0.3 was
- * uploaded at 00:01 UTC on 6 October 2026 (`gh api …/releases`).
+ * uploaded at 00:01 UTC on 6 October 2026 (`gh api …/releases`). Add v1.2's
+ * entry only if its upload date differs from POPULATION_PUBLISHED.
  */
 export const GITHUB_PUBLISHED: Record<string, string> = { '1.0.3': '2026-10-06' };
 

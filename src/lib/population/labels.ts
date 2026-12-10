@@ -571,6 +571,17 @@ export const CONSTRAINT_LABEL: Record<string, Text> = {
   p_sector: { pt: 'Setor de atividade (quatro grandes grupos)', en: 'Activity sector (four groups)' },
   p_union: { pt: 'União de facto', en: 'De facto union' },
   p_age_single: { pt: 'Idade ano a ano', en: 'Single-year age' },
+  // v1.2: the work tables fitted per parish after the household choice
+  // (contract §2b) and the home tables bound per parish (§2c). Keys as the
+  // contract names them; check them against v1.2's scorecard at the bump.
+  w_occupation: { pt: 'Profissão (grande grupo da CPP)', en: 'Occupation (CPP major group)' },
+  w_industry: { pt: 'Ramo de atividade (secção da CAE)', en: 'Industry (CAE section)' },
+  w_worklocation: { pt: 'Local de trabalho ou estudo', en: 'Place of work or study' },
+  w_transport: { pt: 'Meio de transporte', en: 'Means of transport' },
+  hh_tenure: { pt: 'Regime de ocupação da casa', en: 'Tenure of the home' },
+  hh_rooms: { pt: 'Divisões por casa', en: 'Rooms per home' },
+  hh_building_period: { pt: 'Época de construção do edifício', en: 'When the building was built' },
+  hh_accessibility: { pt: 'Acessibilidade a cadeira de rodas', en: 'Wheelchair accessibility' },
 };
 
 /** Fit statistics are shown with three decimals, as the model card prints them. */
@@ -877,11 +888,11 @@ export const RECIPE_CAVEAT: Partial<Record<PortraitRecipe, Text>> = {
  * was assigned after the fit (education imputed from similar records,
  * employment status filled in): the source line says so, since "fitted" is
  * not true of those rows (POP3-ACC-V02, INSTITUTIONAL_RECORDS). v1.2 writes
- * those residents inside the generator (DECISIONS §65, C2), so the layer
- * questions, which only v1.2 answers, are not listed, and at the v1.2 bump
- * this list empties (contract, runbook).
+ * those residents inside the generator (DECISIONS §65, C2): their fields are
+ * generated with everyone else's, so from v1.2 the list is empty. The
+ * mechanism stays for a release that appends residents after the fit again.
  */
-const INSTITUTIONAL_AFTER_FIT: readonly PortraitRecipe[] = ['education', 'employment'];
+const INSTITUTIONAL_AFTER_FIT: readonly PortraitRecipe[] = [];
 
 /**
  * A card's source line. It ends with the recipe's caveat, if it has one, so a

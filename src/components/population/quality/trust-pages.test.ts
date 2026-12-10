@@ -110,7 +110,9 @@ describe('one name per table (POP2-ACC-V03, MR2-09, PRO2-09)', () => {
     // 3 household tables (size, nuclei, accessibility) + 12 person + 6 scored only = the 21 of the coverage gate.
     expect(FITTED_TABLES.some(item => item.pt.includes('cadeira de rodas'))).toBe(true);
     expect(SCORED_ONLY_TABLES.some(item => item.pt.includes('ano a ano'))).toBe(false);
-    expect(SCORED_ONLY_TABLES).toHaveLength(5); // the two household-activity tables share an item
+    // v1.2: the four work tables are fitted; the household-activity tables (one item) stay scored only.
+    expect(SCORED_ONLY_TABLES).toHaveLength(1);
+    expect(FITTED_TABLES.some(item => item.pt.includes('meio de transporte'))).toBe(true);
   });
 });
 
@@ -142,7 +144,8 @@ describe('methodology headings (MR2-10, PRO2-11, PRO2-13, POP2-ACC-04)', () => {
       expect(text).toContain('1.0.3');
       expect(text).not.toMatch(/Cada versão estável|Every stable release/);
       // A corrected synthetic population, not a correction of INE's census (METH3-10).
-      expect(text).toMatch(locale === 'pt' ? /próxima versão \(1\.1\) será uma versão corrigida da população sintética de 2021/ : /next release \(1\.1\) will be a corrected synthetic population for 2021/);
+      expect(text).toMatch(locale === 'pt' ? /a 1\.0\.2 e a 1\.1 não chegaram a ser publicadas/ : /1\.0\.2 and 1\.1 were never published/);
+      expect(text).toMatch(locale === 'pt' ? /## O que há de novo na versão 1\.2/ : /## What is new in release 1\.2/);
       expect(text).not.toMatch(/corrige a população dos Censos|corrects the 2021 Census population/);
       expect(text).not.toMatch(/«exato»|o número exato de agregados|the exact number of households/);
       expect(text).toContain('<AllocationGap />');

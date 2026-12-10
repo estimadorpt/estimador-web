@@ -20,17 +20,20 @@ export const DESCRIPTION_OVERRIDES: Record<string, string> = {
   'persons.municipio_name': MUNICIPALITY_NAME,
   'households.accessibility_code': 'Dwelling accessible to a wheelchair user (Census PUF ACESSO): 1 yes, 2 no. Bound per parish to INE’s dwelling-accessibility table (BGRI) and scored. Null where hh_tenure_code is.',
   'households.hh_rooms_bin': 'n_divisions at the grain INE publishes per parish: 1_2, 3_4, 5+.',
-  'households.hh_tenure_code': 'Tenure (regime de ocupação) in INE table 12498’s vocabulary: 1 owner or co-owner, 3 tenant or sub-tenant, 4 other (a one-to-one recode of the Census PUF’s COND_OCUP). Null outside habitual classical dwellings (a small share of private households) and for collective living quarters. Published but not fitted per parish: villages overstate renters.',
+  'households.hh_tenure_code': 'Tenure (regime de ocupação) in INE table 12498’s vocabulary: 1 owner or co-owner, 3 tenant or sub-tenant, 4 other (a one-to-one recode of the Census PUF’s COND_OCUP). Null outside habitual classical dwellings (a small share of private households) and for collective living quarters. Fitted per parish to INE’s tenure table (from v1.1).',
   'households.hh_type_top': 'Household type by number of family nuclei: 1 none, 2 one, 3 two, 4 three or more. Derived from n_nuclei when the release is packaged, so a household and its persons always agree. Null for collective living quarters.',
-  'households.n_divisions': 'Rooms (divisões) of the dwelling, ‘1’..‘10’ where ‘10’ = 10 or more. Same universe and null set as hh_tenure_code. Not fitted per parish.',
+  'households.n_divisions': 'Rooms (divisões) of the dwelling, ‘1’..‘10’ where ‘10’ = 10 or more. Same universe and null set as hh_tenure_code. Fitted per parish through hh_rooms_bin, the grain INE publishes.',
   'persons.activity_sector_code': 'Activity sector in four groups (1–4); employed only. Derived from the generated activity; the activity-sector table is one of the tables the population was fitted to.',
   'persons.age': 'Age in completed years, generated as a single year; for residents of collective quarters, drawn inside the published 5-year band.',
   'persons.age_group': '‘0 - 14 anos’ if age < 15, else ‘15 e mais anos’, derived from age.',
-  'persons.industry_section': 'CAE Rev. 3 section of the activity, A..U with S split into S_94_96 / S_95; employed only. Generated, and compared with INE’s per-parish employed × sex × industry table when scoring; not fitted to it (see the quality page).',
-  'persons.is_institutional': '1 = resident of a collective living quarter, appended after the fit: sex and age from INE’s published counts, education imputed from similar records; employment status, marital status, nationality, religion and income source filled (null below the same ages as for everyone else). Null for every such resident: nucleus_id and the work columns sitprof_code, activity_sector_code, occupation_major, occupation_code, industry_section, work_location_type and transport_mode.',
-  'persons.nucleus_id': 'Family-nucleus membership inside the household: ‘0’ = in no nucleus, ‘1’..‘5’ = the person’s nucleus (a label, numbered by first appearance in age-descending member order; not a rank). Null for every resident of a collective living quarter (is_institutional = 1): read null as “no household nucleus recorded”, not as ‘0’. Known defect: INE’s nucleus has at least two members, and some generated nuclei have one. It does not identify couples: the release carries no partner link.',
+  'persons.industry_section': 'CAE Rev. 3 section of the activity, A..U with S split into S_94_96 / S_95; employed only. Fitted per parish to INE’s employed × sex × industry table (12370) once the households are chosen (from v1.2; see the quality page).',
+  // v1.2 (DECISIONS §65, C2). Which columns, if any, are null for these residents
+  // (nucleus_id above all) is producer ask (e) of 10 Dec: add it once the model card says.
+  'persons.is_institutional': '1 = resident of a collective living quarter. From v1.2 generated with the rest of the population, from INE’s published counts, with the same fields as everyone else, work included; the person tables of the fit count them, the household and home questions do not.',
+  // The single-member defect is v1.0's; keep or drop it from v1.2's model card (ask (d)).
+  'persons.nucleus_id': 'Family-nucleus membership inside the household: ‘0’ = in no nucleus, ‘1’..‘5’ = the person’s nucleus (a label, numbered by first appearance in age-descending member order; not a rank). Known defect: INE’s nucleus has at least two members, and some generated nuclei have one. It does not identify couples: the release carries no partner link.',
   'persons.occupation_code': 'CPP 2010 3-digit minor group; employed only. Derived inside the generated occupation_major from INE table 12306’s per-parish × sex shares (else the município’s, else the national ones), so it rolls up to occupation_major exactly.',
-  'persons.occupation_major': 'CPP 2010 major group (first digit of occupation_code); employed only. Generated, and compared with INE’s per-parish employed × sex × occupation table when scoring; not fitted to it (see the quality page).',
+  'persons.occupation_major': 'CPP 2010 major group (first digit of occupation_code); employed only. Fitted per parish to INE’s employed × sex × occupation table (12306) once the households are chosen (from v1.2; see the quality page).',
 };
 
 /**
@@ -89,3 +92,21 @@ export function columnDescription(table: 'persons' | 'households', name: string,
   return override ? { text: override, edited: true } : { text: column.description, edited: false };
 }
 
+
+/**
+ * Portuguese names for the eight multi-country groups of the census-facts
+ * columns (birth_country, citizenship_country, abroad_country), which INE's
+ * code list leaves unnamed (census thread, doc 240; runbook §2). Keyed by the
+ * group codes the census thread's table uses; check the codes and each
+ * group's members against the Mac file before wiring them into /dados.
+ */
+export const COUNTRY_GROUP_LABELS: Record<string, { pt: string; en: string }> = {
+  BENL: { pt: 'Bélgica, Países Baixos e Luxemburgo', en: 'Belgium, the Netherlands and Luxembourg' },
+  EU_OTHER: { pt: 'Outros países da UE', en: 'Other EU countries' },
+  EAST: { pt: 'Europa de Leste', en: 'Eastern Europe' },
+  USCA: { pt: 'Estados Unidos e Canadá', en: 'United States and Canada' },
+  SASIA: { pt: 'Sul da Ásia', en: 'South Asia' },
+  AMER: { pt: 'Outros países da América', en: 'Other countries of the Americas' },
+  AFR: { pt: 'Outros países de África', en: 'Other African countries' },
+  OTHER: { pt: 'Outros países', en: 'Other countries' },
+};

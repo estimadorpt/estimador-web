@@ -2,6 +2,17 @@
 
 Esta página explica, para quem não é especialista, porque é precisa uma população sintética, como foi gerada a População Sintética de Portugal (versão <Release />), o que se pode e não se pode fazer com ela, e onde estão os seus limites. A versão técnica completa é a <ModelCardLink>ficha do modelo</ModelCardLink>, em inglês.
 
+## O que há de novo na versão 1.2
+
+A versão <Release /> é uma população gerada de novo, não uma correção da 1.0.3: as pessoas e os agregados são outros, e as respostas das freguesias mudam por isso. O que muda:
+
+- **O trabalho entra no ajuste.** A profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte passam a ser ajustados às tabelas do INE de cada freguesia, depois de escolhidos os agregados (ver «Onde os dados são mais fracos»).
+- **As casas também.** O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados freguesia a freguesia.
+- **Quem vive em alojamentos coletivos é gerado com o resto da população**, com os mesmos campos que as outras pessoas, em vez de ser acrescentado depois do ajuste.
+- **Novas perguntas em cada freguesia**: sobre a origem (quem já viveu no estrangeiro, onde nasceram) e a escolaridade (quem não sabe ler nem escrever), ajustadas a tabelas do INE por freguesia, e uma secção «Modelado» com números que nenhuma tabela de freguesia fixa (o rendimento declarado, onde viviam em 2019, a frequência de ensino), cada um com a fonte que o ancora.
+
+A história desta página conta o método com uma freguesia inventada e vale para as duas versões.
+
 ## Pessoas geradas, não pessoas reais
 
 Uma população sintética é um conjunto de pessoas e agregados gerados por computador, com um registo por pessoa, cujas contagens somadas seguem as tabelas que o INE publicou nos Censos 2021 para cada freguesia. Nenhum registo é uma pessoa real. Pode servir de camada de base para análises demográficas, mas não substitui as estatísticas oficiais.
@@ -104,7 +115,7 @@ Na freguesia do início eram 2. A população sintética dá uma resposta possí
 
 ### 4. Acrescentar quem vive em alojamentos coletivos
 
-As pessoas que vivem em lares e noutros alojamentos coletivos são acrescentadas depois do ajuste, a partir das contagens publicadas pelo INE, como registos parciais: o sexo e a idade vêm dessas contagens, a escolaridade é imputada a partir de registos semelhantes, e o núcleo familiar e os campos de trabalho ficam vazios (o [dicionário de colunas](/pt/populacao/dados/#dicionario) diz quais). Os códigos finos de profissão são derivados nesta fase.
+As pessoas que vivem em lares e noutros alojamentos coletivos entram a partir das contagens publicadas pelo INE. Desde a versão 1.2 são geradas com o resto da população e têm os mesmos campos que as outras pessoas, trabalho incluído (o [dicionário de colunas](/pt/populacao/dados/#dicionario) diz o que cada coluna traz para elas).
 
 Na freguesia inventada, além das 10 casas, o INE conta 5 pessoas num lar.
 
@@ -174,16 +185,16 @@ Os pormenores estão na [página de qualidade](/pt/populacao/qualidade/#privacid
 
 ## Onde os dados são mais fracos
 
-São limitações da população gerada, a mesma da versão 1.0.0 à <Release />, declaradas em vez de escondidas:
+São limitações da população gerada na versão <Release />, declaradas em vez de escondidas:
 
 <Limitations />
 
 ## Correções e novas versões
 
-- As versões publicadas no GitHub (1.0.0, 1.0.1 e 1.0.3) continuam disponíveis e citáveis; a 1.0.2 não chegou a ser publicada. Os links permanentes de cada resposta indicam a versão a que se referem; a página de uma freguesia mostra sempre a versão atual, por isso cita-a com a data da consulta.
+- As versões publicadas no GitHub (1.0.0, 1.0.1, 1.0.3 e <Release />) continuam disponíveis e citáveis; a 1.0.2 e a 1.1 não chegaram a ser publicadas. Os links permanentes de cada resposta indicam a versão a que se referem; a página de uma freguesia mostra sempre a versão atual, por isso cita-a com a data da consulta.
 - As correções ficam registadas numa <ErrataLink>lista pública de erratas</ErrataLink>.
 - Uma revisão das fontes do INE leva a uma correção documentada ou a uma nova avaliação.
-- A próxima versão (1.1) será uma versão corrigida da população sintética de 2021. Uma versão posterior, com dados de 2025, dirá que campos foram atualizados para 2025, quais foram mantidos de 2021 e quais são novos modelos.
+- Uma versão posterior, com dados de 2025, dirá que campos foram atualizados para 2025, quais foram mantidos de 2021 e quais são novos modelos.
 - Os pesos do modelo não são publicados: isso exigiria uma revisão própria de memorização, privacidade e licença.
 
 ## Como citar
