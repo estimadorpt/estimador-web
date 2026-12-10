@@ -514,10 +514,10 @@ export function FigureCollective({ locale }: { locale: Locale }) {
   return (
     <Frame
       id="figura-coletivos"
-      title={pt ? `Os residentes do lar entram depois, como registos parciais` : 'The care home’s residents join afterwards, as partial records'}
+      title={pt ? 'Os residentes do lar são escritos pelo mesmo modelo, na conta do INE' : 'The care home’s residents are written by the same model, to INE’s count'}
       lede={pt
-        ? `O INE conta ${people(CARE_HOME.length, pt)} no lar desta freguesia de exemplo. Juntam-se aos ${households(TARGET_HOUSEHOLDS, pt)} escolhidos num alojamento coletivo, e não passam pelo ajuste.`
-        : `INE counts ${CARE_HOME.length} people in this example parish’s care home. They join the ${TARGET_HOUSEHOLDS} chosen households in one collective dwelling, and do not go through the fit.`}
+        ? `O INE conta ${people(CARE_HOME.length, pt)} no lar desta freguesia de exemplo. O modelo escreve-os um a um, com o tipo de alojamento, e juntam-se aos ${households(TARGET_HOUSEHOLDS, pt)} escolhidos.`
+        : `INE counts ${CARE_HOME.length} people in this example parish’s care home. The model writes them one by one, with their type of quarters, and they join the ${TARGET_HOUSEHOLDS} chosen households.`}
       note={exampleNote(locale)}
     >
       <div className="flex flex-wrap items-end gap-x-1.5 gap-y-4">

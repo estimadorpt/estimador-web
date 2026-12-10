@@ -33,8 +33,8 @@ export const SCRUBBED: readonly BeatId[] = ['count', 'ambiguity', 'learn', 'tilt
 
 /** The ruler over the stage: why, then the five steps' short names. */
 export const STEP_NAMES: Record<Locale, string[]> = {
-  pt: ['Porquê', 'Aprender', 'Ajustar', 'Escolher', 'Coletivos', 'Publicar'],
-  en: ['Why', 'Learn', 'Fit', 'Choose', 'Collective', 'Publish'],
+  pt: ['Porquê', 'Aprender', 'Ajustar', 'Escolher', 'Acertar', 'Publicar'],
+  en: ['Why', 'Learn', 'Fit', 'Choose', 'Settle', 'Publish'],
 };
 
 /** One field of a person, as the stage writes it. */

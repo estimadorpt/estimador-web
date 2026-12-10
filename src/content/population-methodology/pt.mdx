@@ -65,7 +65,7 @@ Uma população sintética junta as duas: agregados que se parecem com os da amo
 
 ### 1. Aprender como os atributos se combinam
 
-O computador aprende, com essa amostra, que combinações de idade, escolaridade, trabalho e família são comuns numa pessoa e no seu agregado. Esse modelo (um gerador autorregressivo) é treinado uma vez e depois fica fixo. As idades ano a ano e o tipo de local de trabalho são gerados por ele, não deduzidos depois.
+O computador aprende, com essa amostra, que combinações de idade, escolaridade, trabalho e família são comuns numa pessoa e no seu agregado. Esse modelo (um gerador autorregressivo) é treinado uma vez e depois fica fixo. As idades ano a ano são geradas por ele, não deduzidas nem mexidas depois, e ele escreve também os papéis na família e quem é cônjuge ou pai de quem, com regras que nunca quebra: um cônjuge vive na mesma casa, ninguém casa antes dos 16 anos.
 
 O gerador escreve cada agregado como uma frase, um atributo de cada vez, e cada escolha lê tudo o que já foi escrito: a idade da segunda pessoa tende a ficar perto da idade da primeira, e uma criança de 4 anos não pode ter o ensino superior nem um emprego.
 
@@ -81,7 +81,7 @@ O resultado não sai diretamente do gerador: ele inventa pessoas e agregados pos
 
 <Beat at="mask">
 
-O modelo evita as combinações que o INE publica como zero nessa freguesia (uma máscara). Nesta não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. A máscara restringe os candidatos, mas o resultado pode ainda deixar algumas pessoas nessas combinações.
+O modelo evita as combinações que o INE publica como zero nessa freguesia (uma máscara), e um filtro de relações familiares deixa de fora os agregados pouco plausíveis. Nesta não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. A máscara restringe os candidatos, mas o resultado pode ainda deixar algumas pessoas nessas combinações.
 
 </Beat>
 
@@ -113,9 +113,11 @@ Na freguesia do início eram 2. A população sintética dá uma resposta possí
 
 <Beat at="collective">
 
-### 4. Acrescentar quem vive em alojamentos coletivos
+### 4. Acertar o trabalho e quem vive em alojamentos coletivos
 
-As pessoas que vivem em lares e noutros alojamentos coletivos entram a partir das contagens publicadas pelo INE. Desde a versão 1.2 são geradas e ajustadas com o resto da população, com os campos pessoais vindos do mesmo modelo, trabalho incluído, e sem núcleo familiar (o [dicionário de colunas](/pt/populacao/dados/#dicionario) diz o que cada coluna traz para elas).
+Depois de escolhidos os agregados, uma última passagem volta a escrever, casa a casa, a profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte de quem lá vive, ajustados às quatro tabelas de trabalho do INE para a freguesia. Os agregados já não mudam.
+
+As pessoas que vivem em lares e noutros alojamentos coletivos são escritas pelo mesmo modelo, uma a uma, com o tipo de alojamento, e na conta exata que o INE publica para cada freguesia, sexo e grupo etário. Não têm núcleo familiar (o [dicionário de colunas](/pt/populacao/dados/#dicionario) diz o que cada coluna traz para elas).
 
 Na freguesia inventada, além das 10 casas, o INE conta 5 pessoas num lar.
 
