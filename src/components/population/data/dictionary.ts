@@ -95,16 +95,18 @@ export function columnDescription(table: 'persons' | 'households', name: string,
 /**
  * Portuguese names for the multi-country groups of the census-facts layer's
  * 22 country groups (13 single countries named by INE's code list, these 8,
- * and OTHER), which INE's code list leaves unnamed. Codes and members from the
- * v1.2 facts sheet (g), 10 Dec; the census-facts thread holds the published
- * labels: compare before wiring them into /dados.
+ * and OTHER), which INE's code list leaves unnamed; the producer publishes no
+ * Portuguese names, so these are the site's. Members confirmed against
+ * census_facts.py and the census tables doc (012d976a) on 10 Dec: EU is EU-27
+ * less PT, DE, BE, NL, ES, FR, LU; AMER the rest of the Americas (Greenland and
+ * South Georgia fall to OTHER); AFR the rest of Africa.
  */
 export const COUNTRY_GROUP_LABELS: Record<string, { pt: string; en: string }> = {
   BENL: { pt: 'Bélgica e Países Baixos', en: 'Belgium and the Netherlands' },
   EU: { pt: 'Outros países da UE', en: 'Other EU countries' },
   EAST: { pt: 'Ucrânia, Moldávia e Rússia', en: 'Ukraine, Moldova and Russia' },
   USCA: { pt: 'Estados Unidos e Canadá', en: 'United States and Canada' },
-  AMER: { pt: 'Outros países da América', en: 'Other countries of the Americas' },
+  AMER: { pt: 'Outros países das Américas', en: 'Other countries of the Americas' },
   SASIA: { pt: 'Índia, Nepal, Bangladesh e Paquistão', en: 'India, Nepal, Bangladesh and Pakistan' },
   CHINA: { pt: 'China', en: 'China' },
   AFR: { pt: 'Outros países de África', en: 'Other African countries' },
