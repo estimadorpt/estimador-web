@@ -24,8 +24,8 @@ export const GROUPS: ParishGroup[] = [
     id: 'modelado',
     title: { pt: 'Modelado', en: 'Modelled' },
     lede: {
-      pt: 'Nenhum quadro do INE fixa estes números freguesia a freguesia. Cada pessoa gerada recebe um valor de um modelo, ancorado no máximo ao concelho; a fonte de cada cartão diz o que o fixa, se alguma coisa o fixa. As diferenças entre freguesias do mesmo concelho são, em boa parte, do modelo.',
-      en: 'No INE table fixes these figures parish by parish. Each generated person is given a value by a model, anchored at most to the municipality; each card’s source says what, if anything, fixes it. Differences between parishes of the same municipality are largely the model’s.',
+      pt: 'Nenhum quadro do INE fixa estes números por inteiro, freguesia a freguesia. Cada pessoa gerada recebe um valor de um modelo; a fonte de cada cartão diz o que um quadro publicado fixa, se fixa alguma coisa, e o que é do modelo. As diferenças entre freguesias do mesmo concelho são, em boa parte, do modelo.',
+      en: 'No INE table fixes these figures in full, parish by parish. Each generated person is given a value by a model; each card’s source says what a published table fixes, if anything, and what is the model’s. Differences between parishes of the same municipality are largely the model’s.',
     },
     recipes: ['income', 'birthplace', 'residence_2019', 'school_attendance'],
   },
