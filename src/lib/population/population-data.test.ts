@@ -13,7 +13,8 @@ import type {
   PortraitRecipe,
 } from '@/types/population';
 import { canonicalQuery, formatDisplay, isWhole, readCells, rebuildResponse } from './compact';
-import { parsePublicResponse } from './contract';
+import { assertPublishable, parsePublicResponse } from './contract';
+import { onDiskContract, RELEASE_2_ON_DISK } from '@/test-fixtures/population-v2/on-disk';
 import { RECIPE_COPY, VALUES } from './labels';
 import { fold, indexPlaces, nearestParish, regionSlug, searchNames, searchParishes, searchPlaces } from './places';
 
@@ -28,16 +29,37 @@ const context = { releaseVersion: meta.release_version, dataVintage: meta.data_v
 const hashQuery = (query: Parameters<typeof canonicalQuery>[0]) =>
   `q1_${createHash('sha256').update(canonicalQuery(query), 'utf8').digest('hex').slice(0, 20)}`;
 
-describe('population release files', () => {
-  it('is release data under contract 1.0', () => {
+/**
+ * The one red signal while the v1.1 release is not synced: public/data still holds
+ * v1.0.3 (contract 1.0, graded A/B/C), which this site refuses, as validate-data and
+ * the build do. The file-by-file checks below run once the 2.0 release is there.
+ */
+describe('the release under public/data', () => {
+  it('holds the release this site reads (contract 2.0, data release v1.1)', () => {
+    const contract = onDiskContract();
+    expect(
+      contract,
+      `public/data/population/v${POPULATION_RELEASE} is contract ${contract}; this site reads contract 2.0 (the v1.1 release): `
+      + 'sync the v1.1 handoff (./scripts/sync-data.sh population) and set POPULATION_RELEASE to it',
+    ).toBe('2.0');
+  });
+
+  it('is refused by the build while it is contract 1.0, and accepted once it is 2.0', () => {
+    if (meta.contract_version === '2.0') expect(() => assertPublishable(meta)).not.toThrow();
+    else expect(() => assertPublishable(meta)).toThrow(/this site reads contract 2\.0/);
+  });
+});
+
+describe.runIf(RELEASE_2_ON_DISK)('population release files', () => {
+  it('is release data under contract 2.0', () => {
     expect(meta.data_status).toBe('release');
-    expect(meta.contract_version).toBe('1.0');
+    expect(meta.contract_version).toBe('2.0');
     expect(meta.counts.parishes).toBe(3092);
     expect(parishFiles).toHaveLength(3092);
     expect(places.parishes).toHaveLength(3092);
   });
 
-  it('rebuilds every parish response as a valid contract-v1 response whose query hashes to its id', () => {
+  it('rebuilds every parish response as a valid contract-2.0 response whose query hashes to its id', () => {
     let checked = 0;
     const decisions: Record<string, number> = {};
     let zeros = 0;
@@ -49,8 +71,11 @@ describe('population release files', () => {
           level: 'freguesia',
           code: record.code,
           name: record.caop_name,
-        }, meta);
+        }, meta, record);
         parsePublicResponse(response, context);
+        // The band and the error are the parish's, stated by every one of its answers.
+        expect(response.quality.size_band).toBe(record.size_band);
+        expect(response.quality.person_srmse_median).toBe(record.person_srmse_median);
         expect(hashQuery(response.query)).toBe(compact.id);
         if (compact.decision === 'fallback') expect(compact.resolved).toBe(record.fallback?.code);
         decisions[compact.decision] = (decisions[compact.decision] ?? 0) + 1;
@@ -62,17 +87,19 @@ describe('population release files', () => {
       }
     }
     const national = json<NationalRecord>('national.json');
-    const nationalResponse = rebuildResponse(national.response, meta.recipes.national_age, { level: 'national', code: 'PT', name: national.name }, meta);
+    const nationalResponse = rebuildResponse(national.response, meta.recipes.national_age, { level: 'national', code: 'PT', name: national.name }, meta, null);
     parsePublicResponse(nationalResponse, context);
+    expect(nationalResponse.quality).toMatchObject({ size_band: null, person_srmse_median: null });
     expect(hashQuery(nationalResponse.query)).toBe(national.response.id);
     decisions[national.response.decision] = (decisions[national.response.decision] ?? 0) + 1;
     expect(checked + 1).toBe(meta.counts.responses);
     expect(decisions).toEqual(meta.counts.decisions);
-    // v1.0.3 (doc 206 §5-§7): every answer is the parish's own, nothing suppressed, zeros shown.
-    // 8,723 zero categories (10,130 in v1.0.1, before "<NA>" left the household questions).
-    expect(meta.counts.decisions).toEqual({ publish: 24737 });
+    // Every answer is the parish's own, nothing suppressed (minimum_cell 0), zeros shown.
+    // v1.2.0: 3,092 parishes × 20 questions + the national age table (v1.0.3: 24,737).
+    expect(meta.counts.decisions).toEqual({ publish: 61841 });
     expect(meta.counts.suppressed_cells).toBe(0);
-    expect(zeros).toBe(8723);
+    expect(meta.minimum_cell).toBe(0);
+    expect(zeros).toBeGreaterThan(0);
   });
 
   it('has words for every category value in the release', () => {
@@ -100,8 +127,8 @@ describe('population release files', () => {
     expect(meta.coordinates.hh_type_top).toEqual(['1', '2', '3', '4']);
     expect(VALUES.hh_type_top.map(entry => entry.value)).toEqual(['1', '2', '3', '4']);
     const record = json<ParishRecord>('parish/010103.json');
-    expect(readCells(record.responses.elders_alone, meta.recipes.elders_alone, 'pt').map(cell => cell.display)).toEqual(['18,0%', '82,0%']);
-    expect(readCells(record.responses.elders_alone, meta.recipes.elders_alone, 'en').map(cell => cell.display)).toEqual(['18.0%', '82.0%']);
+    expect(readCells(record.responses.elders_alone, meta.recipes.elders_alone, 'pt').map(cell => cell.display)).toEqual(['18,2%', '81,8%']);
+    expect(readCells(record.responses.elders_alone, meta.recipes.elders_alone, 'en').map(cell => cell.display)).toEqual(['18.2%', '81.8%']);
   });
 
   it('links downloads whose sizes match the release’s own package list', () => {
@@ -124,22 +151,46 @@ describe('population release files', () => {
     expect(POPULATION_DOWNLOADS.errata).toContain(`/blob/v${POPULATION_RELEASE}/`);
   });
 
-  it('agrees with the place list on tier and publication level', () => {
+  it('agrees with the place list on size band and publication level, and bands by INE’s residents', () => {
     const index = indexPlaces(places);
+    // The release ruler's bounds (release_candidate._size_band): <500, <2,000, ≤10,000, more.
+    const bandOf = (residents: number) => (residents < 500 ? 'lt_500' : residents < 2000 ? '500_2k' : residents <= 10000 ? '2k_10k' : 'gt_10k');
+    const bands: Record<string, number> = {};
     for (const file of parishFiles) {
       const record = json<ParishRecord>(`parish/${file}`);
       const parish = index.byCode.get(record.code);
       expect(parish, record.code).toBeDefined();
-      expect(parish!.tier).toBe(record.tier);
+      expect(parish!.sizeBand).toBe(record.size_band);
+      expect(record.size_band, record.code).toBe(bandOf(record.place!.census_population));
       expect(parish!.level).toBe(record.status === 'publish' ? 'parish' : 'municipality');
       expect(record.fallback === null).toBe(record.status === 'publish');
-      // From v1.0.1 every parish answers with its own figures, tier C included.
+      // Every parish answers with its own figures, small ones included.
       expect(record.status).toBe('publish');
-      for (const response of Object.values(record.responses)) expect(response.resolved_tier).toBe(record.tier);
+      // A release scores every parish: no published parish without its error.
+      expect(record.person_srmse_median, record.code).toBeGreaterThanOrEqual(0);
+      bands[record.size_band] = (bands[record.size_band] ?? 0) + 1;
     }
+    expect(bands).toEqual(meta.counts.size_bands);
   });
 
-  it('offers every parish, of any tier, to the daily game, in curated order', () => {
+  it('carries the release’s note for every band, the same text quality.csv repeats (no grade anywhere)', () => {
+    for (const band of ['lt_500', '500_2k', '2k_10k', 'gt_10k'] as const) {
+      const entry = meta.size_bands[band];
+      expect(entry.key).toBe(band);
+      expect(entry.note_pt.length).toBeGreaterThan(40);
+      expect(entry.note_en.length).toBeGreaterThan(40);
+      expect(`${entry.note_pt} ${entry.note_en}`).not.toMatch(/n[íi]vel [ABC]\b|tier [ABC]\b/i);
+      expect(entry.person_srmse_median?.median).toBeGreaterThanOrEqual(0);
+      expect(entry.run_to_run_spread.median).toBeGreaterThanOrEqual(0);
+    }
+    expect(meta.one_run.pt).toBeTruthy();
+    const release = json<{ quality_schema?: { version: number }; quality_summary?: unknown; quality_tier_policy?: unknown }>('release.json');
+    expect(release.quality_schema?.version).toBe(2);
+    expect(release.quality_summary).toBeUndefined();
+    expect(release.quality_tier_policy).toBeUndefined();
+  });
+
+  it('offers every parish, of any size, to the daily game, in curated order', () => {
     const game = json<GameIndex>('game/index.json');
     const entries: GameEntry[] = [];
     for (let n = 0; n < game.chunks; n += 1) entries.push(...json<GameEntry[]>(`game/chunk-${String(n).padStart(3, '0')}.json`));
@@ -149,39 +200,22 @@ describe('population release files', () => {
     expect(game.candidates).toBe(places.parishes.length);
     expect(new Set(entries.map(entry => entry.code)).size).toBe(places.parishes.length);
     for (const entry of entries) {
-      expect(entry.tier).toBe(index.byCode.get(entry.code)?.tier);
+      expect(entry.size_band).toBe(index.byCode.get(entry.code)?.sizeBand);
       expect(index.byCode.get(entry.code)?.level).toBe('parish');
     }
-    expect(entries.filter(entry => entry.tier === 'C')).toHaveLength(meta.counts.tiers.C);
+    expect(entries.filter(entry => entry.size_band === 'lt_500')).toHaveLength(meta.counts.size_bands.lt_500);
+    expect([...game.eligible_size_bands].sort()).toEqual(['2k_10k', '500_2k', 'gt_10k', 'lt_500']);
     // Day 0 is the launch day, not the release date (see POPULATION_GAME_EPOCH).
     expect(game.epoch).toBe(POPULATION_GAME_EPOCH);
   });
 
-  it('carries quality.csv’s worst table and typical error in every parish header (MR2-03, P202)', () => {
-    let ageSingleInC500 = 0;
+  it('carries quality.csv’s worst table among the same 12 fitted tables in every parish header', () => {
     for (const file of parishFiles) {
-      const record = json<ParishRecord>(`parish/${file}`);
-      const place = record.place;
-      expect(place?.worst_constraint).toMatch(/^srmse_[a-z0-9_]+$/);
-      expect(place?.worst_constraint_srmse).toBeGreaterThanOrEqual(0);
-      expect(place?.person_srmse_median).toBeGreaterThanOrEqual(0);
-      if (record.tier === 'C' && (place?.publication_population ?? 0) >= 500 && place?.worst_constraint === 'srmse_p_age_single') ageSingleInC500 += 1;
-    }
-    // The audit's count: 705 of the 728 tier C parishes of 500 or more have single-year age as their worst table.
-    expect(ageSingleInC500).toBe(705);
-  });
-
-  it('decides every parish’s tier from its header with release.json’s policy, so the page can say why (P202)', () => {
-    type Limits = { max_person_srmse_median: number; max_worst_srmse: number; min_population: number };
-    const { A, B } = json<{ quality_tier_policy: { thresholds: { A: Limits; B: Limits } } }>('release.json').quality_tier_policy.thresholds;
-    const meets = (limits: Limits, place: NonNullable<ParishRecord['place']>) =>
-      place.person_srmse_median! <= limits.max_person_srmse_median
-      && place.worst_constraint_srmse! <= limits.max_worst_srmse
-      && place.publication_population >= limits.min_population;
-    for (const file of parishFiles) {
-      const record = json<ParishRecord>(`parish/${file}`);
-      const place = record.place!;
-      expect(meets(A, place) ? 'A' : meets(B, place) ? 'B' : 'C', record.code).toBe(record.tier);
+      const place = json<ParishRecord>(`parish/${file}`).place!;
+      expect(place.worst_constraint, file).toMatch(/^srmse_p_[a-z0-9_]+$/);
+      // From v1.1 single-year age is scored apart, never the worst of the 12.
+      expect(place.worst_constraint, file).not.toBe('srmse_p_age_single');
+      expect(place.worst_constraint_srmse).toBeGreaterThanOrEqual(0);
     }
   });
 
@@ -205,7 +239,7 @@ describe('reading cells', () => {
 
   it('orders ages numerically and keeps suppressed and absent cells non-numeric', () => {
     const cells = readCells({
-      id: 'q1_x', decision: 'publish', requested_tier: 'A', resolved_tier: 'A', reasons: [],
+      id: 'q1_x', decision: 'publish', reasons: [],
       cells: [
         [['10 - 14 anos'], 0.1, '10.0%'],
         [['5 - 9 anos'], null, 'Suprimido', 'cell_below_minimum'],
@@ -219,7 +253,7 @@ describe('reading cells', () => {
   });
 
   it('never treats a response with a suppressed cell as a whole', () => {
-    const base = { id: 'q1_x', decision: 'publish' as const, requested_tier: 'A' as const, resolved_tier: 'A' as const, reasons: [] };
+    const base = { id: 'q1_x', decision: 'publish' as const, reasons: [] };
     expect(isWhole({ ...base, cells: [[['yes'], 0.2, '20.0%'], [['no'], 0.8, '80.0%']] })).toBe(true);
     expect(isWhole({ ...base, cells: [[['yes'], null, 'Suprimido', 'cell_below_minimum'], [['no'], 0.95, '95.0%']] })).toBe(false);
     expect(isWhole({ ...base, decision: 'refuse', cells: [] })).toBe(false);

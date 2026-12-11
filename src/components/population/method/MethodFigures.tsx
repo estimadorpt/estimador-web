@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { BRAND } from '@/lib/brand';
 import { DEEMPHASIS, SERIES, formatValue } from '@/components/viz/theme';
 import { ChartTable } from '@/components/viz/ChartTable';
-import { formatCount } from '@/lib/population/format';
 import {
   AGE_BANDS, ARRANGEMENTS, CANDIDATES as EX_ALL, CARE_HOME, ELDERS_ALONE_RANGE, SAMPLE, SIZE_LABELS, TARGET, TARGET_HOUSEHOLDS, TARGET_PEOPLE,
   ageBand, agesOf, eldersAlone, methodExample, type Counts,
@@ -10,7 +9,6 @@ import {
 import type { PopulationReleaseInfo } from '@/types/population';
 import { HouseGlyph, type HouseState } from './HouseGlyph';
 import { TickGlyph } from '@/components/instrument/glyphs';
-import { tierGrid, type TierThresholds } from './rules';
 
 /**
  * The methodology's fixed drawings: why the population is needed (the same
@@ -18,7 +16,7 @@ import { tierGrid, type TierThresholds } from './rules';
  * figure per step that follows the same invented parish as the scroll story
  * (24 households the generator proposes, two small tables to match) from the
  * first guess to the published file and the opening question's answer, and
- * the tier rule as the grid it is. They are the story's twin, with its tables,
+ * the size bands each parish is put in. They are the story's twin, with its tables,
  * and what a reader without scripts sees. The figures are
  * server-rendered HTML with small SVG glyphs, so their words stay real text at
  * every width; every figure with numbers has its table beside it or a table
@@ -567,11 +565,10 @@ export function FigurePublish({ locale, release }: { locale: Locale; release: Po
     .map(([table, name]) => ({ table, name, provenance: release.column_dictionary[table]?.[name]?.provenance }))
     .filter((c): c is { table: 'persons' | 'households'; name: string; provenance: string } => typeof c.provenance === 'string');
   const residents = TARGET_PEOPLE + CARE_HOME.length;
-  const floor = formatCount(tierThresholds(release)?.B.min_population ?? 500, locale);
   return (
     <Frame
       id="figura-publicar"
-      title={pt ? 'Cada coluna diz de onde vem, e cada freguesia o seu nível' : 'Every column says where it comes from, and every parish its tier'}
+      title={pt ? 'Cada coluna diz de onde vem, e cada freguesia a sua dimensão' : 'Every column says where it comes from, and every parish its size'}
       lede={pt
         ? 'Algumas das colunas dos ficheiros de pessoas e de agregados, com a origem que o dicionário de colunas lhes dá; o que é interno ao modelo fica de fora.'
         : 'Some of the person and household files’ columns, with the origin the column dictionary gives them; what is internal to the model is left out.'}
@@ -612,86 +609,11 @@ export function FigurePublish({ locale, release }: { locale: Locale; release: Po
       </table>
       <p className="mb-0 mt-5 border-l-2 border-ink pl-3 text-[14px] text-ink">
         {pt
-          ? <>A freguesia de exemplo tem {people(residents, pt)}: fica no <b className="font-semibold">nível C</b>, como todas as que têm menos de {floor} residentes.</>
-          : <>The example parish has {residents} people: it is <b className="font-semibold">tier C</b>, like every parish under {floor} residents.</>}
+          ? <>A freguesia de exemplo tem {people(residents, pt)}: fica na dimensão de <b className="font-semibold">menos de 500 residentes</b>, a que tem o maior erro típico.</>
+          : <>The example parish has {residents} people: it is in the <b className="font-semibold">under 500 residents</b> size, the one with the largest typical error.</>}
       </p>
     </Frame>
   );
 }
 
-/* ------------------------------------------------------------------ tiers */
-
-export function tierThresholds(release: PopulationReleaseInfo): TierThresholds | null {
-  const t = (release.quality_tier_policy as { thresholds?: TierThresholds }).thresholds;
-  return t?.A && t?.B ? t : null;
-}
-
-/** The tier rule as the grid it is: residents across, typical error down, a tier in each cell; the worst-table limits under it. */
-export function TierGrid({ locale, release, counts }: { locale: Locale; release: PopulationReleaseInfo; counts: Record<'A' | 'B' | 'C', number> }) {
-  const pt = locale === 'pt';
-  const t = tierThresholds(release);
-  if (!t) return null;
-  const fit = (v: number) => v.toFixed(2).replace('.', pt ? ',' : '.');
-  const n = (v: number) => formatCount(v, locale);
-  const cols = [
-    pt ? `Menos de ${n(t.B.min_population)}` : `Under ${n(t.B.min_population)}`,
-    `${n(t.B.min_population)}–${n(t.A.min_population - 1)}`,
-    pt ? `${n(t.A.min_population)} ou mais` : `${n(t.A.min_population)} or more`,
-  ];
-  const grid = tierGrid(t);
-  const rows: Array<[string, Array<'A' | 'B' | 'C'>]> = [
-    [pt ? `Até ${fit(t.A.max_person_srmse_median)}` : `Up to ${fit(t.A.max_person_srmse_median)}`, grid[0]],
-    [pt ? `${fit(t.A.max_person_srmse_median)} a ${fit(t.B.max_person_srmse_median)}` : `${fit(t.A.max_person_srmse_median)} to ${fit(t.B.max_person_srmse_median)}`, grid[1]],
-    [pt ? `Acima de ${fit(t.B.max_person_srmse_median)}` : `Above ${fit(t.B.max_person_srmse_median)}`, grid[2]],
-  ];
-  // Ink density, as the map draws the tiers: A plain, B hatched, C cross-hatched.
-  const hatch: Record<'A' | 'B' | 'C', string> = {
-    A: '',
-    B: 'bg-[repeating-linear-gradient(45deg,var(--color-scale)_0_1px,transparent_1px_6px)]',
-    C: 'bg-[repeating-linear-gradient(45deg,var(--color-scale)_0_1px,transparent_1px_6px),repeating-linear-gradient(-45deg,var(--color-scale)_0_1px,transparent_1px_6px)]',
-  };
-  return (
-    <figure className="not-prose my-8 border-t border-ink pt-3 font-sans">
-      <figcaption className="mb-4">
-        <span className="block text-[17px] font-semibold leading-6 text-ink">{pt ? 'O nível sai de duas medidas: residentes e erro típico' : 'The tier comes from two measures: residents and typical error'}</span>
-        <span className="mt-1 block max-w-[68ch] text-[14px] leading-5 text-graphite">
-          {pt
-            ? `Quanto mais tinta, mais cuidado na leitura, como no mapa. Com menos de ${n(t.B.min_population)} residentes, o nível é sempre C, por melhor que seja o ajuste.`
-            : `The more ink, the more care in reading, as on the map. Under ${n(t.B.min_population)} residents the tier is always C, however good the fit.`}
-        </span>
-      </figcaption>
-      <div className="scroll-cue overflow-x-auto" tabIndex={0} role="region" aria-label={pt ? 'Regra dos níveis de qualidade' : 'Quality tier rule'}>
-        <table className="w-full min-w-[19rem] table-fixed border-collapse text-[13px]">
-          <caption className="sr-only">{pt ? 'Nível de qualidade por residentes e erro típico' : 'Quality tier by residents and typical error'}</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="w-[7.5rem] pb-1 text-left align-bottom text-[12px] font-semibold text-graphite">{pt ? 'Erro típico ↓ · residentes →' : 'Typical error ↓ · residents →'}</th>
-              {cols.map(c => <th key={c} scope="col" className="pb-1 text-center align-bottom text-[12px] font-semibold tabular-nums text-graphite">{c}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([label, tiers]) => (
-              <tr key={label}>
-                <th scope="row" className="border-t border-ink py-1 pr-2 text-left font-normal tabular-nums text-ink">{label}</th>
-                {tiers.map((tier, i) => (
-                  <td key={i} className={`h-14 border border-ink text-center ${hatch[tier]}`}>
-                    <span className="inline-block bg-paper px-1.5 py-0.5 text-[15px] font-semibold text-ink">{tier}</span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mb-0 mt-3 max-w-[68ch] text-[13px] leading-[19px] text-ink">
-        {pt
-          ? `E a pior tabela não pode passar ${fit(t.A.max_worst_srmse)} no nível A, nem ${fit(t.B.max_worst_srmse)} no B; se passar, a freguesia desce de nível. Nesta versão: ${n(counts.A)} freguesias no nível A, ${n(counts.B)} no B e ${n(counts.C)} no C.`
-          : `And the worst table may not pass ${fit(t.A.max_worst_srmse)} in tier A, nor ${fit(t.B.max_worst_srmse)} in B; if it does, the parish drops a tier. In this release: ${n(counts.A)} parishes in tier A, ${n(counts.B)} in B and ${n(counts.C)} in C.`}
-      </p>
-      <p className="mb-0 mt-2 text-[12.5px] text-graphite">
-        {pt ? 'Limiares da política de níveis desta versão (release.json).' : 'Thresholds from this release’s tier policy (release.json).'}
-      </p>
-    </figure>
-  );
-}
 

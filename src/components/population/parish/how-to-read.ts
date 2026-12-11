@@ -1,17 +1,14 @@
 import { readCells } from '@/lib/population/compact';
-import { HONESTY, TIER_COPY, tierMeaningFor, type Locale, type WorstTable } from '@/lib/population/labels';
-import type { ParishRecord, PopulationMeta, PortraitRecipe } from '@/types/population';
+import { HONESTY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import type { ParishRecord, PopulationMeta, PortraitRecipe, SizeBand } from '@/types/population';
 
-/** The facts about a place this list needs (from the parish file's `place`, or places.json). */
+/** The facts about a place this list needs (from the parish file). */
 export interface HowToReadPlace {
-  tier: 'A' | 'B' | 'C';
+  /** The parish's size band (its file's `size_band`). */
+  sizeBand: SizeBand;
   municipalityName: string;
-  /** The count the tier was decided on; without it the tier gets its generic words. */
-  publicationPopulation?: number | null;
-  /** INE's residents: named when it and the tier's count sit on either side of a threshold. */
-  censusPopulation?: number | null;
-  /** quality.csv's worst table (parish file only): a tier C parish of 500 or more says what set its tier. */
-  worst?: WorstTable | null;
+  /** The parish's error (its file's `person_srmse_median`); null = not scored. */
+  error: number | null;
 }
 
 export interface HowToReadInput {
@@ -26,25 +23,29 @@ export interface HowToReadInput {
 /**
  * What a reader needs before the cards. It only describes what this parish's
  * record holds: município figures and «Suprimido» are explained when the
- * record has them (none do since v1.0.1), and «0,0%» always is. The tier's
- * meaning is this parish's: a tier B parish under 2,000 residents is told it
- * cannot be A whatever its fit.
+ * record has them (none do since v1.0.1), and «0,0%» always is. The hero's
+ * register already gives the size band with the release's note and the error;
+ * this list says what the error measures and what it does not, and what one
+ * run means.
  */
 export function howToReadItems({ place, record, meta, locale, fallbackName, municipalityFigures }: HowToReadInput): Array<{ term: string; body: string }> {
   const pt = locale === 'pt';
-  const tier = TIER_COPY[place.tier];
-  const meaning = tierMeaningFor(place.tier, place.publicationPopulation, place.censusPopulation, place.worst)[locale];
   const municipality = fallbackName ?? place.municipalityName;
   const cells = Object.entries(record.responses).flatMap(([recipe, response]) =>
     response && meta.recipes[recipe as PortraitRecipe] ? readCells(response, meta.recipes[recipe as PortraitRecipe], locale) : []);
   const suppressed = cells.some(cell => cell.state === 'suppressed');
   const absent = cells.some(cell => cell.state === 'absent');
+  const band = SIZE_BAND_COPY[place.sizeBand].label[locale].toLowerCase();
   const items: Array<{ term: string; body: string }> = [
     {
-      term: tier.label[locale],
-      body: pt
-        ? `${meaning} O nível junta o ajuste às tabelas do INE e o número de residentes; não muda de onde vêm os números.`
-        : `${meaning} The tier combines the fit to INE’s tables and the number of residents; it does not change where the numbers come from.`,
+      term: pt ? 'O erro típico' : 'The typical error',
+      body: place.error == null
+        ? (pt
+          ? 'Esta freguesia não foi avaliada nesta versão: não tem erro publicado.'
+          : 'This parish was not scored in this release: it has no published error.')
+        : (pt
+          ? `Mede quão perto a freguesia ficou das 12 tabelas de pessoas que o INE publicou para ela e a que o modelo foi ajustado, em percentagem de uma célula média (0% seria igual), e mostra-se ao lado da mediana das freguesias com ${band}. Não mede as combinações que o INE não publica, como a maior parte das perguntas desta página, e não muda de onde vêm os números.`
+          : `It measures how close the parish came to the 12 person tables INE published for it and the model was fitted to, as a share of an average cell (0% would be identical), shown beside the median for parishes of ${band}. It does not measure combinations INE does not publish, such as most of the questions on this page, and it does not change where the numbers come from.`),
     },
   ];
   if (municipalityFigures) {
@@ -56,7 +57,8 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
     });
   }
   items.push({ term: pt ? '«0,0%»' : '“0.0%”', body: HONESTY.zeroMeaning[locale] });
-  if (suppressed) {
+  // "Fewer than N" only when a minimum applies: contract 2.0 answers say 0, "no cell suppressed".
+  if (suppressed && meta.minimum_cell > 0) {
     items.push({
       term: pt ? '«Suprimido»' : '“Suppressed”',
       body: pt
@@ -74,8 +76,8 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
   items.push({
     term: pt ? 'Uma só execução' : 'A single run',
     body: pt
-      ? 'Os números vêm de uma única execução do modelo e não têm margem de erro calculada; por isso esta página não compara categorias nem freguesias.'
-      : 'The figures come from a single run of the model and have no computed margin of error; that is why this page does not compare categories or parishes.',
+      ? 'Os números vêm de uma única execução do modelo e não têm margem de erro calculada; por isso esta página não compara categorias nem freguesias, e o erro típico não serve para as ordenar.'
+      : 'The figures come from a single run of the model and have no computed margin of error; that is why this page does not compare categories or parishes, and the typical error cannot rank them.',
   });
   return items;
 }

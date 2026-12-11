@@ -18,14 +18,14 @@ type Text = { pt: string; en: string };
  */
 export const BEATS = [
   'census', 'count', 'question', 'ambiguity', 'sample',
-  'learn', 'candidates', 'mask', 'tilt', 'choose', 'answer', 'collective', 'publish', 'tier',
+  'learn', 'candidates', 'mask', 'tilt', 'choose', 'answer', 'collective', 'publish', 'size',
 ] as const;
 export type BeatId = (typeof BEATS)[number];
 
 /** Which part a scene belongs to: 0 for why, then the five steps (1 to 5). */
 export const BEAT_STEP: Record<BeatId, number> = {
   census: 0, count: 0, question: 0, ambiguity: 0, sample: 0,
-  learn: 1, candidates: 2, mask: 2, tilt: 2, choose: 3, answer: 3, collective: 4, publish: 5, tier: 5,
+  learn: 1, candidates: 2, mask: 2, tilt: 2, choose: 3, answer: 3, collective: 4, publish: 5, size: 5,
 };
 
 /** Scenes the scroll plays through rather than switches: the reader's position inside them is the animation's. */
@@ -125,7 +125,7 @@ export const READOUT: Record<Locale, Record<BeatId, string>> = {
     answer: 'Nesta população, 3 das 8 pessoas com 65 ou mais vivem sozinhas; na freguesia do início, 2.',
     collective: 'Mais 5 pessoas num lar, a partir das contagens do INE.',
     publish: 'Um registo por pessoa, com as colunas declaradas.',
-    tier: 'Com menos de 500 residentes, a freguesia fica no nível C.',
+    size: 'Com menos de 500 residentes, a freguesia fica na dimensão com o maior erro típico.',
   },
   en: {
     census: 'An invented parish: 10 homes, 23 people, each with their own answers.',
@@ -141,6 +141,6 @@ export const READOUT: Record<Locale, Record<BeatId, string>> = {
     answer: 'In this population, 3 of the 8 aged 65 or over live alone; in the parish we began with, 2.',
     collective: '5 more people in a care home, from INE’s counts.',
     publish: 'One record per person, with the declared columns.',
-    tier: 'With under 500 residents, the parish is tier C.',
+    size: 'With under 500 residents, the parish is in the size with the largest typical error.',
   },
 };

@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { POPULATION_DATA_DIR } from '@/lib/config/population';
 import type { CompactResponse, ParishRecord, PopulationMeta } from '@/types/population';
 import { clampGuess, formatGuess, GUESS_BANDS, guessTarget, guessVerdict, VERDICT_COPY } from './guess';
 
-const DIR = path.join(process.cwd(), 'public/data', POPULATION_DATA_DIR);
+// Contract 2.0 fixtures (src/test-fixtures/population-v2/README.md): v1.0.3's cells in the 2.0 shape.
+const DIR = path.join(process.cwd(), 'src/test-fixtures/population-v2/web');
 const json = <T,>(file: string): T => JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8')) as T;
 const meta = json<PopulationMeta>('meta.json');
 
@@ -60,7 +60,7 @@ describe('guessVerdict', () => {
 describe('guessTarget', () => {
   const parish = (code: string) => json<ParishRecord>(`parish/${code}.json`);
 
-  it('measures against the published headline cell of a parish (tier A)', () => {
+  it('measures against the published headline cell of a parish', () => {
     const record = parish('010103');
     expect(guessTarget('elders_alone', record.responses.elders_alone, meta.recipes.elders_alone))
       .toEqual({ share: record.responses.elders_alone.cells.find(c => c[0][0] === 'yes')![1], display: '18,0%' });
@@ -68,9 +68,9 @@ describe('guessTarget', () => {
     expect(guessTarget('multigenerational', record.responses.multigenerational, meta.recipes.multigenerational)?.display).toBe('2,5%');
   });
 
-  it('offers a guess on a tier C parish’s own figures', () => {
+  it('offers a guess on any parish’s own figures, whatever its size', () => {
     const record = parish('010122');
-    expect(record.tier).toBe('C');
+    expect(record.size_band).toBe('2k_10k');
     expect(record.responses.elders_alone.decision).toBe('publish');
     const yes = record.responses.elders_alone.cells.find(c => c[0][0] === 'yes')!;
     expect(guessTarget('elders_alone', record.responses.elders_alone, meta.recipes.elders_alone)?.display).toBe(yes[2]);

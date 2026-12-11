@@ -1,0 +1,90 @@
+{
+  "contract_version": "2.0",
+  "data_status": "fixture",
+  "query": {
+    "contract_version": "2.0",
+    "release_version": "0.9-fixture",
+    "geography": {
+      "level": "freguesia",
+      "code": "019999",
+      "name": "Freguesia pequena ilustrativa"
+    },
+    "unit": "household",
+    "dimensions": [
+      "hh_size_bin"
+    ],
+    "filters": [],
+    "measure": "count",
+    "normalization": "none"
+  },
+  "query_id": "q1_1332bee1fb6ed894576a",
+  "resolved_geography": {
+    "level": "municipio",
+    "code": "010000",
+    "name": "Município ilustrativo"
+  },
+  "quality": {
+    "decision": "fallback",
+    "size_band": "lt_500",
+    "person_srmse_median": 0.0455,
+    "reasons": [
+      "population_below_500"
+    ],
+    "fallback_geography": {
+      "level": "municipio",
+      "code": "010000",
+      "name": "Município ilustrativo"
+    },
+    "minimum_cell": 10
+  },
+  "display": {
+    "rounding": "nearest_100",
+    "locale": "pt-PT",
+    "suppressed_label": "Suprimido"
+  },
+  "cells": [
+    {
+      "coordinates": {
+        "hh_size_bin": "1"
+      },
+      "count": 1234,
+      "share": null,
+      "display_value": "1 200",
+      "suppressed": false,
+      "suppression_reason": null,
+      "variation": null
+    },
+    {
+      "coordinates": {
+        "hh_size_bin": "2"
+      },
+      "count": 2345,
+      "share": null,
+      "display_value": "2 300",
+      "suppressed": false,
+      "suppression_reason": null,
+      "variation": null
+    }
+  ],
+  "provenance": {
+    "data_vintage": "INE Censos 2021",
+    "calibration_source": "INE Censos 2021 e amostra pública",
+    "record_type": "synthetic",
+    "method_version": "fixture-v1",
+    "model_sha256": null,
+    "pipeline_stages": [
+      "generative_decode",
+      "constraint_guidance",
+      "age_coherence"
+    ],
+    "fields": {
+      "hh_size_bin": "census_calibrated"
+    }
+  },
+  "links": {
+    "canonical_path": "/populacao/v/0.9-fixture/q/q1_1332bee1fb6ed894576a",
+    "methodology_path": "/populacao/metodologia",
+    "quality_path": "/populacao/qualidade",
+    "download_path": "/populacao/v/0.9-fixture/download"
+  }
+}

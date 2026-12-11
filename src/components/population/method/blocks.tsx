@@ -4,7 +4,7 @@ import { Disclosure } from '@/components/viz/Disclosure';
 import type { Locale } from '@/lib/population/labels';
 import type { PopulationMeta, PopulationReleaseInfo } from '@/types/population';
 import {
-  FigureAnswer, FigureCandidates, FigureChoose, FigureCollective, FigureLearn, FigurePublish, FigureSample, FigureTilt, FigureWhy, TierGrid,
+  FigureAnswer, FigureCandidates, FigureChoose, FigureCollective, FigureLearn, FigurePublish, FigureSample, FigureTilt, FigureWhy,
 } from './MethodFigures';
 import { STEP_IDS } from './rules';
 import { Beat, MethodStory } from './story/MethodStory';
@@ -53,6 +53,5 @@ export function methodFigureBlocks({ locale, meta, release }: { locale: Locale; 
         </div>
       </Disclosure>
     ),
-    TierGrid: () => <TierGrid locale={locale} release={release} counts={meta.counts.tiers} />,
   };
 }

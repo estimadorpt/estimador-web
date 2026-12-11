@@ -44,6 +44,7 @@ export async function PopulationPanel({ locale, meta }: { locale: string; meta: 
           {t.rich('populationText', {
             persons: formatCount(meta.counts.persons, lang),
             households: formatCount(meta.counts.households, lang),
+            questions: formatCount(meta.recipe_order.length, lang),
             b: chunks => <b className="tnum">{chunks}</b>,
           })}
         </p>

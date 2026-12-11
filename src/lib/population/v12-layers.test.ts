@@ -110,8 +110,13 @@ describe('v1.2 parish questions: against the fixture', () => {
     }
   });
 
+  // The eight questions every release answers (v1.0.3 answered only these), read from the live parish.
+  const CORE: PortraitRecipe[] = ['elders_alone', 'who_lives_alone', 'multigenerational', 'age', 'employment', 'education', 'household_size', 'household_type'];
+  const coreOrder = meta.recipe_order.filter(name => CORE.includes(name));
+  const coreResponses = Object.fromEntries(CORE.map(name => [name, record.responses[name]])) as ParishRecord['responses'];
+
   it('shows the v1.0.3 page unchanged when the release has no layer question', () => {
-    const groups = parishGroups(meta.recipe_order, record, meta.recipes);
+    const groups = parishGroups(coreOrder, { responses: coreResponses }, meta.recipes);
     expect(groups.map(group => group.id)).toEqual(['pessoas', 'casas']);
     expect(groups.flatMap(group => group.recipes)).toEqual([
       'elders_alone', 'who_lives_alone', 'age', 'employment', 'education',
@@ -120,14 +125,14 @@ describe('v1.2 parish questions: against the fixture', () => {
   });
 
   it('shows the layer questions in their sections when the release carries them', () => {
-    const order = [...meta.recipe_order, ...LAYER_RECIPES] as PortraitRecipe[];
+    const order = [...coreOrder, ...LAYER_RECIPES] as PortraitRecipe[];
     const recipes = { ...meta.recipes, ...fixture.recipes } as PopulationMeta['recipes'];
-    const withLayers = { responses: { ...record.responses, ...fixture.responses } };
+    const withLayers = { responses: { ...coreResponses, ...fixture.responses } };
     const groups = parishGroups(order, withLayers, recipes);
     expect(groups.map(group => group.id)).toEqual(['pessoas', 'origem', 'trabalho-e-deslocacoes', 'casas', 'modelado']);
     expect(groups.find(group => group.id === 'trabalho-e-deslocacoes')!.recipes).toEqual(['sitprof', 'occupation', 'industry', 'work_place', 'transport']);
     // A question the release has no answer for in this parish is left out, and so is a section left empty.
-    const partial = { responses: { ...record.responses, lived_abroad: fixture.responses.lived_abroad } };
+    const partial = { responses: { ...coreResponses, lived_abroad: fixture.responses.lived_abroad } };
     expect(parishGroups(order, partial, recipes).map(group => group.id)).toEqual(['pessoas', 'origem', 'casas']);
     // A layer that does not ship (income, if its redraw is not ready: runbook §7) leaves its card
     // out and the section stands on the others; the order the release gives has no income in it.

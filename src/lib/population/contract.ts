@@ -1,6 +1,13 @@
 /**
- * Fail-closed validator for the producer's public contract v1
+ * Fail-closed validator for the producer's public contract 2.0
  * (estimador-microsynthesis src/portugal_synthpop/public_contract.py).
+ *
+ * Contract 2.0 (data release v1.1; DECISIONS §26-§27, doc 221 §12) removed the
+ * A/B/C quality grade: a parish answer carries its size band and its error
+ * (`size_band`, `person_srmse_median`), both null for a município or
+ * Portugal. This site reads 2.0 only. A 1.0 answer (with `requested_tier` /
+ * `resolved_tier`) is refused, and so is a 2.0 answer that still carries a
+ * grade, the same way the producer refuses them.
  *
  * Ported from the August `feature/populacao-launch` branch with one fix: a
  * freguesia code is six characters of [0-9A-Z], not six digits — Barcelos has
@@ -17,14 +24,20 @@ import type {
   PublicDataStatus,
   PublicResponseV1,
   PublicSurface,
-  QualityTier,
+  SizeBand,
 } from '@/types/population';
+
+/** The one contract major this site reads. */
+export const CONTRACT_VERSION = '2.0';
 
 const DATA_STATUSES = new Set<PublicDataStatus>(['fixture', 'draft', 'release']);
 const SURFACES = new Set<PublicSurface>(['story', 'scorecard', 'portrait', 'game', 'tabulator']);
 const BACKENDS = new Set(['static_json', 'duckdb_wasm']);
 const LEVELS = new Set<GeographyLevel>(['freguesia', 'municipio', 'national']);
-const TIERS = new Set<QualityTier>(['A', 'B', 'C', 'suppressed', 'unscored']);
+export const SIZE_BAND_KEYS: readonly SizeBand[] = ['lt_500', '500_2k', '2k_10k', 'gt_10k'];
+const SIZE_BANDS = new Set<SizeBand>(SIZE_BAND_KEYS);
+/** The quality object's fields; anything else (a 1.0 grade above all) is refused, as the producer's strict model does. */
+const QUALITY_FIELDS = new Set(['decision', 'size_band', 'person_srmse_median', 'reasons', 'fallback_geography', 'minimum_cell']);
 const DECISIONS = new Set(['publish', 'fallback', 'refuse']);
 export const REASON_CODES = new Set([
   'population_below_500',
@@ -87,7 +100,7 @@ function sameGeography(left: Record<string, unknown>, right: Record<string, unkn
 
 function validateQuery(value: unknown, releaseVersion: string): Record<string, unknown> {
   const query = record(value, 'response.query');
-  if (query.contract_version !== '1.0') throw new Error('query contract_version must be 1.0');
+  if (query.contract_version !== CONTRACT_VERSION) throw new Error(`query contract_version must be ${CONTRACT_VERSION}`);
   if (query.release_version !== releaseVersion) throw new Error('query release_version mismatch');
   geography(query.geography, 'query.geography');
   if (query.unit !== 'person' && query.unit !== 'household') throw new Error('query.unit is invalid');
@@ -149,7 +162,7 @@ export interface ResponseContext {
 /** Validates one response; throws on the first contract violation. */
 export function parsePublicResponse(value: unknown, context: ResponseContext): PublicResponseV1 {
   const response = record(value, 'response');
-  if (response.contract_version !== '1.0') throw new Error('response contract_version must be 1.0');
+  if (response.contract_version !== CONTRACT_VERSION) throw new Error(`response contract_version must be ${CONTRACT_VERSION}`);
   if (response.data_status !== context.dataStatus) throw new Error('response data_status mismatch');
   const query = validateQuery(response.query, context.releaseVersion);
   const requestedGeography = geography(query.geography, 'query.geography');
@@ -162,30 +175,43 @@ export function parsePublicResponse(value: unknown, context: ResponseContext): P
   if (!/^q1_[A-Za-z0-9_-]+$/.test(queryId)) throw new Error('response.query_id is invalid');
 
   const quality = record(response.quality, 'response.quality');
+  if ('requested_tier' in quality || 'resolved_tier' in quality) {
+    throw new Error('contract 2.0 has no quality grade: requested_tier / resolved_tier are refused');
+  }
+  const unknown = Object.keys(quality).filter(key => !QUALITY_FIELDS.has(key));
+  if (unknown.length) throw new Error(`quality carries unknown field(s): ${unknown.join(', ')}`);
   if (!DECISIONS.has(quality.decision as string)) throw new Error('quality decision is invalid');
-  if (!TIERS.has(quality.requested_tier as QualityTier)) throw new Error('requested quality tier is invalid');
+  if (!nullable(quality.size_band) && !SIZE_BANDS.has(quality.size_band as SizeBand)) throw new Error('quality size_band is invalid');
+  if (!nullable(quality.person_srmse_median) && finite(quality.person_srmse_median, 'quality.person_srmse_median') < 0) {
+    throw new Error('quality person_srmse_median cannot be negative');
+  }
+  if (requestedGeography.level === 'freguesia') {
+    if (quality.decision === 'publish' && (nullable(quality.size_band) || nullable(quality.person_srmse_median))) {
+      throw new Error('a published parish answer carries its size_band and person_srmse_median');
+    }
+  } else if (!nullable(quality.size_band) || !nullable(quality.person_srmse_median)) {
+    throw new Error('size_band and person_srmse_median describe a parish; they are null for a município or Portugal');
+  }
   const reasons = strings(quality.reasons, 'quality.reasons');
   if (reasons.some(reason => !REASON_CODES.has(reason))) throw new Error('quality reason is invalid');
-  if (typeof quality.minimum_cell !== 'number' || !Number.isInteger(quality.minimum_cell) || quality.minimum_cell < 1) {
+  // 0 is "no cell suppressed" (the launch policy since v1.0.1).
+  if (typeof quality.minimum_cell !== 'number' || !Number.isInteger(quality.minimum_cell) || quality.minimum_cell < 0) {
     throw new Error('minimum_cell is invalid');
   }
   if (!Array.isArray(response.cells)) throw new Error('response.cells must be an array');
   const cells = response.cells;
   if (quality.decision === 'publish') {
-    if (quality.requested_tier === 'suppressed' || quality.requested_tier === 'unscored') {
-      throw new Error('suppressed or unscored response cannot publish');
-    }
     if (!nullable(quality.fallback_geography) || !sameGeography(requestedGeography, resolvedGeography)) {
       throw new Error('publish geography is inconsistent');
     }
   } else if (quality.decision === 'fallback') {
     const fallback = geography(quality.fallback_geography, 'quality.fallback_geography');
-    if (!quality.resolved_tier || !reasons.length || !sameGeography(fallback, resolvedGeography)) {
+    if (!reasons.length || !sameGeography(fallback, resolvedGeography)) {
       throw new Error('fallback decision is incomplete');
     }
   } else {
     if (cells.length) throw new Error('refused response cannot contain cells');
-    if (!reasons.length || !nullable(quality.fallback_geography) || !nullable(quality.resolved_tier)) {
+    if (!reasons.length || !nullable(quality.fallback_geography)) {
       throw new Error('refusal decision is inconsistent');
     }
     if (!sameGeography(requestedGeography, resolvedGeography)) throw new Error('refusal must resolve at requested geography');
@@ -249,7 +275,7 @@ export function parsePublicResponse(value: unknown, context: ResponseContext): P
 /** Validates a whole bundle (used by tests; the site never loads the bundle). */
 export function parsePublicBundle(value: unknown): PublicBundleV1 {
   const bundle = record(value, 'public bundle');
-  if (bundle.contract_version !== '1.0') throw new Error('bundle contract_version must be 1.0');
+  if (bundle.contract_version !== CONTRACT_VERSION) throw new Error(`bundle contract_version must be ${CONTRACT_VERSION}`);
   const releaseVersion = string(bundle.release_version, 'bundle.release_version');
   const dataVintage = string(bundle.data_vintage, 'bundle.data_vintage');
   if (!DATA_STATUSES.has(bundle.data_status as PublicDataStatus)) throw new Error('bundle.data_status is invalid');
@@ -282,11 +308,18 @@ export function parsePublicBundle(value: unknown): PublicBundleV1 {
 
 /**
  * A production build must never publish fixture or draft data, and must refuse
- * a contract major version it does not know.
+ * a contract major version it does not know. Contract 1.0 (the graded v1.0.x
+ * releases) is refused by name: this site reads 2.0, and switches together
+ * with the v1.1 data (DECISIONS §27).
  */
-export function assertPublishable(meta: { data_status: string; contract_version: string }): void {
-  if (!meta.contract_version.startsWith('1.')) {
-    throw new Error(`population contract ${meta.contract_version} is not supported by this site (expects 1.x)`);
+export function assertPublishable(meta: { data_status: string; contract_version: string; release_version?: string }): void {
+  if (!meta.contract_version.startsWith('2.')) {
+    const release = meta.release_version ? ` (release ${meta.release_version})` : '';
+    throw new Error(
+      `population data${release} is contract ${meta.contract_version}; this site reads contract 2.0, the v1.1 release ` +
+      'with size bands and no A/B/C grade. Sync the v1.1 handoff (./scripts/sync-data.sh population) and set ' +
+      'POPULATION_RELEASE to it; do not build this site on v1.0.x data.',
+    );
   }
   if (meta.data_status !== 'release' && process.env.NODE_ENV === 'production') {
     throw new Error(`population data_status "${meta.data_status}" cannot be published`);

@@ -2,18 +2,20 @@
 
 import { ArrowUp } from 'lucide-react';
 import { parishHref } from '@/components/population/ParishLink';
-import { QualityBadge } from '@/components/population/QualityBadge';
+import { Link } from '@/i18n/routing';
+import { POPULATION_ROUTES } from '@/lib/config/population';
 import { formatCount } from '@/lib/population/format';
-import { HONESTY, TIER_COPY, type Locale } from '@/lib/population/labels';
+import { HONESTY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { ofMunicipality } from '../parish/place-words';
 import type { RegionTable } from './places';
 import styles from './RegionParishes.module.css';
 
 /**
  * A region's parishes, município by município (both alphabetical), each with
- * its INE resident count and its quality tier (every parish page shows the
- * parish's own figures; a município fallback, which the contract can still
- * express, is flagged). Residents are INE's Census 2021 counts, never summed.
+ * its INE resident count and its size band (every parish page shows the
+ * parish's own figures, its band with the release's note and its typical
+ * error; a município fallback, which the contract can still express, is
+ * flagged). Residents are INE's Census 2021 counts, never summed.
  *
  * It takes the compact rows of `regionTables` and draws lean rows (classes
  * live on the table, see the CSS module): the largest district lists ~350
@@ -43,17 +45,12 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
       <div className="mb-6 max-w-3xl space-y-3 text-sm leading-relaxed text-graphite">
         <p>
           {pt
-            ? 'Cada freguesia abre a sua página, com as respostas da população sintética nos números da própria freguesia. O nível de qualidade junta o ajuste às tabelas do INE e o número de residentes:'
-            : 'Each parish opens its own page, with the synthetic population’s answers in the parish’s own figures. The quality tier combines the fit to INE’s tables and the number of residents:'}
+            ? 'Cada freguesia abre a sua página, com as respostas da população sintética nos números da própria freguesia. A dimensão é a classe de residentes do INE que diz com que cuidado ler esses números; a página de cada freguesia diz o que quer dizer a sua e mostra o seu erro típico. '
+            : 'Each parish opens its own page, with the synthetic population’s answers in the parish’s own figures. The size is the band of INE residents that says how carefully to read those figures; each parish page says what its band means and shows its typical error. '}
+          <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-semibold text-ink underline underline-offset-4">
+            {pt ? 'As quatro dimensões' : 'The four sizes'}
+          </Link>
         </p>
-        <ul className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2">
-          {(['A', 'B', 'C'] as const).map(tier => (
-            <li key={tier} className="col-span-2 grid grid-cols-subgrid items-start">
-              <QualityBadge kind={tier} locale={locale} className="whitespace-nowrap" />
-              <span className="pt-0.5">{TIER_COPY[tier].meaning[locale]}</span>
-            </li>
-          ))}
-        </ul>
         <p>
           {pt ? 'Os residentes são a contagem do INE nos Censos 2021. ' : 'Residents are INE’s 2021 Census count. '}
           {HONESTY.synthetic[locale]}
@@ -62,7 +59,7 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
 
       {/*
         Two columns of concelhos on a wide screen, so a name, its count and its
-        tier sit within about 600px instead of across the whole page (and the
+        size band sit within about 600px instead of across the whole page (and the
         page is half as long); one column below that. The concelhos run in
         rows, left to right, so A→Z reads as the list above does (UXD3-14), and
         each ends at its own last row: a rule and a name, no card.
@@ -87,20 +84,16 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
                   <tr>
                     <th scope="col">{pt ? 'Freguesia' : 'Parish'}</th>
                     <th scope="col">{residents}</th>
-                    {/* "Nível" on a phone, so the name column keeps the width. */}
-                    <th scope="col">
-                      <span className="sm:hidden">{pt ? 'Nível' : 'Tier'}</span>
-                      <span className="hidden sm:inline">{pt ? 'Qualidade' : 'Quality'}</span>
-                    </th>
+                    <th scope="col">{pt ? 'Dimensão' : 'Size'}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {m.rows.map(([code, name, count, tier, municipalityFigures]) => (
+                  {m.rows.map(([code, name, count, band, municipalityFigures]) => (
                     <tr key={code}>
                       <th scope="row"><a href={parishHref(code, locale)}>{name}</a></th>
                       <td>{formatCount(count, locale)}</td>
                       <td>
-                        <span data-t={tier}>{tier}</span>
+                        <span data-t={band}>{SIZE_BAND_COPY[band]?.short[locale] ?? band}</span>
                         {municipalityFigures === 1 && <> <span data-t="M">{municipalityWord}</span></>}
                       </td>
                     </tr>

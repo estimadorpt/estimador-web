@@ -6,7 +6,6 @@
  */
 import type { Locale } from '@/lib/population/labels';
 import { clueOrdinal, errorsPhrase } from '@/lib/population/game';
-import { formatCount } from '@/lib/population/format';
 
 const pt = {
   heroEyebrow: 'População · jogo diário',
@@ -71,13 +70,8 @@ const pt = {
   share: 'Partilhar resultado',
   copied: 'Resultado copiado',
   shareFailed: 'Não foi possível partilhar. Copia o texto abaixo.',
-  // After the badge, which names the tier: what it means in one line (the full reading is under «Porquê?»).
-  tierShort: {
-    A: `Ajuste próximo às tabelas do INE, numa freguesia com ${formatCount(2000, 'pt')} residentes ou mais.`,
-    B: `Ajuste próximo às tabelas do INE; o nível A pede ${formatCount(2000, 'pt')} residentes ou mais e limiares mais apertados.`,
-    C: 'Lê estes números com mais cuidado.',
-  },
-  tierWhy: 'Porquê?',
+  // After the badge, which names the size band: the release's note for it, one tap away.
+  bandWhy: 'O que quer dizer?',
   next: 'Novas freguesias daqui a',
   statsTitle: 'As tuas estatísticas',
   statsNote: 'Contam só os jogos feitos no próprio dia.',
@@ -163,12 +157,7 @@ const en: Copy = {
   share: 'Share result',
   copied: 'Result copied',
   shareFailed: 'Sharing did not work. Copy the text below.',
-  tierShort: {
-    A: `A close fit to INE’s tables, in a parish of ${formatCount(2000, 'en')} residents or more.`,
-    B: `A close fit to INE’s tables; tier A needs ${formatCount(2000, 'en')} residents or more and tighter thresholds.`,
-    C: 'Read these numbers with more care.',
-  },
-  tierWhy: 'Why?',
+  bandWhy: 'What does it mean?',
   next: 'New parishes in',
   statsTitle: 'Your stats',
   statsNote: 'Only games played on their own day count.',

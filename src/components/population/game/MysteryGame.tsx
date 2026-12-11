@@ -33,7 +33,7 @@ import {
   type GameStore,
 } from '@/lib/population/game';
 import { indexPlaces, type Parish, type PlaceIndex } from '@/lib/population/places';
-import type { Locale } from '@/lib/population/labels';
+import { bandNote, type Locale } from '@/lib/population/labels';
 import type { GameEntry, GameIndex, PopulationMeta } from '@/types/population';
 import { ArchivePicker } from './ArchivePicker';
 import { Choices } from './Choices';
@@ -362,7 +362,8 @@ export function MysteryGame({ locale, meta }: { locale: Locale; meta: Population
               answer={answer}
               choices={choices}
               ruledOut={ruledOut}
-              tier={entry.tier}
+              sizeBand={entry.size_band}
+              bandNote={bandNote(meta.size_bands, entry.size_band, locale)}
               errors={errors}
               stats={stats}
               share={share}

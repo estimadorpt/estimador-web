@@ -2,8 +2,10 @@
  * Reading the compact population files.
  *
  * `rebuildResponse` is the exact inverse of `compact()` in
- * scripts/sync-population.py: it returns the producer's contract-v1 response,
- * byte for byte. The sync proves that against the bundle; the tests prove it
+ * scripts/sync-population.py: it returns the producer's contract-2.0 response,
+ * byte for byte. A parish answer's size band and error are the parish's,
+ * stored once in its file and passed in as `parish`; Portugal's answer has
+ * neither. The sync proves that against the bundle; the tests prove it
  * again in CI by validating every rebuilt response and re-hashing its query.
  *
  * `readCells` is what the pages draw: the response's own cells, in each
@@ -16,7 +18,14 @@ import type {
   PopulationMeta,
   PopulationRecipe,
   PublicResponseV1,
+  SizeBand,
 } from '@/types/population';
+
+/** What a parish's answers say about the parish itself (its file's `size_band` / `person_srmse_median`). */
+export interface ParishQuality {
+  size_band: SizeBand;
+  person_srmse_median: number | null;
+}
 import { NOT_PUBLISHED, SUPPRESSED, VALUES, valueLabel, type Locale } from './labels';
 
 export function rebuildResponse(
@@ -24,6 +33,8 @@ export function rebuildResponse(
   recipe: PopulationRecipe,
   geography: GeographyRef,
   meta: Pick<PopulationMeta, 'contract_version' | 'release_version' | 'data_status' | 'display' | 'provenance' | 'links' | 'minimum_cell'>,
+  /** The parish's band and error; null for Portugal (and a município). */
+  parish: ParishQuality | null,
 ): PublicResponseV1 {
   const fallback = record.decision === 'fallback' && record.resolved
     ? { level: 'municipio' as const, code: record.resolved, name: null }
@@ -45,8 +56,8 @@ export function rebuildResponse(
     resolved_geography: fallback ?? geography,
     quality: {
       decision: record.decision,
-      requested_tier: record.requested_tier,
-      resolved_tier: record.resolved_tier,
+      size_band: parish?.size_band ?? null,
+      person_srmse_median: parish ? parish.person_srmse_median : null,
       reasons: record.reasons,
       fallback_geography: fallback,
       minimum_cell: meta.minimum_cell,

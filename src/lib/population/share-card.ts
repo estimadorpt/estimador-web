@@ -5,7 +5,7 @@
  * `shareCardModel` decides every word on the card and is pure (tested);
  * `drawShareCard` only lays those words out on a 2D context it is given. The
  * facts are published cells quoted with the producer's display string and the
- * population each one is a share of. The card names the parish's quality tier
+ * population each one is a share of. The card names the parish's size band
  * (every answer since v1.0.1 is the parish's own); a município fallback, which the
  * contract can still express, says so in the line itself, because a card
  * travels without the page around it.
@@ -13,11 +13,11 @@
 import { BRAND, FONT_STACK, MARK_FULL } from '@/lib/brand';
 import { WORDMARK_BASELINE, WORDMARK_NAME, WORDMARK_TLD, WORDMARK_X } from '@/lib/brand/wordmark';
 import { POPULATION_PUBLISHED, POPULATION_RELEASE } from '@/lib/config/population';
-import type { ParishRecord, PopulationRecipe, PortraitRecipe, RecipeName } from '@/types/population';
+import type { ParishRecord, PopulationRecipe, PortraitRecipe, RecipeName, SizeBand } from '@/types/population';
 import { headlineCell, formatDisplay } from './compact';
 import { formatCount } from './format';
 import { SHORT_ATTRIBUTION } from './cite';
-import { HONESTY, TIER_COPY, type Locale } from './labels';
+import { HONESTY, SIZE_BAND_COPY, type Locale } from './labels';
 
 export const SHARE_CARD = { width: 1200, height: 630 } as const;
 
@@ -59,12 +59,12 @@ export interface ShareCardModel {
   /** "Valores do concelho de Águeda" when any fact is the município's. */
   scopeNote: string | null;
   /**
-   * "Nível A · números da própria freguesia", when the facts are the
-   * parish's own; under 500 residents (the count the tier uses) it adds INE's
-   * count of residents, since the card travels without the page that states it
-   * (PRO3-02).
+   * "2 000 a 10 000 residentes (INE) · números da própria freguesia", when the
+   * facts are the parish's own: the parish's size band, which says how far its
+   * figures can be read on their own. Under 500 residents it gives INE's count
+   * instead, since the card travels without the page that states it (PRO3-02).
    */
-  tierNote: string | null;
+  bandNote: string | null;
   honesty: string;
   /** Beside the lone tick, before the facts: "Uma corrida do modelo, sem margem". */
   runNote: string;
@@ -121,15 +121,15 @@ export interface ShareCardInput {
   published?: string;
   /** INE's residents (places.json / the place header), printed on a small parish's card. */
   censusPopulation?: number | null;
-  /** The count the tier uses (publication_population): under 500, the card names the residents. */
-  publicationPopulation?: number | null;
+  /** The parish's size band (its file's `size_band` when not given): under 500, the card names the residents. */
+  sizeBand?: SizeBand | null;
   maxFacts?: number;
 }
 
 /** "Açores" and "Madeira" under English copy are "Azores" and "Madeira"; district names stay as they are. */
 const REGION_EN: Record<string, string> = { azores: 'Azores', madeira: 'Madeira' };
 
-export function shareCardModel({ record, recipes, name, municipalityName, regionName, region, locale, url, published = POPULATION_PUBLISHED, censusPopulation = null, publicationPopulation = null, maxFacts = 3 }: ShareCardInput): ShareCardModel {
+export function shareCardModel({ record, recipes, name, municipalityName, regionName, region, locale, url, published = POPULATION_PUBLISHED, censusPopulation = null, sizeBand = null, maxFacts = 3 }: ShareCardInput): ShareCardModel {
   const regionLabel = locale === 'en' && region && REGION_EN[region] ? REGION_EN[region] : regionName;
   const fallbackName = record.fallback?.name ?? municipalityName;
   const facts: ShareFact[] = [];
@@ -146,17 +146,17 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
     facts.push({ label, value, text: `${label}: ${value}`, fallback });
   }
   const anyFallback = facts.some(fact => fact.fallback);
-  const tier = record.tier === 'A' || record.tier === 'B' || record.tier === 'C' ? record.tier : null;
-  const small = publicationPopulation != null && publicationPopulation < 500 && censusPopulation != null;
+  const band = sizeBand ?? record.size_band ?? null;
+  const small = band === 'lt_500' && censusPopulation != null;
   const residents = small ? formatCount(censusPopulation, locale) : null;
-  const tierNote = tier && !anyFallback
+  const bandNote = band && SIZE_BAND_COPY[band] && !anyFallback
     ? (locale === 'pt'
       ? (residents
-        ? `${TIER_COPY[tier].label.pt} · ${residents} residentes (INE) · números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`
-        : `${TIER_COPY[tier].label.pt} · números da própria freguesia${tier === 'C' ? ', a ler com mais cuidado' : ''}.`)
+        ? `${residents} residentes (INE) · números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`
+        : `${SIZE_BAND_COPY[band].label.pt} (INE) · números da própria freguesia.`)
       : (residents
-        ? `${TIER_COPY[tier].label.en} · ${residents} residents (INE) · the parish’s own figures: with so few people, each one weighs a lot in a percentage.`
-        : `${TIER_COPY[tier].label.en} · the parish’s own figures${tier === 'C' ? ', to read with more care' : ''}.`))
+        ? `${residents} residents (INE) · the parish’s own figures: with so few people, each one weighs a lot in a percentage.`
+        : `${SIZE_BAND_COPY[band].label.en} (INE) · the parish’s own figures.`))
     : null;
   return {
     eyebrow: locale === 'pt' ? 'População sintética · Censos 2021' : 'Synthetic population · 2021 Census',
@@ -166,7 +166,7 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
     scopeNote: anyFallback
       ? (locale === 'pt' ? `Valores do concelho de ${fallbackName}, que inclui esta freguesia.` : `Figures for ${fallbackName} municipality, which includes this parish.`)
       : null,
-    tierNote,
+    bandNote,
     honesty: HONESTY.synthetic[locale],
     runNote: locale === 'pt' ? 'Uma corrida do modelo, sem margem' : 'One model run, no margin',
     attribution: locale === 'pt'
@@ -271,7 +271,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, model: ShareCardMod
   ctx.fillText(model.eyebrow, pad, 132);
   rule(ctx, pad, width - pad, 150, BRAND.ink, 2);
 
-  // Left column: the parish's name, its place, the tier or município note.
+  // Left column: the parish's name, its place, the size band or município note.
   const hasFacts = model.facts.length > 0;
   const leftWidth = hasFacts ? 500 : width - pad * 2;
   // The name takes the largest size at which the whole left column ends
@@ -282,8 +282,8 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, model: ShareCardMod
   ctx.font = font(500, 26);
   const placeLines = wrapLines(model.place, leftWidth, t => ctx.measureText(t).width, 2);
   ctx.font = font(600, 21);
-  const note = model.scopeNote ?? model.tierNote;
-  // Three lines at most: a small parish's tier line also names its residents.
+  const note = model.scopeNote ?? model.bandNote;
+  // Three lines at most: a small parish's line names its residents.
   const noteLines = note ? wrapLines(note, leftWidth, t => ctx.measureText(t).width, 3) : [];
   const layoutAt = (size: number) => {
     ctx.font = font(700, size);

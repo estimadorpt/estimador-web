@@ -132,7 +132,7 @@ const DATASET_COPY = {
       + 'idade, educação, situação perante o emprego e composição dos agregados. Pessoas e agregados gerados, não pessoas reais. '
       + 'Uma única execução do modelo, com a qualidade medida por freguesia.',
     counts: (persons: string, households: string, parishes: string) =>
-      ` (${persons} pessoas e ${households} agregados gerados, ${parishes} freguesias dos Censos 2021, CAOP 2021)`,
+      ` (${persons} pessoas e ${households} agregados privados gerados, ${parishes} freguesias dos Censos 2021, CAOP 2021)`,
     keywords: ['população sintética', 'microdados', 'Censos 2021', 'freguesias', 'Portugal', 'demografia'],
     census: 'Censos 2021 (Recenseamento Geral da População e Habitação)',
   },
@@ -143,7 +143,7 @@ const DATASET_COPY = {
       + 'age, education, employment status and household composition. Generated people and households, not real people. '
       + 'A single model run, with quality measured per parish.',
     counts: (persons: string, households: string, parishes: string) =>
-      ` (${persons} generated people and ${households} households, the ${parishes} parishes of the 2021 Census, CAOP 2021)`,
+      ` (${persons} generated people and ${households} private households, the ${parishes} parishes of the 2021 Census, CAOP 2021)`,
     keywords: ['synthetic population', 'microdata', '2021 Census', 'parishes', 'Portugal', 'demography'],
     census: '2021 Census (Population and Housing Census)',
   },
@@ -170,7 +170,7 @@ export function populationDatasetJsonLd(locale: string, release?: PopulationRele
   const copy = DATASET_COPY[lang];
   const counts = release?.counts;
   const countText = counts?.persons && counts.households && counts.parishes_published
-    ? copy.counts(formatCount(counts.persons, lang), formatCount(counts.households, lang), formatCount(counts.parishes_published, lang))
+    ? copy.counts(formatCount(counts.persons, lang), formatCount(counts.private_households ?? counts.households, lang), formatCount(counts.parishes_published, lang))
     : '';
   const distribution = POPULATION_DOWNLOADS.files
     .map(file => ({ file, format: ENCODING[file.name.split('.').pop() ?? ''] }))

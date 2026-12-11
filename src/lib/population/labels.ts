@@ -10,8 +10,7 @@
  * size: with a single model run nothing here may rank (handoff §3).
  */
 import { POPULATION_RELEASE } from '@/lib/config/population';
-import { formatCount } from './format';
-import type { LayerRecipe, PortraitRecipe, QualityTier, ReasonCode } from '@/types/population';
+import type { LayerRecipe, PopulationMeta, PortraitRecipe, ReasonCode, SizeBand } from '@/types/population';
 
 export type Locale = 'pt' | 'en';
 type Text = Record<Locale, string>;
@@ -518,36 +517,112 @@ export function valueLabel(dimension: string, value: string, locale: Locale): st
   return VALUES[dimension]?.find(entry => entry.value === value)?.label[locale] ?? value;
 }
 
+/** The four size bands in their natural order, smallest first: never ordered by error. */
+export const SIZE_BAND_ORDER: readonly SizeBand[] = ['lt_500', '500_2k', '2k_10k', 'gt_10k'];
+
+const NB = '\u00a0';
+
 /**
- * The quality tiers are reading guides, not publication gates: from v1.0.1
- * every parish answers every question with its own numbers and its tier.
- * Thresholds from release.json `quality_tier_policy` (doc 27 §7.2): A has a
- * median SRMSE of at most 0.10, a worst table of at most 0.18 and 2,000 or more
- * residents; B at most 0.15 / 0.26 and 500 or more residents; C is the rest.
+ * A parish's size band in the site's words (contract 2.0, data release v1.1:
+ * the band replaced the A/B/C grade). It is set by INE's residents (Censos
+ * 2021), with the release ruler's bounds: under 500, 500 to 1,999, 2,000 to
+ * 10,000, over 10,000. What a band means for reading the figures is the
+ * release's own note (`meta.size_bands[band].note_pt` / `note_en`), shown
+ * verbatim, never retyped here. `short` sits where a letter used to (the map's
+ * readout, the region tables).
  */
-export const TIER_COPY: Record<'A' | 'B' | 'C', { label: Text; meaning: Text }> = {
-  A: {
-    label: { pt: 'Nível A', en: 'Tier A' },
-    meaning: {
-      pt: 'Freguesia com 2 000 ou mais residentes em que a população gerada reproduz de perto as tabelas publicadas pelo INE.',
-      en: 'A parish of 2,000 or more residents where the generated population closely reproduces the tables INE publishes.',
-    },
-  },
-  B: {
-    label: { pt: 'Nível B', en: 'Tier B' },
-    meaning: {
-      pt: 'Freguesia com 500 ou mais residentes e um ajuste próximo às tabelas do INE. Abaixo de 2 000 residentes, uma freguesia fica em B mesmo com um ajuste igual ao de A.',
-      en: 'A parish of 500 or more residents with a close fit to INE’s tables. Under 2,000 residents a parish sits in B even when its fit is as close as tier A’s.',
-    },
-  },
-  C: {
-    label: { pt: 'Nível C', en: 'Tier C' },
-    meaning: {
-      pt: 'Freguesia com menos de 500 residentes, ou em que o erro típico ou a pior tabela (nas maiores, quase sempre a idade ano a ano, que as respostas do site não usam) passa os limiares do nível B: lê os números com mais cuidado.',
-      en: 'A parish of under 500 residents, or one whose typical error or worst table (in the larger ones, almost always single-year age, which the site’s answers do not use) is past the tier B thresholds: read the numbers with more care.',
-    },
-  },
+export const SIZE_BAND_COPY: Record<SizeBand, { label: Text; short: Text }> = {
+  lt_500: { label: { pt: 'Menos de 500 residentes', en: 'Fewer than 500 residents' }, short: { pt: `<${NB}500`, en: `<${NB}500` } },
+  '500_2k': { label: { pt: `500 a 1${NB}999 residentes`, en: '500 to 1,999 residents' }, short: { pt: `500–1${NB}999`, en: '500–1,999' } },
+  '2k_10k': { label: { pt: `2${NB}000 a 10${NB}000 residentes`, en: '2,000 to 10,000 residents' }, short: { pt: `2${NB}000–10${NB}000`, en: '2,000–10,000' } },
+  gt_10k: { label: { pt: `Mais de 10${NB}000 residentes`, en: 'More than 10,000 residents' }, short: { pt: `>${NB}10${NB}000`, en: `>${NB}10,000` } },
 };
+
+export function isSizeBand(value: unknown): value is SizeBand {
+  return typeof value === 'string' && (SIZE_BAND_ORDER as readonly string[]).includes(value);
+}
+
+/** The release's note for a band, in the reader's language (verbatim from metadata.json `quality_schema`). */
+export function bandNote(bands: Pick<PopulationMeta, 'size_bands'>['size_bands'] | null | undefined, band: SizeBand, locale: Locale): string | null {
+  const entry = bands?.[band];
+  if (!entry) return null;
+  return locale === 'pt' ? entry.note_pt : entry.note_en;
+}
+
+/** Every band's note in one language, for a client component that gets them as props (the map). */
+export function bandNotesFor(bands: Pick<PopulationMeta, 'size_bands'>['size_bands'] | null | undefined, locale: Locale): Partial<Record<SizeBand, string>> {
+  const notes: Partial<Record<SizeBand, string>> = {};
+  for (const band of SIZE_BAND_ORDER) {
+    const note = bandNote(bands, band, locale);
+    if (note) notes[band] = note;
+  }
+  return notes;
+}
+
+/**
+ * An SRMSE as a share of an average cell, the way the release's own notes
+ * write it (DECISIONS §28: percentages everywhere): 0.104 → "10%", 0.0167 →
+ * "1,7%" ("1.7%" in English). The rule is the producer's `_percent`
+ * (estimador-microsynthesis commands/package.py): whole percent from 9.95%,
+ * one decimal below it, and a tie on the decimal goes to the even digit, as
+ * Python's format does. 0 is an exact fit ("0,0%").
+ */
+export function formatErrorPercent(value: number, locale: Locale): string {
+  return `${percentDigits(value * 100, locale)}%`;
+}
+
+/**
+ * A change in that error, in percentage points of an average cell (the
+ * run-to-run spread): 0.0364 → "3,6 pontos percentuais".
+ */
+export function formatErrorPoints(value: number, locale: Locale): string {
+  const { digits, unit } = errorPoints(value, locale);
+  return `${digits} ${unit}`;
+}
+
+/** The same, in two parts, for a figure printed over its unit. */
+export function errorPoints(value: number, locale: Locale): { digits: string; unit: string } {
+  const digits = percentDigits(value * 100, locale);
+  const one = digits === '1';
+  const unit = locale === 'pt'
+    ? (one ? 'ponto percentual' : 'pontos percentuais')
+    : (one ? 'percentage point' : 'percentage points');
+  return { digits, unit };
+}
+
+/** The producer's digits for a percentage: whole from 9.95, else one decimal; ties to even; pt-PT comma. */
+function percentDigits(pct: number, locale: Locale): string {
+  const decimals = pct >= 9.95 ? 0 : 1;
+  let text = pct.toFixed(decimals);
+  // toFixed rounds an exact tie up; Python's format rounds it to even. The
+  // exact decimal expansion says whether the double is a tie.
+  const exact = pct.toFixed(20);
+  const [whole, fraction = ''] = exact.split('.');
+  const kept = decimals === 0 ? whole : `${whole}.${fraction.slice(0, 1)}`;
+  if (/^50*$/.test(fraction.slice(decimals))) {
+    const last = Number(kept.replace('.', '').slice(-1));
+    if (last % 2 === 0) text = kept;
+  }
+  return locale === 'pt' ? text.replace('.', ',') : text;
+}
+
+/**
+ * A parish's error (`person_srmse_median`) and its band's median (over the
+ * band's parishes, measured on this release), both as a share of an average
+ * cell ("1,5%"), the way the release's notes write them. Null when the parish
+ * is not scored. The two are printed side by side, never as "better" or
+ * "worse": one run cannot rank parishes.
+ */
+export function parishError(
+  error: number | null | undefined,
+  band: SizeBand,
+  bands: Pick<PopulationMeta, 'size_bands'>['size_bands'] | null | undefined,
+  locale: Locale,
+): { value: string; typical: string | null } | null {
+  if (error == null || !Number.isFinite(error)) return null;
+  const typical = bands?.[band]?.person_srmse_median?.median;
+  return { value: formatErrorPercent(error, locale), typical: typical == null ? null : formatErrorPercent(typical, locale) };
+}
 
 /**
  * One name per evaluated table, keyed on the scorecard's `constraints[].key`
@@ -584,166 +659,16 @@ export const CONSTRAINT_LABEL: Record<string, Text> = {
   h_accessibility: { pt: 'Acessibilidade a cadeira de rodas', en: 'Wheelchair accessibility' },
 };
 
-/** Fit statistics are shown with three decimals, as the model card prints them. */
+/**
+ * A fit statistic at three decimals, as the model card prints it. The pages
+ * print errors as percentages (`formatErrorPercent`, DECISIONS §28); this stays
+ * for the raw column values the data page quotes.
+ */
 export function formatFit(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
     minimumFractionDigits: 3,
     maximumFractionDigits: 3,
   }).format(value);
-}
-
-/** release.json `quality_tier_policy.thresholds.B.max_worst_srmse` (labels.test.ts reads it back). */
-export const TIER_B_MAX_WORST_SRMSE = 0.26;
-
-/** release.json `quality_tier_policy.thresholds.B.max_person_srmse_median` (labels.test.ts reads it back). */
-export const TIER_B_MAX_PERSON_SRMSE_MEDIAN = 0.15;
-
-/** quality.csv's fit for a parish, from the parish file's `place` header (MR2-03, P202). */
-export interface WorstTable {
-  /** `worst_constraint`, e.g. `srmse_p_age_single`. */
-  key: string;
-  /** `worst_constraint_srmse`, as the producer wrote it. */
-  srmse: number;
-  /** `person_srmse_median`, the typical error; null or absent when the file does not carry it (unknown, never "fine"). */
-  median?: number | null;
-}
-
-/** The site's name for a worst-table code, lower-cased to sit inside a sentence; null for a code it does not know. */
-function worstTableName(key: string, locale: Locale): string | null {
-  const label = CONSTRAINT_LABEL[key.replace(/^srmse_/, '')]?.[locale];
-  return label ? label.charAt(0).toLowerCase() + label.slice(1) : null;
-}
-
-/**
- * A tier C parish of 500 or more residents, told what put it there. In
- * v1.0.3 (quality.csv, 728 such parishes): 2 are C on the typical error alone
- * (the median of the 12 fitted tables; their worst table is within tier B's
- * limit); 726 have a worst table past that limit, 704 of them single-year age
- * (scored, but outside the fit and unused by the answers), and 16 of the 726
- * miss the typical-error limit as well (10 single-year age, 6 a fitted table),
- * so the sentence names both criteria. Only a single-year-age parish whose
- * typical error is known to be within tier B's limit is told its answers may
- * be close to INE's tables; without the median (a file synced before it was
- * carried) the sentence makes no such claim. The median's value is not shown:
- * at three decimals 0.1503 would read "0,150", as if on the limit. Null when
- * the code is not one the site names.
- */
-function worstTableMeaning(worst: WorstTable): Text | null {
-  const pt = worstTableName(worst.key, 'pt');
-  const en = worstTableName(worst.key, 'en');
-  if (!pt || !en) return null;
-  const error = { pt: formatFit(worst.srmse, 'pt'), en: formatFit(worst.srmse, 'en') };
-  if (worst.srmse <= TIER_B_MAX_WORST_SRMSE) {
-    return {
-      pt: `Freguesia com 500 ou mais residentes, no nível C pelo seu erro típico, a mediana dos erros das 12 tabelas de pessoas do ajuste: lê os números com mais cuidado. A sua pior tabela é ${pt}, com um erro de ${error.pt}.`,
-      en: `A parish of 500 or more residents, in tier C because of its typical error, the median of the errors of the 12 fitted person tables: read the numbers with more care. Its worst table is ${en}, with an error of ${error.en}.`,
-    };
-  }
-  const median = worst.median ?? null;
-  if (median != null && median > TIER_B_MAX_PERSON_SRMSE_MEDIAN) {
-    return {
-      pt: `Freguesia com 500 ou mais residentes, no nível C pelos dois critérios: o erro típico, a mediana dos erros das 12 tabelas de pessoas do ajuste, e a pior tabela, ${pt}, com um erro de ${error.pt}. Lê os números com mais cuidado.`,
-      en: `A parish of 500 or more residents, in tier C on both criteria: its typical error, the median of the errors of the 12 fitted person tables, and its worst table, ${en}, with an error of ${error.en}. Read the numbers with more care.`,
-    };
-  }
-  if (worst.key === 'srmse_p_age_single') {
-    const head = {
-      pt: `Freguesia com 500 ou mais residentes, no nível C pela sua pior tabela, ${pt}, com um erro de ${error.pt}. Essa tabela é avaliada à parte das 12 tabelas de pessoas do ajuste e as respostas não a usam (mostram a idade em grupos de 5 anos).`,
-      en: `A parish of 500 or more residents, in tier C because of its worst table, ${en}, with an error of ${error.en}. That table is scored apart from the 12 fitted person tables and the answers do not use it (they show age in 5-year bands).`,
-    };
-    return median != null
-      ? {
-        pt: `${head.pt} O erro típico, a mediana dos erros dessas 12 tabelas, fica dentro do limiar do nível B, por isso as respostas podem estar perto das tabelas do INE. A cautela do nível C vale sobretudo para quem usar a idade ano a ano dos microdados.`,
-        en: `${head.en} The typical error, the median of the errors of those 12 tables, is within tier B’s limit, so the answers can be close to INE’s tables. The tier C caution applies mostly to anyone using single-year age from the microdata.`,
-      }
-      : {
-        pt: `${head.pt} Lê os números com mais cuidado.`,
-        en: `${head.en} Read the numbers with more care.`,
-      };
-  }
-  return {
-    pt: `Freguesia com 500 ou mais residentes, no nível C pela sua pior tabela, ${pt}, com um erro de ${error.pt}. É uma das 12 tabelas de pessoas do ajuste: lê os números com mais cuidado.`,
-    en: `A parish of 500 or more residents, in tier C because of its worst table, ${en}, with an error of ${error.en}. It is one of the 12 fitted person tables: read the numbers with more care.`,
-  };
-}
-
-/**
- * When INE's count and the count the tier uses sit on opposite sides of a
- * size threshold (one parish in v1.0.3: 160707, INE 500, publication 499),
- * the sentence names both, so the page does not say "500 residents" and
- * "under 500 residents" at once.
- */
-function acrossThreshold(threshold: number, residents: number, census: number | null | undefined): Text | null {
-  if (census == null || !(residents < threshold && census >= threshold)) return null;
-  const num = (value: number, locale: Locale) => formatCount(value, locale);
-  return {
-    pt: `O INE contou ${num(census, 'pt')} residentes, mas o nível usa a contagem de publicação (a menor entre a do INE e as pessoas geradas), que aqui é de ${num(residents, 'pt')}, abaixo de ${num(threshold, 'pt')}.`,
-    en: `INE counted ${num(census, 'en')} residents, but the tier uses the publication count (the smaller of INE’s and the generated people), which here is ${num(residents, 'en')}, under ${num(threshold, 'en')}.`,
-  };
-}
-
-/**
- * What a tier means for one parish, chosen from the count the tier was
- * decided on (quality.csv `publication_population`): a tier B parish under
- * 2,000 residents may fit as closely as an A, and a tier C parish of 500 or
- * more is C for its typical error or its worst table, not its size; in almost
- * all of them (705 of 728 in quality.csv) the worst table is single-year age.
- * Pass INE's count (`census`) as well, and a parish whose two counts sit on
- * either side of a threshold says so; pass the parish's fit (`worst`, from its
- * file's place header: worst table, its error and the typical error) and a
- * tier C parish of 500 or more names the table, or the criteria, that set its
- * tier (MR2-03, P202). Without them, the generic words (the map and the game,
- * which read places.json, have no worst table), which say what is true of the
- * class and claim nothing about this parish's answers.
- */
-export function tierMeaningFor(tier: 'A' | 'B' | 'C', residents: number | null | undefined, census?: number | null, worst?: WorstTable | null): Text {
-  if (residents == null) return TIER_COPY[tier].meaning;
-  if (tier === 'B') {
-    const across = acrossThreshold(2000, residents, census);
-    if (across) {
-      return {
-        pt: `${across.pt} Com menos de ${formatCount(2000, 'pt')} residentes nessa contagem, não pode ficar em A, por mais próximo que seja o ajuste às tabelas do INE.`,
-        en: `${across.en} Under ${formatCount(2000, 'en')} residents on that count it cannot be tier A, however close its fit to INE’s tables.`,
-      };
-    }
-    return residents < 2000
-      ? {
-        pt: 'Freguesia com menos de 2 000 residentes e um ajuste próximo às tabelas do INE. Com menos de 2 000 residentes não pode ficar em A, por mais próximo que seja o ajuste.',
-        en: 'A parish of under 2,000 residents with a close fit to INE’s tables. Under 2,000 residents it cannot be tier A, however close the fit.',
-      }
-      : {
-        pt: 'Freguesia com 2 000 ou mais residentes e um ajuste próximo às tabelas do INE, sem chegar aos limiares do nível A.',
-        en: 'A parish of 2,000 or more residents with a close fit to INE’s tables that falls short of the tier A thresholds.',
-      };
-  }
-  if (tier === 'C') {
-    const across = acrossThreshold(500, residents, census);
-    if (across) {
-      return {
-        pt: `${across.pt} Abaixo de 500, uma freguesia fica sempre no nível C, seja qual for o ajuste. Com poucas pessoas, cada uma pesa mais; lê os números com mais cuidado.`,
-        en: `${across.en} Under 500, a parish is always tier C, whatever its fit. With few people each one weighs more; read the numbers with more care.`,
-      };
-    }
-    if (residents >= 500 && worst) {
-      const named = worstTableMeaning(worst);
-      if (named) return named;
-    }
-    return residents < 500
-      ? {
-        pt: 'Freguesia com menos de 500 residentes: fica sempre no nível C, seja qual for o ajuste às tabelas do INE. Com poucas pessoas, cada uma pesa mais; lê os números com mais cuidado.',
-        en: 'A parish of under 500 residents: it is always tier C, whatever its fit to INE’s tables. With few people each one weighs more; read the numbers with more care.',
-      }
-      : {
-        pt: 'Freguesia com 500 ou mais residentes cujo ajuste não chega aos limiares do nível B, no erro típico ou na pior tabela: lê os números com mais cuidado. Em quase todas estas freguesias, a pior tabela é a idade ano a ano, avaliada à parte das 12 tabelas de pessoas do ajuste e que as respostas não usam (mostram a idade em grupos de 5 anos); aí, a cautela vale sobretudo para quem usar a idade ano a ano dos microdados. O ficheiro de qualidade diz qual é a pior tabela de cada freguesia.',
-        en: 'A parish of 500 or more residents whose fit misses the tier B thresholds, on its typical error or its worst table: read the numbers with more care. In almost all such parishes the worst table is single-year age, scored apart from the 12 fitted person tables and not used by the answers (which show age in 5-year bands); there, the caution applies mostly to anyone using single-year age from the microdata. The quality file names each parish’s worst table.',
-      };
-  }
-  return TIER_COPY.A.meaning;
-}
-
-export function tierLabel(tier: QualityTier | null, locale: Locale): string {
-  if (tier === 'A' || tier === 'B' || tier === 'C') return TIER_COPY[tier].label[locale];
-  return locale === 'pt' ? 'Sem classificação' : 'Unrated';
 }
 
 /**
@@ -753,7 +678,9 @@ export function tierLabel(tier: QualityTier | null, locale: Locale): string {
  * - `use_municipio_or_wait_for_v1_1` offers a municipal result that no
  *   release ships for a refused question.
  * No answer since v1.0.1 is a fallback or a refusal and no cell is suppressed;
- * the copy stays because the contract can still express them.
+ * the copy stays because the contract can still express them. The last two
+ * codes followed the A/B/C grade of contract 1.0: 2.0 producers never emit
+ * them (they stay in the code list), and their words name no grade.
  */
 export const REASON_COPY: Record<ReasonCode, Text> = {
   population_below_500: {
@@ -777,8 +704,8 @@ export const REASON_COPY: Record<ReasonCode, Text> = {
     en: 'One of the requested fields has not been validated for public use.',
   },
   use_municipio_or_wait_for_v1_1: {
-    pt: 'Esta pergunta só é publicada para freguesias de qualidade A. Poderá chegar com uma versão futura.',
-    en: 'This question is only published for quality A parishes. It may arrive with a future release.',
+    pt: 'Nesta versão, esta pergunta não é publicada para esta freguesia. Poderá chegar com uma versão futura.',
+    en: 'In this release, this question is not published for this parish. It may arrive with a future release.',
   },
 };
 
@@ -877,10 +804,9 @@ export const RECIPE_TABLE: Partial<Record<PortraitRecipe, Text>> = {
  * dictionary) until the producer ships a corrected release.
  */
 export const RECIPE_CAVEAT: Partial<Record<PortraitRecipe, Text>> = {
-  household_type: {
-    pt: 'Estes valores podem diferir ligeiramente dos que se obtêm a partir dos microdados para download. Vamos corrigi-los na próxima versão.',
-    en: 'These figures can differ slightly from what you get from the downloadable microdata. We will correct them in the next release.',
-  },
+  // v1.0.3's household_type note is gone: v1.2.0's answers equal the microdata's
+  // private-household hh_type_top shares in all 3,092 parishes (checked on the
+  // package, 11 Dec 2026). A future caveat goes here and reaches every surface.
 };
 
 /**

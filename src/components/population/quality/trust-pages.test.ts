@@ -29,8 +29,7 @@ describe('quoted privacy and novelty figures', () => {
     expect(finding('Membership inference')).toContain(scorecard.privacy.person_membership_excess_auc.toFixed(3).replace('-', '−').replace('.', ','));
     expect(finding('Attribute inference')).toContain(scorecard.privacy.attribute_inference_excess.toFixed(3).replace('-', '−').replace('.', ','));
     // The model card's 11-attribute figure sits beside the 13-attribute one (METH3-04), in both places that quote the audit.
-    expect(PRIVACY_FINDINGS.map(row => row.title.en).slice(0, 2)).toEqual(['Exact matches', 'Common combinations']);
-    expect(finding('Common combinations')).toContain('80% das pessoas sintéticas');
+    expect(PRIVACY_FINDINGS.map(row => row.title.en).slice(0, 2)).toEqual(['Exact matches', 'Distance to the closest record']);
     expect(scorecard.privacy.status).toBe('pass');
   });
 
@@ -85,10 +84,10 @@ describe('the child-share release gate (POP2-ACC-01)', () => {
   it('states the worst case on the side of the scorecard’s sign', () => {
     const gate = RELEASE_GATES.find(item => item.pt.includes('crianças'))!;
     const above = scorecard.headline.child_deficit.value > 0;
-    expect(gate.pt).toContain(above ? '0,01% acima' : '0,01% abaixo');
-    expect(gate.en).toContain(above ? '0.01% above' : '0.01% below');
+    expect(gate.pt).toContain(above ? '0,02% acima' : '0,02% abaixo');
+    expect(gate.en).toContain(above ? '0.02% above' : '0.02% below');
     expect(gate.pt).toContain('−10%');
-    expect((scorecard.headline.child_deficit.value * 100).toFixed(2)).toBe('0.01');
+    expect((scorecard.headline.child_deficit.value * 100).toFixed(2)).toBe('0.02');
   });
 });
 
@@ -170,15 +169,15 @@ describe('the generated total against INE’s (MR2-V02)', () => {
     const release = read<PopulationReleaseInfo>('release.json');
     const places = read<PopulationPlaces>('places.json');
     const ine = places.parishes.reduce((sum, row) => sum + row[5], 0);
-    expect(ine - release.counts.persons).toBe(2625);
+    expect(ine - release.counts.persons).toBe(3889);
     const pt = generatedGap(release.counts.persons, ine, 'pt');
-    expect(pt).toContain('2 625 pessoas a menos');
-    expect(pt).toContain('762 freguesias');
-    expect(generatedGap(release.counts.persons, ine, 'en')).toContain('2,625 people fewer');
-    // Parishes whose publication count is below INE's: a subset of the 762 that differ.
+    expect(pt).toContain('3 889 pessoas a menos');
+    expect(pt).toContain('722 freguesias');
+    expect(generatedGap(release.counts.persons, ine, 'en')).toContain('3,889 people fewer');
+    // Parishes whose publication count is below INE's: a subset of the 722 that differ.
     const below = places.parishes.filter(row => row[9] < row[5]).length;
     expect(below).toBeGreaterThan(0);
-    expect(below).toBeLessThanOrEqual(762);
+    expect(below).toBeLessThanOrEqual(722);
   });
 });
 

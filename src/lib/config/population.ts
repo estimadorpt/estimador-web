@@ -3,13 +3,15 @@
  *
  * Bumping the release means: run `./scripts/sync-data.sh population` against the
  * new handoff (it writes public/data/population/v<release>/), change RELEASE
- * here, and update the download links. Old versioned data stays readable until
- * it is deleted, so shared links can say which release they used.
+ * here, and update the download links. The site serves one release (DECISIONS
+ * §28): the sync drops an earlier release's data and keeps only its link lookup
+ * (v<old>/q/), so an old link opens a "release replaced" page that points to
+ * the same question in this release.
  */
-export const POPULATION_RELEASE = '1.0.3';
+export const POPULATION_RELEASE = '1.2.0';
 
 /** Publication date of the release. */
-export const POPULATION_PUBLISHED = '2026-10-05';
+export const POPULATION_PUBLISHED = '2026-12-11';
 
 /**
  * Day 0 of Freguesia misteriosa (N.º 1, the curated parish 030857): the day the
@@ -41,8 +43,8 @@ export const POPULATION_DOWNLOADS = {
   modelCard: `${REPO}/blob/v${POPULATION_RELEASE}/MODEL_CARD.md`,
   errata: `${REPO}/blob/v${POPULATION_RELEASE}/ERRATA.md`,
   /**
-   * Every release on GitHub (v1.0.0, v1.0.1 and the current one; v1.0.2 was
-   * never released there). All of 2026-10-05; the current one supersedes them.
+   * Every release on GitHub (v1.0.0, v1.0.1, v1.0.3 and the current one; v1.0.2
+   * and v1.1 were never released there). The current one supersedes them.
    */
   releases: `${REPO}/releases`,
   issues: `${REPO}/issues`,
@@ -54,12 +56,14 @@ export const POPULATION_DOWNLOADS = {
     // CC BY-NC-SA), so /dados prints one licence per file. At the v1.2 bump,
     // add the layer files here (keys census_facts, income, vote, attitudes;
     // their words are in FILE_COPY on /dados) with the sizes release.json gives.
-    { key: 'package', name: `pt-synthpop-v${POPULATION_RELEASE}.zip`, bytes: 181_732_980, licence: 'CC BY-NC 4.0' },
-    { key: 'persons', name: `pt-synthpop-v${POPULATION_RELEASE}-persons.parquet`, bytes: 78_216_701, licence: 'CC BY-NC 4.0' },
-    { key: 'households', name: `pt-synthpop-v${POPULATION_RELEASE}-households.parquet`, bytes: 6_766_320, licence: 'CC BY-NC 4.0' },
-    { key: 'quality', name: `pt-synthpop-v${POPULATION_RELEASE}-quality.csv`, bytes: 668_145, licence: 'CC BY-NC 4.0' },
-    { key: 'metadata', name: `pt-synthpop-v${POPULATION_RELEASE}-metadata.json`, bytes: 67_080, licence: 'CC BY-NC 4.0' },
-    { key: 'checksums', name: 'checksums.sha256', bytes: 7_318, licence: 'CC BY-NC 4.0' },
+    // v1.2.0 core (11 December 2026): no layer files; sizes from the bundle's
+    // public_assets_list.txt (zip) and release.json (the rest).
+    { key: 'package', name: `pt-synthpop-v${POPULATION_RELEASE}.zip`, bytes: 208_756_900, licence: 'CC BY-NC 4.0' },
+    { key: 'persons', name: `pt-synthpop-v${POPULATION_RELEASE}-persons.parquet`, bytes: 82_763_051, licence: 'CC BY-NC 4.0' },
+    { key: 'households', name: `pt-synthpop-v${POPULATION_RELEASE}-households.parquet`, bytes: 8_230_656, licence: 'CC BY-NC 4.0' },
+    { key: 'quality', name: `pt-synthpop-v${POPULATION_RELEASE}-quality.csv`, bytes: 2_806_845, licence: 'CC BY-NC 4.0' },
+    { key: 'metadata', name: `pt-synthpop-v${POPULATION_RELEASE}-metadata.json`, bytes: 84_999, licence: 'CC BY-NC 4.0' },
+    { key: 'checksums', name: 'checksums.sha256', bytes: 7_489, licence: 'CC BY-NC 4.0' },
     { key: 'sums', name: 'SHA256SUMS', bytes: 573, licence: 'CC BY-NC 4.0' },
   ] satisfies Array<{ key: string; name: string; bytes: number; licence: PopulationLicence }>).map(file => ({ ...file, url: ASSET(file.name) })),
 } as const;

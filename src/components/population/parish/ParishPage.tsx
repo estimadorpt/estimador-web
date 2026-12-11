@@ -21,11 +21,11 @@ import { fetchMeta, fetchParish, fetchPlaces } from '@/lib/population/client';
 import { parishCitation, SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { formatCount } from '@/lib/population/format';
 import { GUESS_RECIPES } from '@/lib/population/guess';
-import { HONESTY, RECIPE_COPY, TIER_COPY, tierMeaningFor, type Locale, type WorstTable } from '@/lib/population/labels';
+import { bandNote, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { breadcrumbJsonLd, jsonLd } from '@/lib/structured-data';
 import { indexPlaces, NEARBY_KEY, normaliseParishCode, regionSlug, regionTitle, type Parish, type PlaceIndex } from '@/lib/population/places';
 import { shareCardModel } from '@/lib/population/share-card';
-import type { ParishRecord, PopulationMeta } from '@/types/population';
+import type { ParishRecord, PopulationMeta, SizeBand } from '@/types/population';
 import { parishGroups } from './groups';
 import { formatDay } from '../quality/copy';
 import { GuessFirstCard } from './GuessFirst';
@@ -43,13 +43,17 @@ interface PagePlace {
   municipalityName: string;
   region: string;
   regionName: string;
-  tier: 'A' | 'B' | 'C';
+  /** The parish's size band, by INE's residents (contract 2.0's replacement for the A/B/C grade). */
+  sizeBand: SizeBand;
   level: 'parish' | 'municipality';
   censusPopulation: number;
+  /** Private households, generated. */
   generatedHouseholds: number;
+  /** Generated residents of collective quarters (v1.2 on; 0 before or where there are none). */
+  collectiveResidents: number;
   publicationPopulation: number;
-  /** quality.csv's worst table, from the parish file only (places.json does not carry it). */
-  worst?: WorstTable | null;
+  /** The parish's error (person_srmse_median), from the parish file only (places.json does not carry it); null = not scored. */
+  error: number | null;
 }
 
 type State =
@@ -73,8 +77,9 @@ function codeFromPath(pathname: string): string | null {
   }
 }
 
-function fromIndex(parish: Parish): PagePlace {
-  return { ...parish };
+function fromIndex(parish: Parish, record: ParishRecord): PagePlace {
+  // The band and the error are the parish file's: they are what its answers state.
+  return { ...parish, sizeBand: record.size_band, error: record.person_srmse_median, collectiveResidents: record.place?.collective_residents ?? 0 };
 }
 
 function fromRecord(record: ParishRecord): PagePlace | null {
@@ -87,18 +92,13 @@ function fromRecord(record: ParishRecord): PagePlace | null {
     municipalityName: place.municipality_name,
     region: place.region,
     regionName: place.region_name,
-    tier: record.tier,
+    sizeBand: record.size_band,
     level: place.level === 'p' ? 'parish' : 'municipality',
     censusPopulation: place.census_population,
     generatedHouseholds: place.generated_households,
+    collectiveResidents: place.collective_residents ?? 0,
     publicationPopulation: place.publication_population,
-    worst: place.worst_constraint && typeof place.worst_constraint_srmse === 'number'
-      ? {
-        key: place.worst_constraint,
-        srmse: place.worst_constraint_srmse,
-        median: typeof place.person_srmse_median === 'number' ? place.person_srmse_median : null,
-      }
-      : null,
+    error: record.person_srmse_median,
   };
 }
 
@@ -121,7 +121,7 @@ export function ParishPage({ locale }: { locale: Locale }) {
     if (!place) {
       try {
         const found = indexPlaces(await fetchPlaces()).byCode.get(code);
-        place = found ? fromIndex(found) : null;
+        place = found ? fromIndex(found, record.value) : null;
       } catch {
         place = null;
       }
@@ -361,15 +361,19 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   );
   const shareModel = useMemo(() => shareCardModel({
     record, recipes: meta.recipes, name: place.name, municipalityName: place.municipalityName, regionName: place.regionName, region: place.region, locale, url,
-    censusPopulation: place.censusPopulation, publicationPopulation: place.publicationPopulation,
+    censusPopulation: place.censusPopulation, sizeBand: place.sizeBand,
   }), [record, meta, place, locale, url]);
 
   const regionHref = POPULATION_ROUTES.region(regionSlug(place.regionName));
   const order = meta.recipe_order;
   const groups = parishGroups(order, record, meta.recipes);
 
-  // INE's count and the worst table too: the page then never says "500 residentes" and "menos de 500" at once (160707), and a tier C parish of 500 or more names what set its tier (MR2-03).
-  const tierMeaning = tierMeaningFor(place.tier, place.publicationPopulation, place.censusPopulation, place.worst)[locale];
+  // The band's note is the release's own (metadata quality_schema), shown verbatim; the
+  // error sits beside the band's median, with the run-to-run spread that keeps it from
+  // ranking parishes (one run, DECISIONS §26-§27).
+  const note = bandNote(meta.size_bands, place.sizeBand, locale);
+  const error = parishError(place.error, place.sizeBand, meta.size_bands, locale);
+  const spread = meta.size_bands?.[place.sizeBand]?.run_to_run_spread;
   const publication = municipalityFigures
     ? (pt
       ? `Os números desta página são valores do concelho de ${fallbackName ?? place.municipalityName}, que inclui esta freguesia: os da própria freguesia não atingem a qualidade necessária para publicar.`
@@ -408,10 +412,10 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   );
 
   const where = (scope: Scope) => (long && !scope.municipality ? THIS_PARISH.in[locale] : inScope(scope, locale));
-  // Under 500 residents (the count the tier uses), said once, under the tier: a card's
+  // Under 500 residents (the band, by INE's count), said once, under the band: a card's
   // percentages are of its own group (people aged 65+, those who live alone), not of the
   // parish's residents, and no release publishes that group's size (POP3-ACC-02, PRO3-01).
-  const small = place.publicationPopulation < 500;
+  const small = place.sizeBand === 'lt_500';
   const subsetNote = small
     ? (pt
       ? 'Cada pergunta conta só o seu grupo (por exemplo, quem vive sozinho), que pode ser de poucas pessoas: uma percentagem pode assentar em uma ou duas.'
@@ -434,8 +438,9 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
     { name: place.name },
   ]));
 
-  // The parish's facts, stated once, as the hero's register (the tier with its
-  // meaning for this parish, the release, how many answers and whose figures).
+  // The parish's facts, stated once, as the hero's register (its size band with the
+  // release's note, its error beside its band's, the release, how many answers and
+  // whose figures).
   const answered = groups.reduce((sum, group) => sum + group.recipes.filter(recipe => record.responses[recipe]?.decision !== 'refuse').length, 0);
   const asked = groups.reduce((sum, group) => sum + group.recipes.length, 0);
   const facts = [
@@ -445,20 +450,41 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
     },
     {
       label: pt ? 'Agregados' : 'Households',
-      value: <><b className="fig text-[17px]">{formatCount(place.generatedHouseholds, locale)}</b> <span className="font-normal">{pt ? 'gerados; cada alojamento coletivo conta como um' : 'generated; each collective living quarter counts as one'}</span></>,
+      value: <><b className="fig text-[17px]">{formatCount(place.generatedHouseholds, locale)}</b> <span className="font-normal">{pt ? 'privados, gerados' : 'private, generated'}{place.collectiveResidents > 0 ? (pt ? `, e ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'residente' : 'residentes'} em alojamentos coletivos` : `, and ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'resident' : 'residents'} of collective quarters`) : ''}</span></>,
     },
     {
-      label: pt ? 'Nível' : 'Tier',
+      label: pt ? 'Dimensão' : 'Size',
       value: (
         <>
-          <b className="fig text-[17px]" aria-hidden="true">{place.tier}</b>
-          <span className="sr-only">{TIER_COPY[place.tier].label[locale]}.</span>{' '}
-          {/* What the tier means for this parish, on screen rather than in a tooltip (CL3-05). */}
-          <span className="font-normal">{tierMeaning}{subsetNote && ` ${subsetNote}`}</span>{' '}
-          <Link href={`${POPULATION_ROUTES.quality}#niveis`} locale={locale} className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
-            {pt ? 'Os três níveis' : 'The three tiers'}
+          <b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}
+          {/* What the band means, in the release's own words (metadata quality_schema, read
+              verbatim; from v1.1 the notes no longer repeat the band, DECISIONS §28), on screen
+              rather than in a tooltip (CL3-05). */}
+          <span className="font-normal">{note}{subsetNote && `${note ? ' ' : ''}${subsetNote}`}</span>{' '}
+          <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
+            {pt ? 'As quatro dimensões' : 'The four sizes'}
           </Link>
         </>
+      ),
+    },
+    {
+      label: pt ? 'Erro típico' : 'Typical error',
+      value: error ? (
+        <>
+          {/* A share of an average cell, as the release's notes write it (DECISIONS §28). */}
+          <b className="fig text-[17px]">{error.value}</b>{' '}
+          <span className="font-normal">
+            {pt
+              ? 'de uma célula média, nas 12 tabelas de pessoas do INE a que o modelo foi ajustado (0% seria igual a essas tabelas).'
+              : 'of an average cell, on the 12 INE person tables the model was fitted to (0% would match those tables).'}
+            {error.typical && (pt ? ` Mediana desta dimensão: ${error.typical}.` : ` Median for this size: ${error.typical}.`)}
+            {spread && (pt
+              ? ` Treinado de novo, o modelo muda o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (medido em ${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
+              : ` Trained again, the model moves the error of a parish of this size by about ${formatErrorPoints(spread.median, locale)} (measured on ${formatCount(spread.parishes, locale)} test parishes): it cannot rank parishes.`)}
+          </span>
+        </>
+      ) : (
+        <span className="font-normal">{pt ? 'Sem avaliação nesta versão.' : 'Not scored in this release.'}</span>
       ),
     },
     {
@@ -531,7 +557,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
             </Disclosure>
 
             <HowToRead
-              place={{ tier: place.tier, municipalityName: place.municipalityName, publicationPopulation: place.publicationPopulation, censusPopulation: place.censusPopulation, worst: place.worst }}
+              place={{ sizeBand: place.sizeBand, municipalityName: place.municipalityName, error: place.error }}
               record={record}
               meta={meta}
               locale={locale}
@@ -678,7 +704,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
 
 /**
  * "Como ler esta página", as a disclosure, closed at every width: the hero
- * already carries the tier and the honesty line, so the first answer is what
+ * already carries the size band and the honesty line, so the first answer is what
  * follows it (UXD2-25). Its own <details> only because the summary holds the
  * section's h2, which Disclosure's label span cannot; the look is the same
  * (left chevron, 44px row, sentence case, UXD2-26).

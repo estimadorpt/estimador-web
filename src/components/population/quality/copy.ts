@@ -8,7 +8,7 @@
  * and EN: no number here is computed on the site. When a release changes the
  * model card, this file changes with it.
  */
-import { CONSTRAINT_LABEL, RECIPE_COPY, formatFit, type Locale } from '@/lib/population/labels';
+import { CONSTRAINT_LABEL, RECIPE_COPY, formatFit, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { formatCount } from '@/lib/population/format';
 import { POPULATION_PUBLISHED, POPULATION_RELEASE } from '@/lib/config/population';
 
@@ -17,15 +17,15 @@ type Text = Record<Locale, string>;
 /** The fail-closed release gates, as the model card lists them. */
 export const RELEASE_GATES: Text[] = [
   {
-    pt: 'Cobertura completa: 21 tabelas avaliadas em todas as 3 092 freguesias.',
-    en: 'Coverage complete: 21 scored tables in all 3,092 parishes.',
+    pt: 'Cobertura completa: as tabelas avaliadas em todas as 3 092 freguesias.',
+    en: 'Coverage complete: the scored tables in all 3,092 parishes.',
   },
   // What a "structural violation" is: the glossary (METH3-03).
   { pt: 'Zero violações estruturais (registos impossíveis; ver o glossário).', en: 'Structural violations: 0 (impossible records; see the glossary).' },
   {
-    // scorecard headline.child_deficit = +0.000127: the worst stratum sits above the published share (model card: "the worst at +0.01%").
-    pt: 'A proporção de crianças nunca fica mais de 10% abaixo da publicada, em nenhuma região nem classe de tamanho. Nenhuma ficou abaixo: no pior caso fica 0,01% acima (o limite era −10%).',
-    en: 'The child share is never more than 10% below the published one, in any region or size band. None fell below it: the worst case is 0.01% above (the limit was −10%).',
+    // v1.2.0 scorecard headline.child_deficit = +0.00019254: the worst stratum sits above the published share.
+    pt: 'A proporção de crianças nunca fica mais de 10% abaixo da publicada, em nenhuma região nem classe de tamanho. Nenhuma ficou abaixo: no pior caso fica 0,02% acima (o limite era −10%).',
+    en: 'The child share is never more than 10% below the published one, in any region or size band. None fell below it: the worst case is 0.02% above (the limit was −10%).',
   },
   {
     pt: 'O total exato de menores de 15 anos em todas as 3 092 freguesias, tanto nos agregados privados como em toda a população residente.',
@@ -70,7 +70,7 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   // clock-bound parishes) are dropped until v1.2's model card gives its own
   // (facts sheet (d), 10 Dec): add them back here from that card, not from v1.0's.
   {
-    title: { pt: 'Residentes em alojamentos coletivos são registos parciais', en: 'Residents of collective quarters are partial records' },
+    title: { pt: 'Residentes em alojamentos coletivos não têm núcleo familiar', en: 'Residents of collective quarters have no family nucleus' },
     body: {
       // One statement on every page (METH3-20, POP3-ACC-V02, PRO3-10), as the v1.0.3 persons file has it:
       // which columns are filled for is_institutional = 1 and which are null for all of them.
@@ -90,8 +90,8 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
 ];
 
 // One name per evaluated table (and the fit formatter): they live with the
-// rest of the population wording in labels.ts, because a parish page's tier
-// sentence names its worst table too (MR2-03).
+// rest of the population wording in labels.ts, which formats a parish page's
+// typical error too.
 export { CONSTRAINT_LABEL, formatFit };
 
 /** A scorecard key's site label, or the scorecard's own label for a key the map does not know yet. */
@@ -134,8 +134,8 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
   {
     term: { pt: 'Erro típico (SRMSE)', en: 'Typical error (SRMSE)' },
     body: {
-      pt: 'Compara, célula a célula, a contagem gerada com a que o INE publicou: é a raiz do desvio quadrático médio entre as duas, a dividir pela contagem média de uma célula dessa tabela. É um número sem unidades: 0 quer dizer igual; 0,10 quer dizer que, grosso modo, cada célula se afasta cerca de 10% do tamanho típico de uma célula. Quanto mais baixo, mais perto. Numa tabela com uma categoria muito grande (nacionalidade, religião), o erro fica perto de zero mesmo que as categorias pequenas se afastem bastante: não leias um valor baixo como garantia para os grupos pequenos.',
-      en: 'Compares, cell by cell, the generated count with the one INE published: it is the root-mean-square deviation between the two, divided by the average size of a cell in that table. It has no unit: 0 means identical; 0.10 means that, roughly, each cell is off by about 10% of a typical cell’s size. The lower, the closer. In a table with one very large category (nationality, religion) the error stays near zero even when the small categories are well off: do not read a low value as a guarantee for the small groups.',
+      pt: 'Compara, célula a célula, a contagem gerada com a que o INE publicou: é a raiz do desvio quadrático médio entre as duas, a dividir pela contagem média de uma célula dessa tabela. O site escreve-o em percentagem de uma célula média: 0% quer dizer igual; 10% quer dizer que, grosso modo, cada célula se afasta cerca de 10% do tamanho de uma célula média. Quanto mais baixo, mais perto. Numa tabela com uma categoria muito grande (nacionalidade, religião), o erro fica perto de zero mesmo que as categorias pequenas se afastem bastante: não leias um valor baixo como garantia para os grupos pequenos.',
+      en: 'Compares, cell by cell, the generated count with the one INE published: it is the root-mean-square deviation between the two, divided by the average size of a cell in that table. The site writes it as a share of an average cell: 0% means identical; 10% means that, roughly, each cell is off by about 10% of an average cell’s size. The lower, the closer. In a table with one very large category (nationality, religion) the error stays near zero even when the small categories are well off: do not read a low value as a guarantee for the small groups.',
     },
   },
   {
@@ -148,15 +148,15 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
   {
     term: { pt: 'Erro típico da freguesia', en: 'A parish’s typical error' },
     body: {
-      pt: 'A mediana dos 12 erros típicos da freguesia, um por tabela de pessoas do ajuste (person_srmse_median no ficheiro de qualidade). É o primeiro critério dos níveis A e B. Não é o número do gráfico por tamanho de freguesia, que junta as células das 12 tabelas num só erro: os dois andam perto, mas não coincidem.',
-      en: 'The median of the parish’s 12 typical errors, one per fitted person table (person_srmse_median in the quality file). It is the first criterion of tiers A and B. It is not the figure in the chart by parish size, which pools the cells of the 12 tables into one error: the two are close but do not coincide.',
+      pt: 'A mediana dos 12 erros típicos da freguesia, um por tabela de pessoas do ajuste (person_srmse_median no ficheiro de qualidade). É o erro que a página de cada freguesia mostra, ao lado da mediana da sua dimensão. Não é o número do gráfico por tamanho de freguesia, que junta as células das 12 tabelas num só erro: os dois andam perto, mas não coincidem.',
+      en: 'The median of the parish’s 12 typical errors, one per fitted person table (person_srmse_median in the quality file). It is the error each parish page shows, beside the median for its size. It is not the figure in the chart by parish size, which pools the cells of the 12 tables into one error: the two are close but do not coincide.',
     },
   },
   {
     term: { pt: 'Pior tabela', en: 'Worst table' },
     body: {
-      pt: 'O maior erro típico entre as tabelas de pessoas da freguesia, contando também a idade ano a ano, que é avaliada mas não é uma das 12 tabelas de pessoas do ajuste. É o segundo critério dos níveis; na maior parte das freguesias, a pior tabela é a da idade ano a ano (worst_constraint no ficheiro de qualidade).',
-      en: 'The largest typical error among the parish’s person tables, single-year age included, which is scored but is not one of the 12 fitted person tables. It is the tiers’ second criterion; in most parishes the worst table is single-year age (worst_constraint in the quality file).',
+      pt: 'O maior erro típico entre as mesmas 12 tabelas de pessoas do ajuste (worst_constraint no ficheiro de qualidade). Desde a versão 1.1 já não conta a idade ano a ano, que é avaliada à parte.',
+      en: 'The largest typical error among the same 12 fitted person tables (worst_constraint in the quality file). From release 1.1 it no longer counts single-year age, which is scored apart.',
     },
   },
   {
@@ -257,12 +257,12 @@ export const GITHUB_PUBLISHED: Record<string, string> = { '1.0.3': '2026-10-06' 
 
 /**
  * Where the generated total and INE's resident count part (pt-synthpop
- * v1.0.3 quality.csv, `population` against `census_population`): 762 parishes
- * differ, from 119 people fewer to 30 more. Release columns, quoted; the
+ * v1.2.0 quality.csv, `population` against `census_population`): 722 parishes
+ * differ, from 112 people fewer to 11 more. Release columns, quoted; the
  * national totals are read from release.json and places.json where they are
  * rendered (`generatedGap`).
  */
-export const GENERATED_VS_INE = { parishes: 762, fewest: 119, most: 30 } as const;
+export const GENERATED_VS_INE = { parishes: 722, fewest: 112, most: 11 } as const;
 
 /** The generated total against INE's, in words, from the release's persons and the sum of places.json's INE residents. */
 export function generatedGap(persons: number, ineResidents: number, locale: Locale): string {
@@ -271,16 +271,16 @@ export function generatedGap(persons: number, ineResidents: number, locale: Loca
   const fmt = (value: number) => formatCount(value, locale);
   if (locale === 'pt') {
     const national = gap === 0 ? 'no país, os totais coincidem' : `no país, são ${fmt(Math.abs(gap))} pessoas ${gap > 0 ? 'a menos' : 'a mais'} (${fmt(persons)} geradas, contra ${fmt(ineResidents)} residentes segundo o INE)`;
-    return `O total gerado nem sempre é o do INE: em ${fmt(parishes)} freguesias difere, entre ${fmt(fewest)} pessoas a menos e ${fmt(most)} a mais; ${national}. Os níveis de qualidade usam a menor das duas contagens, a contagem de publicação.`;
+    return `O total gerado nem sempre é o do INE: em ${fmt(parishes)} freguesias difere, entre ${fmt(fewest)} pessoas a menos e ${fmt(most)} a mais; ${national}. A dimensão de cada freguesia usa a contagem do INE.`;
   }
   const national = gap === 0 ? 'nationally, the totals agree' : `nationally, there are ${fmt(Math.abs(gap))} people ${gap > 0 ? 'fewer' : 'more'} (${fmt(persons)} generated, against ${fmt(ineResidents)} residents according to INE)`;
-  return `The generated total is not always INE’s: in ${fmt(parishes)} parishes it differs, from ${fmt(fewest)} people fewer to ${fmt(most)} more; ${national}. The quality tiers use the smaller of the two counts, the publication count.`;
+  return `The generated total is not always INE’s: in ${fmt(parishes)} parishes it differs, from ${fmt(fewest)} people fewer to ${fmt(most)} more; ${national}. Each parish’s size uses INE’s count.`;
 }
 
 /** Novelty, verbatim from the handoff (scorecard.novelty, rounded by the producer). */
 export const NOVELTY: Text = {
-  pt: '10,5% das pessoas e 0,8% dos agregados coincidem com um registo da amostra em 13 atributos',
-  en: '10.5% of people and 0.8% of households match a sample record on 13 attributes',
+  pt: '10,8% das pessoas e 0,8% dos agregados coincidem com um registo da amostra em 13 atributos',
+  en: '10.8% of people and 0.8% of households match a sample record on 13 attributes',
 };
 
 export const ACCIDENTAL_MATCHES: Text = {
@@ -298,32 +298,24 @@ export const PRIVACY_FINDINGS: Array<{ title: Text; body: Text }> = [
     },
   },
   {
-    // Model card, privacy section: the figure on the 11 generated attributes, beside the 13-attribute one (METH3-04).
-    title: { pt: 'Combinações comuns', en: 'Common combinations' },
-    body: {
-      pt: 'Nos 11 atributos que o modelo gera, 80% das pessoas sintéticas partilham a combinação com alguma pessoa da amostra. São perfis comuns, e a distância ao registo mais próximo, nesses 11 atributos, continua maior do que entre as pessoas da própria amostra.',
-      en: 'On the 11 attributes the model generates, 80% of synthetic persons share an attribute combination with some sample person. Those are common profiles, and the distance to the closest record on those 11 attributes is still larger than between the sample’s own people.',
-    },
-  },
-  {
     title: { pt: 'Distância ao registo mais próximo', en: 'Distance to the closest record' },
     body: {
-      pt: 'Numa amostra de 5 000 registos, as pessoas sintéticas estão mais longe da amostra do que as pessoas da amostra estão umas das outras: 10,8% das sintéticas coincidem exatamente com o registo mais próximo, contra 74,3% entre registos reais. É uma medida diferente da coincidência exata em 13 atributos (todas as pessoas).',
-      en: 'In a sample of 5,000 records, synthetic persons are further from the sample than sample persons are from each other: 10.8% of the synthetic ones exactly match their closest record, against 74.3% real-to-real. It is a different measure from the exact match on 13 attributes (every person).',
+      pt: 'Numa amostra de 40 000 registos, as pessoas sintéticas estão mais longe da amostra do que as pessoas da amostra estão umas das outras: 10,9% das sintéticas coincidem exatamente com o registo mais próximo, contra 75,1% entre registos reais. É uma medida diferente da coincidência exata em 13 atributos (todas as pessoas).',
+      en: 'In a sample of 40,000 records, synthetic persons are further from the sample than sample persons are from each other: 10.9% of the synthetic ones exactly match their closest record, against 75.1% real-to-real. It is a different measure from the exact match on 13 attributes (every person).',
     },
   },
   {
     title: { pt: 'Inferência de pertença', en: 'Membership inference' },
     body: {
-      pt: 'Sem sinal em excesso: saber se alguém estava na amostra não fica mais fácil com estes dados (−0,002 AUC para pessoas, −0,007 para agregados).',
-      en: 'No excess signal: telling whether someone was in the sample does not get easier with these data (−0.002 AUC for persons, −0.007 for households).',
+      pt: 'Sem sinal em excesso: saber se alguém estava na amostra não fica mais fácil com estes dados (−0,061 AUC para pessoas).',
+      en: 'No excess signal: telling whether someone was in the sample does not get easier with these data (−0.061 AUC for persons).',
     },
   },
   {
     title: { pt: 'Inferência de atributos', en: 'Attribute inference' },
     body: {
-      pt: 'Sem vantagem: adivinhar um atributo de alguém a partir dos restantes não fica mais fácil do que com os próprios dados reais (−0,002).',
-      en: 'No advantage: guessing someone’s attribute from the others does not get easier than with the real data themselves (−0.002).',
+      pt: 'Sem vantagem: adivinhar um atributo de alguém a partir dos restantes não fica mais fácil do que com os próprios dados reais (−0,000).',
+      en: 'No advantage: guessing someone’s attribute from the others does not get easier than with the real data themselves (−0.000).',
     },
   },
 ];
@@ -381,17 +373,14 @@ export const NON_USES: Text[] = [
 
 /** Plain words for the scorecard's per-parish fit statistic. */
 export const FIT_EXPLAINED: Text = {
-  pt: 'Erro do ajuste face às tabelas do INE (SRMSE): 0 seria igual, e 0,10 quer dizer que cada célula se afasta, grosso modo, 10% do tamanho típico de uma célula. Para cada freguesia, é medido de uma só vez em todas as células das 12 tabelas de pessoas usadas no ajuste, sobre a população residente; o gráfico por tamanho mostra a mediana entre as freguesias de cada classe. É reportado, não é um critério de publicação, e não é o «erro típico da freguesia» que decide os níveis (ver o glossário). Como estas tabelas entraram no ajuste, o erro mede quão perto o ajuste chegou, não quão bem o modelo prevê o que não viu.',
-  en: 'Fit error against INE’s tables (SRMSE): 0 would be identical, and 0.10 means each cell is off by roughly 10% of a typical cell’s size. For each parish it is measured in one go over all the cells of the 12 person tables used in the fit, on the resident population; the chart by size shows the median across the parishes of each band. It is reported, not used as a publication gate, and it is not the “parish’s typical error” that decides the tiers (see the glossary). Because these tables were in the fit, the error measures how close the fit came, not how well the model predicts what it did not see.',
+  pt: 'Erro do ajuste face às tabelas do INE (SRMSE), em percentagem de uma célula média: 0% seria igual, e 10% quer dizer que cada célula se afasta, grosso modo, 10% do tamanho de uma célula média. Para cada freguesia, é medido de uma só vez em todas as células das 12 tabelas de pessoas usadas no ajuste, sobre a população residente; o gráfico por tamanho mostra a mediana entre as freguesias de cada classe. É reportado, não é um critério de publicação, e não é o «erro típico da freguesia» que a página de cada freguesia mostra (ver o glossário). Como estas tabelas entraram no ajuste, o erro mede quão perto o ajuste chegou, não quão bem o modelo prevê o que não viu.',
+  en: 'Fit error against INE’s tables (SRMSE), as a share of an average cell: 0% would be identical, and 10% means each cell is off by roughly 10% of an average cell’s size. For each parish it is measured in one go over all the cells of the 12 person tables used in the fit, on the resident population; the chart by size shows the median across the parishes of each band. It is reported, not used as a publication gate, and it is not the “parish’s typical error” each parish page shows (see the glossary). Because these tables were in the fit, the error measures how close the fit came, not how well the model predicts what it did not see.',
 };
 
-/** Size bands, by the scorecard's stratum key, in words. */
-export const SIZE_BAND: Record<string, Text> = {
-  lt_500: { pt: 'Menos de 500 residentes', en: 'Fewer than 500 residents' },
-  '500_2k': { pt: '500 a 2 000 residentes', en: '500 to 2,000 residents' },
-  '2k_10k': { pt: '2 000 a 10 000 residentes', en: '2,000 to 10,000 residents' },
-  gt_10k: { pt: 'Mais de 10 000 residentes', en: 'More than 10,000 residents' },
-};
+/** Size bands, by the scorecard's stratum key, in words (the one wording, `SIZE_BAND_COPY` in labels.ts). */
+export const SIZE_BAND: Record<string, Text> = Object.fromEntries(
+  Object.entries(SIZE_BAND_COPY).map(([key, copy]) => [key, copy.label]),
+);
 
 export { formatCount };
 

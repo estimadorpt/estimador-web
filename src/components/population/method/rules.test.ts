@@ -1,13 +1,10 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { POPULATION_DATA_DIR } from '@/lib/config/population';
 import { headingSlug } from '@/components/population/quality/anchors';
-import { STEP_IDS, WHY_IDS, tierFor, tierGrid, type TierThresholds } from './rules';
+import { STEP_IDS, WHY_IDS } from './rules';
 
 const root = process.cwd();
-const release = JSON.parse(readFileSync(path.join(root, 'public/data', POPULATION_DATA_DIR, 'release.json'), 'utf8')) as { quality_tier_policy: { thresholds: TierThresholds } };
-const t = release.quality_tier_policy.thresholds;
 
 describe('the methodology’s step anchors', () => {
   for (const locale of ['pt', 'en']) {
@@ -24,15 +21,4 @@ describe('the methodology’s step anchors', () => {
       expect(slugs).toContain(WHY_IDS[locale as 'pt' | 'en']);
     });
   }
-});
-
-describe('the tier grid', () => {
-  it('follows the release’s thresholds', () => {
-    expect(tierGrid(t)).toEqual([['C', 'B', 'A'], ['C', 'B', 'B'], ['C', 'C', 'C']]);
-  });
-  // The third row is any error just above B's limit; a release that moves the thresholds changes the grid, and this test.
-  it('puts every parish under B’s floor in C, however good the fit', () => {
-    expect(tierFor(t.B.min_population - 1, 0, t)).toBe('C');
-    expect(tierFor(t.A.min_population, t.A.max_person_srmse_median, t)).toBe('A');
-  });
 });

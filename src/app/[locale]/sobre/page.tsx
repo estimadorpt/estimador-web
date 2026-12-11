@@ -17,7 +17,8 @@ import { formatLongDate } from '@/lib/football-format';
 import { ECONOMY_PUBLISHED, economyState, type EconomyState } from '@/lib/config/economy-status';
 import { Link } from '@/i18n/routing';
 import { fmtDate } from '@/lib/utils/economy-format';
-import { POPULATION_RELEASE } from '@/lib/config/population';
+import { POPULATION_PUBLISHED, POPULATION_RELEASE } from '@/lib/config/population';
+import { formatDay } from '@/components/population/quality/copy';
 import { HONESTY } from '@/lib/population/labels';
 import { playerSeasonReach } from '@/lib/utils/player-pages';
 
@@ -130,8 +131,8 @@ function EstadoAtual({
       label: pt ? 'População' : 'Population',
       href: '/populacao',
       status: pt
-        ? `Publicada · população sintética v${POPULATION_RELEASE} (Censos 2021), datada de 5 de outubro de 2026.`
-        : `Released · synthetic population v${POPULATION_RELEASE} (2021 Census), dated 5 October 2026.`,
+        ? `Publicada · população sintética v${POPULATION_RELEASE} (Censos 2021), datada de ${formatDay(POPULATION_PUBLISHED, 'pt')}.`
+        : `Released · synthetic population v${POPULATION_RELEASE} (2021 Census), dated ${formatDay(POPULATION_PUBLISHED, 'en')}.`,
       // The producer's positioning sentence verbatim (HONESTY.positioning), then
       // which parishes "every parish" means, as a sentence of its own.
       text: pt
