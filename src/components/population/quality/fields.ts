@@ -20,7 +20,6 @@ const LAYER_RECIPE: Record<string, PortraitRecipe> = {
   birthplace: 'birthplace',
   residence_2019: 'residence_2019',
   school_attendance: 'school_attendance',
-  income_band: 'income',
 };
 
 const fitted = (pt: string, en: string, tablePt: string, tableEn: string): Record<Locale, string> => ({
@@ -60,6 +59,9 @@ const FIELDS: FieldRow[] = [
   { field: 'is_institutional', column: 'is_institutional (flag)', kind: 'flag', rule: { pt: '1 para quem vive num alojamento coletivo, gerado na conta que o INE publica, 0 para um agregado privado.', en: '1 for a resident of a collective living quarter, generated to INE’s published count, 0 for a private household.' } },
   { field: 'living_alone', column: null, kind: 'derived', rule: { pt: '«Sim» quando o agregado da pessoa tem uma só pessoa (hh_size = 1). Nenhuma tabela do ajuste o verifica.', en: '“Yes” when the person’s household has one person (hh_size = 1). No table in the fit checks it.' } },
   { field: 'multigenerational', column: null, kind: 'derived', rule: { pt: '«Sim» quando o agregado tem pelo menos uma pessoa com menos de 15 anos (age < 15) e outra com 65 ou mais (age ≥ 65). Nenhuma tabela do ajuste o verifica.', en: '“Yes” when the household has at least one person under 15 (age < 15) and another aged 65 or over (age ≥ 65). No table in the fit checks it.' } },
+  // Line B's income layer: its own file, its own filter (adults only).
+  { field: 'adult_18_plus', column: null, kind: 'derived', rule: { pt: '«Sim» para quem tem 18 ou mais anos (age ≥ 18): a pergunta sobre o rendimento conta só os adultos.', en: '“Yes” for people aged 18 or over (age ≥ 18): the income question counts adults only.' } },
+  { field: 'income_band', column: 'income_band', kind: 'modelled', rule: { pt: `Coluna do ficheiro do rendimento. Atribuído a cada pessoa por um modelo; ${MODELLED_ANCHOR.income?.pt}. A página mostra a média de cinco sorteios.`, en: `A column of the income file. Assigned to each person by a model; ${MODELLED_ANCHOR.income?.en}. The page shows the mean of five draws.` } },
   ...Object.entries(LAYER_RECIPE).map(([field, recipe]): FieldRow => {
     const tilted = RECIPE_PROVENANCE[recipe] === 'tilted';
     const file = { pt: 'Coluna do ficheiro dos factos dos Censos.', en: 'A column of the census facts file.' };

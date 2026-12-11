@@ -176,6 +176,8 @@ describe('methodology headings (MR2-10, PRO2-11, PRO2-13, POP2-ACC-04)', () => {
     // Every card's "Como foi feito" opens a row the page renders.
     const rendered = fieldRows(meta).map(row => methodologyFieldAnchor(row.field));
     for (const recipe of meta.recipe_order) expect(rendered, recipe).toContain(methodologyAnchorForRecipe(recipe, 'pt'));
+    // Line B: the income question (income_band, filtered on adult_18_plus) has its rows too.
+    expect(FIELD_ROWS_KNOWN).toEqual(expect.arrayContaining(['income_band', 'adult_18_plus']));
     // A layer field only shows when its question does (the census facts, income).
     expect(fieldRows({ recipes: meta.recipes, recipe_order: ['age'] }).map(row => row.field)).toEqual(['age_5y']);
   });

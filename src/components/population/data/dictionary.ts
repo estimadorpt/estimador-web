@@ -1,4 +1,5 @@
 import type { ReleaseColumn } from '@/types/population';
+import { VALUES } from '@/lib/population/labels';
 
 /**
  * Site-side wording for the columns whose release description points at the
@@ -57,8 +58,10 @@ export const SITE_NOTES: Record<string, { pt: string; en: string }> = {
  * (PRO2-03), supplied by the site until the producer adds them.
  */
 export const SITE_LABEL_MAPS: Record<string, Array<{ code: string; label: { pt: string; en: string } }>> = {
-  // Empty from v1.2.0: the release's label_maps carry activity_sector_code,
-  // education_level_coarse5 and nuts2 (v1.0.3 left them out).
+  // From v1.2.0 the release's label_maps carry activity_sector_code,
+  // education_level_coarse5 and nuts2 (v1.0.3 left them out); occupation_code
+  // has a map of 3-digit groups only, so the major group gets the site's words.
+  'persons.occupation_major': VALUES.occupation_major.map(({ value, label }) => ({ code: value, label })),
 };
 
 /** A pattern for internal references a public description must not carry (tested on every column). */
