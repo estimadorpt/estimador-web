@@ -4,51 +4,13 @@ import { Callout } from '@/components/mdx/Callout';
 import { QualityBadge } from '@/components/population/QualityBadge';
 import { Link } from '@/i18n/routing';
 import { POPULATION_DOWNLOADS, POPULATION_ROUTES } from '@/lib/config/population';
-import { bandNote, DIMENSION_LABEL, HONESTY, RECIPE_CAVEAT, RECIPE_COPY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
+import { bandNote, HONESTY, RECIPE_COPY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
 import type { PopulationMeta, PopulationReleaseInfo, PopulationScorecard } from '@/types/population';
+import { FIELD_LABEL, KIND_LABEL, fieldRows } from './fields';
 import { SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { ACCIDENTAL_MATCHES, INTENDED_USES, LIMITATIONS, NON_USES, NOVELTY, REPLACED, formatCount, generatedGap, newQuestions } from './copy';
 
 import { headingSlug, methodologyFieldAnchor } from './anchors';
-
-const FIELD_LABEL: Record<string, Record<Locale, string>> = {
-  ...DIMENSION_LABEL,
-  is_institutional: { pt: 'Alojamento coletivo', en: 'Collective living quarters' },
-  living_alone: { pt: 'Vive sozinho', en: 'Lives alone' },
-  multigenerational: { pt: 'Criança e pessoa de 65+ no agregado', en: 'Child and someone 65+ in the household' },
-};
-
-type Kind = 'grouped' | 'derived' | 'flag';
-
-/**
- * The nine fields the site's answers use, in one vocabulary with the column
- * dictionary on /dados: each says which published column it is (or the rule
- * that builds it from published columns, for the three that are not in the
- * download) and whether an INE table in the fit checks it. The producer's
- * response metadata calls the first five "census_calibrated"; the dictionary
- * marks them D, because each is a grouping of a generated field whose table is
- * in the fit. Both are true; this table says so once. The age bands (under 45,
- * 45–64, 65+) are unions of the fitted five-year bands, so they are a grouping
- * too (METH3-09): six groupings, two derived fields, one flag.
- */
-const FIELDS: Array<{ field: string; column: string | null; kind: Kind; rule: Record<Locale, string>; caveat?: Record<Locale, string> }> = [
-  { field: 'age_5y', column: 'age_5y (D)', kind: 'grouped', rule: { pt: 'Grupo de 5 anos da idade gerada. A tabela do INE por sexo e grupo de 5 anos entra no ajuste.', en: 'Five-year band of the generated age. INE’s sex × five-year-age table is in the fit.' } },
-  { field: 'education_level_coarse5', column: 'education_level_coarse5 (D)', kind: 'grouped', rule: { pt: 'Cinco níveis a partir do código de escolaridade gerado (11 níveis). A tabela de escolaridade entra no ajuste.', en: 'Five levels from the generated education code (11 levels). The education table is in the fit.' } },
-  { field: 'employment_status_coarse3', column: 'employment_status_coarse3 (D)', kind: 'grouped', rule: { pt: 'Empregado, desempregado ou inativo, a partir do código gerado (7 categorias). A condição perante o trabalho entra no ajuste.', en: 'Employed, unemployed or inactive, from the generated code (7 categories). Labour-force status is in the fit.' } },
-  { field: 'hh_size_bin', column: 'hh_size_bin (D)', kind: 'grouped', rule: { pt: 'O número de pessoas do agregado, com 5 ou mais juntos. A tabela de pessoas por agregado entra no ajuste.', en: 'The household’s number of people, 5 or more together. The household-size table is in the fit.' } },
-  // The site's answer on this field does not reproduce from the column in every parish (POP3-ACC-01): said here, not recomputed.
-  { field: 'hh_type_top', column: 'hh_type_top (D)', kind: 'grouped', rule: { pt: 'O número de núcleos familiares, contado a partir das pessoas do agregado. A tabela de núcleos por agregado entra no ajuste.', en: 'The number of family nuclei, counted from the household’s people. The nuclei-per-household table is in the fit.' }, caveat: RECIPE_CAVEAT.household_type },
-  { field: 'is_institutional', column: 'is_institutional (flag)', kind: 'flag', rule: { pt: '1 para quem vive num alojamento coletivo, gerado na conta que o INE publica, 0 para um agregado privado.', en: '1 for a resident of a collective living quarter, generated to INE’s published count, 0 for a private household.' } },
-  { field: 'living_alone', column: null, kind: 'derived', rule: { pt: '«Sim» quando o agregado da pessoa tem uma só pessoa (hh_size = 1). Nenhuma tabela do ajuste o verifica.', en: '“Yes” when the person’s household has one person (hh_size = 1). No table in the fit checks it.' } },
-  { field: 'multigenerational', column: null, kind: 'derived', rule: { pt: '«Sim» quando o agregado tem pelo menos uma pessoa com menos de 15 anos (age < 15) e outra com 65 ou mais (age ≥ 65). Nenhuma tabela do ajuste o verifica.', en: '“Yes” when the household has at least one person under 15 (age < 15) and another aged 65 or over (age ≥ 65). No table in the fit checks it.' } },
-  { field: 'age_story_band', column: null, kind: 'grouped', rule: { pt: 'Menos de 45, 45 a 64, 65 ou mais, a partir da idade (age): cada faixa junta grupos de 5 anos inteiros, e a tabela por grupo de 5 anos entra no ajuste.', en: 'Under 45, 45 to 64, 65 or over, from age: each band joins whole five-year groups, and the five-year table is in the fit.' } },
-];
-
-const KIND_LABEL: Record<Kind, Record<Locale, string>> = {
-  grouped: { pt: 'Agrupamento de um campo ajustado', en: 'Grouping of a fitted field' },
-  derived: { pt: 'Derivado, fora do ajuste', en: 'Derived, outside the fit' },
-  flag: { pt: 'Indicador', en: 'Flag' },
-};
 
 /**
  * The data-bound pieces of the methodology MDX. Every quotation that must stay
@@ -107,12 +69,7 @@ export function methodologyBlocks({ locale, meta, release, scorecard, ineResiden
       </Callout>
     ),
     ProvenanceFields: () => {
-      // Every field the release's responses declare, in this table's order; a field the table does not know yet still shows.
-      const declared = Object.keys(meta.provenance.fields ?? {});
-      const rows = [
-        ...FIELDS.filter(row => declared.includes(row.field)),
-        ...declared.filter(field => !FIELDS.some(row => row.field === field)).map(field => ({ field, column: null, kind: null, rule: null })),
-      ];
+      const rows = fieldRows(meta);
       // A definition list, not a three-column table: on a phone a table hid the rule column behind a sideways scroll.
       return (
         <dl className="my-6 divide-y divide-grid border-y border-ink font-sans text-sm">
@@ -120,14 +77,14 @@ export function methodologyBlocks({ locale, meta, release, scorecard, ineResiden
             <div key={row.field} id={methodologyFieldAnchor(row.field)} className="grid gap-1 py-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4">
               <dt className="text-ink">
                 <span className="font-semibold">{FIELD_LABEL[row.field]?.[locale] ?? row.field}</span>
-                {row.kind && <span className="block text-[12px] text-graphite">{KIND_LABEL[row.kind][locale]}</span>}
+                <span className="block text-[12px] text-graphite">{KIND_LABEL[row.kind][locale]}</span>
               </dt>
               <dd className="leading-relaxed text-ink">
                 {row.column
                   ? <code className="mr-1.5 text-xs text-ink">{row.column}</code>
                   : <span className="mr-1.5 text-[12px] text-graphite">{pt ? 'Não é uma coluna:' : 'Not a column:'}</span>}
-                {row.rule?.[locale] ?? String(meta.provenance.fields[row.field])}
-                {'caveat' in row && row.caveat && (
+                {row.rule[locale]}
+                {row.caveat && (
                   <span role="note" className="mt-2 block border-l-2 border-ink pl-3 text-[13px] text-ink">
                     <b className="font-semibold">{pt ? `Nota sobre «${RECIPE_COPY.household_type.short.pt}». ` : `Note on “${RECIPE_COPY.household_type.short.en}”. `}</b>{row.caveat[locale]}
                   </span>

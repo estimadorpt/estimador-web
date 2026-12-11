@@ -83,7 +83,7 @@ O resultado não sai diretamente do gerador: ele inventa pessoas e agregados pos
 
 <Beat at="mask">
 
-O modelo evita as combinações que o INE publica como zero nessa freguesia (uma máscara), e um filtro de relações familiares deixa de fora os agregados pouco plausíveis. Nesta não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. A máscara restringe os candidatos, mas o resultado pode ainda deixar algumas pessoas nessas combinações.
+O modelo evita as combinações que o INE publica como zero nessa freguesia (uma máscara), e um filtro de relações familiares deixa de fora os agregados pouco plausíveis. Nesta não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. Um agregado só entra se nenhuma das suas pessoas, nem o próprio agregado, cair numa combinação que o INE publica como zero nessa freguesia.
 
 </Beat>
 
@@ -129,7 +129,7 @@ Na freguesia inventada, além das 10 casas, o INE conta 5 pessoas num lar.
 
 ### 5. Publicar com um esquema declarado, a dimensão e o erro de cada freguesia
 
-Cada coluna publicada tem um significado declarado, e o [dicionário de colunas](/pt/populacao/dados/#dicionario) explica cada uma; tudo o resto é retirado, com a razão registada. A versão não inclui ligações entre cônjuges. Cada pessoa fica numa linha, e cada coluna diz de onde vem.
+Cada coluna publicada tem um significado declarado, e o [dicionário de colunas](/pt/populacao/dados/#dicionario) explica cada uma; tudo o resto é retirado, com a razão registada. A versão inclui as ligações entre cônjuges e entre pais e filhos que vivem no mesmo agregado: são modeladas, e nenhuma tabela do INE as fixa. Cada pessoa fica numa linha, e cada coluna diz de onde vem.
 
 </Beat>
 
@@ -145,7 +145,7 @@ Cada freguesia sai com a sua dimensão, pelos residentes que o INE contou, e o s
 
 ## Campos ajustados e campos derivados
 
-Os números que o site mostra usam nove campos. Seis são agrupamentos de um campo gerado cuja tabela do INE entra no ajuste (a idade em grupos de 5 anos agrupa a idade gerada, ano a ano, e as faixas etárias juntam esses grupos); dois são derivados por uma regra fixa e nenhuma tabela do ajuste os verifica (por exemplo, «vive sozinho» quer dizer que o agregado tem uma só pessoa); e um é um indicador. A tabela diz, para cada um, a coluna dos microdados ou a regra que o calcula a partir delas, com as mesmas letras do dicionário de colunas.
+A tabela diz, para cada campo que as perguntas do site usam, a coluna dos microdados ou a regra que o calcula a partir delas, com as mesmas letras do dicionário de colunas, e se uma tabela do INE o fixa em cada freguesia. A maior parte são colunas geradas cuja tabela do INE entra no ajuste, ou agrupamentos delas (a idade em grupos de 5 anos agrupa a idade gerada, ano a ano); alguns são derivados por uma regra fixa que nenhuma tabela do ajuste verifica (por exemplo, «vive sozinho» quer dizer que o agregado tem uma só pessoa).
 
 <ProvenanceFields />
 
@@ -159,7 +159,7 @@ Para ver a ideia com pessoas inventadas, num bairro imaginado, há um [exemplo i
 
 Sempre. Todas as 3 092 freguesias são publicadas e respondem a todas as perguntas com os seus próprios números. Cada uma diz a sua dimensão, pelos residentes que o INE contou (menos de 500, de 500 a 1 999, de 2 000 a 10 000, mais de 10 000), e o seu erro típico: quão perto ficou das 12 tabelas de pessoas do INE a que o modelo foi ajustado, ao lado da mediana das freguesias da mesma dimensão. A dimensão é um guia de leitura, não um filtro: não esconde nenhum número, diz com que cuidado o ler. Uma freguesia pequena tem poucas pessoas em cada tabela, e cada pessoa pesa mais.
 
-O que cada dimensão quer dizer vem com os dados desta versão, com o erro típico medido nas suas freguesias. Esta versão é uma única execução do modelo: o erro de cada freguesia não traz intervalo e não serve para ordenar freguesias; a [página de qualidade](/pt/populacao/qualidade/#dimensao) diz quanto muda quando o modelo é treinado de novo. Os termos usados para medir o ajuste (erro típico, pior tabela) estão explicados, com um exemplo, no [glossário da página de qualidade](/pt/populacao/qualidade/#glossario).
+O que cada dimensão quer dizer vem com os dados desta versão, com o erro típico medido nas suas freguesias. Esta versão é uma única execução do modelo: o erro de cada freguesia não traz intervalo e não serve para ordenar freguesias; a [página de qualidade](/pt/populacao/qualidade/#dimensao) diz quanto mudou, entre treinos, numa configuração anterior do modelo. Os termos usados para medir o ajuste (erro típico, pior tabela) estão explicados, com um exemplo, no [glossário da página de qualidade](/pt/populacao/qualidade/#glossario).
 
 <SizeBands />
 
@@ -171,7 +171,7 @@ O que cada dimensão quer dizer vem com os dados desta versão, com o erro típi
 
 <SingleRun />
 
-Por isso, não há intervalos nos números do site, nem ordenações de freguesias, nem comparações do tipo «mais do que» entre resultados. Uma segunda execução será feita depois da publicação, como medição; a partir de duas execuções, a variação entre elas volta a poder ser mostrada. Mesmo então, só lhe chamaremos intervalo de confiança se a sua cobertura for demonstrada.
+Por isso, não há intervalos nos números do site, nem ordenações de freguesias, nem comparações do tipo «mais do que» entre resultados. Quando houver uma segunda execução, a variação entre as duas volta a poder ser mostrada. Mesmo então, só lhe chamaremos intervalo de confiança se a sua cobertura for demonstrada.
 
 ## A privacidade de quem respondeu aos Censos
 

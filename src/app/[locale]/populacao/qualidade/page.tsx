@@ -194,7 +194,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               <div className="grid gap-6">
                 <DataCard
                   title={pt ? 'Erro do ajuste, por tamanho de freguesia' : 'Fit error, by parish size'}
-                  subtitle={pt ? 'Mediana entre freguesias, todas as células das 12 tabelas de pessoas; classes pelos residentes do INE; mesma escala do gráfico abaixo' : 'Median across parishes, all cells of the 12 person tables; bands by INE’s residents; same scale as the chart below'}
+                  subtitle={pt ? 'Mediana, entre as freguesias de cada classe, do erro típico da freguesia (a mediana das suas 12 tabelas de pessoas); classes pelos residentes do INE; mesma escala do gráfico abaixo' : 'Median, across the parishes of each band, of the parish’s typical error (the median of its 12 person tables); bands by INE’s residents; same scale as the chart below'}
                   source={source}
                   updated={updated}
                   methodologyHref={POPULATION_ROUTES.methodology}
@@ -217,7 +217,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 </DataCard>
                 <DataCard
                   title={pt ? 'Erro típico, por tabela' : 'Typical error, by table'}
-                  subtitle={pt ? 'Mediana entre freguesias do erro de cada uma das 12 tabelas de pessoas usadas no ajuste (as de agregados não têm mediana publicada); mesma escala do gráfico acima' : 'Median across parishes of the error of each of the 12 fitted person tables (the household tables have no published median); same scale as the chart above'}
+                  subtitle={pt ? 'Mediana entre freguesias do erro de cada uma das 12 tabelas de pessoas usadas no ajuste (as tabelas de trabalho e de atividade dos agregados estão na ficha do modelo; as outras tabelas de agregados não têm mediana publicada); mesma escala do gráfico acima' : 'Median across parishes of the error of each of the 12 fitted person tables (the work tables and the household-activity tables are in the model card; the other household tables have no published median); same scale as the chart above'}
                   source={source}
                   updated={updated}
                   methodologyHref={POPULATION_ROUTES.methodology}

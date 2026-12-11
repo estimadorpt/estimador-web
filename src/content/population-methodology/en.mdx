@@ -83,7 +83,7 @@ The result does not come straight out of the generator: it invents possible peop
 
 <Beat at="mask">
 
-The model avoids the combinations INE publishes as zero in that parish (a mask), and a family-relationship filter leaves out implausible households. This one has no households of 5 or more people, so 3 candidates are left out. The mask restricts the candidates, but the result can still leave some people in those combinations.
+The model avoids the combinations INE publishes as zero in that parish (a mask), and a family-relationship filter leaves out implausible households. This one has no households of 5 or more people, so 3 candidates are left out. A household gets in only if none of its people, nor the household itself, falls in a combination INE publishes as zero in that parish.
 
 </Beat>
 
@@ -129,7 +129,7 @@ In the invented parish, besides the 10 homes, INE counts 5 people in a care home
 
 ### 5. Publish with a declared schema, and each parish's size and error
 
-Every published column has a declared meaning, and the [column dictionary](/en/populacao/dados/#dicionario) explains each one; everything else is dropped, with the reason recorded. The release carries no link between partners. Each person takes one row, and every column says where it comes from.
+Every published column has a declared meaning, and the [column dictionary](/en/populacao/dados/#dicionario) explains each one; everything else is dropped, with the reason recorded. The release carries the links between partners and between parents and children who live in the same household: they are modelled, and no INE table fixes them. Each person takes one row, and every column says where it comes from.
 
 </Beat>
 
@@ -145,7 +145,7 @@ Each parish comes out with its size, by the residents INE counted, and its typic
 
 ## Fitted fields and derived fields
 
-The figures on this site use nine fields. Six are groupings of a generated field whose INE table is in the fit (five-year age bands group the generated single-year age, and the age bands join those groups); two are derived by a fixed rule and no table in the fit checks them (for example, "lives alone" means the household has one person); and one is a flag. The table gives, for each, the microdata column or the rule that computes it from the columns, with the same letters as the column dictionary.
+The table gives, for each field the site’s questions use, the microdata column or the rule that computes it from the columns, with the same letters as the column dictionary, and whether an INE table fixes it in each parish. Most are generated columns whose INE table is in the fit, or groupings of them (five-year age bands group the generated single-year age); a few are derived by a fixed rule that no table in the fit checks (for example, "lives alone" means the household has one person).
 
 <ProvenanceFields />
 
@@ -159,7 +159,7 @@ To see the idea with invented people, in an imagined neighbourhood, there is an 
 
 Always. All 3,092 parishes are published, and every one answers every question with its own figures. Each states its size, by the residents INE counted (under 500, 500 to 1,999, 2,000 to 10,000, over 10,000), and its typical error: how close it came to the 12 INE person tables the model was fitted to, beside the median for parishes of the same size. The size is a reading guide, not a filter: it hides no figure, it says how carefully to read it. A small parish has few people in each table, and each person weighs more.
 
-What each size means comes with this release's data, with the typical error measured on its parishes. This release is a single run of the model: a parish's error carries no interval and cannot rank parishes; the [quality page](/en/populacao/qualidade/#dimensao) says how much it moves when the model is trained again. The terms used to measure the fit (typical error, worst table) are explained, with an example, in the [quality page's glossary](/en/populacao/qualidade/#glossario).
+What each size means comes with this release's data, with the typical error measured on its parishes. This release is a single run of the model: a parish's error carries no interval and cannot rank parishes; the [quality page](/en/populacao/qualidade/#dimensao) says how much it moved between trainings, in an earlier configuration of the model. The terms used to measure the fit (typical error, worst table) are explained, with an example, in the [quality page's glossary](/en/populacao/qualidade/#glossario).
 
 <SizeBands />
 
@@ -171,7 +171,7 @@ What each size means comes with this release's data, with the typical error meas
 
 <SingleRun />
 
-That is why the site's figures carry no intervals, no rankings of parishes and no "more than" comparisons between results. A second run will follow publication, as a measurement; from two runs onward, the variation between them can be shown again. Even then, we will only call it a confidence interval if its coverage is demonstrated.
+That is why the site's figures carry no intervals, no rankings of parishes and no "more than" comparisons between results. Once there is a second run, the variation between the two can be shown again. Even then, we will only call it a confidence interval if its coverage is demonstrated.
 
 ## The privacy of the people who answered the Census
 

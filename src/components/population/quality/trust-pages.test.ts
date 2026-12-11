@@ -5,6 +5,8 @@ import { POPULATION_DATA_DIR } from '@/lib/config/population';
 import type { PopulationScorecard } from '@/types/population';
 import { CONSTRAINT_LABEL, FITTED_PERSON_KEYS, FITTED_TABLES, GLOSSARY, LIMITATIONS, NOVELTY, PRIVACY_FINDINGS, RELEASE_GATES, SCORED_ONLY_TABLES, constraintLabel, formatFit, generatedGap } from './copy';
 import { formatBytes } from '../data/format';
+import { FIELD_ROWS_KNOWN, fieldRows, questionFields } from './fields';
+import type { PopulationMeta } from '@/types/population';
 import { METHODOLOGY_ANCHORS, headingSlug, methodologyAnchorForRecipe, methodologyFieldAnchor } from './anchors';
 import type { PopulationPlaces, PopulationReleaseInfo } from '@/types/population';
 
@@ -118,11 +120,12 @@ describe('one name per table (POP2-ACC-V03, MR2-09, PRO2-09)', () => {
 });
 
 describe('the glossary names the chart’s statistic and the tier’s apart (MR2-04)', () => {
-  it('does not claim the charts summarise person_srmse_median', () => {
+  it('names the chart by size as the median of person_srmse_median (v1.2: the two are one number)', () => {
     const text = JSON.stringify(GLOSSARY);
-    expect(text).not.toContain('o que os gráficos desta página resumem');
     expect(text).toContain('raiz do desvio quadrático médio');
-    expect(text).toContain('Erro do ajuste (todas as células)');
+    expect(text).toContain('Erro típico da freguesia (erro do ajuste)');
+    expect(text).not.toMatch(/não coincidem|do not coincide/);
+    // The scorecard's band medians are the medians of quality.csv's person_srmse_median (checked on the v1.2.0 package).
     expect(qualityPage).not.toContain('Mediana por freguesia');
   });
 });
@@ -163,6 +166,18 @@ describe('methodology headings (MR2-10, PRO2-11, PRO2-13, POP2-ACC-04)', () => {
       expect(Object.keys(meta.provenance.fields).map(methodologyFieldAnchor), recipe).toContain(anchor);
     }
     expect(methodologyAnchorForRecipe('unknown', 'en')).toBe(METHODOLOGY_ANCHORS.fitted.en);
+  });
+
+  it('describes every field the release’s questions read, and only those (second pass, item 11)', () => {
+    const meta = read<PopulationMeta>('meta.json');
+    const used = questionFields(meta);
+    for (const field of used) expect(FIELD_ROWS_KNOWN, field).toContain(field);
+    expect(fieldRows(meta).map(row => row.field).sort()).toEqual([...used].sort());
+    // Every card's "Como foi feito" opens a row the page renders.
+    const rendered = fieldRows(meta).map(row => methodologyFieldAnchor(row.field));
+    for (const recipe of meta.recipe_order) expect(rendered, recipe).toContain(methodologyAnchorForRecipe(recipe, 'pt'));
+    // A layer field only shows when its question does (the census facts, income).
+    expect(fieldRows({ recipes: meta.recipes, recipe_order: ['age'] }).map(row => row.field)).toEqual(['age_5y']);
   });
 });
 

@@ -66,8 +66,8 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
     title: { pt: 'O trabalho é ajustado depois da escolha dos agregados', en: 'Work is fitted after the households are chosen' },
     body: {
-      pt: 'A profissão (grande grupo da CPP), o ramo de atividade (secção da CAE), o local de trabalho ou estudo e o meio de transporte entram no ajuste de cada freguesia desde a versão 1.2, mas só depois de escolhidos os agregados inteiros: os agregados não mudam para acertar estas tabelas, mudam os campos de trabalho de quem já lá vive. A página de qualidade diz quão perto cada uma fica das tabelas do INE.',
-      en: 'Occupation (CPP major group), industry (CAE section), place of work or study and means of transport are fitted per parish from release 1.2, but only once the whole households have been chosen: the households do not change to match these tables, the work fields of the people already in them do. The quality page says how close each one comes to INE’s tables.',
+      pt: 'A profissão (grande grupo da CPP), o ramo de atividade (secção da CAE), o local de trabalho ou estudo e o meio de transporte entram no ajuste de cada freguesia desde a versão 1.2, mas só depois de escolhidos os agregados inteiros: os agregados não mudam para acertar estas tabelas, mudam os campos de trabalho de quem já lá vive. A ficha do modelo diz quão perto cada uma fica das tabelas do INE.',
+      en: 'Occupation (CPP major group), industry (CAE section), place of work or study and means of transport are fitted per parish from release 1.2, but only once the whole households have been chosen: the households do not change to match these tables, the work fields of the people already in them do. The model card says how close each one comes to INE’s tables.',
     },
   },
   {
@@ -148,17 +148,10 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
     },
   },
   {
-    term: { pt: 'Erro do ajuste (todas as células)', en: 'Fit error (all cells)' },
+    term: { pt: 'Erro típico da freguesia (erro do ajuste)', en: 'A parish’s typical error (fit error)' },
     body: {
-      pt: 'O erro típico de uma freguesia calculado de uma só vez sobre todas as células das 12 tabelas de pessoas do ajuste, na população residente. O gráfico por tamanho de freguesia mostra a mediana deste erro entre as freguesias de cada classe; é o número da ficha do modelo.',
-      en: 'A parish’s typical error computed in one go over all the cells of the 12 fitted person tables, on the resident population. The chart by parish size shows the median of this error across the parishes of each band; it is the model card’s figure.',
-    },
-  },
-  {
-    term: { pt: 'Erro típico da freguesia', en: 'A parish’s typical error' },
-    body: {
-      pt: 'A mediana dos 12 erros típicos da freguesia, um por tabela de pessoas do ajuste (person_srmse_median no ficheiro de qualidade). É o erro que a página de cada freguesia mostra, ao lado da mediana da sua dimensão. Não é o número do gráfico por tamanho de freguesia, que junta as células das 12 tabelas num só erro: os dois andam perto, mas não coincidem.',
-      en: 'The median of the parish’s 12 typical errors, one per fitted person table (person_srmse_median in the quality file). It is the error each parish page shows, beside the median for its size. It is not the figure in the chart by parish size, which pools the cells of the 12 tables into one error: the two are close but do not coincide.',
+      pt: 'A mediana dos 12 erros da freguesia, um por tabela de pessoas do ajuste, cada um medido em todas as células da tabela (person_srmse_median no ficheiro de qualidade). É o erro que a página de cada freguesia mostra, ao lado da mediana da sua dimensão; o gráfico por tamanho de freguesia mostra a mediana deste erro em cada classe, e é o número da ficha do modelo.',
+      en: 'The median of the parish’s 12 errors, one per fitted person table, each measured over all the cells of its table (person_srmse_median in the quality file). It is the error each parish page shows, beside the median for its size; the chart by parish size shows the median of this error in each band, and it is the model card’s figure.',
     },
   },
   {
@@ -173,8 +166,8 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
     // and GATED_RELATIONAL_CHECKS), in words; the model card names the gate but does not define it (METH3-03).
     term: { pt: 'Violação estrutural', en: 'Structural violation' },
     body: {
-      pt: 'Um registo que a lógica dos dados não permite, verificado registo a registo antes de publicar: por exemplo, uma criança com menos de 15 anos empregada ou com um meio de vida, um curso superior antes dos 18 anos, uma idade negativa ou acima de 115, uma pessoa sem agregado, ou um agregado cujo tamanho não é o número das suas pessoas. Esta versão tem zero. Não conta as pessoas que ficam numa combinação que o INE publica como zero para a sua freguesia: essas combinações são possíveis, só não aparecem nessa freguesia nas tabelas do INE, e estão nas limitações.',
-      en: 'A record the logic of the data does not allow, checked record by record before release: for example a child under 15 who is employed or has a source of livelihood, a university degree before 18, an age below zero or above 115, a person without a household, or a household whose size is not the number of its people. This release has none. It does not count the people who sit in a combination INE publishes as zero for their parish: those combinations are possible, they just do not occur in that parish in INE’s tables, and they are listed under the limitations.',
+      pt: 'Um registo que a lógica dos dados não permite, verificado registo a registo antes de publicar: por exemplo, uma criança com menos de 15 anos empregada ou com um meio de vida, um curso superior antes dos 18 anos, uma idade negativa ou acima de 115, uma pessoa sem agregado, ou um agregado cujo tamanho não é o número das suas pessoas. Esta versão tem zero. Não conta as pessoas que ficam numa combinação que o INE publica como zero para a sua freguesia: essas combinações são possíveis, só não aparecem nessa freguesia nas tabelas do INE; o modelo rejeita os agregados que lá caem, e esta versão não voltou a contá-las.',
+      en: 'A record the logic of the data does not allow, checked record by record before release: for example a child under 15 who is employed or has a source of livelihood, a university degree before 18, an age below zero or above 115, a person without a household, or a household whose size is not the number of its people. This release has none. It does not count the people who sit in a combination INE publishes as zero for their parish: those combinations are possible, they just do not occur in that parish in INE’s tables; the model rejects the households that fall in them, and this release did not count them again.',
     },
   },
   {
@@ -386,8 +379,8 @@ export const NON_USES: Text[] = [
 
 /** Plain words for the scorecard's per-parish fit statistic. */
 export const FIT_EXPLAINED: Text = {
-  pt: 'Erro do ajuste face às tabelas do INE (SRMSE), em percentagem de uma célula média: 0% seria igual, e 10% quer dizer que cada célula se afasta, grosso modo, 10% do tamanho de uma célula média. Para cada freguesia, é medido de uma só vez em todas as células das 12 tabelas de pessoas usadas no ajuste, sobre a população residente; o gráfico por tamanho mostra a mediana entre as freguesias de cada classe. É reportado, não é um critério de publicação, e não é o «erro típico da freguesia» que a página de cada freguesia mostra (ver o glossário). Como estas tabelas entraram no ajuste, o erro mede quão perto o ajuste chegou, não quão bem o modelo prevê o que não viu.',
-  en: 'Fit error against INE’s tables (SRMSE), as a share of an average cell: 0% would be identical, and 10% means each cell is off by roughly 10% of an average cell’s size. For each parish it is measured in one go over all the cells of the 12 person tables used in the fit, on the resident population; the chart by size shows the median across the parishes of each band. It is reported, not used as a publication gate, and it is not the “parish’s typical error” each parish page shows (see the glossary). Because these tables were in the fit, the error measures how close the fit came, not how well the model predicts what it did not see.',
+  pt: 'Erro do ajuste face às tabelas do INE (SRMSE), em percentagem de uma célula média: 0% seria igual, e 10% quer dizer que cada célula se afasta, grosso modo, 10% do tamanho de uma célula média. Para cada freguesia, é a mediana dos erros das 12 tabelas de pessoas usadas no ajuste, cada um medido em todas as células da tabela, sobre a população residente: é o «erro típico» que a página de cada freguesia mostra. O gráfico por tamanho mostra a mediana entre as freguesias de cada classe. É reportado, não é um critério de publicação. Como estas tabelas entraram no ajuste, o erro mede quão perto o ajuste chegou, não quão bem o modelo prevê o que não viu.',
+  en: 'Fit error against INE’s tables (SRMSE), as a share of an average cell: 0% would be identical, and 10% means each cell is off by roughly 10% of an average cell’s size. For each parish it is the median of the errors of the 12 person tables used in the fit, each measured over all the cells of its table, on the resident population: it is the “typical error” each parish page shows. The chart by size shows the median across the parishes of each band. It is reported, not used as a publication gate. Because these tables were in the fit, the error measures how close the fit came, not how well the model predicts what it did not see.',
 };
 
 /** Size bands, by the scorecard's stratum key, in words (the one wording, `SIZE_BAND_COPY` in labels.ts). */
