@@ -123,20 +123,20 @@ const listOf = (items: string[], and: string) => `${items.slice(0, -1).join(', '
  * median only for the fitted person tables; the others are listed by name.
  */
 export const FITTED_TABLES: Text[] = [
-  { pt: 'Pessoas por agregado e núcleos familiares por agregado, e agregados por pessoas ativas e dependentes', en: 'People per household and family nuclei per household, and households by active and dependent people' },
+  { pt: 'Pessoas por agregado e núcleos familiares por agregado; agregados por número de pessoas empregadas, e por pessoas ativas e dependentes', en: 'People per household and family nuclei per household; households by number of employed people, and by active and dependent people' },
   { pt: 'Regime de ocupação, divisões, época de construção do edifício e acessibilidade a cadeira de rodas (BGRI)', en: 'Tenure, rooms, when the building was built and wheelchair accessibility (BGRI)' },
   { pt: 'Profissão, ramo de atividade, local de trabalho ou estudo e meio de transporte, depois da escolha dos agregados', en: 'Occupation, industry, place of work or study and means of transport, after the households are chosen' },
   {
     pt: `As 12 tabelas de pessoas do gráfico acima: ${listOf(FITTED_PERSON_KEYS.map(key => lower(CONSTRAINT_LABEL[key].pt)), 'e')}`,
     en: `The 12 person tables in the chart above: ${listOf(FITTED_PERSON_KEYS.map(key => lower(CONSTRAINT_LABEL[key].en)), 'and')}`,
   },
+  { pt: 'Tipo de agregado por sexo e idade', en: 'Household type by sex and age' },
 ];
 
-export const SCORED_ONLY_TABLES: Text[] = [
-  // v1.2: the four work tables and 12462 (active and dependent people, bound
-  // per the v1.2 model card) moved to FITTED_TABLES; 12463 stays scored only.
-  { pt: 'Agregados por número de pessoas empregadas', en: 'Households by number of employed people' },
-];
+// v1.2: every one of the 25 coverage tables is bound (metadata.json
+// checkpoint.bound_keys, 26 keys with single-year age, which is scored apart).
+// The page shows this list only when a release has tables it scores without fitting.
+export const SCORED_ONLY_TABLES: Text[] = [];
 
 /** Words the trust pages use, with a reading a non-specialist can act on. */
 export const GLOSSARY: Array<{ term: Text; body: Text }> = [

@@ -244,19 +244,19 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               </p>
               <div id="tabelas" className="mt-8 border-t border-rule pt-3">
                 <h3 className="text-[19px] leading-6 text-ink">{pt ? 'As tabelas usadas' : 'The tables used'}</h3>
-                <div className="mt-3 grid gap-6 md:grid-cols-2">
+                <div className={SCORED_ONLY_TABLES.length > 0 ? 'mt-3 grid gap-6 md:grid-cols-2' : 'mt-3'}>
                   <div>
                     <p className="text-[12px] text-graphite">{pt ? 'Usadas no ajuste e avaliadas' : 'Fitted and scored'}</p>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink">
                       {FITTED_TABLES.map(item => <li key={item.en}>{item[locale]}</li>)}
                     </ul>
                   </div>
-                  <div>
+                  {SCORED_ONLY_TABLES.length > 0 && <div>
                     <p className="text-[12px] text-graphite">{pt ? 'Só avaliadas, fora do ajuste' : 'Scored only, not fitted'}</p>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink">
                       {SCORED_ONLY_TABLES.map(item => <li key={item.en}>{item[locale]}</li>)}
                     </ul>
-                  </div>
+                  </div>}
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-graphite">
                   {pt
@@ -265,8 +265,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-graphite">
                   {pt
-                    ? <>Os erros dos gráficos são medidos nas tabelas usadas no ajuste: dizem quão perto o ajuste chegou. A ficha do modelo refere uma verificação independente, com uma tabela de agregados deixada de fora do ajuste, mas não publica o seu erro (ver <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">«A verificação fora do ajuste»</a>).</>
-                    : <>The errors in the charts are measured on the tables used in the fit: they say how close the fit came. The model card mentions an independent check, with a household table held out of the fit, but does not publish its error (see <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">“The out-of-fit check”</a>).</>}
+                    ? <>Os erros dos gráficos são medidos nas tabelas usadas no ajuste: dizem quão perto o ajuste chegou. Não dizem quão certa está a população onde nenhuma tabela a fixa (ver <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">«A verificação fora do ajuste»</a>).</>
+                    : <>The errors in the charts are measured on the tables used in the fit: they say how close the fit came. They do not say how right the population is where no table pins it down (see <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">“The out-of-fit check”</a>).</>}
                 </p>
               </div>
             </Section>

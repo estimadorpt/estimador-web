@@ -102,15 +102,17 @@ describe('one name per table (POP2-ACC-V03, MR2-09, PRO2-09)', () => {
     expect(JSON.stringify(Object.values(CONSTRAINT_LABEL))).not.toMatch(/rendimento|income\b/i);
   });
 
-  it('lists the 12 fitted person tables of the chart, and the 21 coverage tables without single-year age', () => {
+  it('lists the 12 fitted person tables of the chart, and every coverage table as fitted (v1.2 bound_keys)', () => {
     expect([...FITTED_PERSON_KEYS].sort()).toEqual(scorecard.constraints.filter(table => table.was_constrained).map(table => table.key).sort());
-    const fittedPersons = FITTED_TABLES[FITTED_TABLES.length - 1].pt;
+    const fittedPersons = FITTED_TABLES.find(item => item.pt.startsWith('As 12 tabelas de pessoas'))!.pt;
     for (const key of FITTED_PERSON_KEYS) expect(fittedPersons.toLowerCase()).toContain(CONSTRAINT_LABEL[key].pt.toLowerCase());
-    // 3 household tables (size, nuclei, accessibility) + 12 person + 6 scored only = the 21 of the coverage gate.
+    // 8 household + 4 work + 12 person + household type by sex and age = the 25 of the coverage gate.
     expect(FITTED_TABLES.some(item => item.pt.includes('cadeira de rodas'))).toBe(true);
     expect(SCORED_ONLY_TABLES.some(item => item.pt.includes('ano a ano'))).toBe(false);
-    // v1.2: the four work tables are fitted; the household-activity tables (one item) stay scored only.
-    expect(SCORED_ONLY_TABLES).toHaveLength(1);
+    // v1.2: every coverage table is bound (metadata.json checkpoint.bound_keys).
+    expect(SCORED_ONLY_TABLES).toHaveLength(0);
+    expect(FITTED_TABLES.some(item => item.pt.includes('pessoas empregadas'))).toBe(true);
+    expect(FITTED_TABLES.some(item => item.pt.includes('Tipo de agregado por sexo e idade'))).toBe(true);
     expect(FITTED_TABLES.some(item => item.pt.includes('meio de transporte'))).toBe(true);
   });
 });
