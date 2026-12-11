@@ -225,8 +225,8 @@ export function newQuestions(recipeOrder: readonly string[]): Text | null {
     en: 'on origin and schooling (who has lived abroad, who cannot read or write), tilted to INE’s parish tables',
   });
   if (modelled.length) parts.push({
-    pt: `uma secção «Modelado» com números que nenhuma tabela de freguesia fixa (${list('pt')}), cada um com a fonte que o ancora`,
-    en: `a “Modelled” section with figures no parish table fixes (${list('en')}), each with the source that anchors it`,
+    pt: `uma secção «Modelado» com números que nenhuma tabela de freguesia fixa por inteiro (${list('pt')}), cada um a dizer o que uma tabela publicada fixa e o que é do modelo`,
+    en: `a “Modelled” section with figures no parish table fixes in full (${list('en')}), each saying what a published table fixes and what is the model’s`,
   });
   return {
     pt: `Novas perguntas em cada freguesia: ${parts.map(part => part.pt).join(', e ')}.`,
