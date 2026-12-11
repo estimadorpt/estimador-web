@@ -479,8 +479,8 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
               : 'of an average cell, on the 12 INE person tables the model was fitted to (0% would match those tables).'}
             {error.typical && (pt ? ` Mediana desta dimensão: ${error.typical}.` : ` Median for this size: ${error.typical}.`)}
             {spread && (pt
-              ? ` Treinado de novo, o modelo muda o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (medido em ${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
-              : ` Trained again, the model moves the error of a parish of this size by about ${formatErrorPoints(spread.median, locale)} (measured on ${formatCount(spread.parishes, locale)} test parishes): it cannot rank parishes.`)}
+              ? ` Num teste com uma configuração anterior do modelo, treiná-lo de novo mudou o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
+              : ` In a test with an earlier configuration of the model, training it again moved the error of a parish of this size by about ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} test parishes): it cannot rank parishes.`)}
           </span>
         </>
       ) : (

@@ -165,8 +165,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                   value={scorecard.privacy.status === 'pass' ? (pt ? 'Aprovada' : 'Passed') : (pt ? 'Por confirmar' : 'Not confirmed')}
                 >
                   {pt
-                    ? `Auditoria nacional, feita sobre a população da versão 1.0.0, a mesma da versão ${POPULATION_RELEASE}.`
-                    : `A national audit, run on the release 1.0.0 population, which release ${POPULATION_RELEASE} keeps unchanged.`}
+                    ? 'Auditoria nacional, feita sobre a população desta versão.'
+                    : 'A national audit, run on this release’s population.'}
                 </StatusItem>
               </div>
               <div className="border-t border-rule pt-3">
@@ -260,8 +260,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-graphite">
                   {pt
-                    ? 'A ficha de avaliação publica a mediana só das 12 tabelas de pessoas do gráfico. A idade ano a ano também é medida, à parte: não é uma das 21 tabelas da cobertura nem das 12 tabelas de pessoas do ajuste, e não entra no erro típico nem na «pior tabela» de cada freguesia. O ficheiro de qualidade traz, para cada freguesia, o seu erro típico, a pior das 12 tabelas e o seu erro (worst_constraint); a página de dados diz que tabela é cada código.'
-                    : 'The scorecard publishes a median only for the 12 person tables in the chart. Single-year age is also measured, apart: it is not one of the 21 coverage tables nor of the 12 fitted person tables, and it counts towards neither a parish’s typical error nor its “worst table”. The quality file gives, for each parish, its typical error, the worst of the 12 tables and that table’s error (worst_constraint); the data page says which table each code is.'}
+                    ? 'A ficha de avaliação publica a mediana só das 12 tabelas de pessoas do gráfico. A idade ano a ano também é medida, à parte: não é uma das 25 tabelas da cobertura nem das 12 tabelas de pessoas do ajuste, e não entra no erro típico nem na «pior tabela» de cada freguesia. O ficheiro de qualidade traz, para cada freguesia, o seu erro típico, a pior das 12 tabelas e o seu erro (worst_constraint); a página de dados diz que tabela é cada código.'
+                    : 'The scorecard publishes a median only for the 12 person tables in the chart. Single-year age is also measured, apart: it is not one of the 25 coverage tables nor of the 12 fitted person tables, and it counts towards neither a parish’s typical error nor its “worst table”. The quality file gives, for each parish, its typical error, the worst of the 12 tables and that table’s error (worst_constraint); the data page says which table each code is.'}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-graphite">
                   {pt
@@ -327,8 +327,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               <p className="mt-6 max-w-3xl text-sm leading-relaxed text-ink">{meta.one_run?.[locale]}</p>
               <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
                 {pt
-                  ? '«Muda entre treinos» é quanto o erro de uma freguesia mudou quando o modelo foi treinado duas vezes, com sementes diferentes, num conjunto de freguesias de teste de cada dimensão: é uma medida desse teste, não do país inteiro.'
-                  : '“Moves between trainings” is how much a parish’s error moved when the model was trained twice, with different seeds, on a set of test parishes of each size: it measures that test, not the whole country.'}
+                  ? '«Muda entre treinos» é quanto o erro de uma freguesia mudou quando uma configuração anterior do modelo foi treinada duas vezes, com sementes diferentes, num conjunto de freguesias de teste de cada dimensão: é uma medida desse teste, não do país inteiro, e não foi medida de novo com o modelo desta versão.'
+                  : '“Moves between trainings” is how much a parish’s error moved when an earlier configuration of the model was trained twice, with different seeds, on a set of test parishes of each size: it measures that test, not the whole country, and it was not measured again with this release’s model.'}
               </p>
               {meta.counts.suppressed_cells > 0 && meta.minimum_cell > 0 ? (
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
@@ -387,8 +387,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               id="limitacoes"
               title={pt ? 'Onde os dados são mais fracos' : 'Where the data are weakest'}
               lede={<p>{pt
-                ? <>Limitações conhecidas da população gerada (a mesma da versão 1.0.0 à {POPULATION_RELEASE}), declaradas em vez de escondidas. A <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">ficha do modelo</a> remete o plano para as resolver para a próxima versão (a 1.1, uma versão corrigida da população sintética de 2021); cada correção fica registada nas <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">erratas</a>.</>
-                : <>Known limitations of the generated population (the same from release 1.0.0 to {POPULATION_RELEASE}), declared rather than hidden. The <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">model card</a> leaves the plan to remove them to the next release (1.1, a corrected synthetic population for 2021); every correction is recorded in the <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">errata</a>.</>}</p>}
+                ? <>Limitações conhecidas da população gerada, declaradas em vez de escondidas. A <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">ficha do modelo</a> traz a lista completa, com o que foi medido nesta versão e o que não foi; cada correção fica registada nas <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">erratas</a>.</>
+                : <>Known limitations of the generated population, declared rather than hidden. The <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">model card</a> gives the full list, with what was measured on this release and what was not; every correction is recorded in the <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">errata</a>.</>}</p>}
             >
               <ol className="grid gap-x-8 gap-y-6 md:grid-cols-2">
                 {LIMITATIONS.map(limitation => (
@@ -407,11 +407,6 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                       ? 'Ainda não se sabe: comparar a população gerada com números que o modelo não usou (a retrodição) aguarda um apuramento separado, e a ficha de avaliação marca-a como «ainda não disponível». Quando for feita, sai com uma versão nova da população.'
                       : 'Not yet known: comparing the generated population with figures the model did not use (retrodiction) awaits a separate tabulation, and the scorecard marks it “not yet available”. When it is done, it comes with a new release of the population.')
                     : (pt ? `Estado na ficha de avaliação: ${scorecard.retrodiction.status}.` : `Status in the scorecard: ${scorecard.retrodiction.status}.`)}
-                </p>
-                <p className="mt-2">
-                  {pt
-                    ? 'Antes de gerar esta população, registámos intervalos de erro para essa verificação fora do ajuste, com a versão anterior do modelo. Os erros desta página são medidos nas tabelas do ajuste, por isso não se comparam com esses intervalos, e a página não diz se ficaram «dentro» ou «abaixo» deles.'
-                    : 'Before generating this population, we registered error ranges for that out-of-fit check, with the earlier version of the model. The errors on this page are measured on the fitted tables, so they do not compare with those ranges, and the page does not say whether they landed “inside” or “below” them.'}
                 </p>
               </div>
             </Section>

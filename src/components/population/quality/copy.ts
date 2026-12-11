@@ -17,8 +17,8 @@ type Text = Record<Locale, string>;
 /** The fail-closed release gates, as the model card lists them. */
 export const RELEASE_GATES: Text[] = [
   {
-    pt: 'Cobertura completa: as tabelas avaliadas em todas as 3 092 freguesias.',
-    en: 'Coverage complete: the scored tables in all 3,092 parishes.',
+    pt: 'Cobertura completa: 25 tabelas avaliadas em todas as 3 092 freguesias e em todos os 308 concelhos.',
+    en: 'Coverage complete: 25 scored tables in all 3,092 parishes and all 308 municipalities.',
   },
   // What a "structural violation" is: the glossary (METH3-03).
   { pt: 'Zero violações estruturais (registos impossíveis; ver o glossário).', en: 'Structural violations: 0 (impossible records; see the glossary).' },
@@ -28,8 +28,12 @@ export const RELEASE_GATES: Text[] = [
     en: 'The child share is never more than 10% below the published one, in any region or size band. None fell below it: the worst case is 0.02% above (the limit was −10%).',
   },
   {
-    pt: 'O total exato de menores de 15 anos em todas as 3 092 freguesias, tanto nos agregados privados como em toda a população residente.',
-    en: 'The exact under-15 total in all 3,092 parishes, in both the private and the resident universe.',
+    pt: 'O total exato de menores de 15 anos em todas as 3 092 freguesias (1 331 188 crianças), em toda a população residente.',
+    en: 'The exact under-15 total in all 3,092 parishes (1,331,188 children), in the resident universe.',
+  },
+  {
+    pt: 'Os residentes em alojamentos coletivos exatos: 146 008 gerados contra 146 008 publicados, em todas as freguesias e células.',
+    en: 'The residents of collective quarters exact: 146,008 generated against 146,008 published, in every parish and cell.',
   },
   {
     pt: 'Uma auditoria de integridade de cada freguesia, com zero erros.',
@@ -66,9 +70,14 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
       en: 'Occupation (CPP major group), industry (CAE section), place of work or study and means of transport are fitted per parish from release 1.2, but only once the whole households have been chosen: the households do not change to match these tables, the work fields of the people already in them do. The quality page says how close each one comes to INE’s tables.',
     },
   },
-  // v1.0's four model-card figures (zero cells, small cells, unusual families,
-  // clock-bound parishes) are dropped until v1.2's model card gives its own
-  // (facts sheet (d), 10 Dec): add them back here from that card, not from v1.0's.
+  {
+    // v1.2's model card (be325b27), "Known limitations of v1.2": family structure, measured by the release gates.
+    title: { pt: 'Algumas famílias com formas raras', en: 'Some families with rare shapes' },
+    body: {
+      pt: 'Nos agregados privados, 855 de 3,13 milhões de núcleos familiares não têm ninguém com 15 ou mais anos, 1 508 não têm nem um casal nem alguém em idade de ser pai ou mãe, e 563 de 1,28 milhões de pares mãe e filho têm mais de 50 anos de diferença. A amostra do INE tem menos destes casos. As ligações entre pais, filhos e cônjuges são modeladas: nenhuma tabela do INE as fixa.',
+      en: 'In private households, 855 of 3.13 million family nuclei have no member aged 15 or over, 1,508 have neither a couple nor anyone of parent age, and 563 of 1.28 million mother–child pairs are more than 50 years apart. INE’s sample has fewer such cases. The links between parents, children and spouses are modelled: no INE table fixes them.',
+    },
+  },
   {
     title: { pt: 'Residentes em alojamentos coletivos não têm núcleo familiar', en: 'Residents of collective quarters have no family nucleus' },
     body: {
@@ -110,11 +119,11 @@ const listOf = (items: string[], and: string) => `${items.slice(0, -1).join(', '
  * the evaluation's own terms (scorecard `constraints` with `was_constrained`,
  * the release's column dictionary for dwelling accessibility, "bound per
  * parish … and scored", and the evaluator's other scored tables). Together
- * they are the 21 tables of the coverage gate. The scorecard publishes a
+ * they are the 25 tables of the coverage gate. The scorecard publishes a
  * median only for the fitted person tables; the others are listed by name.
  */
 export const FITTED_TABLES: Text[] = [
-  { pt: 'Pessoas por agregado e núcleos familiares por agregado', en: 'People per household and family nuclei per household' },
+  { pt: 'Pessoas por agregado e núcleos familiares por agregado, e agregados por pessoas ativas e dependentes', en: 'People per household and family nuclei per household, and households by active and dependent people' },
   { pt: 'Regime de ocupação, divisões, época de construção do edifício e acessibilidade a cadeira de rodas (BGRI)', en: 'Tenure, rooms, when the building was built and wheelchair accessibility (BGRI)' },
   { pt: 'Profissão, ramo de atividade, local de trabalho ou estudo e meio de transporte, depois da escolha dos agregados', en: 'Occupation, industry, place of work or study and means of transport, after the households are chosen' },
   {
@@ -124,9 +133,9 @@ export const FITTED_TABLES: Text[] = [
 ];
 
 export const SCORED_ONLY_TABLES: Text[] = [
-  // v1.2: the four work tables moved to FITTED_TABLES. Whether 12462 (below) is
-  // inside the work fit (DECISIONS §64) is for v1.2's scorecard to say.
-  { pt: 'Agregados por número de pessoas empregadas, e por pessoas ativas e dependentes', en: 'Households by number of employed people, and by active and dependent people' },
+  // v1.2: the four work tables and 12462 (active and dependent people, bound
+  // per the v1.2 model card) moved to FITTED_TABLES; 12463 stays scored only.
+  { pt: 'Agregados por número de pessoas empregadas', en: 'Households by number of employed people' },
 ];
 
 /** Words the trust pages use, with a reading a non-specialist can act on. */
@@ -155,8 +164,8 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
   {
     term: { pt: 'Pior tabela', en: 'Worst table' },
     body: {
-      pt: 'O maior erro típico entre as mesmas 12 tabelas de pessoas do ajuste (worst_constraint no ficheiro de qualidade). Desde a versão 1.1 já não conta a idade ano a ano, que é avaliada à parte.',
-      en: 'The largest typical error among the same 12 fitted person tables (worst_constraint in the quality file). From release 1.1 it no longer counts single-year age, which is scored apart.',
+      pt: 'O maior erro típico entre as mesmas 12 tabelas de pessoas do ajuste (worst_constraint no ficheiro de qualidade). Desde a versão 1.2 já não conta a idade ano a ano, que é avaliada à parte.',
+      en: 'The largest typical error among the same 12 fitted person tables (worst_constraint in the quality file). From release 1.2 it no longer counts single-year age, which is scored apart.',
     },
   },
   {
@@ -353,11 +362,15 @@ export const NON_USES: Text[] = [
     pt: 'Cruzamentos sem restrições em freguesias muito pequenas ou de qualidade fraca.',
     en: 'Unrestricted cross-tabulation in tiny or weak-quality parishes.',
   },
-  // The model card's "fields marked unvalidated" names a class no published column belongs to; the
-  // columns a reader can act on are the ones not fitted per parish, which the dictionary marks (PRO3-04).
+  // v1.2's model card: "claims based on fields marked unvalidated" and "treating a synthetic parent or
+  // partner link as a real relationship". From v1.2 the work and home fields are fitted per parish.
   {
-    pt: 'Conclusões sobre uma freguesia assentes em campos que não são ajustados por freguesia: ramo de atividade, profissão, local de trabalho, meio de transporte, regime de ocupação e divisões da casa (o dicionário de colunas diz quais são).',
-    en: 'Parish-level claims based on fields that are not fitted per parish: industry, occupation, place of work, means of transport, tenure and number of rooms (the column dictionary says which they are).',
+    pt: 'Conclusões assentes no que nenhuma tabela de freguesia verifica: cruzamentos dos campos de trabalho com outros atributos, e as colunas que o dicionário marca como modeladas.',
+    en: 'Claims based on what no parish table checks: combinations of the work fields with other attributes, and the columns the dictionary marks as modelled.',
+  },
+  {
+    pt: 'Tratar uma ligação gerada entre pais e filhos ou entre cônjuges como uma relação real.',
+    en: 'Treating a synthetic parent or partner link as a real relationship.',
   },
   { pt: 'Conclusões causais sobre efeitos de políticas.', en: 'Causal conclusions about policy effects.' },
   {
