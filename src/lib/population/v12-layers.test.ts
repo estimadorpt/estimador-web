@@ -129,6 +129,13 @@ describe('v1.2 parish questions: against the fixture', () => {
     // A question the release has no answer for in this parish is left out, and so is a section left empty.
     const partial = { responses: { ...record.responses, lived_abroad: fixture.responses.lived_abroad } };
     expect(parishGroups(order, partial, recipes).map(group => group.id)).toEqual(['pessoas', 'origem', 'casas']);
+    // A layer that does not ship (income, if its redraw is not ready: runbook §7) leaves its card
+    // out and the section stands on the others; the order the release gives has no income in it.
+    const noIncomeOrder = order.filter(name => name !== 'income');
+    const { income: _income, ...noIncomeResponses } = withLayers.responses as Record<string, unknown>;
+    void _income;
+    const noIncome = parishGroups(noIncomeOrder, { responses: noIncomeResponses } as typeof withLayers, recipes);
+    expect(noIncome.find(group => group.id === 'modelado')!.recipes).toEqual(['birthplace', 'residence_2019', 'school_attendance']);
     // A recipe the site has no words for is never drawn.
     expect(parishGroups([...order, 'vote'], withLayers, recipes).flatMap(group => group.recipes)).not.toContain('vote');
   });
