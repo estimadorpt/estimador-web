@@ -4,6 +4,7 @@ import type { PopulationMeta, PortraitRecipe } from '@/types/population';
 /** The method page's field names: the cards' dimension labels and three of its own. */
 export const FIELD_LABEL: Record<string, Record<Locale, string>> = {
   ...DIMENSION_LABEL,
+  employment_status_code: { pt: 'Condição perante o trabalho (7 categorias)', en: 'Labour-force status (7 categories)' },
   is_institutional: { pt: 'Alojamento coletivo', en: 'Collective living quarters' },
   living_alone: { pt: 'Vive sozinho', en: 'Lives alone' },
   multigenerational: { pt: 'Criança e pessoa de 65+ no agregado', en: 'Child and someone 65+ in the household' },
