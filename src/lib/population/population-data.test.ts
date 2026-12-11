@@ -232,7 +232,7 @@ describe.runIf(RELEASE_2_ON_DISK)('population release files', () => {
       }
     }
     expect(ids.size).toBe(meta.counts.responses);
-  });
+  }, 30_000); // 77,301 ids with the census facts: past the 5 s default on a busy runner
 });
 
 describe('reading cells', () => {

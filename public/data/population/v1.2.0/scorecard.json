@@ -285,7 +285,7 @@
   },
   "provenance": {
     "census_vintage": "INE Censos 2021",
-    "code_commit": "c98b12bebb687a2f181b30a90f1f89c785aae818",
+    "code_commit": "e2fe7ad565a8f0eaad95295b5e7cf965321dff71",
     "engine": "v10",
     "model_sha256": "d4eb4eb8f35fcff67a59c073e444f9431d8e3a2bad5423c034c87a97861ab210",
     "model_version": "a-prime-v10:d234_C2_s0_sel@step8000",

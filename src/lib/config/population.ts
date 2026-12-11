@@ -56,15 +56,18 @@ export const POPULATION_DOWNLOADS = {
     // CC BY-NC-SA), so /dados prints one licence per file. At the v1.2 bump,
     // add the layer files here (keys census_facts, income, vote, attitudes;
     // their words are in FILE_COPY on /dados) with the sizes release.json gives.
-    // v1.2.0 core (11 December 2026): no layer files; sizes from the bundle's
-    // public_assets_list.txt (zip) and release.json (the rest).
-    { key: 'package', name: `pt-synthpop-v${POPULATION_RELEASE}.zip`, bytes: 208_756_900, licence: 'CC BY-NC 4.0' },
+    // v1.2.0 with the census facts (final2, 11 December 2026): the two
+    // census_attributes layer files; sizes from the bundle's
+    // public_assets_list.txt (zip, sums) and release.json (the rest).
+    { key: 'package', name: `pt-synthpop-v${POPULATION_RELEASE}.zip`, bytes: 269_770_487, licence: 'CC BY-NC 4.0' },
     { key: 'persons', name: `pt-synthpop-v${POPULATION_RELEASE}-persons.parquet`, bytes: 82_763_051, licence: 'CC BY-NC 4.0' },
     { key: 'households', name: `pt-synthpop-v${POPULATION_RELEASE}-households.parquet`, bytes: 8_230_656, licence: 'CC BY-NC 4.0' },
     { key: 'quality', name: `pt-synthpop-v${POPULATION_RELEASE}-quality.csv`, bytes: 2_806_845, licence: 'CC BY-NC 4.0' },
-    { key: 'metadata', name: `pt-synthpop-v${POPULATION_RELEASE}-metadata.json`, bytes: 84_999, licence: 'CC BY-NC 4.0' },
-    { key: 'checksums', name: 'checksums.sha256', bytes: 7_489, licence: 'CC BY-NC 4.0' },
-    { key: 'sums', name: 'SHA256SUMS', bytes: 573, licence: 'CC BY-NC 4.0' },
+    { key: 'metadata', name: `pt-synthpop-v${POPULATION_RELEASE}-metadata.json`, bytes: 109_531, licence: 'CC BY-NC 4.0' },
+    { key: 'census_facts', name: `pt-synthpop-v${POPULATION_RELEASE}-layer-census_attributes-census_attributes_v1.2.parquet`, bytes: 60_789_352, licence: 'CC BY-NC 4.0' },
+    { key: 'census_facts_parish', name: `pt-synthpop-v${POPULATION_RELEASE}-layer-census_attributes-census_attributes_v1.2_parish.parquet`, bytes: 2_260_223, licence: 'CC BY-NC 4.0' },
+    { key: 'checksums', name: 'checksums.sha256', bytes: 7_820, licence: 'CC BY-NC 4.0' },
+    { key: 'sums', name: 'SHA256SUMS', bytes: 860, licence: 'CC BY-NC 4.0' },
   ] satisfies Array<{ key: string; name: string; bytes: number; licence: PopulationLicence }>).map(file => ({ ...file, url: ASSET(file.name) })),
 } as const;
 

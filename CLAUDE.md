@@ -500,8 +500,9 @@ GitHub releases, `POPULATION_DOWNLOADS`). Config, routes and the release number 
 `src/lib/config/population.ts`; code reads `POPULATION_RELEASE`, never a typed version.
 v1.2.0 replaced v1.0.3 (5 October 2026) with a population generated anew (v1.1 was never
 published; v1.0.3 had replaced v1.0.0 to v1.0.2, and GitHub shows it on 6 October:
-`GITHUB_PUBLISHED`). Every parish answers every question with its own numbers (20 in the
-core v1.2.0: v1.0.3's eight plus twelve), no cell is suppressed, and a category with no one
+`GITHUB_PUBLISHED`). Every parish answers every question with its own numbers (25 in v1.2.0:
+v1.0.3's eight, twelve more, and five census facts in their own file, two tilted to parish
+tables and three under "Modelado"), no cell is suppressed, and a category with no one
 in it shows "0,0%". **Households (v1.2, DECISIONS §65):** every resident of a collective
 quarters is a one-person row of the household file (`is_institutional = 1`), so the
 package's `n_households` (4,295,104) counts them; the site prints private households

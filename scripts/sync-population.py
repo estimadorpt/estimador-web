@@ -49,13 +49,13 @@ PUBLISHED: str | None = "2026-12-11"
 CONTRACT = "2.0"
 
 PINNED: dict[str, str | None] = {
-    "bundle": "51c2227ce9e0cec77540031bbcc73f486da7caddbc644772c28993674d8577c2",
-    "scorecard": "86e629902c582a7bdb8c81fd9ca2b82aa926ee66ba9af5b7fffec43d25724c20",
-    "checksums": "e9d89fc4108cf992dd96e1bb1bea8753b3b2e29b8dab9566bdc40eb3da6dedeb",
-    "portrait_index": "159e30fe6a1b98ada3f12b212cdffe12aa4fb98585672e3c5b85d910db630cce",
+    "bundle": "0eb7fbce216c48db7bf857d4c6d85a02d2979f04e5c9d50457c33aaa52b13f3d",
+    "scorecard": "9d4b03d4e0493080e160bf82e325c8925a5d55f9b40f1cc52756d655a4430f58",
+    "checksums": "db870a55f87cb404532df42b170bbc8400e008c9d8b1b5698ca3ac4a56632cad",
+    "portrait_index": "6be497959536c1e15b9cb15a61b3b0e7d58429bcc67c0f69407f20184ac95728",
     "mystery_deck": "3b43a2f55a31a235463276163839f53e898e18dadd3c35e484af0ae96e25857d",
-    "responses_index": "423c238ed7c2a568f628680cd3ff9f4bfe0ab17c65c99fd3c3ddc57e6245f759",
-    "bindings": "1f800a155fb03a2a091f3e1748d2e12d1065eef64125afb926bc1a3354c7f92c",
+    "responses_index": "e9897bc115e07f5d8c75671c2b58c2e405cb4815310e542ade5f59b33f4b57a2",
+    "bindings": "74e60ba8bb86ea6f88411e4a9e3f90b8bd0eeca56c58d314e798d6ad27b70a1a",
 }
 MODEL_SHA256: str | None = "d4eb4eb8f35fcff67a59c073e444f9431d8e3a2bad5423c034c87a97861ab210"
 
