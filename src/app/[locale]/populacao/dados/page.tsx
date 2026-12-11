@@ -54,6 +54,10 @@ const FILE_COPY: Record<string, { pt: string; en: string }> = {
     pt: 'Factos dos Censos: origem, migração e escola, cinco sorteios por pessoa (Parquet).',
     en: 'Census facts: origin, migration and schooling, five draws per person (Parquet).',
   },
+  census_facts_parish: {
+    pt: 'Factos dos Censos por freguesia: a percentagem de cada categoria em cada freguesia, com o mínimo e o máximo dos cinco sorteios (Parquet).',
+    en: 'Census facts by parish: each category’s share in each parish, with the lowest and highest of the five draws (Parquet).',
+  },
   income: { pt: 'Rendimento bruto declarado em 2021, por pessoa (Parquet).', en: 'Gross income declared for 2021, per person (Parquet).' },
   vote: {
     pt: 'Voto, com os casais, a partir do Estudo Eleitoral Português (Parquet).',

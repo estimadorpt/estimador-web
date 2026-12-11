@@ -112,7 +112,7 @@ describe('one name per table (POP2-ACC-V03, MR2-09, PRO2-09)', () => {
     // v1.2: every coverage table is bound (metadata.json checkpoint.bound_keys).
     expect(SCORED_ONLY_TABLES).toHaveLength(0);
     expect(FITTED_TABLES.some(item => item.pt.includes('pessoas empregadas'))).toBe(true);
-    expect(FITTED_TABLES.some(item => item.pt.includes('Tipo de agregado por sexo e idade'))).toBe(true);
+    expect(FITTED_TABLES.some(item => item.pt.includes('Tipo de agregado, por sexo'))).toBe(true);
     expect(FITTED_TABLES.some(item => item.pt.includes('meio de transporte'))).toBe(true);
   });
 });

@@ -130,7 +130,7 @@ export const FITTED_TABLES: Text[] = [
     pt: `As 12 tabelas de pessoas do gráfico acima: ${listOf(FITTED_PERSON_KEYS.map(key => lower(CONSTRAINT_LABEL[key].pt)), 'e')}`,
     en: `The 12 person tables in the chart above: ${listOf(FITTED_PERSON_KEYS.map(key => lower(CONSTRAINT_LABEL[key].en)), 'and')}`,
   },
-  { pt: 'Tipo de agregado por sexo e idade', en: 'Household type by sex and age' },
+  { pt: 'Tipo de agregado, por sexo e por criança ou adulto', en: 'Household type, by sex and by child or adult' },
 ];
 
 // v1.2: every one of the 25 coverage tables is bound (metadata.json

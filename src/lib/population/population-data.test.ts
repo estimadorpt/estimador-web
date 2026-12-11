@@ -95,8 +95,9 @@ describe.runIf(RELEASE_2_ON_DISK)('population release files', () => {
     expect(checked + 1).toBe(meta.counts.responses);
     expect(decisions).toEqual(meta.counts.decisions);
     // Every answer is the parish's own, nothing suppressed (minimum_cell 0), zeros shown.
-    // v1.2.0: 3,092 parishes × 20 questions + the national age table (v1.0.3: 24,737).
-    expect(meta.counts.decisions).toEqual({ publish: 61841 });
+    // v1.2.0: 3,092 parishes × every question of recipe_order + the national age table
+    // (core: 20 questions, 61,841; with the census facts: 25, 77,301; v1.0.3: 24,737).
+    expect(meta.counts.decisions).toEqual({ publish: parishFiles.length * meta.recipe_order.length + 1 });
     expect(meta.counts.suppressed_cells).toBe(0);
     expect(meta.minimum_cell).toBe(0);
     expect(zeros).toBeGreaterThan(0);

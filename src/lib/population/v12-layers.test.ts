@@ -149,7 +149,8 @@ describe('v1.2 parish questions: against the fixture', () => {
 describe('the release history and "O que há de novo" name only the layers a release carries (runbook §7)', () => {
   it('reads the new questions from the release’s own recipe order', async () => {
     const { newQuestions, superseded } = await import('@/components/population/quality/copy');
-    const core = [...meta.recipe_order, 'nationality', 'sitprof', 'tenure'];
+    const layerKeys = ['lived_abroad', 'literate', 'birthplace', 'residence_2019', 'school_attendance', 'income'];
+    const core = [...meta.recipe_order.filter(key => !layerKeys.includes(key)), 'nationality', 'sitprof', 'tenure'];
     // The core population alone: no new-questions line, and the history claims none.
     expect(newQuestions(core)).toBeNull();
     expect(superseded(core).pt).not.toMatch(/novas perguntas/);
