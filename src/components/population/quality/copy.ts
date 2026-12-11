@@ -8,7 +8,7 @@
  * and EN: no number here is computed on the site. When a release changes the
  * model card, this file changes with it.
  */
-import { CONSTRAINT_LABEL, formatFit, type Locale } from '@/lib/population/labels';
+import { CONSTRAINT_LABEL, RECIPE_COPY, formatFit, type Locale } from '@/lib/population/labels';
 import { formatCount } from '@/lib/population/format';
 import { POPULATION_PUBLISHED, POPULATION_RELEASE } from '@/lib/config/population';
 
@@ -56,7 +56,7 @@ export const INSTITUTIONAL_RECORDS: Text = {
  * model card's six, and the housing and nucleus caveats its column dictionary
  * states (in English only, until now).
  * The model card lists them for v1.0.0; v1.0.3 has the same generated
- * population, so they hold unchanged (its nuts2 correction is in SUPERSEDED).
+ * population, so they hold unchanged (its nuts2 correction is in the release history, `superseded`).
  */
 export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
@@ -197,10 +197,49 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
  * generated anew; v1.1 was run (p14) but never published. v1.0.3 itself
  * replaced v1.0.0 to v1.0.2, all of 2026-10-05 (doc 206 §5–§7; ERRATA).
  */
-export const SUPERSEDED: Text = {
-  pt: `A versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, substituiu a versão 1.0.3. É uma população gerada de novo: as pessoas e os agregados não são os da 1.0.3, e as respostas das freguesias mudam por isso. Novidades: os campos de trabalho e de casa ajustados a cada freguesia, quem vive em alojamentos coletivos gerado com o resto da população, e novas perguntas em cada freguesia, sobre a origem, a escolaridade e outros números que nenhuma tabela de freguesia fixa. A versão 1.1 não chegou a ser publicada. A 1.0.3 tinha substituído as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026, com a mesma população gerada.`,
-  en: `Release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, replaced release 1.0.3. It is a population generated anew: the people and households are not 1.0.3’s, so the parish answers change. New: the work and home fields fitted to each parish, residents of collective quarters generated with the rest of the population, and new questions in every parish, on origin, schooling and other figures no parish table fixes. Release 1.1 was never published. Release 1.0.3 had replaced releases 1.0.0, 1.0.1 and 1.0.2, all of 5 October 2026, with the same generated population.`,
-};
+
+/** The layer questions a release can add, by the section they open: origin and schooling (tilted to parish tables), and the modelled ones. */
+const ORIGIN_RECIPES = ['lived_abroad', 'literate'] as const;
+const MODELLED_RECIPES = ['income', 'birthplace', 'residence_2019', 'school_attendance'] as const;
+
+/**
+ * What a release's new parish questions are, read from its own recipe_order,
+ * so a release that ships without a layer (income, or the census facts:
+ * runbook §7) never claims it. Null when it adds none of them.
+ */
+export function newQuestions(recipeOrder: readonly string[]): Text | null {
+  const has = (name: string) => recipeOrder.includes(name);
+  const origin = ORIGIN_RECIPES.some(has);
+  const modelled = MODELLED_RECIPES.filter(has);
+  if (!origin && modelled.length === 0) return null;
+  const list = (locale: Locale) => {
+    const names = modelled.map(name => lower(RECIPE_COPY[name].short[locale]));
+    const and = locale === 'pt' ? ' e ' : ' and ';
+    return names.length > 1 ? `${names.slice(0, -1).join(', ')}${and}${names[names.length - 1]}` : names[0];
+  };
+  const parts: Text[] = [];
+  if (origin) parts.push({
+    pt: 'sobre a origem e a escolaridade (quem já viveu no estrangeiro, quem não sabe ler nem escrever), ajustadas a tabelas do INE por freguesia',
+    en: 'on origin and schooling (who has lived abroad, who cannot read or write), tilted to INE’s parish tables',
+  });
+  if (modelled.length) parts.push({
+    pt: `uma secção «Modelado» com números que nenhuma tabela de freguesia fixa (${list('pt')}), cada um com a fonte que o ancora`,
+    en: `a “Modelled” section with figures no parish table fixes (${list('en')}), each with the source that anchors it`,
+  });
+  return {
+    pt: `Novas perguntas em cada freguesia: ${parts.map(part => part.pt).join(', e ')}.`,
+    en: `New questions in every parish: ${parts.map(part => part.en).join(', and ')}.`,
+  };
+}
+
+/** The release history (see above), with the new questions only when the release carries them. */
+export function superseded(recipeOrder: readonly string[]): Text {
+  const layers = newQuestions(recipeOrder) !== null;
+  return {
+    pt: `A versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, substituiu a versão 1.0.3. É uma população gerada de novo: as pessoas e os agregados não são os da 1.0.3, e as respostas das freguesias mudam por isso. Novidades: os campos de trabalho e de casa ajustados a cada freguesia${layers ? ', quem vive em alojamentos coletivos gerado com o resto da população, e novas perguntas em cada freguesia' : ' e quem vive em alojamentos coletivos gerado com o resto da população'}. A versão 1.1 não chegou a ser publicada. A 1.0.3 tinha substituído as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026, com a mesma população gerada.`,
+    en: `Release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, replaced release 1.0.3. It is a population generated anew: the people and households are not 1.0.3’s, so the parish answers change. New: the work and home fields fitted to each parish${layers ? ', residents of collective quarters generated with the rest of the population, and new questions in every parish' : ' and residents of collective quarters generated with the rest of the population'}. Release 1.1 was never published. Release 1.0.3 had replaced releases 1.0.0, 1.0.1 and 1.0.2, all of 5 October 2026, with the same generated population.`,
+  };
+}
 
 /** The history in one sentence, for the pages that point to /dados#versao. */
 export const REPLACED: Text = {

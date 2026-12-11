@@ -7,7 +7,7 @@ import { Action } from '@/components/brand/Action';
 import { QualityBadge } from '@/components/population/QualityBadge';
 import { PopulationSectionNav } from '@/components/population/SectionNav';
 import { PopulationUnavailable, Section } from '@/components/population/quality/parts';
-import { CONSTRAINT_LABEL, GITHUB_PUBLISHED, INTENDED_USES, NON_USES, SUPERSEDED, formatCount, formatDay, generatedGap } from '@/components/population/quality/copy';
+import { CONSTRAINT_LABEL, GITHUB_PUBLISHED, INTENDED_USES, NON_USES, formatCount, superseded, formatDay, generatedGap } from '@/components/population/quality/copy';
 import { ColumnDictionary, PROVENANCE_CODES } from '@/components/population/data/ColumnDictionary';
 import { DESCRIPTION_OVERRIDES } from '@/components/population/data/dictionary';
 import { CopyButton } from '@/components/population/data/CopyButton';
@@ -237,10 +237,10 @@ sha256sum checksums.sha256`;
                   {/* The history, said once on the site (UXD-24): the other trust pages link here. */}
                   <Disclosure className="mt-2" summary={pt ? 'O que mudou entre as versões' : 'What changed between releases'}>
                     <p className="mt-1">
-                      {SUPERSEDED[locale]}{' '}
+                      {superseded(meta.recipe_order)[locale]}{' '}
                       {pt
-                        ? <>Os ficheiros das versões 1.0.0 e 1.0.1 continuam no GitHub, como registo, na <a className={link} href={POPULATION_DOWNLOADS.releases}>lista de versões</a>; a 1.0.2 não chegou a ser publicada lá.</>
-                        : <>The files of releases 1.0.0 and 1.0.1 stay on GitHub, as a record, in the <a className={link} href={POPULATION_DOWNLOADS.releases}>list of releases</a>; 1.0.2 was never published there.</>}
+                        ? <>Os ficheiros das versões 1.0.0, 1.0.1 e 1.0.3 continuam no GitHub, como registo, na <a className={link} href={POPULATION_DOWNLOADS.releases}>lista de versões</a>; a 1.0.2 e a 1.1 não chegaram a ser publicadas lá.</>
+                        : <>The files of releases 1.0.0, 1.0.1 and 1.0.3 stay on GitHub, as a record, in the <a className={link} href={POPULATION_DOWNLOADS.releases}>list of releases</a>; 1.0.2 and 1.1 were never published there.</>}
                     </p>
                   </Disclosure>
                 </>],

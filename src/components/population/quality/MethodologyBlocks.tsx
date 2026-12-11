@@ -7,7 +7,7 @@ import { POPULATION_DOWNLOADS, POPULATION_ROUTES } from '@/lib/config/population
 import { DIMENSION_LABEL, HONESTY, RECIPE_CAVEAT, RECIPE_COPY, TIER_COPY, type Locale } from '@/lib/population/labels';
 import type { PopulationMeta, PopulationReleaseInfo, PopulationScorecard } from '@/types/population';
 import { SHORT_ATTRIBUTION } from '@/lib/population/cite';
-import { ACCIDENTAL_MATCHES, INTENDED_USES, LIMITATIONS, NON_USES, NOVELTY, REPLACED, formatCount, generatedGap } from './copy';
+import { ACCIDENTAL_MATCHES, INTENDED_USES, LIMITATIONS, NON_USES, NOVELTY, REPLACED, formatCount, generatedGap, newQuestions } from './copy';
 
 import { headingSlug, methodologyFieldAnchor } from './anchors';
 
@@ -82,6 +82,11 @@ export function methodologyBlocks({ locale, meta, release, scorecard, ineResiden
     ShortAttribution: () => <strong className="font-semibold text-ink">{SHORT_ATTRIBUTION[locale]}</strong>,
     // The release the page describes, from the data it serves.
     Release: () => <>{meta.release_version}</>,
+    // "O que há de novo": the new parish questions, only those this release answers (runbook §7).
+    NewQuestions: () => {
+      const text = newQuestions(meta.recipe_order);
+      return text ? <p>{text[locale]}</p> : null;
+    },
     // The history paragraph lives once, on /dados (UXD-24); here, a pointer to it.
     Superseded: () => (
       <Callout kind="context">
