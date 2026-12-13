@@ -4,9 +4,9 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 18,
+  "n_out": 15,
   "n_injuries": 8,
-  "n_suspensions": 10,
+  "n_suspensions": 7,
   "teams": [
     {
       "team": "Benfica",
@@ -27,15 +27,6 @@
       "share_of_squad": 0.0381
     },
     {
-      "team": "Vitoria SC",
-      "as_of": "2026-12-06",
-      "opponent": "Estoril",
-      "n_out": 2,
-      "value_out_eur": 6500000,
-      "squad_value_eur": 46000000,
-      "share_of_squad": 0.1413
-    },
-    {
       "team": "SC Braga",
       "as_of": "2026-12-05",
       "opponent": "Arouca",
@@ -45,15 +36,6 @@
       "share_of_squad": 0.0387
     },
     {
-      "team": "Alverca",
-      "as_of": "2026-12-07",
-      "opponent": "Moreirense",
-      "n_out": 2,
-      "value_out_eur": 5800000,
-      "squad_value_eur": 35680000,
-      "share_of_squad": 0.1626
-    },
-    {
       "team": "Rio Ave",
       "as_of": "2026-12-12",
       "opponent": "Maritimo",
@@ -61,6 +43,15 @@
       "value_out_eur": 3700000,
       "squad_value_eur": 35030000,
       "share_of_squad": 0.1056
+    },
+    {
+      "team": "Vitoria SC",
+      "as_of": "2026-12-13",
+      "opponent": "Alverca",
+      "n_out": 1,
+      "value_out_eur": 2500000,
+      "squad_value_eur": 46000000,
+      "share_of_squad": 0.0543
     },
     {
       "team": "Casa Pia",
@@ -105,6 +96,15 @@
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 15330000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Alverca",
+      "as_of": "2026-12-13",
+      "opponent": "Vitoria SC",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 35680000,
       "share_of_squad": 0.0
     },
     {
@@ -172,24 +172,6 @@
     }
   ],
   "players": [
-    {
-      "player": "Chiquinho",
-      "team": "Alverca",
-      "kind": "suspension",
-      "position": "Forward",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-07",
-      "market_value_eur": 5000000
-    },
-    {
-      "player": "Yaya Bojang",
-      "team": "Alverca",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-07",
-      "market_value_eur": 800000
-    },
     {
       "player": "Enzo Barrenechea",
       "team": "Benfica",
@@ -315,15 +297,6 @@
       "reason": "Disciplinary suspension",
       "expected_return": "2026-12-12",
       "market_value_eur": 17000000
-    },
-    {
-      "player": "Gustavo Silva",
-      "team": "Vitoria SC",
-      "kind": "suspension",
-      "position": "Forward",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-06",
-      "market_value_eur": 4000000
     },
     {
       "player": "João Mendes",
