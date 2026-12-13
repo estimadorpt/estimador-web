@@ -4,9 +4,9 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 15,
-  "n_injuries": 8,
-  "n_suspensions": 7,
+  "n_out": 18,
+  "n_injuries": 12,
+  "n_suspensions": 6,
   "teams": [
     {
       "team": "Benfica",
@@ -52,6 +52,15 @@
       "value_out_eur": 2500000,
       "squad_value_eur": 46000000,
       "share_of_squad": 0.0543
+    },
+    {
+      "team": "Estrela Amadora",
+      "as_of": "2026-12-13",
+      "opponent": "Porto",
+      "n_out": 3,
+      "value_out_eur": 1800000,
+      "squad_value_eur": 19300000,
+      "share_of_squad": 0.0933
     },
     {
       "team": "Casa Pia",
@@ -117,15 +126,6 @@
       "share_of_squad": 0.0
     },
     {
-      "team": "Estrela Amadora",
-      "as_of": "2026-12-06",
-      "opponent": "Gil Vicente",
-      "n_out": 1,
-      "value_out_eur": 0,
-      "squad_value_eur": 19300000,
-      "share_of_squad": 0.0
-    },
-    {
       "team": "Famalicao",
       "as_of": "2026-12-13",
       "opponent": "Moreirense",
@@ -154,9 +154,9 @@
     },
     {
       "team": "Porto",
-      "as_of": "2026-12-05",
-      "opponent": "Santa Clara",
-      "n_out": 0,
+      "as_of": "2026-12-13",
+      "opponent": "Estrela Amadora",
+      "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 467100000,
       "share_of_squad": 0.0
@@ -218,13 +218,31 @@
       "market_value_eur": 1000000
     },
     {
-      "player": "Bénito",
+      "player": "Abraham Marcus",
       "team": "Estrela Amadora",
-      "kind": "suspension",
+      "kind": "injury",
       "position": "Midfielder",
-      "reason": "Card suspension",
-      "expected_return": "2026-12-06",
-      "market_value_eur": null
+      "reason": null,
+      "expected_return": "2027-01-10",
+      "market_value_eur": 1000000
+    },
+    {
+      "player": "Jefferson Encada",
+      "team": "Estrela Amadora",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": null,
+      "expected_return": "2027-01-10",
+      "market_value_eur": 400000
+    },
+    {
+      "player": "Max Scholze",
+      "team": "Estrela Amadora",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": null,
+      "expected_return": "2027-01-10",
+      "market_value_eur": 400000
     },
     {
       "player": "Igor Julião",
@@ -252,6 +270,15 @@
       "reason": "Broken ankle",
       "expected_return": "2027-01-10",
       "market_value_eur": 700000
+    },
+    {
+      "player": "Santiago Giménez",
+      "team": "Porto",
+      "kind": "injury",
+      "position": "Forward",
+      "reason": "Ankle injury",
+      "expected_return": "2027-01-10",
+      "market_value_eur": null
     },
     {
       "player": "Georgios Liavas",
