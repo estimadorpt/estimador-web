@@ -21,7 +21,7 @@ import { fetchMeta, fetchParish, fetchPlaces } from '@/lib/population/client';
 import { parishCitation, SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { formatCount } from '@/lib/population/format';
 import { GUESS_RECIPES } from '@/lib/population/guess';
-import { bandNote, collectiveNote, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import { bandNote, collectiveNote, formatErrorPercent, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { breadcrumbJsonLd, jsonLd } from '@/lib/structured-data';
 import { indexPlaces, NEARBY_KEY, normaliseParishCode, regionSlug, regionTitle, type Parish, type PlaceIndex } from '@/lib/population/places';
 import { shareCardModel } from '@/lib/population/share-card';
@@ -54,6 +54,8 @@ interface PagePlace {
   publicationPopulation: number;
   /** The parish's error (person_srmse_median), from the parish file only (places.json does not carry it); null = not scored. */
   error: number | null;
+  /** quality.csv's worst of the same 12 tables (worst_constraint_srmse); null = not scored. */
+  worst: number | null;
 }
 
 type State =
@@ -79,7 +81,7 @@ function codeFromPath(pathname: string): string | null {
 
 function fromIndex(parish: Parish, record: ParishRecord): PagePlace {
   // The band and the error are the parish file's: they are what its answers state.
-  return { ...parish, sizeBand: record.size_band, error: record.person_srmse_median, collectiveResidents: record.place?.collective_residents ?? 0 };
+  return { ...parish, sizeBand: record.size_band, error: record.person_srmse_median, worst: record.place?.worst_constraint_srmse ?? null, collectiveResidents: record.place?.collective_residents ?? 0 };
 }
 
 function fromRecord(record: ParishRecord): PagePlace | null {
@@ -99,6 +101,7 @@ function fromRecord(record: ParishRecord): PagePlace | null {
     collectiveResidents: place.collective_residents ?? 0,
     publicationPopulation: place.publication_population,
     error: record.person_srmse_median,
+    worst: place.worst_constraint_srmse ?? null,
   };
 }
 
@@ -475,8 +478,14 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
           <b className="fig text-[17px]">{error.value}</b>{' '}
           <span className="font-normal">
             {pt
-              ? 'de uma célula média, nas 12 tabelas de pessoas do INE a que o modelo foi ajustado (0% seria igual a essas tabelas).'
-              : 'of an average cell, on the 12 INE person tables the model was fitted to (0% would match those tables).'}
+              ? 'de uma célula média: a mediana dos erros nas 12 tabelas de pessoas do INE a que o modelo foi ajustado.'
+              : 'of an average cell: the median of the errors on the 12 INE person tables the model was fitted to.'}
+            {/* A median of 0,0% says at least half of the tables match, not all (launch item 27). */}
+            {error.value.startsWith('0') && error.value.replace(/[^1-9]/g, '') === '' && place.worst != null && (place.worst > 0
+              ? (pt
+                ? ` Pelo menos metade delas ficou igual ou quase igual à do INE, não todas. Na que ficou mais longe, o erro é de ${formatErrorPercent(place.worst, locale)}.`
+                : ` At least half of them came out equal or almost equal to INE’s, not all. On the one furthest off, the error is ${formatErrorPercent(place.worst, locale)}.`)
+              : (pt ? ' Aqui, as 12 ficaram iguais às do INE.' : ' Here all 12 came out equal to INE’s.'))}
             {error.typical && (pt ? ` Mediana desta dimensão: ${error.typical}.` : ` Median for this size: ${error.typical}.`)}
             {spread && (pt
               ? ` Num teste com uma configuração anterior do modelo, treiná-lo de novo mudou o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
