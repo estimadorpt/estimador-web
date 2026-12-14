@@ -584,10 +584,10 @@ export function formatErrorPoints(value: number, locale: Locale): string {
 /** The same, in two parts, for a figure printed over its unit. */
 export function errorPoints(value: number, locale: Locale): { digits: string; unit: string } {
   const digits = percentDigits(value * 100, locale);
-  const one = digits === '1';
+  // Portuguese takes the singular below 2 ("0,1 ponto percentual", "1,5 ponto percentual"); English only at 1.
   const unit = locale === 'pt'
-    ? (one ? 'ponto percentual' : 'pontos percentuais')
-    : (one ? 'percentage point' : 'percentage points');
+    ? (Number(digits.replace(',', '.')) < 2 ? 'ponto percentual' : 'pontos percentuais')
+    : (digits === '1' ? 'percentage point' : 'percentage points');
   return { digits, unit };
 }
 
