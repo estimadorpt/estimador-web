@@ -47,6 +47,11 @@ export interface ResponseCardProps {
    * Shown on the parish's own figures only.
    */
   place?: string;
+  /**
+   * A note for this card in this parish only (the parish page's
+   * collective-quarters note on the census facts), drawn like a caveat.
+   */
+  note?: ReactNode;
   className?: string;
 }
 
@@ -57,7 +62,7 @@ export interface ResponseCardProps {
  * link to the response. A refused response is a designed empty state with the
  * reason and nothing that looks like a number.
  */
-export function ResponseCard({ recipeName, recipe, record, locale, placeName, fallbackName, bare, before, revealed = true, guess, inkHeadline = false, bars = false, highlight = false, place, className = '' }: ResponseCardProps) {
+export function ResponseCard({ recipeName, recipe, record, locale, placeName, fallbackName, bare, before, revealed = true, guess, inkHeadline = false, bars = false, highlight = false, place, note, className = '' }: ResponseCardProps) {
   const copy = RECIPE_COPY[recipeName];
   const cells = readCells(record, recipe, locale);
   const status = statusLine(record, locale, placeName, fallbackName);
@@ -101,6 +106,11 @@ export function ResponseCard({ recipeName, recipe, record, locale, placeName, fa
         {caveat && record.decision !== 'refuse' && (
           <p role="note" className="mt-4 border-l-2 border-ink pl-3 text-[13px] leading-relaxed text-ink">
             <b className="font-semibold">{locale === 'pt' ? 'Nota.' : 'Note.'}</b> {caveat}
+          </p>
+        )}
+        {note && record.decision === 'publish' && (
+          <p role="note" className="mt-4 border-l-2 border-ink pl-3 text-[13px] leading-relaxed text-ink">
+            <b className="font-semibold">{locale === 'pt' ? 'Nota.' : 'Note.'}</b> {note}
           </p>
         )}
         <CardFooter source={sourceLine(recipeName, locale, { withCaveat: false })} id={bare ? null : record.id} title={copy.short[locale]} recipe={recipeName} locale={locale} />

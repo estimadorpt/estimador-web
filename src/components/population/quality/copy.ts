@@ -57,10 +57,9 @@ export const INSTITUTIONAL_RECORDS: Text = {
 
 /**
  * The known limitations of the population, declared rather than hidden: the
- * model card's six, and the housing and nucleus caveats its column dictionary
- * states (in English only, until now).
- * The model card lists them for v1.0.0; v1.0.3 has the same generated
- * population, so they hold unchanged (its nuts2 correction is in the release history, `superseded`).
+ * ones v1.2.0's model card states (work fitted after the households, rare
+ * family shapes, collective quarters residents' nucleus, the census facts on
+ * those residents) and the housing caveat its column dictionary states.
  */
 export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
@@ -85,6 +84,17 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
       // which columns are filled for is_institutional = 1 and which are null for all of them.
       pt: INSTITUTIONAL_RECORDS.pt,
       en: INSTITUTIONAL_RECORDS.en,
+    },
+  },
+  {
+    // v1.2.0's quality check (14 Dec 2026, doc 241 check M) and the corrected model card
+    // (final3): the census facts were fitted on private households only. The parish
+    // pages' birthplace and residence-in-2019 cards say so where these residents are 3%
+    // or more of the parish (COLLECTIVE_NOTE in labels.ts).
+    title: { pt: 'Factos dos Censos: não validados para quem vive em alojamentos coletivos', en: 'Census facts: not validated for residents of collective quarters' },
+    body: {
+      pt: 'Os factos dos Censos (origem, migração e escola) vêm de um modelo ajustado só a quem vive em agregados privados; para as 146 008 pessoas em lares e noutros alojamentos coletivos não foram validados. Duas respostas são pouco plausíveis para quem vive em lares. 94% dos residentes com 80 ou mais anos aparecem na mesma casa que em 2019 (92% nas pessoas da mesma idade em agregados privados), quando muitos terão entrado no lar depois dessa data. E 54% aparecem como nascidos na freguesia do lar (44% nos agregados privados). Os cartões «Onde nasceram» e «Onde viviam em 2019» das páginas de freguesia contam estes residentes, e dizem-no onde eles são pelo menos 3 em cada 100 residentes da freguesia.',
+      en: 'The census facts (origin, migration and schooling) come from a model fitted only to people in private households; for the 146,008 people in care homes and other collective quarters they were not validated. Two answers look implausible for care-home residents. 94% of residents aged 80 or over are shown in the same home as in 2019 (92% of people of the same age in private households), although many will have moved into the care home after that date. And 54% are shown as born in the parish of the care home (44% in private households). The “Where people were born” and “Where people lived in 2019” cards on parish pages count these residents, and say so where they are at least 3 in every 100 of the parish’s residents.',
     },
   },
   {

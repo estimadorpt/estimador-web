@@ -110,3 +110,16 @@ describe('source lines (round 4: POP3-ACC-01, POP3-ACC-V02)', () => {
     }
   });
 });
+
+describe('collectiveNote (census facts on residents of collective quarters)', () => {
+  it('shows on the birthplace and residence-in-2019 cards from 3% of the parish, with the count', async () => {
+    const { collectiveNote } = await import('./labels');
+    expect(collectiveNote('birthplace', 495, 1518, 'pt')).toContain('os 495 residentes em lares');
+    expect(collectiveNote('residence_2019', 640, 2334, 'en')).toContain('this parish’s 640 residents of care homes');
+    expect(collectiveNote('birthplace', 3, 100, 'pt')).not.toBeNull();
+    expect(collectiveNote('birthplace', 29, 1000, 'pt')).toBeNull();
+    expect(collectiveNote('residence_2019', 0, 1000, 'en')).toBeNull();
+    expect(collectiveNote('age', 495, 1518, 'pt')).toBeNull();
+    expect(collectiveNote('school_attendance', 495, 1518, 'pt')).toBeNull();
+  });
+});

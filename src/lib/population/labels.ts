@@ -10,6 +10,7 @@
  * size: with a single model run nothing here may rank (handoff §3).
  */
 import { POPULATION_RELEASE } from '@/lib/config/population';
+import { formatCount } from './format';
 import type { LayerRecipe, PopulationMeta, PortraitRecipe, ReasonCode, SizeBand } from '@/types/population';
 
 export type Locale = 'pt' | 'en';
@@ -808,6 +809,41 @@ export const RECIPE_CAVEAT: Partial<Record<PortraitRecipe, Text>> = {
   // private-household hh_type_top shares in all 3,092 parishes (checked on the
   // package, 11 Dec 2026). A future caveat goes here and reaches every surface.
 };
+
+/**
+ * Census facts on residents of collective quarters (v1.2.0, quality check of
+ * 14 December 2026, doc 241 check M; the model card's "Known limitations"):
+ * the layer was fitted on private households only and was not validated for
+ * the 146,008 residents of care homes and other collective quarters, whom the
+ * birthplace and residence-in-2019 cards count. The note shows on those two
+ * cards where such residents are at least `COLLECTIVE_NOTE_SHARE` of the
+ * parish's residents (quality.csv publication_population): every parish where
+ * leaving them out moves one of the two cards by a full point is at 3% or
+ * more (229 of them; 699 parishes meet the rule, the smallest count 7, so the
+ * text needs no singular). Only on the parish page: not the game, not the
+ * share card. It prints the residents' count, which the hero already prints,
+ * and no recounted share.
+ */
+export const COLLECTIVE_NOTE_SHARE = 0.03;
+
+export const COLLECTIVE_NOTE: Partial<Record<PortraitRecipe, (residents: string) => Text>> = {
+  birthplace: n => ({
+    pt: `Estes números incluem os ${n} residentes em lares e noutros alojamentos coletivos desta freguesia. O modelo foi ajustado a quem vive em agregados privados e não foi validado para eles: no conjunto do país, diz que quem vive em lares nasceu na freguesia do lar mais vezes do que seria de esperar.`,
+    en: `These figures include this parish’s ${n} residents of care homes and other collective quarters. The model was fitted to people in private households and was not validated for them: across the country, it says care-home residents were born in the parish of the care home more often than one would expect.`,
+  }),
+  residence_2019: n => ({
+    pt: `Estes números incluem os ${n} residentes em lares e noutros alojamentos coletivos desta freguesia. O modelo foi ajustado a quem vive em agregados privados e não foi validado para eles: no conjunto do país, diz que quem vive em lares já vivia na mesma casa em 2019 mais vezes do que seria de esperar, porque muitos terão entrado no lar depois.`,
+    en: `These figures include this parish’s ${n} residents of care homes and other collective quarters. The model was fitted to people in private households and was not validated for them: across the country, it says care-home residents lived in the same home in 2019 more often than one would expect, since many will have moved into the care home after that.`,
+  }),
+};
+
+/** The collective-quarters note for one card of one parish, or null where it does not apply. */
+export function collectiveNote(recipe: PortraitRecipe, collectiveResidents: number, publicationPopulation: number, locale: Locale): string | null {
+  const note = COLLECTIVE_NOTE[recipe];
+  if (!note || !(collectiveResidents > 0) || !(publicationPopulation > 0)) return null;
+  if (collectiveResidents / publicationPopulation < COLLECTIVE_NOTE_SHARE) return null;
+  return note(formatCount(collectiveResidents, locale))[locale];
+}
 
 /**
  * Person questions whose field, for residents of collective living quarters,

@@ -21,7 +21,7 @@ import { fetchMeta, fetchParish, fetchPlaces } from '@/lib/population/client';
 import { parishCitation, SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { formatCount } from '@/lib/population/format';
 import { GUESS_RECIPES } from '@/lib/population/guess';
-import { bandNote, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import { bandNote, collectiveNote, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { breadcrumbJsonLd, jsonLd } from '@/lib/structured-data';
 import { indexPlaces, NEARBY_KEY, normaliseParishCode, regionSlug, regionTitle, type Parish, type PlaceIndex } from '@/lib/population/places';
 import { shareCardModel } from '@/lib/population/share-card';
@@ -579,6 +579,16 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                     ? { name: fallbackName ?? place.municipalityName, municipality: true }
                     : parishScope;
                   const anchor = RECIPE_COPY[recipe].anchor;
+                  // Census facts on residents of collective quarters, where they are 3% or more of the parish.
+                  const noteText = collectiveNote(recipe, place.collectiveResidents, place.publicationPopulation, locale);
+                  const note = noteText ? (
+                    <>
+                      {noteText}{' '}
+                      <Link href={`${POPULATION_ROUTES.quality}#limitacoes`} locale={locale} className="underline underline-offset-4">
+                        {pt ? 'Limitações' : 'Limitations'}
+                      </Link>
+                    </>
+                  ) : undefined;
                   return GUESS_RECIPES.includes(recipe) ? (
                     <GuessFirstCard
                       key={recipe}
@@ -592,6 +602,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                       initiallyRevealed={target === anchor}
                       highlight={highlight === anchor}
                       place={placeLine}
+                      note={note}
                     />
                   ) : (
                     <ResponseCard
@@ -605,6 +616,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                       // Employment is drawn as 100 dots here, once (the page has no separate "Se fosse 100" block).
                       highlight={highlight === anchor}
                       place={placeLine}
+                      note={note}
                     />
                   );
                 })}
