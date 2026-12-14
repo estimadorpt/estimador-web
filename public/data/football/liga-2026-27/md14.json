@@ -1,0 +1,1086 @@
+{
+  "season": "2026-27",
+  "matchday": 14,
+  "model": "bivcross",
+  "n_sims": 50000,
+  "timestamp": "2026-12-13T22:33:52.317562+00:00",
+  "table": [
+    {
+      "team": "Porto",
+      "mean_pts": 85.1,
+      "std_pts": 5.0,
+      "mean_gd": 53.7,
+      "p_champion": 0.6718,
+      "p_top3": 0.9996,
+      "p_relegation": 0.0,
+      "p_champion_lo": 0.634,
+      "p_champion_hi": 0.7062,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.0
+    },
+    {
+      "team": "Benfica",
+      "mean_pts": 80.5,
+      "std_pts": 5.2,
+      "mean_gd": 58.2,
+      "p_champion": 0.2644,
+      "p_top3": 0.9974,
+      "p_relegation": 0.0,
+      "p_champion_lo": 0.2298,
+      "p_champion_hi": 0.2961,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.0
+    },
+    {
+      "team": "Sporting CP",
+      "mean_pts": 76.1,
+      "std_pts": 4.9,
+      "mean_gd": 47.6,
+      "p_champion": 0.0638,
+      "p_top3": 0.9901,
+      "p_relegation": 0.0,
+      "p_champion_lo": 0.044,
+      "p_champion_hi": 0.0861,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.0
+    },
+    {
+      "team": "SC Braga",
+      "mean_pts": 58.6,
+      "std_pts": 5.6,
+      "mean_gd": 16.2,
+      "p_champion": 0.0,
+      "p_top3": 0.0123,
+      "p_relegation": 0.0,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.0
+    },
+    {
+      "team": "Santa Clara",
+      "mean_pts": 50.5,
+      "std_pts": 5.5,
+      "mean_gd": 4.6,
+      "p_champion": 0.0,
+      "p_top3": 0.0004,
+      "p_relegation": 0.0001,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.0
+    },
+    {
+      "team": "Gil Vicente",
+      "mean_pts": 46.9,
+      "std_pts": 5.6,
+      "mean_gd": -2.8,
+      "p_champion": 0.0,
+      "p_top3": 0.0001,
+      "p_relegation": 0.0012,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.004
+    },
+    {
+      "team": "Arouca",
+      "mean_pts": 45.5,
+      "std_pts": 5.5,
+      "mean_gd": -2.7,
+      "p_champion": 0.0,
+      "p_top3": 0.0001,
+      "p_relegation": 0.002,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.0061
+    },
+    {
+      "team": "Famalicao",
+      "mean_pts": 44.6,
+      "std_pts": 5.6,
+      "mean_gd": -1.4,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.004,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.01
+    },
+    {
+      "team": "Alverca",
+      "mean_pts": 43.7,
+      "std_pts": 5.7,
+      "mean_gd": -2.0,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.0059,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0,
+      "p_relegation_hi": 0.012
+    },
+    {
+      "team": "Vitoria SC",
+      "mean_pts": 42.3,
+      "std_pts": 5.7,
+      "mean_gd": 1.0,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.0109,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0039,
+      "p_relegation_hi": 0.0221
+    },
+    {
+      "team": "Academico Viseu",
+      "mean_pts": 40.6,
+      "std_pts": 5.4,
+      "mean_gd": -14.0,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.0192,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.0099,
+      "p_relegation_hi": 0.0321
+    },
+    {
+      "team": "Moreirense",
+      "mean_pts": 37.1,
+      "std_pts": 5.4,
+      "mean_gd": -17.6,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.0794,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.056,
+      "p_relegation_hi": 0.102
+    },
+    {
+      "team": "Nacional",
+      "mean_pts": 36.2,
+      "std_pts": 5.3,
+      "mean_gd": -22.5,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.1064,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.08,
+      "p_relegation_hi": 0.1301
+    },
+    {
+      "team": "Estrela Amadora",
+      "mean_pts": 35.1,
+      "std_pts": 5.4,
+      "mean_gd": -15.7,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.1401,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.114,
+      "p_relegation_hi": 0.1681
+    },
+    {
+      "team": "Rio Ave",
+      "mean_pts": 33.7,
+      "std_pts": 5.4,
+      "mean_gd": -24.8,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.2228,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.1899,
+      "p_relegation_hi": 0.254
+    },
+    {
+      "team": "Estoril",
+      "mean_pts": 32.3,
+      "std_pts": 5.7,
+      "mean_gd": -19.9,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.2933,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.262,
+      "p_relegation_hi": 0.3242
+    },
+    {
+      "team": "Casa Pia",
+      "mean_pts": 30.4,
+      "std_pts": 5.3,
+      "mean_gd": -27.2,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.448,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.406,
+      "p_relegation_hi": 0.4901
+    },
+    {
+      "team": "Maritimo",
+      "mean_pts": 27.4,
+      "std_pts": 5.5,
+      "mean_gd": -30.9,
+      "p_champion": 0.0,
+      "p_top3": 0.0,
+      "p_relegation": 0.6668,
+      "p_champion_lo": 0.0,
+      "p_champion_hi": 0.0,
+      "p_relegation_lo": 0.6258,
+      "p_relegation_hi": 0.706
+    }
+  ],
+  "actual_standings": [
+    {
+      "team": "Porto",
+      "played": 14,
+      "points": 40,
+      "gd": 25,
+      "gf": 34,
+      "ga": 9
+    },
+    {
+      "team": "Benfica",
+      "played": 13,
+      "points": 34,
+      "gd": 28,
+      "gf": 38,
+      "ga": 10
+    },
+    {
+      "team": "Sporting CP",
+      "played": 14,
+      "points": 30,
+      "gd": 16,
+      "gf": 31,
+      "ga": 15
+    },
+    {
+      "team": "Santa Clara",
+      "played": 14,
+      "points": 25,
+      "gd": 8,
+      "gf": 20,
+      "ga": 12
+    },
+    {
+      "team": "Arouca",
+      "played": 14,
+      "points": 22,
+      "gd": 4,
+      "gf": 16,
+      "ga": 12
+    },
+    {
+      "team": "SC Braga",
+      "played": 13,
+      "points": 21,
+      "gd": 3,
+      "gf": 17,
+      "ga": 14
+    },
+    {
+      "team": "Gil Vicente",
+      "played": 14,
+      "points": 21,
+      "gd": 0,
+      "gf": 14,
+      "ga": 14
+    },
+    {
+      "team": "Academico Viseu",
+      "played": 14,
+      "points": 21,
+      "gd": -1,
+      "gf": 18,
+      "ga": 19
+    },
+    {
+      "team": "Alverca",
+      "played": 14,
+      "points": 18,
+      "gd": 1,
+      "gf": 21,
+      "ga": 20
+    },
+    {
+      "team": "Famalicao",
+      "played": 14,
+      "points": 17,
+      "gd": -1,
+      "gf": 20,
+      "ga": 21
+    },
+    {
+      "team": "Nacional",
+      "played": 14,
+      "points": 16,
+      "gd": -10,
+      "gf": 14,
+      "ga": 24
+    },
+    {
+      "team": "Moreirense",
+      "played": 14,
+      "points": 15,
+      "gd": -9,
+      "gf": 17,
+      "ga": 26
+    },
+    {
+      "team": "Vitoria SC",
+      "played": 14,
+      "points": 14,
+      "gd": 0,
+      "gf": 14,
+      "ga": 14
+    },
+    {
+      "team": "Estrela Amadora",
+      "played": 14,
+      "points": 14,
+      "gd": -5,
+      "gf": 21,
+      "ga": 26
+    },
+    {
+      "team": "Rio Ave",
+      "played": 14,
+      "points": 12,
+      "gd": -14,
+      "gf": 13,
+      "ga": 27
+    },
+    {
+      "team": "Casa Pia",
+      "played": 14,
+      "points": 10,
+      "gd": -15,
+      "gf": 9,
+      "ga": 24
+    },
+    {
+      "team": "Maritimo",
+      "played": 13,
+      "points": 8,
+      "gd": -15,
+      "gf": 13,
+      "ga": 28
+    },
+    {
+      "team": "Estoril",
+      "played": 13,
+      "points": 6,
+      "gd": -15,
+      "gf": 8,
+      "ga": 23
+    }
+  ],
+  "team_strengths": {
+    "Academico Viseu": {
+      "attack": -0.14,
+      "defense": 0.12
+    },
+    "Alverca": {
+      "attack": 0.052,
+      "defense": -0.046
+    },
+    "Arouca": {
+      "attack": 0.007,
+      "defense": -0.0
+    },
+    "Benfica": {
+      "attack": 0.728,
+      "defense": -0.527
+    },
+    "Casa Pia": {
+      "attack": -0.159,
+      "defense": 0.093
+    },
+    "Estoril": {
+      "attack": 0.113,
+      "defense": 0.017
+    },
+    "Estrela Amadora": {
+      "attack": -0.133,
+      "defense": 0.067
+    },
+    "Famalicao": {
+      "attack": 0.104,
+      "defense": -0.15
+    },
+    "Gil Vicente": {
+      "attack": -0.003,
+      "defense": -0.128
+    },
+    "Maritimo": {
+      "attack": -0.154,
+      "defense": 0.164
+    },
+    "Moreirense": {
+      "attack": -0.127,
+      "defense": 0.025
+    },
+    "Nacional": {
+      "attack": -0.089,
+      "defense": 0.099
+    },
+    "Porto": {
+      "attack": 0.647,
+      "defense": -0.689
+    },
+    "Rio Ave": {
+      "attack": -0.001,
+      "defense": 0.093
+    },
+    "SC Braga": {
+      "attack": 0.417,
+      "defense": -0.34
+    },
+    "Santa Clara": {
+      "attack": -0.054,
+      "defense": -0.206
+    },
+    "Sporting CP": {
+      "attack": 0.759,
+      "defense": -0.623
+    },
+    "Vitoria SC": {
+      "attack": 0.102,
+      "defense": -0.188
+    }
+  },
+  "xpts_table": [
+    {
+      "team": "Porto",
+      "played": 14,
+      "xpts": 30.0,
+      "xgf": 28.6,
+      "xga": 11.1
+    },
+    {
+      "team": "Benfica",
+      "played": 13,
+      "xpts": 28.2,
+      "xgf": 28.5,
+      "xga": 9.7
+    },
+    {
+      "team": "Sporting CP",
+      "played": 14,
+      "xpts": 27.2,
+      "xgf": 26.7,
+      "xga": 13.1
+    },
+    {
+      "team": "SC Braga",
+      "played": 13,
+      "xpts": 24.2,
+      "xgf": 19.3,
+      "xga": 10.1
+    },
+    {
+      "team": "Gil Vicente",
+      "played": 14,
+      "xpts": 21.7,
+      "xgf": 17.5,
+      "xga": 14.6
+    },
+    {
+      "team": "Santa Clara",
+      "played": 14,
+      "xpts": 21.2,
+      "xgf": 16.0,
+      "xga": 13.1
+    },
+    {
+      "team": "Vitoria SC",
+      "played": 14,
+      "xpts": 21.1,
+      "xgf": 17.8,
+      "xga": 14.1
+    },
+    {
+      "team": "Arouca",
+      "played": 14,
+      "xpts": 19.6,
+      "xgf": 17.4,
+      "xga": 17.5
+    },
+    {
+      "team": "Alverca",
+      "played": 14,
+      "xpts": 18.0,
+      "xgf": 19.3,
+      "xga": 20.4
+    },
+    {
+      "team": "Estrela Amadora",
+      "played": 14,
+      "xpts": 17.8,
+      "xgf": 16.2,
+      "xga": 18.7
+    },
+    {
+      "team": "Famalicao",
+      "played": 14,
+      "xpts": 16.8,
+      "xgf": 14.7,
+      "xga": 19.9
+    },
+    {
+      "team": "Academico Viseu",
+      "played": 14,
+      "xpts": 15.6,
+      "xgf": 17.7,
+      "xga": 23.3
+    },
+    {
+      "team": "Casa Pia",
+      "played": 14,
+      "xpts": 15.1,
+      "xgf": 13.0,
+      "xga": 21.2
+    },
+    {
+      "team": "Maritimo",
+      "played": 13,
+      "xpts": 14.9,
+      "xgf": 13.1,
+      "xga": 17.6
+    },
+    {
+      "team": "Nacional",
+      "played": 14,
+      "xpts": 13.9,
+      "xgf": 12.5,
+      "xga": 21.2
+    },
+    {
+      "team": "Estoril",
+      "played": 13,
+      "xpts": 13.3,
+      "xgf": 13.3,
+      "xga": 21.1
+    },
+    {
+      "team": "Moreirense",
+      "played": 14,
+      "xpts": 11.9,
+      "xgf": 10.4,
+      "xga": 22.3
+    },
+    {
+      "team": "Rio Ave",
+      "played": 14,
+      "xpts": 11.2,
+      "xgf": 10.1,
+      "xga": 23.0
+    }
+  ],
+  "position_probs": {
+    "Academico Viseu": [
+      0.0,
+      0.0,
+      0.0,
+      0.0047,
+      0.0213,
+      0.0437,
+      0.0678,
+      0.0903,
+      0.1114,
+      0.1281,
+      0.1327,
+      0.1216,
+      0.1001,
+      0.0752,
+      0.0512,
+      0.0326,
+      0.0145,
+      0.0048
+    ],
+    "Alverca": [
+      0.0,
+      0.0,
+      0.0,
+      0.0166,
+      0.0761,
+      0.1123,
+      0.1285,
+      0.1337,
+      0.1315,
+      0.1148,
+      0.0955,
+      0.073,
+      0.048,
+      0.0323,
+      0.0206,
+      0.0113,
+      0.0045,
+      0.0015
+    ],
+    "Arouca": [
+      0.0,
+      0.0,
+      0.0001,
+      0.0256,
+      0.1126,
+      0.148,
+      0.1543,
+      0.1439,
+      0.1244,
+      0.0986,
+      0.077,
+      0.0494,
+      0.0315,
+      0.0185,
+      0.0099,
+      0.0042,
+      0.0017,
+      0.0002
+    ],
+    "Benfica": [
+      0.2644,
+      0.4869,
+      0.2461,
+      0.0026,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Casa Pia": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0002,
+      0.0011,
+      0.002,
+      0.0047,
+      0.0082,
+      0.0161,
+      0.0245,
+      0.042,
+      0.0621,
+      0.0893,
+      0.128,
+      0.1737,
+      0.2335,
+      0.2145
+    ],
+    "Estoril": [
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0007,
+      0.0028,
+      0.0064,
+      0.0119,
+      0.0213,
+      0.032,
+      0.0493,
+      0.0709,
+      0.0945,
+      0.1189,
+      0.1407,
+      0.1569,
+      0.1597,
+      0.1336
+    ],
+    "Estrela Amadora": [
+      0.0,
+      0.0,
+      0.0,
+      0.0003,
+      0.0032,
+      0.0075,
+      0.015,
+      0.0257,
+      0.0391,
+      0.0593,
+      0.0814,
+      0.1089,
+      0.1297,
+      0.1377,
+      0.134,
+      0.1182,
+      0.091,
+      0.0491
+    ],
+    "Famalicao": [
+      0.0,
+      0.0,
+      0.0,
+      0.0205,
+      0.0904,
+      0.1328,
+      0.1464,
+      0.1429,
+      0.1268,
+      0.1083,
+      0.0831,
+      0.0592,
+      0.0389,
+      0.0252,
+      0.0142,
+      0.0074,
+      0.0031,
+      0.0009
+    ],
+    "Gil Vicente": [
+      0.0,
+      0.0,
+      0.0001,
+      0.0434,
+      0.1547,
+      0.1762,
+      0.1606,
+      0.1343,
+      0.1105,
+      0.0826,
+      0.0572,
+      0.0364,
+      0.022,
+      0.012,
+      0.0063,
+      0.0026,
+      0.0009,
+      0.0003
+    ],
+    "Maritimo": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0002,
+      0.0005,
+      0.0014,
+      0.0031,
+      0.0061,
+      0.0114,
+      0.0192,
+      0.033,
+      0.0504,
+      0.0804,
+      0.1272,
+      0.2157,
+      0.4511
+    ],
+    "Moreirense": [
+      0.0,
+      0.0,
+      0.0,
+      0.0007,
+      0.0058,
+      0.0151,
+      0.0278,
+      0.0419,
+      0.0626,
+      0.0875,
+      0.1056,
+      0.1245,
+      0.1301,
+      0.1243,
+      0.1089,
+      0.086,
+      0.0554,
+      0.0239
+    ],
+    "Nacional": [
+      0.0,
+      0.0,
+      0.0,
+      0.0004,
+      0.0031,
+      0.0099,
+      0.0195,
+      0.0318,
+      0.0479,
+      0.069,
+      0.0949,
+      0.1155,
+      0.1324,
+      0.1362,
+      0.1259,
+      0.1072,
+      0.074,
+      0.0323
+    ],
+    "Porto": [
+      0.6718,
+      0.2586,
+      0.0693,
+      0.0004,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Rio Ave": [
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0011,
+      0.0032,
+      0.0075,
+      0.0155,
+      0.0261,
+      0.0401,
+      0.0592,
+      0.0824,
+      0.1086,
+      0.1306,
+      0.1486,
+      0.1543,
+      0.1377,
+      0.0851
+    ],
+    "SC Braga": [
+      0.0,
+      0.0005,
+      0.0118,
+      0.7445,
+      0.1515,
+      0.0537,
+      0.0215,
+      0.0093,
+      0.0043,
+      0.0018,
+      0.0006,
+      0.0002,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Santa Clara": [
+      0.0,
+      0.0,
+      0.0004,
+      0.1194,
+      0.3237,
+      0.2067,
+      0.1324,
+      0.0889,
+      0.0548,
+      0.0343,
+      0.0204,
+      0.011,
+      0.0045,
+      0.0022,
+      0.0008,
+      0.0003,
+      0.0,
+      0.0
+    ],
+    "Sporting CP": [
+      0.0638,
+      0.254,
+      0.6723,
+      0.0097,
+      0.0002,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Vitoria SC": [
+      0.0,
+      0.0,
+      0.0,
+      0.0111,
+      0.0553,
+      0.0869,
+      0.1097,
+      0.1237,
+      0.128,
+      0.1214,
+      0.1071,
+      0.0858,
+      0.0643,
+      0.0472,
+      0.0306,
+      0.0181,
+      0.0082,
+      0.0027
+    ]
+  },
+  "matchday_results": [
+    {
+      "home": "Academico Viseu",
+      "away": "Arouca",
+      "home_goals": 1,
+      "away_goals": 1,
+      "matchday": 14
+    },
+    {
+      "home": "Estoril",
+      "away": "Santa Clara",
+      "home_goals": 2,
+      "away_goals": 0,
+      "matchday": 14
+    },
+    {
+      "home": "Maritimo",
+      "away": "Rio Ave",
+      "home_goals": 1,
+      "away_goals": 2,
+      "matchday": 14
+    },
+    {
+      "home": "Gil Vicente",
+      "away": "Sporting CP",
+      "home_goals": 0,
+      "away_goals": 4,
+      "matchday": 14
+    },
+    {
+      "home": "Moreirense",
+      "away": "Famalicao",
+      "home_goals": 2,
+      "away_goals": 2,
+      "matchday": 14
+    },
+    {
+      "home": "Vitoria SC",
+      "away": "Alverca",
+      "home_goals": 2,
+      "away_goals": 1,
+      "matchday": 14
+    },
+    {
+      "home": "Porto",
+      "away": "Estrela Amadora",
+      "home_goals": 3,
+      "away_goals": 2,
+      "matchday": 14
+    },
+    {
+      "home": "Casa Pia",
+      "away": "Nacional",
+      "home_goals": 0,
+      "away_goals": 1,
+      "matchday": 14
+    }
+  ],
+  "matches_remaining": [
+    {
+      "home": "Benfica",
+      "away": "SC Braga",
+      "kickoff": "2026-12-14T20:15:00"
+    }
+  ],
+  "next_matchday": {
+    "matchday": 15,
+    "matches": [
+      {
+        "home": "Rio Ave",
+        "away": "Benfica",
+        "p_home": 0.0939,
+        "p_draw": 0.1548,
+        "p_away": 0.7514
+      },
+      {
+        "home": "Sporting CP",
+        "away": "Estoril",
+        "p_home": 0.8128,
+        "p_draw": 0.1239,
+        "p_away": 0.0633
+      },
+      {
+        "home": "SC Braga",
+        "away": "Academico Viseu",
+        "p_home": 0.7206,
+        "p_draw": 0.1775,
+        "p_away": 0.1019
+      },
+      {
+        "home": "Famalicao",
+        "away": "Porto",
+        "p_home": 0.1438,
+        "p_draw": 0.2229,
+        "p_away": 0.6333
+      },
+      {
+        "home": "Estrela Amadora",
+        "away": "Maritimo",
+        "p_home": 0.4398,
+        "p_draw": 0.2762,
+        "p_away": 0.2841
+      },
+      {
+        "home": "Nacional",
+        "away": "Moreirense",
+        "p_home": 0.392,
+        "p_draw": 0.2842,
+        "p_away": 0.3237
+      },
+      {
+        "home": "Arouca",
+        "away": "Casa Pia",
+        "p_home": 0.4823,
+        "p_draw": 0.2687,
+        "p_away": 0.249
+      },
+      {
+        "home": "Alverca",
+        "away": "Gil Vicente",
+        "p_home": 0.3926,
+        "p_draw": 0.2867,
+        "p_away": 0.3206
+      },
+      {
+        "home": "Santa Clara",
+        "away": "Vitoria SC",
+        "p_home": 0.3512,
+        "p_draw": 0.3081,
+        "p_away": 0.3407
+      }
+    ]
+  }
+}

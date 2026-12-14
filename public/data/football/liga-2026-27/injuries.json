@@ -1,12 +1,12 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-07",
+  "snapshot_date": "2026-12-13",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
   "n_out": 18,
-  "n_injuries": 8,
-  "n_suspensions": 10,
+  "n_injuries": 12,
+  "n_suspensions": 6,
   "teams": [
     {
       "team": "Benfica",
@@ -19,21 +19,12 @@
     },
     {
       "team": "Sporting CP",
-      "as_of": "2026-12-04",
-      "opponent": "Maritimo",
+      "as_of": "2026-12-12",
+      "opponent": "Gil Vicente",
       "n_out": 1,
-      "value_out_eur": 16000000,
+      "value_out_eur": 17000000,
       "squad_value_eur": 446700000,
-      "share_of_squad": 0.0358
-    },
-    {
-      "team": "Vitoria SC",
-      "as_of": "2026-12-06",
-      "opponent": "Estoril",
-      "n_out": 2,
-      "value_out_eur": 6500000,
-      "squad_value_eur": 46000000,
-      "share_of_squad": 0.1413
+      "share_of_squad": 0.0381
     },
     {
       "team": "SC Braga",
@@ -45,99 +36,99 @@
       "share_of_squad": 0.0387
     },
     {
-      "team": "Alverca",
-      "as_of": "2026-12-07",
-      "opponent": "Moreirense",
-      "n_out": 2,
-      "value_out_eur": 5800000,
-      "squad_value_eur": 35680000,
-      "share_of_squad": 0.1626
-    },
-    {
       "team": "Rio Ave",
-      "as_of": "2026-12-06",
-      "opponent": "Casa Pia",
-      "n_out": 2,
-      "value_out_eur": 3000000,
+      "as_of": "2026-12-12",
+      "opponent": "Maritimo",
+      "n_out": 3,
+      "value_out_eur": 3700000,
       "squad_value_eur": 35030000,
-      "share_of_squad": 0.0856
+      "share_of_squad": 0.1056
     },
     {
-      "team": "Maritimo",
-      "as_of": "2026-12-04",
-      "opponent": "Sporting CP",
-      "n_out": 2,
-      "value_out_eur": 1800000,
-      "squad_value_eur": 15700000,
-      "share_of_squad": 0.1146
-    },
-    {
-      "team": "Academico Viseu",
-      "as_of": "2026-12-06",
-      "opponent": "Famalicao",
-      "n_out": 1,
-      "value_out_eur": 1500000,
-      "squad_value_eur": 15330000,
-      "share_of_squad": 0.0978
-    },
-    {
-      "team": "Moreirense",
-      "as_of": "2026-12-07",
+      "team": "Vitoria SC",
+      "as_of": "2026-12-13",
       "opponent": "Alverca",
       "n_out": 1,
-      "value_out_eur": 1500000,
-      "squad_value_eur": 20450000,
-      "share_of_squad": 0.0733
+      "value_out_eur": 2500000,
+      "squad_value_eur": 46000000,
+      "share_of_squad": 0.0543
+    },
+    {
+      "team": "Estrela Amadora",
+      "as_of": "2026-12-13",
+      "opponent": "Porto",
+      "n_out": 3,
+      "value_out_eur": 1800000,
+      "squad_value_eur": 19300000,
+      "share_of_squad": 0.0933
+    },
+    {
+      "team": "Casa Pia",
+      "as_of": "2026-12-13",
+      "opponent": "Nacional",
+      "n_out": 1,
+      "value_out_eur": 1000000,
+      "squad_value_eur": 22150000,
+      "share_of_squad": 0.0451
+    },
+    {
+      "team": "Estoril",
+      "as_of": "2026-12-12",
+      "opponent": "Santa Clara",
+      "n_out": 1,
+      "value_out_eur": 1000000,
+      "squad_value_eur": 42250000,
+      "share_of_squad": 0.0237
     },
     {
       "team": "Nacional",
-      "as_of": "2026-12-05",
-      "opponent": "Benfica",
+      "as_of": "2026-12-13",
+      "opponent": "Casa Pia",
       "n_out": 1,
       "value_out_eur": 700000,
       "squad_value_eur": 17330000,
       "share_of_squad": 0.0404
     },
     {
+      "team": "Maritimo",
+      "as_of": "2026-12-12",
+      "opponent": "Rio Ave",
+      "n_out": 2,
+      "value_out_eur": 125000,
+      "squad_value_eur": 15700000,
+      "share_of_squad": 0.008
+    },
+    {
+      "team": "Academico Viseu",
+      "as_of": "2026-12-11",
+      "opponent": "Arouca",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 15330000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Alverca",
+      "as_of": "2026-12-13",
+      "opponent": "Vitoria SC",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 35680000,
+      "share_of_squad": 0.0
+    },
+    {
       "team": "Arouca",
-      "as_of": "2026-12-05",
-      "opponent": "SC Braga",
+      "as_of": "2026-12-11",
+      "opponent": "Academico Viseu",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 27480000,
       "share_of_squad": 0.0
     },
     {
-      "team": "Casa Pia",
-      "as_of": "2026-12-06",
-      "opponent": "Rio Ave",
-      "n_out": 1,
-      "value_out_eur": 0,
-      "squad_value_eur": 22150000,
-      "share_of_squad": 0.0
-    },
-    {
-      "team": "Estoril",
-      "as_of": "2026-12-06",
-      "opponent": "Vitoria SC",
-      "n_out": 0,
-      "value_out_eur": 0,
-      "squad_value_eur": 42250000,
-      "share_of_squad": 0.0
-    },
-    {
-      "team": "Estrela Amadora",
-      "as_of": "2026-12-06",
-      "opponent": "Gil Vicente",
-      "n_out": 1,
-      "value_out_eur": 0,
-      "squad_value_eur": 19300000,
-      "share_of_squad": 0.0
-    },
-    {
       "team": "Famalicao",
-      "as_of": "2026-12-06",
-      "opponent": "Academico Viseu",
+      "as_of": "2026-12-13",
+      "opponent": "Moreirense",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 57200000,
@@ -145,26 +136,35 @@
     },
     {
       "team": "Gil Vicente",
-      "as_of": "2026-12-06",
-      "opponent": "Estrela Amadora",
+      "as_of": "2026-12-12",
+      "opponent": "Sporting CP",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 28300000,
       "share_of_squad": 0.0
     },
     {
-      "team": "Porto",
-      "as_of": "2026-12-05",
-      "opponent": "Santa Clara",
+      "team": "Moreirense",
+      "as_of": "2026-12-13",
+      "opponent": "Famalicao",
       "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 20450000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Porto",
+      "as_of": "2026-12-13",
+      "opponent": "Estrela Amadora",
+      "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 467100000,
       "share_of_squad": 0.0
     },
     {
       "team": "Santa Clara",
-      "as_of": "2026-12-05",
-      "opponent": "Porto",
+      "as_of": "2026-12-12",
+      "opponent": "Estoril",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 28680000,
@@ -172,33 +172,6 @@
     }
   ],
   "players": [
-    {
-      "player": "Anthony Correia",
-      "team": "Academico Viseu",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-06",
-      "market_value_eur": 1500000
-    },
-    {
-      "player": "Chiquinho",
-      "team": "Alverca",
-      "kind": "suspension",
-      "position": "Forward",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-07",
-      "market_value_eur": 5000000
-    },
-    {
-      "player": "Yaya Bojang",
-      "team": "Alverca",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-07",
-      "market_value_eur": 800000
-    },
     {
       "player": "Enzo Barrenechea",
       "team": "Benfica",
@@ -227,49 +200,67 @@
       "market_value_eur": 18000000
     },
     {
-      "player": "Domingos Jose Gabriel Bandeira",
+      "player": "David Sousa",
       "team": "Casa Pia",
       "kind": "suspension",
       "position": "Defender",
-      "reason": "Card suspension",
-      "expected_return": "2026-12-06",
-      "market_value_eur": null
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-13",
+      "market_value_eur": 1000000
     },
     {
-      "player": "Bénito",
-      "team": "Estrela Amadora",
-      "kind": "suspension",
-      "position": "Midfielder",
-      "reason": "Card suspension",
-      "expected_return": "2026-12-06",
-      "market_value_eur": null
-    },
-    {
-      "player": "Raphael Guzzo",
-      "team": "Maritimo",
-      "kind": "suspension",
-      "position": "Midfielder",
-      "reason": "Red card suspension",
-      "expected_return": "2026-12-04",
-      "market_value_eur": 300000
-    },
-    {
-      "player": "Romain Correia",
-      "team": "Maritimo",
+      "player": "Antef Tsoungui",
+      "team": "Estoril",
       "kind": "suspension",
       "position": "Defender",
-      "reason": "Card suspension",
-      "expected_return": "2026-12-04",
-      "market_value_eur": 1500000
+      "reason": "Red card suspension",
+      "expected_return": "2026-12-12",
+      "market_value_eur": 1000000
     },
     {
-      "player": "Gilberto Batista",
-      "team": "Moreirense",
+      "player": "Abraham Marcus",
+      "team": "Estrela Amadora",
+      "kind": "injury",
+      "position": "Midfielder",
+      "reason": null,
+      "expected_return": "2027-01-10",
+      "market_value_eur": 1000000
+    },
+    {
+      "player": "Jefferson Encada",
+      "team": "Estrela Amadora",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": null,
+      "expected_return": "2027-01-10",
+      "market_value_eur": 400000
+    },
+    {
+      "player": "Max Scholze",
+      "team": "Estrela Amadora",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": null,
+      "expected_return": "2027-01-10",
+      "market_value_eur": 400000
+    },
+    {
+      "player": "Igor Julião",
+      "team": "Maritimo",
       "kind": "suspension",
       "position": "Defender",
       "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-07",
-      "market_value_eur": 1500000
+      "expected_return": "2026-12-12",
+      "market_value_eur": 125000
+    },
+    {
+      "player": "Ibrahim Alani",
+      "team": "Maritimo",
+      "kind": "injury",
+      "position": "Midfielder",
+      "reason": null,
+      "expected_return": "2026-12-20",
+      "market_value_eur": null
     },
     {
       "player": "Filipe Soares",
@@ -278,6 +269,24 @@
       "position": "Midfielder",
       "reason": "Broken ankle",
       "expected_return": "2027-01-10",
+      "market_value_eur": 700000
+    },
+    {
+      "player": "Santiago Giménez",
+      "team": "Porto",
+      "kind": "injury",
+      "position": "Forward",
+      "reason": "Ankle injury",
+      "expected_return": "2027-01-10",
+      "market_value_eur": null
+    },
+    {
+      "player": "Georgios Liavas",
+      "team": "Rio Ave",
+      "kind": "suspension",
+      "position": "Midfielder",
+      "reason": "Card suspension",
+      "expected_return": "2026-12-12",
       "market_value_eur": 700000
     },
     {
@@ -308,22 +317,13 @@
       "market_value_eur": 6000000
     },
     {
-      "player": "Fotis Ioannidis",
+      "player": "Eduardo Quaresma",
       "team": "Sporting CP",
-      "kind": "injury",
-      "position": "Forward",
-      "reason": null,
-      "expected_return": "2026-12-31",
-      "market_value_eur": 16000000
-    },
-    {
-      "player": "Gustavo Silva",
-      "team": "Vitoria SC",
       "kind": "suspension",
-      "position": "Forward",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-06",
-      "market_value_eur": 4000000
+      "position": "Defender",
+      "reason": "Disciplinary suspension",
+      "expected_return": "2026-12-12",
+      "market_value_eur": 17000000
     },
     {
       "player": "João Mendes",
