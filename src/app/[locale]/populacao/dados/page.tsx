@@ -51,8 +51,8 @@ const FILE_COPY: Record<string, { pt: string; en: string }> = {
   // From v1.2: the layer files beside the population, one row per person, joined on
   // (freguesia, synthetic_hh_id, person_row). Listed only once the release ships them.
   census_facts: {
-    pt: 'Factos dos Censos: origem, migração e escola, um valor por pessoa, o primeiro de cinco sorteios (Parquet). Os números das páginas de freguesia são a média dos cinco e estão no ficheiro por freguesia; contados neste ficheiro, diferem um pouco.',
-    en: 'Census facts: origin, migration and schooling, one value per person, the first of five draws (Parquet). The parish pages show the mean of the five, which is in the parish file; counted in this file, they differ a little.',
+    pt: 'Factos dos Censos: origem, migração e escola, um valor por pessoa, o primeiro de cinco sorteios (Parquet). Os números das páginas de freguesia são a média dos cinco e estão no ficheiro por freguesia. Contados neste ficheiro, diferem deles, em regra, menos de meio ponto percentual, mas vários pontos em freguesias pequenas (até 12 na residência em 2019).',
+    en: 'Census facts: origin, migration and schooling, one value per person, the first of five draws (Parquet). The parish pages show the mean of the five, which is in the parish file. Counted in this file, they usually differ from it by under half a percentage point, but by several points in small parishes (up to 12 for residence in 2019).',
   },
   census_facts_parish: {
     pt: 'Factos dos Censos por freguesia: a percentagem de cada categoria em cada freguesia, com o mínimo e o máximo dos cinco sorteios (Parquet).',

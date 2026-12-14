@@ -147,7 +147,7 @@ describe('contract 2.0 validator', () => {
   it('refuses contract 1.0 data by name, and any other unknown major version, before a build publishes it', () => {
     expect(() => assertPublishable({ data_status: 'release', contract_version: '2.0' })).not.toThrow();
     expect(() => assertPublishable({ data_status: 'release', contract_version: '1.0', release_version: '1.0.3' }))
-      .toThrow(/release 1\.0\.3\) is contract 1\.0; this site reads contract 2\.0, the v1\.1 release/);
+      .toThrow(/release 1\.0\.3\) is contract 1\.0; this site reads contract 2\.0 \(from release v1\.1 on\)/);
     expect(() => assertPublishable({ data_status: 'release', contract_version: '3.0' })).toThrow(/reads contract 2\.0/);
   });
 });

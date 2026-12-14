@@ -316,8 +316,8 @@ export function assertPublishable(meta: { data_status: string; contract_version:
   if (!meta.contract_version.startsWith('2.')) {
     const release = meta.release_version ? ` (release ${meta.release_version})` : '';
     throw new Error(
-      `population data${release} is contract ${meta.contract_version}; this site reads contract 2.0, the v1.1 release ` +
-      'with size bands and no A/B/C grade. Sync the v1.1 handoff (./scripts/sync-data.sh population) and set ' +
+      `population data${release} is contract ${meta.contract_version}; this site reads contract 2.0 (from release v1.1 on), ` +
+      'with size bands and no A/B/C grade. Sync a contract 2.0 handoff (./scripts/sync-data.sh population) and set ' +
       'POPULATION_RELEASE to it; do not build this site on v1.0.x data.',
     );
   }

@@ -30,17 +30,16 @@ const hashQuery = (query: Parameters<typeof canonicalQuery>[0]) =>
   `q1_${createHash('sha256').update(canonicalQuery(query), 'utf8').digest('hex').slice(0, 20)}`;
 
 /**
- * The one red signal while the v1.1 release is not synced: public/data still holds
- * v1.0.3 (contract 1.0, graded A/B/C), which this site refuses, as validate-data and
- * the build do. The file-by-file checks below run once the 2.0 release is there.
+ * The one red signal if a contract 1.0 release is synced (v1.0.3 and earlier,
+ * graded A/B/C), which this site refuses, as validate-data and the build do. The file-by-file checks below run once the 2.0 release is there.
  */
 describe('the release under public/data', () => {
   it('holds the release this site reads (contract 2.0, data release v1.1)', () => {
     const contract = onDiskContract();
     expect(
       contract,
-      `public/data/population/v${POPULATION_RELEASE} is contract ${contract}; this site reads contract 2.0 (the v1.1 release): `
-      + 'sync the v1.1 handoff (./scripts/sync-data.sh population) and set POPULATION_RELEASE to it',
+      `public/data/population/v${POPULATION_RELEASE} is contract ${contract}; this site reads contract 2.0 (from release v1.1 on): `
+      + 'sync a contract 2.0 handoff (./scripts/sync-data.sh population) and set POPULATION_RELEASE to it',
     ).toBe('2.0');
   });
 

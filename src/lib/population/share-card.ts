@@ -59,7 +59,7 @@ export interface ShareCardModel {
   /** "Valores do concelho de Águeda" when any fact is the município's. */
   scopeNote: string | null;
   /**
-   * "2 000 a 10 000 residentes (INE) · números da própria freguesia", when the
+   * "2 000 a 10 000 residentes (INE), números da própria freguesia", when the
    * facts are the parish's own: the parish's size band, which says how far its
    * figures can be read on their own. Under 500 residents it gives INE's count
    * instead, since the card travels without the page that states it (PRO3-02).
@@ -152,11 +152,11 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
   const bandNote = band && SIZE_BAND_COPY[band] && !anyFallback
     ? (locale === 'pt'
       ? (residents
-        ? `${residents} residentes (INE) · números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`
-        : `${SIZE_BAND_COPY[band].label.pt} (INE) · números da própria freguesia.`)
+        ? `${residents} residentes (INE), números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`
+        : `${SIZE_BAND_COPY[band].label.pt} (INE), números da própria freguesia.`)
       : (residents
-        ? `${residents} residents (INE) · the parish’s own figures: with so few people, each one weighs a lot in a percentage.`
-        : `${SIZE_BAND_COPY[band].label.en} (INE) · the parish’s own figures.`))
+        ? `${residents} residents (INE), the parish’s own figures: with so few people, each one weighs a lot in a percentage.`
+        : `${SIZE_BAND_COPY[band].label.en} (INE), the parish’s own figures.`))
     : null;
   return {
     eyebrow: locale === 'pt' ? 'População sintética · Censos 2021' : 'Synthetic population · 2021 Census',

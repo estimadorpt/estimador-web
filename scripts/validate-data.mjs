@@ -315,7 +315,7 @@ feed(`${populationDir}/manifest.json`, manifest => {
   if (manifest.release_version !== POPULATION_RELEASE) return `release ${manifest.release_version}, site expects ${POPULATION_RELEASE}`;
   if (manifest.data_status !== 'release') return `data_status "${manifest.data_status}" cannot be published`;
   if (!String(manifest.contract_version).startsWith('2.')) {
-    return `contract ${manifest.contract_version}: this site reads contract 2.0 (the v1.1 release, size bands and no A/B/C grade); sync the v1.1 handoff (./scripts/sync-data.sh population) and set POPULATION_RELEASE to it`;
+    return `contract ${manifest.contract_version}: this site reads contract 2.0 (size bands and no A/B/C grade, from release v1.1 on); sync a contract 2.0 handoff (./scripts/sync-data.sh population) and set POPULATION_RELEASE to it`;
   }
   let bad = 0;
   for (const [relative, digest] of Object.entries(manifest.files)) {
