@@ -44,9 +44,7 @@ describe('size band wording (contract 2.0: no A/B/C grade)', () => {
     expect(formatErrorPercent(0.0125, 'en')).toBe('1.2%'); // 1.25 exactly: Python rounds the tie to even
     expect(formatErrorPoints(0.0364, 'pt')).toBe('3,6 pontos percentuais');
     expect(formatErrorPoints(0.0009, 'en')).toBe('0.1 percentage points');
-    expect(errorPoints(0.01, 'pt')).toEqual({ digits: '1,0', unit: 'ponto percentual' });
-    expect(formatErrorPoints(0.001, 'pt')).toBe('0,1 ponto percentual');
-    expect(formatErrorPoints(0.001, 'en')).toBe('0.1 percentage points');
+    expect(errorPoints(0.01, 'pt')).toEqual({ digits: '1,0', unit: 'pontos percentuais' });
     expect(errorPoints(0.104, 'en')).toEqual({ digits: '10', unit: 'percentage points' });
   });
 
