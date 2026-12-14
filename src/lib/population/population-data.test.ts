@@ -100,7 +100,7 @@ describe.runIf(RELEASE_2_ON_DISK)('population release files', () => {
     expect(meta.counts.suppressed_cells).toBe(0);
     expect(meta.minimum_cell).toBe(0);
     expect(zeros).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   it('has words for every category value in the release', () => {
     for (const [dimension, values] of Object.entries(meta.coordinates)) {

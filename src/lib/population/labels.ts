@@ -228,8 +228,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   residence_2019: {
     short: { pt: 'Onde viviam em 2019', en: 'Where people lived in 2019' },
     population: {
-      pt: 'Todas as pessoas, pelo lugar onde viviam em 2019, dois anos antes dos Censos. Quem nasceu depois conta à parte.',
-      en: 'Everyone, by where they lived in 2019, two years before the Census. People born since then are counted apart.',
+      pt: 'Todas as pessoas, pelo lugar onde viviam a 31 de dezembro de 2019, pouco mais de um ano antes dos Censos. Quem nasceu depois conta à parte.',
+      en: 'Everyone, by where they lived on 31 December 2019, a little over a year before the Census. People born since then are counted apart.',
     },
     anchor: 'onde-viviam-em-2019',
   },
