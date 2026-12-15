@@ -1,21 +1,21 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-13",
+  "snapshot_date": "2026-12-14",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
   "n_out": 18,
-  "n_injuries": 12,
-  "n_suspensions": 6,
+  "n_injuries": 11,
+  "n_suspensions": 7,
   "teams": [
     {
       "team": "Benfica",
-      "as_of": "2026-12-05",
-      "opponent": "Nacional",
+      "as_of": "2026-12-14",
+      "opponent": "SC Braga",
       "n_out": 3,
-      "value_out_eur": 45000000,
+      "value_out_eur": 63000000,
       "squad_value_eur": 385550000,
-      "share_of_squad": 0.1167
+      "share_of_squad": 0.1634
     },
     {
       "team": "Sporting CP",
@@ -25,15 +25,6 @@
       "value_out_eur": 17000000,
       "squad_value_eur": 446700000,
       "share_of_squad": 0.0381
-    },
-    {
-      "team": "SC Braga",
-      "as_of": "2026-12-05",
-      "opponent": "Arouca",
-      "n_out": 1,
-      "value_out_eur": 6000000,
-      "squad_value_eur": 155000000,
-      "share_of_squad": 0.0387
     },
     {
       "team": "Rio Ave",
@@ -162,6 +153,15 @@
       "share_of_squad": 0.0
     },
     {
+      "team": "SC Braga",
+      "as_of": "2026-12-14",
+      "opponent": "Benfica",
+      "n_out": 1,
+      "value_out_eur": 0,
+      "squad_value_eur": 155000000,
+      "share_of_squad": 0.0
+    },
+    {
       "team": "Santa Clara",
       "as_of": "2026-12-12",
       "opponent": "Estoril",
@@ -173,13 +173,13 @@
   ],
   "players": [
     {
-      "player": "Enzo Barrenechea",
+      "player": "Tomás Araújo",
       "team": "Benfica",
-      "kind": "injury",
-      "position": "Midfielder",
-      "reason": "Knee injury",
-      "expected_return": "2027-01-20",
-      "market_value_eur": 12000000
+      "kind": "suspension",
+      "position": "Defender",
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-14",
+      "market_value_eur": 30000000
     },
     {
       "player": "Jhon Durán",
@@ -308,13 +308,13 @@
       "market_value_eur": null
     },
     {
-      "player": "Diogo Travassos",
+      "player": "Gabriel Martínez",
       "team": "SC Braga",
       "kind": "suspension",
-      "position": "Defender",
-      "reason": "Card suspension",
-      "expected_return": "2026-12-05",
-      "market_value_eur": 6000000
+      "position": "Midfielder",
+      "reason": "Red card suspension",
+      "expected_return": "2026-12-14",
+      "market_value_eur": null
     },
     {
       "player": "Eduardo Quaresma",
