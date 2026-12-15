@@ -59,7 +59,8 @@ export const INSTITUTIONAL_RECORDS: Text = {
  * The known limitations of the population, declared rather than hidden: the
  * ones v1.2.0's model card states (work fitted after the households, rare
  * family shapes, collective quarters residents' nucleus, the census facts on
- * those residents) and the housing caveat its column dictionary states.
+ * those residents, combinations no published table fixes) and the housing
+ * caveat its column dictionary states.
  */
 export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
@@ -104,6 +105,15 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
     body: {
       pt: 'O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados, freguesia a freguesia, às tabelas do INE, mas só existem para os agregados privados em alojamentos clássicos de residência habitual: ficam vazios para os outros agregados privados e para quem vive em alojamentos coletivos.',
       en: 'Tenure, number of rooms, when the building was built and wheelchair accessibility are fitted, parish by parish, to INE’s tables, but exist only for private households in habitual classical dwellings: they are empty for other private households and for residents of collective quarters.',
+    },
+  },
+  {
+    // v1.2.0's model card (final3, dec827e7), "Combinations no published table fixes":
+    // pairs of attributes against the census sample (private households, 15 Dec 2026).
+    title: { pt: 'Combinações que nenhuma tabela do INE fixa', en: 'Combinations no INE table fixes' },
+    body: {
+      pt: 'Nos agregados privados, comparámos a população com a amostra do INE em pares de características que nenhuma tabela publicada fixa. A maioria mantém a ligação que a amostra mostra; três ficam mais fracas. Ter casa própria ou arrendada está pouco ligado à escolaridade e à profissão: a ligação entre haver no agregado alguém com curso superior e a casa ser própria é cerca de um terço da que a amostra mostra. Nos casais, a diferença de idades é um pouco maior do que na amostra, sobretudo a partir dos 65 anos, e há cerca de 10% menos casais de nacionalidades diferentes. E, nos factos dos Censos, o percurso de uma criança não está ligado ao dos pais: 10 908 agregados têm uma criança nascida no estrangeiro e nenhum adulto que tenha nascido ou vivido no estrangeiro, quando pela amostra seriam cerca de 1 700.',
+      en: 'In private households, we compared the population with INE’s sample on pairs of characteristics that no published table fixes. Most keep the link the sample shows; three are weaker. Owning or renting a home is only loosely tied to education and occupation: the link between a household having a degree holder and owning its home is about a third of the sample’s. Partners’ age gaps are slightly wider than in the sample, mostly among couples aged 65 or over, and there are about 10% fewer couples of different nationalities. And in the census facts, a child’s history is not tied to the parents’: 10,908 households have a child born abroad and no adult who was born or has lived abroad, against about 1,700 at the sample’s rate.',
     },
   },
 ];
