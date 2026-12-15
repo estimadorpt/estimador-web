@@ -39,19 +39,20 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# v1.2.0, contract 2.0 (DECISIONS §26-§28, doc 221 §12-§13): the core site bundle of
-# 11 December 2026 (the Mac's pt-synthpop-v1.2.0-core-site-bundle.tar, sha256
-# 3445ca4a...2d98, copied by the launch thread). Full hashes. (v1.0.3, contract 1.0,
-# was pinned from doc 206 §7: bundle 3a55f0a0..., checksums 0992bcfe..., model
-# 062e2ad7...; this script no longer reads that shape.)
+# v1.2.0, contract 2.0 (DECISIONS §26-§28, doc 221 §12-§13): the "final3" site bundle of
+# 15 December 2026 (estimador-microsynthesis dec827e7: final2's data bytes, corrected
+# documents and column dictionary), landed by the launch thread in
+# launch/v1.2-bundle/final3/. Full hashes. (v1.0.3, contract 1.0, was pinned from doc
+# 206 §7: bundle 3a55f0a0..., checksums 0992bcfe..., model 062e2ad7...; this script no
+# longer reads that shape.)
 RELEASE = "1.2.0"
 PUBLISHED: str | None = "2026-12-11"
 CONTRACT = "2.0"
 
 PINNED: dict[str, str | None] = {
     "bundle": "0eb7fbce216c48db7bf857d4c6d85a02d2979f04e5c9d50457c33aaa52b13f3d",
-    "scorecard": "9d4b03d4e0493080e160bf82e325c8925a5d55f9b40f1cc52756d655a4430f58",
-    "checksums": "db870a55f87cb404532df42b170bbc8400e008c9d8b1b5698ca3ac4a56632cad",
+    "scorecard": "04412b38f80d3b735384db9be6c3f1da59a2efc4f79bd4d4699cff687cc3b008",
+    "checksums": "fbdfc934dd8750ee2668ebe0cf7d939e839993334b70a38295219edbaf0f621b",
     "portrait_index": "6be497959536c1e15b9cb15a61b3b0e7d58429bcc67c0f69407f20184ac95728",
     "mystery_deck": "3b43a2f55a31a235463276163839f53e898e18dadd3c35e484af0ae96e25857d",
     "responses_index": "e9897bc115e07f5d8c75671c2b58c2e405cb4815310e542ade5f59b33f4b57a2",

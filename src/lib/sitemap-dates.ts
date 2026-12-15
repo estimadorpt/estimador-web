@@ -26,9 +26,9 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/desporto/liga/2025-26': '2026-10-06',
   '/desporto/liga/jogadores': '2026-10-06',
   '/desporto/liga/modelo': '2026-10-06',
-  '/populacao/metodologia': '2026-10-12',
-  '/populacao/qualidade': '2026-10-06',
-  '/populacao/dados': '2026-10-06',
+  '/populacao/metodologia': '2026-12-15',
+  '/populacao/qualidade': '2026-12-15',
+  '/populacao/dados': '2026-12-15',
   '/eleicoes/arquivo': '2026-10-06',
   // The seat simulator moved to its own page; the archive kept the last seats and a link.
   '/eleicoes/legislativas': '2026-12-04',
