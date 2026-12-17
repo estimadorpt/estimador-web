@@ -1,0 +1,65 @@
+{
+  "contract_version": "2.0",
+  "data_status": "fixture",
+  "query": {
+    "contract_version": "2.0",
+    "release_version": "0.9-fixture",
+    "geography": {
+      "level": "freguesia",
+      "code": "010103",
+      "name": "Freguesia ilustrativa"
+    },
+    "unit": "person",
+    "dimensions": [
+      "education_level_code",
+      "employment_status_code"
+    ],
+    "filters": [],
+    "measure": "count",
+    "normalization": "none"
+  },
+  "query_id": "q1_103601fe751a437226dc",
+  "resolved_geography": {
+    "level": "freguesia",
+    "code": "010103",
+    "name": "Freguesia ilustrativa"
+  },
+  "quality": {
+    "decision": "refuse",
+    "size_band": "2k_10k",
+    "person_srmse_median": null,
+    "reasons": [
+      "eval_incomplete"
+    ],
+    "fallback_geography": null,
+    "minimum_cell": 0
+  },
+  "display": {
+    "rounding": "exact",
+    "locale": "pt-PT",
+    "suppressed_label": "Suprimido"
+  },
+  "cells": [],
+  "provenance": {
+    "data_vintage": "INE Censos 2021",
+    "calibration_source": "INE Censos 2021 e amostra pública",
+    "record_type": "synthetic",
+    "method_version": "fixture-v1",
+    "model_sha256": null,
+    "pipeline_stages": [
+      "generative_decode",
+      "constraint_guidance",
+      "age_coherence"
+    ],
+    "fields": {
+      "education_level_code": "census_calibrated",
+      "employment_status_code": "census_calibrated"
+    }
+  },
+  "links": {
+    "canonical_path": "/populacao/v/0.9-fixture/q/q1_103601fe751a437226dc",
+    "methodology_path": "/populacao/metodologia",
+    "quality_path": "/populacao/qualidade",
+    "download_path": "/populacao/v/0.9-fixture/download"
+  }
+}

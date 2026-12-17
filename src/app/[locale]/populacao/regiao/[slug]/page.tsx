@@ -11,9 +11,9 @@ import { formatCount, regionBySlug, regionListing, regionTables } from '@/compon
 import { POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
 import { createPageMetadata, SITE_LOCALES } from '@/lib/metadata';
 import { ofRegion, regionSlug } from '@/lib/population/places';
-import type { Locale } from '@/lib/population/labels';
+import { bandNotesFor, type Locale } from '@/lib/population/labels';
 import { paramsOrPlaceholder } from '@/lib/static-params';
-import { loadPopulationPlaces } from '@/lib/utils/population-data-loader';
+import { loadPopulationMeta, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
 import { breadcrumbJsonLd, jsonLd } from '@/lib/structured-data';
 
 type Params = Promise<{ locale: string; slug: string }>;
@@ -53,9 +53,11 @@ export default async function RegionPage({ params }: { params: Params }) {
   const locale: Locale = raw === 'en' ? 'en' : 'pt';
   setRequestLocale(locale);
   const pt = locale === 'pt';
-  const places = await loadPopulationPlaces();
+  const [places, meta] = await Promise.all([loadPopulationPlaces(), loadPopulationMeta()]);
   const region = places ? regionBySlug(places, slug) : null;
   if (!places || !region) notFound();
+  // The release's note for each size band, for the map's readout (meta.size_bands).
+  const bandNotes = meta ? bandNotesFor(meta.size_bands, locale) : undefined;
 
   const municipalities = regionListing(places, region.id);
   const parishCount = municipalities.reduce((count, m) => count + m.parishes.length, 0);
@@ -86,7 +88,7 @@ export default async function RegionPage({ params }: { params: Params }) {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
-        <PopulationMap locale={locale} initialRegion={region.id} height={480} />
+        <PopulationMap locale={locale} initialRegion={region.id} height={480} bandNotes={bandNotes} />
         <div className="mt-10">
           <RegionParishes municipalities={regionTables(municipalities)} locale={locale} />
         </div>

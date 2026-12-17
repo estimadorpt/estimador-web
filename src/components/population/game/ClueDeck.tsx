@@ -38,7 +38,7 @@ interface ClueDeckProps {
 /**
  * The hidden parish's own published charts: one open at the start, one more
  * per wrong pick or "next clue". While the game runs nothing on a card names
- * the place, its code, its tier or its município; the numbers keep their
+ * the place, its code, its size band or its município; the numbers keep their
  * published form ("Suprimido", "—"). Only the mystery parish's figures are
  * shown: the other three on the board are names and places, never numbers.
  */

@@ -297,7 +297,7 @@ export const SHOWS = {
   tally: new Set<BeatId>(['count', 'question', 'ambiguity', 'sample']),
   answer: new Set<BeatId>(['answer']),
   publish: new Set<BeatId>(['publish']),
-  tier: new Set<BeatId>(['tier']),
+  size: new Set<BeatId>(['size']),
 };
 
 export { WRITTEN };

@@ -5,7 +5,7 @@
  */
 import { indexPlaces, regionSlug, regionTitle, type Parish } from '@/lib/population/places';
 import type { Locale } from '@/lib/population/labels';
-import type { PopulationPlaces } from '@/types/population';
+import type { PopulationPlaces, SizeBand } from '@/types/population';
 
 const byName = (a: string, b: string) => a.localeCompare(b, 'pt');
 
@@ -57,8 +57,8 @@ export function regionListing(places: PopulationPlaces, regionId: string): Munic
 /** Counts use the section's one format helper. */
 export { formatCount } from '@/lib/population/format';
 
-/** One parish row of a region table: code, name, INE residents, tier, and 1 when its figures are the município's. */
-export type RegionRow = [code: string, name: string, residents: number, tier: 'A' | 'B' | 'C', municipalityFigures: 0 | 1];
+/** One parish row of a region table: code, name, INE residents, size band, and 1 when its figures are the município's. */
+export type RegionRow = [code: string, name: string, residents: number, sizeBand: SizeBand, municipalityFigures: 0 | 1];
 
 export interface RegionTable {
   code: string;
@@ -76,6 +76,6 @@ export function regionTables(listing: MunicipalityListing[]): RegionTable[] {
   return listing.map(m => ({
     code: m.code,
     name: m.name,
-    rows: m.parishes.map((parish): RegionRow => [parish.code, parish.name, parish.censusPopulation, parish.tier, parish.level === 'municipality' ? 1 : 0]),
+    rows: m.parishes.map((parish): RegionRow => [parish.code, parish.name, parish.censusPopulation, parish.sizeBand, parish.level === 'municipality' ? 1 : 0]),
   }));
 }

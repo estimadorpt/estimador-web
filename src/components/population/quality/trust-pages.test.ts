@@ -5,6 +5,8 @@ import { POPULATION_DATA_DIR } from '@/lib/config/population';
 import type { PopulationScorecard } from '@/types/population';
 import { CONSTRAINT_LABEL, FITTED_PERSON_KEYS, FITTED_TABLES, GLOSSARY, LIMITATIONS, NOVELTY, PRIVACY_FINDINGS, RELEASE_GATES, SCORED_ONLY_TABLES, constraintLabel, formatFit, generatedGap } from './copy';
 import { formatBytes } from '../data/format';
+import { FIELD_ROWS_KNOWN, fieldRows, questionFields } from './fields';
+import type { PopulationMeta } from '@/types/population';
 import { METHODOLOGY_ANCHORS, headingSlug, methodologyAnchorForRecipe, methodologyFieldAnchor } from './anchors';
 import type { PopulationPlaces, PopulationReleaseInfo } from '@/types/population';
 
@@ -29,8 +31,7 @@ describe('quoted privacy and novelty figures', () => {
     expect(finding('Membership inference')).toContain(scorecard.privacy.person_membership_excess_auc.toFixed(3).replace('-', '−').replace('.', ','));
     expect(finding('Attribute inference')).toContain(scorecard.privacy.attribute_inference_excess.toFixed(3).replace('-', '−').replace('.', ','));
     // The model card's 11-attribute figure sits beside the 13-attribute one (METH3-04), in both places that quote the audit.
-    expect(PRIVACY_FINDINGS.map(row => row.title.en).slice(0, 2)).toEqual(['Exact matches', 'Common combinations']);
-    expect(finding('Common combinations')).toContain('80% das pessoas sintéticas');
+    expect(PRIVACY_FINDINGS.map(row => row.title.en).slice(0, 2)).toEqual(['Exact matches', 'Distance to the closest record']);
     expect(scorecard.privacy.status).toBe('pass');
   });
 
@@ -85,10 +86,10 @@ describe('the child-share release gate (POP2-ACC-01)', () => {
   it('states the worst case on the side of the scorecard’s sign', () => {
     const gate = RELEASE_GATES.find(item => item.pt.includes('crianças'))!;
     const above = scorecard.headline.child_deficit.value > 0;
-    expect(gate.pt).toContain(above ? '0,01% acima' : '0,01% abaixo');
-    expect(gate.en).toContain(above ? '0.01% above' : '0.01% below');
+    expect(gate.pt).toContain(above ? '0,02% acima' : '0,02% abaixo');
+    expect(gate.en).toContain(above ? '0.02% above' : '0.02% below');
     expect(gate.pt).toContain('−10%');
-    expect((scorecard.headline.child_deficit.value * 100).toFixed(2)).toBe('0.01');
+    expect((scorecard.headline.child_deficit.value * 100).toFixed(2)).toBe('0.02');
   });
 });
 
@@ -103,23 +104,28 @@ describe('one name per table (POP2-ACC-V03, MR2-09, PRO2-09)', () => {
     expect(JSON.stringify(Object.values(CONSTRAINT_LABEL))).not.toMatch(/rendimento|income\b/i);
   });
 
-  it('lists the 12 fitted person tables of the chart, and the 21 coverage tables without single-year age', () => {
+  it('lists the 12 fitted person tables of the chart, and every coverage table as fitted (v1.2 bound_keys)', () => {
     expect([...FITTED_PERSON_KEYS].sort()).toEqual(scorecard.constraints.filter(table => table.was_constrained).map(table => table.key).sort());
-    const fittedPersons = FITTED_TABLES[FITTED_TABLES.length - 1].pt;
+    const fittedPersons = FITTED_TABLES.find(item => item.pt.startsWith('As 12 tabelas de pessoas'))!.pt;
     for (const key of FITTED_PERSON_KEYS) expect(fittedPersons.toLowerCase()).toContain(CONSTRAINT_LABEL[key].pt.toLowerCase());
-    // 3 household tables (size, nuclei, accessibility) + 12 person + 6 scored only = the 21 of the coverage gate.
+    // 8 household + 4 work + 12 person + household type by sex and age = the 25 of the coverage gate.
     expect(FITTED_TABLES.some(item => item.pt.includes('cadeira de rodas'))).toBe(true);
     expect(SCORED_ONLY_TABLES.some(item => item.pt.includes('ano a ano'))).toBe(false);
-    expect(SCORED_ONLY_TABLES).toHaveLength(5); // the two household-activity tables share an item
+    // v1.2: every coverage table is bound (metadata.json checkpoint.bound_keys).
+    expect(SCORED_ONLY_TABLES).toHaveLength(0);
+    expect(FITTED_TABLES.some(item => item.pt.includes('pessoas empregadas'))).toBe(true);
+    expect(FITTED_TABLES.some(item => item.pt.includes('Tipo de agregado, por sexo'))).toBe(true);
+    expect(FITTED_TABLES.some(item => item.pt.includes('meio de transporte'))).toBe(true);
   });
 });
 
 describe('the glossary names the chart’s statistic and the tier’s apart (MR2-04)', () => {
-  it('does not claim the charts summarise person_srmse_median', () => {
+  it('names the chart by size as the median of person_srmse_median (v1.2: the two are one number)', () => {
     const text = JSON.stringify(GLOSSARY);
-    expect(text).not.toContain('o que os gráficos desta página resumem');
     expect(text).toContain('raiz do desvio quadrático médio');
-    expect(text).toContain('Erro do ajuste (todas as células)');
+    expect(text).toContain('Erro típico da freguesia (erro do ajuste)');
+    expect(text).not.toMatch(/não coincidem|do not coincide/);
+    // The scorecard's band medians are the medians of quality.csv's person_srmse_median (checked on the v1.2.0 package).
     expect(qualityPage).not.toContain('Mediana por freguesia');
   });
 });
@@ -142,7 +148,8 @@ describe('methodology headings (MR2-10, PRO2-11, PRO2-13, POP2-ACC-04)', () => {
       expect(text).toContain('1.0.3');
       expect(text).not.toMatch(/Cada versão estável|Every stable release/);
       // A corrected synthetic population, not a correction of INE's census (METH3-10).
-      expect(text).toMatch(locale === 'pt' ? /próxima versão \(1\.1\) será uma versão corrigida da população sintética de 2021/ : /next release \(1\.1\) will be a corrected synthetic population for 2021/);
+      expect(text).toMatch(locale === 'pt' ? /a 1\.0\.2 e a 1\.1 não chegaram a ser publicadas/ : /1\.0\.2 and 1\.1 were never published/);
+      expect(text).toMatch(locale === 'pt' ? /## O que há de novo na versão 1\.2/ : /## What is new in release 1\.2/);
       expect(text).not.toMatch(/corrige a população dos Censos|corrects the 2021 Census population/);
       expect(text).not.toMatch(/«exato»|o número exato de agregados|the exact number of households/);
       expect(text).toContain('<AllocationGap />');
@@ -160,6 +167,20 @@ describe('methodology headings (MR2-10, PRO2-11, PRO2-13, POP2-ACC-04)', () => {
     }
     expect(methodologyAnchorForRecipe('unknown', 'en')).toBe(METHODOLOGY_ANCHORS.fitted.en);
   });
+
+  it('describes every field the release’s questions read, and only those (second pass, item 11)', () => {
+    const meta = read<PopulationMeta>('meta.json');
+    const used = questionFields(meta);
+    for (const field of used) expect(FIELD_ROWS_KNOWN, field).toContain(field);
+    expect(fieldRows(meta).map(row => row.field).sort()).toEqual([...used].sort());
+    // Every card's "Como foi feito" opens a row the page renders.
+    const rendered = fieldRows(meta).map(row => methodologyFieldAnchor(row.field));
+    for (const recipe of meta.recipe_order) expect(rendered, recipe).toContain(methodologyAnchorForRecipe(recipe, 'pt'));
+    // Line B: the income question (income_band, filtered on adult_18_plus) has its rows too.
+    expect(FIELD_ROWS_KNOWN).toEqual(expect.arrayContaining(['income_band', 'adult_18_plus']));
+    // A layer field only shows when its question does (the census facts, income).
+    expect(fieldRows({ recipes: meta.recipes, recipe_order: ['age'] }).map(row => row.field)).toEqual(['age_5y']);
+  });
 });
 
 describe('the generated total against INE’s (MR2-V02)', () => {
@@ -167,15 +188,15 @@ describe('the generated total against INE’s (MR2-V02)', () => {
     const release = read<PopulationReleaseInfo>('release.json');
     const places = read<PopulationPlaces>('places.json');
     const ine = places.parishes.reduce((sum, row) => sum + row[5], 0);
-    expect(ine - release.counts.persons).toBe(2625);
+    expect(ine - release.counts.persons).toBe(3889);
     const pt = generatedGap(release.counts.persons, ine, 'pt');
-    expect(pt).toContain('2 625 pessoas a menos');
-    expect(pt).toContain('762 freguesias');
-    expect(generatedGap(release.counts.persons, ine, 'en')).toContain('2,625 people fewer');
-    // Parishes whose publication count is below INE's: a subset of the 762 that differ.
+    expect(pt).toContain('3 889 pessoas a menos');
+    expect(pt).toContain('722 freguesias');
+    expect(generatedGap(release.counts.persons, ine, 'en')).toContain('3,889 people fewer');
+    // Parishes whose publication count is below INE's: a subset of the 722 that differ.
     const below = places.parishes.filter(row => row[9] < row[5]).length;
     expect(below).toBeGreaterThan(0);
-    expect(below).toBeLessThanOrEqual(762);
+    expect(below).toBeLessThanOrEqual(722);
   });
 });
 

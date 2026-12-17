@@ -277,7 +277,7 @@
   "home": {
     "populationKicker": "População sintética",
     "populationTitle": "As {parishes} freguesias dos Censos 2021, uma a uma",
-    "populationText": "<b>{persons} pessoas</b> e <b>{households} agregados</b>, gerados por um modelo a partir das tabelas do INE. Cada freguesia responde às mesmas oito perguntas, com o seu nível de qualidade.",
+    "populationText": "<b>{persons} pessoas</b> e <b>{households} agregados privados</b>, gerados por um modelo a partir das tabelas do INE. Cada freguesia responde às mesmas {questions} perguntas, com a sua dimensão e o seu erro.",
     "populationSearchLabel": "Procura a tua freguesia",
     "populationGame": "Jogar a Freguesia misteriosa de hoje",
     "populationData": "Dados abertos e download",

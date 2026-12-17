@@ -1,0 +1,283 @@
+{
+  "contract_version": "2.0",
+  "release_version": "0.9-fixture",
+  "data_vintage": "INE Censos 2021",
+  "data_status": "fixture",
+  "storage_backends": [
+    "static_json",
+    "duckdb_wasm"
+  ],
+  "responses": [
+    {
+      "contract_version": "2.0",
+      "data_status": "fixture",
+      "query": {
+        "contract_version": "2.0",
+        "release_version": "0.9-fixture",
+        "geography": {
+          "level": "freguesia",
+          "code": "010103",
+          "name": "Freguesia ilustrativa"
+        },
+        "unit": "person",
+        "dimensions": [
+          "age_15grp",
+          "hh_size_bin"
+        ],
+        "filters": [
+          {
+            "field": "age_15grp",
+            "operator": "in",
+            "values": [
+              "65-79",
+              "80+"
+            ]
+          }
+        ],
+        "measure": "share",
+        "normalization": "row"
+      },
+      "query_id": "q1_b87604642497c936e1fe",
+      "resolved_geography": {
+        "level": "freguesia",
+        "code": "010103",
+        "name": "Freguesia ilustrativa"
+      },
+      "quality": {
+        "decision": "publish",
+        "size_band": "2k_10k",
+        "person_srmse_median": 0.0146,
+        "reasons": [],
+        "fallback_geography": null,
+        "minimum_cell": 0
+      },
+      "display": {
+        "rounding": "whole_percent",
+        "locale": "pt-PT",
+        "suppressed_label": "Suprimido"
+      },
+      "cells": [
+        {
+          "coordinates": {
+            "age_15grp": "65-79",
+            "hh_size_bin": "1"
+          },
+          "count": null,
+          "share": 0.19,
+          "display_value": "19%",
+          "suppressed": false,
+          "suppression_reason": null,
+          "variation": {
+            "type": "model_run",
+            "lower": 0.18,
+            "upper": 0.2,
+            "runs": 3,
+            "calibrated": false,
+            "interpretation_pt": "Variação observada entre três execuções do modelo; não é um intervalo de confiança."
+          }
+        }
+      ],
+      "provenance": {
+        "data_vintage": "INE Censos 2021",
+        "calibration_source": "INE Censos 2021 e amostra pública",
+        "record_type": "synthetic",
+        "method_version": "fixture-v1",
+        "model_sha256": null,
+        "pipeline_stages": [
+          "generative_decode",
+          "constraint_guidance",
+          "age_coherence"
+        ],
+        "fields": {
+          "age_15grp": "census_calibrated",
+          "hh_size_bin": "census_calibrated"
+        }
+      },
+      "links": {
+        "canonical_path": "/populacao/v/0.9-fixture/q/q1_b87604642497c936e1fe",
+        "methodology_path": "/populacao/metodologia",
+        "quality_path": "/populacao/qualidade",
+        "download_path": "/populacao/v/0.9-fixture/download"
+      }
+    },
+    {
+      "contract_version": "2.0",
+      "data_status": "fixture",
+      "query": {
+        "contract_version": "2.0",
+        "release_version": "0.9-fixture",
+        "geography": {
+          "level": "freguesia",
+          "code": "019999",
+          "name": "Freguesia pequena ilustrativa"
+        },
+        "unit": "household",
+        "dimensions": [
+          "hh_size_bin"
+        ],
+        "filters": [],
+        "measure": "count",
+        "normalization": "none"
+      },
+      "query_id": "q1_1332bee1fb6ed894576a",
+      "resolved_geography": {
+        "level": "municipio",
+        "code": "010000",
+        "name": "Município ilustrativo"
+      },
+      "quality": {
+        "decision": "fallback",
+        "size_band": "lt_500",
+        "person_srmse_median": 0.0455,
+        "reasons": [
+          "population_below_500"
+        ],
+        "fallback_geography": {
+          "level": "municipio",
+          "code": "010000",
+          "name": "Município ilustrativo"
+        },
+        "minimum_cell": 10
+      },
+      "display": {
+        "rounding": "nearest_100",
+        "locale": "pt-PT",
+        "suppressed_label": "Suprimido"
+      },
+      "cells": [
+        {
+          "coordinates": {
+            "hh_size_bin": "1"
+          },
+          "count": 1234,
+          "share": null,
+          "display_value": "1 200",
+          "suppressed": false,
+          "suppression_reason": null,
+          "variation": null
+        }
+      ],
+      "provenance": {
+        "data_vintage": "INE Censos 2021",
+        "calibration_source": "INE Censos 2021 e amostra pública",
+        "record_type": "synthetic",
+        "method_version": "fixture-v1",
+        "model_sha256": null,
+        "pipeline_stages": [
+          "generative_decode",
+          "constraint_guidance",
+          "age_coherence"
+        ],
+        "fields": {
+          "hh_size_bin": "census_calibrated"
+        }
+      },
+      "links": {
+        "canonical_path": "/populacao/v/0.9-fixture/q/q1_1332bee1fb6ed894576a",
+        "methodology_path": "/populacao/metodologia",
+        "quality_path": "/populacao/qualidade",
+        "download_path": "/populacao/v/0.9-fixture/download"
+      }
+    },
+    {
+      "contract_version": "2.0",
+      "data_status": "fixture",
+      "query": {
+        "contract_version": "2.0",
+        "release_version": "0.9-fixture",
+        "geography": {
+          "level": "freguesia",
+          "code": "010103",
+          "name": "Freguesia ilustrativa"
+        },
+        "unit": "person",
+        "dimensions": [
+          "education_level_code",
+          "employment_status_code"
+        ],
+        "filters": [],
+        "measure": "count",
+        "normalization": "none"
+      },
+      "query_id": "q1_103601fe751a437226dc",
+      "resolved_geography": {
+        "level": "freguesia",
+        "code": "010103",
+        "name": "Freguesia ilustrativa"
+      },
+      "quality": {
+        "decision": "refuse",
+        "size_band": "2k_10k",
+        "person_srmse_median": null,
+        "reasons": [
+          "eval_incomplete"
+        ],
+        "fallback_geography": null,
+        "minimum_cell": 0
+      },
+      "display": {
+        "rounding": "exact",
+        "locale": "pt-PT",
+        "suppressed_label": "Suprimido"
+      },
+      "cells": [],
+      "provenance": {
+        "data_vintage": "INE Censos 2021",
+        "calibration_source": "INE Censos 2021 e amostra pública",
+        "record_type": "synthetic",
+        "method_version": "fixture-v1",
+        "model_sha256": null,
+        "pipeline_stages": [
+          "generative_decode",
+          "constraint_guidance",
+          "age_coherence"
+        ],
+        "fields": {
+          "education_level_code": "census_calibrated",
+          "employment_status_code": "census_calibrated"
+        }
+      },
+      "links": {
+        "canonical_path": "/populacao/v/0.9-fixture/q/q1_103601fe751a437226dc",
+        "methodology_path": "/populacao/metodologia",
+        "quality_path": "/populacao/qualidade",
+        "download_path": "/populacao/v/0.9-fixture/download"
+      }
+    }
+  ],
+  "surfaces": [
+    {
+      "surface": "story",
+      "query_ids": [
+        "q1_b87604642497c936e1fe"
+      ]
+    },
+    {
+      "surface": "scorecard",
+      "query_ids": [
+        "q1_b87604642497c936e1fe",
+        "q1_103601fe751a437226dc"
+      ]
+    },
+    {
+      "surface": "portrait",
+      "query_ids": [
+        "q1_b87604642497c936e1fe",
+        "q1_1332bee1fb6ed894576a"
+      ]
+    },
+    {
+      "surface": "game",
+      "query_ids": [
+        "q1_b87604642497c936e1fe"
+      ]
+    },
+    {
+      "surface": "tabulator",
+      "query_ids": [
+        "q1_1332bee1fb6ed894576a",
+        "q1_103601fe751a437226dc"
+      ]
+    }
+  ]
+}

@@ -4,9 +4,11 @@
  * The parish map: Portugal → region → município → parish, one continuous
  * camera over the CAOP 2021 boundaries.
  *
- * What it shows is geography and one piece of metadata: a parish's quality
- * tier (A, B or C in places.json), which says how closely the generated
- * population follows INE's tables. Since v1.0.1 every parish shows its own
+ * What it shows is geography and one piece of metadata: a parish's size band
+ * (places.json, by INE's residents), which says how far its figures can be
+ * read on their own; the band's note is the release's own, passed in as
+ * `bandNotes`. The parish's error is never mapped (one run cannot rank
+ * parishes) and places.json does not carry it. Since v1.0.1 every parish shows its own
  * figures; a município fallback, which the contract can still express, is
  * named in the readout. No statistic is mapped, nothing is ranked, and no
  * person or home is drawn. The only number is a parish's resident count, labelled as
@@ -22,13 +24,14 @@ import { interpolateZoom } from 'd3';
 import { ArrowRight, ChevronLeft, ChevronRight, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
 import { CHOICE_GROUP_CLASS, ChoiceCheck, choiceClass } from '@/components/brand/Choice';
 import { MarkLoading } from '@/components/brand/MarkLoading';
-import { hatchTransform, TierPatterns, TierSwatch, tierFill } from './tier-hatch';
+import { BandPatterns, BandSwatch, bandFill, hatchTransform } from './band-hatch';
 
 import { QualityBadge } from '@/components/population/QualityBadge';
 import { parishHref } from '@/components/population/ParishLink';
 import { fetchPlaces } from '@/lib/population/client';
 import { formatCount } from '@/lib/population/format';
-import { tierMeaningFor } from '@/lib/population/labels';
+import { SIZE_BAND_COPY, SIZE_BAND_ORDER } from '@/lib/population/labels';
+import type { SizeBand } from '@/types/population';
 import { indexPlaces, normaliseParishCode, regionLabel, regionTitle, type Parish, type PlaceIndex } from '@/lib/population/places';
 import {
   cameraTransform, clampZoom, easeInOut, fitCamera, flightDuration, fromZoomView, sameCamera, toZoomView, zoomCamera,
@@ -54,6 +57,8 @@ export interface PopulationMapProps {
   onSelectParish?: (code: string) => void;
   /** Height in px of the map canvas on wide screens. */
   height?: number;
+  /** The release's note for each size band, in the page's language (meta.size_bands), for a picked parish's readout. */
+  bandNotes?: Partial<Record<SizeBand, string>>;
   className?: string;
 }
 
@@ -91,10 +96,8 @@ const copy = {
     concelho: (name: string) => `Concelho de ${name}`,
     residents: 'Residentes',
     ine: 'INE, Censos 2021',
-    tier: (tier: 'A' | 'B' | 'C') => `Nível ${tier}`,
-    tierLegend: { A: 'A · ajuste próximo, 2 000 ou mais residentes', B: 'B · ajuste próximo, 500 ou mais residentes', C: 'C · freguesia pequena ou ajuste mais fraco' },
-    tierShort: { A: 'Ajuste próximo às tabelas do INE.', B: 'Ajuste próximo às tabelas do INE.', C: 'Lê estes números com mais cuidado.' },
-    tierWhy: (tier: 'A' | 'B' | 'C') => `O que quer dizer o nível ${tier}?`,
+    band: (band: SizeBand) => SIZE_BAND_COPY[band].label.pt,
+    bandWhy: 'O que quer dizer esta dimensão?',
     islands: 'Ilhas',
     islandGroups: 'Grupos de ilhas dos Açores',
     islandGroup: (name: string) => `Grupo ${name}`,
@@ -107,8 +110,8 @@ const copy = {
     hintCountry: 'Escolhe um distrito ou uma região autónoma.',
     hintRegion: 'Escolhe um concelho para ver as suas freguesias.',
     hintMunicipality: 'Escolhe uma freguesia para ver o seu retrato. Num ecrã tátil, aproxima com dois dedos.',
-    legendTitle: 'Nível de qualidade: A / B / C',
-    legendLater: 'As freguesias ganham o preenchimento do seu nível de qualidade (A em branco, B tracejado, C quadriculado) quando escolhes um concelho.',
+    legendTitle: 'Dimensão da freguesia (residentes, INE)',
+    legendLater: 'As freguesias ganham o preenchimento da sua dimensão, pelos residentes do INE (mais de 10 000 em branco; quanto menos residentes, mais tracejado), quando escolhes um concelho.',
     list: 'Ver como lista',
     listCountry: 'Distritos e regiões autónomas',
     listRegion: (name: string) => `Concelhos: ${name}`,
@@ -141,10 +144,8 @@ const copy = {
     concelho: (name: string) => `Municipality of ${name}`,
     residents: 'Residents',
     ine: 'INE, 2021 Census',
-    tier: (tier: 'A' | 'B' | 'C') => `Tier ${tier}`,
-    tierLegend: { A: 'A · close fit, 2,000 or more residents', B: 'B · close fit, 500 or more residents', C: 'C · small parish or weaker fit' },
-    tierShort: { A: 'A close fit to INE’s tables.', B: 'A close fit to INE’s tables.', C: 'Read these numbers with more care.' },
-    tierWhy: (tier: 'A' | 'B' | 'C') => `What does tier ${tier} mean?`,
+    band: (band: SizeBand) => SIZE_BAND_COPY[band].label.en,
+    bandWhy: 'What does this size mean?',
     islands: 'Islands',
     islandGroups: 'Island groups of the Azores',
     islandGroup: (name: string) => `${name} group`,
@@ -157,8 +158,8 @@ const copy = {
     hintCountry: 'Choose a district or an autonomous region.',
     hintRegion: 'Choose a municipality to see its parishes.',
     hintMunicipality: 'Choose a parish to see its portrait. On a touch screen, zoom with two fingers.',
-    legendTitle: 'Quality tier: A / B / C',
-    legendLater: 'Parishes take the fill of their quality tier (A plain, B hatched, C cross-hatched) once you pick a municipality.',
+    legendTitle: 'Parish size (residents, INE)',
+    legendLater: 'Parishes take the fill of their size, by INE’s residents (over 10,000 plain; the fewer residents, the denser the hatching), once you pick a municipality.',
     list: 'View as a list',
     listCountry: 'Districts and autonomous regions',
     listRegion: (name: string) => `Municipalities: ${name}`,
@@ -175,7 +176,7 @@ const copy = {
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function PopulationMap({ locale, initialRegion, focusParish, onSelectParish, height = 560, className = '' }: PopulationMapProps) {
+export function PopulationMap({ locale, initialRegion, focusParish, onSelectParish, height = 560, bandNotes, className = '' }: PopulationMapProps) {
   const t = copy[locale];
   const uid = useId().replace(/:/g, '');
 
@@ -189,7 +190,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
   const [framed, setFramed] = useState<{ id: AzoresGroup; camera: Camera } | null>(null);
   /**
    * places.json (every parish, ~250 KB) is fetched only when something on the
-   * map needs it: a município's parishes (tier fills, readout), the reader
+   * map needs it: a município's parishes (band fills, readout), the reader
    * reaching for the map, or a parish to focus. A region page no longer
    * fetches it on arrival (UXM3-12); names fall back to the geometry's own.
    */
@@ -323,7 +324,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
 
   const apply = useCallback((next: Camera) => {
     if (viewport && cameraGroup.current) cameraGroup.current.setAttribute('transform', cameraTransform(next, viewport));
-    // The tier hatches keep their screen spacing while the camera moves.
+    // The band hatches keep their screen spacing while the camera moves.
     svgRef.current?.querySelectorAll('pattern[data-hatch]').forEach(pattern => pattern.setAttribute('patternTransform', hatchTransform(1 / next.k)));
   }, [viewport]);
 
@@ -640,8 +641,8 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
     const reach = Math.max(...parishShapes.map(s => Math.hypot(s.label[0] - centre[0], s.label[1] - centre[1])), 1e-6);
     return byName(parishShapes, s => s.name).map(shape => {
       const parish = parishByCode?.get(shape.code);
-      const tier = parish?.tier;
-      const fill = tierFill(tier, uid);
+      const band = parish?.sizeBand;
+      const fill = bandFill(band, uid);
       // Parishes arrive as a ripple from the middle of the município (decorative, 0–220 ms).
       const delay = Math.round((Math.hypot(shape.label[0] - centre[0], shape.label[1] - centre[1]) / reach) * 220);
       return (
@@ -656,7 +657,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
           vectorEffect="non-scaling-stroke"
           tabIndex={0}
           role={onSelectParish ? 'button' : 'link'}
-          aria-label={`${shape.name}${tier ? ` — ${t.tier(tier)}` : ''}${parish?.level === 'municipality' ? `, ${t.fallback.toLowerCase()}` : ''}`}
+          aria-label={`${shape.name}${band && SIZE_BAND_COPY[band] ? ` — ${t.band(band)}` : ''}${parish?.level === 'municipality' ? `, ${t.fallback.toLowerCase()}` : ''}`}
         />
       );
     });
@@ -862,7 +863,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
               >
-                <defs><TierPatterns uid={uid} scale={camera ? 1 / camera.k : 1} /></defs>
+                <defs><BandPatterns uid={uid} scale={camera ? 1 / camera.k : 1} /></defs>
                 <g ref={cameraGroup} transform={camera ? cameraTransform(camera, viewport) : undefined} id={`${uid}-plane`}>
                   <g id={`${uid}-land`}>{regionLayer}</g>
                   {insetFrames}
@@ -953,7 +954,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                         {t.residents}: <span className="fig">{formatCount(readout.parish.censusPopulation, locale)}</span>
                         <span className="text-graphite"> · {t.ine}</span>
                       </p>
-                      <TierLine parish={readout.parish} t={t} locale={locale} />
+                      <BandLine parish={readout.parish} t={t} locale={locale} note={bandNotes?.[readout.parish.sizeBand] ?? null} />
                     </>
                   )}
                   <div className="mt-1">{parishAction(readout.code, onSelectParish ? t.choose : t.open)}</div>
@@ -977,15 +978,15 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
               )}
             </div>
 
-            {/* The tier fills exist only once a município's parishes are drawn; before that the legend would explain nothing on screen. */}
+            {/* The band fills exist only once a município's parishes are drawn; before that the legend would explain nothing on screen. */}
             {view.level === 'municipality' ? (
               <div>
                 <p className="mb-1.5 text-[12px] text-graphite">{t.legendTitle}</p>
                 <ul className="flex flex-col gap-1.5 text-[12.5px] text-ink">
-                  {(['A', 'B', 'C'] as const).map(tier => (
-                    <li key={tier} className="flex items-center gap-2">
-                      <TierSwatch tier={tier} />
-                      <span>{t.tierLegend[tier]}</span>
+                  {[...SIZE_BAND_ORDER].reverse().map(band => (
+                    <li key={band} className="flex items-center gap-2">
+                      <BandSwatch band={band} />
+                      <span>{t.band(band)}</span>
                     </li>
                   ))}
                 </ul>
@@ -1022,7 +1023,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                         ? <button type="button" onClick={() => chooseParish(parish.code)} className="min-h-11 text-left text-ink underline underline-offset-4">{parish.name}</button>
                         : <a href={parishHref(parish.code, locale)} className="inline-flex min-h-11 items-center text-ink underline underline-offset-4">{parish.name}</a>}
                       <span className="shrink-0 text-right text-[12px] text-graphite">
-                        {t.tier(parish.tier)}{parish.level === 'municipality' ? ` · ${t.fallback}` : ''}
+                        {SIZE_BAND_COPY[parish.sizeBand] ? t.band(parish.sizeBand) : ''}{parish.level === 'municipality' ? ` · ${t.fallback}` : ''}
                         <span className="block tabular-nums">{t.residents}: {formatCount(parish.censusPopulation, locale)}</span>
                       </span>
                     </li>
@@ -1051,22 +1052,26 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
 }
 
 /**
- * The parish's tier in one plain line, with what it means in full behind a
- * disclosure (PUB3-03: the long tier C sentence pushed the parish's link down);
- * município figures are named only when the parish actually falls back.
+ * The parish's size band in one plain line, with the release's note for it
+ * behind a disclosure (PUB3-03: a long note would push the parish's link
+ * down); município figures are named only when the parish actually falls
+ * back. places.json carries no error, so the readout shows none: the parish
+ * page does.
  */
-function TierLine({ parish, t, locale }: { parish: Parish; t: (typeof copy)['pt'] | (typeof copy)['en']; locale: 'pt' | 'en' }) {
+function BandLine({ parish, t, locale, note }: { parish: Parish; t: (typeof copy)['pt'] | (typeof copy)['en']; locale: 'pt' | 'en'; note: string | null }) {
   const fallback = parish.level === 'municipality';
+  const known = Boolean(SIZE_BAND_COPY[parish.sizeBand]);
   return (
     <div className="mt-2 space-y-1">
       <div className="flex flex-wrap items-center gap-1.5">
-        <QualityBadge kind={parish.tier} locale={locale} className="text-sm" />
+        {known && <QualityBadge kind={parish.sizeBand} locale={locale} className="text-sm" />}
         {fallback && <QualityBadge kind="municipality" locale={locale} label={t.fallback} className="text-sm" />}
-        <span className="text-[12.5px] text-graphite">{t.tierShort[parish.tier]}</span>
       </div>
-      <Disclosure summary={t.tierWhy(parish.tier)}>
-        <p className="pb-1 text-[12.5px] leading-relaxed text-graphite">{tierMeaningFor(parish.tier, parish.publicationPopulation, parish.censusPopulation)[locale]}</p>
-      </Disclosure>
+      {known && note && (
+        <Disclosure summary={t.bandWhy}>
+          <p className="pb-1 text-[12.5px] leading-relaxed text-graphite">{note}</p>
+        </Disclosure>
+      )}
       {fallback && <p className="text-[12.5px] leading-relaxed text-graphite">{t.fallbackLong(parish.municipalityName)}</p>}
     </div>
   );

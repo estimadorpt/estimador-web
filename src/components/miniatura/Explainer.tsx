@@ -116,8 +116,8 @@ export function FitSection({ locale }: { locale: Locale }) {
         </p>
         <p className="mt-4 text-base leading-relaxed text-ink">
           {pt
-            ? `Trinta agregados tirados ao acaso ficavam a ${people(far)} da tabela; os trinta do bairro, escolhidos para ela, ficam a ${near}. Na população publicada, o ajuste é feito freguesia a freguesia, com várias tabelas do INE ao mesmo tempo (idade, estado civil, escolaridade, trabalho, entre outras), e corre uma só vez: cada número publicado é uma execução do modelo, sem margem. O nível de qualidade de cada freguesia (A, B ou C) diz quão perto ficou das suas tabelas.`
-            : `Thirty households drawn at random were ${people(far)} away from the table; the neighbourhood’s thirty, chosen for it, are ${near} away. In the published population the fit is done parish by parish, against several of INE’s tables at once (age, marital status, education, work, among others), and it runs once: every published figure is one model run, with no margin. Each parish’s quality tier (A, B or C) says how close it came to its tables.`}
+            ? `Trinta agregados tirados ao acaso ficavam a ${people(far)} da tabela; os trinta do bairro, escolhidos para ela, ficam a ${near}. Na população publicada, o ajuste é feito freguesia a freguesia, com várias tabelas do INE ao mesmo tempo (idade, estado civil, escolaridade, trabalho, entre outras), e corre uma só vez: cada número publicado é uma execução do modelo, sem margem. O erro típico de cada freguesia, mostrado na sua página, diz quão perto ficou das suas tabelas.`
+            : `Thirty households drawn at random were ${people(far)} away from the table; the neighbourhood’s thirty, chosen for it, are ${near} away. In the published population the fit is done parish by parish, against several of INE’s tables at once (age, marital status, education, work, among others), and it runs once: every published figure is one model run, with no margin. Each parish’s typical error, shown on its page, says how close it came to its tables.`}
         </p>
       </div>
     </section>
@@ -133,14 +133,14 @@ export function BuildSteps({ locale }: { locale: Locale }) {
       ['Gerar candidatos e ajustá-los às tabelas do INE.', 'Para cada freguesia, o modelo gera milhares de agregados possíveis e dá mais peso aos que fazem as contagens bater com as tabelas que o INE publicou para ela: quantas pessoas em cada idade, em cada nível de escolaridade, em casas de cada tamanho. É o ajuste da tabela acima, com muitas tabelas ao mesmo tempo.'],
       ['Escolher agregados inteiros.', 'Dos candidatos escolhem-se agregados inteiros, como as casas do bairro: ninguém fica dividido.'],
       ['Acrescentar quem vive em lares.', 'As pessoas em lares e noutros alojamentos coletivos entram a partir das contagens do INE.'],
-      ['Publicar com o nível de qualidade.', 'Cada coluna publicada tem um significado declarado, e cada freguesia sai com um nível (A, B ou C), que junta quão perto ficou das tabelas e o número de residentes.'],
+      ['Publicar com a dimensão e o erro.', 'Cada coluna publicada tem um significado declarado, e cada freguesia sai com a sua dimensão, pelos residentes do INE, e o seu erro típico, quão perto ficou das tabelas.'],
     ]
     : [
       ['Learn the combinations.', 'A model learns, from the 2021 Census public-use sample, which people and households tend to occur together: ages, education, work, who lives with whom.'],
       ['Generate candidates and fit them to INE’s tables.', 'For each parish the model generates thousands of possible households and gives more weight to those that make the counts match the tables INE published for it: how many people of each age, each education level, in homes of each size. It is the fit in the table above, with many tables at once.'],
       ['Draw whole households.', 'Whole households are drawn from the candidates, like the homes in the neighbourhood: nobody is split.'],
       ['Add the residents of care homes.', 'People in care homes and other collective quarters are added from INE’s counts.'],
-      ['Publish with a quality tier.', 'Every published column has a declared meaning, and each parish comes out with a tier (A, B or C), which combines how close it came to the tables and the number of residents.'],
+      ['Publish with the size and the error.', 'Every published column has a declared meaning, and each parish comes out with its size, by INE’s residents, and its typical error, how close it came to the tables.'],
     ];
   return (
     <section aria-labelledby="mini-passos" className="mt-14">

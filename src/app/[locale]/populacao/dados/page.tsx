@@ -7,13 +7,13 @@ import { Action } from '@/components/brand/Action';
 import { QualityBadge } from '@/components/population/QualityBadge';
 import { PopulationSectionNav } from '@/components/population/SectionNav';
 import { PopulationUnavailable, Section } from '@/components/population/quality/parts';
-import { CONSTRAINT_LABEL, GITHUB_PUBLISHED, INTENDED_USES, NON_USES, SUPERSEDED, formatCount, formatDay, generatedGap } from '@/components/population/quality/copy';
+import { CONSTRAINT_LABEL, GITHUB_PUBLISHED, INTENDED_USES, NON_USES, formatCount, superseded, formatDay, generatedGap } from '@/components/population/quality/copy';
 import { ColumnDictionary, PROVENANCE_CODES } from '@/components/population/data/ColumnDictionary';
 import { DESCRIPTION_OVERRIDES } from '@/components/population/data/dictionary';
 import { CopyButton } from '@/components/population/data/CopyButton';
 import { formatBytes } from '@/components/population/data/format';
 import { LICENCE_URL, POPULATION_DOWNLOADS, POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
-import { HONESTY, type Locale } from '@/lib/population/labels';
+import { HONESTY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
 import { SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { loadPopulationMeta, loadPopulationPlaces, loadPopulationRelease } from '@/lib/utils/population-data-loader';
@@ -51,8 +51,12 @@ const FILE_COPY: Record<string, { pt: string; en: string }> = {
   // From v1.2: the layer files beside the population, one row per person, joined on
   // (freguesia, synthetic_hh_id, person_row). Listed only once the release ships them.
   census_facts: {
-    pt: 'Factos dos Censos: origem, migração e escola, cinco sorteios por pessoa (Parquet).',
-    en: 'Census facts: origin, migration and schooling, five draws per person (Parquet).',
+    pt: 'Factos dos Censos: origem, migração e escola, um valor por pessoa, o primeiro de cinco sorteios (Parquet). Os números das páginas de freguesia são a média dos cinco e estão no ficheiro por freguesia. Contados neste ficheiro, diferem deles, em regra, menos de meio ponto percentual, mas vários pontos em freguesias pequenas (até 12 na residência em 2019).',
+    en: 'Census facts: origin, migration and schooling, one value per person, the first of five draws (Parquet). The parish pages show the mean of the five, which is in the parish file. Counted in this file, they usually differ from it by under half a percentage point, but by several points in small parishes (up to 12 for residence in 2019).',
+  },
+  census_facts_parish: {
+    pt: 'Factos dos Censos por freguesia: a percentagem de cada categoria em cada freguesia, com o mínimo e o máximo dos cinco sorteios (Parquet).',
+    en: 'Census facts by parish: each category’s share in each parish, with the lowest and highest of the five draws (Parquet).',
   },
   income: { pt: 'Rendimento bruto declarado em 2021, por pessoa (Parquet).', en: 'Gross income declared for 2021, per person (Parquet).' },
   vote: {
@@ -83,16 +87,16 @@ const QUALITY_COLUMNS: Array<{ name: string; source: QualitySource; meaning: { p
   { name: 'district, nuts2', source: 'geographic', meaning: { pt: 'Distrito (2 dígitos) e região NUTS II de 2013 (corrigida na 1.0.3).', en: 'District (2 digits) and 2013 NUTS II region (corrected in 1.0.3).' } },
   { name: 'population', source: 'generated', meaning: { pt: 'Pessoas geradas na freguesia, incluindo quem vive em alojamentos coletivos. Somadas, dão as pessoas da versão.', en: 'People generated in the parish, residents of collective quarters included. Summed, they give the release’s persons.' } },
   { name: 'census_population', source: 'ine', meaning: { pt: 'Residentes segundo o INE (o total da tabela por sexo e idade dos Censos 2021). É a contagem que o site mostra como «residentes (INE)».', en: 'Residents according to INE (the total of the 2021 Census sex × age table). It is the count the site shows as “residents (INE)”.' } },
-  { name: 'publication_population', source: 'evaluation', meaning: { pt: 'A menor das duas contagens anteriores: é a que decide os limiares de 500 e 2 000 residentes dos níveis. population e census_population não coincidem em todas as freguesias (a população gerada não reproduz exatamente o total do INE; os números estão abaixo da tabela); o pacote não regista a razão freguesia a freguesia.', en: 'The smaller of the two counts above: it decides the tiers’ 500 and 2,000-resident thresholds. population and census_population do not agree in every parish (the generated population does not reproduce INE’s total exactly; the figures are under the table); the package does not record the reason parish by parish.' } },
-  { name: 'n_households', source: 'generated', meaning: { pt: 'Agregados gerados, contando cada alojamento coletivo como um. Não é a contagem de agregados privados do INE.', en: 'Generated households, counting each collective living quarter as one. It is not INE’s count of private households.' } },
-  { name: 'n_institutional_persons', source: 'generated', meaning: { pt: 'Pessoas em alojamentos coletivos, acrescentadas a partir das contagens do INE.', en: 'People in collective living quarters, appended from INE’s counts.' } },
+  { name: 'publication_population', source: 'evaluation', meaning: { pt: 'A menor das duas contagens anteriores. Desde a versão 1.2 não decide nada: a dimensão usa a contagem do INE. population e census_population não coincidem em todas as freguesias (a população gerada não reproduz exatamente o total do INE; os números estão abaixo da tabela); o pacote não regista a razão freguesia a freguesia.', en: 'The smaller of the two counts above. From release 1.2 it decides nothing: the size band uses INE’s count. population and census_population do not agree in every parish (the generated population does not reproduce INE’s total exactly; the figures are under the table); the package does not record the reason parish by parish.' } },
+  { name: 'n_households', source: 'generated', meaning: { pt: 'Agregados privados gerados mais uma unidade por cada residente de um alojamento coletivo. Os agregados privados são n_households menos n_institutional_persons.', en: 'Generated private households plus one unit for each resident of a collective living quarter. Private households are n_households less n_institutional_persons.' } },
+  { name: 'n_institutional_persons', source: 'generated', meaning: { pt: 'Pessoas em alojamentos coletivos, geradas com o resto da população e iguais às contagens do INE.', en: 'People in collective living quarters, generated with the rest of the population and equal to INE’s counts.' } },
   { name: 'pct_children_u15', source: 'generated', meaning: { pt: 'Proporção (de 0 a 1) de pessoas geradas com menos de 15 anos.', en: 'Share (from 0 to 1) of generated people under 15.' } },
-  { name: 'quality_tier', source: 'evaluation', meaning: { pt: 'Nível de qualidade: A, B ou C.', en: 'Quality tier: A, B or C.' } },
-  { name: 'person_srmse_median', source: 'evaluation', meaning: { pt: 'Erro típico da freguesia: a mediana dos 12 erros (SRMSE) das tabelas de pessoas do ajuste, um por tabela (0 seria igual às tabelas). É o primeiro critério dos níveis. Não é o «erro do ajuste» do gráfico por tamanho da página de qualidade, que junta todas as células das 12 tabelas: as medianas por classe dos dois não coincidem.', en: 'The parish’s typical error: the median of the 12 errors (SRMSE) of the fitted person tables, one per table (0 would match the tables). It is the tiers’ first criterion. It is not the “fit error” in the quality page’s chart by size, which pools all the cells of the 12 tables: the two give different medians per band.' } },
-  { name: 'worst_constraint, worst_constraint_srmse', source: 'evaluation', meaning: { pt: 'A tabela de pessoas com o maior erro e esse erro (o segundo critério dos níveis), contando também a idade ano a ano. Na maior parte das freguesias é a idade ano a ano (srmse_p_age_single). Que tabela é cada código: abaixo da tabela.', en: 'The person table with the largest error, and that error (the tiers’ second criterion), single-year age included. In most parishes it is single-year age (srmse_p_age_single). Which table each code is: under the table.' } },
-  { name: 'suppression_reason', source: 'release', meaning: { pt: 'Vazio em todas as freguesias: nenhuma é suprimida.', en: 'Empty for every parish: none is suppressed.' } },
-  { name: 'fallback_geography', source: 'release', meaning: { pt: 'Nas freguesias de nível C, o código do concelho, para quem preferir agregar ao concelho. O site não o usa: todas as freguesias respondem com os seus próprios números.', en: 'For tier C parishes, the municipality code, for readers who prefer to aggregate to it. The site does not use it: every parish answers with its own figures.' } },
-  { name: 'engine, model_version, run_date', source: 'release', meaning: { pt: 'O gerador usado (engine), a versão do modelo e a data da execução.', en: 'The engine, the model version and the run date.' } },
+  { name: 'size_band, size_band_label', source: 'ine', meaning: { pt: 'A dimensão da freguesia, pelos residentes do INE: lt_500 (menos de 500), 500_2k (500 a 1 999), 2k_10k (2 000 a 10 000) ou gt_10k (mais de 10 000), e a mesma classe escrita («<500», «500–2k»…). Substitui a classificação A, B ou C das versões 1.0.', en: 'The parish’s size band, by INE’s residents: lt_500 (under 500), 500_2k (500 to 1,999), 2k_10k (2,000 to 10,000) or gt_10k (over 10,000), and the same band written out (“<500”, “500–2k”…). It replaces the A, B or C grading of the 1.0 releases.' } },
+  { name: 'reliability_note_pt, reliability_note_en', source: 'evaluation', meaning: { pt: 'O que a dimensão quer dizer para ler os números, em português e em inglês, igual em todas as freguesias da mesma dimensão, com o erro típico medido nesta versão. É o texto que o site mostra em cada freguesia.', en: 'What the size band means for reading the figures, in Portuguese and English, the same for every parish of a band, with the typical error measured in this release. It is the text the site shows on each parish.' } },
+  { name: 'person_srmse_median', source: 'evaluation', meaning: { pt: 'Erro típico da freguesia: a mediana dos 12 erros (SRMSE) das tabelas de pessoas do ajuste, um por tabela (num erro, 0 é ser igual à sua tabela; o site escreve 0,017 como 1,7% de uma célula média); vazio se a freguesia não foi avaliada. Uma só execução: não serve para ordenar freguesias. É o «erro do ajuste» do gráfico por tamanho da página de qualidade, que mostra a sua mediana em cada classe.', en: 'The parish’s typical error: the median of the 12 errors (SRMSE) of the fitted person tables, one per table (an error of 0 matches its table; the site writes 0.017 as 1.7% of an average cell); empty if the parish was not scored. A single run: it cannot rank parishes. It is the “fit error” in the quality page’s chart by size, which shows its median in each band.' } },
+  { name: 'worst_constraint, worst_constraint_srmse', source: 'evaluation', meaning: { pt: 'A tabela de pessoas com o maior erro entre as mesmas 12, e esse erro. Que tabela é cada código: abaixo da tabela.', en: 'The person table with the largest error among the same 12, and that error. Which table each code is: under the table.' } },
+  { name: 'published, suppression_reason', source: 'release', meaning: { pt: 'Se a freguesia está nos microdados (true em todas: nenhuma é suprimida) e, quando não está, porquê (vazio em todas).', en: 'Whether the parish is in the microdata (true for every one: none is suppressed) and, when it is not, why (empty for every one).' } },
+  { name: 'engine, model_version, run_date', source: 'release', meaning: { pt: 'O gerador usado (engine), a versão do modelo e o dia em que a execução nacional começou (acabou no dia da versão).', en: 'The engine, the model version and the day the national run began (it ended on the release’s date).' } },
 ];
 
 function Code({ children, label }: { children: string; label: string }) {
@@ -154,7 +158,7 @@ JOIN '${householdsFile}' AS h
   USING (freguesia, synthetic_hh_id)
 WHERE p.freguesia = '060318'
   -- ${pt ? 'só agregados privados, como no site: os alojamentos coletivos' : 'private households only, as on the site: collective quarters'}
-  -- ${pt ? '(is_institutional = 1) contam como um agregado e quase todos caem em «5»' : '(is_institutional = 1) count as one household and almost all fall under "5"'}
+  -- ${pt ? '(is_institutional = 1) têm uma linha por residente e cairiam todos em «1»' : '(is_institutional = 1) have one row per resident and would all fall under "1"'}
   AND h.is_institutional = 0
 GROUP BY h.hh_size_bin
 ORDER BY h.hh_size_bin;`;
@@ -233,14 +237,14 @@ sha256sum checksums.sha256`;
                 // What the hash identifies, and that it cannot be looked up yet (PRO3-11).
                 [pt ? 'Código' : 'Code', <span key="c">{pt ? 'Versão do código que gerou os ficheiros: ' : 'Version of the code that produced the files: '}<span className="font-mono text-[13px]">{release.code_commit.slice(0, 7)}</span>{pt ? ' (o repositório ainda não é público).' : ' (the repository is not public yet).'}</span>],
                 [pt ? 'Versões anteriores' : 'Previous releases', <>
-                  {pt ? 'A 1.0.3 substituiu três versões datadas de 5 de outubro (a 1.0.2 nunca chegou ao GitHub); a população gerada é a mesma em todas. ' : '1.0.3 replaced three releases dated 5 October (1.0.2 never reached GitHub); the generated population is the same in all of them. '}
+                  {pt ? 'A 1.2.0 substituiu a 1.0.3, de 5 de outubro de 2026, com uma população gerada de novo. ' : '1.2.0 replaced 1.0.3, of 5 October 2026, with a population generated anew. '}
                   {/* The history, said once on the site (UXD-24): the other trust pages link here. */}
                   <Disclosure className="mt-2" summary={pt ? 'O que mudou entre as versões' : 'What changed between releases'}>
                     <p className="mt-1">
-                      {SUPERSEDED[locale]}{' '}
+                      {superseded(meta.recipe_order)[locale]}{' '}
                       {pt
-                        ? <>Os ficheiros das versões 1.0.0 e 1.0.1 continuam no GitHub, como registo, na <a className={link} href={POPULATION_DOWNLOADS.releases}>lista de versões</a>; a 1.0.2 não chegou a ser publicada lá.</>
-                        : <>The files of releases 1.0.0 and 1.0.1 stay on GitHub, as a record, in the <a className={link} href={POPULATION_DOWNLOADS.releases}>list of releases</a>; 1.0.2 was never published there.</>}
+                        ? <>Os ficheiros das versões 1.0.0, 1.0.1 e 1.0.3 continuam no GitHub, como registo, na <a className={link} href={POPULATION_DOWNLOADS.releases}>lista de versões</a>; a 1.0.2 e a 1.1 não chegaram a ser publicadas lá.</>
+                        : <>The files of releases 1.0.0, 1.0.1 and 1.0.3 stay on GitHub, as a record, in the <a className={link} href={POPULATION_DOWNLOADS.releases}>list of releases</a>; 1.0.2 and 1.1 were never published there.</>}
                     </p>
                   </Disclosure>
                 </>],
@@ -278,11 +282,15 @@ sha256sum checksums.sha256`;
             <Section id="unidades" title={pt ? 'O que é cada linha' : 'What each row is'} lede={<p>{HONESTY.synthetic[locale]}</p>}>
               <Facts rows={[
                 [pt ? 'Pessoas' : 'Persons', pt
-                  ? `${formatCount(release.counts.persons, locale)} linhas, uma por pessoa gerada, incluindo quem vive em alojamentos coletivos (is_institutional = 1, registos parciais).`
-                  : `${formatCount(release.counts.persons, locale)} rows, one per generated person, including residents of collective quarters (is_institutional = 1, partial records).`],
+                  ? `${formatCount(release.counts.persons, locale)} linhas, uma por pessoa gerada, incluindo quem vive em alojamentos coletivos (is_institutional = 1).`
+                  : `${formatCount(release.counts.persons, locale)} rows, one per generated person, including residents of collective quarters (is_institutional = 1).`],
                 [pt ? 'Agregados' : 'Households', pt
-                  ? `${formatCount(release.counts.households, locale)} linhas, uma por agregado gerado. Cada alojamento coletivo conta como um agregado (is_institutional = 1). As perguntas do site sobre agregados contam só os agregados privados (is_institutional = 0).`
-                  : `${formatCount(release.counts.households, locale)} rows, one per generated household. Each collective living quarter counts as one household (is_institutional = 1). The site’s household questions count private households only (is_institutional = 0).`],
+                  ? (release.counts.collective_residents != null && release.counts.private_households != null
+                    ? `${formatCount(release.counts.households, locale)} linhas: ${formatCount(release.counts.private_households, locale)} agregados privados gerados (is_institutional = 0) e uma linha por cada um dos ${formatCount(release.counts.collective_residents, locale)} residentes gerados em alojamentos coletivos (is_institutional = 1). As perguntas do site sobre agregados contam só os agregados privados.`
+                    : `${formatCount(release.counts.households, locale)} linhas, uma por agregado gerado. Cada alojamento coletivo conta como um agregado (is_institutional = 1). As perguntas do site sobre agregados contam só os agregados privados (is_institutional = 0).`)
+                  : (release.counts.collective_residents != null && release.counts.private_households != null
+                    ? `${formatCount(release.counts.households, locale)} rows: ${formatCount(release.counts.private_households, locale)} generated private households (is_institutional = 0) and one row for each of the ${formatCount(release.counts.collective_residents, locale)} generated residents of collective quarters (is_institutional = 1). The site’s household questions count private households only.`
+                    : `${formatCount(release.counts.households, locale)} rows, one per generated household. Each collective living quarter counts as one household (is_institutional = 1). The site’s household questions count private households only (is_institutional = 0).`)],
                 [pt ? 'Ligação' : 'Join', pt
                   ? 'Pessoas e agregados ligam-se por (freguesia, synthetic_hh_id): o identificador do agregado só é único dentro de cada freguesia.'
                   : 'Persons and households join on (freguesia, synthetic_hh_id): the household id is unique only within a parish.'],
@@ -292,8 +300,8 @@ sha256sum checksums.sha256`;
             <Section id="geografia" title={pt ? 'Geografia' : 'Geography'}>
               <Facts rows={[
                 [pt ? 'Freguesias' : 'Parishes', pt
-                  ? `${formatCount(release.counts.parishes_published, locale)} freguesias publicadas, nenhuma suprimida pelo tamanho. As pequenas levam um nível de qualidade em vez de serem retiradas.`
-                  : `${formatCount(release.counts.parishes_published, locale)} parishes published, none suppressed for size. Small ones carry a quality tier instead of being withheld.`],
+                  ? `${formatCount(release.counts.parishes_published, locale)} freguesias publicadas, nenhuma suprimida pelo tamanho. As pequenas levam a nota da sua dimensão e o seu erro em vez de serem retiradas.`
+                  : `${formatCount(release.counts.parishes_published, locale)} parishes published, none suppressed for size. Small ones carry their size band’s note and their error instead of being withheld.`],
                 [pt ? 'Códigos' : 'Codes', pt
                   ? 'Códigos DICOFRE de 6 caracteres da CAOP 2021 (as freguesias dos Censos 2021). Oito códigos de Barcelos têm letras (0302FA a 0302FH): lê a coluna como texto, não como número. Junta tabelas pelo código (municipio), nunca pelo nome: os nomes do pacote vêm da geografia dos Censos 2021 do INE (por exemplo, «Calheta (R.A.M.)» e «Lagoa (R.A.A.)») e diferem dos do site (CAOP 2021), onde há dois concelhos chamados Lagoa.'
                   : '6-character DICOFRE codes from CAOP 2021 (the 2021 Census parishes). Eight Barcelos codes contain letters (0302FA to 0302FH): read the column as text, not as a number. Join tables on the code (municipio), never on the name: the package’s names come from INE’s 2021 Census geography (for example “Calheta (R.A.M.)” and “Lagoa (R.A.A.)”) and differ from the site’s (CAOP 2021), where two municipalities are called Lagoa.'],
@@ -344,8 +352,8 @@ sha256sum checksums.sha256`;
               <h3 className="mt-8 text-[19px] leading-6 text-ink">{pt ? 'Primeiros passos' : 'First steps'}</h3>
               <p className="mt-2 max-w-3xl leading-relaxed text-graphite">
                 {pt
-                  ? 'Três exemplos que ligam pessoas a agregados; o último reproduz um cartão do site. Como nas perguntas do site sobre agregados, ficam só os agregados privados (is_institutional = 0). Se publicares tabelas feitas com estes dados, segue as regras do site: diz o nível de qualidade de cada freguesia, lê com mais cuidado as categorias com poucas pessoas e as freguesias de nível C, e não faças ordenações nem comparações «mais do que» a partir de uma única execução.'
-                  : 'Three examples that join persons to households; the last one reproduces a card on the site. As in the site’s household questions, they keep private households only (is_institutional = 0). If you publish tables made from these data, follow the site’s rules: state each parish’s quality tier, read categories with few people and tier C parishes with more care, and make no rankings or “more than” comparisons from a single run.'}
+                  ? 'Três exemplos que ligam pessoas a agregados; o último reproduz um cartão do site. Como nas perguntas do site sobre agregados, ficam só os agregados privados (is_institutional = 0). Se publicares tabelas feitas com estes dados, segue as regras do site: diz a dimensão de cada freguesia e a sua nota, lê com mais cuidado as categorias com poucas pessoas e as freguesias pequenas, e não faças ordenações nem comparações «mais do que» a partir de uma única execução, nem pelo erro típico.'
+                  : 'Three examples that join persons to households; the last one reproduces a card on the site. As in the site’s household questions, they keep private households only (is_institutional = 0). If you publish tables made from these data, follow the site’s rules: state each parish’s size band and its note, read categories with few people and small parishes with more care, and make no rankings or “more than” comparisons from a single run, by the typical error included.'}
               </p>
               {/* Stacked, full width: side by side the longer lines were clipped with no cue that they scroll. */}
               <div className="mt-4 grid gap-4">
@@ -359,8 +367,8 @@ sha256sum checksums.sha256`;
               id="dicionario"
               title={pt ? 'As colunas' : 'The columns'}
               lede={<p>{pt
-                ? <>O dicionário de colunas do ficheiro de metadados, em inglês, como lá está, com duas diferenças. Em {formatCount(revisedColumns, locale)} colunas, marcadas «texto revisto pelo site», a descrição foi reescrita: ou remetia para documentos internos, ou dizia o contrário da ficha do modelo e dos dados (por exemplo, que o ramo de atividade e a profissão são ajustados por freguesia, quando não são); onde os dois diferem, vale a do site, e o texto original continua no ficheiro. E três colunas de códigos (setor de atividade, escolaridade em cinco níveis e nuts2) não têm mapa de etiquetas em <code className="font-mono text-[13px]">label_maps</code>: o site dá-o aqui. As restantes etiquetas estão nesse mesmo ficheiro, em <code className="font-mono text-[13px]">label_maps</code>.</>
-                : <>The metadata file’s column dictionary, as it stands there, with two differences. In {formatCount(revisedColumns, locale)} columns, marked “wording revised by the site”, the description was rewritten: it either pointed to internal documents or said the opposite of the model card and the data (for example, that industry and occupation are fitted per parish, when they are not); where the two differ, the site’s holds, and the original text stays in the file. And three code columns (activity sector, five-level education and nuts2) have no map in <code className="font-mono text-[13px]">label_maps</code>: the site gives it here. The other labels are in that same file, under <code className="font-mono text-[13px]">label_maps</code>.</>}</p>}
+                ? <>O dicionário de colunas do ficheiro de metadados, em inglês, como lá está, com duas diferenças. Em {formatCount(revisedColumns, locale)} colunas, marcadas «texto revisto pelo site», a descrição foi reescrita: ou remetia para documentos internos, ou dizia o contrário da ficha do modelo e dos dados; onde os dois diferem, vale a do site, e o texto original continua no ficheiro. Uma coluna de códigos, o grande grupo de profissões, não tem mapa em <code className="font-mono text-[13px]">label_maps</code>: o site dá-o aqui. As restantes etiquetas estão nesse mesmo ficheiro, em <code className="font-mono text-[13px]">label_maps</code>.</>
+                : <>The metadata file’s column dictionary, as it stands there, with two differences. In {formatCount(revisedColumns, locale)} columns, marked “wording revised by the site”, the description was rewritten: it either pointed to internal documents or said the opposite of the model card and the data; where the two differ, the site’s holds, and the original text stays in the file. One code column, the major occupation group, has no map in <code className="font-mono text-[13px]">label_maps</code>: the site gives it here. The other labels are in that same file, under <code className="font-mono text-[13px]">label_maps</code>.</>}</p>}
             >
               <h3 className="text-base font-semibold text-ink">{pt ? 'De onde vem cada coluna' : 'Where each column comes from'}</h3>
               <dl className="mt-3 grid gap-x-6 gap-y-3 md:grid-cols-2">
@@ -380,14 +388,14 @@ sha256sum checksums.sha256`;
               id="qualidade"
               title={pt ? 'A qualidade de cada freguesia' : 'Each parish’s quality'}
               lede={<p>{pt
-                ? 'O ficheiro de qualidade tem uma linha por freguesia, com a sua população de publicação e o seu nível. Lê-o antes de usar uma freguesia isolada: abaixo de 500 residentes nenhuma chega ao nível A ou B.'
-                : 'The quality file has one row per parish, with its publication population and its tier. Read it before using a single parish on its own: below 500 residents none reaches tier A or B.'}</p>}
+                ? 'O ficheiro de qualidade tem uma linha por freguesia, com a sua dimensão, a nota dessa dimensão e o seu erro típico. Lê-o antes de usar uma freguesia isolada: abaixo de 500 residentes, cada pessoa pesa muito.'
+                : 'The quality file has one row per parish, with its size band, that band’s note and its typical error. Read it before using a single parish on its own: under 500 residents, each person weighs a lot.'}</p>}
             >
               <ul className="flex flex-wrap gap-x-8 gap-y-3">
-                {(['A', 'B', 'C'] as const).map(tier => (
-                  <li key={tier} className="flex items-baseline gap-2 border-t border-ink pt-2 pr-4">
-                    <QualityBadge kind={tier} locale={locale} />
-                    <span className="text-sm tabular-nums text-graphite"><span className="fig text-ink">{formatCount(meta.counts.tiers[tier], locale)}</span> {pt ? 'freguesias' : 'parishes'}</span>
+                {SIZE_BAND_ORDER.map(band => (
+                  <li key={band} className="flex items-baseline gap-2 border-t border-ink pt-2 pr-4">
+                    <QualityBadge kind={band} locale={locale} />
+                    <span className="text-sm tabular-nums text-graphite"><span className="fig text-ink">{formatCount(meta.counts.size_bands?.[band] ?? 0, locale)}</span> {pt ? 'freguesias' : 'parishes'}</span>
                   </li>
                 ))}
               </ul>

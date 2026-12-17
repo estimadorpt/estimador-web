@@ -20,7 +20,7 @@ export function headingSlug(node: ReactNode): string | undefined {
  */
 export const METHODOLOGY_ANCHORS = {
   fitted: { pt: 'campos-ajustados-e-campos-derivados', en: 'fitted-fields-and-derived-fields' },
-  tiers: { pt: 'todas-as-freguesias-respondem-com-um-nivel-de-qualidade', en: 'every-parish-answers-with-a-quality-tier' },
+  sizeBands: { pt: 'todas-as-freguesias-respondem-com-a-sua-dimensao-e-o-seu-erro', en: 'every-parish-answers-with-its-size-and-its-error' },
   cite: { pt: 'como-citar', en: 'how-to-cite' },
 } as const;
 
@@ -39,6 +39,25 @@ const RECIPE_FIELD: Record<string, string> = {
   elders_alone: 'living_alone',
   who_lives_alone: 'living_alone',
   multigenerational: 'multigenerational',
+  // v1.2's questions: each opens the row of the field it reads (meta.provenance.fields).
+  nationality: 'nationality_group',
+  marital: 'marital_status_code',
+  income_source: 'income_source_code',
+  sitprof: 'sitprof_code',
+  occupation: 'occupation_major',
+  industry: 'industry_section',
+  work_place: 'work_location_type',
+  transport: 'transport_mode',
+  tenure: 'hh_tenure_code',
+  rooms: 'hh_rooms_bin',
+  building_period: 'building_period_code',
+  accessibility: 'accessibility_code',
+  lived_abroad: 'lived_abroad',
+  literate: 'literate',
+  birthplace: 'birthplace',
+  residence_2019: 'residence_2019',
+  school_attendance: 'school_attendance',
+  income: 'income_band',
 };
 
 export function methodologyAnchorForRecipe(recipe: string, locale: 'pt' | 'en'): string {

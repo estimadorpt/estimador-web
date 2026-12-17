@@ -133,7 +133,7 @@ export function ShareTools({ model, url, title, locale }: { model: ShareCardMode
             <ul>
               {model.facts.map(fact => <li key={fact.label}>{fact.text}</li>)}
             </ul>
-            {(model.scopeNote ?? model.tierNote) && <p>{model.scopeNote ?? model.tierNote}</p>}
+            {(model.scopeNote ?? model.bandNote) && <p>{model.scopeNote ?? model.bandNote}</p>}
             <p>{model.honesty}</p>
             <p>{model.attribution}</p>
             <p>{model.footer}</p>

@@ -8,8 +8,8 @@ import { BRAND } from '@/lib/brand';
 import { formatCount } from '@/lib/population/format';
 import { CLUE_COUNT, formatCountdown, msUntilNextLisbonMidnight, type GameRecord, type GameStats, type ShareMessage } from '@/lib/population/game';
 import { regionTitle, type Parish } from '@/lib/population/places';
-import { tierMeaningFor, type Locale } from '@/lib/population/labels';
-import type { GameIndex } from '@/types/population';
+import { type Locale } from '@/lib/population/labels';
+import type { GameIndex, SizeBand } from '@/types/population';
 import { ParishLink } from '../ParishLink';
 import { QualityBadge } from '../QualityBadge';
 import { ofMunicipality } from '../parish/place-words';
@@ -20,18 +20,21 @@ const SECONDARY = 'inline-flex min-h-12 items-center justify-center gap-2 border
 
 /**
  * The end of a game: the parish named, then straight away the share button and
- * a link to its portrait (UXD3-13, PUB3-03), then its quality tier in one plain
- * line with the meaning behind "Porquê?", then the map with the four (the
+ * a link to its portrait (UXD3-13, PUB3-03), then its size band in one plain
+ * line with the release's note behind "O que quer dizer?", then the map with the four (the
  * answer ringed, the wrong picks crossed) and the player's stats.
  * "Copied" shows in the share button itself, where the reader is looking (PUB3-08).
  */
-export function EndPanel({ record, answer, choices, ruledOut, tier, errors, stats, share, index, locale, practice, onReplay }: {
+export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote, errors, stats, share, index, locale, practice, onReplay }: {
   record: GameRecord;
   answer: Parish;
   /** The four, in the order of the list. */
   choices: Parish[];
   ruledOut: ReadonlySet<string>;
-  tier: 'A' | 'B' | 'C';
+  /** The answer's size band (its game entry's `size_band`). */
+  sizeBand: SizeBand;
+  /** The release's note for that band (meta.size_bands), in the reader's language; null when the release has none. */
+  bandNote: string | null;
   errors: number;
   stats: GameStats;
   share: ShareMessage;
@@ -105,14 +108,15 @@ export function EndPanel({ record, answer, choices, ruledOut, tier, errors, stat
             <pre className="mt-2 whitespace-pre-wrap border-l-2 border-rule pl-3 font-sans text-sm text-ink">{shareBlock}</pre>
           )}
 
-          {/* The tier, stated once, in one plain line; what it means, one tap away. */}
+          {/* The size band, stated once, in one plain line; the release's note, one tap away. */}
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-graphite">
-            <QualityBadge kind={tier} locale={locale} />
-            <span>{t.tierShort[tier]}</span>
+            <QualityBadge kind={sizeBand} locale={locale} />
           </div>
-          <Disclosure className="mt-1" summary={t.tierWhy}>
-            <p className="max-w-2xl pb-1 text-sm leading-relaxed text-graphite">{tierMeaningFor(tier, answer.publicationPopulation, answer.censusPopulation)[locale]}</p>
-          </Disclosure>
+          {bandNote && (
+            <Disclosure className="mt-1" summary={t.bandWhy}>
+              <p className="max-w-2xl pb-1 text-sm leading-relaxed text-graphite">{bandNote}</p>
+            </Disclosure>
+          )}
           <p className="mt-1 text-sm text-graphite">{t.residents}: <strong className="tabular-nums text-ink">{formatCount(answer.censusPopulation, locale)}</strong></p>
         </div>
 

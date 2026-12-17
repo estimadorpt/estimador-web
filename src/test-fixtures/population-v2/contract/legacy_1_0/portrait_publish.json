@@ -1,0 +1,111 @@
+{
+  "contract_version": "1.0",
+  "data_status": "fixture",
+  "query": {
+    "contract_version": "1.0",
+    "release_version": "0.9-fixture",
+    "geography": {
+      "level": "freguesia",
+      "code": "010103",
+      "name": "Freguesia ilustrativa"
+    },
+    "unit": "person",
+    "dimensions": [
+      "age_15grp",
+      "hh_size_bin"
+    ],
+    "filters": [
+      {
+        "field": "age_15grp",
+        "operator": "in",
+        "values": [
+          "65-79",
+          "80+"
+        ]
+      }
+    ],
+    "measure": "share",
+    "normalization": "row"
+  },
+  "query_id": "q1_d2a3e503eb53c956bec4",
+  "resolved_geography": {
+    "level": "freguesia",
+    "code": "010103",
+    "name": "Freguesia ilustrativa"
+  },
+  "quality": {
+    "decision": "publish",
+    "requested_tier": "B",
+    "resolved_tier": "B",
+    "reasons": [],
+    "fallback_geography": null,
+    "minimum_cell": 10
+  },
+  "display": {
+    "rounding": "whole_percent",
+    "locale": "pt-PT",
+    "suppressed_label": "Suprimido"
+  },
+  "cells": [
+    {
+      "coordinates": {
+        "age_15grp": "65-79",
+        "hh_size_bin": "1"
+      },
+      "count": null,
+      "share": 0.19,
+      "display_value": "19%",
+      "suppressed": false,
+      "suppression_reason": null,
+      "variation": {
+        "type": "model_run",
+        "lower": 0.18,
+        "upper": 0.2,
+        "runs": 3,
+        "calibrated": false,
+        "interpretation_pt": "Variação observada entre três execuções do modelo; não é um intervalo de confiança."
+      }
+    },
+    {
+      "coordinates": {
+        "age_15grp": "80+",
+        "hh_size_bin": "1"
+      },
+      "count": null,
+      "share": 0.31,
+      "display_value": "31%",
+      "suppressed": false,
+      "suppression_reason": null,
+      "variation": {
+        "type": "model_run",
+        "lower": 0.29,
+        "upper": 0.32,
+        "runs": 3,
+        "calibrated": false,
+        "interpretation_pt": "Variação observada entre três execuções do modelo; não é um intervalo de confiança."
+      }
+    }
+  ],
+  "provenance": {
+    "data_vintage": "INE Censos 2021",
+    "calibration_source": "INE Censos 2021 e amostra pública",
+    "record_type": "synthetic",
+    "method_version": "fixture-v1",
+    "model_sha256": null,
+    "pipeline_stages": [
+      "generative_decode",
+      "constraint_guidance",
+      "age_coherence"
+    ],
+    "fields": {
+      "age_15grp": "census_calibrated",
+      "hh_size_bin": "census_calibrated"
+    }
+  },
+  "links": {
+    "canonical_path": "/populacao/v/0.9-fixture/q/q1_d2a3e503eb53c956bec4",
+    "methodology_path": "/populacao/metodologia",
+    "quality_path": "/populacao/qualidade",
+    "download_path": "/populacao/v/0.9-fixture/download"
+  }
+}

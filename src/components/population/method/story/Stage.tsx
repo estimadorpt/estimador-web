@@ -3,6 +3,7 @@
 import { useId, useMemo, type CSSProperties, type ReactNode, type SVGProps } from 'react';
 import { BRAND, FONT_STACK } from '@/lib/brand';
 import { formatCount } from '@/lib/population/format';
+import type { SizeBand } from '@/types/population';
 import { DEEMPHASIS, SERIES } from '@/components/viz/theme';
 import {
   ARRANGEMENTS, CANDIDATES, CANDIDATE_SEX, CARE_HOME, ELDERS_ALONE_RANGE, HOME_SIZES, KEPT, RESIDENTS, SAMPLE, TARGET,
@@ -17,7 +18,7 @@ import {
 
 type Locale = 'pt' | 'en';
 
-/** What the server hands the stage: the example's solved weights and choice, the release's column letters and tiers. */
+/** What the server hands the stage: the example's solved weights and choice, the release's column letters and size bands. */
 export type StoryData = {
   /** Even starting weight and solved weight of each kept candidate (KEPT order). */
   before: number[];
@@ -26,15 +27,10 @@ export type StoryData = {
   chosen: number[];
   /** Provenance letters of the published columns the drawing shows, from release.json. */
   provenance: { synthetic_hh_id: string; hh_size: string; age: string; age_5y: string; sex: string; is_institutional: string };
-  tiers: {
+  /** The release's four size bands, smallest first: name, parishes and typical error (meta.json size_bands). */
+  bands: {
     release: string;
-    /** Residents a parish needs for tier B, and for tier A. */
-    minB: number;
-    minA: number;
-    /** Highest typical error for tier A, and for tier B. */
-    maxA: number;
-    maxB: number;
-    counts: { A: number; B: number; C: number };
+    rows: Array<{ key: SizeBand; label: string; parishes: number; error: string }>;
   };
 };
 
@@ -52,7 +48,6 @@ const one = (v: number, locale: Locale) => {
   const text = Math.abs(rounded - Math.round(rounded)) < 1e-9 ? String(Math.round(rounded)) : rounded.toFixed(1);
   return locale === 'pt' ? text.replace('.', ',') : text;
 };
-const decimal = (v: number, locale: Locale) => (locale === 'pt' ? v.toFixed(2).replace('.', ',') : v.toFixed(2));
 
 function Lines({ x, y, lines, step, ...props }: { x: number; y: number; lines: string[]; step: number } & SVGProps<SVGTextElement>) {
   return (
@@ -305,7 +300,7 @@ export function Stage({ locale, beat, progress, width, height, data, scrub }: {
     if (!isChosen) return { ...keptSpot, s: k * weightScale(data.after[kept] / prior), o: 0, ...base };
     const slot = data.chosen.indexOf(kept);
     // The answer keeps in full ink only the homes of people of 65 or over who live alone.
-    const o = beat === 'publish' || beat === 'tier' ? 0 : beat === 'answer' && !aloneHouse(kept) ? 0.25 : 1;
+    const o = beat === 'publish' || beat === 'size' ? 0 : beat === 'answer' && !aloneHouse(kept) ? 0.25 : 1;
     return { ...grids.parish[slot], s: grids.bigger, o, ...base, chosen: true, delay: beat === 'choose' ? 250 + slot * 45 : 0 };
   }
 
@@ -341,7 +336,7 @@ export function Stage({ locale, beat, progress, width, height, data, scrub }: {
       if (r === undefined || r >= table.shown) return { ...homeOf(p), o: 0, delay: 0 };
       return { x: table.figureX, y: table.top + table.rowH * (r + 1) + 2, s: wide ? 0.62 : 0.55, o: 1, delay: 60 + r * 24 };
     }
-    if (beat === 'tier') return { ...homeOf(p), o: 0, delay: 0 };
+    if (beat === 'size') return { ...homeOf(p), o: 0, delay: 0 };
     const home = homeOf(p);
     // Step 1: a person appears when their age is written.
     if (beat === 'learn' && p.candidate === WRITTEN) {
@@ -372,6 +367,10 @@ export function Stage({ locale, beat, progress, width, height, data, scrub }: {
         <pattern id={`${id}-c`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="6" stroke={BRAND.faint} strokeWidth="1" />
           <line x1="0" y1="0" x2="6" y2="0" stroke={BRAND.faint} strokeWidth="1" />
+        </pattern>
+        <pattern id={`${id}-d`} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="4" stroke={BRAND.faint} strokeWidth="1" />
+          <line x1="0" y1="0" x2="4" y2="0" stroke={BRAND.faint} strokeWidth="1" />
         </pattern>
         <marker id={`${id}-arrow`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0 0 L8 4 L0 8 Z" fill={GRAPHITE} />
@@ -542,9 +541,9 @@ export function Stage({ locale, beat, progress, width, height, data, scrub }: {
         <Rows f={f} locale={locale} rows={rows} table={table} data={data} householdNumber={householdNumber} householdSize={householdSize} />
       </Fade>
 
-      {/* Step 5: the tier the parish gets. */}
-      <Fade show={SHOWS.tier.has(beat)} delay={beat === 'tier' ? 200 : 0}>
-        <Tiers f={f} locale={locale} data={data} hatch={{ B: `url(#${id}-b)`, C: `url(#${id}-c)` }} residents={rows.length} />
+      {/* Step 5: the parish's size band, and what the bands' errors are in this release. */}
+      <Fade show={SHOWS.size.has(beat)} delay={beat === 'size' ? 200 : 0}>
+        <Bands f={f} locale={locale} data={data} hatch={{ '2k_10k': `url(#${id}-b)`, '500_2k': `url(#${id}-c)`, lt_500: `url(#${id}-d)` }} residents={rows.length} />
       </Fade>
     </svg>
   );
@@ -1032,58 +1031,49 @@ function Rows({ f, locale, rows, table, data, householdNumber, householdSize }: 
   );
 }
 
-/** Step 5: the tier grid, with the invented parish placed on it. */
-function Tiers({ f, locale, data, hatch, residents }: { f: Frame; locale: Locale; data: StoryData; hatch: { B: string; C: string }; residents: number }) {
+/**
+ * Step 5: the four size bands, as the map draws them (more ink, more care), each
+ * with its count of parishes and this release's typical error; the invented
+ * parish sits in the first. No grade: the band and the error are what each
+ * parish states (contract 2.0, DECISIONS §26).
+ */
+function Bands({ f, locale, data, hatch, residents }: { f: Frame; locale: Locale; data: StoryData; hatch: Record<'2k_10k' | '500_2k' | 'lt_500', string>; residents: number }) {
   const pt = locale === 'pt';
   const wide = f.kind === 'wide';
-  const t = data.tiers;
-  const labelW = wide ? 120 : 80;
-  const headH = wide ? 44 : 40;
+  const b = data.bands;
   const top = wide ? 40 : 32;
-  const gridW = Math.min(f.width, wide ? 640 : f.width) - labelW;
-  const cellW = gridW / 3;
+  const gridW = Math.min(f.width, 640);
+  const cellW = gridW / b.rows.length;
   const below = [
-    pt ? `A freguesia inventada: ${residents} residentes, nível C.` : `The invented parish: ${residents} residents, tier C.`,
+    pt ? `A freguesia inventada: ${residents} residentes, na primeira coluna.` : `The invented parish: ${residents} residents, in the first column.`,
     pt
-      ? `Na versão ${t.release}: ${formatCount(t.counts.A, locale)} freguesias no nível A, ${formatCount(t.counts.B, locale)} no B e ${formatCount(t.counts.C, locale)} no C.`
-      : `In release ${t.release}: ${formatCount(t.counts.A, locale)} parishes in tier A, ${formatCount(t.counts.B, locale)} in B and ${formatCount(t.counts.C, locale)} in C.`,
-  ].map(s => wrap(s, Math.min(f.width, 640), 12));
+      ? `Erro típico de cada dimensão na versão ${b.release}: quanto mais pequena a freguesia, maior o erro.`
+      : `Typical error of each size in release ${b.release}: the smaller the parish, the larger the error.`,
+  ].map(line => wrap(line, gridW, 12));
   const belowH = 14 + below.reduce((n, l) => n + l.length * 16 + 4, 0);
-  const cellH = Math.max(28, Math.min(wide ? 66 : 50, (f.height - top - headH - belowH) / 3));
-  const cols = pt
-    ? [`menos de ${formatCount(t.minB, locale)}`, `${formatCount(t.minB, locale)} a ${formatCount(t.minA - 1, locale)}`, `${formatCount(t.minA, locale)} ou mais`]
-    : [`under ${formatCount(t.minB, locale)}`, `${formatCount(t.minB, locale)} to ${formatCount(t.minA - 1, locale)}`, `${formatCount(t.minA, locale)} or more`];
-  const rows = pt
-    ? [`até ${decimal(t.maxA, locale)}`, `${decimal(t.maxA, locale)} a ${decimal(t.maxB, locale)}`, `mais de ${decimal(t.maxB, locale)}`]
-    : [`up to ${decimal(t.maxA, locale)}`, `${decimal(t.maxA, locale)} to ${decimal(t.maxB, locale)}`, `over ${decimal(t.maxB, locale)}`];
-  const tierOf = (row: number, col: number) => (col === 0 || row === 2 ? 'C' : col === 1 || row === 1 ? 'B' : 'A');
-  const gy = top + headH;
-  let y = gy + cellH * 3 + 22;
+  const cellH = Math.max(90, Math.min(wide ? 170 : 130, f.height - top - belowH - 8));
+  let y = top + cellH + 22;
   return (
     <g>
-      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? 'O nível de qualidade da freguesia' : 'The parish’s quality tier'}</text>
-      <text x={labelW} y={top + 14} fontSize={11.5} fill={GRAPHITE}>{pt ? 'Residentes' : 'Residents'}</text>
-      {cols.map((c, i) => <text key={i} x={labelW + cellW * i + 5} y={top + 32} fontSize={wide ? 12 : 11} fill={INK} className="tnum">{c}</text>)}
-      <text x={0} y={gy - 6} fontSize={11.5} fill={GRAPHITE}>{pt ? 'Erro típico' : 'Typical error'}</text>
-      {rows.map((r, row) => (
-        <g key={row}>
-          <text x={0} y={gy + cellH * row + cellH / 2 + 4} fontSize={wide ? 12 : 11} fill={INK} className="tnum">{r}</text>
-          {[0, 1, 2].map(col => {
-            const tier = tierOf(row, col);
-            const x = labelW + cellW * col;
-            const cy = gy + cellH * row;
-            return (
-              <g key={col}>
-                <rect x={x} y={cy} width={cellW} height={cellH} fill={tier === 'A' ? PAPER : hatch[tier]} stroke={RULE} strokeWidth={1} />
-                <rect x={x + cellW / 2 - 12} y={cy + cellH / 2 - 12} width={24} height={24} fill={PAPER} />
-                <text x={x + cellW / 2} y={cy + cellH / 2 + 6} textAnchor="middle" fontSize={wide ? 18 : 16} fontWeight={700} fill={INK}>{tier}</text>
-              </g>
-            );
-          })}
-        </g>
-      ))}
-      {/* The invented parish: under B's floor, the whole first column is C, whatever its error. */}
-      <rect className="ms-mark" x={labelW + 1.5} y={gy + 1.5} width={cellW - 3} height={cellH * 3 - 3} fill="none" stroke={INK} strokeWidth={3} pathLength={1} />
+      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? 'A dimensão da freguesia e o seu erro' : 'The parish’s size and its error'}</text>
+      {b.rows.map((row, i) => {
+        const x = cellW * i;
+        const fill = row.key === 'gt_10k' ? PAPER : hatch[row.key];
+        const lines = wrap(row.label, cellW - 10, wide ? 12 : 11);
+        return (
+          <g key={row.key}>
+            <rect x={x} y={top} width={cellW} height={cellH} fill={fill} stroke={RULE} strokeWidth={1} />
+            <rect x={x + 4} y={top + 4} width={cellW - 8} height={16 * lines.length + 48} fill={PAPER} />
+            <Lines x={x + 8} y={top + 18} lines={lines} step={16} fontSize={wide ? 12 : 11} fontWeight={600} fill={INK} className="tnum" />
+            <text x={x + 8} y={top + 18 + 16 * lines.length + 4} fontSize={wide ? 12 : 11} fill={GRAPHITE} className="tnum">
+              {pt ? `${formatCount(row.parishes, locale)} freguesias` : `${formatCount(row.parishes, locale)} parishes`}
+            </text>
+            <text x={x + 8} y={top + 18 + 16 * lines.length + 24} fontSize={wide ? 15 : 13} fontWeight={700} fill={INK} className="tnum">{row.error}</text>
+          </g>
+        );
+      })}
+      {/* The invented parish: under 500 residents, the first band. */}
+      <rect className="ms-mark" x={1.5} y={top + 1.5} width={cellW - 3} height={cellH - 3} fill="none" stroke={INK} strokeWidth={3} pathLength={1} />
       {below.map((lines, i) => {
         const el = <Lines key={i} x={0} y={y} lines={lines} step={16} fontSize={12} fontWeight={i === 0 ? 600 : 400} fill={i === 0 ? INK : GRAPHITE} />;
         y += lines.length * 16 + 4;

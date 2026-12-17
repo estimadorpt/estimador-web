@@ -8,6 +8,7 @@ import { parseCanonicalPath } from '@/components/population/consulta/resolve';
 import type { ParishRecord, PopulationPlaces, PopulationReleaseInfo } from '@/types/population';
 import { parishCitation, releaseCitation } from './cite';
 import { indexPlaces } from './places';
+import { RELEASE_2_ON_DISK } from '@/test-fixtures/population-v2/on-disk';
 
 const DIR = path.join(process.cwd(), 'public/data', POPULATION_DATA_DIR);
 const json = <T,>(file: string): T => JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8')) as T;
@@ -34,14 +35,16 @@ describe('household counts are the generated population’s, never INE’s (P-H1
       expect(place.census_population).toBe(parish.censusPopulation);
       expect(place.generated_households).toBe(parish.generatedHouseholds);
       expect(place.publication_population).toBe(parish.publicationPopulation);
-      expect(record.tier).toBe(parish.tier);
     }
   });
 
-  it('decides each tier on the publication count (A and B need 2,000 and 500)', () => {
+  // Contract 2.0 only (the v1.1 sync): the band is INE's residents, the same in both files.
+  it.runIf(RELEASE_2_ON_DISK)('gives every parish the same size band in its file and in places.json, by INE’s residents', () => {
     for (const parish of index.parishes) {
-      if (parish.tier === 'A') expect(parish.publicationPopulation).toBeGreaterThanOrEqual(2000);
-      if (parish.tier === 'B') expect(parish.publicationPopulation).toBeGreaterThanOrEqual(500);
+      const record = json<ParishRecord>(`parish/${parish.code}.json`);
+      expect(record.size_band, parish.code).toBe(parish.sizeBand);
+      if (parish.sizeBand === 'lt_500') expect(parish.censusPopulation).toBeLessThan(500);
+      if (parish.sizeBand === 'gt_10k') expect(parish.censusPopulation).toBeGreaterThan(10000);
     }
   });
 });

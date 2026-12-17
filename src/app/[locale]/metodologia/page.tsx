@@ -56,12 +56,12 @@ export default async function MethodologyPage({
     {
       label: 'População',
       title: 'Como geramos a população sintética',
-      description: `Os dados de partida (Censos 2021), o ajuste às tabelas do INE, os níveis de qualidade e a privacidade da versão ${POPULATION_RELEASE}.`,
+      description: `Os dados de partida (Censos 2021), o ajuste às tabelas do INE, a dimensão e o erro de cada freguesia e a privacidade da versão ${POPULATION_RELEASE}.`,
       href: '/populacao/metodologia',
-      // The quality page explains the measure and the tiers; each parish's own
-      // tier is on its page (METH3-V03). The files sit with each section (METH3-23).
+      // The quality page explains the measure and the size bands; each parish's own
+      // band and error are on its page (METH3-V03). The files sit with each section (METH3-23).
       extras: [
-        { href: '/populacao/qualidade', label: 'Como medimos a qualidade (níveis A, B e C)' },
+        { href: '/populacao/qualidade', label: 'Como medimos a qualidade (dimensão e erro de cada freguesia)' },
         { href: '/populacao/dados', label: 'Dados abertos' },
       ],
     },
@@ -91,10 +91,10 @@ export default async function MethodologyPage({
     {
       label: 'Population',
       title: 'How we generate the synthetic population',
-      description: `The inputs (2021 Census), the fit to the INE tables, the quality tiers and the privacy of release ${POPULATION_RELEASE}.`,
+      description: `The inputs (2021 Census), the fit to the INE tables, each parish’s size and error, and the privacy of release ${POPULATION_RELEASE}.`,
       href: '/populacao/metodologia',
       extras: [
-        { href: '/populacao/qualidade', label: 'How we measure quality (tiers A, B and C)' },
+        { href: '/populacao/qualidade', label: 'How we measure quality (each parish’s size and error)' },
         { href: '/populacao/dados', label: 'Open data' },
       ],
     },

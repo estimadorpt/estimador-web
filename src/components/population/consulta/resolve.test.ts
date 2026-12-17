@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { POPULATION_DATA_DIR, POPULATION_RELEASE } from '@/lib/config/population';
-import { isQueryId, isQueryIdPrefix, lookupEntry, parseCanonicalPath, queryBucket, targetFor } from './resolve';
+import { equivalentLabel, isQueryId, isQueryIdPrefix, lookupEntry, parseCanonicalPath, queryBucket, replacedLookupPath, targetFor } from './resolve';
 
 const ID = 'q1_a003203a0ac9a3446835';
 const R = POPULATION_RELEASE;
@@ -63,9 +63,10 @@ describe('shortened ids (PRO2-01)', () => {
 
   it('resolves the 11-character id every card printed, for a real published response', () => {
     const dir = path.join(process.cwd(), 'public/data', POPULATION_DATA_DIR, 'q');
-    const lookupFile = JSON.parse(readFileSync(path.join(dir, '3.json'), 'utf8')) as Record<string, [string, string]>;
-    const parsed = parseCanonicalPath(`/populacao/v/${POPULATION_RELEASE}/q/q1_3a8f5697`)!;
-    expect(queryBucket(parsed.id)).toBe('3');
+    const lookupFile = JSON.parse(readFileSync(path.join(dir, '0.json'), 'utf8')) as Record<string, [string, string]>;
+    // v1.2.0's id for Moreira de Cónegos's "65+ living alone" (v1.0.3's was q1_3a8f5697…).
+    const parsed = parseCanonicalPath(`/populacao/v/${POPULATION_RELEASE}/q/q1_0ffb1038`)!;
+    expect(queryBucket(parsed.id)).toBe('0');
     expect(targetFor(lookupEntry(lookupFile, parsed.id), 'pt')).toBe('/pt/populacao/freguesia/030831/#vivem-sozinhas');
   });
 
@@ -73,9 +74,17 @@ describe('shortened ids (PRO2-01)', () => {
     const dir = path.join(process.cwd(), 'public/data', POPULATION_DATA_DIR, 'q');
     for (const bucket of '0123456789abcdef') {
       const lookupFile = JSON.parse(readFileSync(path.join(dir, `${bucket}.json`), 'utf8')) as Record<string, [string, string]>;
+      // Only ids that share the 11 characters can answer for them, so each prefix is asked
+      // of its own group (asking the whole file for every id is quadratic: 61,841 ids).
+      const groups = new Map<string, Record<string, [string, string]>>();
       for (const [id, entry] of Object.entries(lookupFile)) {
-        const found = lookupEntry(lookupFile, id.slice(0, 11));
-        if (found) expect(found).toEqual(entry);
+        const prefix = id.slice(0, 11);
+        groups.set(prefix, { ...groups.get(prefix), [id]: entry });
+      }
+      for (const [prefix, group] of groups) {
+        const found = lookupEntry(group, prefix);
+        if (found) expect(Object.values(group)).toHaveLength(1);
+        if (found) expect(found).toEqual(Object.values(group)[0]);
       }
     }
   });
@@ -110,5 +119,21 @@ describe('targetFor', () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
+  });
+});
+
+describe('links to a replaced release (DECISIONS §28)', () => {
+  it('reads the replaced release’s kept lookup at its old address, and nothing that is not a plain release', () => {
+    expect(replacedLookupPath('1.0.3', 'd')).toBe(`/data/population/v${POPULATION_RELEASE}/replaced/v1.0.3/q/d.json`);
+    expect(replacedLookupPath('../1.0.3', 'd')).toBeNull();
+    expect(replacedLookupPath('1.0.3', 'meta')).toBeNull();
+    expect(replacedLookupPath('0.9-fixture', 'a')).toBeNull();
+  });
+
+  it('names the current equivalent by the card’s title and its place, or Portugal’s ages', () => {
+    expect(equivalentLabel(['010103', 'elders_alone'], 'Aguada de Cima', 'pt')).toBe('Pessoas com 65+ que vivem sozinhas, Aguada de Cima');
+    expect(equivalentLabel(['010103', 'elders_alone'], null, 'en')).toMatch(/, 010103$/);
+    expect(equivalentLabel(['PT', 'national_age'], null, 'pt')).toBe('Idades em Portugal');
+    expect(equivalentLabel(undefined, null, 'pt')).toBeNull();
   });
 });

@@ -132,7 +132,24 @@ const MUST_200 = [
   { route: `/pt/populacao/v/${POPULATION_RELEASE}/q/${NATIONAL_QUERY}`, type: 'text/html' },
   { route: `/en/populacao/v/${POPULATION_RELEASE}/q/q1_dc0bf3434c913975a9b6/`, type: 'text/html' },
   { route: `${POPULATION_DATA}/meta.json`, type: 'application/json' },
+  // A replaced release's link (DECISIONS §28): the shell answers it, and the page reads
+  // the release's kept lookup to point at the same question in the current release.
+  ...replacedReleaseLinks(),
 ];
+
+/** One old link and its lookup file for every replaced release the current one answers (v<current>/replaced/). */
+function replacedReleaseLinks() {
+  const root = path.join(process.cwd(), 'public/data/population', `v${POPULATION_RELEASE}`, 'replaced');
+  if (!fs.existsSync(root)) return [];
+  return fs.readdirSync(root).filter(name => /^v\d+\.\d+\.\d+$/.test(name)).flatMap(name => {
+    const bucket = fs.readdirSync(path.join(root, name, 'q')).sort()[0];
+    const id = Object.keys(JSON.parse(fs.readFileSync(path.join(root, name, 'q', bucket), 'utf8')))[0];
+    return [
+      { route: `/pt/populacao/v/${name.slice(1)}/q/${id}/`, type: 'text/html' },
+      { route: `${POPULATION_DATA}/replaced/${name}/q/${bucket}`, type: 'application/json' },
+    ];
+  });
+}
 
 /**
  * Group a route so `--sample` can cap the long dynamic families. The cap is

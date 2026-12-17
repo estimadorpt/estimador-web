@@ -110,8 +110,13 @@ describe('v1.2 parish questions: against the fixture', () => {
     }
   });
 
+  // The eight questions every release answers (v1.0.3 answered only these), read from the live parish.
+  const CORE: PortraitRecipe[] = ['elders_alone', 'who_lives_alone', 'multigenerational', 'age', 'employment', 'education', 'household_size', 'household_type'];
+  const coreOrder = meta.recipe_order.filter(name => CORE.includes(name));
+  const coreResponses = Object.fromEntries(CORE.map(name => [name, record.responses[name]])) as ParishRecord['responses'];
+
   it('shows the v1.0.3 page unchanged when the release has no layer question', () => {
-    const groups = parishGroups(meta.recipe_order, record, meta.recipes);
+    const groups = parishGroups(coreOrder, { responses: coreResponses }, meta.recipes);
     expect(groups.map(group => group.id)).toEqual(['pessoas', 'casas']);
     expect(groups.flatMap(group => group.recipes)).toEqual([
       'elders_alone', 'who_lives_alone', 'age', 'employment', 'education',
@@ -120,16 +125,47 @@ describe('v1.2 parish questions: against the fixture', () => {
   });
 
   it('shows the layer questions in their sections when the release carries them', () => {
-    const order = [...meta.recipe_order, ...LAYER_RECIPES] as PortraitRecipe[];
+    const order = [...coreOrder, ...LAYER_RECIPES] as PortraitRecipe[];
     const recipes = { ...meta.recipes, ...fixture.recipes } as PopulationMeta['recipes'];
-    const withLayers = { responses: { ...record.responses, ...fixture.responses } };
+    const withLayers = { responses: { ...coreResponses, ...fixture.responses } };
     const groups = parishGroups(order, withLayers, recipes);
     expect(groups.map(group => group.id)).toEqual(['pessoas', 'origem', 'trabalho-e-deslocacoes', 'casas', 'modelado']);
     expect(groups.find(group => group.id === 'trabalho-e-deslocacoes')!.recipes).toEqual(['sitprof', 'occupation', 'industry', 'work_place', 'transport']);
     // A question the release has no answer for in this parish is left out, and so is a section left empty.
-    const partial = { responses: { ...record.responses, lived_abroad: fixture.responses.lived_abroad } };
+    const partial = { responses: { ...coreResponses, lived_abroad: fixture.responses.lived_abroad } };
     expect(parishGroups(order, partial, recipes).map(group => group.id)).toEqual(['pessoas', 'origem', 'casas']);
+    // A layer that does not ship (income, if its redraw is not ready: runbook §7) leaves its card
+    // out and the section stands on the others; the order the release gives has no income in it.
+    const noIncomeOrder = order.filter(name => name !== 'income');
+    const { income: _income, ...noIncomeResponses } = withLayers.responses as Record<string, unknown>;
+    void _income;
+    const noIncome = parishGroups(noIncomeOrder, { responses: noIncomeResponses } as typeof withLayers, recipes);
+    expect(noIncome.find(group => group.id === 'modelado')!.recipes).toEqual(['birthplace', 'residence_2019', 'school_attendance']);
     // A recipe the site has no words for is never drawn.
     expect(parishGroups([...order, 'vote'], withLayers, recipes).flatMap(group => group.recipes)).not.toContain('vote');
+  });
+});
+
+describe('the release history and "O que há de novo" name only the layers a release carries (runbook §7)', () => {
+  it('reads the new questions from the release’s own recipe order', async () => {
+    const { newQuestions, superseded } = await import('@/components/population/quality/copy');
+    const layerKeys = ['lived_abroad', 'literate', 'birthplace', 'residence_2019', 'school_attendance', 'income'];
+    const core = [...meta.recipe_order.filter(key => !layerKeys.includes(key)), 'nationality', 'sitprof', 'tenure'];
+    // The core population alone: no new-questions line, and the history claims none.
+    expect(newQuestions(core)).toBeNull();
+    expect(superseded(core).pt).not.toMatch(/novas perguntas/);
+    expect(superseded(core).en).not.toMatch(/new questions/);
+    // The census facts without income: origin and the modelled three, no income.
+    const census = [...core, 'lived_abroad', 'literate', 'birthplace', 'residence_2019', 'school_attendance'];
+    const text = newQuestions(census)!;
+    expect(text.pt).toContain('origem');
+    expect(text.pt).toContain('onde nasceram, onde viviam em 2019 e frequência de ensino');
+    expect(text.pt).not.toMatch(/rendimento/i);
+    expect(text.en).not.toMatch(/income/i);
+    expect(superseded(census).pt).toMatch(/novas perguntas/);
+    // Income alone: the modelled section, no origin.
+    const income = newQuestions([...core, 'income'])!;
+    expect(income.pt).toContain('rendimento bruto declarado');
+    expect(income.pt).not.toContain('origem');
   });
 });

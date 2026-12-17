@@ -39,7 +39,7 @@ describe('the dictionary agrees with the page and the model card (PRO2-04, POP2-
       const { text, edited } = columnDescription('persons', name, release.column_dictionary.persons[name]);
       expect(edited).toBe(true);
       expect(text).not.toMatch(/per-parish INE target/);
-      expect(text).toContain('not fitted');
+      expect(text).toContain('Fitted per parish'); // v1.2 fits the work tables (contract §2b)
     }
   });
 
@@ -50,22 +50,21 @@ describe('the dictionary agrees with the page and the model card (PRO2-04, POP2-
       expect(column, key).toBeDefined();
       expect(column.label_map ?? null, key).toBeNull();
     }
-    expect(SITE_LABEL_MAPS['persons.activity_sector_code'].map(entry => entry.code)).toEqual(['1', '2', '3', '4']);
-    expect(SITE_LABEL_MAPS['households.nuts2'].map(entry => entry.code)).toEqual(['11', '15', '16', '17', '18', '20', '30']);
+    // From v1.2.0 the release labels the three the site used to.
+    expect(release.column_dictionary.persons.activity_sector_code.label_map).toBe('activity_sector_code');
+    expect(release.column_dictionary.persons.education_level_coarse5.label_map).toBe('education_level_coarse5');
+    expect(release.column_dictionary.households.nuts2.label_map).toBe('nuts2');
   });
 });
 
 describe('collective quarters and the household-type answer (round 3: PRO3-10, METH3-20, POP3-ACC-01, POP3-ACC-05)', () => {
   const persons = (name: string) => columnDescription('persons', name, release.column_dictionary.persons[name]).text;
 
-  it('says which person columns are null for every resident of a collective quarter', () => {
+  it('says residents of collective quarters are generated with everyone else (v1.2, DECISIONS §65)', () => {
     const institutional = persons('is_institutional');
-    for (const column of ['nucleus_id', 'sitprof_code', 'activity_sector_code', 'occupation_major', 'occupation_code', 'industry_section', 'work_location_type', 'transport_mode']) {
-      expect(institutional, column).toContain(column);
-      expect(release.column_dictionary.persons[column], column).toBeDefined();
-    }
-    expect(institutional).toContain('education imputed');
-    expect(persons('nucleus_id')).toMatch(/Null for every resident of a collective living quarter/);
+    expect(institutional).toContain('generated with the rest of the population');
+    expect(institutional).not.toMatch(/appended after the fit|imputed/);
+    expect(persons('nucleus_id')).not.toMatch(/Null for every resident/);
   });
 
   it('prints no tenure share of its own (the producer’s 0.16% does not reproduce)', () => {
@@ -73,15 +72,14 @@ describe('collective quarters and the household-type answer (round 3: PRO3-10, M
     expect(tenure).not.toMatch(/\d+\.\d+%/);
   });
 
-  it('notes, in both languages, that the household-type answer can differ from the microdata', () => {
-    for (const key of Object.keys(SITE_NOTES)) {
+  it('keeps site notes only for columns the release has, with no figure of the site’s own', () => {
+    for (const [key, note] of Object.entries(SITE_NOTES)) {
       const [table, name] = key.split('.') as ['persons' | 'households', string];
       expect(release.column_dictionary[table][name], key).toBeDefined();
+      expect(note.pt, key).not.toMatch(/\d/);
     }
-    expect(SITE_NOTES['households.hh_type_top'].pt).toContain('microdados para download');
-    expect(SITE_NOTES['households.hh_type_top'].en).toContain('downloadable microdata');
-    // No figure of the site's own measuring (handoff §3).
-    expect(SITE_NOTES['households.hh_type_top'].pt).not.toMatch(/\d/);
+    // v1.2.0's household-type answers match hh_type_top: the v1.0.3 note is gone.
+    expect(SITE_NOTES['households.hh_type_top']).toBeUndefined();
   });
 });
 

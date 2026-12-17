@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { POPULATION_DATA_DIR } from '@/lib/config/population';
 import type { PopulationMeta, PopulationPlaces } from '@/types/population';
 import { formatCount, regionBySlug, regionEntries, regionListing, regionTables } from './places';
+import { RELEASE_2_ON_DISK } from '@/test-fixtures/population-v2/on-disk';
 
 const DIR = path.join(process.cwd(), 'public/data', POPULATION_DATA_DIR);
 const places = JSON.parse(readFileSync(path.join(DIR, 'places.json'), 'utf8')) as PopulationPlaces;
@@ -48,18 +49,20 @@ describe('population hub places', () => {
     const rows = tables.flatMap(t => t.rows);
     expect(rows).toHaveLength(226);
     const first = listing[0].parishes[0];
-    expect(tables[0].rows[0]).toEqual([first.code, first.name, first.censusPopulation, first.tier, 0]);
+    expect(tables[0].rows[0]).toEqual([first.code, first.name, first.censusPopulation, first.sizeBand, 0]);
     // Five fields a row, no coordinates or households.
     expect(rows.every(row => row.length === 5)).toBe(true);
   });
 
-  it('gives every parish its own figures and a tier, matching the release counts the hub shows', () => {
+  // Contract 2.0 only (the v1.1 sync).
+  it.runIf(RELEASE_2_ON_DISK)('gives every parish its own figures and a size band, matching the release counts the hub shows', () => {
     expect(places.parishes).toHaveLength(meta.counts.parishes);
     expect(places.parishes.every(row => row[4] === 'p')).toBe(true);
-    const tiers = { A: 0, B: 0, C: 0 } as Record<string, number>;
-    for (const row of places.parishes) tiers[row[3]] += 1;
-    expect(tiers).toEqual(meta.counts.tiers);
-    expect(meta.counts.tiers).toEqual({ A: 776, B: 705, C: 1611 });
+    const bands: Record<string, number> = { lt_500: 0, '500_2k': 0, '2k_10k': 0, gt_10k: 0 };
+    for (const row of places.parishes) bands[row[3]] += 1;
+    expect(bands).toEqual(meta.counts.size_bands);
+    // INE's residents set the band, so the counts are the census's (doc 221 §3.3: 882 / 1,215 / 755 / 240).
+    expect(meta.counts.size_bands).toEqual({ lt_500: 882, '500_2k': 1215, '2k_10k': 755, gt_10k: 240 });
   });
 
   it('groups whole numbers in each locale', () => {
