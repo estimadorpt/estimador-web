@@ -275,7 +275,7 @@ export const REPLACED: Text = {
  * uploaded at 00:01 UTC on 6 October 2026 (`gh api …/releases`). Add v1.2's
  * entry only if its upload date differs from POPULATION_PUBLISHED.
  */
-export const GITHUB_PUBLISHED: Record<string, string> = { '1.0.3': '2026-10-06', '1.2.0': '2026-12-15' };
+export const GITHUB_PUBLISHED: Record<string, string> = { '1.0.3': '2026-10-06', '1.2.0': '2026-12-17' };
 
 /**
  * Where the generated total and INE's resident count part (pt-synthpop
