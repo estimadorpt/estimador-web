@@ -4,9 +4,9 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 19,
+  "n_out": 18,
   "n_injuries": 11,
-  "n_suspensions": 8,
+  "n_suspensions": 7,
   "teams": [
     {
       "team": "Benfica",
@@ -52,15 +52,6 @@
       "value_out_eur": 1800000,
       "squad_value_eur": 19300000,
       "share_of_squad": 0.0933
-    },
-    {
-      "team": "Casa Pia",
-      "as_of": "2026-12-13",
-      "opponent": "Nacional",
-      "n_out": 1,
-      "value_out_eur": 1000000,
-      "squad_value_eur": 22150000,
-      "share_of_squad": 0.0451
     },
     {
       "team": "Estoril",
@@ -118,11 +109,20 @@
     },
     {
       "team": "Arouca",
-      "as_of": "2026-12-11",
-      "opponent": "Academico Viseu",
+      "as_of": "2026-12-19",
+      "opponent": "Casa Pia",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 27480000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Casa Pia",
+      "as_of": "2026-12-19",
+      "opponent": "Arouca",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 22150000,
       "share_of_squad": 0.0
     },
     {
@@ -198,15 +198,6 @@
       "reason": "Cruciate ligament injury",
       "expected_return": "2027-07-10",
       "market_value_eur": 18000000
-    },
-    {
-      "player": "David Sousa",
-      "team": "Casa Pia",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-13",
-      "market_value_eur": 1000000
     },
     {
       "player": "Antef Tsoungui",
