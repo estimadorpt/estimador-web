@@ -1,12 +1,12 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-14",
+  "snapshot_date": "2026-12-19",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 18,
+  "n_out": 19,
   "n_injuries": 11,
-  "n_suspensions": 7,
+  "n_suspensions": 8,
   "teams": [
     {
       "team": "Benfica",
@@ -72,6 +72,15 @@
       "share_of_squad": 0.0237
     },
     {
+      "team": "Gil Vicente",
+      "as_of": "2026-12-19",
+      "opponent": "Alverca",
+      "n_out": 1,
+      "value_out_eur": 700000,
+      "squad_value_eur": 28300000,
+      "share_of_squad": 0.0247
+    },
+    {
       "team": "Nacional",
       "as_of": "2026-12-13",
       "opponent": "Casa Pia",
@@ -100,8 +109,8 @@
     },
     {
       "team": "Alverca",
-      "as_of": "2026-12-13",
-      "opponent": "Vitoria SC",
+      "as_of": "2026-12-19",
+      "opponent": "Gil Vicente",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 35680000,
@@ -123,15 +132,6 @@
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 57200000,
-      "share_of_squad": 0.0
-    },
-    {
-      "team": "Gil Vicente",
-      "as_of": "2026-12-12",
-      "opponent": "Sporting CP",
-      "n_out": 0,
-      "value_out_eur": 0,
-      "squad_value_eur": 28300000,
       "share_of_squad": 0.0
     },
     {
@@ -243,6 +243,15 @@
       "reason": null,
       "expected_return": "2027-01-10",
       "market_value_eur": 400000
+    },
+    {
+      "player": "Ricardo Esgaio",
+      "team": "Gil Vicente",
+      "kind": "suspension",
+      "position": "Defender",
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-19",
+      "market_value_eur": 700000
     },
     {
       "player": "Igor Julião",
