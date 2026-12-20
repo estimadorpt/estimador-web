@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-19",
+  "snapshot_date": "2026-12-20",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 18,
-  "n_injuries": 11,
+  "n_out": 17,
+  "n_injuries": 10,
   "n_suspensions": 7,
   "teams": [
     {
@@ -72,15 +72,6 @@
       "share_of_squad": 0.0247
     },
     {
-      "team": "Nacional",
-      "as_of": "2026-12-13",
-      "opponent": "Casa Pia",
-      "n_out": 1,
-      "value_out_eur": 700000,
-      "squad_value_eur": 17330000,
-      "share_of_squad": 0.0404
-    },
-    {
       "team": "Maritimo",
       "as_of": "2026-12-12",
       "opponent": "Rio Ave",
@@ -136,11 +127,20 @@
     },
     {
       "team": "Moreirense",
-      "as_of": "2026-12-13",
-      "opponent": "Famalicao",
+      "as_of": "2026-12-20",
+      "opponent": "Nacional",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 20450000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Nacional",
+      "as_of": "2026-12-20",
+      "opponent": "Moreirense",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 17330000,
       "share_of_squad": 0.0
     },
     {
@@ -261,15 +261,6 @@
       "reason": null,
       "expected_return": "2026-12-20",
       "market_value_eur": null
-    },
-    {
-      "player": "Filipe Soares",
-      "team": "Nacional",
-      "kind": "injury",
-      "position": "Midfielder",
-      "reason": "Broken ankle",
-      "expected_return": "2027-01-10",
-      "market_value_eur": 700000
     },
     {
       "player": "Santiago Giménez",
