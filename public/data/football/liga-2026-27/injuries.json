@@ -4,9 +4,9 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 16,
-  "n_injuries": 9,
-  "n_suspensions": 7,
+  "n_out": 19,
+  "n_injuries": 10,
+  "n_suspensions": 9,
   "teams": [
     {
       "team": "Benfica",
@@ -27,6 +27,15 @@
       "share_of_squad": 0.0381
     },
     {
+      "team": "Vitoria SC",
+      "as_of": "2026-12-20",
+      "opponent": "Santa Clara",
+      "n_out": 2,
+      "value_out_eur": 4500000,
+      "squad_value_eur": 46000000,
+      "share_of_squad": 0.0978
+    },
+    {
       "team": "Rio Ave",
       "as_of": "2026-12-12",
       "opponent": "Maritimo",
@@ -36,13 +45,13 @@
       "share_of_squad": 0.1056
     },
     {
-      "team": "Vitoria SC",
-      "as_of": "2026-12-13",
-      "opponent": "Alverca",
-      "n_out": 1,
-      "value_out_eur": 2500000,
-      "squad_value_eur": 46000000,
-      "share_of_squad": 0.0543
+      "team": "Santa Clara",
+      "as_of": "2026-12-20",
+      "opponent": "Vitoria SC",
+      "n_out": 2,
+      "value_out_eur": 1900000,
+      "squad_value_eur": 28680000,
+      "share_of_squad": 0.0662
     },
     {
       "team": "Estrela Amadora",
@@ -159,15 +168,6 @@
       "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 155000000,
-      "share_of_squad": 0.0
-    },
-    {
-      "team": "Santa Clara",
-      "as_of": "2026-12-12",
-      "opponent": "Estoril",
-      "n_out": 0,
-      "value_out_eur": 0,
-      "squad_value_eur": 28680000,
       "share_of_squad": 0.0
     }
   ],
@@ -299,6 +299,24 @@
       "market_value_eur": null
     },
     {
+      "player": "Pedro Pacheco",
+      "team": "Santa Clara",
+      "kind": "suspension",
+      "position": "Defender",
+      "reason": "Red card suspension",
+      "expected_return": "2026-12-20",
+      "market_value_eur": 400000
+    },
+    {
+      "player": "Lucas Soares",
+      "team": "Santa Clara",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": "Muscle injury",
+      "expected_return": "2027-01-10",
+      "market_value_eur": 1500000
+    },
+    {
       "player": "Eduardo Quaresma",
       "team": "Sporting CP",
       "kind": "suspension",
@@ -306,6 +324,15 @@
       "reason": "Disciplinary suspension",
       "expected_return": "2026-12-12",
       "market_value_eur": 17000000
+    },
+    {
+      "player": "Matija Mitrović",
+      "team": "Vitoria SC",
+      "kind": "suspension",
+      "position": "Midfielder",
+      "reason": "Disciplinary suspension",
+      "expected_return": "2026-12-20",
+      "market_value_eur": 2000000
     },
     {
       "player": "João Mendes",
