@@ -4,8 +4,8 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 17,
-  "n_injuries": 10,
+  "n_out": 16,
+  "n_injuries": 9,
   "n_suspensions": 7,
   "teams": [
     {
@@ -46,8 +46,8 @@
     },
     {
       "team": "Estrela Amadora",
-      "as_of": "2026-12-13",
-      "opponent": "Porto",
+      "as_of": "2026-12-20",
+      "opponent": "Maritimo",
       "n_out": 3,
       "value_out_eur": 1800000,
       "squad_value_eur": 19300000,
@@ -70,15 +70,6 @@
       "value_out_eur": 700000,
       "squad_value_eur": 28300000,
       "share_of_squad": 0.0247
-    },
-    {
-      "team": "Maritimo",
-      "as_of": "2026-12-12",
-      "opponent": "Rio Ave",
-      "n_out": 2,
-      "value_out_eur": 125000,
-      "squad_value_eur": 15700000,
-      "share_of_squad": 0.008
     },
     {
       "team": "Academico Viseu",
@@ -123,6 +114,15 @@
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 57200000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Maritimo",
+      "as_of": "2026-12-20",
+      "opponent": "Estrela Amadora",
+      "n_out": 1,
+      "value_out_eur": 0,
+      "squad_value_eur": 15700000,
       "share_of_squad": 0.0
     },
     {
@@ -245,20 +245,11 @@
       "market_value_eur": 700000
     },
     {
-      "player": "Igor Julião",
+      "player": "Rodrigo Andrade",
       "team": "Maritimo",
       "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-12",
-      "market_value_eur": 125000
-    },
-    {
-      "player": "Ibrahim Alani",
-      "team": "Maritimo",
-      "kind": "injury",
       "position": "Midfielder",
-      "reason": null,
+      "reason": "Yellow card accumulation",
       "expected_return": "2026-12-20",
       "market_value_eur": null
     },
