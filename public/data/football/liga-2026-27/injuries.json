@@ -1,21 +1,21 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-20",
+  "snapshot_date": "2026-12-21",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 19,
-  "n_injuries": 10,
-  "n_suspensions": 9,
+  "n_out": 15,
+  "n_injuries": 8,
+  "n_suspensions": 7,
   "teams": [
     {
       "team": "Benfica",
-      "as_of": "2026-12-14",
-      "opponent": "SC Braga",
-      "n_out": 3,
-      "value_out_eur": 63000000,
+      "as_of": "2026-12-21",
+      "opponent": "Rio Ave",
+      "n_out": 1,
+      "value_out_eur": 18000000,
       "squad_value_eur": 385550000,
-      "share_of_squad": 0.1634
+      "share_of_squad": 0.0467
     },
     {
       "team": "Sporting CP",
@@ -37,12 +37,12 @@
     },
     {
       "team": "Rio Ave",
-      "as_of": "2026-12-12",
-      "opponent": "Maritimo",
-      "n_out": 3,
-      "value_out_eur": 3700000,
+      "as_of": "2026-12-21",
+      "opponent": "Benfica",
+      "n_out": 1,
+      "value_out_eur": 3000000,
       "squad_value_eur": 35030000,
-      "share_of_squad": 0.1056
+      "share_of_squad": 0.0856
     },
     {
       "team": "Santa Clara",
@@ -173,30 +173,12 @@
   ],
   "players": [
     {
-      "player": "Tomás Araújo",
-      "team": "Benfica",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-14",
-      "market_value_eur": 30000000
-    },
-    {
-      "player": "Jhon Durán",
-      "team": "Benfica",
-      "kind": "injury",
-      "position": "Forward",
-      "reason": "Leg injury",
-      "expected_return": "2026-12-31",
-      "market_value_eur": 15000000
-    },
-    {
       "player": "Leandro Barreiro",
       "team": "Benfica",
       "kind": "injury",
       "position": "Midfielder",
       "reason": "Cruciate ligament injury",
-      "expected_return": "2027-07-10",
+      "expected_return": "2027-07-20",
       "market_value_eur": 18000000
     },
     {
@@ -263,15 +245,6 @@
       "market_value_eur": null
     },
     {
-      "player": "Georgios Liavas",
-      "team": "Rio Ave",
-      "kind": "suspension",
-      "position": "Midfielder",
-      "reason": "Card suspension",
-      "expected_return": "2026-12-12",
-      "market_value_eur": 700000
-    },
-    {
       "player": "Marios Vrousai",
       "team": "Rio Ave",
       "kind": "injury",
@@ -279,15 +252,6 @@
       "reason": null,
       "expected_return": "2026-12-31",
       "market_value_eur": 3000000
-    },
-    {
-      "player": "Zé Carlos",
-      "team": "Rio Ave",
-      "kind": "injury",
-      "position": "Defender",
-      "reason": null,
-      "expected_return": "2026-12-20",
-      "market_value_eur": null
     },
     {
       "player": "Gabriel Martínez",
