@@ -4,8 +4,8 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 15,
-  "n_injuries": 8,
+  "n_out": 16,
+  "n_injuries": 9,
   "n_suspensions": 7,
   "teams": [
     {
@@ -72,6 +72,15 @@
       "share_of_squad": 0.0237
     },
     {
+      "team": "Famalicao",
+      "as_of": "2026-12-21",
+      "opponent": "Porto",
+      "n_out": 1,
+      "value_out_eur": 1000000,
+      "squad_value_eur": 57200000,
+      "share_of_squad": 0.0175
+    },
+    {
       "team": "Gil Vicente",
       "as_of": "2026-12-19",
       "opponent": "Alverca",
@@ -117,15 +126,6 @@
       "share_of_squad": 0.0
     },
     {
-      "team": "Famalicao",
-      "as_of": "2026-12-13",
-      "opponent": "Moreirense",
-      "n_out": 0,
-      "value_out_eur": 0,
-      "squad_value_eur": 57200000,
-      "share_of_squad": 0.0
-    },
-    {
       "team": "Maritimo",
       "as_of": "2026-12-20",
       "opponent": "Estrela Amadora",
@@ -154,8 +154,8 @@
     },
     {
       "team": "Porto",
-      "as_of": "2026-12-13",
-      "opponent": "Estrela Amadora",
+      "as_of": "2026-12-21",
+      "opponent": "Famalicao",
       "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 467100000,
@@ -216,6 +216,15 @@
       "reason": null,
       "expected_return": "2027-01-10",
       "market_value_eur": 400000
+    },
+    {
+      "player": "Finn van Breemen",
+      "team": "Famalicao",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": "Ankle injury",
+      "expected_return": "2027-01-20",
+      "market_value_eur": 1000000
     },
     {
       "player": "Ricardo Esgaio",
