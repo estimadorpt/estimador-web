@@ -20,8 +20,8 @@ export function feedUrl(locale: string): string {
 }
 
 const FEED_TITLE: Record<string, string> = {
-  pt: 'estimador.pt — notas e explicadores',
-  en: 'estimador.pt — notes and explainers',
+  pt: 'estimador.pt, notas e explicadores',
+  en: 'estimador.pt, notes and explainers',
 };
 
 /**

@@ -131,8 +131,8 @@ export function FixtureStakes({
           </dl>
           <p className="text-xs leading-relaxed text-stone-500">
             {pt
-              ? 'Hipóteses de fim de época condicionadas ao resultado deste jogo — não é a probabilidade desse resultado.'
-              : "End-of-season chances conditional on this match's result — not the chance of that result itself."}
+              ? 'As hipóteses de fim de época depois de cada resultado deste jogo.'
+              : "End-of-season chances after each result of this match."}
             {entry.matchWinProbability != null && (
               <>
                 {' '}

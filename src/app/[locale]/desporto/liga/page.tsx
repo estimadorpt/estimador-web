@@ -294,8 +294,8 @@ export default async function LigaPage({
       href: "/desporto/liga/2025-26",
       title: pt ? "A época 2025-26 em revista" : "The 2025-26 season, reviewed",
       body: pt
-        ? "O Porto foi campeão com 88 pontos, o Sporting marcou 89 golos e ficou em segundo, e o Benfica acabou invicto em terceiro. O que o xG diz sobre a qualidade das oportunidades de cada um, e como se portaram as nossas previsões."
-        : "Porto took the title on 88 points while Sporting scored 89 goals and finished second, and Benfica went unbeaten into third. What the xG says about the quality of each side's chances, and how our own forecasts held up.",
+        ? "O Porto foi campeão com 88 pontos, o Sporting marcou 89 golos e ficou em segundo, e o Benfica acabou em terceiro sem perder um jogo. Com o xG de cada equipa e as previsões que fizemos, certas e erradas."
+        : "Porto won with 88 points, Sporting scored 89 goals and finished second, and Benfica came third without losing a match. With each side’s xG and the forecasts we made, right and wrong.",
       action: pt ? "Ver a revisão" : "Read the review",
     },
     {
@@ -437,8 +437,8 @@ export default async function LigaPage({
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
               {locale === "en"
-                ? "In kickoff order, Lisbon time. Under each game, what it puts at stake for the club playing whose title or relegation chance it moves most: that chance if they win, draw or lose."
-                : "Por ordem de início, hora de Lisboa. Por baixo de cada jogo, o que ele põe em jogo para o clube em campo cujas hipóteses de título ou de despromoção mais mexe: essas hipóteses se ganhar, empatar ou perder."}{" "}
+                ? "Lisbon time. Under each game is the club with most at stake, and what its title or relegation chance becomes if it wins, draws or loses."
+                : "Hora de Lisboa. Por baixo de cada jogo está o clube que mais tem em jogo, e como ficam as suas hipóteses de título ou de despromoção se ganhar, empatar ou perder."}{" "}
               {/* The method behind these swings, not the generic page (audit METH3-17). */}
               <Link
                 href={locale === "pt" ? "/desporto/liga/metodologia#jogos-decisivos" : "/desporto/liga/metodologia#decisive-matches"}

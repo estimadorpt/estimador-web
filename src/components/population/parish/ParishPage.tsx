@@ -21,7 +21,7 @@ import { fetchMeta, fetchParish, fetchPlaces } from '@/lib/population/client';
 import { parishCitation, SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { formatCount } from '@/lib/population/format';
 import { GUESS_RECIPES } from '@/lib/population/guess';
-import { bandNote, collectiveNote, formatErrorPercent, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import { collectiveNote, formatErrorPercent, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { breadcrumbJsonLd, jsonLd } from '@/lib/structured-data';
 import { indexPlaces, NEARBY_KEY, normaliseParishCode, regionSlug, regionTitle, type Parish, type PlaceIndex } from '@/lib/population/places';
 import { shareCardModel } from '@/lib/population/share-card';
@@ -371,12 +371,9 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   const order = meta.recipe_order;
   const groups = parishGroups(order, record, meta.recipes);
 
-  // The band's note is the release's own (metadata quality_schema), shown verbatim; the
-  // error sits beside the band's median, with the run-to-run spread that keeps it from
-  // ranking parishes (one run, DECISIONS §26-§27).
-  const note = bandNote(meta.size_bands, place.sizeBand, locale);
+  // The error sits beside its band's median. The release's note for the band and the
+  // run-to-run spread are in "how to read" (one run, DECISIONS §26-§28).
   const error = parishError(place.error, place.sizeBand, meta.size_bands, locale);
-  const spread = meta.size_bands?.[place.sizeBand]?.run_to_run_spread;
   const publication = municipalityFigures
     ? (pt
       ? `Os números desta página são valores do concelho de ${fallbackName ?? place.municipalityName}, que inclui esta freguesia: os da própria freguesia não atingem a qualidade necessária para publicar.`
@@ -415,7 +412,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   );
 
   const where = (scope: Scope) => (long && !scope.municipality ? THIS_PARISH.in[locale] : inScope(scope, locale));
-  // Under 500 residents (the band, by INE's count), said once, under the band: a card's
+  // Under 500 residents (the band, by INE's count), said once, beside the band: a card's
   // percentages are of its own group (people aged 65+, those who live alone), not of the
   // parish's residents, and no release publishes that group's size (POP3-ACC-02, PRO3-01).
   const small = place.sizeBand === 'lt_500';
@@ -460,10 +457,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       value: (
         <>
           <b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}
-          {/* What the band means, in the release's own words (metadata quality_schema, read
-              verbatim; from v1.1 the notes no longer repeat the band, DECISIONS §28), on screen
-              rather than in a tooltip (CL3-05). */}
-          <span className="font-normal">{note}{subsetNote && `${note ? ' ' : ''}${subsetNote}`}</span>{' '}
+          {subsetNote && <span className="font-normal">{subsetNote}{' '}</span>}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
             {pt ? 'As quatro dimensões' : 'The four sizes'}
           </Link>
@@ -478,18 +472,15 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
           <b className="fig text-[17px]">{error.value}</b>{' '}
           <span className="font-normal">
             {pt
-              ? 'de uma célula média: a mediana dos erros nas 12 tabelas de pessoas do INE a que o modelo foi ajustado.'
-              : 'of an average cell: the median of the errors on the 12 INE person tables the model was fitted to.'}
+              ? 'de uma célula média, nas 12 tabelas de pessoas do INE a que o modelo foi ajustado.'
+              : 'of an average cell, on the 12 INE person tables the model was fitted to.'}
             {/* A median of 0,0% says at least half of the tables match, not all (launch item 27). */}
             {error.value.startsWith('0') && error.value.replace(/[^1-9]/g, '') === '' && place.worst != null && (place.worst > 0
               ? (pt
-                ? ` Pelo menos metade delas ficou igual ou quase igual à do INE, não todas. Na que ficou mais longe, o erro é de ${formatErrorPercent(place.worst, locale)}.`
-                : ` At least half of them came out equal or almost equal to INE’s, not all. On the one furthest off, the error is ${formatErrorPercent(place.worst, locale)}.`)
+                ? ` Pelo menos metade delas ficou igual ou quase igual à do INE. Na que ficou mais longe, o erro é de ${formatErrorPercent(place.worst, locale)}.`
+                : ` At least half of them came out equal or almost equal to INE’s. On the one furthest off, the error is ${formatErrorPercent(place.worst, locale)}.`)
               : (pt ? ' Aqui, as 12 ficaram iguais às do INE.' : ' Here all 12 came out equal to INE’s.'))}
-            {error.typical && (pt ? ` Mediana desta dimensão: ${error.typical}.` : ` Median for this size: ${error.typical}.`)}
-            {spread && (pt
-              ? ` Num teste com uma configuração anterior do modelo, treiná-lo de novo mudou o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
-              : ` In a test with an earlier configuration of the model, training it again moved the error of a parish of this size by about ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} test parishes): it cannot rank parishes.`)}
+            {error.typical && (pt ? ` Nas freguesias desta dimensão, a mediana é ${error.typical}.` : ` For parishes of this size, the median is ${error.typical}.`)}
           </span>
         </>
       ) : (

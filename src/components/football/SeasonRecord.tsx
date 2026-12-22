@@ -63,8 +63,8 @@ export function SeasonRecord({ record, locale }: { record: Record; locale: strin
       </p>
       <p className="mt-2 max-w-[84ch] text-[12.5px] leading-[17px] text-graphite">
         {pt
-          ? `Os ${formatInteger(record.games, locale)} jogos desta época com probabilidades publicadas antes do início. A margem é a distribuição de cada contagem se as probabilidades publicadas estivessem certas, jogo a jogo (90% das vezes cai dentro dela); com poucos jogos, as margens são largas.`
-          : `This season's ${formatInteger(record.games, locale)} games with probabilities published before kickoff. The range is each count's distribution if the published probabilities were right, game by game (it falls inside 90% of the time); with few games, the ranges are wide.`}
+          ? `Conta os ${formatInteger(record.games, locale)} jogos desta época com probabilidades publicadas antes do início. Se essas probabilidades estiverem certas, cada contagem cai dentro da margem 90% das vezes. Com poucos jogos, as margens são largas.`
+          : `It counts this season’s ${formatInteger(record.games, locale)} games with probabilities published before kickoff. If those probabilities are right, each count falls inside the range 90% of the time. With few games, the ranges are wide.`}
       </p>
     </div>
   );

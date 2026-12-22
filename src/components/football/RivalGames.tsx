@@ -47,8 +47,8 @@ export function RivalGames({
     ? `${frame === 'title' ? 'no título' : 'na despromoção'} ${teamWithArticle(team, 'de')} (agora ${pct(baseline)})`
     : `${teamDisplayName(team)}'s ${frame === 'title' ? 'title' : 'relegation'} chance (now ${pct(baseline)})`;
   const noise = pt
-    ? 'Abaixo de 3 pontos percentuais, a diferença entre resultados confunde-se com o ruído das simulações.'
-    : 'Below 3 percentage points, the difference between results blends into the simulations’ noise.';
+    ? 'Abaixo de 3 pontos percentuais, a diferença pode ser só o acaso das simulações.'
+    : 'Below 3 percentage points, the difference may be nothing but simulation chance.';
 
   if (games.length === 0) {
     return (

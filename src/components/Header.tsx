@@ -187,7 +187,7 @@ export function Header() {
         <div className="relative flex min-w-0 flex-1 items-center">
           <RulerEdge direction="up" className="absolute bottom-0 left-0 [--ruler-clear:24px]" />
           {/* The name starts with the wordmark it shows (A11Y3-M2). */}
-          <Link href="/" aria-label={isPortuguese ? 'estimador.pt — página inicial' : 'estimador.pt — home'}
+          <Link href="/" aria-label={isPortuguese ? 'estimador.pt, página inicial' : 'estimador.pt, home'}
             onClick={closeNavigation} className="brand-link inline-flex min-h-11 shrink-0 items-center">
             <span className="hidden sm:block" aria-hidden="true"><LogoHorizontal size={22} /></span>
             <span className="sm:hidden" aria-hidden="true"><LogoHorizontal size={18} /></span>

@@ -24,7 +24,7 @@ describe('page titles', () => {
   });
 
   it('leaves a title that already names the site as written', () => {
-    expect(siteTitle('estimador.pt — Dados para compreender Portugal')).toBe('estimador.pt — Dados para compreender Portugal');
+    expect(siteTitle('estimador.pt: dados para compreender Portugal')).toBe('estimador.pt: dados para compreender Portugal');
     expect(siteTitle('Sobre o estimador.pt')).toBe('Sobre o estimador.pt');
   });
 

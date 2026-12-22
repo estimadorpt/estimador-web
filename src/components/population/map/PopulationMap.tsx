@@ -657,7 +657,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
           vectorEffect="non-scaling-stroke"
           tabIndex={0}
           role={onSelectParish ? 'button' : 'link'}
-          aria-label={`${shape.name}${band && SIZE_BAND_COPY[band] ? ` — ${t.band(band)}` : ''}${parish?.level === 'municipality' ? `, ${t.fallback.toLowerCase()}` : ''}`}
+          aria-label={`${shape.name}${band && SIZE_BAND_COPY[band] ? `, ${t.band(band)}` : ''}${parish?.level === 'municipality' ? `, ${t.fallback.toLowerCase()}` : ''}`}
         />
       );
     });

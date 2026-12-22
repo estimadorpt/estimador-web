@@ -61,13 +61,14 @@ describe('every surface that showed the grade shows the size band and the releas
     const page = source('src/components/population/parish/ParishPage.tsx');
     // The rewritten notes do not repeat the band (DECISIONS §28): the site's label always heads them.
     expect(page).toContain('<b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>');
-    expect(page).toContain('bandNote(meta.size_bands, place.sizeBand, locale)');
+    // The release's note is said once, verbatim, in "how to read this page".
+    expect(source('src/components/population/parish/how-to-read.ts')).toContain('bandNote(meta.size_bands, place.sizeBand, locale)');
     expect(page).toContain('parishError(place.error, place.sizeBand, meta.size_bands, locale)');
     expect(page).toContain('#dimensao');
   });
 
   it('the hub, the region tables, the map, the game, the quality and data pages and the methodology', () => {
-    expect(source('src/components/population/hub/KeyFacts.tsx')).toMatch(/SIZE_BAND_ORDER\.map[\s\S]*bandNote\(bands, band, locale\)/);
+    expect(source('src/components/population/hub/KeyFacts.tsx')).toMatch(/SIZE_BAND_ORDER\.map[\s\S]*formatErrorPercent\(bands\[band\]\.person_srmse_median\.median, locale\)/);
     expect(source('src/components/population/hub/RegionParishes.tsx')).toContain('SIZE_BAND_COPY[band]?.short[locale]');
     const map = source('src/components/population/map/PopulationMap.tsx');
     expect(map).toContain('bandFill(band, uid)');

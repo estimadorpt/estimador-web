@@ -21,8 +21,8 @@ function entries(locale: Locale): Entry[] {
       kicker: pt ? 'Freguesia misteriosa' : 'Mystery parish',
       title: pt ? 'Qual destas quatro é a freguesia de hoje?' : 'Which of these four is today’s parish?',
       text: pt
-        ? 'Quatro freguesias por dia e as pistas de uma delas: as idades, os agregados, a escolaridade e o trabalho da sua população. Descobre qual é com o menor número de pistas. Amanhã há outras quatro.'
-        : 'Four parishes a day and the clues to one of them: the ages, households, education and work of its population. Work out which it is with as few clues as you can. Tomorrow brings four more.',
+        ? 'Todos os dias há quatro freguesias e pistas sobre uma delas: as idades, os agregados, a escolaridade e o trabalho. Descobre qual é com o menor número de pistas.'
+        : 'Every day there are four parishes and clues to one of them: its ages, households, education and work. Work out which it is with as few clues as you can.',
       action: pt ? 'Joga a de hoje' : 'Play today’s',
       href: POPULATION_ROUTES.game,
       wide: true,
@@ -30,10 +30,10 @@ function entries(locale: Locale): Entry[] {
     {
       key: 'quality',
       kicker: pt ? 'Qualidade' : 'Quality',
-      title: pt ? 'A população gerada, medida contra o INE' : 'The generated population, measured against INE',
+      title: pt ? 'A população gerada comparada com o INE' : 'The generated population compared with INE',
       text: pt
-        ? 'A população gerada comparada com as tabelas que o INE publica, e o que dizem a dimensão e o erro de cada freguesia.'
-        : 'The generated population set against the tables INE publishes, and what each parish’s size and error say.',
+        ? 'A que distância ficámos das tabelas dos Censos, em cada freguesia e em cada tema.'
+        : 'How far we came from the Census tables, for each parish and each topic.',
       action: pt ? 'Ver a qualidade' : 'See the quality',
       href: POPULATION_ROUTES.quality,
     },
@@ -42,8 +42,8 @@ function entries(locale: Locale): Entry[] {
       kicker: pt ? 'Dados' : 'Data',
       title: pt ? 'Faz download da população' : 'Download the population',
       text: pt
-        ? 'Os ficheiros de pessoas e agregados, com o dicionário de variáveis e os checksums, publicados no GitHub com licença CC BY-NC 4.0 (uso não comercial).'
-        : 'The person and household files, with the variable dictionary and checksums, published on GitHub under a CC BY-NC 4.0 licence (non-commercial use).',
+        ? 'Os ficheiros de pessoas e agregados e o dicionário de variáveis, no GitHub, com licença CC BY-NC 4.0 (uso não comercial).'
+        : 'The person and household files and the variable dictionary, on GitHub, under a CC BY-NC 4.0 licence (non-commercial use).',
       action: pt ? `Abrir a versão ${POPULATION_RELEASE}` : `Open release ${POPULATION_RELEASE}`,
       href: POPULATION_DOWNLOADS.release,
       external: true,
@@ -53,8 +53,8 @@ function entries(locale: Locale): Entry[] {
       kicker: pt ? 'Metodologia' : 'Methodology',
       title: pt ? 'Como a população foi gerada' : 'How the population was generated',
       text: pt
-        ? 'O modelo, os dados dos Censos 2021 em que foi calibrado e o que esta versão ainda não permite dizer.'
-        : 'The model, the 2021 Census data it was calibrated to, and what this release cannot yet tell you.',
+        ? 'O modelo passo a passo, os dados que usa e o que ainda não consegue dizer.'
+        : 'The model step by step, the data it uses and what it cannot tell you yet.',
       action: pt ? 'Ler a metodologia' : 'Read the methodology',
       href: POPULATION_ROUTES.methodology,
     },

@@ -213,15 +213,15 @@ export function MatchOutcomeImpact({
         <p className="text-[11px] text-stone-500 mt-3">
           {started
             ? pt
-              ? `${finished ? "O jogo já foi disputado" : "O jogo já começou"}: a linha vertical marca a probabilidade antes do jogo, na previsão de ${forecastDate}; as barras vazadas mostram cada resultado possível, na mesma escala. Isto não é a probabilidade de o jogo terminar assim.`
-              : `${finished ? "The match has been played" : "The match has started"}: the vertical line marks the probability before it, in the forecast of ${forecastDate}; the hollow bars show each possible result, on the same scale. This is not the chance the match ends that way.`
+              ? `${finished ? "O jogo já foi disputado" : "O jogo já começou"}. A linha vertical marca a probabilidade antes dele, na previsão de ${forecastDate}. As barras vazadas mostram como ficava depois de cada resultado, na mesma escala.`
+              : `${finished ? "The match has been played" : "The match has started"}. The vertical line marks the probability before it, in the forecast of ${forecastDate}. The hollow bars show what it became after each result, on the same scale.`
             : stale
               ? pt
-                ? `A linha vertical marca a probabilidade ${nowWord}; as barras vazadas mostram cada resultado possível, na mesma escala. Isto não é a probabilidade de o jogo terminar assim.`
-                : `The vertical line marks the probability ${nowWord}; the hollow bars show each possible result, on the same scale. This is not the chance the match ends that way.`
+                ? `A linha vertical marca a probabilidade ${nowWord}. As barras vazadas mostram como ficava depois de cada resultado, na mesma escala.`
+                : `The vertical line marks the probability ${nowWord}. The hollow bars show what it became after each result, on the same scale.`
               : pt
-                ? "A linha vertical marca a probabilidade atual (agora); as barras vazadas mostram cada resultado possível, na mesma escala. Isto não é a probabilidade de o jogo terminar assim — ver a secção de probabilidades do jogo acima."
-                : "The vertical line marks the current probability (now); the hollow bars show each possible result, on the same scale. This is not the chance the match ends that way — see the match-probabilities section above."}{" "}
+                ? "A linha vertical marca a probabilidade de agora. As barras vazadas mostram como fica depois de cada resultado, na mesma escala. A probabilidade de cada resultado está na secção acima."
+                : "The vertical line marks the chance now. The hollow bars show what it becomes after each result, on the same scale. The chance of each result is in the section above."}{" "}
           {/* The method behind these numbers, not the generic page (METH3-17). */}
           <Link
             href={pt ? "/desporto/liga/metodologia#jogos-decisivos" : "/desporto/liga/metodologia#decisive-matches"}

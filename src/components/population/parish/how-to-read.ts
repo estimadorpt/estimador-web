@@ -1,5 +1,6 @@
 import { readCells } from '@/lib/population/compact';
-import { HONESTY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import { formatCount } from '@/lib/population/format';
+import { bandNote, formatErrorPoints, HONESTY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import type { ParishRecord, PopulationMeta, PortraitRecipe, SizeBand } from '@/types/population';
 
 /** The facts about a place this list needs (from the parish file). */
@@ -35,19 +36,22 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
     response && meta.recipes[recipe as PortraitRecipe] ? readCells(response, meta.recipes[recipe as PortraitRecipe], locale) : []);
   const suppressed = cells.some(cell => cell.state === 'suppressed');
   const absent = cells.some(cell => cell.state === 'absent');
-  const band = SIZE_BAND_COPY[place.sizeBand].label[locale].toLowerCase();
-  const items: Array<{ term: string; body: string }> = [
-    {
-      term: pt ? 'O erro típico' : 'The typical error',
-      body: place.error == null
-        ? (pt
-          ? 'Esta freguesia não foi avaliada nesta versão: não tem erro publicado.'
-          : 'This parish was not scored in this release: it has no published error.')
-        : (pt
-          ? `Mede quão perto a freguesia ficou das 12 tabelas de pessoas que o INE publicou para ela e a que o modelo foi ajustado: é a mediana dos erros nessas tabelas, em percentagem de uma célula média, por isso metade delas pode ficar mais longe. Mostra-se ao lado da mediana das freguesias com ${band}. Não mede as combinações que o INE não publica, como a maior parte das perguntas desta página, e não muda de onde vêm os números.`
-          : `It measures how close the parish came to the 12 person tables INE published for it and the model was fitted to: it is the median of the errors on those tables, as a share of an average cell, so half of them can be further off. It is shown beside the median for parishes of ${band}. It does not measure combinations INE does not publish, such as most of the questions on this page, and it does not change where the numbers come from.`),
-    },
-  ];
+  const band = SIZE_BAND_COPY[place.sizeBand].label[locale];
+  // The release's own words for the band (metadata quality_schema), verbatim.
+  const note = bandNote(meta.size_bands, place.sizeBand, locale);
+  const spread = meta.size_bands?.[place.sizeBand]?.run_to_run_spread;
+  const items: Array<{ term: string; body: string }> = [];
+  if (note) items.push({ term: band, body: note });
+  items.push({
+    term: pt ? 'O erro típico' : 'The typical error',
+    body: place.error == null
+      ? (pt
+        ? 'Esta freguesia não foi avaliada nesta versão: não tem erro publicado.'
+        : 'This parish was not scored in this release: it has no published error.')
+      : (pt
+        ? 'Compara a freguesia gerada com as 12 tabelas de pessoas do INE a que o modelo foi ajustado. É a mediana dos erros, por isso metade das tabelas pode ficar mais longe. A maior parte das perguntas desta página cruza dados que o INE não publica, e isso o erro não mede.'
+        : 'It compares the generated parish with the 12 INE person tables the model was fitted to. It is the median of the errors, so half of the tables can be further off. Most of the questions on this page cross data INE does not publish, and the error does not measure that.'),
+  });
   if (municipalityFigures) {
     items.push({
       term: pt ? 'Valores do concelho' : 'Municipality figures',
@@ -76,8 +80,8 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
   items.push({
     term: pt ? 'Uma só execução' : 'A single run',
     body: pt
-      ? 'Os números vêm de uma única execução do modelo e não têm margem de erro calculada; por isso esta página não compara categorias nem freguesias, e o erro típico não serve para as ordenar.'
-      : 'The figures come from a single run of the model and have no computed margin of error; that is why this page does not compare categories or parishes, and the typical error cannot rank them.',
+      ? `Corremos o modelo uma vez e não calculámos margens de erro. Por isso esta página não compara categorias nem freguesias, e o erro típico não serve para as ordenar.${spread ? ` Num teste com uma versão anterior, repetir o treino mudou o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} freguesias).` : ''}`
+      : `We ran the model once and did not calculate margins of error. So this page does not compare categories or parishes, and the typical error cannot rank them.${spread ? ` In a test with an earlier version, repeating the training moved the error of a parish of this size by about ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} parishes).` : ''}`,
   });
   return items;
 }

@@ -39,17 +39,17 @@ const copy = {
     back: "Liga Portugal",
     kicker: "Dados abertos",
     standfirstA:
-      "As previsões das páginas da Liga Portugal vêm de ficheiros JSON estáticos servidos deste site, sem chave a pedir nem limite de pedidos. O jogo Contra o Modelo guarda as previsões de quem joga no próprio browser, sem conta nem servidor; os dados do modelo estão todos aqui.",
+      "As previsões das páginas da Liga Portugal vêm de ficheiros JSON que podes descarregar daqui, sem chave nem limite de pedidos. As escolhas de quem joga o Contra o Modelo não estão aqui: ficam só no browser de cada um.",
     standfirstB:
-      "Se construíres alguma coisa com eles, podes usar as saídas do modelo nos termos da licença CC BY-NC 4.0: uso não comercial, com atribuição a estimador.pt e um link para a página de origem. Os dados de terceiros que alguns ficheiros trazem ficam fora dessa licença (vê abaixo). E se publicares, diz-nos: gostamos de ver.",
+      "Podes usar os dados do nosso modelo nos termos da licença CC BY-NC 4.0: uso não comercial, com atribuição a estimador.pt e um link para a página de onde vêm. Os dados de terceiros que alguns ficheiros trazem ficam fora dessa licença (vê abaixo). Se fizeres alguma coisa com eles, diz-nos: gostamos de ver.",
     filesTitle: "Ficheiros publicados",
     filesIntro:
-      "A lista abaixo é gerada a partir do que está realmente no servidor no momento em que a página foi construída.",
+      "Os ficheiros que estavam no servidor quando esta página foi publicada.",
     currentSeason: "época atual",
     archived: "época arquivada",
     schemaTitle: "Os campos principais",
     schemaIntro:
-      "Os ficheiros de jornada (mdNN.json) são o ponto de partida para quase tudo. Os campos abaixo são os que interessam.",
+      "Quase tudo parte dos ficheiros de jornada (mdNN.json). Os campos mais usados são estes.",
     usageTitle: "Como usar",
     usageIntro:
       "Não há índice: os ficheiros de jornada seguem o padrão mdNN.json com dois dígitos, e o mais recente é o do número mais alto. A jornada em curso está sempre no ficheiro com o NN mais elevado da época atual.",
@@ -61,7 +61,7 @@ const copy = {
     licenceThirdParty:
       "A licença não abrange os dados de terceiros que alguns ficheiros trazem, marcados na lista acima como «Fora da licença»: resultados e estatísticas de jogo (SofaScore), xG (FotMob), cotações de casas de apostas (Pinnacle e Bet365, via football-data.co.uk), baixas por lesão ou castigo (SofaScore) e valores de mercado (Transfermarkt). Esses dados vêm da fonte original e não são redistribuíveis por nós: para os reutilizar, segue os termos de cada fonte.",
     licenceWarranty:
-      "Os dados são fornecidos como estão, sem garantias — são previsões probabilísticas de um modelo estatístico, e por definição vão estar erradas parte do tempo.",
+      "Os dados são fornecidos como estão, sem garantias. São previsões, e parte delas vai estar errada.",
     licenceUrl: "https://creativecommons.org/licenses/by-nc/4.0/deed.pt",
     thirdPartyLabel: "Fora da licença:",
     provenanceTitle: "Proveniência",
@@ -83,17 +83,17 @@ const copy = {
     back: "Liga Portugal",
     kicker: "Open data",
     standfirstA:
-      "The forecasts on the Liga Portugal pages come from static JSON files served from this site, with no key to request and no rate limit. The Beat the Model game keeps each player's picks in their own browser, with no account and no server; the model's data is all here.",
+      "The forecasts on the Liga Portugal pages come from JSON files you can download here, with no key and no rate limit. The picks of people who play Beat the Model are not here: they stay in each player’s own browser.",
     standfirstB:
-      "If you build something with them, you may use the model's outputs under the CC BY-NC 4.0 licence: non-commercial use, with attribution to estimador.pt and a link back to the source page. The third-party data some files carry are outside that licence (see below). And if you publish, tell us: we like seeing it.",
+      "You may use our model’s data under the CC BY-NC 4.0 licence: non-commercial use, with attribution to estimador.pt and a link to the page they come from. The third-party data some files carry are outside that licence (see below). If you make something with them, tell us: we like seeing it.",
     filesTitle: "Published files",
     filesIntro:
-      "The list below is generated from what is actually on the server at the moment this page was built.",
+      "The files that were on the server when this page was published.",
     currentSeason: "current season",
     archived: "archived season",
     schemaTitle: "The main fields",
     schemaIntro:
-      "The matchday files (mdNN.json) are the starting point for almost everything. These are the fields that matter.",
+      "Almost everything starts from the matchday files (mdNN.json). These are the fields you will use most.",
     usageTitle: "How to use it",
     usageIntro:
       "There is no index: matchday files follow the mdNN.json pattern with two digits, and the most recent is the highest number. The current matchday is always the highest NN in the current season's directory.",
@@ -105,7 +105,7 @@ const copy = {
     licenceThirdParty:
       "The licence does not cover the third-party data some files carry, marked “Not under the licence” in the list above: results and match statistics (SofaScore), xG (FotMob), bookmaker odds (Pinnacle and Bet365, via football-data.co.uk), absences through injury or suspension (SofaScore), and market values (Transfermarkt). Those data come from their original sources and are not ours to redistribute: to reuse them, follow each source's terms.",
     licenceWarranty:
-      "The data is provided as is, with no warranty — these are probabilistic forecasts from a statistical model, and by definition they will be wrong some of the time.",
+      "The data are provided as they are, with no warranty. They are forecasts, and some of them will be wrong.",
     licenceUrl: "https://creativecommons.org/licenses/by-nc/4.0/",
     thirdPartyLabel: "Not under the licence:",
     provenanceTitle: "Provenance",
@@ -156,8 +156,8 @@ const FILE_DOCS: { match: RegExp; label: string; doc: Doc; thirdParty?: Doc }[] 
     match: /^samples\.json$/,
     label: "samples.json",
     doc: {
-      pt: "Épocas completas tiradas à sorte da simulação de Monte Carlo — posição, pontos e diferença de golos de cada equipa em cada época sorteada, mais os quantis de pontos.",
-      en: "Complete seasons drawn from the Monte Carlo simulation — position, points and goal difference for every team in each drawn season, plus points quantiles.",
+      pt: "Épocas completas tiradas à sorte da simulação de Monte Carlo: posição, pontos e diferença de golos de cada equipa em cada época sorteada, mais os quantis de pontos.",
+      en: "Complete seasons drawn from the Monte Carlo simulation: position, points and goal difference for every team in each drawn season, plus points quantiles.",
     },
   },
   {
@@ -212,8 +212,8 @@ const FILE_DOCS: { match: RegExp; label: string; doc: Doc; thirdParty?: Doc }[] 
     match: /^contested_ratings\.json$/,
     label: "contested_ratings.json",
     doc: {
-      pt: "Posse disputada: probabilidade de ganhar duelos aéreos e no chão, defesas e médios, agregada sobre as épocas que o próprio ficheiro lista (seasons; quatro nesta versão, 2023-24 a 2026-27). Células que falharam uma porta pré-registada trazem ranking: null.",
-      en: "Contested possession: probability of winning aerial and ground duels, defenders and midfielders, pooled over the seasons the file itself lists (seasons; four in this version, 2023-24 to 2026-27). Cells that failed a pre-registered gate carry ranking: null.",
+      pt: "Posse disputada: probabilidade de ganhar duelos aéreos e no chão, defesas e médios, agregada sobre as épocas que o próprio ficheiro lista (seasons; quatro nesta versão, 2023-24 a 2026-27). As listas que não passaram nos critérios fixados antes trazem ranking: null.",
+      en: "Contested possession: probability of winning aerial and ground duels, defenders and midfielders, pooled over the seasons the file itself lists (seasons; four in this version, 2023-24 to 2026-27). Lists that did not meet the criteria set in advance carry ranking: null.",
     },
     thirdParty: {
       pt: "as contagens de duelos (duels, won, rate_raw), da SofaScore.",
@@ -224,8 +224,8 @@ const FILE_DOCS: { match: RegExp; label: string; doc: Doc; thirdParty?: Doc }[] 
     match: /^gk_channels\.json$/,
     label: "gk_channels.json",
     doc: {
-      pt: "Os três eixos de guarda-redes, publicados separados e nunca combinados: intervenção em cruzamentos (separável), saídas da área (estilo) e defesa de remates (nulo com potência adequada). As épocas usadas estão no campo seasons (quatro nesta versão, 2023-24 a 2026-27).",
-      en: "The three goalkeeper axes, published separately and never combined: cross intervention (separable), sweeping (a style), and shot-stopping (a properly-powered null). The seasons used are in the seasons field (four in this version, 2023-24 to 2026-27).",
+      pt: "As três métricas de guarda-redes, sempre em separado: intervenção em cruzamentos (distingue guarda-redes), saídas da área (mostra o estilo) e defesa de remates (não os distingue). As épocas usadas estão no campo seasons (quatro nesta versão, 2023-24 a 2026-27).",
+      en: "The three goalkeeper metrics, always separate: cross intervention (tells keepers apart), sweeping (shows style) and shot-stopping (does not tell them apart). The seasons used are in the seasons field (four in this version, 2023-24 to 2026-27).",
     },
     thirdParty: {
       pt: "as contagens de cada guarda-redes (y, n), da SofaScore.",
@@ -300,8 +300,8 @@ const FILE_DOCS: { match: RegExp; label: string; doc: Doc; thirdParty?: Doc }[] 
     match: /^review\.json$/,
     label: "review.json",
     doc: {
-      pt: "A revisão de uma época terminada: classificação final, xPts por equipa, a diferença entre pontos e xPts (luck; não é uma separação limpa entre sorte e talento) e a evolução das probabilidades de título e de despromoção ao longo do ano. Em 2025-26, as previsões das jornadas 4 a 22 foram reconstituídas depois, a 4 de março de 2026; o timestamp de cada mdNN.json mostra-o.",
-      en: "The review of a finished season: final table, per-team xPts, the gap between points and xPts (luck; not a clean split between luck and skill) and how the title and relegation probabilities moved through the year. In 2025-26, the matchday 4 to 22 forecasts were reconstructed afterwards, on 4 March 2026; each mdNN.json's timestamp shows it.",
+      pt: "A revisão de uma época terminada: classificação final, xPts por equipa, a diferença entre pontos e xPts (luck) e a evolução das probabilidades de título e de despromoção ao longo do ano. Em 2025-26, as previsões das jornadas 4 a 22 foram reconstituídas depois, a 4 de março de 2026; o timestamp de cada mdNN.json mostra-o.",
+      en: "The review of a finished season: final table, per-team xPts, the gap between points and xPts (luck) and how the title and relegation probabilities moved through the year. In 2025-26, the matchday 4 to 22 forecasts were reconstructed afterwards, on 4 March 2026; each mdNN.json's timestamp shows it.",
     },
     thirdParty: {
       pt: "a classificação final (SofaScore) e o xG por trás dos xPts (FotMob).",
@@ -328,8 +328,8 @@ const MD_FIELDS: { name: string; doc: Doc }[] = [
   {
     name: "xpts_table[]",
     doc: {
-      pt: "Pontos esperados a partir do xG de cada jogo: xpts, xgf, xga, played. Não usa os parâmetros do modelo — é uma leitura independente.",
-      en: "Expected points from each match's xG: xpts, xgf, xga, played. It does not use the model's parameters — an independent read.",
+      pt: "Pontos esperados a partir do xG de cada jogo: xpts, xgf, xga, played. Não usa os parâmetros do modelo.",
+      en: "Expected points from each match's xG: xpts, xgf, xga, played. It does not use the model's parameters.",
     },
   },
   {

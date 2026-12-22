@@ -306,11 +306,11 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               <Rules items={pt ? [
                 'Margem livre à volta da assinatura: a altura da banda (12 unidades, metade da altura do símbolo) em todos os lados.',
                 'Tamanho mínimo da assinatura: 18 px de altura no ecrã, 6 mm impressa. Abaixo disso, o símbolo reduzido sozinho.',
-                'No cabeçalho a assinatura tem 22 px de altura (18 px no telemóvel); no rodapé, 20 px. No cabeçalho liga sempre à página inicial, com o nome acessível "estimador.pt — página inicial".',
+                'No cabeçalho a assinatura tem 22 px de altura (18 px no telemóvel); no rodapé, 20 px. No cabeçalho liga sempre à página inicial, com o nome acessível "estimador.pt, página inicial".',
               ] : [
                 'Clear space around the signature: the band’s height (12 units, half the mark’s height) on every side.',
                 'Minimum signature size: 18px tall on screen, 6mm in print. Below that, the small mark alone.',
-                'In the header the signature is 22px tall (18px on phones); in the footer, 20px. In the header it always links to the homepage, named "estimador.pt — home".',
+                'In the header the signature is 22px tall (18px on phones); in the footer, 20px. In the header it always links to the homepage, named "estimador.pt, home".',
               ]} />
             </Part>
             <Part title={pt ? 'O que não fazer' : 'What not to do'}>

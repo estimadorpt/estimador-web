@@ -235,8 +235,8 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
         <p className="mb-2 max-w-3xl text-sm leading-relaxed text-ink">{decisiveSentence}</p>
         <p className="mb-4 max-w-3xl text-xs leading-relaxed text-stone-500">
           {pt
-            ? `Com uma escolha, o número é a probabilidade condicional tirada das ${formatInteger(nSims, locale)} simulações. Com várias, as escolhas combinam-se como se fossem independentes entre si, uma aproximação: o ficheiro publicado não guarda a combinação de vários resultados.`
-            : `With one pick, the number is the conditional probability read from the ${formatInteger(nSims, locale)} simulations. With several, the picks are combined as if independent of one another, an approximation: the published file does not hold combinations of results.`}
+            ? `Com uma escolha, o número vem das ${formatInteger(nSims, locale)} simulações. Com várias é uma aproximação: juntamos o efeito de cada jogo como se não dependesse dos outros.`
+            : `With one pick, the number comes from the ${formatInteger(nSims, locale)} simulations. With several it is an approximation: we add up the effect of each game as if it did not depend on the others.`}
         </p>
 
         {/* Column heads, wide screens only (on phones each row names its own parts). */}

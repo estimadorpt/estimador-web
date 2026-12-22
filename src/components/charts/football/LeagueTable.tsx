@@ -387,8 +387,8 @@ export function LeagueTable({
       {hasBands && (
         <p className="mt-1.5 hidden max-w-3xl text-[11px] leading-relaxed text-stone-500 sm:block">
           {pt
-            ? `Os pontos finais são uma distribuição, não um número: o intervalo mostra onde caem 90% das ${formatInteger(nSims, locale)} épocas simuladas.`
-            : `Final points are a distribution, not a number: the range shows where 90% of the ${formatInteger(nSims, locale)} simulated seasons fall.`}{" "}
+            ? `O intervalo de pontos mostra onde caem 90% das ${formatInteger(nSims, locale)} épocas simuladas.`
+            : `The points range shows where 90% of the ${formatInteger(nSims, locale)} simulated seasons fall.`}{" "}
           {calibrationSentence(calibration, model, locale)}
         </p>
       )}

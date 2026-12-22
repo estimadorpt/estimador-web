@@ -67,7 +67,7 @@ describe('v1.2 parish questions: the words', () => {
     const modelled = GROUPS.find(group => group.id === 'modelado')!;
     expect([...modelled.recipes].sort()).toEqual([...MODELLED_RECIPES].sort());
     for (const recipe of MODELLED_RECIPES) expect(RECIPE_PROVENANCE[recipe]).toBe('modelled');
-    expect(modelled.lede?.pt).toMatch(/Nenhum quadro do INE fixa/);
+    expect(modelled.lede?.pt).toMatch(/Nenhum quadro do INE dá/);
   });
 
   it('says on each source line what fixes the figures', () => {

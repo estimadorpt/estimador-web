@@ -120,7 +120,7 @@ export function ContestedSection({
     const pos = c.position === "D"
       ? pt ? "defesas" : "defenders"
       : pt ? "médios" : "midfielders";
-    return `${ch} — ${pos}`;
+    return `${ch}, ${pos}`;
   };
 
   const shipped = data.cells.filter((c) => c.ships && c.ranking?.length);

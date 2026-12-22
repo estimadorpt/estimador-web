@@ -16,7 +16,7 @@ const TYPED_SUFFIX = /\s*[|·—–-]\s*estimador(?:\.pt)?\s*$/i;
 /**
  * A page title with exactly one " | estimador.pt" at the end. Idempotent, so a
  * page that still types a suffix of its own gets the same result. A title that
- * already names the site ("estimador.pt — Dados para compreender Portugal",
+ * already names the site ("estimador.pt: dados para compreender Portugal",
  * "Sobre o estimador.pt") is left as written rather than naming it twice.
  */
 export function siteTitle(title: string): string {
