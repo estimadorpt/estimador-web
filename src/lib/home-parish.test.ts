@@ -30,10 +30,10 @@ describe('districtSentences', () => {
 
   it('gives the district’s two first parties, with the articles its name takes', () => {
     const pt = districtSentences(rows, 'pt');
-    expect(pt.Lisboa).toBe('Nas legislativas, no círculo de Lisboa, o PS teria 30% dos votos e o Chega 26%.');
-    expect(pt.Porto).toContain('no círculo do Porto, a AD teria 31% dos votos e o PS 30%');
-    expect(pt.Açores).toContain('no círculo dos Açores');
-    expect(districtSentences(rows, 'en').Açores).toBe('In a parliamentary election, PS would get 30% of the vote in the Azores and AD 29%.');
+    expect(pt.Lisboa).toBe('No círculo de Lisboa, o PS teria 30% e o Chega 26% nas legislativas.');
+    expect(pt.Porto).toContain('No círculo do Porto, a AD teria 31% e o PS 30%');
+    expect(pt.Açores).toContain('No círculo dos Açores');
+    expect(districtSentences(rows, 'en').Açores).toBe('In a parliamentary vote in the Azores, PS would take 30% and AD 29%.');
   });
 });
 

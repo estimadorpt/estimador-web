@@ -47,7 +47,7 @@ export async function EconomyPanel({ locale, economy, state, article }: { locale
         )}
         {article && (
           <p className="mt-3 text-[13px] text-graphite">
-            {t('moreArticle')}: <Link href={`/artigos/${article.slug}`} locale={locale} className="font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{article.title}</Link>
+            {t('moreArticle')}, <Link href={`/artigos/${article.slug}`} locale={locale} className="font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{article.title}</Link>
           </p>
         )}
       </div>

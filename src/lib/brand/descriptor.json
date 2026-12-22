@@ -1,14 +1,14 @@
 {
   "line": {
-    "pt": "Dados para compreender Portugal.",
-    "en": "Data to understand Portugal."
+    "pt": "Dados e modelos sobre Portugal.",
+    "en": "Data and models on Portugal."
   },
   "descriptor": {
-    "pt": "Dados e modelos sobre Portugal, com a incerteza à vista: quem vive em cada freguesia, como pode acabar a Liga e o que diziam as previsões eleitorais.",
-    "en": "Data and models about Portugal, with the uncertainty in view: who lives in each parish, how the Liga could end, and what the election forecasts said."
+    "pt": "Estimativa de legislativas a cada sondagem, previsões da Liga Portugal e população sintética das 3 092 freguesias.",
+    "en": "A live parliamentary election estimate, Liga Portugal forecasts after every matchday and a synthetic population for all 3,092 parishes."
   },
   "bio": {
-    "pt": "Dados e modelos sobre Portugal: quem vive em cada freguesia, a Liga Portugal jornada a jornada e o arquivo das previsões eleitorais. A incerteza à vista.",
-    "en": "Data and models about Portugal: who lives in each parish, Liga Portugal matchday by matchday and the archive of election forecasts. Uncertainty in view."
+    "pt": "Dados e modelos sobre Portugal. Estimativa de legislativas a cada sondagem, previsões da Liga Portugal e população sintética das 3 092 freguesias.",
+    "en": "Data and models on Portugal. A live parliamentary election estimate, Liga Portugal forecasts and a synthetic population for all 3,092 parishes."
   }
 }

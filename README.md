@@ -1,8 +1,8 @@
-# estimador.pt — Dados para compreender Portugal
+# estimador.pt
 
-**Data and models about Portugal, with the uncertainty in view: who lives in each parish, how the Liga could end, and what the election forecasts said.**
+**A live parliamentary election estimate, Liga Portugal forecasts after every matchday and a synthetic population for all 3,092 parishes.**
 
-*Dados e modelos sobre Portugal, com a incerteza à vista: quem vive em cada freguesia, como pode acabar a Liga e o que diziam as previsões eleitorais.*
+*Estimativa de legislativas a cada sondagem, previsões da Liga Portugal e população sintética das 3 092 freguesias.*
 
 estimador.pt publishes data and models about Portugal: an open synthetic population of every parish (2021 Census), Liga Portugal forecasts updated every matchday, and the archived forecasts for the 2026 presidential and 2025 parliamentary elections. An economy section is in preparation and publishes no figures yet. Every number carries its date and source, and its interval where one was calculated; the methodology of each section is on the site.
 

@@ -102,7 +102,7 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
                     for (structured-data.ts sameAs). */}
                 <li>
                   <a href="https://github.com/estimadorpt" rel="me" className={linkStyle}>
-                    {pt ? 'GitHub (versões dos dados)' : 'GitHub (data releases)'}
+                    {pt ? 'GitHub (dados)' : 'GitHub (data)'}
                   </a>
                 </li>
                 {hasArticles && (

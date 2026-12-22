@@ -150,13 +150,13 @@ export function Header() {
               {code}
             </a>
           );
-          const fallbackLabel = isPortuguese ? 'índice de artigos; tradução indisponível' : 'article index; translation unavailable';
+          const fallbackLabel = isPortuguese ? 'índice de artigos; sem tradução' : 'article index; no translation';
           const visible = `${code}${fallback ? (isPortuguese ? ', Índice' : ', Index') : ''}`;
           return (
             <Link key={targetLocale} href={href} locale={targetLocale} hrefLang={targetLocale} lang={targetLocale}
-              onClick={closeNavigation} aria-label={fallback ? `${visible}, ${languageName}: ${fallbackLabel}` : `${visible}, ${languageName}`}
+              onClick={closeNavigation} aria-label={fallback ? `${visible}, ${languageName}, ${fallbackLabel}` : `${visible}, ${languageName}`}
               aria-current={locale === targetLocale ? 'page' : undefined}
-              title={fallback ? `${languageName}: ${fallbackLabel}` : languageName}
+              title={fallback ? `${languageName}, ${fallbackLabel}` : languageName}
               className={className}>
               {visible}
             </Link>

@@ -153,7 +153,7 @@ export async function ElectionsPanel({ locale, variant, elections, current, nowc
             </p>
             {findings[e.id] && <p className="disp mt-1 text-[22px] leading-[1.08] md:text-[24px]">{findings[e.id]}</p>}
             <Link href={ELECTION_ROUTES[e.id]} locale={locale} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline underline-offset-4">
-              {t('electionsOpen')}<span className="sr-only">: {electionName(e)}</span>&nbsp;<span aria-hidden="true">→</span>
+              {t('electionsOpen')}<span className="sr-only">, {electionName(e)}</span>&nbsp;<span aria-hidden="true">→</span>
             </Link>
           </li>
         ))}

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { brandLine } from './brand/descriptor';
 import { POPULATION_DOWNLOADS, POPULATION_PUBLISHED, POPULATION_RELEASE } from './config/population';
 import { breadcrumbJsonLd, jsonLd, organizationJsonLd, populationDatasetJsonLd, siteJsonLd, websiteJsonLd } from './structured-data';
 
@@ -17,7 +18,7 @@ describe('structured data', () => {
     // url and inLanguage, so they cannot share an @id (SEO3V-M3).
     expect(websiteJsonLd('pt')['@id']).toBe('https://estimador.pt/pt/#website');
     expect(websiteJsonLd('en')['@id']).toBe('https://estimador.pt/en/#website');
-    expect(websiteJsonLd('pt').description).toMatch(/^Dados para compreender Portugal\./);
+    expect(websiteJsonLd('pt').description).toContain(brandLine('pt'));
     const graph = siteJsonLd('pt')['@graph'];
     expect(graph.map(node => node['@type'])).toEqual(['Organization', 'WebSite']);
     // The logo's declared size is the file's.

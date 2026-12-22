@@ -43,14 +43,14 @@ describe('homeLiga', () => {
   const club = (name: string, from = pt) => from.clubs.find(c => c.name === name)!;
 
   it('writes each club’s own sentence', () => {
-    expect(club('Porto').title).toBe('O Porto tem 66% de hipóteses de ser campeão');
+    expect(club('Porto').title).toBe('O Porto tem 66% de hipóteses de título');
     expect(club('Estoril').title).toBe('O Estoril tem 30% de hipóteses de descer');
-    expect(club('Famalicão').title).toBe('O Famalicão tem 43% de hipóteses de acabar na primeira metade');
-    expect(club('Porto', homeLiga(history, [], 'en')!).title).toBe('Porto’s chance of the title is 66%');
+    expect(club('Famalicão').title).toBe('O Famalicão tem 43% de hipóteses de ficar na 1.ª metade');
+    expect(club('Porto', homeLiga(history, [], 'en')!).title).toBe('Porto’s title chance is 66%');
   });
   it('dates the forecast and says what the one before gave', () => {
     expect(club('Porto').note).toBe('Previsão de 12 dez., depois da jornada 2. Na anterior, o Porto tinha 50%.');
-    expect(club('Estoril').note).toMatch(/O mesmo que na anterior\.$/);
+    expect(club('Estoril').note).toMatch(/Igual à anterior\.$/);
   });
   it('draws the title contenders, the favourite first, and leaves the rest out', () => {
     expect(pt.leaders).toEqual(['porto', 'benfica']);
@@ -66,7 +66,7 @@ describe('homeLiga', () => {
   });
   it('says when little is at stake, and skips a game with no date', () => {
     const calm = homeLiga(history, [fixture({ scenario: null })], 'pt')!;
-    expect(club('Porto', calm).game?.stake).toBe('Pouco em jogo para o Porto, seja qual for o resultado.');
+    expect(club('Porto', calm).game?.stake).toBe('Pouco em jogo para o Porto.');
     expect(calm.game).toBeNull();
     expect(club('Porto', homeLiga(history, [fixture({ kickoff: null })], 'pt')!).game).toBeNull();
   });

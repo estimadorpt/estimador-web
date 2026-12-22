@@ -20,10 +20,10 @@ interface FactSpec { recipe: PortraitRecipe; cell: string; pt: string; en: strin
 
 /** Each states who it counts: the questions' own universes (RECIPE_COPY) in a line's worth of words. */
 const FACTS: readonly FactSpec[] = [
-  { recipe: 'transport', cell: '02', pt: 'de quem sai para o trabalho ou a escola vai de carro, a conduzir', en: 'of those who travel to work or school drive there' },
+  { recipe: 'transport', cell: '02', pt: 'de quem sai para trabalhar ou estudar vai a conduzir', en: 'of those travelling to work or school drive' },
   { recipe: 'tenure', cell: '3', pt: 'das casas habitadas são arrendadas', en: 'of occupied homes are rented' },
-  { recipe: 'household_size', cell: '1', pt: 'das casas têm um só morador', en: 'of homes have one person living in them' },
-  { recipe: 'education', cell: '5', pt: 'das pessoas têm ensino superior', en: 'of people have completed higher education' },
+  { recipe: 'household_size', cell: '1', pt: 'das casas têm um só morador', en: 'of homes have one resident' },
+  { recipe: 'education', cell: '5', pt: 'dos residentes têm ensino superior', en: 'of residents have higher education' },
 ];
 
 export interface ParishFact { value: string; text: string }
@@ -53,7 +53,7 @@ export function districtSentences(rows: readonly DistrictRow[], locale: NowcastL
     const [first, second] = [a, b].map(x => formatElectionPercent(x.share, locale, 0));
     const [of, where] = CIRCLE[district] ?? [`de ${district}`, `the ${district} district`];
     return [district, locale === 'pt'
-      ? `Nas legislativas, no círculo ${of}, ${art(a.party)} teria ${first} dos votos e ${art(b.party)} ${second}.`
-      : `In a parliamentary election, ${partyName(a.party)} would get ${first} of the vote in ${where} and ${partyName(b.party)} ${second}.`];
+      ? `No círculo ${of}, ${art(a.party)} teria ${first} e ${art(b.party)} ${second} nas legislativas.`
+      : `In a parliamentary vote in ${where}, ${partyName(a.party)} would take ${first} and ${partyName(b.party)} ${second}.`];
   }));
 }

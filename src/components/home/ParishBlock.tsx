@@ -83,7 +83,7 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
       <div>
         <p className={HOME_LABEL}>{pt ? 'População' : 'Population'}</p>
         <h2 id="home-parish" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{name}</h2>
-        <p className="mt-1 text-[14px] leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, nos Censos 2021` : `${phrase}, in the 2021 Census`}</p>
+        <p className="mt-1 text-[14px] leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, Censos 2021` : `${phrase}, 2021 Census`}</p>
       </div>
       <ParishSearch locale={locale} label={pt ? 'Procura a tua freguesia' : 'Find your parish'} onChoose={choose} className="mt-3" inputClassName="!border-ink" />
       <div className="mt-3 grid grid-cols-[132px_minmax(0,1fr)] gap-3.5 min-[1200px]:grid-cols-[150px_minmax(0,1fr)]">
@@ -92,11 +92,11 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
             parishes={places}
             chosen={story.code}
             onChoose={choose}
-            label={pt ? `Mapa com as ${parishCount} freguesias dos Censos 2021; ${name} está marcada` : `Map of the ${parishCount} parishes in the 2021 Census, with ${name} marked`}
+            label={pt ? `Mapa das ${parishCount} freguesias dos Censos 2021, com ${name} marcada` : `Map of the ${parishCount} parishes in the 2021 Census, with ${name} marked`}
           />
         </div>
         {story.facts?.length === 0 ? (
-          <p className="text-[15px] leading-[21px] text-graphite">{pt ? 'Não foi possível carregar os números desta freguesia. Tenta outra vez daqui a pouco.' : 'This parish’s figures could not be loaded. Try again in a moment.'}</p>
+          <p className="text-[15px] leading-[21px] text-graphite">{pt ? 'Não foi possível carregar esta freguesia. Tenta outra vez.' : 'Could not load this parish. Try again.'}</p>
         ) : (
           <dl aria-busy={story.facts === null || undefined} className="grid content-between">
             {(story.facts ?? initial.facts ?? []).map(fact => (
@@ -110,13 +110,13 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
       </div>
       <div>
         <p className="mt-2.5 leading-[17px]">
-          <NoMargin locale={locale} className="[&>svg]:shrink-0">{pt ? 'Uma só execução do modelo, sem margem.' : 'A single model run, no margin.'} {HONESTY.synthetic[locale]}</NoMargin>
+          <NoMargin locale={locale} className="[&>svg]:shrink-0">{pt ? 'Sem margem calculada.' : 'No margin calculated.'} {HONESTY.synthetic[locale]}</NoMargin>
         </p>
         {districts[story.region] && <p className="mt-2.5 text-[15px] leading-[21px] text-ink">{districts[story.region]}</p>}
       </div>
       <p className="mt-1">
         <ParishLink code={story.code} locale={locale} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
-          {pt ? `Ver tudo sobre ${name}` : `Everything on ${name}`}
+          {pt ? `Tudo sobre ${name}` : `More on ${name}`}
         </ParishLink>
       </p>
       <p role="status" className="sr-only">{spoken}</p>

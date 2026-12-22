@@ -16,9 +16,9 @@ function pick(entry: Record<BrandLocale, string>, locale: string): string {
   return locale === 'en' ? entry.en : entry.pt;
 }
 
-/** "Dados para compreender Portugal." */
+/** "Dados e modelos sobre Portugal." */
 export const BRAND_LINE: Readonly<Record<BrandLocale, string>> = copy.line;
-/** "Dados e modelos sobre Portugal, com a incerteza à vista: …": what is live, in that order. */
+/** What is live, in one sentence. */
 export const BRAND_DESCRIPTOR: Readonly<Record<BrandLocale, string>> = copy.descriptor;
 /** The social bio (under 160 characters), live sections first. */
 export const BRAND_BIO: Readonly<Record<BrandLocale, string>> = copy.bio;

@@ -29,7 +29,7 @@ Tudo aqui é gerado por `npm run brand` a partir de `src/lib/brand/geometry.json
 
 ## Voz
 
-Frase: **Dados para compreender Portugal.** Descrição: *Dados e modelos sobre Portugal, com a incerteza à vista: quem vive em cada freguesia, como pode acabar a Liga e o que diziam as previsões eleitorais.* (Ambas vivem em `src/lib/brand/descriptor.json`.) Escreve-se em frases, em caixa baixa; o resultado como título, nunca uma pergunta; a incerteza desenha-se e data-se, não se declara; trata-se o leitor por tu; sem emoji nem pontos de exclamação; cada publicação com data e fonte; uma ação por peça.
+Frase: **Dados e modelos sobre Portugal.** Descrição: *Estimativa de legislativas a cada sondagem, previsões da Liga Portugal e população sintética das 3 092 freguesias.* (Ambas vivem em `src/lib/brand/descriptor.json`.) Escreve-se em frases, em caixa baixa; o resultado como título, nunca uma pergunta; a incerteza desenha-se e data-se, não se declara; trata-se o leitor por tu; sem emoji nem pontos de exclamação; cada publicação com data e fonte; uma ação por peça.
 
 ## Publicação automática
 

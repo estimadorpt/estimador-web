@@ -34,9 +34,9 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
     : club.race !== 'title' ? [club]
     : contenders.includes(club) ? contenders : [...contenders, club];
   const race = {
-    title: pt ? 'Hipóteses de ser campeão, jornada a jornada' : 'Chance of the title, matchday by matchday',
-    relegation: pt ? 'Hipóteses de descer, jornada a jornada' : 'Chance of going down, matchday by matchday',
-    half: pt ? 'Hipóteses de acabar na primeira metade, jornada a jornada' : 'Chance of a top-half finish, matchday by matchday',
+    title: pt ? 'Hipóteses de título, jornada a jornada' : 'Title chance, matchday by matchday',
+    relegation: pt ? 'Risco de descer, jornada a jornada' : 'Relegation chance, matchday by matchday',
+    half: pt ? 'Hipóteses de 1.ª metade, jornada a jornada' : 'Top-half chance, matchday by matchday',
   }[shown.race];
   const describe = (c: HomeClub) => (pt ? `${c.name}, ${c.now} agora` : `${c.name}, ${c.now} now`);
   const game = club ? club.game : liga.game;
@@ -74,7 +74,7 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
       </div>
       <p className="mt-1">
         <TextLink href={club ? `${HUB}/${club.slug}` : HUB} locale={locale} className="text-[15px]">
-          {club ? club.link : pt ? 'Ver todas as previsões da Liga' : 'See every Liga forecast'}
+          {club ? club.link : pt ? 'Todas as previsões da Liga' : 'All Liga forecasts'}
         </TextLink>
       </p>
     </section>
@@ -83,8 +83,8 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
 
 function NextGame({ game, locale }: { game: HomeGame; locale: string }) {
   const pt = locale !== 'en';
-  const started = pt ? 'O jogo já começou.' : 'The game has started.';
-  const played = pt ? 'O jogo já acabou; a próxima previsão conta com ele.' : 'The game is over; the next forecast will count it.';
+  const started = pt ? 'Jogo em curso.' : 'Match under way.';
+  const played = pt ? 'Jogo terminado. Entra na próxima previsão.' : 'Full time. Included in the next forecast.';
   return (
     <p className="mt-2 border-t border-rule pt-2 text-[15px] leading-[21px] text-ink">
       <Link href={`${HUB}/jogo/${game.slug}`} locale={locale} className="font-semibold underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{game.label}</Link>, {game.when}.{' '}

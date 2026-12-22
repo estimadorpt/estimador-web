@@ -85,7 +85,7 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
     if (after === record) return;
     save(after);
     const more = after.cluesOpened > record.cluesOpened;
-    setSaid(after.status === 'won' ? '' : pt ? `Não é ${buttonName(parish)}.${more ? ' Tens mais uma pista.' : ''}` : `It is not ${buttonName(parish)}.${more ? ' You have one more clue.' : ''}`);
+    setSaid(after.status === 'won' ? '' : pt ? `Não é ${buttonName(parish)}.${more ? ' Nova pista aberta.' : ''}` : `Not ${buttonName(parish)}.${more ? ' Next clue open.' : ''}`);
   };
   const nextClue = () => {
     if (!record) return;
@@ -105,8 +105,8 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
   const won = record?.status === 'won' && board ? board.choices.find(c => c.code === board.entry.code) : undefined;
   const clues = record && board ? CLUE_ORDER.slice(1, open ? cluesOpen(record) : record.cluesOpened).flat() : [];
   const lead = board
-    ? pt ? 'Primeira pista, as idades de quem lá vive:' : 'First clue, the ages of the people who live there:'
-    : pt ? 'Quatro freguesias, as pistas de uma delas. Todos os dias há quatro novas.' : 'Four parishes, the clues to one of them. There are four new ones every day.';
+    ? pt ? 'Pista 1, idades dos residentes' : 'Clue 1, residents’ ages'
+    : pt ? 'Quatro freguesias novas todos os dias.' : 'Four new parishes every day.';
   const linkClass = 'inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink';
 
   return (
@@ -125,7 +125,7 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
               {ages.map(a => <i key={a.values[0]} className="flex-1 self-end bg-ink [forced-color-adjust:none]" style={{ height: `${((a.share ?? 0) / tallest) * 100}%` }} />)}
             </div>
             <p aria-hidden="true" className="mt-0.5 flex justify-between text-[13px] leading-[17px] text-graphite">
-              <span>{pt ? '0 anos' : 'Age 0'}</span><span>45</span><span>{pt ? '90 ou mais' : '90 or over'}</span>
+              <span>{pt ? '0 anos' : 'Age 0'}</span><span>45</span><span>90+</span>
             </p>
             {clues.map(recipe => (
               <p key={recipe} className="mt-2 text-[15px] leading-[21px] text-ink"><b className="font-semibold">{RECIPE_COPY[recipe].short[locale]}:</b> {clueText(recipe)}.</p>
@@ -151,18 +151,18 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
             </ul>
           </>
         )}
-        {failed && !board && <p className="mt-3 text-[15px] leading-[21px] text-ink">{pt ? 'Não foi possível carregar o jogo de hoje.' : 'Today’s game could not be loaded.'}</p>}
+        {failed && !board && <p className="mt-3 text-[15px] leading-[21px] text-ink">{pt ? 'O jogo de hoje não carregou.' : 'Today’s game did not load.'}</p>}
       </div>
       <p role="status" className={won || said ? 'mt-2.5 text-[15px] font-semibold leading-[21px] text-ink' : 'sr-only'}>
         {won && record
-          ? pt ? `Acertaste ${clueOrdinal(record.cluesOpened, 'pt')}, ${errorsPhrase(wrongPicks(record, won.code), 'pt')}. Amanhã há outra.` : `You got it ${clueOrdinal(record.cluesOpened, 'en')}, ${errorsPhrase(wrongPicks(record, won.code), 'en')}. There is another tomorrow.`
+          ? pt ? `Acertaste ${clueOrdinal(record.cluesOpened, 'pt')}, ${errorsPhrase(wrongPicks(record, won.code), 'pt')}. Amanhã há outra.` : `Got it ${clueOrdinal(record.cluesOpened, 'en')}, ${errorsPhrase(wrongPicks(record, won.code), 'en')}. Another tomorrow.`
           : said}
       </p>
       </div>
       <p className="mt-1 flex flex-wrap gap-x-6">
-        {won && <ParishLink code={won.code} locale={locale} className={linkClass}>{pt ? `Ver tudo sobre ${buttonName(won)}` : `Everything on ${buttonName(won)}`}</ParishLink>}
-        {record && open && record.cluesOpened < CLUE_COUNT && <button type="button" onClick={nextClue} className={linkClass}>{pt ? 'Ver a próxima pista' : 'See the next clue'}</button>}
-        <Link href={POPULATION_ROUTES.game} locale={locale} className={linkClass}>{won ? (pt ? 'Estatísticas e dias anteriores' : 'Your stats and earlier days') : pt ? 'Jogar com o mapa' : 'Play with the map'}</Link>
+        {won && <ParishLink code={won.code} locale={locale} className={linkClass}>{pt ? `Tudo sobre ${buttonName(won)}` : `More on ${buttonName(won)}`}</ParishLink>}
+        {record && open && record.cluesOpened < CLUE_COUNT && <button type="button" onClick={nextClue} className={linkClass}>{pt ? 'Próxima pista' : 'Next clue'}</button>}
+        <Link href={POPULATION_ROUTES.game} locale={locale} className={linkClass}>{won ? (pt ? 'Estatísticas e dias anteriores' : 'Stats and earlier days') : pt ? 'Jogar com o mapa' : 'Play with the map'}</Link>
       </p>
     </section>
   );
