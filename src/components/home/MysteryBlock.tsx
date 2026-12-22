@@ -120,7 +120,7 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
       <div className="flex min-h-[204px] grow flex-col min-[900px]:min-h-[262px]">
         {board && record && (
           <>
-            <div role="img" aria-label={ages.map(a => `${a.labels[0]}: ${a.display}`).join('; ')} className="mt-2 flex h-[52px] items-stretch gap-0.5 border-b border-ink min-[900px]:h-[110px] min-[1200px]:h-auto min-[1200px]:min-h-[110px] min-[1200px]:grow">
+            <div role="img" aria-label={ages.map(a => `${a.labels[0]}: ${a.display}`).join('; ')} className="mt-2 flex h-[52px] items-stretch gap-0.5 border-b border-ink min-[900px]:h-[110px] min-[1200px]:h-auto min-[1200px]:min-h-[110px] min-[1200px]:grow-[3]">
               {ages.map(a => <i key={a.values[0]} className="flex-1 self-end bg-ink [forced-color-adjust:none]" style={{ height: `${((a.share ?? 0) / tallest) * 100}%` }} />)}
             </div>
             <p aria-hidden="true" className="mt-0.5 flex justify-between text-[13px] leading-[17px] text-graphite">
@@ -129,7 +129,7 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
             {clues.map(recipe => (
               <p key={recipe} className="mt-2 text-[15px] leading-[21px] text-ink"><b className="font-semibold">{RECIPE_COPY[recipe].short[locale]}:</b> {clueText(recipe)}.</p>
             ))}
-            <ul className="mt-2.5 grid grid-cols-2 gap-1.5">
+            <ul className="mt-2.5 grid grow auto-rows-fr grid-cols-2 gap-1.5">
               {board.choices.map(parish => {
                 const out = parish.code !== board.entry.code && record.picks.includes(parish.code);
                 const answer = parish.code === won?.code;
