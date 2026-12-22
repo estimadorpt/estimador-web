@@ -401,7 +401,7 @@ One thing to do with each model, each in the form that suits it (`src/app/[local
 in `src/components/home/`). Rebuilt on 22 December 2026 after three proposals the owner judged:
 news-led sections ("I think you can do better"), a hundred dots for every model ("too much space and
 repetitive across models? But interesting!"), then this one, which he approved. The rules that came
-out of it: **compact** (about 2,000px of `<main>` on a phone, 1,100 on a desktop) and **a different
+out of it: **compact** (about 2,250px of `<main>` on a phone, 1,100 on a desktop) and **a different
 form for each model, never one device repeated**.
 
 - **Se as legislativas fossem agora**, the hero (`NowcastHero`, server; `HundredResults`, client): the

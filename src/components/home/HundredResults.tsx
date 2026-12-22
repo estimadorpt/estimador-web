@@ -37,6 +37,8 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
   const [chosen, setChosen] = useState(NONE);
   const [spoken, setSpoken] = useState('');
   const grid = useRef<HTMLDivElement>(null);
+  /** The dot chosen when the pointer went down: a second tap on it goes back to all hundred. */
+  const before = useRef(NONE);
 
   const seats = chosen === NONE ? null : outcomes[chosen];
   const words = (i: number) => outcomeWords(outcomes[i], parties, groups, locale);
@@ -55,9 +57,13 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
     const row = Math.floor(((event.clientY - box.top) / box.height) * (outcomes.length / COLUMNS));
     return column < 0 || column >= COLUMNS || row < 0 || row >= outcomes.length / COLUMNS ? NONE : row * COLUMNS + column;
   };
-  const pickAt = (event: PointerEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>) => {
-    const i = at(event);
+  const drag = (event: PointerEvent<HTMLDivElement>) => {
+    const i = event.buttons > 0 ? at(event) : NONE;
     if (i !== NONE) setChosen(i);
+  };
+  const tap = (event: React.MouseEvent<HTMLDivElement>) => {
+    const i = at(event);
+    if (i !== NONE) setChosen(i === before.current ? NONE : i);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const last = outcomes.length - 1;
@@ -88,8 +94,9 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
           aria-valuemax={outcomes.length}
           aria-valuenow={chosen + 1}
           aria-valuetext={now ? `${now.first}. ${now.majority}` : pt ? 'Todos os 100' : 'All 100'}
-          onClick={pickAt}
-          onPointerMove={event => { if (event.buttons > 0) pickAt(event); }}
+          onPointerDown={() => { before.current = chosen; }}
+          onPointerMove={drag}
+          onClick={tap}
           onKeyDown={onKeyDown}
           className="mt-3 grid cursor-pointer touch-pan-y select-none grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px] outline-offset-4 [-webkit-tap-highlight-color:transparent] min-[900px]:mt-[18px] min-[900px]:gap-[5px]"
         >
@@ -114,7 +121,7 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
                 {first.map(f => <Count key={f.party} n={f.count} name={partyName(f.party)} colour={colours[f.party]} />)}
                 {tie > 0 && <Count n={tie} name={pt ? (tie === 1 ? 'empate' : 'empates') : tie === 1 ? 'tie' : 'ties'} colour={TIE_COLOUR} />}
               </p>
-              <p className="mt-0.5 text-[14px] leading-[18px] text-graphite">{pt ? 'Quem elege mais deputados em cada um. Toca num ponto.' : 'Who wins the most seats in each. Tap a dot.'}</p>
+              <p className="mt-0.5 text-[14px] leading-[18px] text-graphite">{pt ? 'Quem elege mais deputados em cada um. Escolhe um ponto.' : 'Who wins the most seats in each. Pick a dot.'}</p>
             </div>
           )}
           <button type="button" onClick={draw} className="min-h-11 shrink-0 border border-ink bg-ink px-3.5 text-[15px] font-semibold leading-none text-paper hover:bg-ink-dark">

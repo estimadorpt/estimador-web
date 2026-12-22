@@ -42,8 +42,6 @@ const BRAND_COPY = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src', 'lib', 
 /** A finding in the middle of a sentence: its leading article in lower case ("o Porto", "the 3,092 parishes"). */
 const midSentence = text => text.replace(/^(O|A|Os|As|The) /, word => word.toLowerCase());
 
-const MESSAGES = Object.fromEntries(LOCALES.map(locale => [locale, JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'messages', `${locale}.json`), 'utf8'))]));
-
 const COPY = {
   pt: {
     brandHeadline: BRAND_COPY.line.pt,
@@ -74,6 +72,7 @@ const COPY = {
     economySpark: 'Probabilidade por trimestre',
     economyAside: (date) => `dados de ${date}`,
     populationSection: 'População sintética',
+    populationStatement: parishes => `As ${parishes} freguesias dos Censos 2021, uma a uma`,
     populationAside: (date) => `datada de ${date}`,
     populationRegister: (persons, households, parishes) => [
       { label: 'Pessoas geradas', value: persons },
@@ -120,6 +119,7 @@ const COPY = {
     economySpark: 'Probability by quarter',
     economyAside: (date) => `data of ${date}`,
     populationSection: 'Synthetic population',
+    populationStatement: parishes => `The ${parishes} parishes of the 2021 Census, one by one`,
     populationAside: (date) => `dated ${date}`,
     populationRegister: (persons, households, parishes) => [
       { label: 'Generated people', value: persons },
@@ -231,7 +231,7 @@ function latestLigaMatchday() {
       if (!data.table?.length) continue;
       const read = name => (fs.existsSync(path.join(dir, name)) ? JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) : null);
       // The final-points quantiles (samples.json) and the exact title count
-      // (the scenarios file's victory_paths), as the homepage reads them.
+      // (the scenarios file's victory_paths), as the site reads them.
       return { ...data, samples: read('samples.json'), scenarios: read(file.replace('.json', '_scenarios.json')) };
     }
   }
@@ -300,7 +300,7 @@ function articleCardFor(article, locale) {
 }
 
 /**
- * The finding and the contenders as the homepage's Liga instrument shows
+ * The finding and the contenders as the Liga page's table shows
  * them: the title share in the site's percentage rule, today's points as a
  * square and the final-points band (median and 90% interval) on one 0–100
  * ruler. No band on the title share: p_champion_lo/hi is the spread of
@@ -377,7 +377,7 @@ function economyCard(dashboard, locale, isPublished) {
 }
 
 /**
- * The homepage's population statement, the release's own caveat beside the
+ * What the population covers, in one statement, the release's own caveat beside the
  * no-margin sign before any figure, and the release counts as a register:
  * nothing here is computed from the data, and the synthetic people are never
  * shown as anyone in particular.
@@ -388,7 +388,7 @@ function populationCard(meta, locale) {
   const honesty = meta?.honesty?.portrait?.[locale];
   if (!counts?.parishes || !counts.persons || !counts.households || !honesty) return null;
   const parishes = formatCount(counts.parishes, locale);
-  const statement = MESSAGES[locale].home.populationTitle.replace('{parishes}', parishes);
+  const statement = copy.populationStatement(parishes);
   const date = formatDate(meta.published, locale);
   const node = populationLayout({
     head: { title: copy.populationSection, serial: `v${meta.release_version}`, aside: copy.populationAside(date) },
