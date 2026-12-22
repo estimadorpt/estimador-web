@@ -62,6 +62,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
         />
         <div className="mx-auto max-w-7xl space-y-8 px-4 pb-12 pt-2">
           <DataCard
+            titleAs="h2"
             title={pt ? 'Mandatos com os votos que escolheres' : 'Seats with the votes you choose'}
             badge={pt ? 'Cenário, não previsão' : 'A scenario, not a forecast'}
             source={pt
