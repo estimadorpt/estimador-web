@@ -4,14 +4,14 @@ import { partyName } from '@/lib/nowcast-copy';
 /** Narrower than this many seats, a segment's name goes in the key below instead of on the bar. */
 const LABEL_MIN_SEATS = 14;
 
-/** Ink on light party colours, white on dark ones: whichever has the higher contrast (WCAG relative luminance). */
+/** Black on light party colours, white on dark ones: whichever has the higher contrast (WCAG relative luminance). Full black, since ink on Chega's blue stops at 4.35:1. */
 function textOn(hex: string): string {
   const channel = (i: number) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
   const lum = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-  return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#111111' : '#ffffff';
+  return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff';
 }
 
 /**

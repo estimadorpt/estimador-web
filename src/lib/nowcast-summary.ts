@@ -115,18 +115,24 @@ const TRACKING_DAYS = 20;
 const TRACKING_MIN_POLLS = 3;
 const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
 
+export interface PollGap {
+  pollster: string;
+  tracking: boolean;
+  /** Points above (+) or below (−) the trend, for each measured party the poll reports. */
+  gap: Record<string, number>;
+}
+
 /**
  * Each poll against the trend in the week its fieldwork ended, both on the parties the poll
- * reports among the modelled ones (a party stored as 0 is taken as not reported), grouped
- * by firm. The trend is the estimate without the shared polling error.
+ * reports among the modelled ones (a party stored as 0 is taken as not reported). The trend
+ * is the estimate without the shared polling error. Null for a poll with nothing to compare.
  */
-export function pollsterGaps(polls: readonly NowcastPoll[], trend: TrendSeries, parties: readonly string[], measured: readonly string[]): PollsterGap[] {
+export function pollGaps(polls: readonly NowcastPoll[], trend: TrendSeries, parties: readonly string[], measured: readonly string[]): Array<PollGap | null> {
   const dates = trend.dates.map(day);
   const long = (poll: NowcastPoll) => poll.fieldwork_start != null && day(poll.fieldwork_end) - day(poll.fieldwork_start) >= TRACKING_DAYS;
   const longPolls = new Map<string, number>();
   for (const poll of polls) if (long(poll)) longPolls.set(poll.pollster, (longPolls.get(poll.pollster) ?? 0) + 1);
-  const groups = new Map<string, { pollster: string; tracking: boolean; rows: Array<Record<string, number>> }>();
-  for (const poll of polls) {
+  return polls.map(poll => {
     const reported = parties.filter(p => (poll.shares[p] ?? 0) > 0);
     const share = onModelBase(poll.shares, reported);
     const end = day(poll.fieldwork_end);
@@ -134,13 +140,21 @@ export function pollsterGaps(polls: readonly NowcastPoll[], trend: TrendSeries, 
     for (let i = 1; i < dates.length; i++) if (Math.abs(dates[i] - end) < Math.abs(dates[k] - end)) k = i;
     const level = Object.fromEntries(reported.map(p => [p, trend.parties[p]?.mean[k] ?? 0]));
     const levelTotal = reported.reduce((s, p) => s + level[p], 0);
-    if (!(levelTotal > 0)) continue;
-    const row: Record<string, number> = {};
-    for (const p of measured) if (share[p] != null) row[p] = 100 * (share[p] - level[p] / levelTotal);
-    const tracking = long(poll) && (longPolls.get(poll.pollster) ?? 0) >= TRACKING_MIN_POLLS;
-    const key = `${poll.pollster}|${tracking}`;
-    if (!groups.has(key)) groups.set(key, { pollster: poll.pollster, tracking, rows: [] });
-    groups.get(key)!.rows.push(row);
+    if (!(levelTotal > 0)) return null;
+    const gap: Record<string, number> = {};
+    for (const p of measured) if (share[p] != null) gap[p] = 100 * (share[p] - level[p] / levelTotal);
+    return { pollster: poll.pollster, tracking: long(poll) && (longPolls.get(poll.pollster) ?? 0) >= TRACKING_MIN_POLLS, gap };
+  });
+}
+
+/** Every poll's gap (`pollGaps`), averaged by firm; a firm's tracker is counted apart. */
+export function pollsterGaps(polls: readonly NowcastPoll[], trend: TrendSeries, parties: readonly string[], measured: readonly string[]): PollsterGap[] {
+  const groups = new Map<string, { pollster: string; tracking: boolean; rows: Array<Record<string, number>> }>();
+  for (const poll of pollGaps(polls, trend, parties, measured)) {
+    if (!poll) continue;
+    const key = `${poll.pollster}|${poll.tracking}`;
+    if (!groups.has(key)) groups.set(key, { pollster: poll.pollster, tracking: poll.tracking, rows: [] });
+    groups.get(key)!.rows.push(poll.gap);
   }
   return [...groups.values()]
     .map(g => ({

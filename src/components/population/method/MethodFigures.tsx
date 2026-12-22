@@ -13,7 +13,7 @@ import { TickGlyph } from '@/components/instrument/glyphs';
 /**
  * The methodology's fixed drawings: why the population is needed (the same
  * tables fit different parishes; the public sample has no parish), then one
- * figure per step that follows the same invented parish as the scroll story
+ * figure per step that follows the same invented parish as the story
  * (24 households the generator proposes, two small tables to match) from the
  * first guess to the published file and the opening question's answer, and
  * the size bands each parish is put in. They are the story's twin, with its tables,

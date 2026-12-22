@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BEATS, BEAT_STEP, READOUT, SCRUBBED, STEP_NAMES, type BeatId } from './data';
-import { BESIDE_QUERY, activeBeat, readingLine } from './scroll';
+import { BESIDE_QUERY, activeBeat, readingLine } from '@/lib/scroll-story';
+import { hashId } from '@/lib/hash-id';
 import { Stage, type StoryData } from './Stage';
 import { STEP_IDS, WHY_IDS } from '../rules';
 import './story.css';
@@ -68,12 +69,15 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
         ? prev
         : { beat, progress: Math.round(progress * 1000) / 1000, inside }));
     };
+    const texts = beats.map(b => b.querySelector<HTMLElement>('.mstory-beat-text'));
+    const tall = () => texts.forEach(t => t?.style.setProperty('--tall', `${t.offsetHeight}px`));
+    tall();
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     // The text can change height without a scroll (the font arriving, a note opening): measure again then too.
-    const observer = new ResizeObserver(schedule);
+    const observer = new ResizeObserver(() => { tall(); schedule(); });
     const text = el.querySelector('.mstory-beats');
     if (text) observer.observe(text);
     return () => {
@@ -82,6 +86,22 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
+  }, []);
+
+  // A heading inside text that is holding still reports where it is held, not where its scene begins, so a link
+  // back up to it would land in the wrong place: go to the scene itself.
+  const goToHash = () => {
+    const beat = document.getElementById(hashId(window.location.hash) ?? '')?.closest<HTMLElement>('.mstory-beat');
+    const s = stage.current;
+    if (!beat || !s || s.getClientRects().length === 0) return;
+    const beside = window.matchMedia(BESIDE_QUERY).matches;
+    // 77px: the header and a line's breath above the text, once the stage itself is stuck under it.
+    const under = beside ? window.innerHeight * 0.2 : s.offsetHeight + 77;
+    window.scrollTo({ top: window.scrollY + beat.getBoundingClientRect().top - under, behavior: 'instant' });
+  };
+  useEffect(() => {
+    window.addEventListener('hashchange', goToHash);
+    return () => window.removeEventListener('hashchange', goToHash);
   }, []);
 
   useEffect(() => {
@@ -100,7 +120,7 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
   return (
     <div ref={root} className="mstory">
       {/* Without a script there is no drawing: the text reads as a page, and the fixed drawings follow it. */}
-      <noscript><style>{'.mstory{display:block}.mstory-stage,.mstory .mstory-short{display:none}.mstory-beat,.mstory-beat[data-scrubbed]{padding-bottom:1.5rem}.mstory-beats{padding:0}'}</style></noscript>
+      <noscript><style>{'.mstory{display:block}.mstory-stage,.mstory .mstory-short{display:none}.mstory .mstory-beat::after{height:1.5rem!important}.mstory .mstory-beat-text{position:static}.mstory-beats{padding:0}'}</style></noscript>
       <p className="mstory-short">
         {pt
           ? 'Com o telemóvel na vertical, um desenho acompanha estes passos. Os desenhos fixos estão no fim desta secção.'
@@ -111,7 +131,7 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
           <ol>
             {STEP_NAMES[locale].map((name, i) => (
               <li key={name}>
-                <a href={`#${i === 0 ? WHY_IDS[locale] : STEP_IDS[i - 1]}`} aria-current={step === i ? 'step' : undefined} data-why={i === 0 ? '' : undefined}>
+                <a onClick={() => requestAnimationFrame(goToHash)} href={`#${i === 0 ? WHY_IDS[locale] : STEP_IDS[i - 1]}`} aria-current={step === i ? 'step' : undefined} data-why={i === 0 ? '' : undefined}>
                   {i > 0 && <span className="tnum">{i}</span>}
                   <span className="mstory-step-name">{name}</span>
                 </a>

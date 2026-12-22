@@ -17,8 +17,8 @@
 import { ELECTION_METHODOLOGY_REVISED } from './election-methodology';
 
 export const COPY_REVISED: Readonly<Record<string, string>> = {
-  '/metodologia': '2026-10-06',
-  '/desporto/liga/metodologia': '2026-10-06',
+  '/metodologia': '2026-12-22',
+  '/desporto/liga/metodologia': '2026-12-22',
   '/eleicoes/metodologia': ELECTION_METHODOLOGY_REVISED,
   '/privacidade': '2026-12-22',
   '/sobre': '2026-11-23',
@@ -26,7 +26,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/desporto/liga/2025-26': '2026-10-06',
   '/desporto/liga/jogadores': '2026-10-06',
   '/desporto/liga/modelo': '2026-10-06',
-  '/populacao/metodologia': '2026-12-15',
+  '/populacao/metodologia': '2026-12-22',
   '/populacao/qualidade': '2026-12-15',
   '/populacao/dados': '2026-12-15',
   '/eleicoes/arquivo': '2026-12-22',

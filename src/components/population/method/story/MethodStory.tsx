@@ -58,7 +58,7 @@ export function MethodStory({ locale, release, meta, children }: { locale: Local
 export function Beat({ at, children }: { at: BeatId; children?: ReactNode }) {
   return (
     <div className="mstory-beat" data-beat={at} data-step={BEAT_STEP[at]} data-scrubbed={SCRUBBED.includes(at) ? 'on' : undefined}>
-      {children}
+      <div className="mstory-beat-text">{children}</div>
     </div>
   );
 }

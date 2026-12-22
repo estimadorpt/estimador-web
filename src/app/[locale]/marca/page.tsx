@@ -508,14 +508,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) para tudo. Uma coluna mais estreita é uma medida alinhada à esquerda dentro dele, nunca uma segunda caixa centrada.</>,
               'Filetes: 1 px border-rule entre instrumentos, border-grid entre linhas de tabela, 1 px border-ink sob a cabeça de um instrumento ou de uma tabela, 2 px de tinta por cima do rodapé.',
               'Pontos de quebra: sm 640, md 768, lg 1024, xl 1280. O contentor para nos 1280 px, por isso nada se reorganiza acima disso: num ecrã largo a página ganha margens, não colunas.',
-              'Página inicial: abre com a estimativa das próximas legislativas a toda a largura (a conclusão, os cem resultados possíveis e, ao lado a partir dos 900 px, os deputados). Por baixo, a freguesia, a Liga e o jogo do dia: três colunas a partir dos 1120 px, duas a partir dos 900, uma abaixo. Cada modelo tem a sua forma, e nenhuma se repete.',
+              'Página inicial: abre com a estimativa das próximas legislativas a toda a largura (a conclusão, os cem resultados possíveis e, ao lado a partir dos 900 px, os deputados). Por baixo, a freguesia, a Liga e o jogo do dia: três colunas a partir dos 1200 px, duas a partir dos 900, uma abaixo, e as que ficam lado a lado acabam na mesma linha. Cada modelo tem a sua forma, e nenhuma se repete.',
               'Alvos de toque com 44 px pelo menos (min-h-11); campos de formulário com 44 a 48 px, etiqueta visível e 16 px de letra abaixo de 640 px.',
               'scroll-padding-top de 5rem no html, para as âncoras não ficarem debaixo do cabeçalho.',
             ] : [
               <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) for everything. A narrower column is a left-aligned measure inside it, never a second centred box.</>,
               'Rules: 1px border-rule between instruments, border-grid between table rows, 1px border-ink under an instrument’s or a table’s head, 2px of ink above the footer.',
               'Breakpoints: sm 640, md 768, lg 1024, xl 1280. The container stops at 1280px, so nothing rearranges above it: a wide screen gains margins, not columns.',
-              'Homepage: it opens with the estimate for the next parliamentary election at full width (the finding, the hundred possible results and, beside them from 900px, the seats). Under it, the parish, the Liga and the daily game: three columns from 1120px, two from 900, one below. Each model has its own form, and none is repeated.',
+              'Homepage: it opens with the estimate for the next parliamentary election at full width (the finding, the hundred possible results and, beside them from 900px, the seats). Under it, the parish, the Liga and the daily game: three columns from 1200px, two from 900, one below, and those side by side end on one line. Each model has its own form, and none is repeated.',
               'Tap targets at least 44px (min-h-11); form fields 44 to 48px, with a visible label and 16px type below 640px.',
               'scroll-padding-top of 5rem on html, so anchors do not land under the header.',
             ]} />

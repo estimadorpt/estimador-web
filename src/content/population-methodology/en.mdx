@@ -2,29 +2,6 @@
 
 This page explains, for a general reader, why a synthetic population is needed, how the Synthetic Population of Portugal (release <Release />) was generated, what it can and cannot be used for, and where its limits are. The full technical account is the <ModelCardLink>model card</ModelCardLink>.
 
-## What is new in release 1.2
-
-Release <Release /> is a population generated anew, not a correction of 1.0.3: the people and households are different, so the parish answers change. What changes:
-
-- **Work is fitted.** Occupation, industry, place of work or study and means of transport are now fitted to each parish’s INE tables, once the households have been chosen (see “Where the data are weakest”).
-- **So are homes.** Tenure, number of rooms, when the building was built and wheelchair accessibility are fitted parish by parish.
-- **Every parish answers twelve more questions**: nationality, marital status, main source of livelihood, status in employment, occupation, industry, place of work or study, means of transport, owned or rented homes, rooms, when the building was built and wheelchair access.
-- **Residents of collective quarters are generated with the rest of the population**, and fitted to INE’s table that counts them per parish, instead of being appended after the fit.
-
-<NewQuestions />
-
-The story on this page tells the method with an invented parish and holds for both releases.
-
-## Generated people, not real ones
-
-A synthetic population is a set of computer-generated people and households, one record per person, whose totals follow the tables INE published from the 2021 Census for each parish. No record is a real person. It can serve as a foundation layer for demographic analysis, but it does not replace official statistics.
-
-<Synthetic />
-
-<Positioning />
-
-The drawing that follows uses an invented parish to tell why it is needed and how it is made: as you scroll down the page, it moves on.
-
 <MethodStory>
 
 <Beat at="census">
@@ -143,6 +120,14 @@ Each parish comes out with its size, by the residents INE counted, and its typic
 
 <MethodDrawings />
 
+## Generated people, not real ones
+
+A synthetic population is a set of computer-generated people and households, one record per person, whose totals follow the tables INE published from the 2021 Census for each parish. No record is a real person. It can serve as a foundation layer for demographic analysis, but it does not replace official statistics.
+
+<Synthetic />
+
+<Positioning />
+
 ## Fitted fields and derived fields
 
 The table gives, for each field the site’s questions use, the microdata column or the rule that computes it from the columns, with the same letters as the column dictionary, and whether an INE table fixes it in each parish. Most are generated columns whose INE table is in the fit, or groupings of them (five-year age bands group the generated single-year age); a few are derived by a fixed rule that no table in the fit checks (for example, "lives alone" means the household has one person).
@@ -190,6 +175,19 @@ The details are on the [quality page](/en/populacao/qualidade/#privacidade).
 These are the limitations of the population generated for release <Release />, declared rather than hidden:
 
 <Limitations />
+
+## What is new in release 1.2
+
+Release <Release /> is a population generated anew, not a correction of 1.0.3: the people and households are different, so the parish answers change. What changes:
+
+- **Work is fitted.** Occupation, industry, place of work or study and means of transport are now fitted to each parish’s INE tables, once the households have been chosen (see “Where the data are weakest”).
+- **So are homes.** Tenure, number of rooms, when the building was built and wheelchair accessibility are fitted parish by parish.
+- **Every parish answers twelve more questions**: nationality, marital status, main source of livelihood, status in employment, occupation, industry, place of work or study, means of transport, owned or rented homes, rooms, when the building was built and wheelchair access.
+- **Residents of collective quarters are generated with the rest of the population**, and fitted to INE’s table that counts them per parish, instead of being appended after the fit.
+
+<NewQuestions />
+
+The story on this page tells the method with an invented parish and holds for both releases.
 
 ## Corrections and new releases
 
