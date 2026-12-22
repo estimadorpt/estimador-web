@@ -209,8 +209,8 @@ sha256sum checksums.sha256`;
         eyebrow={pt ? `População sintética, dados, versão ${POPULATION_RELEASE}` : `Synthetic population, data, release ${POPULATION_RELEASE}`}
         title={pt ? 'Os microdados, abertos para uso não comercial' : 'The microdata, open for non-commercial use'}
         lede={pt
-          ? 'Os microdados completos estão publicados, com a licença CC BY-NC 4.0. Esta página diz o que contêm, para que servem e para que não servem, como verificar os ficheiros e como citar.'
-          : 'The full microdata are published under the CC BY-NC 4.0 licence. This page says what they contain, what they are and are not for, how to verify the files and how to cite them.'}
+          ? 'O pacote completo, com licença CC BY-NC 4.0: o que contém cada ficheiro, que usos suporta, como verificar o download e como citar.'
+          : 'The full package, under the CC BY-NC 4.0 licence: what each file contains, which uses it supports, how to verify the download and how to cite it.'}
         actions={pkg && <Action external href={pkg.url} arrow>{pt ? 'Fazer download do pacote completo' : 'Download the full package'}</Action>}
         meta={pkg && <span>{pkg.name}, {formatBytes(pkg.bytes, locale)}, GitHub</span>}
       />
@@ -237,7 +237,7 @@ sha256sum checksums.sha256`;
                 // What the hash identifies, and that it cannot be looked up yet (PRO3-11).
                 [pt ? 'Código' : 'Code', <span key="c">{pt ? 'Versão do código que gerou os ficheiros: ' : 'Version of the code that produced the files: '}<span className="font-mono text-[13px]">{release.code_commit.slice(0, 7)}</span>{pt ? ' (o repositório ainda não é público).' : ' (the repository is not public yet).'}</span>],
                 [pt ? 'Versões anteriores' : 'Previous releases', <>
-                  {pt ? 'A 1.2.0 substituiu a 1.0.3, de 5 de outubro de 2026, com uma população gerada de novo. ' : '1.2.0 replaced 1.0.3, of 5 October 2026, with a population generated anew. '}
+                  {pt ? 'A 1.2.0 substituiu a 1.0.3, de 5 de outubro de 2026, com uma população gerada de raiz. ' : '1.2.0 replaced 1.0.3, of 5 October 2026, with a population generated from scratch. '}
                   {/* The history, said once on the site (UXD-24): the other trust pages link here. */}
                   <Disclosure className="mt-2" summary={pt ? 'O que mudou entre as versões' : 'What changed between releases'}>
                     <p className="mt-1">
@@ -255,8 +255,8 @@ sha256sum checksums.sha256`;
               id="licenca"
               title={pt ? 'Licença e partilha' : 'Licence and sharing'}
               lede={<p>{pt
-                ? <>Podes usar os dados para fins não comerciais. A população sintética é publicada por estimador.pt com a licença <a className={link} href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt">CC BY-NC 4.0</a>: podes usá-la, transformá-la e redistribuí-la para fins não comerciais, desde que incluas a atribuição indicada mais abaixo. A licença não cobre o uso comercial. Os dados do INE em que se baseia (quadros publicados e Ficheiro de Uso Público dos Censos 2021) são reutilizados com a licença <a className={link} href="https://creativecommons.org/licenses/by/4.0/deed.pt">CC BY 4.0</a> do INE. Não são microdados oficiais do INE.</>
-                : <>You may use the data for non-commercial purposes. estimador.pt publishes the synthetic population under the <a className={link} href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> licence: you may use, adapt and redistribute it for non-commercial purposes, as long as you include the attribution given below. The licence does not cover commercial use. The INE data it is based on (the 2021 Census published tables and Public Use File) are reused under INE’s <a className={link} href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> licence. They are not official INE microdata.</>}</p>}
+                ? <>A população sintética tem a licença <a className={link} href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt">CC BY-NC 4.0</a>: podes usá-la, transformá-la e redistribuí-la para fins não comerciais, desde que incluas a atribuição indicada mais abaixo. Os dados do INE em que se baseia (quadros publicados e Ficheiro de Uso Público dos Censos 2021) têm a licença <a className={link} href="https://creativecommons.org/licenses/by/4.0/deed.pt">CC BY 4.0</a>. Estes ficheiros não são microdados oficiais do INE.</>
+                : <>The synthetic population is under the <a className={link} href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> licence: you may use, adapt and redistribute it for non-commercial purposes, as long as you include the attribution given below. The INE data it is based on (the 2021 Census published tables and Public Use File) are under <a className={link} href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. These files are not official INE microdata.</>}</p>}
             >
               {/* Two ruled columns (stacked below md), as on the methodology page: no card. */}
               <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
@@ -272,11 +272,6 @@ sha256sum checksums.sha256`;
                   </div>
                 ))}
               </div>
-              <p className="mt-5 max-w-3xl leading-relaxed text-ink">
-                {pt
-                  ? 'Se, depois de ler esta página, concluíres que estes dados não servem o teu estudo, a visita valeu na mesma: é melhor saber agora do que depois de tirar conclusões.'
-                  : 'If, after reading this page, you conclude that these data do not suit your study, the visit was still worth it: better to know now than after drawing conclusions.'}
-              </p>
             </Section>
 
             <Section id="unidades" title={pt ? 'O que é cada linha' : 'What each row is'} lede={<p>{HONESTY.synthetic[locale]}</p>}>
@@ -300,13 +295,13 @@ sha256sum checksums.sha256`;
             <Section id="geografia" title={pt ? 'Geografia' : 'Geography'}>
               <Facts rows={[
                 [pt ? 'Freguesias' : 'Parishes', pt
-                  ? `${formatCount(release.counts.parishes_published, locale)} freguesias publicadas, nenhuma suprimida pelo tamanho. As pequenas levam a nota da sua dimensão e o seu erro em vez de serem retiradas.`
-                  : `${formatCount(release.counts.parishes_published, locale)} parishes published, none suppressed for size. Small ones carry their size band’s note and their error instead of being withheld.`],
+                  ? `${formatCount(release.counts.parishes_published, locale)} freguesias publicadas, incluindo as mais pequenas. O ficheiro de qualidade dá a dimensão e o erro de cada uma.`
+                  : `${formatCount(release.counts.parishes_published, locale)} parishes published, the smallest included. The quality file gives each one’s size band and error.`],
                 [pt ? 'Códigos' : 'Codes', pt
                   ? 'Códigos DICOFRE de 6 caracteres da CAOP 2021 (as freguesias dos Censos 2021). Oito códigos de Barcelos têm letras (0302FA a 0302FH): lê a coluna como texto, não como número. Junta tabelas pelo código (municipio), nunca pelo nome: os nomes do pacote vêm da geografia dos Censos 2021 do INE (por exemplo, «Calheta (R.A.M.)» e «Lagoa (R.A.A.)») e diferem dos do site (CAOP 2021), onde há dois concelhos chamados Lagoa.'
                   : '6-character DICOFRE codes from CAOP 2021 (the 2021 Census parishes). Eight Barcelos codes contain letters (0302FA to 0302FH): read the column as text, not as a number. Join tables on the code (municipio), never on the name: the package’s names come from INE’s 2021 Census geography (for example “Calheta (R.A.M.)” and “Lagoa (R.A.A.)”) and differ from the site’s (CAOP 2021), where two municipalities are called Lagoa.'],
                 [pt ? 'Depois de 2025' : 'After 2025', pt
-                  ? 'Desde as eleições autárquicas de outubro de 2025 (Lei n.º 25-A/2025), 135 uniões de freguesias foram desagregadas em 302 freguesias. Esta versão usa as freguesias de 2021: para juntar dados posteriores (os resultados das autárquicas de 2025, a CAOP 2024 ou 2025), precisas de uma tabela de correspondência entre os códigos de 2021 e os atuais.'
+                  ? 'Com as eleições autárquicas de outubro de 2025 (Lei n.º 25-A/2025), 135 uniões de freguesias foram desagregadas em 302 freguesias. Esta versão usa as freguesias de 2021: para juntar dados posteriores (os resultados das autárquicas de 2025, a CAOP 2024 ou 2025), precisas de uma tabela de correspondência entre os códigos de 2021 e os atuais.'
                   : 'Since the October 2025 local elections (Law 25-A/2025), 135 parish unions have been split into 302 parishes. This release uses the 2021 parishes: to join later data (the 2025 local election results, CAOP 2024 or 2025) you need a correspondence table between the 2021 codes and the current ones.'],
                 [pt ? 'Regiões' : 'Regions', pt
                   ? 'A coluna nuts2 é a região NUTS II (2013) da freguesia. Até à versão 1.0.2 era um agrupamento por distrito; a 1.0.3 corrigiu-a (ver as erratas).'
@@ -352,8 +347,8 @@ sha256sum checksums.sha256`;
               <h3 className="mt-8 text-[19px] leading-6 text-ink">{pt ? 'Primeiros passos' : 'First steps'}</h3>
               <p className="mt-2 max-w-3xl leading-relaxed text-graphite">
                 {pt
-                  ? 'Três exemplos que ligam pessoas a agregados; o último reproduz um cartão do site. Como nas perguntas do site sobre agregados, ficam só os agregados privados (is_institutional = 0). Se publicares tabelas feitas com estes dados, segue as regras do site: diz a dimensão de cada freguesia e a sua nota, lê com mais cuidado as categorias com poucas pessoas e as freguesias pequenas, e não faças ordenações nem comparações «mais do que» a partir de uma única execução, nem pelo erro típico.'
-                  : 'Three examples that join persons to households; the last one reproduces a card on the site. As in the site’s household questions, they keep private households only (is_institutional = 0). If you publish tables made from these data, follow the site’s rules: state each parish’s size band and its note, read categories with few people and small parishes with more care, and make no rankings or “more than” comparisons from a single run, by the typical error included.'}
+                  ? 'Três exemplos que ligam pessoas a agregados. O último reproduz um cartão do site. Todos usam só os agregados privados (is_institutional = 0). Se publicares tabelas com estes dados, indica a dimensão de cada freguesia e não as ordenes: os números vêm de uma única execução do modelo.'
+                  : 'Three examples that join persons to households. The last one reproduces a card on the site. All use private households only (is_institutional = 0). If you publish tables made from these data, state each parish’s size band and do not rank parishes: the figures come from a single run of the model.'}
               </p>
               {/* Stacked, full width: side by side the longer lines were clipped with no cue that they scroll. */}
               <div className="mt-4 grid gap-4">
@@ -367,8 +362,8 @@ sha256sum checksums.sha256`;
               id="dicionario"
               title={pt ? 'As colunas' : 'The columns'}
               lede={<p>{pt
-                ? <>O dicionário de colunas do ficheiro de metadados, em inglês, como lá está, com duas diferenças. Em {formatCount(revisedColumns, locale)} colunas, marcadas «texto revisto pelo site», a descrição foi reescrita: ou remetia para documentos internos, ou dizia o contrário da ficha do modelo e dos dados; onde os dois diferem, vale a do site, e o texto original continua no ficheiro. Uma coluna de códigos, o grande grupo de profissões, não tem mapa em <code className="font-mono text-[13px]">label_maps</code>: o site dá-o aqui. As restantes etiquetas estão nesse mesmo ficheiro, em <code className="font-mono text-[13px]">label_maps</code>.</>
-                : <>The metadata file’s column dictionary, as it stands there, with two differences. In {formatCount(revisedColumns, locale)} columns, marked “wording revised by the site”, the description was rewritten: it either pointed to internal documents or said the opposite of the model card and the data; where the two differ, the site’s holds, and the original text stays in the file. One code column, the major occupation group, has no map in <code className="font-mono text-[13px]">label_maps</code>: the site gives it here. The other labels are in that same file, under <code className="font-mono text-[13px]">label_maps</code>.</>}</p>}
+                ? <>O dicionário de colunas do ficheiro de metadados, em inglês. Em {formatCount(revisedColumns, locale)} colunas, marcadas «texto revisto pelo site», corrigimos a descrição. Onde diferem, vale a que está aqui. As etiquetas dos códigos estão no mesmo ficheiro, em <code className="font-mono text-[13px]">label_maps</code>, exceto as do grande grupo de profissões, que só estão nesta página.</>
+                : <>The metadata file’s column dictionary. In {formatCount(revisedColumns, locale)} columns, marked “wording revised by the site”, we corrected the description. Where they differ, the one here holds. The code labels are in the same file, under <code className="font-mono text-[13px]">label_maps</code>, except those of the major occupation group, which are only on this page.</>}</p>}
             >
               <h3 className="text-base font-semibold text-ink">{pt ? 'De onde vem cada coluna' : 'Where each column comes from'}</h3>
               <dl className="mt-3 grid gap-x-6 gap-y-3 md:grid-cols-2">
@@ -388,8 +383,8 @@ sha256sum checksums.sha256`;
               id="qualidade"
               title={pt ? 'A qualidade de cada freguesia' : 'Each parish’s quality'}
               lede={<p>{pt
-                ? 'O ficheiro de qualidade tem uma linha por freguesia, com a sua dimensão, a nota dessa dimensão e o seu erro típico. Lê-o antes de usar uma freguesia isolada: abaixo de 500 residentes, cada pessoa pesa muito.'
-                : 'The quality file has one row per parish, with its size band, that band’s note and its typical error. Read it before using a single parish on its own: under 500 residents, each person weighs a lot.'}</p>}
+                ? 'O ficheiro de qualidade tem uma linha por freguesia, com a dimensão, a nota dessa dimensão e o erro típico. Consulta-o antes de usares uma freguesia isolada, sobretudo se tiver menos de 500 residentes.'
+                : 'The quality file has one row per parish, with its size band, that band’s note and its typical error. Check it before using a single parish on its own, above all under 500 residents.'}</p>}
             >
               <ul className="flex flex-wrap gap-x-8 gap-y-3">
                 {SIZE_BAND_ORDER.map(band => (
@@ -402,8 +397,8 @@ sha256sum checksums.sha256`;
               <h3 className="mt-8 text-[19px] leading-6 text-ink">{pt ? 'O que diz cada coluna do ficheiro de qualidade' : 'What each column of the quality file says'}</h3>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-graphite">
                 {pt
-                  ? <>O ficheiro <code className="font-mono text-[13px]">quality.csv</code>, que o README do pacote manda ler primeiro. Origem: INE (contagem publicada), gerado (contado na população gerada), avaliação (medido contra as tabelas do INE) ou geográfico.</>
-                  : <>The <code className="font-mono text-[13px]">quality.csv</code> file, which the package README says to read first. Source: INE (a published count), generated (counted in the generated population), evaluation (measured against INE’s tables) or geographic.</>}
+                  ? <>O ficheiro <code className="font-mono text-[13px]">quality.csv</code>. A origem é o INE (contagem publicada), gerado (contado na população gerada), avaliação (comparado com as tabelas do INE) ou geográfico.</>
+                  : <>The <code className="font-mono text-[13px]">quality.csv</code> file. The source is INE (a published count), generated (counted in the generated population), evaluation (compared with INE’s tables) or geographic.</>}
               </p>
               {/* Phones: one stacked entry per column, so the meaning is not clipped behind a sideways scroll. */}
               <dl className="mt-4 divide-y divide-grid border-y border-ink sm:hidden">
@@ -461,8 +456,8 @@ sha256sum checksums.sha256`;
               id="verificar"
               title={pt ? 'Verificar os ficheiros' : 'Verifying the files'}
               lede={<p>{pt
-                ? <>O checksum SHA-256 da lista de checksums do pacote (<code className="font-mono text-[13px]">checksums.sha256</code>) é <code className="break-all font-mono text-[13px] text-ink">{release.checksums_sha256}</code>. Se coincidir, cada ficheiro do pacote pode ser verificado contra essa lista.</>
-                : <>The SHA-256 of the package’s list of sums (<code className="font-mono text-[13px]">checksums.sha256</code>) is <code className="break-all font-mono text-[13px] text-ink">{release.checksums_sha256}</code>. If it matches, every file in the package can be checked against that list.</>}</p>}
+                ? <>O checksum SHA-256 do ficheiro <code className="font-mono text-[13px]">checksums.sha256</code> é <code className="break-all font-mono text-[13px] text-ink">{release.checksums_sha256}</code>. Se o teu for igual, usa essa lista para verificar cada ficheiro do pacote.</>
+                : <>The SHA-256 checksum of the file <code className="font-mono text-[13px]">checksums.sha256</code> is <code className="break-all font-mono text-[13px] text-ink">{release.checksums_sha256}</code>. If yours is the same, use that list to check every file in the package.</>}</p>}
             >
               <Code label={pt ? 'Comandos de verificação' : 'Verification commands'}>{verify}</Code>
               <p className="mt-3 text-sm text-graphite">
@@ -472,8 +467,8 @@ sha256sum checksums.sha256`;
 
             <Section id="citar" title={pt ? 'Como citar' : 'How to cite'} lede={<>
               <p>{pt
-                ? 'A licença CC BY-NC 4.0 pede atribuição em qualquer uso. Ao redistribuir os dados (os ficheiros, ou tabelas tiradas deles), inclui a atribuição completa abaixo. Numa notícia, num gráfico ou num cartão, basta a forma curta, com um link para esta página:'
-                : 'The CC BY-NC 4.0 licence asks for attribution in any use. When you redistribute the data (the files, or tables taken from them), include the full attribution below. In a news story, a chart or a card, the short form is enough, with a link to this page:'}</p>
+                ? 'Numa notícia, num gráfico ou num cartão, usa a forma curta, com um link para esta página. Se redistribuíres os ficheiros, ou tabelas tiradas deles, inclui a atribuição completa.'
+                : 'In a news story, a chart or a card, use the short form, with a link to this page. If you redistribute the files, or tables taken from them, include the full attribution.'}</p>
               <p className="mt-2 font-semibold text-ink">{SHORT_ATTRIBUTION[locale]}</p>
             </>}>
               <div className="space-y-5">

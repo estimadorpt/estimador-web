@@ -63,8 +63,8 @@ export function KeyFacts({ locale, persons, households, collectiveResidents, par
       </dl>
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-graphite">
         {pt
-          ? 'O total de pessoas geradas não é o de residentes contados pelo INE: em parte das freguesias, os dois diferem. '
-          : 'The total of generated people is not the resident count INE published: in some parishes the two differ. '}
+          ? 'O total de pessoas geradas difere um pouco do que o INE contou. '
+          : 'The total of generated people differs slightly from INE’s count. '}
         <Link href={`${POPULATION_ROUTES.data}#total-gerado`} locale={locale} className="font-semibold text-ink underline underline-offset-4">
           {pt ? 'Quanto difere' : 'By how much'}
         </Link>

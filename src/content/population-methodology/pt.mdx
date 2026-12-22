@@ -1,6 +1,6 @@
 # Como foi feita a população sintética
 
-Esta página explica, para quem não é especialista, porque é precisa uma população sintética, como foi gerada a População Sintética de Portugal (versão <Release />), o que se pode e não se pode fazer com ela, e onde estão os seus limites. A versão técnica completa é a <ModelCardLink>ficha do modelo</ModelCardLink>, em inglês.
+A versão técnica completa, para a versão <Release />, é a <ModelCardLink>ficha do modelo</ModelCardLink>, em inglês.
 
 <MethodStory>
 
@@ -14,27 +14,27 @@ Imagina uma freguesia pequena, com 10 casas e 23 pessoas. Nos Censos 2021, cada 
 
 <Beat at="count">
 
-Mas não as publica assim: protege quem respondeu (é o segredo estatístico). O que sai do INE são contagens, tabela a tabela: quantas pessoas há em cada grupo de idade, quantos agregados há de cada tamanho. Nesta freguesia, 3 pessoas vivem sozinhas e 8 têm 65 ou mais anos. Quem vive em que casa, e com quem, fica de fora.
+Mas não as publica assim, porque tem de proteger quem respondeu (é o segredo estatístico). Publica contagens: quantas pessoas há em cada grupo de idade, quantos agregados há de cada tamanho. Nesta freguesia, 3 pessoas vivem sozinhas e 8 têm 65 ou mais anos. Quem vive em que casa, e com quem, fica de fora.
 
 </Beat>
 
 <Beat at="question">
 
-Muitas perguntas cruzam duas tabelas. Quantas das 8 pessoas com 65 ou mais anos vivem sozinhas? Uma tabela diz que 3 pessoas vivem sozinhas, a outra que 8 têm 65 ou mais anos; nenhuma diz quantas são as duas coisas. O INE publica alguns cruzamentos por freguesia, mas não todos: seriam demasiadas tabelas, com muitas células de uma ou duas pessoas.
+Muitas perguntas cruzam duas tabelas. Quantas das 8 pessoas com 65 ou mais anos vivem sozinhas? Uma tabela diz que 3 pessoas vivem sozinhas e a outra que 8 têm 65 ou mais anos, mas nenhuma diz quantas são as duas coisas. O INE publica alguns cruzamentos por freguesia. Não os publica todos, porque muitos teriam células de uma ou duas pessoas.
 
 </Beat>
 
 <Beat at="ambiguity">
 
-E fazer contas com as tabelas não chega. As mesmas 23 pessoas cabem nas mesmas 10 casas de muitas maneiras, e todas dão exatamente as mesmas tabelas. Numa, nenhuma pessoa com 65 ou mais anos vive sozinha; noutra, vivem 3 sozinhas. As tabelas, por si só, não escolhem entre elas.
+Fazer contas com as tabelas não chega. As mesmas 23 pessoas cabem nas mesmas 10 casas de muitas maneiras, e todas dão as mesmas tabelas. Numa delas, nenhuma pessoa com 65 ou mais anos vive sozinha. Noutra, vivem 3 sozinhas.
 
 </Beat>
 
 <Beat at="sample">
 
-O INE publica também uma amostra de respostas, o Ficheiro de Uso Público dos Censos 2021: cerca de 1 em cada 20 agregados do país, com as respostas de cada pessoa juntas, mas sem a freguesia (só a região, NUTS II). A amostra mostra como as pessoas vivem juntas; as tabelas, quantas são em cada freguesia. Nenhuma das duas, sozinha, dá as pessoas de uma freguesia.
+O INE publica também uma amostra de respostas, o Ficheiro de Uso Público dos Censos 2021: cerca de 1 em cada 20 agregados do país, com as respostas de cada pessoa juntas, mas sem a freguesia (só a região, NUTS II). A amostra mostra como as pessoas vivem juntas, e as tabelas dizem quantas são em cada freguesia.
 
-Uma população sintética junta as duas: agregados que se parecem com os da amostra, escolhidos para que as suas contagens deem as tabelas de cada freguesia. Com ela, qualquer cruzamento faz-se contando pessoas.
+Uma população sintética junta as duas. Os agregados parecem-se com os da amostra e são escolhidos para que, somados, deem as tabelas de cada freguesia. Depois, para cruzar duas coisas, basta contar pessoas.
 
 </Beat>
 
@@ -44,9 +44,9 @@ Uma população sintética junta as duas: agregados que se parecem com os da amo
 
 ### 1. Aprender como os atributos se combinam
 
-O computador aprende, com essa amostra, que combinações de idade, escolaridade, trabalho e família são comuns numa pessoa e no seu agregado. Esse modelo (um gerador autorregressivo) é treinado uma vez e depois fica fixo. As idades ano a ano são geradas por ele, não deduzidas nem mexidas depois, e ele escreve também os papéis na família e quem é cônjuge ou pai de quem, com regras que nunca quebra: um cônjuge vive na mesma casa, ninguém casa antes dos 16 anos.
+Com essa amostra, um modelo (um gerador autorregressivo) aprende que combinações de idade, escolaridade, trabalho e família são comuns. É treinado uma vez e depois fica fixo. Gera a idade de cada pessoa, ano a ano, e diz quem é cônjuge ou filho de quem, com algumas regras fixas: um casal vive na mesma casa e ninguém casa antes dos 16 anos.
 
-O gerador escreve cada agregado como uma frase, um atributo de cada vez, e cada escolha lê tudo o que já foi escrito: a idade da segunda pessoa tende a ficar perto da idade da primeira, e uma criança de 4 anos não pode ter o ensino superior nem um emprego.
+O gerador escreve cada agregado como uma frase, um atributo de cada vez, e cada escolha depende do que já está escrito. A idade da segunda pessoa tende a ficar perto da idade da primeira, e uma criança de 4 anos não pode ter o ensino superior nem um emprego.
 
 </Beat>
 
@@ -54,21 +54,21 @@ O gerador escreve cada agregado como uma frase, um atributo de cada vez, e cada 
 
 ### 2. Ajustar cada freguesia às suas tabelas
 
-O resultado não sai diretamente do gerador: ele inventa pessoas e agregados possíveis, e depois escolhem-se os que, somados, ficam o mais perto possível das tabelas do INE (um processo generativo com restrições). Para a freguesia inventada, inventa 24 agregados candidatos, todos com o mesmo peso. As barras mostram o que somam; os quadrados pretos, o que as tabelas da freguesia pedem: 10 agregados e 23 pessoas.
+O gerador inventa agregados possíveis, e depois escolhem-se os que, somados, ficam mais perto das tabelas do INE. Para a freguesia do exemplo, inventa 24 candidatos, todos com o mesmo peso. As barras mostram quanto somam. Os quadrados pretos mostram o que as tabelas da freguesia pedem, 10 agregados e 23 pessoas.
 
 </Beat>
 
 <Beat at="mask">
 
-O modelo evita as combinações que o INE publica como zero nessa freguesia (uma máscara), e um filtro de relações familiares deixa de fora os agregados pouco plausíveis. Nesta não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. Um agregado só entra se nenhuma das suas pessoas, nem o próprio agregado, cair numa combinação que o INE publica como zero nessa freguesia.
+Se o INE conta zero pessoas ou zero agregados numa combinação, nenhum candidato com essa combinação entra (é a máscara). Nesta freguesia não há agregados de 5 ou mais pessoas, por isso 3 candidatos ficam de fora. Um segundo filtro retira os agregados com relações familiares pouco plausíveis.
 
 </Beat>
 
 <Beat at="tilt">
 
-Depois, dá mais peso aos candidatos que aproximam as somas das tabelas do INE para a freguesia, mudando o peso de cada um o menos possível (um ajuste de máxima entropia). Antes disso, uma verificação recusaria qualquer freguesia cujas tabelas impliquem totais incoerentes entre si; nenhuma das 3 092 foi recusada.
+Depois, dá mais peso aos candidatos que aproximam as somas das tabelas do INE para a freguesia, mudando o peso de cada um o menos possível (um ajuste de máxima entropia).
 
-Aqui os candidatos saíram novos de mais para a freguesia: à medida que desces, os agregados de pessoas com 65 ou mais anos crescem, os casais jovens encolhem e as barras chegam aos quadrados.
+Neste exemplo, os candidatos saíram demasiado jovens. À medida que desces, os agregados de pessoas com 65 ou mais anos crescem, os casais jovens encolhem e as barras chegam aos quadrados.
 
 </Beat>
 
@@ -76,7 +76,7 @@ Aqui os candidatos saíram novos de mais para a freguesia: à medida que desces,
 
 ### 3. Escolher agregados inteiros
 
-Uma pessoa não se divide: dos candidatos escolhem-se agregados inteiros, tão perto quanto possível das contagens que as tabelas da freguesia pedem (uma alocação inteira). Nas freguesias com menos de 500 pessoas, essa escolha é resolvida até ao ótimo (uma seleção exata, sem aproximação), o que ainda assim não garante o total do INE. <AllocationGap />
+Não há 0,4 de um agregado. Dos candidatos escolhem-se agregados inteiros, tão perto quanto possível do que as tabelas pedem (uma alocação inteira). Nas freguesias com menos de 500 pessoas encontra-se sempre a melhor escolha possível. Mesmo assim, o total pode não ser o do INE. <AllocationGap />
 
 Aqui ficam 10 dos 21 candidatos, entre eles o agregado escrito no passo 1, e as somas dão exatamente as duas tabelas.
 
@@ -84,19 +84,19 @@ Aqui ficam 10 dos 21 candidatos, entre eles o agregado escrito no passo 1, e as 
 
 <Beat at="answer">
 
-Agora a pergunta do início tem resposta, e basta contar: nesta população, 3 das 8 pessoas com 65 ou mais anos vivem sozinhas. As tabelas só garantiam que a resposta ficava entre 0 e 3; o número vem do que o gerador aprendeu com a amostra sobre quem vive com quem.
+Agora basta contar. Nesta população, 3 das 8 pessoas com 65 ou mais anos vivem sozinhas. As tabelas só diziam que a resposta ficava entre 0 e 3. O 3 vem do que o gerador aprendeu com a amostra sobre quem vive com quem.
 
-Na freguesia do início eram 2. A população sintética dá uma resposta possível e coerente com as tabelas, não a verdadeira, e numa freguesia real não temos a verdadeira para comparar. Por isso o site diz, em cada resposta, se vem de um campo ajustado às tabelas ou de um cruzamento que nenhuma tabela do ajuste verifica (ver «Campos ajustados e campos derivados»), e cada freguesia diz a sua dimensão e o seu erro. É assim que a [página de cada freguesia](/pt/populacao/) responde a esta mesma pergunta.
+Na freguesia do início eram 2. O modelo dá uma resposta possível, que respeita as tabelas, e pode falhar. Numa freguesia real não sabemos por quanto, porque ninguém publica o valor verdadeiro. Por isso cada resposta do site diz se segue uma tabela do INE ou se é uma contagem que nenhuma tabela confirma. A [página de cada freguesia](/pt/populacao/) responde a esta mesma pergunta.
 
 </Beat>
 
 <Beat at="collective">
 
-### 4. Acertar o trabalho e quem vive em alojamentos coletivos
+### 4. Ajustar o trabalho e juntar os alojamentos coletivos
 
-Depois de escolhidos os agregados, uma última passagem volta a escrever, casa a casa, a profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte de quem lá vive, ajustados às quatro tabelas de trabalho do INE para a freguesia. Os agregados já não mudam.
+Com os agregados já escolhidos, uma última passagem volta a escrever a profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte de cada pessoa, para seguirem as quatro tabelas de trabalho do INE.
 
-As pessoas que vivem em lares e noutros alojamentos coletivos são escritas pelo mesmo modelo, uma a uma, com o tipo de alojamento, e na conta exata que o INE publica para cada freguesia, sexo e grupo etário. Não têm núcleo familiar (o [dicionário de colunas](/pt/populacao/dados/#dicionario) diz o que cada coluna traz para elas).
+As pessoas que vivem em lares e noutros alojamentos coletivos são escritas pelo mesmo modelo, uma a uma. São exatamente tantas quantas o INE conta em cada freguesia, por sexo e grupo etário, e não têm família atribuída.
 
 Na freguesia inventada, além das 10 casas, o INE conta 5 pessoas num lar.
 
@@ -104,15 +104,15 @@ Na freguesia inventada, além das 10 casas, o INE conta 5 pessoas num lar.
 
 <Beat at="publish">
 
-### 5. Publicar com um esquema declarado, a dimensão e o erro de cada freguesia
+### 5. Publicar as colunas e o erro de cada freguesia
 
-Cada coluna publicada tem um significado declarado, e o [dicionário de colunas](/pt/populacao/dados/#dicionario) explica cada uma; tudo o resto é retirado, com a razão registada. A versão inclui as ligações entre cônjuges e entre pais e filhos que vivem no mesmo agregado: são modeladas, e nenhuma tabela do INE as fixa. Cada pessoa fica numa linha, e cada coluna diz de onde vem.
+Cada pessoa fica numa linha do ficheiro. O [dicionário de colunas](/pt/populacao/dados/#dicionario) explica cada coluna e diz de onde vem. Entre elas estão as ligações entre cônjuges e entre pais e filhos da mesma casa, que são do modelo e não seguem nenhuma tabela do INE.
 
 </Beat>
 
 <Beat at="size">
 
-Cada freguesia sai com a sua dimensão, pelos residentes que o INE contou, e o seu erro típico nas 12 tabelas de pessoas do ajuste (ver «Todas as freguesias respondem, com a sua dimensão e o seu erro»). Com 28 residentes, a freguesia inventada fica na dimensão de menos de 500, onde cada pessoa pesa mais e o erro típico é maior.
+Cada freguesia sai com o seu erro típico, a distância a que ficou das 12 tabelas de pessoas do INE usadas no ajuste. A do exemplo tem 28 residentes. Está entre as que têm menos de 500, onde cada pessoa pesa mais e o erro é maior.
 
 </Beat>
 
@@ -120,91 +120,55 @@ Cada freguesia sai com a sua dimensão, pelos residentes que o INE contou, e o s
 
 <MethodDrawings />
 
-## Pessoas geradas, não pessoas reais
-
-Uma população sintética é um conjunto de pessoas e agregados gerados por computador, com um registo por pessoa, cujas contagens somadas seguem as tabelas que o INE publicou nos Censos 2021 para cada freguesia. Nenhum registo é uma pessoa real. Pode servir de camada de base para análises demográficas, mas não substitui as estatísticas oficiais.
-
-<Synthetic />
-
-<Positioning />
-
 ## Campos ajustados e campos derivados
 
-A tabela diz, para cada campo que as perguntas do site usam, a coluna dos microdados ou a regra que o calcula a partir delas, com as mesmas letras do dicionário de colunas, e se uma tabela do INE o fixa em cada freguesia. A maior parte são colunas geradas cuja tabela do INE entra no ajuste, ou agrupamentos delas (a idade em grupos de 5 anos agrupa a idade gerada, ano a ano); alguns são derivados por uma regra fixa que nenhuma tabela do ajuste verifica (por exemplo, «vive sozinho» quer dizer que o agregado tem uma só pessoa).
+Para cada campo que as perguntas do site usam, a lista diz a coluna dos microdados, ou a regra que o calcula, e se uma tabela do INE o fixa em cada freguesia. A maior parte segue uma tabela do INE. Alguns calculam-se por uma regra que nenhuma tabela verifica: «vive sozinho», por exemplo, quer dizer que o agregado tem uma só pessoa.
 
 <ProvenanceFields />
 
-As perguntas sobre agregados (pessoas por agregado, núcleos familiares, várias gerações), «quem vive sozinho» e «pessoas com 65 ou mais anos que vivem sozinhas» contam só os agregados privados, o universo de agregados do INE: quem vive num lar ou noutro alojamento coletivo não entra nelas.
+As perguntas sobre agregados, «quem vive sozinho» e «pessoas com 65 ou mais anos que vivem sozinhas» contam só os agregados privados, como faz o INE. Quem vive num lar ou noutro alojamento coletivo não entra nelas.
 
-Nos microdados para download, cada coluna traz também a sua origem: gerada pelo modelo (G), derivada de outra coluna (D), tornada coerente depois de gerada (C), ou atribuída a partir do código geográfico (X). O [dicionário de colunas](/pt/populacao/dados/#dicionario) explica cada uma, e a [página de qualidade](/pt/populacao/qualidade/#tabelas) diz que tabelas entraram no ajuste.
+A letra entre parênteses é a do [dicionário de colunas](/pt/populacao/dados/#dicionario): gerada pelo modelo (G), derivada de outra coluna (D), tornada coerente depois de gerada (C) ou atribuída pelo código geográfico (X). A [página de qualidade](/pt/populacao/qualidade/#tabelas) diz que tabelas entraram no ajuste.
 
-Para ver a ideia com pessoas inventadas, num bairro imaginado, há um [exemplo ilustrado](/pt/populacao/miniatura/). Não usa dados desta população.
+## O erro de cada freguesia
 
-## Todas as freguesias respondem, com a sua dimensão e o seu erro
-
-Sempre. Todas as 3 092 freguesias são publicadas e respondem a todas as perguntas com os seus próprios números. Cada uma diz a sua dimensão, pelos residentes que o INE contou (menos de 500, de 500 a 1 999, de 2 000 a 10 000, mais de 10 000), e o seu erro típico: quão perto ficou das 12 tabelas de pessoas do INE a que o modelo foi ajustado, ao lado da mediana das freguesias da mesma dimensão. A dimensão é um guia de leitura, não um filtro: não esconde nenhum número, diz com que cuidado o ler. Uma freguesia pequena tem poucas pessoas em cada tabela, e cada pessoa pesa mais.
-
-O que cada dimensão quer dizer vem com os dados desta versão, com o erro típico medido nas suas freguesias. Esta versão é uma única execução do modelo: o erro de cada freguesia não traz intervalo e não serve para ordenar freguesias; a [página de qualidade](/pt/populacao/qualidade/#dimensao) diz quanto mudou, entre treinos, numa configuração anterior do modelo. Os termos usados para medir o ajuste (erro típico, pior tabela) estão explicados, com um exemplo, no [glossário da página de qualidade](/pt/populacao/qualidade/#glossario).
-
-<SizeBands />
+A página de cada freguesia mostra os residentes que o INE contou e o erro típico, ao lado da mediana das freguesias da mesma dimensão. O erro é a distância às 12 tabelas de pessoas usadas no ajuste. Não diz nada sobre os cruzamentos que o INE não publica. A [página de qualidade](/pt/populacao/qualidade/#dimensao) traz o erro de cada dimensão, e o [glossário](/pt/populacao/qualidade/#glossario) explica como se calcula.
 
 <PublicationRules />
 
-<Superseded />
+## Uma só execução, sem margens de erro
 
-## Uma só execução: sem intervalos nem ordenações
+Esta versão vem de uma única execução do modelo. Sem outras para comparar, não sabemos quanto cada número mudaria. Por isso o site não mostra margens nem ordena freguesias, e não diz que uma tem mais do que outra. Com mais execuções, passaremos a mostrar a variação entre elas.
 
-<SingleRun />
+## Privacidade, usos e limitações
 
-Por isso, não há intervalos nos números do site, nem ordenações de freguesias, nem comparações do tipo «mais do que» entre resultados. Quando houver uma segunda execução, a variação entre as duas volta a poder ser mostrada. Mesmo então, só lhe chamaremos intervalo de confiança se a sua cobertura for demonstrada.
+Os registos não têm nomes, moradas nem ligação à amostra do INE. Uma auditoria testou se os dados revelam alguma coisa sobre quem está nessa amostra, e os [resultados](/pt/populacao/qualidade/#privacidade) estão na página de qualidade.
 
-## A privacidade de quem respondeu aos Censos
+Os dados servem para descrever freguesias e agregados, para cenários e para testar ferramentas. Não servem para identificar pessoas nem para tomar decisões sobre elas. A [página de dados](/pt/populacao/dados/#licenca) tem a lista completa de usos.
 
-Os registos são gerados e não pretendem representar pessoas identificáveis: não têm nomes nem moradas, e as ligações internas aos registos da amostra foram retiradas.
-
-<Novelty />
-
-Os pormenores estão na [página de qualidade](/pt/populacao/qualidade/#privacidade).
-
-## Para que serve e para que não serve
-
-<Uses />
-
-## Onde os dados são mais fracos
-
-São limitações da população gerada na versão <Release />, declaradas em vez de escondidas:
-
-<Limitations />
+O ponto mais fraco são as combinações que o INE não publica, porque nenhuma tabela as confirma. A [página de qualidade](/pt/populacao/qualidade/#limitacoes) diz quais comparámos com a amostra e onde o modelo falha.
 
 ## O que há de novo na versão 1.2
 
-A versão <Release /> é uma população gerada de novo, não uma correção da 1.0.3: as pessoas e os agregados são outros, e as respostas das freguesias mudam por isso. O que muda:
+A versão <Release /> foi gerada de raiz. As pessoas e os agregados são outros, e as respostas das freguesias mudaram.
 
-- **O trabalho entra no ajuste.** A profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte passam a ser ajustados às tabelas do INE de cada freguesia, depois de escolhidos os agregados (ver «Onde os dados são mais fracos»).
-- **As casas também.** O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados freguesia a freguesia.
-- **Cada freguesia responde a mais doze perguntas**: nacionalidade, estado civil, principal meio de vida, situação na profissão, profissão, atividade económica, local de trabalho ou estudo, meio de transporte, casa própria ou arrendada, divisões, época de construção do edifício e acessibilidade em cadeira de rodas.
-- **Quem vive em alojamentos coletivos é gerado com o resto da população**, e ajustado à tabela do INE que o conta por freguesia, em vez de ser acrescentado depois do ajuste.
+- A profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte passaram a seguir as tabelas do INE de cada freguesia. O mesmo acontece com a casa: ocupação, divisões, época de construção e acesso em cadeira de rodas.
+- Cada freguesia responde a mais doze perguntas: nacionalidade, estado civil, principal meio de vida, situação na profissão, profissão, atividade económica, local de trabalho ou estudo, meio de transporte, casa própria ou arrendada, divisões, época de construção do edifício e acesso em cadeira de rodas.
+- Quem vive em lares e noutros alojamentos coletivos é gerado com o resto da população, em vez de ser acrescentado no fim.
 
 <NewQuestions />
 
-A história desta página conta o método com uma freguesia inventada e vale para as duas versões.
+<Superseded />
 
 ## Correções e novas versões
 
-- As versões publicadas no GitHub (1.0.0, 1.0.1, 1.0.3 e <Release />) continuam disponíveis e citáveis; a 1.0.2 e a 1.1 não chegaram a ser publicadas. Os links permanentes de cada resposta indicam a versão a que se referem; a página de uma freguesia mostra sempre a versão atual, por isso cita-a com a data da consulta.
-- As correções ficam registadas numa <ErrataLink>lista pública de erratas</ErrataLink>.
-- Uma revisão das fontes do INE leva a uma correção documentada ou a uma nova avaliação.
-- Uma versão posterior, com dados de 2025, dirá que campos foram atualizados para 2025, quais foram mantidos de 2021 e quais são novos modelos.
-- Os pesos do modelo não são publicados: isso exigiria uma revisão própria de memorização, privacidade e licença.
+- As versões publicadas no GitHub (1.0.0, 1.0.1, 1.0.3 e <Release />) continuam disponíveis e podem ser citadas; a 1.0.2 e a 1.1 não chegaram a ser publicadas. O link de cada resposta indica a versão. A página de uma freguesia mostra sempre a mais recente, por isso cita-a com a data em que a consultaste.
+- As correções ficam numa <ErrataLink>lista pública de erratas</ErrataLink>.
+- Uma versão com dados de 2025 dirá que campos foram atualizados e quais continuam a ser de 2021.
+- Os pesos do modelo não são publicados. Seria preciso avaliar antes a memorização, a privacidade e a licença.
 
 ## Como citar
 
-A população sintética é publicada por estimador.pt com a licença CC BY-NC 4.0 (Atribuição-NãoComercial 4.0 Internacional): o uso comercial não está abrangido. Os dados do INE em que se baseia são reutilizados com a licença CC BY 4.0 do INE. Ao redistribuir os dados (os ficheiros, ou tabelas tiradas deles), inclui esta atribuição:
+A licença é a CC BY-NC 4.0, que não abrange o uso comercial. Numa notícia, num gráfico ou num cartão, basta a forma curta, com um link para a [página de dados](/pt/populacao/dados/#citar): <ShortAttribution />
 
-<Attribution />
-
-Numa notícia, num gráfico ou num cartão, basta a forma curta, com um link para a [página de dados](/pt/populacao/dados/#citar): <ShortAttribution />
-
-Citar como: <CiteAs />
-
-Os ficheiros, o dicionário de colunas, os checksums e o ficheiro de citação estão na [página de dados](/pt/populacao/dados/).
+Se redistribuíres os ficheiros, ou tabelas tiradas deles, usa a [atribuição completa](/pt/populacao/dados/#citar).

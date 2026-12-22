@@ -121,7 +121,7 @@ export function ClueDeck({ entry, meta, locale, open, revealed }: ClueDeckProps)
         <h2 className="text-[22px] leading-7 text-ink md:text-[26px]">{t.cluesTitle}</h2>
         {/* Said once for the deck: every published clue is the parish's own figures. A município fallback says so on its own clue. */}
         <p className="text-[12px] text-graphite sm:text-right">
-          {revealed ? t.answerFigures(revealed.name) : t.mysteryFigures} {HONESTY.synthetic[locale]}, {t.sourceStamp}
+          {revealed ? t.answerFigures(revealed.name) : t.mysteryFigures} {HONESTY.synthetic[locale]} {t.sourceStamp}
         </p>
       </div>
 

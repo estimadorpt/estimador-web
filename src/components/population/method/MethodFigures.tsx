@@ -37,12 +37,12 @@ const two = (v: number, locale: Locale) => (locale === 'pt' ? v.toFixed(2).repla
 function exampleNote(locale: Locale, figure: 'why' | 'steps' = 'steps'): string {
   if (figure === 'why') {
     return locale === 'pt'
-      ? 'Esquema com uma freguesia inventada: casas, idades e tabelas escritas para este exemplo; numa freguesia real, as tabelas são as do INE (Censos 2021).'
-      : 'Diagram with an invented parish: homes, ages and tables written for this example; in a real parish the tables are INE’s (2021 Census).';
+      ? 'Freguesia inventada para este exemplo. Numa freguesia real, as tabelas são as dos Censos 2021 do INE.'
+      : 'A parish invented for this example. In a real parish the tables are INE’s, from the 2021 Census.';
   }
   return locale === 'pt'
-    ? 'Esquema com uma freguesia inventada: agregados, idades e tabelas escritos para este exemplo; numa freguesia real, as tabelas são as do INE (Censos 2021) e os candidatos são muitos mais.'
-    : 'Diagram with an invented parish: households, ages and tables written for this example; in a real parish the tables are INE’s (2021 Census) and the candidates are many more.';
+    ? 'Freguesia inventada para este exemplo. Numa freguesia real, as tabelas são as dos Censos 2021 do INE e há milhares de candidatos.'
+    : 'A parish invented for this example. In a real parish the tables are INE’s, from the 2021 Census, and there are thousands of candidates.';
 }
 
 function Frame({ id, title, lede, note, children, twin }: { id?: string; title: string; lede?: ReactNode; note?: string; children: ReactNode; twin?: ReactNode }) {
@@ -347,8 +347,8 @@ export function FigureLearn({ locale }: { locale: Locale }) {
         ? 'O gerador escolhe cada atributo depois de ler tudo o que já escreveu sobre o agregado. Aprendeu essas regras com a amostra pública dos Censos 2021, uma vez, e depois ficou fixo.'
         : 'The generator chooses each attribute after reading everything it has already written about the household. It learnt those rules from the 2021 Census public-use sample, once, and was then frozen.'}
       note={pt
-        ? 'Esquema: o agregado e o comprimento das barras são inventados para mostrar a ideia; o gerador real escreve mais atributos por pessoa (por exemplo, estado civil, profissão e local de trabalho) e as idades ano a ano.'
-        : 'Diagram: the household and the bar lengths are invented to show the idea; the real generator writes more attributes per person (marital status, occupation and place of work, for example) and single-year ages.'}
+        ? 'O agregado e o comprimento das barras são inventados. O gerador real escreve mais atributos por pessoa, como o estado civil, a profissão e o local de trabalho, e as idades ano a ano.'
+        : 'The household and the bar lengths are invented. The real generator writes more attributes per person, such as marital status, occupation and place of work, and single-year ages.'}
     >
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_15rem]">
         <ol className="m-0 list-none space-y-2 pl-0" aria-label={pt ? 'O agregado, pessoa a pessoa' : 'The household, person by person'}>
@@ -376,7 +376,7 @@ export function FigureLearn({ locale }: { locale: Locale }) {
             ))}
           </ul>
           <p className="mb-0 mt-2 text-[12px] leading-4 text-graphite">
-            {pt ? 'Mais provável: um filho. A escolha é sorteada com estas chances, por isso dois agregados nunca saem iguais por obrigação.' : 'Likeliest: a child. The choice is drawn with these odds, so no two households are forced to come out the same.'}
+            {pt ? 'O mais provável é um filho. Como o modelo sorteia com estas probabilidades, sai muitas vezes um filho e às vezes outra pessoa.' : 'A child is the likeliest. Because the model draws with these odds, it often gets a child and sometimes someone else.'}
           </p>
         </div>
       </div>
@@ -422,7 +422,7 @@ export function FigureTilt({ locale }: { locale: Locale }) {
       id="figura-pesos"
       title={pt ? 'Os pesos mudam o menos possível até as somas darem as tabelas' : 'The weights move as little as possible until the sums give the tables'}
       lede={pt
-        ? 'Todos começam com o mesmo peso (o traço fino). Os candidatos ficaram novos de mais para esta freguesia, por isso os agregados de pessoas com 65 ou mais anos ganham peso e os casais jovens perdem.'
+        ? 'Todos começam com o mesmo peso (o traço fino). Os candidatos saíram demasiado jovens, por isso os agregados de pessoas com 65 ou mais anos ganham peso e os casais jovens perdem.'
         : 'All start with the same weight (the thin tick). The candidates came out too young for this parish, so households of people aged 65 or over gain weight and young couples lose it.'}
       note={exampleNote(locale)}
       twin={(<>
@@ -471,7 +471,7 @@ export function FigureChoose({ locale }: { locale: Locale }) {
       note={exampleNote(locale)}
       twin={(
         <ChartTable
-          summaryLabel={pt ? 'Ver os escolhidos em tabela' : 'View the chosen ones as a table'}
+          summaryLabel={pt ? 'Ver os agregados escolhidos em tabela' : 'View the chosen households as a table'}
           caption={pt ? 'Os agregados escolhidos na freguesia de exemplo' : 'The households chosen in the example parish'}
           columns={pt ? ['Agregado', 'Pessoas', 'Idades'] : ['Household', 'People', 'Ages']}
           align={[undefined, 'right', 'left']}

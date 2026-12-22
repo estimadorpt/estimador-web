@@ -46,8 +46,12 @@ describe('methodology content', () => {
   for (const locale of ['pt', 'en']) {
     it(`${locale}: renders the verbatim pieces from their sources and avoids the banned terms`, () => {
       const text = mdx(locale);
-      for (const block of ['<Positioning />', '<Attribution />', '<CiteAs />', '<SingleRun />', '<ProvenanceFields />', '<Limitations />', '<Uses />', '<Novelty />', '<Synthetic />', '<PublicationRules />']) {
+      for (const block of ['<ProvenanceFields />', '<PublicationRules />', '<AllocationGap />', '<NewQuestions />', '<Superseded />', '<ShortAttribution />']) {
         expect(text).toContain(block);
+      }
+      // Privacy, uses, limitations and the full attribution have one home each; the methodology links to it.
+      for (const anchor of ['qualidade/#privacidade', 'qualidade/#limitacoes', 'dados/#licenca', 'dados/#citar']) {
+        expect(text).toContain(`/${locale}/populacao/${anchor}`);
       }
       expect(text.toLowerCase()).not.toContain('foundation model');
       expect(text.toLowerCase()).not.toContain('modelo de fundação');
@@ -88,7 +92,7 @@ describe('the child-share release gate (POP2-ACC-01)', () => {
     const above = scorecard.headline.child_deficit.value > 0;
     expect(gate.pt).toContain(above ? '0,02% acima' : '0,02% abaixo');
     expect(gate.en).toContain(above ? '0.02% above' : '0.02% below');
-    expect(gate.pt).toContain('−10%');
+    expect(gate.pt).toContain('mais de 10% abaixo');
     expect((scorecard.headline.child_deficit.value * 100).toFixed(2)).toBe('0.02');
   });
 });

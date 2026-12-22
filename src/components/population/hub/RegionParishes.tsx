@@ -45,14 +45,13 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
       <div className="mb-6 max-w-3xl space-y-3 text-sm leading-relaxed text-graphite">
         <p>
           {pt
-            ? 'Cada freguesia abre a sua página, com as respostas da população sintética nos números da própria freguesia. A dimensão é a classe de residentes do INE que diz com que cuidado ler esses números; a página de cada freguesia diz o que quer dizer a sua e mostra o seu erro típico. '
-            : 'Each parish opens its own page, with the synthetic population’s answers in the parish’s own figures. The size is the band of INE residents that says how carefully to read those figures; each parish page says what its band means and shows its typical error. '}
+            ? 'Os residentes são a contagem do INE nos Censos 2021. A dimensão agrupa as freguesias por essa contagem, porque o erro é maior nas mais pequenas. '
+            : 'Residents are INE’s 2021 Census count. Size groups the parishes by that count, because the error is larger in the smallest. '}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-semibold text-ink underline underline-offset-4">
-            {pt ? 'As quatro dimensões' : 'The four sizes'}
+            {pt ? 'O erro de cada dimensão' : 'The error for each size'}
           </Link>
         </p>
         <p>
-          {pt ? 'Os residentes são a contagem do INE nos Censos 2021. ' : 'Residents are INE’s 2021 Census count. '}
           {HONESTY.synthetic[locale]}
         </p>
       </div>

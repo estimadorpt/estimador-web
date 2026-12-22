@@ -29,7 +29,7 @@ export function MiniatureTwins({ locale }: { locale: Locale }) {
     <div className="flex flex-wrap gap-x-8">
       <ChartTable
         summaryLabel={pt ? 'Ver as casas em tabela' : 'View the homes as a table'}
-        caption={pt ? 'Os 30 agregados inventados e as idades de quem lá vive' : 'The 30 invented households and the ages of who lives there'}
+        caption={pt ? 'Os 30 agregados inventados e as idades das pessoas' : 'The 30 invented households and the ages of their members'}
         columns={pt ? ['Agregado', 'Pessoas', 'Idades'] : ['Household', 'People', 'Ages']}
         align={[undefined, 'right', 'left']}
         rows={HOUSEHOLDS.map(h => [h.id + 1, h.people.length, h.people.map(p => p.age).join(', ')])}
@@ -68,13 +68,13 @@ export function FitSection({ locale }: { locale: Locale }) {
   return (
     <section aria-labelledby="mini-ajuste" className="mt-14">
       <h2 id="mini-ajuste" className={H2}>
-        {pt ? `Com o ajuste, o bairro fica a ${people(near)} da tabela que tinha de acertar` : `After the fit, the neighbourhood is ${people(near)} away from the table it had to match`}
+        {pt ? `Com o ajuste, o bairro fica a ${people(near)} da tabela` : `After the fit, the neighbourhood is ${people(near)} away from the table`}
       </h2>
       <div className="max-w-3xl">
         <p className="mt-3 text-base leading-relaxed text-ink">
           {pt
-            ? 'Na população publicada, os agregados não são escritos à mão como os deste bairro: o modelo escolhe-os até as contagens ficarem o mais perto possível das tabelas que o INE publica para cada freguesia. Em ponto pequeno, com uma tabela inventada no lugar da do INE:'
-            : 'In the published population, households are not written by hand like this neighbourhood’s: the model chooses them until the counts come as close as possible to the tables INE publishes for each parish. In miniature, with an invented table standing in for INE’s:'}
+            ? 'Na população publicada, o modelo escolhe os agregados de cada freguesia até as contagens ficarem o mais perto possível das tabelas do INE. Aqui a tabela é inventada.'
+            : 'In the published population, the model chooses each parish’s households until the counts come as close as possible to INE’s tables. Here the table is invented.'}
         </p>
         <table className="mt-4 w-full max-w-xl border-collapse text-[15px] tabular-nums">
           <caption className="mb-1 text-left text-[15px] font-semibold text-ink">{pt ? 'Pessoas por idade, dados inventados' : 'People by age, invented data'}</caption>
@@ -111,13 +111,13 @@ export function FitSection({ locale }: { locale: Locale }) {
         </table>
         <p className="mt-2 max-w-xl text-[13px] leading-snug text-graphite">
           {pt
-            ? `«Longe da tabela» soma as diferenças grupo a grupo. Tabela e agregados inventados para este exemplo; numa freguesia real, as tabelas são as do INE (Censos 2021).`
-            : '“Away from the table” adds up the gaps group by group. Table and households invented for this example; in a real parish, the tables are INE’s (2021 Census).'}
+            ? `«Longe da tabela» é a soma das diferenças, grupo a grupo.`
+            : '“Away from the table” is the sum of the gaps, group by group.'}
         </p>
         <p className="mt-4 text-base leading-relaxed text-ink">
           {pt
-            ? `Trinta agregados tirados ao acaso ficavam a ${people(far)} da tabela; os trinta do bairro, escolhidos para ela, ficam a ${near}. Na população publicada, o ajuste é feito freguesia a freguesia, com várias tabelas do INE ao mesmo tempo (idade, estado civil, escolaridade, trabalho, entre outras), e corre uma só vez: cada número publicado é uma execução do modelo, sem margem. O erro típico de cada freguesia, mostrado na sua página, diz quão perto ficou das suas tabelas.`
-            : `Thirty households drawn at random were ${people(far)} away from the table; the neighbourhood’s thirty, chosen for it, are ${near} away. In the published population the fit is done parish by parish, against several of INE’s tables at once (age, marital status, education, work, among others), and it runs once: every published figure is one model run, with no margin. Each parish’s typical error, shown on its page, says how close it came to its tables.`}
+            ? `Trinta agregados tirados ao acaso ficavam a ${people(far)} da tabela. Os trinta escolhidos para ela ficam a ${near}. Na população publicada, o ajuste usa várias tabelas do INE ao mesmo tempo, freguesia a freguesia. O erro típico, na página de cada uma, diz quão perto ficou das suas.`
+            : `Thirty households drawn at random were ${people(far)} away from the table. The thirty chosen for it are ${near} away. In the published population the fit uses several of INE’s tables at once, parish by parish. The typical error, on each parish’s page, says how close it came to its own.`}
         </p>
       </div>
     </section>
@@ -129,18 +129,18 @@ export function BuildSteps({ locale }: { locale: Locale }) {
   const pt = locale === 'pt';
   const steps = pt
     ? [
-      ['Aprender as combinações.', 'Um modelo aprende, com a amostra pública dos Censos 2021, que pessoas e que agregados costumam aparecer juntos: idades, escolaridade, trabalho, quem vive com quem.'],
-      ['Gerar candidatos e ajustá-los às tabelas do INE.', 'Para cada freguesia, o modelo gera milhares de agregados possíveis e dá mais peso aos que fazem as contagens bater com as tabelas que o INE publicou para ela: quantas pessoas em cada idade, em cada nível de escolaridade, em casas de cada tamanho. É o ajuste da tabela acima, com muitas tabelas ao mesmo tempo.'],
-      ['Escolher agregados inteiros.', 'Dos candidatos escolhem-se agregados inteiros, como as casas do bairro: ninguém fica dividido.'],
-      ['Acrescentar quem vive em lares.', 'As pessoas em lares e noutros alojamentos coletivos entram a partir das contagens do INE.'],
-      ['Publicar com a dimensão e o erro.', 'Cada coluna publicada tem um significado declarado, e cada freguesia sai com a sua dimensão, pelos residentes do INE, e o seu erro típico, quão perto ficou das tabelas.'],
+      ['Aprender as combinações.', 'Com a amostra pública dos Censos 2021, um modelo aprende que pessoas costumam viver juntas: idades, escolaridade, trabalho.'],
+      ['Gerar candidatos e ajustá-los às tabelas do INE.', 'O modelo gera milhares de agregados possíveis e dá mais peso aos que aproximam as contagens das tabelas que o INE publicou para a freguesia.'],
+      ['Escolher agregados inteiros.', 'Dos candidatos escolhem-se agregados inteiros, sem dividir ninguém.'],
+      ['Acrescentar quem vive em lares.', 'Quem vive em lares e noutros alojamentos coletivos entra a partir das contagens do INE.'],
+      ['Publicar com a dimensão e o erro.', 'Cada freguesia sai com a contagem de residentes do INE e com o seu erro típico.'],
     ]
     : [
-      ['Learn the combinations.', 'A model learns, from the 2021 Census public-use sample, which people and households tend to occur together: ages, education, work, who lives with whom.'],
-      ['Generate candidates and fit them to INE’s tables.', 'For each parish the model generates thousands of possible households and gives more weight to those that make the counts match the tables INE published for it: how many people of each age, each education level, in homes of each size. It is the fit in the table above, with many tables at once.'],
-      ['Draw whole households.', 'Whole households are drawn from the candidates, like the homes in the neighbourhood: nobody is split.'],
+      ['Learn the combinations.', 'From the 2021 Census public-use sample, a model learns which people tend to live together: ages, education, work.'],
+      ['Generate candidates and fit them to INE’s tables.', 'The model generates thousands of possible households and gives more weight to those that bring the counts closer to the tables INE published for the parish.'],
+      ['Draw whole households.', 'Whole households are drawn from the candidates, without splitting anyone.'],
       ['Add the residents of care homes.', 'People in care homes and other collective quarters are added from INE’s counts.'],
-      ['Publish with the size and the error.', 'Every published column has a declared meaning, and each parish comes out with its size, by INE’s residents, and its typical error, how close it came to the tables.'],
+      ['Publish with the size and the error.', 'Each parish comes out with INE’s resident count and its typical error.'],
     ];
   return (
     <section aria-labelledby="mini-passos" className="mt-14">
@@ -165,7 +165,7 @@ export function RealParish({ locale }: { locale: Locale }) {
   const pt = locale === 'pt';
   return (
     <section aria-labelledby="mini-real" className="mt-14">
-      <h2 id="mini-real" className={H2}>{keepHyphens(pt ? 'Uma freguesia real lê-se da mesma maneira' : 'A real parish reads the same way')}</h2>
+      <h2 id="mini-real" className={H2}>{keepHyphens(pt ? 'Experimenta com uma freguesia real' : 'Try it with a real parish')}</h2>
       <div className="max-w-3xl">
         <p className="mt-3 flex flex-col gap-1">
           <NoMargin locale={locale} />
@@ -173,8 +173,8 @@ export function RealParish({ locale }: { locale: Locale }) {
         </p>
         <p className="mt-3 text-base leading-relaxed text-ink">
           {pt
-            ? 'Cada freguesia dos Censos 2021 tem a sua população gerada, ajustada às tabelas do INE dessa freguesia, com as mesmas perguntas: quem vive sozinho, as idades, o trabalho, as famílias.'
-            : 'Every 2021 Census parish has its own generated population, fitted to INE’s tables for that parish, with the same questions: who lives alone, ages, work, families.'}
+            ? 'As freguesias dos Censos 2021 têm todas a sua população gerada, ajustada às tabelas do INE.'
+            : 'Every 2021 Census parish has its own generated population, fitted to INE’s tables.'}
         </p>
         <ParishSearch
           locale={locale}

@@ -153,19 +153,19 @@ describe('the release history and "O que há de novo" name only the layers a rel
     const core = [...meta.recipe_order.filter(key => !layerKeys.includes(key)), 'nationality', 'sitprof', 'tenure'];
     // The core population alone: no new-questions line, and the history claims none.
     expect(newQuestions(core)).toBeNull();
-    expect(superseded(core).pt).not.toMatch(/novas perguntas/);
-    expect(superseded(core).en).not.toMatch(/new questions/);
+    expect(superseded(core).pt).not.toMatch(/mais perguntas/);
+    expect(superseded(core).en).not.toMatch(/more questions/);
     // The census facts without income: origin and the modelled three, no income.
     const census = [...core, 'lived_abroad', 'literate', 'birthplace', 'residence_2019', 'school_attendance'];
     const text = newQuestions(census)!;
-    expect(text.pt).toContain('origem');
+    expect(text.pt).toContain('já viveu no estrangeiro');
     expect(text.pt).toContain('onde nasceram, onde viviam em 2019 e frequência de ensino');
     expect(text.pt).not.toMatch(/rendimento/i);
     expect(text.en).not.toMatch(/income/i);
-    expect(superseded(census).pt).toMatch(/novas perguntas/);
+    expect(superseded(census).pt).toMatch(/mais perguntas/);
     // Income alone: the modelled section, no origin.
     const income = newQuestions([...core, 'income'])!;
     expect(income.pt).toContain('rendimento bruto declarado');
-    expect(income.pt).not.toContain('origem');
+    expect(income.pt).not.toContain('estrangeiro');
   });
 });

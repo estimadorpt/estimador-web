@@ -34,8 +34,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   elders_alone: {
     short: { pt: 'Pessoas com 65+ que vivem sozinhas', en: 'People aged 65+ living alone' },
     population: {
-      pt: 'Pessoas com 65 ou mais anos em agregados privados. Quem vive num lar ou noutro alojamento coletivo não entra nesta pergunta.',
-      en: 'People aged 65 or over in private households. Residents of care homes and other collective living quarters are not part of this question.',
+      pt: 'Pessoas com 65 ou mais anos em agregados privados. Quem vive num lar não entra na conta.',
+      en: 'People aged 65 or over in private households. Residents of care homes are not counted.',
     },
     anchor: 'vivem-sozinhas',
     headline: { living_alone: 'yes' },
@@ -81,16 +81,16 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   household_size: {
     short: { pt: 'Pessoas por agregado', en: 'People per household' },
     population: {
-      pt: 'Agregados privados por número de pessoas. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households by number of people. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados por número de pessoas.',
+      en: 'Private households by number of people.',
     },
     anchor: 'pessoas-por-casa',
   },
   household_type: {
     short: { pt: 'Núcleos familiares por agregado', en: 'Family nuclei per household' },
     population: {
-      pt: 'Agregados privados pelo número de núcleos familiares: um casal, com ou sem filhos, ou um pai ou uma mãe com filhos. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households by number of family nuclei: a couple, with or without children, or a parent with children. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados pelo número de núcleos familiares: um casal, com ou sem filhos, ou um pai ou uma mãe com filhos.',
+      en: 'Private households by number of family nuclei: a couple, with or without children, or a parent with children.',
     },
     anchor: 'familias',
   },
@@ -114,8 +114,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   income_source: {
     short: { pt: 'Principal meio de vida', en: 'Main source of livelihood' },
     population: {
-      pt: 'Pessoas com 15 ou mais anos, pela principal fonte do dinheiro com que vivem. É a fonte, não o valor do rendimento.',
-      en: 'People aged 15 or over, by the main source of the money they live on. It is the source, not the amount of income.',
+      pt: 'Pessoas com 15 ou mais anos, pela principal fonte do dinheiro com que vivem.',
+      en: 'People aged 15 or over, by the main source of the money they live on.',
     },
     anchor: 'meio-de-vida',
   },
@@ -154,40 +154,40 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   transport: {
     short: { pt: 'Como vão para o trabalho ou a escola', en: 'How people get to work or study' },
     population: {
-      pt: 'Pessoas empregadas e estudantes que se deslocam para trabalhar ou estudar, pelo principal meio de transporte. Quem trabalha ou estuda em casa, ou sem local fixo, não entra nesta pergunta.',
-      en: 'Employed people and students who travel to work or study, by their main means of transport. People who work or study at home, or have no fixed place, are not part of this question.',
+      pt: 'Pessoas empregadas e estudantes que se deslocam para trabalhar ou estudar, pelo principal meio de transporte. Quem trabalha ou estuda em casa, ou sem local fixo, não é contado.',
+      en: 'Employed people and students who travel to work or study, by their main means of transport. People who work or study at home, or have no fixed place, are not counted.',
     },
     anchor: 'transporte',
   },
   tenure: {
     short: { pt: 'Casa própria ou arrendada', en: 'Owned or rented homes' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pelo regime de ocupação da casa. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by tenure. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pelo regime de ocupação da casa.',
+      en: 'Private households living in a conventional dwelling that is their usual residence, by tenure.',
     },
     anchor: 'casa-propria-ou-arrendada',
   },
   rooms: {
     short: { pt: 'Divisões por casa', en: 'Rooms per home' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pelo número de divisões da casa. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by the number of rooms. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pelo número de divisões da casa.',
+      en: 'Private households living in a conventional dwelling that is their usual residence, by the number of rooms.',
     },
     anchor: 'divisoes',
   },
   building_period: {
     short: { pt: 'Época de construção do edifício', en: 'When the building was built' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pela época de construção do edifício. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by when the building was built. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pela época de construção do edifício.',
+      en: 'Private households living in a conventional dwelling that is their usual residence, by when the building was built.',
     },
     anchor: 'epoca-de-construcao',
   },
   accessibility: {
     short: { pt: 'Casas acessíveis em cadeira de rodas', en: 'Homes a wheelchair user can reach' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, por a casa ser ou não acessível a uma pessoa em cadeira de rodas. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by whether the home is accessible to a wheelchair user. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, divididos entre casas acessíveis e não acessíveis em cadeira de rodas.',
+      en: 'Private households living in a conventional dwelling that is their usual residence, split between homes a wheelchair user can and cannot get into.',
     },
     anchor: 'acessibilidade',
   },
@@ -212,8 +212,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   income: {
     short: { pt: 'Rendimento bruto declarado', en: 'Gross declared income' },
     population: {
-      pt: 'Pessoas com 18 ou mais anos em alojamentos familiares, pelo rendimento bruto que declararam no IRS de 2021 em nome próprio, em escalões. Quem não entregou declaração em nome próprio conta à parte: muitas dessas pessoas têm rendimento, só não declaram. Quem vive em alojamentos coletivos não entra.',
-      en: 'People aged 18 or over in private households, by the gross income they declared in their own name for 2021 income tax, in bands. Those who filed no return in their own name are counted apart: many of them have an income, they just do not file. Residents of collective quarters are not included.',
+      pt: 'Pessoas com 18 ou mais anos em alojamentos familiares, por escalão do rendimento bruto que declararam em nome próprio no IRS de 2021. Quem não entregou declaração em nome próprio aparece numa categoria separada; muitas dessas pessoas têm rendimento. Quem vive em alojamentos coletivos não entra.',
+      en: 'People aged 18 or over in private households, by band of the gross income they declared in their own name for 2021 income tax. Those who filed no return in their own name are in a separate category; many of them have an income. Residents of collective quarters are not included.',
     },
     anchor: 'rendimento',
   },
@@ -228,8 +228,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   residence_2019: {
     short: { pt: 'Onde viviam em 2019', en: 'Where people lived in 2019' },
     population: {
-      pt: 'Todas as pessoas, pelo lugar onde viviam a 31 de dezembro de 2019, pouco mais de um ano antes dos Censos. Quem nasceu depois conta à parte.',
-      en: 'Everyone, by where they lived on 31 December 2019, a little over a year before the Census. People born since then are counted apart.',
+      pt: 'Todas as pessoas, pelo lugar onde viviam a 31 de dezembro de 2019, pouco mais de um ano antes dos Censos. Quem nasceu depois aparece numa categoria separada.',
+      en: 'Everyone, by where they lived on 31 December 2019, a little over a year before the Census. People born since then are in a separate category.',
     },
     anchor: 'onde-viviam-em-2019',
   },
@@ -893,8 +893,8 @@ export const NOT_PUBLISHED: Text = { pt: 'Sem valor publicado', en: 'No publishe
 /** Lines that travel with every population number. */
 export const HONESTY = {
   synthetic: {
-    pt: 'Pessoas e agregados gerados, não pessoas, famílias ou moradas reais.',
-    en: 'Generated people and households, not real people, families, or addresses.',
+    pt: 'Pessoas e agregados gerados por um modelo. Nenhum é uma pessoa, família ou morada real.',
+    en: 'People and households generated by a model. None is a real person, family or address.',
   },
   singleRun: {
     pt: 'Esta versão publica uma única execução do modelo: não há amplitude entre execuções e nenhuma comparação direcional entre células é permitida.',

@@ -15,7 +15,7 @@ export const GUESS_EVENT = 'misteriosa:guess';
  * a page of instructions (UXD2-02, PUB2-07). The full rules open on demand, and close
  * again at the next pick.
  */
-export function HowToPlay({ locale, honesty }: { locale: Locale; honesty: string }) {
+export function HowToPlay({ locale }: { locale: Locale }) {
   const t = GAME_COPY[locale];
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -47,8 +47,7 @@ export function HowToPlay({ locale, honesty }: { locale: Locale; honesty: string
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-sm text-graphite">{honesty}</p>
-        <p className="mt-2 text-sm text-graphite">{t.howStorage}</p>
+        <p className="mt-4 text-sm text-graphite">{t.howStorage}</p>
       </div>
     </details>
   );

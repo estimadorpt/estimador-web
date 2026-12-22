@@ -80,10 +80,8 @@ describe('every surface that showed the grade shows the size band and the releas
     expect(quality).toContain('bandNote(meta.size_bands, band, locale)');
     expect(quality).toContain('meta.one_run?.[locale]');
     expect(source('src/app/[locale]/populacao/dados/page.tsx')).toContain('meta.counts.size_bands');
-    expect(source('src/components/population/quality/MethodologyBlocks.tsx')).toContain('SizeBands: () =>');
     for (const locale of ['pt', 'en'] as const) {
       const mdx = source(`src/content/population-methodology/${locale}.mdx`);
-      expect(mdx).toContain('<SizeBands />');
       expect(mdx).not.toContain('<Tiers />');
       const headings = mdx.split('\n').filter(line => line.startsWith('## ')).map(line => headingSlug(line.slice(3)));
       expect(headings).toContain(METHODOLOGY_ANCHORS.sizeBands[locale]);

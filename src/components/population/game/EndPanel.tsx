@@ -128,8 +128,7 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
       <Stats stats={stats} locale={locale} highlight={!practice ? record.cluesOpened : null} countdown={!practice} />
 
       <div className="mt-6 border-t border-rule pt-4 text-sm text-graphite">
-        <p>{locale === 'pt' ? index.honesty.message_pt : index.honesty.message_en}</p>
-        <p className="mt-1 text-[12px] text-graphite">
+        <p className="text-[12px] text-graphite">
           {t.attribution}{' '}
           <a href={geography.source_license_url ?? 'https://creativecommons.org/licenses/by/4.0/'} className="font-semibold text-ink underline underline-offset-2">CC BY 4.0</a>
           {geography.source_url && <>, <a href={geography.source_url} className="font-semibold text-ink underline underline-offset-2">CAOP</a></>}

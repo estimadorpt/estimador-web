@@ -17,27 +17,27 @@ type Text = Record<Locale, string>;
 /** The fail-closed release gates, as the model card lists them. */
 export const RELEASE_GATES: Text[] = [
   {
-    pt: 'Cobertura completa: 25 tabelas avaliadas em todas as 3 092 freguesias e em todos os 308 concelhos.',
-    en: 'Coverage complete: 25 scored tables in all 3,092 parishes and all 308 municipalities.',
+    pt: 'As 25 tabelas avaliadas em todas as 3 092 freguesias e em todos os 308 concelhos.',
+    en: 'The 25 tables scored in all 3,092 parishes and all 308 municipalities.',
   },
   // What a "structural violation" is: the glossary (METH3-03).
-  { pt: 'Zero violações estruturais (registos impossíveis; ver o glossário).', en: 'Structural violations: 0 (impossible records; see the glossary).' },
+  { pt: 'Nenhum registo impossível, como uma criança empregada (ver «Violação estrutural» no glossário).', en: 'No impossible records, such as an employed child (see “Structural violation” in the glossary).' },
   {
     // v1.2.0 scorecard headline.child_deficit = +0.00019254: the worst stratum sits above the published share.
-    pt: 'A proporção de crianças nunca fica mais de 10% abaixo da publicada, em nenhuma região nem classe de tamanho. Nenhuma ficou abaixo: no pior caso fica 0,02% acima (o limite era −10%).',
-    en: 'The child share is never more than 10% below the published one, in any region or size band. None fell below it: the worst case is 0.02% above (the limit was −10%).',
+    pt: 'A proporção de crianças não pode ficar mais de 10% abaixo da do INE em nenhuma região nem dimensão. No pior caso ficou 0,02% acima.',
+    en: 'The share of children cannot be more than 10% below INE’s in any region or size band. In the worst case it was 0.02% above.',
   },
   {
-    pt: 'O total exato de menores de 15 anos em todas as 3 092 freguesias (1 331 188 crianças), em toda a população residente.',
-    en: 'The exact under-15 total in all 3,092 parishes (1,331,188 children), in the resident universe.',
+    pt: 'O número de menores de 15 anos igual ao do INE em todas as 3 092 freguesias (1 331 188 crianças).',
+    en: 'The number of under-15s equal to INE’s in all 3,092 parishes (1,331,188 children).',
   },
   {
-    pt: 'Os residentes em alojamentos coletivos exatos: 146 008 gerados contra 146 008 publicados, em todas as freguesias e células.',
-    en: 'The residents of collective quarters exact: 146,008 generated against 146,008 published, in every parish and cell.',
+    pt: 'O número de residentes em alojamentos coletivos igual ao do INE em todas as freguesias (146 008 pessoas).',
+    en: 'The number of residents of collective quarters equal to INE’s in every parish (146,008 people).',
   },
   {
-    pt: 'Uma auditoria de integridade de cada freguesia, com zero erros.',
-    en: 'An integrity audit of every parish, with 0 errors.',
+    pt: 'Os ficheiros de cada freguesia verificados, sem erros.',
+    en: 'The files of every parish checked, with no errors.',
   },
 ];
 
@@ -66,8 +66,8 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
     title: { pt: 'O trabalho é ajustado depois da escolha dos agregados', en: 'Work is fitted after the households are chosen' },
     body: {
-      pt: 'A profissão (grande grupo da CPP), o ramo de atividade (secção da CAE), o local de trabalho ou estudo e o meio de transporte entram no ajuste de cada freguesia desde a versão 1.2, mas só depois de escolhidos os agregados inteiros: os agregados não mudam para acertar estas tabelas, mudam os campos de trabalho de quem já lá vive. A ficha do modelo diz quão perto cada uma fica das tabelas do INE.',
-      en: 'Occupation (CPP major group), industry (CAE section), place of work or study and means of transport are fitted per parish from release 1.2, but only once the whole households have been chosen: the households do not change to match these tables, the work fields of the people already in them do. The model card says how close each one comes to INE’s tables.',
+      pt: 'A profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte são ajustados em cada freguesia desde a versão 1.2, mas só depois de escolhidos os agregados. Para acertar estas tabelas mudam os campos de trabalho das pessoas, não os agregados. A ficha do modelo diz a que distância cada uma fica do INE.',
+      en: 'Occupation, industry, place of work or study and means of transport are fitted per parish from release 1.2, but only once the households have been chosen. To match these tables, people’s work fields change and the households stay. The model card says how far each one is from INE.',
     },
   },
   {
@@ -101,10 +101,10 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
     // v1.2: the four home tables are bound per parish (contract §2c). The v1.0
     // line on single-member nuclei waits for v1.2's model card (ask (d)).
-    title: { pt: 'Casas: só os alojamentos clássicos de residência habitual', en: 'Homes: habitual classical dwellings only' },
+    title: { pt: 'Casas: só os alojamentos clássicos de residência habitual', en: 'Homes: conventional dwellings used as the usual residence only' },
     body: {
-      pt: 'O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados, freguesia a freguesia, às tabelas do INE, mas só existem para os agregados privados em alojamentos clássicos de residência habitual: ficam vazios para os outros agregados privados e para quem vive em alojamentos coletivos.',
-      en: 'Tenure, number of rooms, when the building was built and wheelchair accessibility are fitted, parish by parish, to INE’s tables, but exist only for private households in habitual classical dwellings: they are empty for other private households and for residents of collective quarters.',
+      pt: 'O regime de ocupação, as divisões, a época de construção e o acesso em cadeira de rodas seguem as tabelas do INE de cada freguesia, mas só para os agregados privados em alojamentos clássicos de residência habitual. Nos outros agregados privados e em quem vive em alojamentos coletivos, estes campos ficam vazios.',
+      en: 'Tenure, rooms, when the building was built and wheelchair access follow each parish’s INE tables, but only for private households in a conventional dwelling that is their usual residence. For other private households and residents of collective quarters, these fields are empty.',
     },
   },
   {
@@ -163,22 +163,22 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
   {
     term: { pt: 'Erro típico (SRMSE)', en: 'Typical error (SRMSE)' },
     body: {
-      pt: 'Compara, célula a célula, a contagem gerada com a que o INE publicou: é a raiz do desvio quadrático médio entre as duas, a dividir pela contagem média de uma célula dessa tabela. O site escreve-o em percentagem de uma célula média: 0% quer dizer igual; 10% quer dizer que, grosso modo, cada célula se afasta cerca de 10% do tamanho de uma célula média. Quanto mais baixo, mais perto. Numa tabela com uma categoria muito grande (nacionalidade, religião), o erro fica perto de zero mesmo que as categorias pequenas se afastem bastante: não leias um valor baixo como garantia para os grupos pequenos.',
-      en: 'Compares, cell by cell, the generated count with the one INE published: it is the root-mean-square deviation between the two, divided by the average size of a cell in that table. The site writes it as a share of an average cell: 0% means identical; 10% means that, roughly, each cell is off by about 10% of an average cell’s size. The lower, the closer. In a table with one very large category (nationality, religion) the error stays near zero even when the small categories are well off: do not read a low value as a guarantee for the small groups.',
+      pt: 'Compara, célula a célula, a contagem gerada com a do INE: é a raiz do desvio quadrático médio entre as duas, a dividir pela contagem média de uma célula da tabela. Com 0% são iguais; com 10%, cada célula falha, grosso modo, em 10% do tamanho de uma célula média. Numa tabela com uma categoria muito grande (nacionalidade, religião), o erro fica perto de zero mesmo que as categorias pequenas falhem bastante.',
+      en: 'Compares the generated count with INE’s, cell by cell: it is the root-mean-square deviation between the two, divided by the average count of a cell in the table. At 0% they are equal; at 10%, each cell is off, roughly, by 10% of an average cell’s size. In a table with one very large category (nationality, religion) the error stays near zero even when the small categories are well off.',
     },
   },
   {
     term: { pt: 'Erro típico da freguesia (erro do ajuste)', en: 'A parish’s typical error (fit error)' },
     body: {
-      pt: 'A mediana dos 12 erros da freguesia, um por tabela de pessoas do ajuste, cada um medido em todas as células da tabela (person_srmse_median no ficheiro de qualidade). É o erro que a página de cada freguesia mostra, ao lado da mediana da sua dimensão; o gráfico por tamanho de freguesia mostra a mediana deste erro em cada classe, e é o número da ficha do modelo.',
-      en: 'The median of the parish’s 12 errors, one per fitted person table, each measured over all the cells of its table (person_srmse_median in the quality file). It is the error each parish page shows, beside the median for its size; the chart by parish size shows the median of this error in each band, and it is the model card’s figure.',
+      pt: 'A mediana dos erros da freguesia nas 12 tabelas de pessoas (person_srmse_median no ficheiro de qualidade). É o número no topo da página de cada freguesia.',
+      en: 'The median of the parish’s errors in the 12 person tables (person_srmse_median in the quality file). It is the number at the top of each parish page.',
     },
   },
   {
     term: { pt: 'Pior tabela', en: 'Worst table' },
     body: {
-      pt: 'O maior erro típico entre as mesmas 12 tabelas de pessoas do ajuste (worst_constraint no ficheiro de qualidade). Desde a versão 1.2 já não conta a idade ano a ano, que é avaliada à parte.',
-      en: 'The largest typical error among the same 12 fitted person tables (worst_constraint in the quality file). From release 1.2 it no longer counts single-year age, which is scored apart.',
+      pt: 'A tabela, das mesmas 12, em que a freguesia tem o maior erro (worst_constraint no ficheiro de qualidade). Desde a versão 1.2 não conta a idade ano a ano.',
+      en: 'The table, of the same 12, where the parish has its largest error (worst_constraint in the quality file). From release 1.2 it does not count single-year age.',
     },
   },
   {
@@ -186,8 +186,8 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
     // and GATED_RELATIONAL_CHECKS), in words; the model card names the gate but does not define it (METH3-03).
     term: { pt: 'Violação estrutural', en: 'Structural violation' },
     body: {
-      pt: 'Um registo que a lógica dos dados não permite, verificado registo a registo antes de publicar: por exemplo, uma criança com menos de 15 anos empregada ou com um meio de vida, um curso superior antes dos 18 anos, uma idade negativa ou acima de 115, uma pessoa sem agregado, ou um agregado cujo tamanho não é o número das suas pessoas. Esta versão tem zero. Não conta as pessoas que ficam numa combinação que o INE publica como zero para a sua freguesia: essas combinações são possíveis, só não aparecem nessa freguesia nas tabelas do INE; o modelo rejeita os agregados que lá caem, e esta versão não voltou a contá-las.',
-      en: 'A record the logic of the data does not allow, checked record by record before release: for example a child under 15 who is employed or has a source of livelihood, a university degree before 18, an age below zero or above 115, a person without a household, or a household whose size is not the number of its people. This release has none. It does not count the people who sit in a combination INE publishes as zero for their parish: those combinations are possible, they just do not occur in that parish in INE’s tables; the model rejects the households that fall in them, and this release did not count them again.',
+      pt: 'Um registo que a lógica dos dados não permite, verificado registo a registo antes de publicar: por exemplo, uma criança com menos de 15 anos empregada ou com um meio de vida, um curso superior antes dos 18 anos, uma idade negativa ou acima de 115, uma pessoa sem agregado, ou um agregado cujo tamanho não é o número das suas pessoas. Esta versão não tem nenhum. Uma combinação possível que o INE conta como zero numa freguesia não é uma violação estrutural: o modelo rejeita os agregados que lá caem, mas esta versão não voltou a contá-los no fim.',
+      en: 'A record the logic of the data does not allow, checked record by record before release: for example a child under 15 who is employed or has a source of livelihood, a university degree before 18, an age below zero or above 115, a person without a household, or a household whose size is not the number of its people. This release has none. A possible combination that INE counts as zero in a parish is not a structural violation: the model rejects the households that fall in one, but this release did not count them again at the end.',
     },
   },
   {
@@ -207,8 +207,8 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
   {
     term: { pt: 'Réplica SA/CO', en: 'SA/CO replay' },
     body: {
-      pt: 'Um método de referência que monta a população copiando registos da amostra. Serve de termo de comparação para as coincidências: copia quase tudo, por conceção. A própria auditoria marca-o como não pronto para uso (not_ready); é só uma referência.',
-      en: 'A reference method that builds the population by copying sample records. It is the yardstick for matches: by design it copies almost everything. The audit itself flags it as not ready for use (not_ready); it is a reference only.',
+      pt: 'Um método de referência que monta a população copiando registos da amostra. Copia quase tudo, por isso serve de comparação para as coincidências. A auditoria marca-o como não pronto para uso (not_ready).',
+      en: 'A reference method that builds the population by copying sample records. It copies almost everything, so it is the comparison for matches. The audit flags it as not ready for use (not_ready).',
     },
   },
 ];
@@ -241,16 +241,16 @@ export function newQuestions(recipeOrder: readonly string[]): Text | null {
   };
   const parts: Text[] = [];
   if (origin) parts.push({
-    pt: 'sobre a origem e a escolaridade (quem já viveu no estrangeiro, quem não sabe ler nem escrever), ajustadas a tabelas do INE por freguesia',
-    en: 'on origin and schooling (who has lived abroad, who cannot read or write), tilted to INE’s parish tables',
+    pt: 'quem já viveu no estrangeiro e quem não sabe ler nem escrever, ajustadas a tabelas do INE por freguesia',
+    en: 'who has lived abroad and who cannot read or write, adjusted to INE’s parish tables',
   });
   if (modelled.length) parts.push({
-    pt: `uma secção «Modelado» com números que nenhuma tabela de freguesia fixa por inteiro (${list('pt')}), cada um a dizer o que uma tabela publicada fixa e o que é do modelo`,
-    en: `a “Modelled” section with figures no parish table fixes in full (${list('en')}), each saying what a published table fixes and what is the model’s`,
+    pt: `uma secção «Modelado», com números que nenhuma tabela de freguesia confirma por inteiro (${list('pt')})`,
+    en: `a “Modelled” section, with figures no parish table confirms in full (${list('en')})`,
   });
   return {
-    pt: `Novas perguntas em cada freguesia: ${parts.map(part => part.pt).join(', e ')}.`,
-    en: `New questions in every parish: ${parts.map(part => part.en).join(', and ')}.`,
+    pt: `Há mais perguntas em cada freguesia: ${parts.map(part => part.pt).join(', e ')}.`,
+    en: `There are more questions in every parish: ${parts.map(part => part.en).join(', and ')}.`,
   };
 }
 
@@ -258,15 +258,15 @@ export function newQuestions(recipeOrder: readonly string[]): Text | null {
 export function superseded(recipeOrder: readonly string[]): Text {
   const layers = newQuestions(recipeOrder) !== null;
   return {
-    pt: `A versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, substituiu a versão 1.0.3. É uma população gerada de novo: as pessoas e os agregados não são os da 1.0.3, e as respostas das freguesias mudam por isso. Novidades: os campos de trabalho e de casa ajustados a cada freguesia${layers ? ', quem vive em alojamentos coletivos gerado com o resto da população, e novas perguntas em cada freguesia' : ' e quem vive em alojamentos coletivos gerado com o resto da população'}. A versão 1.1 não chegou a ser publicada. A 1.0.3 tinha substituído as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026, com a mesma população gerada.`,
-    en: `Release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, replaced release 1.0.3. It is a population generated anew: the people and households are not 1.0.3’s, so the parish answers change. New: the work and home fields fitted to each parish${layers ? ', residents of collective quarters generated with the rest of the population, and new questions in every parish' : ' and residents of collective quarters generated with the rest of the population'}. Release 1.1 was never published. Release 1.0.3 had replaced releases 1.0.0, 1.0.1 and 1.0.2, all of 5 October 2026, with the same generated population.`,
+    pt: `A versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, substituiu a 1.0.3 e foi gerada de raiz, por isso as pessoas, os agregados e as respostas das freguesias mudaram. Os campos de trabalho e de casa passaram a ser ajustados a cada freguesia. Quem vive em alojamentos coletivos é gerado com o resto da população.${layers ? ' Cada freguesia responde a mais perguntas.' : ''} A 1.0.3 tinha substituído as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026 e com a mesma população. A 1.1 não chegou a ser publicada.`,
+    en: `Release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, replaced 1.0.3 and was generated from scratch, so the people, the households and the parish answers changed. The work and home fields are now fitted to each parish. Residents of collective quarters are generated with the rest of the population.${layers ? ' Every parish answers more questions.' : ''} 1.0.3 had replaced releases 1.0.0, 1.0.1 and 1.0.2, all of 5 October 2026 and with the same population. 1.1 was never published.`,
   };
 }
 
 /** The history in one sentence, for the pages that point to /dados#versao. */
 export const REPLACED: Text = {
-  pt: `Esta é a versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, que substituiu a 1.0.3 com uma população gerada de novo (a 1.1 não chegou a ser publicada).`,
-  en: `This is release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, which replaced 1.0.3 with a population generated anew (1.1 was never published).`,
+  pt: `Esta é a versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, que substituiu a 1.0.3.`,
+  en: `This is release ${POPULATION_RELEASE}, of ${formatDay(POPULATION_PUBLISHED, 'en')}, which replaced 1.0.3.`,
 };
 
 /**
@@ -293,10 +293,10 @@ export function generatedGap(persons: number, ineResidents: number, locale: Loca
   const fmt = (value: number) => formatCount(value, locale);
   if (locale === 'pt') {
     const national = gap === 0 ? 'no país, os totais coincidem' : `no país, são ${fmt(Math.abs(gap))} pessoas ${gap > 0 ? 'a menos' : 'a mais'} (${fmt(persons)} geradas, contra ${fmt(ineResidents)} residentes segundo o INE)`;
-    return `O total gerado nem sempre é o do INE: em ${fmt(parishes)} freguesias difere, entre ${fmt(fewest)} pessoas a menos e ${fmt(most)} a mais; ${national}. A dimensão de cada freguesia usa a contagem do INE.`;
+    return `O total gerado difere do INE em ${fmt(parishes)} freguesias, entre ${fmt(fewest)} pessoas a menos e ${fmt(most)} a mais; ${national}. A dimensão de cada freguesia usa a contagem do INE.`;
   }
   const national = gap === 0 ? 'nationally, the totals agree' : `nationally, there are ${fmt(Math.abs(gap))} people ${gap > 0 ? 'fewer' : 'more'} (${fmt(persons)} generated, against ${fmt(ineResidents)} residents according to INE)`;
-  return `The generated total is not always INE’s: in ${fmt(parishes)} parishes it differs, from ${fmt(fewest)} people fewer to ${fmt(most)} more; ${national}. Each parish’s size uses INE’s count.`;
+  return `The generated total differs from INE’s in ${fmt(parishes)} parishes, from ${fmt(fewest)} people fewer to ${fmt(most)} more; ${national}. Each parish’s size uses INE’s count.`;
 }
 
 /** Novelty, verbatim from the handoff (scorecard.novelty, rounded by the producer). */
@@ -306,8 +306,8 @@ export const NOVELTY: Text = {
 };
 
 export const ACCIDENTAL_MATCHES: Text = {
-  pt: 'Sintético não quer dizer que coincidências acidentais sejam impossíveis.',
-  en: 'Synthetic does not mean that accidental attribute matches are impossible.',
+  pt: 'Um registo gerado pode coincidir com uma pessoa real por acaso.',
+  en: 'A generated record can match a real person by chance.',
 };
 
 /** The national privacy audit's findings, as the model card states them. */
@@ -315,29 +315,29 @@ export const PRIVACY_FINDINGS: Array<{ title: Text; body: Text }> = [
   {
     title: { pt: 'Coincidências exatas', en: 'Exact matches' },
     body: {
-      pt: `${NOVELTY.pt}. Para comparação, uma réplica que reutiliza registos da amostra (o teste de referência SA/CO, que a própria auditoria marca como não pronto para uso) chega a 99,1% das pessoas e 99,9% dos agregados.`,
-      en: `${NOVELTY.en}. For comparison, a replay that reuses sample records (the SA/CO benchmark, which the audit itself flags as not ready for use) reaches 99.1% of people and 99.9% of households.`,
+      pt: `${NOVELTY.pt}. Um método que copia registos da amostra (SA/CO, ver o glossário) chega a 99,1% das pessoas e 99,9% dos agregados.`,
+      en: `${NOVELTY.en}. A method that copies sample records (SA/CO, see the glossary) reaches 99.1% of people and 99.9% of households.`,
     },
   },
   {
     title: { pt: 'Distância ao registo mais próximo', en: 'Distance to the closest record' },
     body: {
-      pt: 'Numa amostra de 40 000 registos, as pessoas sintéticas estão mais longe da amostra do que as pessoas da amostra estão umas das outras: 10,9% das sintéticas coincidem exatamente com o registo mais próximo, contra 75,1% entre registos reais. É uma medida diferente da coincidência exata em 13 atributos (todas as pessoas).',
-      en: 'In a sample of 40,000 records, synthetic persons are further from the sample than sample persons are from each other: 10.9% of the synthetic ones exactly match their closest record, against 75.1% real-to-real. It is a different measure from the exact match on 13 attributes (every person).',
+      pt: 'Numa amostra de 40 000 registos, 10,9% das pessoas sintéticas são iguais ao registo real mais próximo. Entre as próprias pessoas da amostra são 75,1%. É uma medida diferente da anterior, que usa 13 atributos e todas as pessoas.',
+      en: 'In a sample of 40,000 records, 10.9% of synthetic persons are identical to their closest real record. Among the sample’s own persons it is 75.1%. This is a different measure from the previous one, which uses 13 attributes and every person.',
     },
   },
   {
     title: { pt: 'Inferência de pertença', en: 'Membership inference' },
     body: {
-      pt: 'Sem sinal em excesso: saber se alguém estava na amostra não fica mais fácil com estes dados (−0,061 AUC para pessoas).',
-      en: 'No excess signal: telling whether someone was in the sample does not get easier with these data (−0.061 AUC for persons).',
+      pt: 'Os dados não ajudam a saber se alguém estava na amostra (−0,061 AUC para pessoas).',
+      en: 'The data do not help to tell whether someone was in the sample (−0.061 AUC for persons).',
     },
   },
   {
     title: { pt: 'Inferência de atributos', en: 'Attribute inference' },
     body: {
-      pt: 'Sem vantagem: adivinhar um atributo de alguém a partir dos restantes não fica mais fácil do que com os próprios dados reais (−0,000).',
-      en: 'No advantage: guessing someone’s attribute from the others does not get easier than with the real data themselves (−0.000).',
+      pt: 'Os dados não ajudam a adivinhar um atributo de alguém a partir dos restantes mais do que os dados reais (−0,000).',
+      en: 'The data do not help to guess someone’s attribute from the others any more than the real data do (−0.000).',
     },
   },
 ];
@@ -346,14 +346,14 @@ export const PRIVACY_FINDINGS: Array<{ title: Text; body: Text }> = [
 export const INTENDED_USES: Text[] = [
   { pt: 'Exploração demográfica descritiva.', en: 'Descriptive demographic exploration.' },
   {
-    pt: 'Análise de agregados e da população em áreas pequenas, dentro das regras de qualidade publicadas.',
-    en: 'Small-area household and population analysis within the published quality rules.',
+    pt: 'Análise de agregados e da população em áreas pequenas, tendo em conta o erro publicado de cada freguesia.',
+    en: 'Small-area household and population analysis, taking each parish’s published error into account.',
   },
   { pt: 'Jornalismo e aplicações de dados cívicos.', en: 'Journalism and civic-data applications.' },
   { pt: 'Ensino e investigação reprodutível.', en: 'Education and reproducible research.' },
   {
-    pt: 'Cenários agregados e pós-estratificação (reponderar um inquérito para que bata com a população). Esta versão não publica incerteza (uma só execução): trata os números como pontuais.',
-    en: 'Aggregate scenario and poststratification work (reweighting a survey so it matches the population). This release publishes no uncertainty (a single run): treat the figures as point values.',
+    pt: 'Cenários agregados e pós-estratificação (reponderar um inquérito para corresponder à população). Os números vêm de uma só execução e não trazem margem.',
+    en: 'Aggregate scenario and poststratification work (reweighting a survey so it matches the population). The figures come from a single run and carry no margin.',
   },
   {
     pt: 'Testar ferramentas que precisam de registos populacionais realistas, mas que não identificam ninguém.',
@@ -399,8 +399,8 @@ export const NON_USES: Text[] = [
 
 /** Plain words for the scorecard's per-parish fit statistic. */
 export const FIT_EXPLAINED: Text = {
-  pt: 'Erro do ajuste face às tabelas do INE (SRMSE), em percentagem de uma célula média: 0% seria igual, e 10% quer dizer que cada célula se afasta, grosso modo, 10% do tamanho de uma célula média. Para cada freguesia, é a mediana dos erros das 12 tabelas de pessoas usadas no ajuste, cada um medido em todas as células da tabela, sobre a população residente: é o «erro típico» que a página de cada freguesia mostra. O gráfico por tamanho mostra a mediana entre as freguesias de cada classe. É reportado, não é um critério de publicação. Como estas tabelas entraram no ajuste, o erro mede quão perto o ajuste chegou, não quão bem o modelo prevê o que não viu.',
-  en: 'Fit error against INE’s tables (SRMSE), as a share of an average cell: 0% would be identical, and 10% means each cell is off by roughly 10% of an average cell’s size. For each parish it is the median of the errors of the 12 person tables used in the fit, each measured over all the cells of its table, on the resident population: it is the “typical error” each parish page shows. The chart by size shows the median across the parishes of each band. It is reported, not used as a publication gate. Because these tables were in the fit, the error measures how close the fit came, not how well the model predicts what it did not see.',
+  pt: 'Erro do ajuste face às tabelas do INE (SRMSE), em percentagem de uma célula média: 10% quer dizer que cada célula se afasta cerca de 10% do tamanho de uma célula média. O «erro típico» de uma freguesia é a mediana dos erros das 12 tabelas de pessoas usadas no ajuste, medidos em todas as células de cada tabela, sobre a população residente. O gráfico por tamanho mostra a mediana das freguesias de cada classe. Este erro não decide a publicação. Como estas tabelas entraram no ajuste, diz a que distância delas a população ficou.',
+  en: 'Fit error against INE’s tables (SRMSE), as a share of an average cell: 10% means each cell is off by about 10% of an average cell’s size. A parish’s “typical error” is the median of the errors of the 12 person tables used in the fit, measured over all the cells of each table, on the resident population. The chart by size shows the median of the parishes in each band. This error does not decide publication. Because these tables were in the fit, it says how far from them the population ended up.',
 };
 
 /** Size bands, by the scorecard's stratum key, in words (the one wording, `SIZE_BAND_COPY` in labels.ts). */

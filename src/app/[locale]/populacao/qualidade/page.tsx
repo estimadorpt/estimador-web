@@ -104,8 +104,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
         eyebrow={pt ? `População sintética, versão ${POPULATION_RELEASE}` : `Synthetic population, release ${POPULATION_RELEASE}`}
         title={qualityFinding(passed, locale).title}
         lede={pt
-          ? 'O que verificámos antes de publicar, quão perto a população gerada fica das tabelas dos Censos, o que fizemos pela privacidade e onde os dados são mais fracos.'
-          : 'What we checked before publishing, how close the generated population comes to the Census tables, what we did for privacy, and where the data are weakest.'}
+          ? 'O que verificámos antes de publicar, a que distância a população ficou das tabelas do INE, o teste de privacidade e os pontos fracos dos dados.'
+          : 'What we checked before publishing, how far the population is from INE’s tables, the privacy test and the weak points of the data.'}
         meta={<><span>{pt ? 'Censos 2021 (INE)' : '2021 Census (INE)'}</span><span>{updated}</span></>}
       />
 
@@ -125,19 +125,19 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 {pt ? 'Critérios de publicação' : 'Release gates'}
               </h2>
               <div role="note" className="max-w-3xl border-l-2 border-ink pl-4 text-sm leading-relaxed text-ink">
-                <p className="mb-1 font-semibold">{pt ? 'Antes de ler qualquer número.' : 'Before reading any figure.'}</p>
+                <p className="mb-1 font-semibold">{pt ? 'Uma só execução do modelo' : 'A single run of the model'}</p>
                 <p>{scorecard.honesty_notes[2]?.[locale]}</p>
                 <p className="mt-1.5">
                   {pt
-                    ? 'Na prática: lê cada número por si, sem o ordenar nem o comparar com outro como se a diferença fosse certa.'
-                    : 'In practice: read each figure on its own, without ranking it or comparing it with another as if the difference were certain.'}
+                    ? 'Lê cada número por si. Não ordenes freguesias nem tires conclusões de diferenças pequenas entre elas.'
+                    : 'Read each figure on its own. Do not rank parishes or draw conclusions from small differences between them.'}
                 </p>
                 {/* The scorecard's other notes, verbatim; they are written for the producer's general format (intervals, status codes). */}
                 <Disclosure className="mt-2" summary={pt ? 'Notas da ficha de avaliação (texto original)' : 'Scorecard notes (original wording)'}>
                   <p className="mb-2">
                     {pt
-                      ? 'Escritas para o formato geral da ficha, que prevê várias execuções do modelo. Nesta versão, com uma só execução, não há intervalos; «R=1» quer dizer uma execução, e o estado «ok» quer dizer que a avaliação e a auditoria de privacidade foram aprovadas.'
-                      : 'Written for the scorecard’s general format, which expects several model runs. In this release, with a single run, there are no intervals; “R=1” means one run, and the “ok” status means the evaluation and the privacy audit passed.'}
+                      ? 'Estas notas servem para qualquer versão e contam com várias execuções do modelo. Esta versão tem uma, por isso não há intervalos. «R=1» quer dizer uma execução; «ok» quer dizer que passou a avaliação e a auditoria de privacidade.'
+                      : 'These notes are written for any release and expect several model runs. This release has one, so there are no intervals. “R=1” means one run; “ok” means it passed the evaluation and the privacy audit.'}
                   </p>
                   <ul className="mb-1 list-disc space-y-1 pl-5">
                     {scorecard.honesty_notes.slice(0, 2).map(note => <li key={note.en}>{note[locale]}</li>)}
@@ -150,14 +150,14 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                   label={pt ? 'Critérios de publicação' : 'Release gates'}
                   value={scorecard.headline.passes_gate && scorecard.status === 'ok' ? (pt ? 'Aprovados' : 'Passed') : (pt ? 'Por confirmar' : 'Not confirmed')}
                 >
-                  {pt ? 'Decisões que bloqueiam a publicação se falharem.' : 'Fail-closed decisions the release depends on.'}
+                  {pt ? 'Se um falhar, a versão não é publicada.' : 'If one fails, the release is not published.'}
                 </StatusItem>
                 <StatusItem
                   tone="caveat"
                   label={pt ? 'Execuções do modelo' : 'Model runs'}
                   value={scorecard.provenance.n_replicates === 1 ? (pt ? 'Uma única execução' : 'A single run') : formatCount(scorecard.provenance.n_replicates, locale)}
                 >
-                  {pt ? 'Sem amplitude entre execuções: nada aqui é um intervalo, nem uma ordenação.' : 'No across-run range: nothing here is an interval, nor a ranking.'}
+                  {pt ? 'Com uma só, não há intervalos para mostrar.' : 'With only one, there are no intervals to show.'}
                 </StatusItem>
                 <StatusItem
                   tone={scorecard.privacy.status === 'pass' ? 'pass' : 'caveat'}
@@ -165,8 +165,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                   value={scorecard.privacy.status === 'pass' ? (pt ? 'Aprovada' : 'Passed') : (pt ? 'Por confirmar' : 'Not confirmed')}
                 >
                   {pt
-                    ? 'Auditoria nacional, feita sobre a população desta versão.'
-                    : 'A national audit, run on this release’s population.'}
+                    ? 'Feita sobre toda a população publicada.'
+                    : 'Run on the whole published population.'}
                 </StatusItem>
               </div>
               <div className="border-t border-rule pt-3">
@@ -194,7 +194,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               <div className="grid gap-6">
                 <DataCard
                   title={pt ? 'Erro do ajuste, por tamanho de freguesia' : 'Fit error, by parish size'}
-                  subtitle={pt ? 'Mediana, entre as freguesias de cada classe, do erro típico da freguesia (a mediana das suas 12 tabelas de pessoas); classes pelos residentes do INE; mesma escala do gráfico abaixo' : 'Median, across the parishes of each band, of the parish’s typical error (the median of its 12 person tables); bands by INE’s residents; same scale as the chart below'}
+                  subtitle={pt ? 'Mediana das freguesias de cada dimensão, em percentagem de uma célula média. A escala é a do gráfico seguinte.' : 'Median of the parishes of each size, as a share of an average cell. Same scale as the next chart.'}
                   source={source}
                   updated={updated}
                   methodologyHref={POPULATION_ROUTES.methodology}
@@ -217,7 +217,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 </DataCard>
                 <DataCard
                   title={pt ? 'Erro típico, por tabela' : 'Typical error, by table'}
-                  subtitle={pt ? 'Mediana entre freguesias do erro de cada uma das 12 tabelas de pessoas usadas no ajuste (as tabelas de trabalho e de atividade dos agregados estão na ficha do modelo; as outras tabelas de agregados não têm mediana publicada); mesma escala do gráfico acima' : 'Median across parishes of the error of each of the 12 fitted person tables (the work tables and the household-activity tables are in the model card; the other household tables have no published median); same scale as the chart above'}
+                  subtitle={pt ? 'Mediana de todas as freguesias, para cada uma das 12 tabelas de pessoas, em percentagem de uma célula média.' : 'Median of all parishes, for each of the 12 person tables, as a share of an average cell.'}
                   source={source}
                   updated={updated}
                   methodologyHref={POPULATION_ROUTES.methodology}
@@ -239,8 +239,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               </div>
               <p className="mt-4 max-w-3xl text-sm leading-relaxed text-graphite">
                 {pt
-                  ? 'Com poucas pessoas, cada uma pesa mais em cada tabela: por isso a página de cada freguesia mostra no topo a sua dimensão e o seu erro típico, ao lado da mediana da sua dimensão.'
-                  : 'With few people, each one weighs more in every table: that is why every parish page shows its size and its typical error at the top, beside the median for its size.'}
+                  ? 'Nas freguesias pequenas o erro é maior porque cada pessoa pesa mais em cada tabela.'
+                  : 'The error is larger in small parishes because each person weighs more in every table.'}
               </p>
               <div id="tabelas" className="mt-8 border-t border-rule pt-3">
                 <h3 className="text-[19px] leading-6 text-ink">{pt ? 'As tabelas usadas' : 'The tables used'}</h3>
@@ -260,13 +260,13 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-graphite">
                   {pt
-                    ? 'A ficha de avaliação publica a mediana só das 12 tabelas de pessoas do gráfico. A idade ano a ano também é medida, à parte: não é uma das 25 tabelas da cobertura nem das 12 tabelas de pessoas do ajuste, e não entra no erro típico nem na «pior tabela» de cada freguesia. O ficheiro de qualidade traz, para cada freguesia, o seu erro típico, a pior das 12 tabelas e o seu erro (worst_constraint); a página de dados diz que tabela é cada código.'
-                    : 'The scorecard publishes a median only for the 12 person tables in the chart. Single-year age is also measured, apart: it is not one of the 25 coverage tables nor of the 12 fitted person tables, and it counts towards neither a parish’s typical error nor its “worst table”. The quality file gives, for each parish, its typical error, the worst of the 12 tables and that table’s error (worst_constraint); the data page says which table each code is.'}
+                    ? 'A ficha de avaliação só traz a mediana das 12 tabelas de pessoas; a das tabelas de trabalho e de atividade dos agregados está na ficha do modelo. A idade ano a ano é medida à parte e não conta para o erro típico. O erro de cada freguesia, e a tabela em que ficou pior, estão no ficheiro de qualidade.'
+                    : 'The scorecard only gives the median of the 12 person tables; those of the work and household-activity tables are in the model card. Single-year age is measured apart and does not count towards the typical error. Each parish’s error, and its worst table, are in the quality file.'}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-graphite">
                   {pt
-                    ? <>Os erros dos gráficos são medidos nas tabelas usadas no ajuste: dizem quão perto o ajuste chegou. Não dizem quão certa está a população onde nenhuma tabela a fixa (ver <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">«A verificação fora do ajuste»</a>).</>
-                    : <>The errors in the charts are measured on the tables used in the fit: they say how close the fit came. They do not say how right the population is where no table pins it down (see <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">“The out-of-fit check”</a>).</>}
+                    ? <>O modelo viu todas estas tabelas. O erro mede se conseguiu reproduzi-las; não mede se acerta no que o INE não publica (ver <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">«A verificação fora do ajuste»</a>).</>
+                    : <>The model saw all of these tables. The error measures whether it could reproduce them, not whether it is right about what INE does not publish (see <a href="#retrodicao" className="font-semibold text-ink underline underline-offset-4">“The out-of-fit check”</a>).</>}
                 </p>
               </div>
             </Section>
@@ -275,8 +275,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               id="dimensao"
               title={pt ? 'A dimensão e o erro de cada freguesia' : 'Each parish’s size and error'}
               lede={<p>{pt
-                ? 'Todas as freguesias são publicadas, e todas respondem com os seus próprios números; a página de cada uma mostra no topo a sua dimensão, pelos residentes que o INE contou, e o seu erro típico, ao lado da mediana da sua dimensão. A dimensão diz com que cuidado ler os números, mas não esconde nada. As notas e os erros abaixo vêm com os dados desta versão e foram medidos nas suas freguesias.'
-                : 'Every parish is published, and every parish answers with its own figures; each parish page shows at the top its size, by the residents INE counted, and its typical error, beside the median for its size. The size says how carefully to read the numbers, but it hides nothing. The notes and errors below come with this release’s data and were measured on its parishes.'}</p>}
+                ? 'Quanto mais pequena a freguesia, mais longe o modelo fica das tabelas do INE. As notas vêm com os dados desta versão.'
+                : 'The smaller the parish, the further the model is from INE’s tables. The notes come with this release’s data.'}</p>}
             >
               {/* The four cards hold the same four rows (band, count, the release's note, and
                   the band's measured error beside its run-to-run spread), on one subgrid from
@@ -327,8 +327,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               <p className="mt-6 max-w-3xl text-sm leading-relaxed text-ink">{meta.one_run?.[locale]}</p>
               <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
                 {pt
-                  ? '«Muda entre treinos» é quanto o erro de uma freguesia mudou quando uma configuração anterior do modelo foi treinada duas vezes, com sementes diferentes, num conjunto de freguesias de teste de cada dimensão: é uma medida desse teste, não do país inteiro. Com o modelo desta versão, o treino não foi repetido: repetiu-se a geração da população com o mesmo modelo treinado e outra semente, em 24 freguesias de teste com menos de 10 000 residentes. O erro de uma freguesia mudou 1,7 pontos percentuais nas de menos de 500 residentes, 0,7 nas de 500 a 1 999 e 0,2 nas de 2 000 a 10 000 (medianas); em algumas freguesias pequenas mudou tanto como o próprio erro. Treinar o modelo de novo mudaria provavelmente mais, e as freguesias com mais de 10 000 residentes não foram medidas.'
-                  : '“Moves between trainings” is how much a parish’s error moved when an earlier configuration of the model was trained twice, with different seeds, on a set of test parishes of each size: it measures that test, not the whole country. With this release’s model the training was not repeated: the population was generated a second time with the same trained model and another seed, on 24 test parishes under 10,000 residents. A parish’s error moved by 1.7 percentage points under 500 residents, 0.7 at 500 to 1,999 and 0.2 at 2,000 to 10,000 (medians); in some small parishes it moved by as much as the error itself. Training the model again would likely move it more, and parishes over 10,000 residents were not measured.'}
+                  ? '«Muda entre treinos» vem de um teste com uma configuração anterior do modelo, treinada duas vezes em algumas freguesias de cada dimensão: é quanto o erro de uma freguesia mudou de um treino para o outro. Com o modelo desta versão não repetimos o treino, só a geração, em 24 freguesias com menos de 10 000 residentes. O erro mudou 1,7 pontos percentuais nas de menos de 500 residentes, 0,7 nas de 500 a 1 999 e 0,2 nas de 2 000 a 10 000 (medianas). Em algumas freguesias pequenas mudou tanto como o próprio erro. Um novo treino mudaria provavelmente mais, e não medimos as freguesias com mais de 10 000 residentes.'
+                  : '“Moves between trainings” comes from a test with an earlier configuration of the model, trained twice on some parishes of each size: it is how much a parish’s error moved from one training to the other. With this release’s model we did not repeat the training, only the generation, on 24 parishes under 10,000 residents. The error moved by 1.7 percentage points under 500 residents, 0.7 at 500 to 1,999 and 0.2 at 2,000 to 10,000 (medians). In some small parishes it moved by as much as the error itself. Another training would probably move it more, and we did not measure parishes over 10,000 residents.'}
               </p>
               {meta.counts.suppressed_cells > 0 && meta.minimum_cell > 0 ? (
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-graphite">
@@ -367,8 +367,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 ? (pt ? 'A auditoria de privacidade foi aprovada' : 'The privacy audit passed')
                 : (pt ? 'Privacidade' : 'Privacy')}
               lede={<p>{pt
-                ? 'Os registos são gerados: não têm nomes nem moradas, e não há uma ligação registo a registo a quem respondeu. A auditoria nacional de privacidade, feita sobre a população publicada, foi aprovada. A amostra de que se fala é o Ficheiro de Uso Público dos Censos 2021, de onde o modelo aprendeu as relações entre atributos.'
-                : 'The records are generated: they carry no names or addresses, and there is no record-to-record link to respondents. The national privacy audit, run on the published population, passed. The sample referred to is the Census 2021 Public Use File, from which the model learned how attributes relate.'}</p>}
+                ? 'Os registos são gerados: não têm nomes, moradas nem ligação a quem respondeu aos Censos. O modelo aprendeu com o Ficheiro de Uso Público dos Censos 2021, uma amostra anónima do INE. A auditoria testa se os dados publicados revelam alguma coisa sobre quem está nessa amostra.'
+                : 'The records are generated: they carry no names, no addresses and no link to anyone who answered the Census. The model learned from the Census 2021 Public Use File, an anonymous sample published by INE. The audit tests whether the published data reveal anything about the people in that sample.'}</p>}
             >
               <dl className="divide-y divide-grid border-y border-ink">
                 {PRIVACY_FINDINGS.map(finding => (
@@ -387,8 +387,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
               id="limitacoes"
               title={pt ? 'Onde os dados são mais fracos' : 'Where the data are weakest'}
               lede={<p>{pt
-                ? <>Limitações conhecidas da população gerada, declaradas em vez de escondidas. A <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">ficha do modelo</a> traz a lista completa, com o que foi medido nesta versão e o que não foi; cada correção fica registada nas <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">erratas</a>.</>
-                : <>Known limitations of the generated population, declared rather than hidden. The <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">model card</a> gives the full list, with what was measured on this release and what was not; every correction is recorded in the <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">errata</a>.</>}</p>}
+                ? <>Isto é o que sabemos que está mal ou por confirmar nesta versão. A <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">ficha do modelo</a> traz a lista completa, e as correções ficam nas <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">erratas</a>.</>
+                : <>This is what we know to be wrong or unconfirmed in this release. The <a href={POPULATION_DOWNLOADS.modelCard} className="font-semibold text-ink underline underline-offset-4">model card</a> gives the full list, and corrections go in the <a href={POPULATION_DOWNLOADS.errata} className="font-semibold text-ink underline underline-offset-4">errata</a>.</>}</p>}
             >
               <ol className="grid gap-x-8 gap-y-6 md:grid-cols-2">
                 {LIMITATIONS.map(limitation => (
@@ -404,8 +404,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 <p className="mt-2">
                   {scorecard.retrodiction.status === 'unavailable'
                     ? (pt
-                      ? 'Ainda não se sabe: comparar a população gerada com números que o modelo não usou (a retrodição) aguarda um apuramento separado, e a ficha de avaliação marca-a como «ainda não disponível». Quando for feita, sai com uma versão nova da população.'
-                      : 'Not yet known: comparing the generated population with figures the model did not use (retrodiction) awaits a separate tabulation, and the scorecard marks it “not yet available”. When it is done, it comes with a new release of the population.')
+                      ? 'Ainda não comparámos a população gerada com números do INE que o modelo não usou, porque isso pede um apuramento à parte. A ficha de avaliação marca esta verificação como «ainda não disponível». O resultado sairá com uma versão nova da população.'
+                      : 'We have not yet compared the generated population with INE figures the model did not use, because that needs a separate tabulation. The scorecard marks this check “not yet available”. The result will come with a new release of the population.')
                     : (pt ? `Estado na ficha de avaliação: ${scorecard.retrodiction.status}.` : `Status in the scorecard: ${scorecard.retrodiction.status}.`)}
                 </p>
               </div>

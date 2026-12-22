@@ -66,7 +66,7 @@ export interface ShareCardModel {
    */
   bandNote: string | null;
   honesty: string;
-  /** Beside the lone tick, before the facts: "Uma corrida do modelo, sem margem". */
+  /** Beside the lone tick, before the facts: "Uma só execução do modelo, sem margem". */
   runNote: string;
   /**
    * The licence's attribution, short form, for a card that travels on its own:
@@ -168,7 +168,7 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
       : null,
     bandNote,
     honesty: HONESTY.synthetic[locale],
-    runNote: locale === 'pt' ? 'Uma corrida do modelo, sem margem' : 'One model run, no margin',
+    runNote: locale === 'pt' ? 'Uma só execução do modelo, sem margem' : 'A single model run, no margin',
     attribution: locale === 'pt'
       ? `${SHORT_ATTRIBUTION.pt}, atribuição completa em estimador.pt/pt/populacao/dados`
       : `${SHORT_ATTRIBUTION.en}, full attribution at estimador.pt/en/populacao/dados`,

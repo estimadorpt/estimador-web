@@ -2,8 +2,8 @@ import { BandGlyph, NowGlyph, TickGlyph } from './glyphs';
 
 const COPY = {
   pt: {
-    full: ['Preto: o que já aconteceu.', 'Amarelo: a margem do modelo.', 'Traço só: uma corrida, sem margem.'],
-    short: ['o que já aconteceu', 'a margem do modelo, 90%', 'uma corrida, sem margem'],
+    full: ['Preto: o que já aconteceu.', 'Amarelo: a margem do modelo.', 'Traço só: uma execução, sem margem.'],
+    short: ['o que já aconteceu', 'a margem do modelo, 90%', 'uma execução, sem margem'],
   },
   en: {
     full: ['Black: what has already happened.', 'Yellow: the model’s margin.', 'Tick alone: one run, no margin.'],

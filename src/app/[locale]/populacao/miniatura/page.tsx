@@ -41,11 +41,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <PageHero
           compact
           back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
-          eyebrow={pt ? 'Explicador' : 'Explainer'}
+          eyebrow={pt ? 'Guia ilustrado' : 'Illustrated guide'}
           title={keepHyphens(MINIATURA_TITLE[locale])}
           lede={pt
-            ? 'Um bairro inventado, com 100 pessoas em 30 agregados, mostra como se lê e como se faz uma população sintética. Nenhum número desta página é de Portugal.'
-            : 'An invented neighbourhood of 100 people in 30 households shows how a synthetic population is read and how it is made. No number on this page is about Portugal.'}
+            ? 'Um bairro inventado, com 100 pessoas em 30 agregados, para ver como se lê e como se faz uma população sintética.'
+            : 'An invented neighbourhood of 100 people in 30 households, to see how a synthetic population is read and how it is made.'}
         />
         <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-6 md:pt-8">
           <Miniature locale={locale}>

@@ -60,11 +60,11 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
         }
       >
         <p>{pt
-          ? 'Uma população sintética responde a tudo o que lhe perguntares. Isso não quer dizer que todas as respostas valham o mesmo.'
-          : 'A synthetic population answers whatever you ask it. That does not make every answer worth the same.'}</p>
+          ? 'As respostas mais seguras são as que o INE também conta em cada freguesia, porque a população foi ajustada a essas contagens.'
+          : 'The safest answers are those INE also counts in each parish, because the population was fitted to those counts.'}</p>
         <p>{pt
-          ? 'As mais seguras são as que o INE também conta em cada freguesia. As outras dizem o que é provável, dado o que se sabe.'
-          : 'The safest are those INE also counts in each parish. The others say what is likely, given what is known.'}</p>
+          ? 'As restantes dependem do que o modelo aprendeu com a amostra pública dos Censos. Lê-as como estimativas.'
+          : 'The rest depend on what the model learnt from the Census public-use sample. Read them as estimates.'}</p>
       </MethodStep>
       <MethodStep
         id="erro-por-dimensao"
@@ -103,11 +103,11 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
         }
       >
         <p>{pt
-          ? 'Numa aldeia de 200 pessoas, trocar uma casa muda as contas. Numa cidade, não se nota.'
-          : 'In a village of 200, swapping one home changes the sums. In a city, it does not show.'}</p>
+          ? 'Numa aldeia de 200 pessoas, uma família a mais ou a menos muda as percentagens. Numa cidade quase não se nota.'
+          : 'In a village of 200, one family more or fewer changes the percentages. In a city it barely shows.'}</p>
         <p>{pt
-          ? 'Cada freguesia traz o seu erro ao lado do das outras do mesmo tamanho. É uma só execução do modelo, por isso os números não têm margem, e o site não ordena freguesias por eles.'
-          : 'Each parish carries its own error beside that of others its size. This is one run of the model, so the figures have no margin, and the site does not rank parishes by them.'}</p>
+          ? 'A página de cada freguesia mostra o seu erro ao lado da mediana das freguesias do mesmo tamanho.'
+          : 'Each parish page shows its error beside the median for parishes of its size.'}</p>
         <p className="flex flex-wrap gap-x-6">
           <a className={link} href={`/${locale}${POPULATION_ROUTES.quality}/`}>{pt ? 'Página de qualidade' : 'Quality page'}</a>
           <a className={link} href={`/${locale}${POPULATION_ROUTES.hub}/`}>{pt ? 'Procurar uma freguesia' : 'Find a parish'}</a>

@@ -37,7 +37,6 @@ export default async function MysteryParishPage({ params }: { params: Promise<{ 
   const t = GAME_COPY[locale];
   const meta = await loadPopulationMeta();
   if (!meta) throw new Error('Freguesia misteriosa needs public/data/population meta.json');
-  const honesty = locale === 'pt' ? meta.honesty.game.message_pt : meta.honesty.game.message_en;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -55,7 +54,7 @@ export default async function MysteryParishPage({ params }: { params: Promise<{ 
       />
       <div className="mx-auto max-w-7xl px-4 py-6 md:py-10">
         <div className="mb-6 max-w-3xl">
-          <HowToPlay locale={locale} honesty={honesty} />
+          <HowToPlay locale={locale} />
         </div>
         <MysteryGame locale={locale} meta={meta} />
       </div>

@@ -78,7 +78,7 @@ export function tickGlyph(width = 34, height = 20, { dark = false } = {}) {
 }
 
 const RULE_WORDS = {
-  pt: { now: 'o que já aconteceu', band: 'a margem do modelo, 90%', tick: 'uma corrida do modelo, sem margem' },
+  pt: { now: 'o que já aconteceu', band: 'a margem do modelo, 90%', tick: 'uma só execução do modelo, sem margem' },
   en: { now: 'what has already happened', band: 'the model’s margin, 90%', tick: 'one model run, no margin' },
 };
 

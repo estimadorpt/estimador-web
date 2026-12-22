@@ -20,7 +20,7 @@ export function headingSlug(node: ReactNode): string | undefined {
  */
 export const METHODOLOGY_ANCHORS = {
   fitted: { pt: 'campos-ajustados-e-campos-derivados', en: 'fitted-fields-and-derived-fields' },
-  sizeBands: { pt: 'todas-as-freguesias-respondem-com-a-sua-dimensao-e-o-seu-erro', en: 'every-parish-answers-with-its-size-and-its-error' },
+  sizeBands: { pt: 'o-erro-de-cada-freguesia', en: 'each-parish-s-error' },
   cite: { pt: 'como-citar', en: 'how-to-cite' },
 } as const;
 

@@ -209,7 +209,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               </Specimen>
               <Specimen name={pt ? 'Traço só' : 'Lone tick'} code="<NoMargin />">
                 <NoMargin locale={locale} />
-                <p className="mt-2 text-[13px] leading-[19px] text-graphite">{pt ? 'Uma corrida do modelo, sem margem. Todo o número da população sintética o leva, antes do primeiro valor.' : 'One model run, no margin. Every synthetic-population figure carries it, before the first value.'}</p>
+                <p className="mt-2 text-[13px] leading-[19px] text-graphite">{pt ? 'Uma só execução do modelo, sem margem. Todo o número da população sintética o leva, antes do primeiro valor.' : 'One model run, no margin. Every synthetic-population figure carries it, before the first value.'}</p>
               </Specimen>
             </div>
             <Part title={pt ? 'A legenda' : 'The legend'} note={pt ? 'Completa no rodapé; curta debaixo de um gráfico, só com as marcas que ele usa.' : 'In full in the footer; short under a chart, with only the marks it uses.'}>
@@ -253,7 +253,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 'O significado nunca depende do amarelo (1,4:1 sobre branco): as tampas a tinta, a mediana e o intervalo impresso ao lado dizem o mesmo. Em cores forçadas a banda é desenhada em CanvasText.',
                 'Uma banda tem sempre o intervalo escrito ao lado ou na tabela gémea ("82 72–91"). Uma banda sem números é decoração.',
                 'Sem bandas onde a dispersão não é a incerteza do modelo: os gráficos de título e despromoção da Liga não as têm (a dispersão por blocos de 500 simulações não é uma margem).',
-                'A população sintética nunca leva banda: é uma corrida. Leva o traço só e a frase de honestidade antes do primeiro número.',
+                'A população sintética nunca leva banda: é uma só execução. Leva o traço só e a frase de honestidade antes do primeiro número.',
               ] : [
                 <>The yellow (<code className="font-mono text-[13px]">--color-signal</code>, #ffd400) means the model’s margin and nothing else: never a highlight, a button, a warning or a club colour. The low version (<code className="font-mono text-[13px]">--color-signal-low</code>) is the same band with less weight.</>,
                 'The meaning never depends on the yellow (1.4:1 on white): the ink caps, the median and the range printed beside it say the same. In forced colours the band is drawn in CanvasText.',
@@ -820,7 +820,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-graphite">
               <span className="inline-flex items-center gap-2"><NowGlyph />{pt ? 'o que já aconteceu' : 'what has already happened'}</span>
               <span className="inline-flex items-center gap-2"><BandGlyph />{pt ? 'a margem do modelo' : 'the model’s margin'}</span>
-              <span className="inline-flex items-center gap-2"><TickGlyph />{pt ? 'uma corrida, sem margem' : 'one run, no margin'}</span>
+              <span className="inline-flex items-center gap-2"><TickGlyph />{pt ? 'uma execução, sem margem' : 'one run, no margin'}</span>
             </p>
           </Chapter>
         </div>

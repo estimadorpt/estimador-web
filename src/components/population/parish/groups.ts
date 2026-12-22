@@ -19,7 +19,15 @@ export const GROUPS: ParishGroup[] = [
   { id: 'pessoas', title: { pt: 'Pessoas', en: 'People' }, recipes: ['elders_alone', 'who_lives_alone', 'age', 'employment', 'education', 'literate', 'marital', 'income_source'] },
   { id: 'origem', title: { pt: 'Origem', en: 'Origin' }, recipes: ['nationality', 'lived_abroad'] },
   { id: 'trabalho-e-deslocacoes', title: { pt: 'Trabalho e deslocações', en: 'Work and commuting' }, recipes: ['sitprof', 'occupation', 'industry', 'work_place', 'transport'] },
-  { id: 'casas', title: { pt: 'Casas e famílias', en: 'Homes and families' }, recipes: ['multigenerational', 'household_size', 'household_type', 'tenure', 'rooms', 'building_period', 'accessibility'] },
+  {
+    id: 'casas',
+    title: { pt: 'Casas e famílias', en: 'Homes and families' },
+    lede: {
+      pt: 'Só agregados privados. Quem vive em lares e noutros alojamentos coletivos não entra nestas perguntas.',
+      en: 'Private households only. Residents of care homes and other collective quarters are not part of these questions.',
+    },
+    recipes: ['multigenerational', 'household_size', 'household_type', 'tenure', 'rooms', 'building_period', 'accessibility'],
+  },
   {
     id: 'modelado',
     title: { pt: 'Modelado', en: 'Modelled' },
