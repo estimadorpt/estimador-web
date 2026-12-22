@@ -198,6 +198,9 @@ export function clampedText(text, { fontSize, lines, ...style }) {
     WebkitLineClamp: lines,
     textOverflow: 'ellipsis',
     overflow: 'hidden',
+    // The clamp clips at the last line's box, which is tighter than a "g" on a display size.
+    paddingBottom: Math.ceil(fontSize * 0.16),
+    marginBottom: -Math.ceil(fontSize * 0.16),
     ...style,
   }, text);
 }
