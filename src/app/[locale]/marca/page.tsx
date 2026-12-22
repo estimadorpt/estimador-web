@@ -233,6 +233,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                       [['Margem de 90%', '90% margin'], { lo: 62, md: 74, hi: 86 }, 'lo md hi'],
                       [['Com o que já aconteceu', 'With what already happened'], { lo: 62, md: 74, hi: 86, now: 24 }, 'now'],
                       [['Com o resultado, no fim', 'With the outcome, at the end'], { lo: 62, md: 74, hi: 86, result: 79 }, 'result'],
+                      [['Um valor possível, escolhido pelo leitor', 'A possible value, picked by the reader'], { lo: 40, md: 55, hi: 70, now: 58, pick: 47 }, 'pick'],
                       [['Atenuada (meio da tabela)', 'De-emphasised (mid-table)'], { lo: 40, md: 49, hi: 58, low: true }, 'low'],
                       [['Com uma referência', 'With a reference'], { lo: 30, md: 41, hi: 52, reference: 45 }, 'reference'],
                     ] as const).map(([label, props, code]) => (

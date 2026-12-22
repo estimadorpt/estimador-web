@@ -40,7 +40,7 @@ export function leadersOf(seats: readonly number[]): number[] {
 
 /**
  * How many of the hundred each party comes first in: each chance as the site prints it
- * (rounded), with what is left over going to the ties. `available` is how many draws end
+ * (rounded), with what is left over going to the ties. `tiedDraws` is how many draws end
  * in a tie, so a hundred without ties never shows one.
  */
 export function firstPlaceCounts(first: Readonly<Record<string, number>>, tiedDraws: number): { first: Array<{ party: string; count: number }>; tie: number } {
