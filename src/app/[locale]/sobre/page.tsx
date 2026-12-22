@@ -158,7 +158,7 @@ function EstadoAtual({
       text: pt
         ? 'Não há eleições marcadas: a estimativa lê as sondagens publicadas desde as legislativas de 2025 e diz o que dariam se a votação fosse no dia da última, em votos e em mandatos. Volta a correr sempre que sai uma sondagem nova.'
         : 'No election has been called: the estimate reads the polls published since the 2025 election and says what they would give if the vote were held on the day of the latest, in votes and in seats. It runs again whenever a new poll comes out.',
-      method: { href: '/eleicoes/proximas-legislativas#metodo', label: pt ? 'Como lemos as sondagens' : 'How we read the polls' },
+      method: { href: '/eleicoes/proximas-legislativas/metodologia', label: pt ? 'Como lemos as sondagens' : 'How we read the polls' },
     }] : []),
     {
       label: pt ? 'Eleições presidenciais 2026' : 'Presidential election 2026',

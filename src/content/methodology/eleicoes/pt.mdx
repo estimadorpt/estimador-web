@@ -1,12 +1,10 @@
 ## Em resumo
 
-As duas previsões eleitorais do estimador.pt estão arquivadas: as **legislativas de 18 de maio de 2025** (previsão de 16 de maio, com sondagens até 15 de maio) e as **presidenciais de 2026** (1.ª volta a 18 de janeiro, previsão de 16 de janeiro com sondagens até 15 de janeiro; 2.ª volta a 8 de fevereiro, previsão de 6 de fevereiro). Esta página descreve os modelos tal como correram nessas datas. Não há eleição em curso nem previsão nova.
+As duas previsões eleitorais do estimador.pt estão arquivadas: as **legislativas de 18 de maio de 2025** (previsão de 16 de maio, com sondagens até 15 de maio) e as **presidenciais de 2026** (1.ª volta a 18 de janeiro, previsão de 16 de janeiro com sondagens até 15 de janeiro; 2.ª volta a 8 de fevereiro, previsão de 6 de fevereiro). Esta página descreve os modelos tal como correram nessas datas. A estimativa em curso para as próximas legislativas usa outro modelo, descrito [na sua própria página](/eleicoes/proximas-legislativas/metodologia).
 
 Os dois modelos são bayesianos: em vez de um único resultado, estimam uma distribuição de resultados possíveis, e os números publicados (percentagens, intervalos e probabilidades) resumem milhares de simulações dessa distribuição. Foram escritos em [PyMC](https://www.pymc.io/), uma biblioteca de programação probabilística.
 
 ---
-
-<span id="legislativas" className="block"></span>
 
 ## Legislativas 2025
 
@@ -133,8 +131,6 @@ Os dados do Estudo Eleitoral Português 2024 são do ICS (Instituto de Ciências
 
 ---
 
-<span id="presidenciais" className="block"></span>
-
 ## Presidenciais 2026: primeira volta
 
 ### O que diferia no modelo presidencial
@@ -177,8 +173,6 @@ Em cada simulação da previsão para o dia da eleição:
 2. se nenhum passa, registam-se os dois mais votados.
 
 A probabilidade de cada par disputar a segunda volta é a percentagem de simulações em que esse par fica nos dois primeiros lugares; a probabilidade de cada candidato chegar à segunda volta é a soma dos pares em que aparece. Os cartões, a lista de pares e as barras de intenção de voto usam todos a previsão para o dia da eleição.
-
-<span id="segunda-volta-2026" className="block"></span>
 
 ## Presidenciais 2026: segunda volta
 

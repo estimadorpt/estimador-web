@@ -1,0 +1,51 @@
+## Each party's line
+
+Each party follows a weekly random walk: on the log-ratio scale, one week's value is the previous week's plus a step, and the usual size of that step is estimated for each party. The eight parties' shares always add up to 100%. A party enters only from the time it exists.
+
+The line passes through the results of the parliamentary elections since 2009, which weigh far more than any poll.
+
+## The polls that go in
+
+We use the record of parliamentary polls since 2009 and, since the election of 18 May 2025, every poll with a known sample size and fieldwork dates. Exit polls are left out.
+
+Undecided and blank answers, and parties outside the eight, are taken out, and the rest is rescaled to add up to 100%. When a party is not reported separately, the poll counts only for those that are.
+
+Pitagórica's tracker pools four weeks of interviews in each release. We count only the new ones, so the same interview does not weigh four times.
+
+## How much each poll weighs
+
+Answers are modelled with a Dirichlet-multinomial distribution. In practice a larger sample counts for more, but only up to a point: the model knows that polls vary more between themselves than sampling theory says, and learns by how much.
+
+## Each pollster's lean
+
+Each firm has a lean for each party, estimated from all its polls since 2009. The leans add up to zero across firms and across parties: they measure the distance to the average firm, not to the truth.
+
+## The error they all share
+
+Once the line is estimated, we add an error common to all polls, with a standard deviation of <PollingError /> on the log scale. For a party on 30% of the vote, that is about 3 points.
+
+The value was chosen on the six parliamentary elections from 2011 to 2025, always leaving out the election being assessed. The line and margin on the polls page do not include it; the votes and the seats do.
+
+We tested ways of correcting the direction of the error too. None improved the elections that followed, so we correct for none.
+
+## From national votes to districts
+
+In each district we start from the last parliamentary result and average two rules. Under the proportional one, a party that grows by 10% in the country grows by 10% in each district. Under the uniform one, a party that gains 2 points in the country gains 2 points in each district.
+
+We then add an error of each district and party's own, its size measured on earlier elections. Seats are given by the D'Hondt method, on the 2025 seat map.
+
+## Emigration and Madeira
+
+The 4 seats for Europe and Outside Europe are not estimated from the polls. We share them out as in the 2024 election in half the scenarios, and as in 2025 in the other half. The seats page shows what changes with other elections.
+
+JPP won 1 seat in Madeira in 2025 and is not modelled. Its seat goes to one of the eight parties.
+
+## How the calculation is done
+
+The model is Bayesian and is estimated with <Chains /> chains of <Draws /> samples each. We publish only if the sampling converges on every value: r-hat up to 1.01 and an effective sample of 400 or more. In the current estimate the highest r-hat was <MaxRhat />.
+
+We look for new polls every hour. When there is one, the estimate is made again from the start and the page updates itself. The dates and figures on this page come from that latest estimate.
+
+## What differs from the 2025 forecast
+
+The [archived forecast of the 2025 parliamentary election](/eleicoes/legislativas) used a different national model, with slower trends. It corrected for the average miss the polls had shown in earlier elections, but did not allow for a new one in the election being forecast. We compared the two on the six elections from 2011 to 2025, at 7, 28 and 56 days before the vote, and kept the current one. The [method of the 2025 forecast](/eleicoes/metodologia#legislativas) is still described in the archive.

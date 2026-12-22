@@ -28,6 +28,7 @@ import { calculateBlocMajorityProbability, calculatePartyMostSeatsProbability } 
 import { compactTrendSeries, noBlocMajorityShare, recentTrendRows, seatSumArithmetic, summariseBlocs, summariseRunoff, summariseSeats, type RunoffSimulations } from '@/lib/election-aggregates';
 import { PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/legislative-nowcast';
+import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
 import { firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
@@ -255,6 +256,51 @@ export async function loadLegislativeNowcast() {
     console.error('[nowcast] files missing or unreadable:', error);
     return { available: false as const };
   }
+}
+
+/** Parliaments the method page lets the reader count. */
+const METHOD_PARLIAMENTS = 300;
+/** The district its D'Hondt table works through; one of about five seats if the file ever lacks it. */
+const METHOD_DISTRICT = 'Viana do Castelo';
+
+/**
+ * What the nowcast's method page needs besides the estimate itself: a sample of the
+ * scenarios behind the seats and one district's shares with its seats. Null when the
+ * estimate is not available.
+ */
+export async function loadNowcastMethod() {
+  const nowcast = await loadLegislativeNowcast();
+  if (!nowcast.available) return null;
+  const [seatData, simulator] = await Promise.all([
+    loadBuildOnlyJson<SeatData[]>('seat_forecast_simulations.json', NOWCAST_DIR),
+    loadSimulatorData(),
+  ]);
+  const kept = seatData.filter(d => NOWCAST_EMIGRATION_PATTERNS.includes(String(d.diaspora_scenario_applied)));
+  const sample = sampleDraws(kept.length > 0 ? kept : seatData, METHOD_PARLIAMENTS);
+  const votes = sample.map(d => d.vote as unknown as Record<string, number> | undefined);
+  const parliamentParties = NOWCAST_HOUSE_ORDER.filter(p => nowcast.file.parties.includes(p));
+  const seatsOf = new Map((simulator?.circles ?? []).map(c => [c.name, c.seats] as const));
+  const row = nowcast.districtForecast.find(d => d.district_name === METHOD_DISTRICT && seatsOf.has(d.district_name))
+    ?? nowcast.districtForecast.find(d => { const n = seatsOf.get(d.district_name) ?? 0; return n >= 4 && n <= 6; });
+  return {
+    nowcast,
+    parliamentParties,
+    parliaments: parliamentsOf(sample, parliamentParties),
+    /** The national vote each of those parliaments starts from; null in a file without it. */
+    parliamentVotes: votes.every(v => v != null) ? votes as Array<Record<string, number>> : null,
+    district: row ? { name: row.district_name, seats: seatsOf.get(row.district_name)!, shares: row.probs as Record<string, number> } : null,
+  };
+}
+
+/** What the archive's method page draws: the 2025 run's whole trend, the first-round pairs and the runoff simulations. */
+export async function loadArchiveMethod() {
+  const [{ seatData, nationalTrends }, first, second] = await Promise.all([loadForecastData(), loadPresidentialData(), loadSecondRoundData()]);
+  return {
+    simulations: seatData.length,
+    trend: compactTrendSeries(nationalTrends),
+    pairs: first.runoffPairs?.pairs ?? [],
+    runoff: second.simulations,
+  };
 }
 
 export type LegislativeNowcast = Awaited<ReturnType<typeof loadLegislativeNowcast>>;

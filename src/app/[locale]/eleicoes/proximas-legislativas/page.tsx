@@ -72,7 +72,6 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
   const count = (n: number) => formatElectionNumber(n, locale);
   // The headline, standfirst and seat rows, shared with the homepage hero.
   const { rows, title, lede, prevYear, firstPoll, emigrationNote } = nowcastOverview(nowcast, locale);
-  const patternYears = nowcast.patternYears;
 
   // The polls since the last election: the trend with every poll as a dot, on the estimate's base.
   const changes = file.national.map(r => ({ party: r.party, change: (votes[r.party] ?? 0) - 100 * (previous.shares[r.party] ?? 0) }));
@@ -83,7 +82,6 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
   // Who can govern without Chega is GovernBlock; the sums with it are folded (a coalition with Chega is not on the table).
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
   const source = { polls: file.polls.length, from: longDate(firstPoll), to: longDate(run.last_poll), locale };
-  const diag = run.diagnostics;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -128,39 +126,17 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
             </GovernBlock>
           </section>
 
-          <section id="metodo" aria-label={pt ? 'Como fazemos' : 'How we do it'} className="border-t border-ink pt-2">
-            <Disclosure summary={pt ? 'Como fazemos esta estimativa' : 'How this estimate is made'}>
-              <div className="mt-2 grid max-w-5xl gap-6 text-sm text-graphite md:grid-cols-3">
-                <div>
-                  <h3 className="mb-2 text-base font-semibold text-ink">{pt ? 'Todas as sondagens, semana a semana' : 'Every poll, week by week'}</h3>
-                  <p>
-                    {pt
-                      ? 'Cada partido segue um passeio aleatório semana a semana: a estimativa de cada semana parte da anterior e move-se com as sondagens novas. Cada empresa tem o seu desvio habitual, estimado em todas as sondagens desde 2009, e lemos cada sondagem descontado esse desvio. O rastreio da Pitagórica junta quatro semanas de entrevistas: contamos só as novas de cada edição.'
-                      : 'Each party follows a weekly random walk: each week’s estimate starts from the one before and moves with the new polls. Each firm has its own usual lean, estimated from every poll since 2009, and each poll is read net of it. Pitagórica’s tracker pools four weeks of interviews: we count only each release’s new ones.'}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="mb-2 text-base font-semibold text-ink">{pt ? 'O erro que todas as sondagens partilham' : 'The error all polls share'}</h3>
-                  <p>
-                    {pt
-                      ? 'No dia da votação, as sondagens podem errar todas para o mesmo lado: em 2025 deram ao Chega 18,4% em média, e teve 22,8%. Juntamos um erro desse tamanho, medido nas legislativas de 2011 a 2025; é por isso que as margens são largas. A direção do erro não se repetiu de uma eleição para a seguinte, por isso não a corrigimos.'
-                      : 'On election day the polls can all miss the same way: in 2025 they gave Chega 18.4% on average, and it won 22.8%. We add an error of that size, measured over the parliamentary elections from 2011 to 2025, which is why the margins are wide. Its direction did not repeat from one election to the next, so we do not correct for it.'}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="mb-2 text-base font-semibold text-ink">{pt ? 'Dos votos aos deputados' : 'From votes to seats'}</h3>
-                  <p>
-                    {pt
-                      ? `Cada cenário parte do resultado de ${prevYear} em cada círculo, segue a variação nacional e aplica o método de Hondt. Os 4 deputados da emigração repartem-se como em ${patternYears.join(' ou como em ')}, metade dos cenários cada. O JPP, que elegeu 1 deputado em ${prevYear}, não é estimado. Só publicamos quando a amostragem converge em todos os ${count(diag.n_values)} valores do modelo (r-hat até 1,01, amostra efetiva de 400 ou mais); nesta, o r-hat máximo foi ${formatElectionNumber(diag.max_rhat, locale, 3)}.`
-                      : `Each scenario starts from each district’s ${prevYear} result, follows the national change and applies the D’Hondt method. The 4 emigration seats are shared out as in ${patternYears.join(' or as in ')}, half the scenarios each. JPP, which won 1 seat in ${prevYear}, is not modelled. We publish only when the sampler converges on all ${count(diag.n_values)} values in the model (r-hat up to 1.01, effective sample of 400 or more); this run’s highest r-hat was ${formatElectionNumber(diag.max_rhat, locale, 3)}.`}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-x-6">
-                <TextLink href="/eleicoes/metodologia" locale={locale}>{pt ? 'Como fizemos as previsões arquivadas' : 'How the archived forecasts were made'}</TextLink>
-                <TextLink href="/eleicoes/legislativas" locale={locale}>{pt ? 'A previsão de 2025 (arquivo)' : 'The 2025 forecast (archive)'}</TextLink>
-              </div>
-            </Disclosure>
+          <section id="metodo" aria-labelledby="metodo-titulo" className="max-w-2xl border-t border-ink pt-3">
+            <h2 id="metodo-titulo" className="text-[21px] leading-[27px] text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>
+            <p className="mt-2 text-[16px] leading-[25px] text-ink">
+              {pt
+                ? 'Descontamos o desvio habitual de cada empresa, juntamos o erro que todas as sondagens partilham e repartimos os deputados círculo a círculo, milhares de vezes.'
+                : 'We take off each pollster’s usual lean, add the error all polls share and give out the seats district by district, thousands of times.'}
+            </p>
+            <p className="mt-2 flex flex-wrap gap-x-6">
+              <TextLink href={`${PATH}/metodologia`} locale={locale}>{pt ? 'Ver como se faz, passo a passo' : 'See how it is done, step by step'}</TextLink>
+              <TextLink href="/eleicoes/legislativas" locale={locale}>{pt ? 'A previsão de 2025 (arquivo)' : 'The 2025 forecast (archive)'}</TextLink>
+            </p>
           </section>
         </div>
       </main>
