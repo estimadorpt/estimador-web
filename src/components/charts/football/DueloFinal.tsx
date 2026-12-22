@@ -131,7 +131,7 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
   const figure = (idx: number) => (
     <span className="text-xs text-stone-600">
       {frameLabel}: <span className="font-semibold tabular-nums text-ink">{formatPercent(frameValue(idx), locale)}</span>
-      <span aria-hidden="true" className="text-stone-500"> · </span>
+      <span aria-hidden="true" className="text-stone-500">, </span>
       {pt ? "Pontos (mediana)" : "Points (median)"}: <span className="font-semibold tabular-nums text-ink">{Math.round(samples.points_q50[idx])}</span>
     </span>
   );

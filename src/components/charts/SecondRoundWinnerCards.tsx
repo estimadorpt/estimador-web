@@ -72,7 +72,7 @@ export function SecondRoundWinnerCards({
                 {translations.validVoteShare}
               </div>
               <div className="text-[11px] text-graphite">
-                {translations.intervalLabel} · {translations.validVotesNote}
+                {translations.intervalLabel}, {translations.validVotesNote}
               </div>
             </div>
           )}
@@ -103,7 +103,7 @@ export function SecondRoundWinnerCards({
                 {translations.validVoteShare}
               </div>
               <div className="text-[11px] text-graphite">
-                {translations.intervalLabel} · {translations.validVotesNote}
+                {translations.intervalLabel}, {translations.validVotesNote}
               </div>
             </div>
           )}

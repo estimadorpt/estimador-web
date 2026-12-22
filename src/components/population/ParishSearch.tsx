@@ -170,7 +170,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
       privacy: 'A localização é usada só no teu dispositivo para encontrar a freguesia mais próxima.',
       clear: 'Limpar a pesquisa',
       municipality: (name: string) => `Concelho: ${name}`,
-      municipalityCount: (n: number) => `${formatCount(n, 'pt')} ${n === 1 ? 'freguesia' : 'freguesias'} · ver a lista`,
+      municipalityCount: (n: number) => `${formatCount(n, 'pt')} ${n === 1 ? 'freguesia' : 'freguesias'}, ver a lista`,
       count: (shown: number, all: number) => (all === 0 ? '' : shown < all
         ? `${formatCount(shown, 'pt')} de ${formatCount(all, 'pt')} freguesias. Escreve mais para afinar.`
         : `${formatCount(all, 'pt')} ${all === 1 ? 'freguesia encontrada' : 'freguesias encontradas'}.`),
@@ -194,7 +194,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
       privacy: 'Your location is used only on your device, to find the nearest parish.',
       clear: 'Clear the search',
       municipality: (name: string) => `Municipality: ${name}`,
-      municipalityCount: (n: number) => `${formatCount(n, 'en')} ${n === 1 ? 'parish' : 'parishes'} · see the list`,
+      municipalityCount: (n: number) => `${formatCount(n, 'en')} ${n === 1 ? 'parish' : 'parishes'}, see the list`,
       count: (shown: number, all: number) => (all === 0 ? '' : shown < all
         ? `${formatCount(shown, 'en')} of ${formatCount(all, 'en')} parishes. Type more to narrow it down.`
         : `${formatCount(all, 'en')} ${all === 1 ? 'parish found' : 'parishes found'}.`),
@@ -322,13 +322,13 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
                     {hit.kind === 'municipality' ? (
                       <>
                         <span className="block text-[15px] font-bold text-ink">{t.municipality(hit.municipality.name)}</span>
-                        <span className="block text-[12px] text-graphite">{regionLabel(hit.municipality.region, hit.municipality.regionName, locale)} · {t.municipalityCount(hit.municipality.parishCount)}</span>
+                        <span className="block text-[12px] text-graphite">{regionLabel(hit.municipality.region, hit.municipality.regionName, locale)}, {t.municipalityCount(hit.municipality.parishCount)}</span>
                       </>
                     ) : (
                       <>
                         <span className="block text-[15px] font-semibold text-ink">{hit.parish.name}</span>
                         <span className="block text-[12px] text-graphite">
-                          {hit.underMunicipality ? t.underMunicipality : `${hit.parish.municipalityName} · ${regionLabel(hit.parish.region, hit.parish.regionName, locale)}`}
+                          {hit.underMunicipality ? t.underMunicipality : `${hit.parish.municipalityName}, ${regionLabel(hit.parish.region, hit.parish.regionName, locale)}`}
                         </span>
                       </>
                     )}

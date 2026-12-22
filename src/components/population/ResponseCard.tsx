@@ -138,7 +138,7 @@ export function CardFooter({ source, id, title, recipe, locale }: { source: stri
         </TextLink>
         {id && (
           <span className="inline-flex flex-wrap items-center justify-end gap-x-3">
-            <span className="font-mono text-[11px] text-graphite [overflow-wrap:anywhere]">v{POPULATION_RELEASE} · {id}</span>
+            <span className="font-mono text-[11px] text-graphite [overflow-wrap:anywhere]">v{POPULATION_RELEASE}, {id}</span>
             <CopyPermalink id={id} title={title} locale={locale} />
           </span>
         )}

@@ -173,17 +173,17 @@ export function PlayerRatingList({
                       )}
                       {e.position && (
                         <span className="text-[11px] text-stone-500 hidden sm:inline">
-                          · {posLabel(e.position)}
+                         , {posLabel(e.position)}
                         </span>
                       )}
                       {e.minutes !== null && (
                         <span className="text-[11px] text-stone-500 hidden sm:inline">
-                          · {int(e.minutes)} min
+                         , {int(e.minutes)} min
                         </span>
                       )}
                       {e.minutes === null && e.shots !== null && (
                         <span className="text-[11px] text-stone-500 hidden sm:inline">
-                          · {int(e.shots)} {pt ? "remates" : "shots"}
+                         , {int(e.shots)} {pt ? "remates" : "shots"}
                         </span>
                       )}
                     </div>

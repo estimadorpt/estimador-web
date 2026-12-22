@@ -149,7 +149,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
       <main id="main-content" tabIndex={-1}>
         <PageHero
           measure="wide"
-          eyebrow={pt ? 'Marca · sistema de desenho' : 'Brand · design system'}
+          eyebrow={pt ? 'Marca, sistema de desenho' : 'Brand, design system'}
           title={pt ? 'O estimador.pt desenha-se como um instrumento de medida' : 'estimador.pt is drawn as a measuring instrument'}
           lede={pt
             ? 'Tinta preta sobre branco, filetes de 1 px entre instrumentos, conclusões como títulos e uma gramática de três marcas, usada da mesma maneira em todas as páginas. Este guia é a referência de tudo isso: princípios, marcas, assinatura, cor, tipo, números, componentes, gráficos, escrita e ficheiros. Cada exemplo é o componente que o site usa.'
@@ -341,7 +341,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <Swatch pt={pt} name={pt ? 'Grelha' : 'Grid'} token="border-grid" hex={BRAND.grid} use={pt ? 'Linhas de tabela e grelhas de gráfico.' : 'Table row hairlines and chart grids.'} />
               </Part>
               <Part title={pt ? 'Tinta' : 'Ink'} flush>
-                <Swatch pt={pt} textual name={pt ? 'Tinta' : 'Ink'} token="text-ink · border-ink" hex={BRAND.ink} use={pt ? 'Texto, marcas, ações primárias, o filete sob a cabeça de um instrumento.' : 'Text, marks, primary actions, the rule under an instrument’s head.'} />
+                <Swatch pt={pt} textual name={pt ? 'Tinta' : 'Ink'} token="text-ink, border-ink" hex={BRAND.ink} use={pt ? 'Texto, marcas, ações primárias, o filete sob a cabeça de um instrumento.' : 'Text, marks, primary actions, the rule under an instrument’s head.'} />
                 <Swatch pt={pt} textual name={pt ? 'Grafite' : 'Graphite'} token="text-graphite" hex={BRAND.muted} use={pt ? 'Texto secundário, etiquetas, texto de gráfico, o .pt da assinatura.' : 'Secondary text, labels, chart text, the .pt of the signature.'} />
                 <Swatch pt={pt} textual name={pt ? 'Escala' : 'Scale'} token="--color-scale" hex={BRAND.faint} use={pt ? 'Marcas menores de régua e traços. Nunca palavras.' : 'Minor ruler ticks and strokes. Never words.'} />
               </Part>
@@ -350,8 +350,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <Swatch pt={pt} name={pt ? 'Sinal atenuado' : 'Signal, low'} token="--color-signal-low" hex={BRAND.signalLow} use={pt ? 'A mesma banda com menos peso (meio da tabela).' : 'The same band with less weight (mid-table).'} />
               </Part>
               <Part title={pt ? 'Estado' : 'Status'} flush note={pt ? 'Como texto, vermelho e verde usam o passo 700. Um estado leva sempre um ícone e uma palavra; a cor nunca está sozinha.' : 'As text, red and green use the 700 step. A status always ships with an icon and a word; colour is never alone.'}>
-                <Swatch pt={pt} textual name={pt ? 'Positivo' : 'Positive'} token="text-green-700 · --color-positive" hex={BRAND.tree} use={pt ? 'Subidas e confirmações, com sinal e palavra.' : 'Rises and confirmations, with a sign and a word.'} />
-                <Swatch pt={pt} textual name={pt ? 'Negativo' : 'Negative'} token="text-red-700 · --color-negative" hex={BRAND.terracotta} use={pt ? 'Descidas, erros, despromoção nos textos de estado.' : 'Falls, errors, relegation in status text.'} />
+                <Swatch pt={pt} textual name={pt ? 'Positivo' : 'Positive'} token="text-green-700, --color-positive" hex={BRAND.tree} use={pt ? 'Subidas e confirmações, com sinal e palavra.' : 'Rises and confirmations, with a sign and a word.'} />
+                <Swatch pt={pt} textual name={pt ? 'Negativo' : 'Negative'} token="text-red-700, --color-negative" hex={BRAND.terracotta} use={pt ? 'Descidas, erros, despromoção nos textos de estado.' : 'Falls, errors, relegation in status text.'} />
                 <Swatch pt={pt} textual name={pt ? 'Ressalva' : 'Caveat'} token="text-amber-700" hex="#92400e" use={pt ? 'Notas de ressalva (dados provisórios, um erro conhecido do produtor).' : 'Caveat notes (provisional data, a known producer error).'} />
               </Part>
             </div>
@@ -361,7 +361,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <p className="mb-2 text-[13px] font-semibold">{pt ? 'Séries (SERIES)' : 'Series (SERIES)'}</p>
                   <ul className="grid gap-1.5">
                     {SERIES.map((hex, i) => (
-                      <li key={hex} className="flex items-center gap-3 text-[13px]"><span className="inline-block h-3 w-10" style={{ backgroundColor: hex }} aria-hidden="true" /><span className="font-mono text-[12px] text-graphite">{i + 1} · {hex}</span></li>
+                      <li key={hex} className="flex items-center gap-3 text-[13px]"><span className="inline-block h-3 w-10" style={{ backgroundColor: hex }} aria-hidden="true" /><span className="font-mono text-[12px] text-graphite">{i + 1}, {hex}</span></li>
                     ))}
                   </ul>
                 </div>
@@ -397,7 +397,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               : 'One family, IBM Plex Sans, in one width, for text, headlines, figures and tables; served from estimador.pt. One reading face, Newsreader, only inside the body of long pieces. Weights make the hierarchy: 700 for headlines and figures, 600 for names, 400 for text.'}>
             <div className="border-t border-ink pt-4">
               <p className="text-[44px] font-bold leading-none tracking-[-0.01em] sm:text-[64px] md:text-[96px]">Aa 0123456789</p>
-              <p className="mt-3 text-[15px] text-graphite">IBM Plex Sans · 400 500 600 700 · <span className="tnum">1 234 567,89 −12,5% 72–91</span></p>
+              <p className="mt-3 text-[15px] text-graphite">IBM Plex Sans, 400 500 600 700, <span className="tnum">1 234 567,89 −12,5% 72–91</span></p>
             </div>
             <Part title={pt ? 'Escala' : 'Scale'} note={pt ? 'Etiquetas em minúsculas de frase, 12 px em grafite: nada de maiúsculas espaçadas. Nada abaixo de 11 px, nem num SVG. Figuras tabulares em todo o td, th e .tnum.' : 'Labels in sentence case, 12px in graphite: no letter-spaced uppercase. Nothing below 11px, not even in an SVG. Tabular figures in every td, th and .tnum.'}>
               <div tabIndex={0} role="region" aria-label={pt ? 'Escala tipográfica' : 'Type scale'} className="scroll-cue overflow-x-auto">
@@ -411,16 +411,16 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   </thead>
                   <tbody className="align-baseline">
                     {([
-                      [['Título de página', 'Page title'], <span key="s" className="block text-[36px] font-bold leading-[1.05] md:text-[48px]">{pt ? 'A Liga em metade das épocas' : 'The league in half the seasons'}</span>, 'h1 · 36/48 · 700'],
-                      [['Conclusão', 'Finding'], <span key="s" className="disp block text-[34px] leading-[0.98] md:text-[46px]">{pt ? 'O Porto ganha a Liga em metade das épocas simuladas' : 'Porto win the league in half of the simulated seasons'}</span>, '.disp · 34/46 · 700'],
-                      [['Cabeça de instrumento', 'Instrument head'], <span key="s" className="block text-[27px] font-bold leading-7">Liga Portugal <span className="disp text-[15px]">J8</span></span>, 'ChannelHead h2 · 26/27 · 700'],
-                      [['Subtítulo', 'Subheading'], <span key="s" className="block text-[19px] font-semibold leading-6">{pt ? 'Despromoção, 17.º ou 18.º' : 'Relegation, 17th or 18th'}</span>, 'h3 · 19 · 600'],
-                      [['Figura', 'Figure'], <span key="s" className="fig block text-[36px] leading-none">51<span className="text-[18px]">%</span></span>, '.fig · 18–36 · 700'],
-                      [['Nome em tabela', 'Name in a table'], <span key="s" className="name-cut block text-[15px]">Sporting</span>, '.name-cut · 14–15 · 600'],
-                      [['Texto', 'Text'], <span key="s" className="block max-w-[52ch] text-[16px] leading-[25px]">{pt ? 'Em 25 335 de 50 000 épocas simuladas, numa previsão feita com 5 dos 9 jogos da jornada 8 disputados.' : 'In 25,335 of 50,000 simulated seasons, in a forecast made with 5 of matchday 8’s 9 games played.'}</span>, '15.5–16 · 400'],
-                      [['Etiqueta', 'Label'], <span key="s" className="block text-[12px] text-graphite">{pt ? 'Jogo, hora de Lisboa' : 'Game, Lisbon time'}</span>, '12–13 · 400–500 · graphite'],
-                      [['Texto de gráfico', 'Chart text'], <span key="s" className="block text-[11.5px] text-graphite">0 25 50 75 100</span>, 'FURNITURE · 11–12'],
-                      [['Leitura longa', 'Long reading'], <span key="s" className="block font-serif text-[18px] leading-[28px]">{pt ? 'A população sintética é uma corrida de um modelo.' : 'The synthetic population is one run of a model.'}</span>, '.article-body · Newsreader'],
+                      [['Título de página', 'Page title'], <span key="s" className="block text-[36px] font-bold leading-[1.05] md:text-[48px]">{pt ? 'A Liga em metade das épocas' : 'The league in half the seasons'}</span>, 'h1, 36/48, 700'],
+                      [['Conclusão', 'Finding'], <span key="s" className="disp block text-[34px] leading-[0.98] md:text-[46px]">{pt ? 'O Porto ganha a Liga em metade das épocas simuladas' : 'Porto win the league in half of the simulated seasons'}</span>, '.disp, 34/46, 700'],
+                      [['Cabeça de instrumento', 'Instrument head'], <span key="s" className="block text-[27px] font-bold leading-7">Liga Portugal <span className="disp text-[15px]">J8</span></span>, 'ChannelHead h2, 26/27, 700'],
+                      [['Subtítulo', 'Subheading'], <span key="s" className="block text-[19px] font-semibold leading-6">{pt ? 'Despromoção, 17.º ou 18.º' : 'Relegation, 17th or 18th'}</span>, 'h3, 19, 600'],
+                      [['Figura', 'Figure'], <span key="s" className="fig block text-[36px] leading-none">51<span className="text-[18px]">%</span></span>, '.fig, 18–36, 700'],
+                      [['Nome em tabela', 'Name in a table'], <span key="s" className="name-cut block text-[15px]">Sporting</span>, '.name-cut, 14–15, 600'],
+                      [['Texto', 'Text'], <span key="s" className="block max-w-[52ch] text-[16px] leading-[25px]">{pt ? 'Em 25 335 de 50 000 épocas simuladas, numa previsão feita com 5 dos 9 jogos da jornada 8 disputados.' : 'In 25,335 of 50,000 simulated seasons, in a forecast made with 5 of matchday 8’s 9 games played.'}</span>, '15.5–16, 400'],
+                      [['Etiqueta', 'Label'], <span key="s" className="block text-[12px] text-graphite">{pt ? 'Jogo, hora de Lisboa' : 'Game, Lisbon time'}</span>, '12–13, 400–500, graphite'],
+                      [['Texto de gráfico', 'Chart text'], <span key="s" className="block text-[11.5px] text-graphite">0 25 50 75 100</span>, 'FURNITURE, 11–12'],
+                      [['Leitura longa', 'Long reading'], <span key="s" className="block font-serif text-[18px] leading-[28px]">{pt ? 'A população sintética é uma corrida de um modelo.' : 'The synthetic population is one run of a model.'}</span>, '.article-body, Newsreader'],
                     ] as const).map(([role, sample, spec], i) => (
                       <tr key={i} className="border-b border-grid">
                         <th scope="row" className="py-3 pr-4 text-left text-[13px] font-normal text-graphite">{tr(pt, role)}</th>
@@ -462,14 +462,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 </thead>
                 <tbody>
                   {([
-                    [['Parte de simulações', 'Share of simulations'], 'formatPercent', (l: string) => `${formatPercent(0.507, l)} · ${formatPercent(0.0612, l)} · ${formatPercent(0.0002, l)} · ${formatPercent(0.997, l)}`],
-                    [['Probabilidade eleitoral', 'Election probability'], 'formatElectionProbability', (l: string) => `${formatElectionProbability(0.004, l)} · ${formatElectionProbability(0.997, l)}`],
-                    [['Variação', 'Change'], 'formatPp', (l: string) => `${formatPp(0.037, l)} · ${formatPp(-0.008, l)}`],
-                    [['Negativo', 'Negative'], 'formatSignedNumber · MINUS', (l: string) => formatSignedNumber(-2.5, l, 1)],
-                    [['Contagem', 'Count'], 'formatCount', (l: string) => `${formatCount(3092, l === 'en' ? 'en' : 'pt')} · ${formatCount(10340441, l === 'en' ? 'en' : 'pt')}`],
+                    [['Parte de simulações', 'Share of simulations'], 'formatPercent', (l: string) => `${formatPercent(0.507, l)}, ${formatPercent(0.0612, l)}, ${formatPercent(0.0002, l)}, ${formatPercent(0.997, l)}`],
+                    [['Probabilidade eleitoral', 'Election probability'], 'formatElectionProbability', (l: string) => `${formatElectionProbability(0.004, l)}, ${formatElectionProbability(0.997, l)}`],
+                    [['Variação', 'Change'], 'formatPp', (l: string) => `${formatPp(0.037, l)}, ${formatPp(-0.008, l)}`],
+                    [['Negativo', 'Negative'], 'formatSignedNumber, MINUS', (l: string) => formatSignedNumber(-2.5, l, 1)],
+                    [['Contagem', 'Count'], 'formatCount', (l: string) => `${formatCount(3092, l === 'en' ? 'en' : 'pt')}, ${formatCount(10340441, l === 'en' ? 'en' : 'pt')}`],
                     [['Intervalo', 'Range'], pt ? 'travessão' : 'en dash', () => '72–91'],
                     [['Data e hora de uma leitura', 'A reading’s date and time'], 'formatReadingTime', (l: string) => formatReadingTime('2026-10-10T23:11:00Z', l)],
-                    [['Ordinal', 'Ordinal'], 'ordinal', (l: string) => `${ordinal(5, l)} · ${ordinal(1, l, 'f')}`],
+                    [['Ordinal', 'Ordinal'], 'ordinal', (l: string) => `${ordinal(5, l)}, ${ordinal(1, l, 'f')}`],
                     [['Jogo', 'Game'], 'matchLabel', () => matchLabel('Benfica', 'Vitória')],
                   ] as const).map(([what, fn, render]) => (
                     <tr key={fn} className="border-b border-grid">
@@ -563,7 +563,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   { label: pt ? 'Dados até' : 'Data to', value: pt ? '11 out. 2026, 00:11' : '11 Oct 2026, 00:11' },
                 ]} />
               </Specimen>
-              <Specimen name="Ruler · IntervalBand · PosHist" code={'<Ruler /> <IntervalBand /> <PosHist />'} note={pt ? 'A régua impressa na cabeça da coluna tem o mesmo min e max que as bandas por baixo. PosHist: onde um clube pode acabar, do 1.º ao 18.º.' : 'The ruler in the column head has the same min and max as the bands below. PosHist: where a club can finish, 1st to 18th.'} example={ex}>
+              <Specimen name="Ruler, IntervalBand, PosHist" code={'<Ruler /> <IntervalBand /> <PosHist />'} note={pt ? 'A régua impressa na cabeça da coluna tem o mesmo min e max que as bandas por baixo. PosHist: onde um clube pode acabar, do 1.º ao 18.º.' : 'The ruler in the column head has the same min and max as the bands below. PosHist: where a club can finish, 1st to 18th.'} example={ex}>
                 <div tabIndex={0} role="region" aria-label="IntervalBand" className="scroll-cue overflow-x-auto">
                   <table className="w-full min-w-[480px] border-collapse text-[14px]">
                     <thead>
@@ -643,7 +643,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <p className="text-[14px]">{pt ? 'Ainda não há artigos publicados.' : 'No articles published yet.'}</p>
                 </div>
               </Specimen>
-              <Specimen name={pt ? 'Campo de procura' : 'Search field'} code="input · 48px · label" note={pt ? 'Etiqueta visível por cima, campo quadrado com filete, 48 px, 16 px de letra no telemóvel.' : 'A visible label above, a square ruled field, 48px, 16px type on phones.'}>
+              <Specimen name={pt ? 'Campo de procura' : 'Search field'} code="input, 48px, label" note={pt ? 'Etiqueta visível por cima, campo quadrado com filete, 48 px, 16 px de letra no telemóvel.' : 'A visible label above, a square ruled field, 48px, 16px type on phones.'}>
                 <label className="block max-w-[420px]">
                   <span className="mb-1.5 block text-[13px] font-semibold">{pt ? 'Procura a tua freguesia' : 'Find your parish'}</span>
                   <input type="search" placeholder={pt ? 'Freguesia ou concelho' : 'Parish or municipality'} className="h-12 w-full border border-rule bg-paper px-3 text-[16px] placeholder:text-graphite sm:text-[15px]" />
@@ -692,14 +692,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               ? 'Um gráfico sem título, fonte e tabela gémea não está acabado. Os gráficos usam as mesmas marcas que o resto do site e o mesmo tipo, em grafite.'
               : 'A chart without a title, a source and a table twin is not finished. Charts use the same marks as the rest of the site and the same type, in graphite.'}>
             <Rules items={pt ? [
-              'Moldura: título, frase de fonte (fonte, data, ligação ao método) e tabela gémea (ChartTable ou ChartTabs). Uma previsão arquivada nomeia a sua corrida ("Fonte: modelo estimador.pt, 9 000 simulações · Previsão de 16 de maio de 2025").',
+              'Moldura: título, frase de fonte (fonte, data, ligação ao método) e tabela gémea (ChartTable ou ChartTabs). Uma previsão arquivada nomeia a sua corrida ("Fonte: modelo estimador.pt, 9 000 simulações, previsão de 16 de maio de 2025").',
               'Todo o Observable Plot passa por quietPlot() antes de entrar na página; o título e a tabela são a versão acessível. Texto de gráfico em FURNITURE.font, cor FURNITURE.axis.',
               'A tabela gémea é completa: todos os pontos à resolução do gráfico, bandas e quantis em colunas próprias. Nas probabilidades da Liga, jornadas da mais recente para a mais antiga.',
               'Tabelas largas no telemóvel: primeira coluna e cabeçalho fixos com a sombra .scroll-cue; outras áreas de deslocação com tabIndex 0, role region e aria-label. Números à direita, palavras à esquerda.',
               'Sem bandas de probabilidade nos gráficos de título e despromoção da Liga. Os intervalos de 90% dos pontos finais ficam.',
               'Nada num SVG abaixo de 11 px. As séries genéricas seguem a ordem de SERIES; clubes e partidos os seus mapas.',
             ] : [
-              'Frame: a title, a source sentence (source, date, method link) and a table twin (ChartTable or ChartTabs). An archived forecast names its run ("Source: estimador.pt model, 9,000 simulations · Forecast of 16 May 2025").',
+              'Frame: a title, a source sentence (source, date, method link) and a table twin (ChartTable or ChartTabs). An archived forecast names its run ("Source: estimador.pt model, 9,000 simulations, forecast of 16 May 2025").',
               'Every Observable Plot output goes through quietPlot() before it is inserted; the title and the table are the accessible version. Chart text in FURNITURE.font, colour FURNITURE.axis.',
               'The table twin is complete: every point at the chart’s resolution, bands and quantiles in their own columns. Liga probabilities list matchdays newest first.',
               'Wide tables on phones: first column and header sticky with the .scroll-cue shadow; other scroll areas get tabIndex 0, role region and an aria-label. Figures right-aligned, words left.',
@@ -766,7 +766,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <figure key={card.file} className="border-t border-rule pt-3">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a static export with unoptimized images */}
                     <img src={`/${card.file}`} alt={card.alt} width={1200} height={630} loading="lazy" className="h-auto w-full border border-rule" />
-                    <figcaption className="mt-2 font-mono text-[12px] text-graphite">{card.route} · {card.file}</figcaption>
+                    <figcaption className="mt-2 font-mono text-[12px] text-graphite">{card.route}, {card.file}</figcaption>
                   </figure>
                 ))}
               </div>

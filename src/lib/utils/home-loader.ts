@@ -22,7 +22,9 @@ export async function loadNowcastHundred(nowcast: AvailableNowcast): Promise<Hun
   const all = await loadBuildOnlyJson<SeatDraw[]>(SEATS, NOWCAST_DIR);
   const kept = all.filter(d => NOWCAST_EMIGRATION_PATTERNS.includes(String(d.diaspora_scenario_applied)));
   const parties = NOWCAST_HOUSE_ORDER.filter(p => nowcast.file.parties.includes(p));
-  return hundredOutcomes(kept.length > 0 ? kept : all, parties, nowcast.seats.first);
+  const hundred = hundredOutcomes(kept, parties, nowcast.seats.first);
+  if (!hundred) console.warn(`[homepage] ${kept.length} seat draws use the ${NOWCAST_EMIGRATION_PATTERNS.join(' and ')} emigration patterns; they do not give a hundred results in the published proportions.`);
+  return hundred;
 }
 
 /** The 2025 forecast's three largest parties, in seats, beside what they won. Empty when the archive's draws are missing. */

@@ -81,7 +81,7 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
           <h2 id="misteriosa-end" tabIndex={-1} className="mt-2 text-[15px] font-semibold text-graphite outline-none">{t.revealHeading}</h2>
           <p className="disp mt-1 text-[28px] leading-tight text-ink sm:text-[34px] md:text-[40px]">{answer.name}</p>
           <p className="mt-1 text-[15px] text-graphite">
-            {locale === 'pt' ? `Concelho ${ofMunicipality(answer.municipalityName)}` : `${answer.municipalityName} municipality`} · {regionTitle(answer.region, answer.regionName, locale)}
+            {locale === 'pt' ? `Concelho ${ofMunicipality(answer.municipalityName)}` : `${answer.municipalityName} municipality`}, {regionTitle(answer.region, answer.regionName, locale)}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -132,7 +132,7 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
         <p className="mt-1 text-[12px] text-graphite">
           {t.attribution}{' '}
           <a href={geography.source_license_url ?? 'https://creativecommons.org/licenses/by/4.0/'} className="font-semibold text-ink underline underline-offset-2">CC BY 4.0</a>
-          {geography.source_url && <> · <a href={geography.source_url} className="font-semibold text-ink underline underline-offset-2">CAOP</a></>}
+          {geography.source_url && <>, <a href={geography.source_url} className="font-semibold text-ink underline underline-offset-2">CAOP</a></>}
         </p>
       </div>
     </section>

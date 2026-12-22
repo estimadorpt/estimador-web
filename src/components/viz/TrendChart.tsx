@@ -111,7 +111,7 @@ export function TrendChart({ series, format = v => String(v), xLabel, yLabel, he
   const banded = series.map(s => s.points.some(p => p.lo != null && p.hi != null));
   const projectedNote = locale === 'pt' ? 'projeção' : 'projected';
   const rowsTable = xs.map(xv => [fmtX(series[0].points.find(p => +p.x === xv)?.x ?? xv), ...series.flatMap((s, i) => { const p = s.points.find(q => +q.x === xv); const value = p ? `${format(p.y)}${p.projected ? ` (${projectedNote})` : ''}` : ''; return banded[i] ? [value, p && p.lo != null && p.hi != null ? `${format(p.lo)}–${format(p.hi)}` : ''] : [value]; })]);
-  const tableColumns = [xLabel ?? (locale === 'pt' ? 'Data' : 'Date'), ...series.flatMap((s, i) => banded[i] ? [s.name, `${s.name} · ${locale === 'pt' ? 'banda' : 'band'}`] : [s.name])];
+  const tableColumns = [xLabel ?? (locale === 'pt' ? 'Data' : 'Date'), ...series.flatMap((s, i) => banded[i] ? [s.name, `${s.name}, ${locale === 'pt' ? 'banda' : 'band'}`] : [s.name])];
   return (
     <div className={className}>
       <Legend items={series.map((s, i) => ({ label: s.name, color: s.color ?? seriesColor(i) }))} className="mb-2" />

@@ -32,7 +32,7 @@ const history: LigaProbabilityHistory = [
 describe('probabilityHistoryTable', () => {
   it('puts the newest forecast beside the club column', () => {
     const { columns, rows } = probabilityHistoryTable(history, ['Benfica', 'Porto'], 'p_champion', 'pt');
-    expect(columns).toEqual(['Equipa', 'J3 · 24 ago.', 'J2 · 17 ago.', 'J1 · 10 ago.']);
+    expect(columns).toEqual(['Equipa', 'J3, 24 ago.', 'J2, 17 ago.', 'J1, 10 ago.']);
     expect(rows[0]).toEqual(['Benfica', '50%', '45%', '40%']);
     expect(rows[1]).toEqual(['Porto', '25%', '30%', '35%']);
   });
@@ -40,7 +40,7 @@ describe('probabilityHistoryTable', () => {
   it('labels English columns and reads the field it is given', () => {
     const { columns, rows } = probabilityHistoryTable(history, ['Porto'], 'p_relegation', 'en');
     expect(columns[0]).toBe('Team');
-    expect(columns[1]).toBe('MD3 · 24 Aug');
+    expect(columns[1]).toBe('MD3, 24 Aug');
     expect(rows).toEqual([['Porto', '0.1%', '0%', '0%']]);
   });
 
@@ -70,15 +70,15 @@ describe('probabilityHistoryTable', () => {
     expect(previousModelMatchdays(withModels)).toEqual([0]);
     expect(previousModelMatchdays(history)).toEqual([]);
     const { columns } = probabilityHistoryTable(withModels, ['Benfica'], 'p_champion', 'pt');
-    expect(columns.at(-1)).toBe('J0 · 10 ago. · modelo anterior');
-    expect(columns[1]).toBe('J2 · 24 ago.');
-    expect(publicationLabel(withModels[0], 'en', true)).toBe('MD0 · 10 Aug · previous model');
+    expect(columns.at(-1)).toBe('J0, 10 ago., modelo anterior');
+    expect(columns[1]).toBe('J2, 24 ago.');
+    expect(publicationLabel(withModels[0], 'en', true)).toBe('MD0, 10 Aug, previous model');
   });
 
   it('writes the tip on three short lines (audit UXM3-01)', () => {
-    expect(trendTipTitle('Sporting', history[0], 0.59, 'pt')).toBe('Sporting\nJ1 · previsão de 10 ago.\n59%');
+    expect(trendTipTitle('Sporting', history[0], 0.59, 'pt')).toBe('Sporting\nJ1, previsão de 10 ago.\n59%');
     expect(trendTipTitle('Sporting', { matchday: 0, timestamp: '2026-08-10T20:00:00Z' }, 0.59, 'en', true)).toBe(
-      'Sporting\nMD0 · forecast of 10 Aug · previous model\n59%',
+      'Sporting\nMD0, forecast of 10 Aug, previous model\n59%',
     );
   });
 });

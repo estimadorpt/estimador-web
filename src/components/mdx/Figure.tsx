@@ -28,7 +28,7 @@ export function Figure({ children, caption, source, asOf }: FigureProps) {
           {(source || asOf) && (
             <span className="mt-1 block text-xs">
               {source}
-              {source && asOf ? ' · ' : ''}
+              {source && asOf ? ', ' : ''}
               {asOf}
             </span>
           )}

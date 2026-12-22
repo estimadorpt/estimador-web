@@ -67,11 +67,11 @@ export function Swatch({ name, token, hex, use, pt, textual = false }: { name: s
       <span className="block size-14 border border-rule" style={{ backgroundColor: hex }} aria-hidden="true" />
       <div className="min-w-0">
         <p className="text-[14px] font-semibold">{name}</p>
-        <p className="font-mono text-[12px] text-graphite">{token} · {hex}</p>
+        <p className="font-mono text-[12px] text-graphite">{token}, {hex}</p>
         <p className="mt-1 text-[13px] leading-[18px]">{use}</p>
         <p className="mt-0.5 text-[12px] text-graphite tnum">
           {pt ? 'Contraste sobre branco' : 'Contrast on white'} {fmtRatio(ratio, pt)}
-          {textual ? (passes ? (pt ? ' · lê-se como texto (AA)' : ' · reads as text (AA)') : (pt ? ' · nunca como texto' : ' · never as text')) : ''}
+          {textual ? (passes ? (pt ? ', lê-se como texto (AA)' : ', reads as text (AA)') : (pt ? ', nunca como texto' : ', never as text')) : ''}
         </p>
       </div>
     </div>

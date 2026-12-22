@@ -73,7 +73,7 @@ function Description({ table, name, column, locale }: { table: 'persons' | 'hous
         <span className="mt-1 block text-[12px] leading-relaxed text-graphite">
           <span className="font-semibold text-ink">{pt ? 'Etiquetas (do site; o ficheiro ainda não as tem): ' : 'Labels (from the site; the file does not carry them yet): '}</span>
           {siteMap.map((entry, i) => (
-            <span key={entry.code}>{i > 0 && ' · '}<code className="font-mono">{entry.code}</code> {entry.label[locale]}</span>
+            <span key={entry.code}>{i > 0 && ', '}<code className="font-mono">{entry.code}</code> {entry.label[locale]}</span>
           ))}
         </span>
       )}
@@ -144,7 +144,7 @@ export function ColumnDictionary({ dictionary, locale }: {
           key={group.key}
           className="border-t border-rule"
           summaryClassName="w-full py-1.5"
-          summary={<>{group.title} <span className="font-normal text-graphite">· {Object.keys(group.columns).length} {pt ? 'colunas' : 'columns'}</span></>}
+          summary={<>{group.title} <span className="font-normal text-graphite">({Object.keys(group.columns).length} {pt ? 'colunas' : 'columns'})</span></>}
         >
           <div className="border-t border-grid pb-3">
             <Table table={group.key} title={group.title} columns={group.columns} locale={locale} />

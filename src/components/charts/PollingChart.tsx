@@ -188,7 +188,7 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
             const date = formatElectionShortDate(d.date, locale);
             return mobile
               ? [`${d.party} ${fmtPct(d.mean)}`, band, date].filter(Boolean).join("\n")
-              : `${d.party} ${fmtPct(d.mean)}${band ? ` ${band}` : ""} · ${date}`;
+              : `${d.party} ${fmtPct(d.mean)}${band ? ` ${band}` : ""}, ${date}`;
           },
         })),
       ];
@@ -259,7 +259,7 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
       </p>}
       <div ref={containerRef} />
       <ChartTable
-        caption={`${voteShareLabel} · ${pt ? `estimativa e banda de ${band.percent}%${band.hdi ? " (HDI)" : ""}, todos os partidos` : `estimate and ${band.percent}%${band.hdi ? " HDI" : ""} band, every party`}`}
+        caption={`${voteShareLabel}, ${pt ? `estimativa e banda de ${band.percent}%${band.hdi ? " (HDI)" : ""}, todos os partidos` : `estimate and ${band.percent}%${band.hdi ? " HDI" : ""} band, every party`}`}
         summaryLabel={pt ? "Ver como tabela, mais recente primeiro" : "View as table, latest first"}
         columns={table.columns}
         rows={table.rows}

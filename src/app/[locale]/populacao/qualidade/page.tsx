@@ -79,8 +79,8 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
   // (DECISIONS §26 D6), and the size bands' notes are the release's own.
 
   const source = pt
-    ? `Avaliação da versão ${POPULATION_RELEASE} · Censos 2021 (INE)`
-    : `Evaluation of release ${POPULATION_RELEASE} · 2021 Census (INE)`;
+    ? `Avaliação da versão ${POPULATION_RELEASE}, Censos 2021 (INE)`
+    : `Evaluation of release ${POPULATION_RELEASE}, 2021 Census (INE)`;
   // The release's own date ("datada de", as on /dados); GitHub's upload day is said only there (FR3-09).
   const updated = pt ? `Versão de ${formatDay(POPULATION_PUBLISHED, locale)}` : `Release dated ${formatDay(POPULATION_PUBLISHED, locale)}`;
   // One scale for the two fit charts, so equal bars mean equal errors side by side (METH3-08).
@@ -101,7 +101,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
         measure="wide"
         compact
         back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
-        eyebrow={pt ? `População sintética · versão ${POPULATION_RELEASE}` : `Synthetic population · release ${POPULATION_RELEASE}`}
+        eyebrow={pt ? `População sintética, versão ${POPULATION_RELEASE}` : `Synthetic population, release ${POPULATION_RELEASE}`}
         title={qualityFinding(passed, locale).title}
         lede={pt
           ? 'O que verificámos antes de publicar, quão perto a população gerada fica das tabelas dos Censos, o que fizemos pela privacidade e onde os dados são mais fracos.'

@@ -80,7 +80,7 @@ export default async function RegionPage({ params }: { params: Params }) {
         compact
         measure="wide"
         back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
-        eyebrow={pt ? `População sintética · v${POPULATION_RELEASE} · Censos 2021` : `Synthetic population · v${POPULATION_RELEASE} · 2021 Census`}
+        eyebrow={pt ? `População sintética v${POPULATION_RELEASE}, Censos 2021` : `Synthetic population v${POPULATION_RELEASE}, 2021 Census`}
         title={pt ? `Freguesias ${ofRegion(region.id, region.name, locale)}` : `Parishes of ${ofRegion(region.id, region.name, locale)}`}
         lede={pt
           ? `${counts} Escolhe uma no mapa ou na lista para ver as respostas da população gerada.`

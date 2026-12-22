@@ -10,11 +10,11 @@ import {
   loadUpcomingFixtures,
   loadPlayedFixtures,
 } from "@/lib/utils/football-data-loader";
-import { CURRENT_LIGA_SEASON, teamDisplayName } from "@/lib/config/football";
+import { CURRENT_LIGA_SEASON, teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import { titleFinding, titleSeasons } from "@/lib/football-finding";
 import { seasonRecord } from "@/lib/football-record";
 import { SeasonRecord } from "@/components/football/SeasonRecord";
-import { formatDateSpan, formatInteger, formatLongDate, formatPp } from "@/lib/football-format";
+import { describePp, formatDateSpan, formatInteger, formatLongDate } from "@/lib/football-format";
 import {
   forecastStatus,
   nextRoundTiming,
@@ -206,12 +206,12 @@ export default async function LigaPage({
   const factualChange =
     biggestMover && Math.abs(biggestMover.p_champion_delta) >= 1
       ? locale === "pt"
-        ? `${teamDisplayName(biggestMover.team)} ${formatPp(biggestMover.p_champion_delta / 100, locale)} no título face à previsão depois da jornada ${prediction.matchday - 1}`
-        : `${teamDisplayName(biggestMover.team)} ${formatPp(biggestMover.p_champion_delta / 100, locale)} on the title since the forecast after matchday ${prediction.matchday - 1}`
+        ? `${teamWithArticle(biggestMover.team).replace(/^./, c => c.toUpperCase())} ${describePp(biggestMover.p_champion_delta / 100, locale)} nas hipóteses de título desde a previsão da jornada ${prediction.matchday - 1}.`
+        : `${teamDisplayName(biggestMover.team)}’s title chances are ${describePp(biggestMover.p_champion_delta / 100, locale)} since the matchday ${prediction.matchday - 1} forecast.`
       : null;
 
-  // "Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados ·
-  // próxima previsão depois da jornada 8 (11–12 out.)", every part from the
+  // "Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados.
+  // A próxima sai depois da jornada 8 (11–12 out.).", every part from the
   // data, in the words every Liga hero uses (football-status.ts); once the
   // round is over it says the new forecast is in preparation (FRESH-01).
   const timing = nextRoundTiming(prediction, upcomingFixtures);
@@ -316,7 +316,7 @@ export default async function LigaPage({
       <LigaSectionNav current="previsoes" locale={locale} />
       <PageHero
         compact
-        eyebrow={`${t("football.title")} ${prediction.season} · ${locale === "pt" ? `J${prediction.matchday}` : `MD${prediction.matchday}`}`}
+        eyebrow={`${t("football.title")} ${prediction.season}, ${locale === "pt" ? `jornada ${prediction.matchday}` : `matchday ${prediction.matchday}`}`}
         title={headline}
         lede={standfirst}
         actions={
@@ -329,7 +329,7 @@ export default async function LigaPage({
         meta={
           <span>
             <ClockSwitch initial={status.initial} steps={status.steps} />
-            {factualChange ? ` · ${factualChange}` : ""}
+            {factualChange ? ` ${factualChange}` : ""}
           </span>
         }
       />
@@ -432,7 +432,7 @@ export default async function LigaPage({
             </p>
             <h2 id="liga-next-round" className="mb-1 text-2xl">
               {roundsHeading}
-              {cardSpan ? ` · ${cardSpan}` : ""}
+              {cardSpan ? `, ${cardSpan}` : ""}
               {postponedPhrase}
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">

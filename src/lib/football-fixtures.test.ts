@@ -350,11 +350,11 @@ describe('fixtureStatus', () => {
       postponed: false,
       slug: 'braga-estoril',
     };
-    expect(fixtureStatus(fixture, forecastTimestamp, 'pt').label).toBe('Próximo jogo · 13 de setembro');
+    expect(fixtureStatus(fixture, forecastTimestamp, 'pt').label).toBe('Próximo jogo, 13 de setembro');
     // In winter Lisbon is on UTC: 23:30Z on 20 December stays the 20th.
     expect(
       fixtureStatus({ ...fixture, kickoff: '2026-12-20T23:30:00Z' }, forecastTimestamp, 'en').label,
-    ).toBe('Next match · 20 December');
+    ).toBe('Next match, 20 December');
   });
 
   it('flags an unconfirmed kickoff instead of asserting it', () => {

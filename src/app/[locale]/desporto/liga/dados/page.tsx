@@ -55,9 +55,9 @@ const copy = {
       "Não há índice: os ficheiros de jornada seguem o padrão mdNN.json com dois dígitos, e o mais recente é o do número mais alto. A jornada em curso está sempre no ficheiro com o NN mais elevado da época atual.",
     licenceTitle: "Licença e atribuição",
     licenceOwn:
-      "As saídas do modelo do estimador.pt (probabilidades, simulações, cenários, avaliações de jogadores e a avaliação do modelo) estão sob a licença Creative Commons Atribuição 4.0 Internacional",
+      "As saídas do modelo do estimador.pt (probabilidades, simulações, cenários, avaliações de jogadores e a avaliação do modelo) estão sob a licença Creative Commons Atribuição-NãoComercial 4.0 Internacional",
     licenceOwnAfter:
-      ": podes usá-las, redistribuí-las e transformá-las, incluindo para fins comerciais, desde que atribuas a fonte («estimador.pt», com link para a página correspondente).",
+      ": podes usá-las, redistribuí-las e transformá-las para fins não comerciais, desde que digas que a fonte é o estimador.pt, com link para a página de onde vêm. Para um uso comercial, escreve-nos.",
     licenceThirdParty:
       "A licença não abrange os dados de terceiros que alguns ficheiros trazem, marcados na lista acima como «Fora da licença»: resultados e estatísticas de jogo (SofaScore), xG (FotMob), cotações de casas de apostas (Pinnacle e Bet365, via football-data.co.uk), baixas por lesão ou castigo (SofaScore) e valores de mercado (Transfermarkt). Esses dados vêm da fonte original e não são redistribuíveis por nós: para os reutilizar, segue os termos de cada fonte.",
     licenceWarranty:
@@ -99,9 +99,9 @@ const copy = {
       "There is no index: matchday files follow the mdNN.json pattern with two digits, and the most recent is the highest number. The current matchday is always the highest NN in the current season's directory.",
     licenceTitle: "Licence and attribution",
     licenceOwn:
-      "The estimador.pt model's outputs (probabilities, simulations, scenarios, player ratings and the model evaluation) are under the Creative Commons Attribution 4.0 International licence",
+      "The estimador.pt model's outputs (probabilities, simulations, scenarios, player ratings and the model evaluation) are under the Creative Commons Attribution-NonCommercial 4.0 International licence",
     licenceOwnAfter:
-      ": you may use, redistribute and transform them, commercial use included, as long as you credit the source (“estimador.pt”, with a link to the corresponding page).",
+      ": you may use, redistribute and transform them for non-commercial purposes, as long as you credit estimador.pt with a link to the page they come from. For commercial use, write to us.",
     licenceThirdParty:
       "The licence does not cover the third-party data some files carry, marked “Not under the licence” in the list above: results and match statistics (SofaScore), xG (FotMob), bookmaker odds (Pinnacle and Bet365, via football-data.co.uk), absences through injury or suspension (SofaScore), and market values (Transfermarkt). Those data come from their original sources and are not ours to redistribute: to reuse them, follow each source's terms.",
     licenceWarranty:
@@ -565,7 +565,7 @@ export default async function LigaDataPage({
                     {season.basePath}/
                   </p>
 
-                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${c.filesTitle} · ${season.season}`}>
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${c.filesTitle}, ${season.season}`}>
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-stone-300">

@@ -83,8 +83,8 @@ export function RivalGames({
                 initial={when || (pt ? `Jornada ${g.matchday}` : `Matchday ${g.matchday}`)}
                 steps={kickoffSteps(g.kickoff, g.kickoffConfirmed, matchStartedLine(forecastTimestamp, locale), matchPlayedLine(forecastTimestamp, locale))}
               />
-              {` · ${pt ? 'jornada' : 'matchday'} ${g.matchday}`}
-              {g.postponed && (pt ? ' · jogo em atraso' : ' · postponed')}
+              {`, ${pt ? 'jornada' : 'matchday'} ${g.matchday}`}
+              {g.postponed && (pt ? ', jogo em atraso' : ', postponed')}
             </p>
             <p className="mt-0.5 text-[15px] font-semibold text-ink">
               {g.href ? (

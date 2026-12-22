@@ -61,8 +61,8 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
     xga: "xGA",
     luck: "Pts − xPts",
     luckTitle: pt
-      ? "Diferença entre os pontos conquistados e os pontos que a qualidade dos remates (xG) sugeriria — não é uma medida de sorte."
-      : "The gap between points won and the points shot quality (xG) would suggest — not a measure of luck.",
+      ? "Pontos conquistados menos os pontos que a qualidade dos remates (xG) sugeriria. Mistura sorte, finalização e guarda-redes."
+      : "Points won minus the points shot quality (xG) would suggest. It mixes luck, finishing and goalkeeping.",
     noXpts: pt ? "Sem xG registado ainda" : "No xG recorded yet",
     resultLetters: pt
       ? { W: "V", D: "E", L: "D" }

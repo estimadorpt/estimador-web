@@ -64,7 +64,7 @@ export default async function PopulationHub({ params }: { params: Promise<{ loca
         measure="wide"
         // The search's suggestion list opens below the hero: the hero must not clip it.
         className="overflow-visible!"
-        eyebrow={pt ? `População sintética · v${POPULATION_RELEASE} · Censos 2021` : `Synthetic population · v${POPULATION_RELEASE} · 2021 Census`}
+        eyebrow={pt ? `População sintética v${POPULATION_RELEASE}, Censos 2021` : `Synthetic population v${POPULATION_RELEASE}, 2021 Census`}
         title={pt ? `As ${parishes} freguesias dos Censos 2021, uma a uma` : `The ${parishes} parishes of the 2021 Census, one by one`}
         lede={
           <>

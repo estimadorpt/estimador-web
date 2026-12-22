@@ -78,7 +78,7 @@ export function ClubFixtures({
               r.kickoff,
               r.kickoffConfirmed,
               <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogo começou" : "under way"}</span>,
-              <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogado · resultado na próxima previsão" : "played · result in the next forecast"}</span>,
+              <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogado, resultado na próxima previsão" : "played, result in the next forecast"}</span>,
             )
           : [];
         const body = (
@@ -98,7 +98,7 @@ export function ClubFixtures({
               )}
               <span className="truncate text-sm font-medium text-ink">{teamDisplayName(r.opponent)}</span>
               <span className="shrink-0 text-[11px] text-stone-500">
-                {r.venue === "H" ? (pt ? "em casa" : "home") : (pt ? "fora" : "away")} · {pt ? "J" : "MD"}{r.matchday}
+                {r.venue === "H" ? (pt ? "em casa" : "home") : (pt ? "fora" : "away")}, {pt ? "J" : "MD"}{r.matchday}
               </span>
               {r.postponed && (
                 <span className="shrink-0 text-[12px] font-semibold text-ink">
@@ -108,8 +108,8 @@ export function ClubFixtures({
             </span>
             {r.probs && (
               <span className="hidden shrink-0 text-xs tabular-nums text-stone-600 sm:inline">
-                {pt ? "Ganhar" : "Win"} <strong className="text-ink">{formatPercent(r.probs.win, locale)}</strong> · {pt ? "Empatar" : "Draw"}{" "}
-                <strong className="text-ink">{formatPercent(r.probs.draw, locale)}</strong> · {pt ? "Perder" : "Lose"}{" "}
+                {pt ? "Ganhar" : "Win"} <strong className="text-ink">{formatPercent(r.probs.win, locale)}</strong>, {pt ? "Empatar" : "Draw"}{" "}
+                <strong className="text-ink">{formatPercent(r.probs.draw, locale)}</strong>, {pt ? "Perder" : "Lose"}{" "}
                 <strong className="text-ink">{formatPercent(r.probs.loss, locale)}</strong>
               </span>
             )}

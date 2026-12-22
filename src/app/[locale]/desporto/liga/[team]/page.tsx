@@ -177,7 +177,7 @@ export default async function TeamDetailPage({
   // Timeline: the frame's chance, jornada by jornada. No band: the published
   // lo/hi fields are not the uncertainty of the probability (audit F-H1,
   // owner decision). A club in neither race has no line worth drawing.
-  // Each point is a dated publication, as on the hub ("J2 · 14 ago."), and
+  // Each point is a dated publication, as on the hub ("J2, 14 ago."), and
   // the pre-season one from the previous model says so (FA3-05, VFA-M4).
   const previousModel = new Set(previousModelMatchdays(historical));
   const timelineData = metric
@@ -460,7 +460,7 @@ export default async function TeamDetailPage({
               {teamStrength && totalTeams > 0 && (
                 <span>
                   {t("football.attack")}: <strong className="text-ink">{ordinal(attackRank, locale)}</strong>
-                  {" · "}
+                  {", "}
                   {t("football.defense")}: <strong className="text-ink">{ordinal(defenseRank, locale)}</strong>
                   {" "}
                   <span className="text-stone-500">
@@ -576,8 +576,8 @@ export default async function TeamDetailPage({
                   ? [{
                       at: clubOutlook.fixtureKickoff,
                       value: pt
-                        ? `Jornada ${clubNextMatchday} · o que o modelo dava antes do jogo`
-                        : `Matchday ${clubNextMatchday} · what the model gave before the match`,
+                        ? `Jornada ${clubNextMatchday}: o que o modelo dava antes do jogo`
+                        : `Matchday ${clubNextMatchday}: what the model gave before the match`,
                     }]
                   : []}
               />
@@ -756,7 +756,7 @@ export default async function TeamDetailPage({
           <Link href="/desporto/liga/metodologia" locale={locale} className="font-semibold text-ink underline underline-offset-4">
             {methodLabel}
           </Link>
-          <span aria-hidden="true"> · </span>
+          <span aria-hidden="true">, </span>
           <Link href="/desporto/liga/dados" locale={locale} className="font-semibold text-ink underline underline-offset-4">
             {pt ? "Dados abertos" : "Open data"}
           </Link>

@@ -80,7 +80,7 @@ function Home({ ages, state, weight, prior, maxWeight, label }: { ages: number[]
     <li className="m-0 flex w-[74px] flex-col items-center gap-1">
       <HouseGlyph ages={ages} state={state} />
       <span className={`text-center text-[11px] leading-[14px] tabular-nums ${state === 'masked' || state === 'faded' ? 'text-graphite' : 'text-ink'}`}>
-        {ages.join(' · ')}
+        {ages.join(', ')}
       </span>
       {weight !== undefined && maxWeight !== undefined && (
         <span aria-hidden="true" className="relative mt-0.5 block h-[12px]" style={{ width: barMax }}>
@@ -526,7 +526,7 @@ export function FigureCollective({ locale }: { locale: Locale }) {
         <ul aria-label={pt ? 'O lar' : 'The care home'} className="m-0 list-none pl-0">
           <li className="m-0 flex flex-col items-center gap-1">
             <HouseGlyph ages={CARE_HOME.map(p => p.age)} kind="collective" state="chosen" />
-            <span className="text-[11px] leading-[14px] tabular-nums text-ink">{CARE_HOME.map(p => p.age).join(' · ')}</span>
+            <span className="text-[11px] leading-[14px] tabular-nums text-ink">{CARE_HOME.map(p => p.age).join(', ')}</span>
             <span className="text-[11px] font-semibold leading-[14px] text-ink">{pt ? 'lar' : 'care home'}</span>
           </li>
         </ul>

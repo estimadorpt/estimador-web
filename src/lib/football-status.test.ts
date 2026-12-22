@@ -23,21 +23,21 @@ describe('forecast status line (audit CL-11, CL-M4)', () => {
   it('says when the forecast is from, what it had seen and when the next one comes', () => {
     const input = { matchday: 7, timestamp: '2026-09-25T14:50:48+00:00', inProgress: false, nextRound: 8, nextRoundKickoffs: md8 };
     expect(forecastStatusLine(input, 'pt')).toBe(
-      'Previsão de 25 set., depois da jornada 7 · próxima previsão depois da jornada 8 (9–12 out.)',
+      'Previsão de 25 set., depois da jornada 7. A próxima sai depois da jornada 8 (9–12 out.).',
     );
-    expect(forecastStatusLine(input, 'en')).toBe('Forecast of 25 Sept, after matchday 7 · next forecast after matchday 8 (9–12 Oct)');
+    expect(forecastStatusLine(input, 'en')).toBe('Forecast of 25 Sept, after matchday 7. The next one comes after matchday 8 (9–12 Oct).');
     expect(forecastStatusLinePlayed(input, 'pt')).toBe(
-      'Previsão de 25 set., depois da jornada 7 · jornada 8 jogada, nova previsão em preparação',
+      'Previsão de 25 set., depois da jornada 7. Jornada 8 jogada, nova previsão em preparação.',
     );
   });
 
   it('drops the span when no kickoff is known, and says when the season is over', () => {
     expect(
       forecastStatusLine({ matchday: 7, timestamp: '2026-09-25T14:50:48+00:00', inProgress: true, nextRound: 7, nextRoundKickoffs: [] }, 'pt'),
-    ).toBe('Previsão de 25 set., a meio da jornada 7 · próxima previsão depois da jornada 7');
+    ).toBe('Previsão de 25 set., a meio da jornada 7. A próxima sai depois da jornada 7.');
     expect(
       forecastStatusLine({ matchday: 34, timestamp: '2027-05-20T10:00:00Z', inProgress: false, nextRound: null, nextRoundKickoffs: [] }, 'pt'),
-    ).toBe('Previsão de 20 mai., depois da jornada 34 · época terminada');
+    ).toBe('Previsão de 20 mai., depois da jornada 34. A época terminou.');
   });
 });
 
@@ -64,18 +64,18 @@ describe('a forecast published mid-round (md08: 7 of 9 games played)', () => {
   it('names the state once, in the same words before and after the round is played', () => {
     const { initial, steps } = forecastStatus(md08, upcoming, 'pt');
     expect(initial).toBe(
-      'Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados · próxima previsão depois da jornada 8 (11–12 out.)',
+      'Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados. A próxima sai depois da jornada 8 (11–12 out.).',
     );
     const played = clockValue(initial, steps, Date.parse('2026-10-13T08:00:00Z'));
     expect(played).toBe(
-      'Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados · jornada 8 jogada, nova previsão em preparação',
+      'Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados. Jornada 8 jogada, nova previsão em preparação.',
     );
     // No "Durante" beside "jogada", no "depois da jornada 8" for a round with games to play.
     for (const line of [initial, played]) {
       expect(line).not.toMatch(/Durante|depois da jornada 8 ·|atualizado/);
     }
     expect(forecastStatus(md08, upcoming, 'en').initial).toBe(
-      'Forecast of 11 Oct, with 7 of matchday 8’s 9 games played · next forecast after matchday 8 (11–12 Oct)',
+      'Forecast of 11 Oct, with 7 of matchday 8’s 9 games played. The next one comes after matchday 8 (11–12 Oct).',
     );
   });
 
@@ -95,8 +95,8 @@ describe('one game and the round it belongs to (audit FR3-01, FR3-02, FR3-04)', 
   it('counts a game as played two hours after its kickoff, and says so', () => {
     expect(matchPlayedAt('2026-10-09T17:45:00Z')).toBe('2026-10-09T19:45:00.000Z');
     expect(matchPlayedAt(null)).toBeNull();
-    expect(matchPlayedLine(ts, 'pt')).toBe('Jogo disputado · previsão de 25 set.');
-    expect(matchPlayedLine(ts, 'en')).toBe('Played · forecast of 25 Sept');
+    expect(matchPlayedLine(ts, 'pt')).toBe('Jogo disputado (previsão de 25 set.)');
+    expect(matchPlayedLine(ts, 'en')).toBe('Played (forecast of 25 Sept)');
   });
 
   it('steps from "started" to "played", and not at all for a placeholder kickoff', () => {
@@ -168,13 +168,13 @@ describe('a game of the forecast\'s own round that was postponed (md11: Estoril�
   it('says the round is over but for the postponed game, and never that it was played', () => {
     const status = forecastStatus(md11, upcoming, 'pt');
     expect(status.initial).toBe(
-      'Previsão de 8 nov., com 8 dos 9 jogos da jornada 11 disputados e um adiado · próxima previsão depois da jornada 12 (27–30 nov.)',
+      'Previsão de 8 nov., com 8 dos 9 jogos da jornada 11 disputados e um adiado. A próxima sai depois da jornada 12 (27–30 nov.).',
     );
     // Ten days later the line is the same; it turns only once round 12 is played.
     expect(clockValue(status.initial, status.steps, Date.parse('2026-11-18T23:00:00Z'))).toBe(status.initial);
-    expect(clockValue(status.initial, status.steps, Date.parse('2026-11-30T23:00:00Z'))).toContain('jornada 12 jogada');
+    expect(clockValue(status.initial, status.steps, Date.parse('2026-11-30T23:00:00Z'))).toContain('Jornada 12 jogada');
     expect(forecastStatus(md11, upcoming, 'en').initial).toBe(
-      'Forecast of 8 Nov, with 8 of matchday 11’s 9 games played and one postponed · next forecast after matchday 12 (27–30 Nov)',
+      'Forecast of 8 Nov, with 8 of matchday 11’s 9 games played and one postponed. The next one comes after matchday 12 (27–30 Nov).',
     );
   });
 

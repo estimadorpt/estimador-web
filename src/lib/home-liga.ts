@@ -100,7 +100,7 @@ function game(fixture: UpcomingFixture, stake: ClubStake | null, locale: string,
   return {
     slug: fixture.slug,
     label: matchLabel(teamDisplayName(fixture.home), teamDisplayName(fixture.away)),
-    when: formatKickoffShort(fixture.kickoff, locale, { confirmed: fixture.kickoffConfirmed }).replace(' · ', ', '),
+    when: formatKickoffShort(fixture.kickoff, locale, { confirmed: fixture.kickoffConfirmed }),
     kickoff: fixture.kickoff,
     confirmed: fixture.kickoffConfirmed,
     stake: stake ? stakeSentence(stake, locale) : quiet,

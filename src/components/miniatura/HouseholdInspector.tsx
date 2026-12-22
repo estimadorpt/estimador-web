@@ -51,7 +51,7 @@ export function HouseholdInspector({ household, person, locale, onPerson, onHous
       <Register
         className="mt-3"
         items={[
-          { label: pt ? 'Idade e sexo' : 'Age and sex', value: `${shown.age} · ${info.sex === 'F' ? (pt ? 'mulher' : 'woman') : (pt ? 'homem' : 'man')}` },
+          { label: pt ? 'Idade e sexo' : 'Age and sex', value: `${shown.age}, ${info.sex === 'F' ? (pt ? 'mulher' : 'woman') : (pt ? 'homem' : 'man')}` },
           { label: pt ? 'Escolaridade' : 'Education', value: EDUCATION[locale][info.education] },
           { label: pt ? 'Atividade' : 'Activity', value: ACTIVITY[locale][info.activity] },
           { label: pt ? 'Estado civil' : 'Marital status', value: MARITAL[locale][info.marital] },

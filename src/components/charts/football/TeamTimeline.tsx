@@ -11,7 +11,7 @@ interface TimelinePoint {
   matchday: number;
   /** Percentage, 0–100. */
   value: number;
-  /** The publication, dated: "J2 · 14 ago." (audit FA3-05: md02 held one
+  /** The publication, dated: "J2, 14 ago." (audit FA3-05: md02 held one
    * jornada-2 result, so "Jornada 2" misstated what the point covers). */
   label?: string;
 }

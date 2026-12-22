@@ -303,7 +303,7 @@ export default async function MatchPage({
         // The round and the game's own state; what the forecast had seen is
         // the meta line's, in the hub's words (a static "Jornada em curso"
         // here named the state a third way, review October 2026).
-        eyebrow={`Liga Portugal · ${pt ? "Jornada" : "Matchday"} ${fixture.matchday}${fixture.postponed ? (pt ? " · jogo em atraso" : " · postponed") : ""}${isPlayed ? (pt ? " · jogo disputado" : " · played") : ""}`}
+        eyebrow={`Liga Portugal, ${pt ? "jornada" : "matchday"} ${fixture.matchday}${fixture.postponed ? (pt ? ", jogo em atraso" : ", postponed") : ""}${isPlayed ? (pt ? ", jogo disputado" : ", played") : ""}`}
         title={matchLabel(teamDisplayName(home), teamDisplayName(away))}
         lede={isPlayed
           ? fixture.p_home != null
@@ -501,8 +501,8 @@ export default async function MatchPage({
                   ? [{
                       at: roundPlayedAtIso,
                       value: pt
-                        ? `Jornada ${timing.round} · o que o modelo dava (previsão de ${forecastShort})`
-                        : `Matchday ${timing.round} · what the model gave (forecast of ${forecastShort})`,
+                        ? `Jornada ${timing.round}: o que o modelo dava (previsão de ${forecastShort})`
+                        : `Matchday ${timing.round}: what the model gave (forecast of ${forecastShort})`,
                     }]
                   : []}
               />
@@ -529,7 +529,7 @@ export default async function MatchPage({
                                 ? kickoffSteps(f.kickoff, f.kickoffConfirmed, matchStartedLine(prediction.timestamp, locale), matchPlayedLine(prediction.timestamp, locale))
                                 : []}
                             />
-                            {f.postponed && (pt ? ` · jogo em atraso, jornada ${f.matchday}` : ` · postponed, matchday ${f.matchday}`)}
+                            {f.postponed && (pt ? `, jogo em atraso, jornada ${f.matchday}` : `, postponed, matchday ${f.matchday}`)}
                           </>
                         )}
                       </span>
@@ -538,7 +538,7 @@ export default async function MatchPage({
                       </span>
                       {f.p_home != null && f.p_draw != null && f.p_away != null && (
                         <span className="block text-[11px] tabular-nums text-stone-600">
-                          {teamDisplayName(f.home)} {formatPercent(f.p_home, locale)} · {pt ? "empate" : "draw"} {formatPercent(f.p_draw, locale)} · {teamDisplayName(f.away)} {formatPercent(f.p_away, locale)}
+                          {teamDisplayName(f.home)} {formatPercent(f.p_home, locale)}, {pt ? "empate" : "draw"} {formatPercent(f.p_draw, locale)}, {teamDisplayName(f.away)} {formatPercent(f.p_away, locale)}
                         </span>
                       )}
                     </Link>
@@ -565,8 +565,8 @@ export default async function MatchPage({
               not to the pre-match odds above (audit FA2-10). */}
           {prediction?.timestamp
             ? isPlayed
-              ? ` · ${pt ? "Próximos jogos: previsão de" : "Next fixtures: forecast of"} ${formatLongDate(prediction.timestamp, locale)}`
-              : ` · ${pt ? "previsão de" : "forecast of"} ${formatLongDate(prediction.timestamp, locale)}`
+              ? `. ${pt ? "Próximos jogos: previsão de" : "Next fixtures: forecast of"} ${formatLongDate(prediction.timestamp, locale)}`
+              : `. ${pt ? "Previsão de" : "Forecast of"} ${formatLongDate(prediction.timestamp, locale)}`
             : ""}
         </div></div>
       </section>

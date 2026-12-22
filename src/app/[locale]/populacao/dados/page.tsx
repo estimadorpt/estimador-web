@@ -206,13 +206,13 @@ sha256sum checksums.sha256`;
         measure="wide"
         compact
         back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
-        eyebrow={pt ? `População sintética · dados · versão ${POPULATION_RELEASE}` : `Synthetic population · data · release ${POPULATION_RELEASE}`}
+        eyebrow={pt ? `População sintética, dados, versão ${POPULATION_RELEASE}` : `Synthetic population, data, release ${POPULATION_RELEASE}`}
         title={pt ? 'Os microdados, abertos para uso não comercial' : 'The microdata, open for non-commercial use'}
         lede={pt
           ? 'Os microdados completos estão publicados, com a licença CC BY-NC 4.0. Esta página diz o que contêm, para que servem e para que não servem, como verificar os ficheiros e como citar.'
           : 'The full microdata are published under the CC BY-NC 4.0 licence. This page says what they contain, what they are and are not for, how to verify the files and how to cite them.'}
         actions={pkg && <Action external href={pkg.url} arrow>{pt ? 'Fazer download do pacote completo' : 'Download the full package'}</Action>}
-        meta={pkg && <span>{pkg.name} · {formatBytes(pkg.bytes, locale)} · GitHub</span>}
+        meta={pkg && <span>{pkg.name}, {formatBytes(pkg.bytes, locale)}, GitHub</span>}
       />
       {release && (
         // schema.org Dataset, so dataset search can list the release.

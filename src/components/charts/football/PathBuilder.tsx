@@ -270,7 +270,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
       <div data-scenario-bar className="mt-4 border-t border-ink bg-paper pt-3 pb-4 lg:sticky lg:top-24 lg:mt-0">
         <div aria-live="polite">
           <p className="text-[12px] font-semibold text-graphite">
-            {hasSelections ? `${pt ? "O teu cenário" : "Your scenario"} · ${frameWord}` : `${FrameWord} · ${nowWord}`}
+            {hasSelections ? `${pt ? "O teu cenário" : "Your scenario"}: ${frameWord}` : `${FrameWord}, ${nowWord}`}
           </p>
           <p className="flex items-baseline gap-1.5">
             <span className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatPercent(finalShown, locale)}</span>
@@ -284,8 +284,8 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           <p className="text-xs text-stone-600">
             {hasSelections
               ? pt
-                ? `${formatInteger(pickedPoints(selections), locale)} pontos das tuas escolhas (${nPicked} de ${ordered.length} jogos) · pontos esperados nesses jogos: ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)}`
-                : `${formatInteger(pickedPoints(selections), locale)} points from your picks (${nPicked} of ${ordered.length} games) · expected points in those games: ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)}`
+                ? `${formatInteger(pickedPoints(selections), locale)} pontos das tuas escolhas (${nPicked} de ${ordered.length} jogos); o esperado nesses jogos são ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)}`
+                : `${formatInteger(pickedPoints(selections), locale)} points from your picks (${nPicked} of ${ordered.length} games); the expected total in those games is ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)}`
               : pt
                 ? "Escolhe ganhar (V), empatar (E) ou perder (D) num jogo para ver o que muda."
                 : "Pick win (W), draw (D) or lose (L) in a game to see what changes."}

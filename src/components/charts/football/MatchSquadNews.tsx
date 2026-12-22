@@ -103,10 +103,9 @@ function SideColumn({
           </span>
           {absencesStatus === "current" && side.injurySummary?.share_of_squad != null && (
             <span className="text-[11px] text-stone-500">
-              ·{" "}
               {pt
-                ? `${Math.round(side.injurySummary.share_of_squad * 100)}% do valor do plantel`
-                : `${Math.round(side.injurySummary.share_of_squad * 100)}% of squad value`}
+                ? `(${Math.round(side.injurySummary.share_of_squad * 100)}% do valor do plantel)`
+                : `(${Math.round(side.injurySummary.share_of_squad * 100)}% of squad value)`}
             </span>
           )}
         </div>
@@ -156,8 +155,8 @@ function SideColumn({
         </div>
         <p className="text-[11px] text-stone-500 mb-2 leading-relaxed">
           {pt
-            ? "Só golos por 90 minutos acima do substituto — uma métrica de avançados, não uma classificação geral de qualidade."
-            : "Goals/90 above replacement only — a forwards metric, not a general quality ranking."}
+            ? "Só mede golos por 90 minutos acima do substituto, por isso favorece os avançados."
+            : "Only goals per 90 minutes above replacement, so it favours forwards."}
           {sarCutoffLabel ? ` ${sarCutoffLabel}.` : ""}
         </p>
         {side.topPlayers.length === 0 ? (

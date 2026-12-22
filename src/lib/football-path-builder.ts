@@ -7,13 +7,13 @@
 // probability inside the simulated seasons where the club reaches its target,
 // P(o | T). Bayes' rule turns those into the exact answer for one pick:
 //
-//   P(T | o) = P(o | T) · P(T) / P(o)
+//   P(T | o) = P(o | T), P(T) / P(o)
 //
 // which is the same number the scenario conditionals publish for the next
 // matchday (Benfica beating Vitória in md08: 25,2%, against 22,4% today).
 // Several picks are combined in odds form, one likelihood ratio per pick,
 //
-//   odds(T | picks) = odds(T) · Π P(o | T) / P(o | ¬T),
+//   odds(T | picks) = odds(T), Π P(o | T) / P(o | ¬T),
 //
 // which treats the picked results as independent once the target is known.
 // That is an approximation (the file holds no joint distribution of several

@@ -78,16 +78,16 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
   const t = {
     title: pt ? "Quem está de fora" : "Who is unavailable",
     intro: pt
-      ? `${data.n_out} jogadores indisponíveis em ${data.teams.length} clubes. A barra mostra a fatia do plantel — em valor de mercado — que cada treinador não pode utilizar. É isso, e não o número de lesionados, que diz o tamanho real do problema.`
-      : `${data.n_out} players unavailable across ${data.teams.length} clubs. The bar shows the share of the squad — by market value — that each coach cannot pick. That, not the headcount, is the size of the problem.`,
+      ? `${data.n_out} jogadores indisponíveis em ${data.teams.length} clubes. A barra mostra que parte do plantel, em valor de mercado, cada treinador não pode usar.`
+      : `${data.n_out} players unavailable across ${data.teams.length} clubs. The bar shows what share of the squad, by market value, each coach cannot use.`,
     snapshot: (d: string) =>
       data.basis === "last_game"
         ? pt
-          ? `Baixas no último jogo de cada clube, até ${d} · SofaScore`
-          : `Absences at each club's last game, up to ${d} · SofaScore`
+          ? `Baixas no último jogo de cada clube, até ${d}. Fonte: SofaScore`
+          : `Absences at each club's last game, up to ${d}. Source: SofaScore`
         : pt
-          ? `Dados de ${d} · Transfermarkt`
-          : `As of ${d} · Transfermarkt`,
+          ? `Fonte: Transfermarkt, dados de ${d}`
+          : `Source: Transfermarkt, as of ${d}`,
     outOfSquad: pt ? "do plantel indisponível" : "of squad unavailable",
     back: pt ? "Regresso previsto" : "Expected back",
     noSuspensions: pt
@@ -162,7 +162,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
                 />
               </div>
               <div className="text-[11px] text-stone-500 mb-2 tabular-nums">
-                {t.outOfSquad} · {formatValue(team.value_out_eur, pt)}
+                {t.outOfSquad}, {formatValue(team.value_out_eur, pt)}
               </div>
 
               <ul className="space-y-1.5">
@@ -189,7 +189,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
                             {injuryReasonLabel(p.reason, locale, p.kind)}
                             {p.position && (
                               <span className="text-stone-500">
-                                {" · "}
+                                {", "}
                                 {positionLabel(p.position, locale)}
                               </span>
                             )}

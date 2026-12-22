@@ -91,7 +91,7 @@ export function PresidentialRunoffPairs({
             <span className="text-sm font-bold text-ink tabular-nums">{formatPercent(restProbability)}</span>
           </div>
           <ShareBar width={(restProbability / scaleMax) * 100} tone="bg-stone-400" />
-          <p className="mt-1 text-xs text-graphite">{rest.map(pair => `${pair.candidate_a} ${translations.vs} ${pair.candidate_b} ${formatPercent(pair.probability)}`).join(' · ')}</p>
+          <p className="mt-1 text-xs text-graphite">{rest.map(pair => `${pair.candidate_a} ${translations.vs} ${pair.candidate_b} ${formatPercent(pair.probability)}`).join(', ')}</p>
         </div>
       )}
 

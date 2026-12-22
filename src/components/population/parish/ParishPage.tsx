@@ -65,7 +65,7 @@ type State =
   | { kind: 'ready'; code: string; place: PagePlace; record: ParishRecord; meta: PopulationMeta; target: string | null; nearby: boolean };
 
 
-const EYEBROW: Record<Locale, string> = { pt: 'População sintética · Censos 2021', en: 'Synthetic population · 2021 Census' };
+const EYEBROW: Record<Locale, string> = { pt: 'População sintética, Censos 2021', en: 'Synthetic population, 2021 Census' };
 
 
 /** The code from the address: in production the shell's params say "_", so the URL is the only source. */
@@ -430,7 +430,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
     `${place.name} (${code})`,
     municipalityPhrase(place.municipalityName, locale),
     small ? (pt ? `${formatCount(place.censusPopulation, locale)} residentes (INE)` : `${formatCount(place.censusPopulation, locale)} residents (INE)`) : null,
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
   // The page shows the current release, so a citation says when it was read (PRO2-10).
   const citation = parishCitation({ name: place.name, code, url, accessed: formatDay(lisbonDate(new Date()), locale), locale });
   // Population › region › parish (SP-10). The shell is one page for every

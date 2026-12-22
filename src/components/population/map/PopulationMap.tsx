@@ -952,7 +952,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                       <p className="mt-1 text-sm text-graphite">{t.concelho(readout.parish.municipalityName)}</p>
                       <p className="mt-2 text-sm text-ink">
                         {t.residents}: <span className="fig">{formatCount(readout.parish.censusPopulation, locale)}</span>
-                        <span className="text-graphite"> · {t.ine}</span>
+                        <span className="text-graphite">, {t.ine}</span>
                       </p>
                       <BandLine parish={readout.parish} t={t} locale={locale} note={bandNotes?.[readout.parish.sizeBand] ?? null} />
                     </>
@@ -1023,7 +1023,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                         ? <button type="button" onClick={() => chooseParish(parish.code)} className="min-h-11 text-left text-ink underline underline-offset-4">{parish.name}</button>
                         : <a href={parishHref(parish.code, locale)} className="inline-flex min-h-11 items-center text-ink underline underline-offset-4">{parish.name}</a>}
                       <span className="shrink-0 text-right text-[12px] text-graphite">
-                        {SIZE_BAND_COPY[parish.sizeBand] ? t.band(parish.sizeBand) : ''}{parish.level === 'municipality' ? ` · ${t.fallback}` : ''}
+                        {SIZE_BAND_COPY[parish.sizeBand] ? t.band(parish.sizeBand) : ''}{parish.level === 'municipality' ? `, ${t.fallback}` : ''}
                         <span className="block tabular-nums">{t.residents}: {formatCount(parish.censusPopulation, locale)}</span>
                       </span>
                     </li>

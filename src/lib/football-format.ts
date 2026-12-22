@@ -251,8 +251,8 @@ export function formatShortDate(iso: string | null | undefined, locale: string):
 }
 
 /**
- * A short kickoff for cards and lists, in Lisbon time: "sex. 9 out. ·
- * 18:45" / "Fri 9 Oct · 18:45". An unconfirmed kickoff shows its day only.
+ * A short kickoff for cards and lists, in Lisbon time: "sex. 9 out.,
+ * 18:45" / "Fri 9 Oct, 18:45". An unconfirmed kickoff shows its day only.
  */
 export function formatKickoffShort(
   iso: string | null | undefined,
@@ -266,7 +266,7 @@ export function formatKickoffShort(
   const day = locale === 'en'
     ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: LISBON_TZ }).format(d).replace(/,/g, '')
     : `${PT_WEEKDAYS_SHORT[p.weekday]} ${p.day} ${PT_MONTHS_SHORT[p.month - 1]}`;
-  return confirmed ? `${day} · ${p.time}` : day;
+  return confirmed ? `${day}, ${p.time}` : day;
 }
 
 /**

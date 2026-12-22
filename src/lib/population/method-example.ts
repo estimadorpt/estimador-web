@@ -174,7 +174,7 @@ export function chooseWhole(weights: number[]): number[] {
 
 /**
  * The weights a share `t` of the way along the reweighting: the same tilt with
- * its multipliers scaled by t, w(t) = prior · exp(t · λᵀφ), so t = 0 is the
+ * its multipliers scaled by t, w(t) = prior, exp(t, λᵀφ), so t = 0 is the
  * even start and t = 1 the solution. The animated drawing moves along it.
  */
 export function weightsAt(before: number[], after: number[], t: number): number[] {

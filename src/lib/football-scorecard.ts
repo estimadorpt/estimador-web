@@ -58,12 +58,12 @@ export function verdictSentence(block: ScorecardBlock, locale: string, tLabel: s
   switch (blockVerdict(block)) {
     case 'market_ahead':
       return pt
-        ? `O mercado está à frente, e a diferença sobrevive ao erro padrão (t = ${tLabel}).`
-        : `The market is ahead, and the gap survives its standard error (t = ${tLabel}).`;
+        ? `O mercado está à frente, e a diferença passa de duas vezes o erro padrão (t = ${tLabel}).`
+        : `The market is ahead, and the gap is more than twice its standard error (t = ${tLabel}).`;
     case 'model_ahead':
       return pt
-        ? `O modelo está à frente, e a diferença sobrevive ao erro padrão (t = ${tLabel}).`
-        : `The model is ahead, and the gap survives its standard error (t = ${tLabel}).`;
+        ? `O modelo está à frente, e a diferença passa de duas vezes o erro padrão (t = ${tLabel}).`
+        : `The model is ahead, and the gap is more than twice its standard error (t = ${tLabel}).`;
     case 'tie_model_sign':
       return pt
         ? 'O modelo iguala a linha de fecho: o sinal é favorável, mas dentro do ruído.'

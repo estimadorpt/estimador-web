@@ -871,19 +871,19 @@ export function sourceLine(recipe: PortraitRecipe, locale: Locale, { withCaveat 
     : '';
   const caveat = withCaveat && RECIPE_CAVEAT[recipe] ? `. ${RECIPE_CAVEAT[recipe]![locale]}` : '';
   if (locale === 'pt') {
-    if (provenance === 'derived') return `População sintética v${POPULATION_RELEASE} · derivada da população gerada a partir dos Censos 2021 (INE); não é uma das tabelas usadas no ajuste${caveat}`;
-    if (provenance === 'modelled') return `População sintética v${POPULATION_RELEASE} · modelado: atribuído a cada pessoa por um modelo${recipe === 'income' ? '' : ' da amostra de microdados dos Censos 2021'}; ${MODELLED_ANCHOR[recipe]?.pt ?? 'nenhum quadro de freguesia o fixa'}; média de cinco sorteios${caveat}`;
-    if (provenance === 'tilted') return `População sintética v${POPULATION_RELEASE}, factos dos Censos · atribuídos a cada pessoa por um modelo da amostra de microdados dos Censos 2021 e ajustados, freguesia a freguesia, ${table ?? 'ao quadro do INE'}; média de cinco sorteios${caveat}`;
+    if (provenance === 'derived') return `População sintética v${POPULATION_RELEASE}, derivada da população gerada a partir dos Censos 2021 (INE); não é uma das tabelas usadas no ajuste${caveat}`;
+    if (provenance === 'modelled') return `População sintética v${POPULATION_RELEASE}, modelado: atribuído a cada pessoa por um modelo${recipe === 'income' ? '' : ' da amostra de microdados dos Censos 2021'}; ${MODELLED_ANCHOR[recipe]?.pt ?? 'nenhum quadro de freguesia o fixa'}; média de cinco sorteios${caveat}`;
+    if (provenance === 'tilted') return `População sintética v${POPULATION_RELEASE}, factos dos Censos, atribuídos a cada pessoa por um modelo da amostra de microdados dos Censos 2021 e ajustados, freguesia a freguesia, ${table ?? 'ao quadro do INE'}; média de cinco sorteios${caveat}`;
     return table
-      ? `População sintética v${POPULATION_RELEASE} · grupos de um campo ajustado, freguesia a freguesia, ${table} (Censos 2021)${institutional}${caveat}`
-      : `População sintética v${POPULATION_RELEASE} · grupos de um campo ajustado às tabelas dos Censos 2021 (INE)${institutional}${caveat}`;
+      ? `População sintética v${POPULATION_RELEASE}, grupos de um campo ajustado, freguesia a freguesia, ${table} (Censos 2021)${institutional}${caveat}`
+      : `População sintética v${POPULATION_RELEASE}, grupos de um campo ajustado às tabelas dos Censos 2021 (INE)${institutional}${caveat}`;
   }
-  if (provenance === 'derived') return `Synthetic population v${POPULATION_RELEASE} · derived from the population generated from the 2021 Census (INE); not one of the tables it was fitted to${caveat}`;
-  if (provenance === 'modelled') return `Synthetic population v${POPULATION_RELEASE} · modelled: assigned to each person by a model${recipe === 'income' ? '' : ' of the 2021 Census public-use sample'}; ${MODELLED_ANCHOR[recipe]?.en ?? 'no parish table fixes it'}; mean of five draws${caveat}`;
-  if (provenance === 'tilted') return `Synthetic population v${POPULATION_RELEASE}, census facts · drawn for each person by a model of the 2021 Census public-use sample and tilted, parish by parish, to ${table ?? 'INE’s table'}; mean of five draws${caveat}`;
+  if (provenance === 'derived') return `Synthetic population v${POPULATION_RELEASE}, derived from the population generated from the 2021 Census (INE); not one of the tables it was fitted to${caveat}`;
+  if (provenance === 'modelled') return `Synthetic population v${POPULATION_RELEASE}, modelled: assigned to each person by a model${recipe === 'income' ? '' : ' of the 2021 Census public-use sample'}; ${MODELLED_ANCHOR[recipe]?.en ?? 'no parish table fixes it'}; mean of five draws${caveat}`;
+  if (provenance === 'tilted') return `Synthetic population v${POPULATION_RELEASE}, census facts, drawn for each person by a model of the 2021 Census public-use sample and tilted, parish by parish, to ${table ?? 'INE’s table'}; mean of five draws${caveat}`;
   return table
-    ? `Synthetic population v${POPULATION_RELEASE} · groups of a field fitted, parish by parish, to ${table} (2021 Census)${institutional}${caveat}`
-    : `Synthetic population v${POPULATION_RELEASE} · groups of a field fitted to the 2021 Census tables (INE)${institutional}${caveat}`;
+    ? `Synthetic population v${POPULATION_RELEASE}, groups of a field fitted, parish by parish, to ${table} (2021 Census)${institutional}${caveat}`
+    : `Synthetic population v${POPULATION_RELEASE}, groups of a field fitted to the 2021 Census tables (INE)${institutional}${caveat}`;
 }
 
 export const SUPPRESSED: Text ={ pt: 'Suprimido', en: 'Suppressed' };
@@ -905,8 +905,8 @@ export const HONESTY = {
   },
   /** The generic source line (a chart of several kinds of field, or a national figure). */
   source: {
-    pt: `População sintética v${POPULATION_RELEASE} · a partir dos Censos 2021 (INE)`,
-    en: `Synthetic population v${POPULATION_RELEASE} · from the 2021 Census (INE)`,
+    pt: `População sintética v${POPULATION_RELEASE}, a partir dos Censos 2021 (INE)`,
+    en: `Synthetic population v${POPULATION_RELEASE}, from the 2021 Census (INE)`,
   },
   zero: {
     pt: '«0,0%»: nenhuma pessoa ou agregado gerado nessa categoria, ou tão poucos que a percentagem arredonda para zero.',

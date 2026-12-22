@@ -337,12 +337,12 @@ export function MysteryGame({ locale, meta }: { locale: Locale; meta: Population
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="text-[13px] font-semibold text-ink">
-          {t.dayLabel(day + 1)} · {formatGameDate(date, locale)}
+          {t.dayLabel(day + 1)}, {formatGameDate(date, locale)}
         </p>
         {playing && (
           <div className="flex items-center gap-3">
             <span className="text-sm text-graphite">
-              {t.clueProgress(record.cluesOpened, CLUE_COUNT)}{errors > 0 ? ` · ${t.errorsShort(errors)}` : ''}
+              {t.clueProgress(record.cluesOpened, CLUE_COUNT)}{errors > 0 ? `, ${t.errorsShort(errors)}` : ''}
             </span>
             {/* The clues opened, as square marks on a short ruler: what the score will be. */}
             <span className="flex gap-0.5 border-b border-scale pb-0.5" aria-hidden="true">

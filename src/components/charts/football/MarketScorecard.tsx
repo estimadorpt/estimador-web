@@ -584,8 +584,8 @@ function CheckpointChart({
 
       <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
         {pt
-          ? `Eixo vertical truncado (${num(yLo, 2)} a ${num(yHi, 2)}) para tornar visíveis as diferenças; as diferenças reais são as da faixa inferior. Cada ponto junta os jogos de uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (n = ${perPoint} jogos por ponto)` : ""}, previstos com os resultados até à jornada anterior. Na faixa inferior, uma barra cuja linha de ±${K} erros padrão atravessa o zero é um empate técnico. Com ${cps.length} jornadas, é de esperar que uma ou outra passe os ${K} erros padrão só por acaso: a leitura principal é a dos três cartões, que juntam os jogos todos.`
-          : `Vertical axis truncated (${num(yLo, 2)} to ${num(yHi, 2)}) so the differences are visible; the real differences are the ones in the lower strip. Each point pools one matchday's games across the ${data.n_seasons} seasons${perPoint ? ` (n = ${perPoint} matches per point)` : ""}, forecast with the results up to the previous matchday. In the lower strip, a bar whose ±${K} standard-error line crosses zero is a statistical tie. With ${cps.length} matchdays, one or two are expected to pass ${K} standard errors by chance alone: the main reading is the three cards', which pool every match.`}
+          ? `O eixo vertical começa em ${num(yLo, 2)} e não em zero, para as diferenças se verem. Cada ponto junta os jogos de uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos por ponto)` : ""}. Na faixa de baixo, uma barra cuja linha de ±${K} erros padrão atravessa o zero é um empate técnico. Em ${cps.length} jornadas, uma ou outra passa os ${K} erros padrão só por acaso, por isso conta mais o resultado dos três cartões, que juntam os jogos todos.`
+          : `The vertical axis starts at ${num(yLo, 2)}, not at zero, so that the differences can be seen. Each point pools one matchday’s games across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches per point)` : ""}. In the lower strip, a bar whose ±${K} standard-error line crosses zero is a statistical tie. Over ${cps.length} matchdays one or two pass ${K} standard errors by chance alone, so the three cards, which pool every match, count for more.`}
       </p>
 
       {/* Table view twin: the shared ChartTable (audit A11Y2-06), a named,
@@ -647,7 +647,7 @@ function PhaseTile({
         {signed(block.delta, 4)}
       </p>
       <p className="text-xs text-stone-500 mt-0.5">
-        {pt ? "erro padrão" : "standard error"} {num(block.se, 4)} · n = {block.n}
+        {pt ? "erro padrão" : "standard error"} {num(block.se, 4)}, n = {block.n}
       </p>
       <p className="text-sm text-stone-600 mt-2 leading-snug">{verdict}</p>
     </div>
@@ -712,7 +712,7 @@ function Disagreements({ data, pt, locale }: { data: MarketScorecardData; pt: bo
                 {teamDisplayName(d.away_team)}
               </span>
               <span className="text-xs text-stone-500">
-                {d.season} · {pt ? "jornada" : "matchday"} {d.matchday ?? d.checkpoint}
+                {d.season}, {pt ? "jornada" : "matchday"} {d.matchday ?? d.checkpoint}
               </span>
               <span className="ml-auto">{verdictChip(d.verdict)}</span>
             </div>
@@ -791,8 +791,8 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
         </h2>
         <p className="text-sm text-stone-500 mb-5 max-w-3xl">
           {pt
-            ? `Diferença de RPS entre o modelo e a linha de fecho, jogo a jogo. Negativo = o modelo erra menos. ${data.n} jogos, ${data.n_seasons} épocas.`
-            : `RPS difference between the model and the closing line, match by match. Negative = the model errs less. ${data.n} matches, ${data.n_seasons} seasons.`}
+            ? `Quanto o modelo erra a mais ou a menos do que a linha de fecho, jogo a jogo, medido em RPS. Um valor negativo quer dizer que o modelo erra menos. São ${data.n} jogos de ${data.n_seasons} épocas.`
+            : `How much more or less the model errs than the closing line, match by match, measured in RPS. A negative value means the model errs less. ${data.n} matches from ${data.n_seasons} seasons.`}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
           <PhaseTile
@@ -868,8 +868,8 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
             </dt>
             <dd className="text-stone-600 leading-relaxed">
               {pt
-                ? "O Ranked Probability Score mede quanto uma previsão de vitória-empate-derrota se afasta do que aconteceu, penalizando mais os erros grandes. Zero é uma previsão perfeita; dar 33% a cada resultado dá cerca de 0,23 a 0,24, com a proporção de empates da Liga."
-                : "The Ranked Probability Score measures how far a win-draw-loss forecast lands from what happened, penalising big misses more. Zero is a perfect forecast; putting 33% on each result scores about 0.23 to 0.24, given the Liga's share of draws."}
+                ? "O RPS (Ranked Probability Score) mede a que distância uma previsão de vitória, empate ou derrota ficou do resultado, e os erros grandes pesam mais. Zero é uma previsão perfeita. Dar 33% a cada resultado daria cerca de 0,23 a 0,24 na Liga."
+                : "The RPS (Ranked Probability Score) measures how far a win, draw or loss forecast was from the result, and big misses weigh more. Zero is a perfect forecast. Giving each result 33% would score about 0.23 to 0.24 in this league."}
             </dd>
           </div>
           <div>
@@ -878,8 +878,8 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
             </dt>
             <dd className="text-stone-600 leading-relaxed">
               {pt
-                ? "É o último preço do mercado antes do apito inicial, já sem a margem (método de Shin). A essa hora incorporou tudo: lesões, onzes, castigos, e o dinheiro de quem sabe mais do que nós."
-                : "It is the market's last price before kick-off, with the margin stripped out (Shin's method). By then it has absorbed everything: injuries, line-ups, suspensions, and the money of people who know more than we do."}
+                ? "É o último preço das casas de apostas antes do apito inicial, já sem a margem delas (retirada pelo método de Shin). A essa hora já se conhecem os onzes, as lesões e os castigos."
+                : "It is the bookmakers’ last price before kick-off, without their margin (removed with Shin’s method). By then the line-ups, injuries and suspensions are known."}
             </dd>
           </div>
           <div>
@@ -888,8 +888,8 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
             </dt>
             <dd className="text-stone-600 leading-relaxed">
               {pt
-                ? "A linha de fecho é o consenso de milhares de apostadores com dinheiro em risco, e é o padrão contra o qual qualquer modelo se mede."
-                : "The closing line is the consensus of thousands of bettors with money at stake, and it is the benchmark any model is measured against."}
+                ? "A linha de fecho junta o que sabem milhares de apostadores com dinheiro em jogo."
+                : "The closing line gathers what thousands of bettors with money at stake know."}
               {openLine ? ` ${openLine}` : ""}
             </dd>
           </div>
@@ -906,8 +906,8 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
         </h2>
         <p className="text-sm text-stone-500 mb-4 max-w-3xl">
           {pt
-            ? "Modelo e mercado quase sempre veem o mesmo jogo. Estes são os casos em que não viram."
-            : "Model and market almost always see the same match. These are the cases where they did not."}
+            ? "São os jogos em que o modelo e o mercado apontavam favoritos diferentes."
+            : "These are the matches where model and market named different favourites."}
         </p>
         <Disagreements data={data} pt={pt} locale={locale} />
       </section>

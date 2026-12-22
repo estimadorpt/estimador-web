@@ -117,8 +117,8 @@ const COPY = {
       model: "O modelo ficou mais perto",
       level: "Igual ao modelo",
       unpicked: "Não conta",
-      played: "Jogado · resultado por publicar",
-      toPlay: (when: string) => (when ? `Por jogar · ${when}` : "Por jogar"),
+      played: "Jogado, resultado por publicar",
+      toPlay: (when: string) => (when ? `Por jogar, ${when}` : "Por jogar"),
     },
     share: (md: number, c: number, n: number) => `Contra o Modelo, jornada ${md}: mais perto do que o modelo em ${c} de ${n} ${PLURAL(n, "jogo", "jogos")}.`,
     copy: "Copiar",
@@ -169,8 +169,8 @@ const COPY = {
       model: "The model was closer",
       level: "Level with the model",
       unpicked: "Not counted",
-      played: "Played · result to come",
-      toPlay: (when: string) => (when ? `To play · ${when}` : "To play"),
+      played: "Played, result to come",
+      toPlay: (when: string) => (when ? `To play, ${when}` : "To play"),
     },
     share: (md: number, c: number, n: number) => `Beat the Model, matchday ${md}: closer than the model in ${c} of ${n} ${PLURAL(n, "game", "games")}.`,
     copy: "Copy",
@@ -457,7 +457,7 @@ function GamePicker({
         {when && (
           <p className="text-[12.5px] text-graphite">
             {when}
-            {!confirmed && (locale === "pt" ? " · horário por confirmar" : " · kickoff to be confirmed")}
+            {!confirmed && (locale === "pt" ? ", horário por confirmar" : ", kickoff to be confirmed")}
           </p>
         )}
       </div>

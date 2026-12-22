@@ -49,11 +49,11 @@ export interface ShareFact {
 }
 
 export interface ShareCardModel {
-  /** The section, in sentence case: "População sintética · Censos 2021". */
+  /** The section, in sentence case: "População sintética, Censos 2021". */
   eyebrow: string;
   /** The parish's name, as the page's h1 gives it. */
   title: string;
-  /** "Águeda · Aveiro". */
+  /** "Águeda, Aveiro". */
   place: string;
   facts: ShareFact[];
   /** "Valores do concelho de Águeda" when any fact is the município's. */
@@ -159,9 +159,9 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
         : `${SIZE_BAND_COPY[band].label.en} (INE), the parish’s own figures.`))
     : null;
   return {
-    eyebrow: locale === 'pt' ? 'População sintética · Censos 2021' : 'Synthetic population · 2021 Census',
+    eyebrow: locale === 'pt' ? 'População sintética, Censos 2021' : 'Synthetic population, 2021 Census',
     title: name,
-    place: [municipalityName, regionLabel].filter(Boolean).join(' · '),
+    place: [municipalityName, regionLabel].filter(Boolean).join(', '),
     facts,
     scopeNote: anyFallback
       ? (locale === 'pt' ? `Valores do concelho de ${fallbackName}, que inclui esta freguesia.` : `Figures for ${fallbackName} municipality, which includes this parish.`)
@@ -170,12 +170,12 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
     honesty: HONESTY.synthetic[locale],
     runNote: locale === 'pt' ? 'Uma corrida do modelo, sem margem' : 'One model run, no margin',
     attribution: locale === 'pt'
-      ? `${SHORT_ATTRIBUTION.pt} · atribuição completa em estimador.pt/pt/populacao/dados`
-      : `${SHORT_ATTRIBUTION.en} · full attribution at estimador.pt/en/populacao/dados`,
+      ? `${SHORT_ATTRIBUTION.pt}, atribuição completa em estimador.pt/pt/populacao/dados`
+      : `${SHORT_ATTRIBUTION.en}, full attribution at estimador.pt/en/populacao/dados`,
     // The release's date, worded as a version's date, not a publication day (FR3-09, PRO3-06).
     footer: locale === 'pt'
-      ? `População sintética v${POPULATION_RELEASE} de ${shortDate(published, locale)} · ${url ? bareUrl(url) : 'estimador.pt'}`
-      : `Synthetic population v${POPULATION_RELEASE} of ${shortDate(published, locale)} · ${url ? bareUrl(url) : 'estimador.pt'}`,
+      ? `População sintética v${POPULATION_RELEASE} de ${shortDate(published, locale)}, ${url ? bareUrl(url) : 'estimador.pt'}`
+      : `Synthetic population v${POPULATION_RELEASE} of ${shortDate(published, locale)}, ${url ? bareUrl(url) : 'estimador.pt'}`,
     fileName: `estimador-${record.code.toLowerCase()}-${slug(name) || 'freguesia'}.png`,
   };
 }

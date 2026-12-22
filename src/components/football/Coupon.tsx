@@ -79,11 +79,11 @@ export function Coupon({ fixtures, locale, forecastTimestamp, columns = 1 }: {
                       <ClockSwitch
                         initial={<>
                           {when || (pt ? `Jornada ${g.matchday}` : `Matchday ${g.matchday}`)}
-                          {when && !g.kickoffConfirmed && (pt ? ' · horário por confirmar' : ' · kickoff to be confirmed')}
+                          {when && !g.kickoffConfirmed && (pt ? ', horário por confirmar' : ', kickoff to be confirmed')}
                         </>}
                         steps={kickoffSteps(g.kickoff, g.kickoffConfirmed, matchStartedLine(forecastTimestamp, locale), matchPlayedLine(forecastTimestamp, locale))}
                       />
-                      {g.postponed ? (pt ? ` · jogo em atraso, jornada ${g.matchday}` : ` · postponed, matchday ${g.matchday}`) : ''}
+                      {g.postponed ? (pt ? `, jogo em atraso, jornada ${g.matchday}` : `, postponed, matchday ${g.matchday}`) : ''}
                     </>
                   )}
                 </span>

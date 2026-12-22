@@ -8,7 +8,7 @@ import type { Locale } from '@/lib/population/labels';
 import { clueOrdinal, errorsPhrase } from '@/lib/population/game';
 
 const pt = {
-  heroEyebrow: 'População · jogo diário',
+  heroEyebrow: 'População, jogo diário',
   heroTitle: 'Qual destas é a freguesia misteriosa?',
   heroLede: 'Todos os dias, quatro freguesias e as pistas de uma delas: os números da sua população sintética. Descobre qual é com o menor número de pistas.',
   heroMeta: 'Quatro freguesias novas à meia-noite, hora de Lisboa',
@@ -63,7 +63,7 @@ const pt = {
   locatorRuledOut: 'Não é esta',
   locatorKey: 'Os números seguem a lista.',
 
-  wonKicker: (clue: number, errors: number) => `Acertaste ${clueOrdinal(clue, 'pt')} · ${errorsPhrase(errors, 'pt')}`,
+  wonKicker: (clue: number, errors: number) => `Acertaste ${clueOrdinal(clue, 'pt')}, ${errorsPhrase(errors, 'pt')}`,
   revealHeading: 'Que freguesia era?',
   residents: 'Residentes (INE, Censos 2021)',
   seePortrait: 'Ver o retrato da freguesia',
@@ -95,7 +95,7 @@ const pt = {
 type Copy = typeof pt;
 
 const en: Copy = {
-  heroEyebrow: 'Population · daily game',
+  heroEyebrow: 'Population, daily game',
   heroTitle: 'Which of these is the mystery parish?',
   heroLede: 'Every day, four parishes and the clues to one of them: the figures of its synthetic population. Work out which it is with as few clues as you can.',
   heroMeta: 'Four new parishes at midnight, Lisbon time',
@@ -150,7 +150,7 @@ const en: Copy = {
   locatorRuledOut: 'Not this one',
   locatorKey: 'The numbers follow the list.',
 
-  wonKicker: (clue: number, errors: number) => `Got it ${clueOrdinal(clue, 'en')} · ${errorsPhrase(errors, 'en')}`,
+  wonKicker: (clue: number, errors: number) => `Got it ${clueOrdinal(clue, 'en')}, ${errorsPhrase(errors, 'en')}`,
   revealHeading: 'Which parish was it?',
   residents: 'Residents (INE, 2021 Census)',
   seePortrait: 'See the parish portrait',

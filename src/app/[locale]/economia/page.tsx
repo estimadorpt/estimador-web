@@ -284,7 +284,7 @@ export default async function EconomiaPage({
             conclusion and the question-led paths above. The health score is
             not visually promoted above the facts it summarises. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* 1 · health score */}
+          {/* 1, health score */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.health_score) ? (
               <HealthScoreTile data={tiles.health_score} locale={locale} />
@@ -297,7 +297,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 2 · pulse (anchored) */}
+          {/* 2, pulse (anchored) */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.pulse) ? (
               <PulseTile data={tiles.pulse} locale={locale} asOf={data.as_of ?? data.vintage_date} />
@@ -310,7 +310,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 3 · annual outlook — the editorial centerpiece */}
+          {/* 3, annual outlook — the editorial centerpiece */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.annual_outlook) ? (
               <AnnualOutlookTile data={tiles.annual_outlook} locale={locale} />
@@ -323,7 +323,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 4 · contributions */}
+          {/* 4, contributions */}
           <div>
             {isTileAvailable(tiles.contributions) ? (
               <ContributionsTile data={tiles.contributions} locale={locale} />
@@ -336,7 +336,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 5 · labour market */}
+          {/* 5, labour market */}
           <div>
             {isTileAvailable(tiles.labour) ? (
               <LabourTile data={tiles.labour} locale={locale} />
@@ -349,7 +349,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 5b · inflation (PR-1 gated official-data tracker) */}
+          {/* 5b, inflation (PR-1 gated official-data tracker) */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.inflation) ? (
               <InflationTile data={tiles.inflation} locale={locale} />
@@ -362,7 +362,7 @@ export default async function EconomiaPage({
             ) : null}
           </div>
 
-          {/* 6 · recession */}
+          {/* 6, recession */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.recession) ? (
               <RecessionTile data={tiles.recession} locale={locale} />
@@ -375,7 +375,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 7 · growth at risk */}
+          {/* 7, growth at risk */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.growth_at_risk) ? (
               <GrowthAtRiskTile data={tiles.growth_at_risk} locale={locale} />
@@ -388,7 +388,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 8 · official quarterly (demoted) */}
+          {/* 8, official quarterly (demoted) */}
           <div>
             {isTileAvailable(tiles.official_quarterly) ? (
               <OfficialQuarterlyTile data={tiles.official_quarterly} locale={locale} />
@@ -401,7 +401,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 9 · track record */}
+          {/* 9, track record */}
           <div>
             {isTileAvailable(tiles.track_record) ? (
               <TrackRecordTile data={tiles.track_record} locale={locale} />

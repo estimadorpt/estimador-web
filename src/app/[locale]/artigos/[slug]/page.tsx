@@ -120,7 +120,7 @@ export default async function MDXArticlePage({ params }: MDXArticlePageProps) {
             eyebrow={
               <>
                 {t(article.kind === 'nota' ? 'articles.kindNota' : 'articles.kindExplicador')}
-                {' · '}
+                {', '}
                 <time dateTime={article.date}>{dateFormat.format(new Date(article.date))}</time>
               </>
             }
@@ -129,12 +129,12 @@ export default async function MDXArticlePage({ params }: MDXArticlePageProps) {
             meta={
               <>
                 <span>
-                  {t('articles.by')} {article.author} · {article.readTime} {t('articles.readTimeSuffix')}
+                  {t('articles.by')} {article.author}, {article.readTime} {t('articles.readTimeSuffix')}
                   {/* A revised piece says so on its face. Silent edits are how a
                       dated archive quietly stops being an archive. */}
                   {article.updated && (
                     <>
-                      {' · '}
+                      {', '}
                       {t('articles.updated')} <time dateTime={article.updated}>{dateFormat.format(new Date(article.updated))}</time>
                     </>
                   )}

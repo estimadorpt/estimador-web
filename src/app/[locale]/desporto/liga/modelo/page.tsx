@@ -73,8 +73,8 @@ function summary(
       ? `Modelo vs linha de fecho do mercado, ${formatInteger(sc.n, locale)} jogos: ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`
       : `Model vs the market's closing line, ${formatInteger(sc.n, locale)} matches: ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`,
     footnote: pt
-      ? `Avaliação em ${formatInteger(sc.n, locale)} jogos: ${sc.n_seasons} épocas (${range}) × ${mds.length} jornadas (${gamesOfMatchdays(mds, locale)}). Para prever cada jornada, o modelo é ajustado apenas com os jogos disputados até à jornada anterior, sem ver o futuro. As probabilidades do mercado derivam das cotações de fecho publicadas pela football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", com a margem retirada pelo método de Shin" : ""}. Avaliação gerada a ${formatLongDate(sc.generated_at, locale)}.`
-      : `Evaluated on ${formatInteger(sc.n, locale)} matches: ${sc.n_seasons} seasons (${range}) × ${mds.length} matchdays (${gamesOfMatchdays(mds, locale)}). To forecast each matchday, the model is fitted only on the matches played up to the one before, without seeing the future. Market probabilities are derived from closing odds published by football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", with the margin removed using Shin's method" : ""}. Evaluation generated on ${formatLongDate(sc.generated_at, locale)}.`,
+      ? `Avaliação em ${formatInteger(sc.n, locale)} jogos: ${sc.n_seasons} épocas (${range}) × ${mds.length} jornadas (${gamesOfMatchdays(mds, locale)}). Para prever cada jornada, o modelo só usa os jogos disputados até à anterior. As probabilidades do mercado são calculadas a partir das cotações de fecho publicadas pela football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", com a margem retirada pelo método de Shin" : ""}. Avaliação gerada a ${formatLongDate(sc.generated_at, locale)}.`
+      : `Evaluated on ${formatInteger(sc.n, locale)} matches: ${sc.n_seasons} seasons (${range}) × ${mds.length} matchdays (${gamesOfMatchdays(mds, locale)}). To forecast each matchday, the model uses only the matches played up to the one before. Market probabilities are calculated from the closing odds published by football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", with the margin removed using Shin's method" : ""}. Evaluation generated on ${formatLongDate(sc.generated_at, locale)}.`,
     // The evaluation is retrospective and not independent of the model's
     // choice (audit MR2-V01, FRESH-V1).
     selection: selectionCaveat(CURRENT_LIGA_SEASON, locale),
@@ -88,19 +88,19 @@ const copy = {
     back: "Liga Portugal",
     kicker: "Avaliação do modelo",
     standfirstA:
-      "Há uma pergunta a que qualquer modelo de futebol tem de responder antes de merecer atenção: é melhor do que a previsão implícita no mercado? A linha de fecho, o consenso do mercado imediatamente antes do apito inicial, é o padrão de referência em previsão desportiva, e fomos medir-nos contra ela. Não publicamos cotações nem sugestões de aposta: o mercado aparece aqui apenas como termo de comparação.",
+      "Comparamos as nossas previsões com as do mercado: as probabilidades que as casas de apostas davam a cada jogo mesmo antes do apito inicial, a chamada linha de fecho. É a referência mais difícil de bater nas previsões de futebol. Não publicamos cotações nem sugestões de aposta.",
     caveat:
-      "Escrevemos isto com as barras de erro à vista: uma diferença menor do que duas vezes o seu erro padrão é compatível com um empate técnico, e lemo-la como tal.",
+      "Uma diferença menor do que duas vezes o seu erro padrão pode ser só acaso. Nesse caso dizemos que é um empate técnico.",
     unavailable: "Dados de avaliação indisponíveis.",
     evaluated: "Modelo avaliado",
-    footnoteTitle: "A letra pequena",
+    footnoteTitle: "Como fizemos esta avaliação",
     methodology: "Como funciona o modelo",
     // The title-calibration finding, as the methodology heads it; the label
     // stands in if a re-run of the assessment no longer supports it.
     calibrationFinding: "Quem lidera ganha o título mais vezes do que o modelo diz",
     calibrationTitle: "Calibração das probabilidades de título",
     calibrationScope:
-      "Esta página avalia uma coisa: a previsão de vitória, empate ou derrota de cada jogo da jornada seguinte. As probabilidades de título e de despromoção são outra pergunta, e verificamo-las à parte.",
+      "A comparação com o mercado só diz respeito a cada jogo: vitória, empate ou derrota. As probabilidades de título e de despromoção têm de ser verificadas de outra forma.",
     pointsTitle: "Calibração dos intervalos de pontos",
   },
   en: {
@@ -109,17 +109,17 @@ const copy = {
     back: "Liga Portugal",
     kicker: "Model evaluation",
     standfirstA:
-      "There is one question any football model has to answer before it deserves attention: is it better than the forecast implied by the market? The closing line, the market consensus immediately before kick-off, is the reference standard in sports forecasting, and we measured ourselves against it. We publish no odds and no betting advice: the market appears here purely as a yardstick.",
+      "We compare our forecasts with the market’s: the chances the bookmakers gave each match just before kick-off, known as the closing line. It is the hardest benchmark to beat in football forecasting. We publish no odds and no betting advice.",
     caveat:
-      "We write this with the error bars in plain sight: a gap smaller than twice its standard error is consistent with a tie, and we read it as one.",
+      "A gap smaller than twice its standard error can be chance alone. When that happens, we call it a statistical tie.",
     unavailable: "Evaluation data unavailable.",
     evaluated: "Model evaluated",
-    footnoteTitle: "The small print",
+    footnoteTitle: "How we ran this evaluation",
     methodology: "How the model works",
     calibrationFinding: "Leaders win the title more often than the model says",
     calibrationTitle: "Calibration of the title probabilities",
     calibrationScope:
-      "This page evaluates one thing: the win, draw or loss forecast for each game of the next matchday. Title and relegation probabilities are a different question, and we check them separately.",
+      "The comparison with the market only concerns single matches: win, draw or loss. The title and relegation chances have to be checked in another way.",
     pointsTitle: "Calibration of the points ranges",
   },
 } as const;

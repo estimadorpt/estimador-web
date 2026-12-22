@@ -94,7 +94,7 @@ export function SeatChart({ data, stats: provided, seatsLabel, tableCaption }: S
   return (
     <div className="w-full">
       <div ref={containerRef} className="overflow-x-auto" />
-      <ChartTable caption={tableCaption ?? `${xLabel} · ${pt ? "por partido" : "by party"}`} columns={[pt ? "Partido" : "Party", "P10", "P25", pt ? "Média" : "Mean", "P75", "P90"]} rows={stats.map(s => [name(s.party), s.p10, s.p25, s.mean, s.p75, s.p90])} />
+      <ChartTable caption={tableCaption ?? `${xLabel}, ${pt ? "por partido" : "by party"}`} columns={[pt ? "Partido" : "Party", "P10", "P25", pt ? "Média" : "Mean", "P75", "P90"]} rows={stats.map(s => [name(s.party), s.p10, s.p25, s.mean, s.p75, s.p90])} />
     </div>
   );
 }

@@ -56,24 +56,24 @@ const copy = {
     kicker: "Revisão da época",
     unavailable: "Dados da época 2025-26 indisponíveis.",
     standfirstA:
-      "O FC Porto foi campeão da Liga Portugal 2025-26 com 88 pontos: 28 vitórias, quatro empates, duas derrotas. Atrás dele ficaram duas equipas com histórias estranhas. O Sporting marcou 89 golos — mais 23 do que o campeão — e fechou a época com a melhor diferença de golos da liga, +65, para terminar a seis pontos. O Benfica atravessou 34 jornadas sem perder um único jogo e ficou em terceiro, com 11 empates a pesar mais do que qualquer derrota.",
+      "O FC Porto foi campeão da Liga Portugal 2025-26 com 88 pontos: 28 vitórias, quatro empates e duas derrotas. O Sporting marcou 89 golos, mais 23 do que o campeão, teve a melhor diferença de golos da Liga (+65) e ficou a seis pontos. O Benfica fez as 34 jornadas sem perder um jogo e ficou em terceiro, com 11 empates.",
     standfirstB:
-      "Em baixo, o Tondela e o AVS desceram. Esta página junta três coisas: a classificação final, o que o xG diz sobre a qualidade das oportunidades de cada equipa, e o que o modelo anterior dizia ao longo da época — incluindo o que disse mal.",
+      "O Tondela e o AVS desceram. Esta página mostra a classificação final, a qualidade das oportunidades de cada equipa medida pelo xG e o que o modelo anterior foi prevendo ao longo da época, com os erros que fez.",
     tableTitle: "Classificação final",
     tableIntro:
       "Os 306 jogos da época, com os pontos esperados (xPts) calculados a partir do xG de cada jogo. A última coluna é a diferença entre os pontos reais e os esperados.",
     luckTitle: "Pontos acima e abaixo do xG",
     luckIntro:
-      "Para cada jogo, o xG das duas equipas é convertido em probabilidades de vitória, empate e derrota, e daí em pontos esperados. Somando a época inteira, mostra quem fez mais ou menos pontos do que as oportunidades sugeriam, uma diferença que mistura finalização, guarda-redes e acaso.",
+      "Em cada jogo, o xG das duas equipas dá uma probabilidade de vitória, empate e derrota, e daí os pontos esperados. A soma da época mostra quem fez mais ou menos pontos do que as oportunidades sugeriam.",
     luckNote:
-      "Pts − xPts não é uma separação limpa entre sorte e talento: mistura a eficácia de quem remata, as defesas do guarda-redes e o acaso. Finalizar bem é uma competência; a questão é quanto dela se repete no ano seguinte.",
+      "A diferença junta três coisas que não sabemos separar: a eficácia de quem remata, as defesas do guarda-redes e o acaso. Também não sabemos quanto dela se repete no ano seguinte.",
     raceTitle: "A corrida ao título, jornada a jornada",
     raceIntro:
       "A probabilidade de título que o modelo anterior atribuiu em cada previsão, cada uma com 50 mil épocas simuladas.",
-    reportTitle: "O boletim do modelo",
-    reportIntro: "A parte que interessa: o modelo acertou no quê, e falhou no quê.",
+    reportTitle: "O que o modelo acertou e errou",
+    reportIntro: "As previsões do modelo anterior, comparadas com o que aconteceu.",
     wrongTitle: "Onde falhámos",
-    creditsTitle: "A letra pequena",
+    creditsTitle: "Notas e fontes",
     methodology: "Como funciona o modelo",
     current: "Ver a época atual",
     data: "Dados abertos",
@@ -87,24 +87,24 @@ const copy = {
     kicker: "Season review",
     unavailable: "2025-26 season data unavailable.",
     standfirstA:
-      "FC Porto won Liga Portugal 2025-26 with 88 points: 28 wins, four draws, two defeats. Behind them sat two teams with strange seasons. Sporting scored 89 goals — 23 more than the champions — and finished with the best goal difference in the league, +65, six points back. Benfica went all 34 matchdays without losing once and finished third, 11 draws costing them more than any defeat could have.",
+      "FC Porto won Liga Portugal 2025-26 with 88 points: 28 wins, four draws and two defeats. Sporting scored 89 goals, 23 more than the champions, had the best goal difference in the league (+65) and finished six points back. Benfica went all 34 matchdays without losing and finished third, with 11 draws.",
     standfirstB:
-      "At the bottom, Tondela and AVS went down. This page puts together three things: the final table, what xG says about the quality of each side's chances, and what the previous model was saying through the season — including what it got wrong.",
+      "Tondela and AVS went down. This page shows the final table, the quality of each side’s chances as measured by xG, and what the previous model forecast through the season, mistakes included.",
     tableTitle: "Final table",
     tableIntro:
       "All 306 matches, with expected points (xPts) computed from each match's xG. The last column is the gap between real and expected points.",
     luckTitle: "Points above and below xG",
     luckIntro:
-      "For every match, both teams' xG is turned into win, draw and loss probabilities, and from there into expected points. Summed over the season, it shows who took more or fewer points than their chances suggested, a gap that mixes finishing, goalkeeping and chance.",
+      "In each match, the two teams’ xG gives a probability of a win, a draw and a loss, and from there the expected points. The season’s total shows who took more or fewer points than their chances suggested.",
     luckNote:
-      "Pts − xPts is not a clean split between luck and skill: it mixes finishing, goalkeeping and chance. Finishing well is a skill; the open question is how much of it repeats next year.",
+      "The gap combines three things we cannot separate: how well a team finishes, the goalkeeper’s saves and chance. Nor do we know how much of it repeats the following year.",
     raceTitle: "The title race, matchday by matchday",
     raceIntro:
       "The championship probability the previous model assigned at each forecast, each one 50,000 simulated seasons.",
-    reportTitle: "The model's report card",
-    reportIntro: "The part that matters: what the model got right, and what it got wrong.",
+    reportTitle: "What the model got right and wrong",
+    reportIntro: "The previous model’s forecasts, compared with what happened.",
     wrongTitle: "Where we were wrong",
-    creditsTitle: "The small print",
+    creditsTitle: "Notes and sources",
     methodology: "How the model works",
     current: "See the current season",
     data: "Open data",
@@ -261,8 +261,8 @@ export default async function SeasonReviewPage({
             {
               value: `${review.table[1].gf}`,
               label: pt
-                ? `golos do ${teamDisplayName(review.table[1].team)}, o melhor ataque — em segundo`
-                : `goals for ${teamDisplayName(review.table[1].team)}, the best attack — in second`,
+                ? `golos do ${teamDisplayName(review.table[1].team)}, o melhor ataque, que ficou em segundo`
+                : `goals for ${teamDisplayName(review.table[1].team)}, the best attack, who finished second`,
             },
             {
               value: `${review.table[2].drawn}`,
@@ -308,7 +308,7 @@ export default async function SeasonReviewPage({
                   <>
                     O <strong>{teamDisplayName(luckiest.team)}</strong> fez{" "}
                     {luckiest.points} pontos com um xG que valia{" "}
-                    {nf(luckiest.xpts)} — <strong>{nf(luckiest.delta)}</strong> acima do
+                    {nf(luckiest.xpts)}: <strong>{nf(luckiest.delta)}</strong> acima do
                     esperado, a maior diferença da liga.{" "}
                     {xgLeaders.length === 2 && Math.abs(xgLeaders[0].xpts - xgLeaders[1].xpts) < 3
                       ? <>Pelo xG, o {teamDisplayName(xgLeaders[0].team)} e o {teamDisplayName(xgLeaders[1].team)} ficavam praticamente empatados ({nf(xgLeaders[0].xpts)} e {nf(xgLeaders[1].xpts)}).</>
@@ -318,7 +318,7 @@ export default async function SeasonReviewPage({
                 ) : (
                   <>
                     <strong>{teamDisplayName(luckiest.team)}</strong> took{" "}
-                    {luckiest.points} points from an xG worth {nf(luckiest.xpts)} —{" "}
+                    {luckiest.points} points from an xG worth {nf(luckiest.xpts)}:{" "}
                     <strong>{nf(luckiest.delta)}</strong> above expectation, the largest
                     gap in the league.{" "}
                     {xgLeaders.length === 2 && Math.abs(xgLeaders[0].xpts - xgLeaders[1].xpts) < 3
@@ -337,18 +337,17 @@ export default async function SeasonReviewPage({
                 {pt ? (
                   <>
                     O <strong>{teamDisplayName(unluckiest.team)}</strong> desceu com{" "}
-                    {unluckiest.points} pontos. O xG dava-lhe {nf(unluckiest.xpts)} —{" "}
-                    {unluckiest.xpts_pos}.º lugar. Marcou {unluckiest.gf} golos a partir
-                    de oportunidades que valiam {nf(unluckiest.xgf)}: a pior finalização
-                    da liga, e a diferença entre a manutenção e a descida.
+                    {unluckiest.points} pontos. O xG dava-lhe {nf(unluckiest.xpts)}, o que chegava para o{" "}
+                    {unluckiest.xpts_pos}.º lugar. Marcou {unluckiest.gf} golos em
+                    oportunidades que valiam {nf(unluckiest.xgf)}, a pior finalização
+                    da Liga.
                   </>
                 ) : (
                   <>
                     <strong>{teamDisplayName(unluckiest.team)}</strong> went down on{" "}
-                    {unluckiest.points} points. xG gave them {nf(unluckiest.xpts)} —{" "}
+                    {unluckiest.points} points. xG gave them {nf(unluckiest.xpts)}, good enough for{" "}
                     {unluckiest.xpts_pos}th place. They scored {unluckiest.gf} goals from
-                    chances worth {nf(unluckiest.xgf)}: the worst finishing in the league,
-                    and the difference between staying up and going down.
+                    chances worth {nf(unluckiest.xgf)}, the worst finishing in the league.
                   </>
                 )}
               </p>
@@ -361,16 +360,16 @@ export default async function SeasonReviewPage({
                 {pt ? (
                   <>
                     O <strong>{teamDisplayName(bestFinishing.team)}</strong> marcou{" "}
-                    {bestFinishing.gf} golos a partir de {nf(bestFinishing.xgf)} de xG —{" "}
-                    <strong>{formatSigned(bestFinishing.finishing, locale)}</strong> golos acima do esperado. Não
-                    chegou: o título decidiu-se em vitórias, e o Porto ganhou mais três.
+                    {bestFinishing.gf} golos a partir de {nf(bestFinishing.xgf)} de xG,{" "}
+                    <strong>{formatSigned(bestFinishing.finishing, locale)}</strong> golos face ao esperado. Ficou em
+                    segundo: o Porto ganhou mais três jogos.
                   </>
                 ) : (
                   <>
                     <strong>{teamDisplayName(bestFinishing.team)}</strong> scored{" "}
-                    {bestFinishing.gf} goals from {nf(bestFinishing.xgf)} xG —{" "}
-                    <strong>{formatSigned(bestFinishing.finishing, locale)}</strong> goals above expectation. It was
-                    not enough: the title turned on wins, and Porto took three more.
+                    {bestFinishing.gf} goals from {nf(bestFinishing.xgf)} xG,{" "}
+                    <strong>{formatSigned(bestFinishing.finishing, locale)}</strong> goals against expectation. They
+                    finished second: Porto won three more matches.
                   </>
                 )}
               </p>
@@ -454,44 +453,40 @@ export default async function SeasonReviewPage({
                 {pt ? (
                   <>
                     <p>
-                      O erro mais consistente foi o Arouca. Na previsão reconstituída
+                      O maior erro foi com o Arouca. Na previsão reconstituída
                       da jornada 16, o modelo projetava-o para 29,6 pontos finais e dava-lhe 33% de probabilidade
-                      de descer; acabou com 42 pontos, em nono. Doze pontos de erro numa
-                      única equipa — o maior da época — e um alarme de descida que nunca
-                      se justificou.
+                      de descer. Acabou com 42 pontos, em nono: um erro de 12 pontos, o maior
+                      da época.
                     </p>
                     <p>
-                      O modelo também foi sistematicamente pessimista com o AVS: mesmo na
-                      última previsão dava-lhe 15,6 pontos, e o AVS fez 21. Descer, desceu
-                      — mas o modelo tinha-o como praticamente certo desde a previsão
-                      reconstituída da jornada 8, uma confiança que uma só época não chega para justificar.
+                      Com o AVS foi sempre pessimista: na última previsão dava-lhe 15,6 pontos
+                      e o AVS fez 21. A equipa desceu, mas o modelo já dava a descida como
+                      praticamente certa na previsão reconstituída da jornada 8, cedo demais para
+                      tanta certeza.
                     </p>
                     <p>
-                      E há a tensão que esta página não resolve: o modelo lê resultados, e
-                      os resultados diziam que o Porto era a melhor equipa. O xG diz que a
-                      melhor equipa foi o Sporting. Ambos podem estar certos — só não ao
-                      mesmo tempo.
+                      O modelo aprendia só com os resultados, que punham o Porto como a melhor
+                      equipa. O xG punha o Sporting à frente. Esta página não decide qual dos
+                      dois tem razão.
                     </p>
                   </>
                 ) : (
                   <>
                     <p>
-                      The most persistent error was Arouca. In the reconstructed
+                      The largest error was on Arouca. In the reconstructed
                       matchday 16 forecast, the model projected them to finish on 29.6 points and gave them a 33% chance
-                      of relegation; they finished on 42, in ninth. Twelve points of error
-                      on a single club — the largest of the season — and a relegation
-                      alarm that never had grounds.
+                      of relegation. They finished on 42, in ninth: an error of 12 points, the
+                      largest of the season.
                     </p>
                     <p>
-                      The model was also steadily too harsh on AVS: even in the final
-                      forecast it had them on 15.6 points, and they made 21. Down they
-                      went — but the model had treated it as settled since the
-                      reconstructed matchday 8 forecast, a confidence one season is not enough to justify.
+                      It was always too pessimistic about AVS: the last forecast had them on
+                      15.6 points and they made 21. They did go down, but the model already
+                      treated relegation as practically certain in the reconstructed matchday 8
+                      forecast, too early to be that sure.
                     </p>
                     <p>
-                      And there is a tension this page does not resolve: the model reads
-                      results, and the results said Porto were the best team. xG says the
-                      best team was Sporting. Both can be right — just not at once.
+                      The model learned only from results, which made Porto the best team. xG
+                      put Sporting ahead. This page does not settle which of the two is right.
                     </p>
                   </>
                 )}
@@ -507,8 +502,8 @@ export default async function SeasonReviewPage({
           </h2>
           <p className="text-sm text-stone-500 leading-relaxed max-w-3xl">
             {pt
-              ? `Classificação final a partir dos ${review.matches_played} jogos da época. Os xPts são calculados jogo a jogo com o método de Poisson agregado sobre o xG de cada equipa (${review.xg_matches_per_team} jogos por equipa, cobertura total), e não usam os parâmetros do modelo bayesiano — é uma leitura independente. ${published.length ? `As probabilidades das ${mdPhrase(published)} vêm dos ficheiros publicados na altura, tal como estavam, sem recálculo posterior.` : ""} ${reconstructed.length ? `As das ${mdPhrase(reconstructed)} foram geradas depois${batchDate ? `, a ${batchDate}` : ""}.` : ""} Todas vêm do modelo anterior. xG da FotMob.`
-              : `Final standings from the season's ${review.matches_played} matches. xPts are computed match by match with the aggregate Poisson method over each team's xG (${review.xg_matches_per_team} matches per team, full coverage), and do not use the Bayesian model's parameters — it is an independent read. ${published.length ? `The probabilities for ${mdPhrase(published)} come from the files published at the time, exactly as they stood, with no later recalculation.` : ""} ${reconstructed.length ? `Those for ${mdPhrase(reconstructed)} were generated afterwards${batchDate ? `, on ${batchDate}` : ""}.` : ""} All come from the previous model. xG from FotMob.`}
+              ? `Classificação final a partir dos ${review.matches_played} jogos da época. Os xPts são calculados jogo a jogo com o método de Poisson agregado sobre o xG de cada equipa (${review.xg_matches_per_team} jogos por equipa, cobertura total), e não usam os parâmetros do modelo. ${published.length ? `As probabilidades das ${mdPhrase(published)} vêm dos ficheiros publicados na altura, tal como estavam, sem recálculo posterior.` : ""} ${reconstructed.length ? `As das ${mdPhrase(reconstructed)} foram geradas depois${batchDate ? `, a ${batchDate}` : ""}.` : ""} Todas vêm do modelo anterior. xG da FotMob.`
+              : `Final standings from the season's ${review.matches_played} matches. xPts are computed match by match with the aggregate Poisson method over each team's xG (${review.xg_matches_per_team} matches per team, full coverage), and do not use the model's parameters. ${published.length ? `The probabilities for ${mdPhrase(published)} come from the files published at the time, exactly as they stood, with no later recalculation.` : ""} ${reconstructed.length ? `Those for ${mdPhrase(reconstructed)} were generated afterwards${batchDate ? `, on ${batchDate}` : ""}.` : ""} All come from the previous model. xG from FotMob.`}
           </p>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
             <Link

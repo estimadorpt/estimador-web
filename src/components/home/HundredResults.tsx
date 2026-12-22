@@ -59,7 +59,10 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
   };
   const drag = (event: PointerEvent<HTMLDivElement>) => {
     const i = event.buttons > 0 ? at(event) : NONE;
-    if (i !== NONE) setChosen(i);
+    if (i === NONE) return;
+    // Away from the dot it started on, this is a drag: the dot it ends on is chosen, never cleared.
+    if (i !== before.current) before.current = NONE;
+    setChosen(i);
   };
   const tap = (event: React.MouseEvent<HTMLDivElement>) => {
     const i = at(event);

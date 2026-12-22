@@ -25,7 +25,7 @@ interface MatchProbabilityHeroProps {
   probsLatePublishedAt?: string | null;
   /** For a played fixture: the previous round, when the odds were frozen before it ended. */
   probsFrozenDuringRound?: number | null;
-  /** The forecast's timestamp, for "Jogo começou · previsão de 25 set." after kickoff. */
+  /** The forecast's timestamp, for "Jogo começou, previsão de 25 set." after kickoff. */
   forecastTimestamp?: string | null;
   /** For a postponed game still to play: the 1X2 frozen when its round
    * opened, which the game and the match record use (audit VFA-M2). */
@@ -91,8 +91,8 @@ export function MatchProbabilityHero({
     favourite: pt ? "Resultado mais provável" : "Most likely outcome",
     notMajority: (name: string, p: number) =>
       pt
-        ? `Favorito entre três resultados — não é o mesmo que ser mais provável do que todas as alternativas juntas: ${name} vence em ${formatPercent(p, locale)} dos cenários, mas não vence em ${formatPercent(1 - p, locale)}.`
-        : `Favourite among three outcomes — not the same as being more likely than all alternatives combined: ${name} wins in ${formatPercent(p, locale)} of scenarios, but doesn't in ${formatPercent(1 - p, locale)}.`,
+        ? `É o resultado mais provável dos três, mas não chega a metade: ${name} ganha em ${formatPercent(p, locale)} dos cenários e não ganha em ${formatPercent(1 - p, locale)}.`
+        : `The likeliest of the three results, but under half: ${name} win in ${formatPercent(p, locale)} of scenarios and do not in ${formatPercent(1 - p, locale)}.`,
   };
 
   // Neutral home/draw/away tones in the split bar, as on the hub cards; the

@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const pt = locale === 'pt';
-  const title = siteTitle(pt ? 'Freguesia · População sintética' : 'Parish · Synthetic population');
+  const title = siteTitle(pt ? 'Freguesia: população sintética' : 'Parish: synthetic population');
   const description = pt
     ? 'Idades, trabalho, escolaridade e agregados de cada freguesia de Portugal, numa população sintética gerada a partir dos Censos 2021.'
     : 'Ages, work, education and households for every parish in Portugal, in a synthetic population generated from the 2021 Census.';

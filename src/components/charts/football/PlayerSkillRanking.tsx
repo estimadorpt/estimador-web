@@ -296,10 +296,10 @@ export function PlayerSkillRanking({
                       {teamDisplayName(p.team)}
                     </span>
                     <span className="text-[11px] text-stone-500 hidden sm:inline">
-                      · {posLabel(p.position)} · {int(p.minutes)} min
+                     , {posLabel(p.position)}, {int(p.minutes)} min
                     </span>
                     <span className="text-[11px] text-stone-500 sm:hidden">
-                      · {int(p.minutes)}&apos;
+                     , {int(p.minutes)}&apos;
                     </span>
                     {stale && (
                       <span className="text-[11px] text-amber-800 flex-shrink-0">

@@ -34,6 +34,6 @@ export function parishCitation({ name, code, url, accessed, locale = 'pt' }: {
  * INE's census material is CC BY 4.0, estimador.pt's synthetic population CC BY-NC 4.0.
  */
 export const SHORT_ATTRIBUTION = {
-  pt: 'Fonte: INE, Censos 2021 (CC BY 4.0) · informação modificada por estimador.pt (CC BY-NC 4.0)',
-  en: 'Source: INE, 2021 Census (CC BY 4.0) · information modified by estimador.pt (CC BY-NC 4.0)',
+  pt: 'Fonte: INE, Censos 2021 (CC BY 4.0); informação modificada por estimador.pt (CC BY-NC 4.0)',
+  en: 'Source: INE, 2021 Census (CC BY 4.0); information modified by estimador.pt (CC BY-NC 4.0)',
 } as const;

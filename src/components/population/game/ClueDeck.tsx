@@ -121,7 +121,7 @@ export function ClueDeck({ entry, meta, locale, open, revealed }: ClueDeckProps)
         <h2 className="text-[22px] leading-7 text-ink md:text-[26px]">{t.cluesTitle}</h2>
         {/* Said once for the deck: every published clue is the parish's own figures. A município fallback says so on its own clue. */}
         <p className="text-[12px] text-graphite sm:text-right">
-          {revealed ? t.answerFigures(revealed.name) : t.mysteryFigures} {HONESTY.synthetic[locale]} · {t.sourceStamp}
+          {revealed ? t.answerFigures(revealed.name) : t.mysteryFigures} {HONESTY.synthetic[locale]}, {t.sourceStamp}
         </p>
       </div>
 
@@ -132,7 +132,7 @@ export function ClueDeck({ entry, meta, locale, open, revealed }: ClueDeckProps)
         {CLUE_ORDER.map((clueRecipes, i) => {
           const unlocked = i < open;
           const active = i === shown;
-          const label = clueRecipes.map(r => RECIPE_COPY[r].short[locale]).join(' · ');
+          const label = clueRecipes.map(r => RECIPE_COPY[r].short[locale]).join(', ');
           return (
             <button
               key={i}
@@ -187,8 +187,8 @@ function ClueCard({ number, recipes, entry, meta, locale, revealed, fresh, title
 }) {
   const t = GAME_COPY[locale];
   const single = recipes.length === 1;
-  // "Pista 6 · Pessoas com 65+ que vivem sozinhas e agregados com…": one sentence, so only its first label keeps the capital.
-  const title = `${t.clue(number)} · ${recipes.map((r, i) => {
+  // "Pista 6: Pessoas com 65+ que vivem sozinhas e agregados com…": one sentence, so only its first label keeps the capital.
+  const title = `${t.clue(number)}: ${recipes.map((r, i) => {
     const label = RECIPE_COPY[r].short[locale];
     return i === 0 ? label : label.charAt(0).toLowerCase() + label.slice(1);
   }).join(locale === 'pt' ? ' e ' : ' and ')}`;

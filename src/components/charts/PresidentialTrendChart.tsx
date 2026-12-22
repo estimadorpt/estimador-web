@@ -195,7 +195,7 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
           {bothBands && <path d={areaPath(points(c.ci_95), points(c.ci_05))} fill={c.color} opacity=".12" />}
           <path d={areaPath(points(c.ci_75), points(c.ci_25))} fill={c.color} opacity={bothBands ? '.28' : '.16'} />
         </g>)}
-        {showPolls && candidates.map(([name, c]) => visiblePolls.filter(poll => typeof poll[name] === 'number').map((poll, index) => <circle key={`${name}-${poll.date}-${index}`} cx={x(new Date(`${poll.date}T12:00:00Z`))} cy={y(poll[name] as number)} r={phone ? 2.5 : 3} fill={c.color} opacity=".6"><title>{`${name}, ${pollsterDisplayName(poll.pollster)}: ${fmt(poll[name] as number)} · ${formatElectionShortDate(poll.date, locale)}`}</title></circle>))}
+        {showPolls && candidates.map(([name, c]) => visiblePolls.filter(poll => typeof poll[name] === 'number').map((poll, index) => <circle key={`${name}-${poll.date}-${index}`} cx={x(new Date(`${poll.date}T12:00:00Z`))} cy={y(poll[name] as number)} r={phone ? 2.5 : 3} fill={c.color} opacity=".6"><title>{`${name}, ${pollsterDisplayName(poll.pollster)}: ${fmt(poll[name] as number)}, ${formatElectionShortDate(poll.date, locale)}`}</title></circle>))}
         {candidates.map(([name, c]) => <path key={`line-${name}`} d={linePath(points(c.mean.slice(0, dates.length)))} fill="none" stroke={c.color} strokeWidth={phone ? 2 : 2.5} strokeLinecap="round"><title>{name}</title></path>)}
         {labels.map((label, i) => {
           const top = labelCentres[i] - label.height / 2;

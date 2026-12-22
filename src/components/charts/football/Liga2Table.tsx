@@ -611,7 +611,7 @@ export function Liga2PromotionRace({
                 <path d={d} fill="none" stroke={colour} strokeWidth={wentUp ? 2.5 : 1.5} />
                 {pts.map(p => (
                   <circle key={p.x} cx={p.x} cy={p.y} r={wentUp ? 4 : 3} fill={colour}>
-                    <title>{`${liga2DisplayName(team)} · ${pt ? "J" : "MD"}${p.md}: ${pct(p.v, pt)}`}</title>
+                    <title>{`${liga2DisplayName(team)}, ${pt ? "J" : "MD"}${p.md}: ${pct(p.v, pt)}`}</title>
                   </circle>
                 ))}
               </g>
