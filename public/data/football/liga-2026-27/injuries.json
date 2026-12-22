@@ -4,9 +4,9 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 20,
+  "n_out": 19,
   "n_injuries": 13,
-  "n_suspensions": 7,
+  "n_suspensions": 6,
   "teams": [
     {
       "team": "Benfica",
@@ -16,15 +16,6 @@
       "value_out_eur": 18000000,
       "squad_value_eur": 385550000,
       "share_of_squad": 0.0467
-    },
-    {
-      "team": "Sporting CP",
-      "as_of": "2026-12-12",
-      "opponent": "Gil Vicente",
-      "n_out": 1,
-      "value_out_eur": 17000000,
-      "squad_value_eur": 446700000,
-      "share_of_squad": 0.0381
     },
     {
       "team": "SC Braga",
@@ -70,15 +61,6 @@
       "value_out_eur": 1800000,
       "squad_value_eur": 19300000,
       "share_of_squad": 0.0933
-    },
-    {
-      "team": "Estoril",
-      "as_of": "2026-12-12",
-      "opponent": "Santa Clara",
-      "n_out": 1,
-      "value_out_eur": 1000000,
-      "squad_value_eur": 42250000,
-      "share_of_squad": 0.0237
     },
     {
       "team": "Famalicao",
@@ -135,6 +117,15 @@
       "share_of_squad": 0.0
     },
     {
+      "team": "Estoril",
+      "as_of": "2026-12-22",
+      "opponent": "Sporting CP",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 42250000,
+      "share_of_squad": 0.0
+    },
+    {
       "team": "Maritimo",
       "as_of": "2026-12-20",
       "opponent": "Estrela Amadora",
@@ -169,6 +160,15 @@
       "value_out_eur": 0,
       "squad_value_eur": 467100000,
       "share_of_squad": 0.0
+    },
+    {
+      "team": "Sporting CP",
+      "as_of": "2026-12-22",
+      "opponent": "Estoril",
+      "n_out": 1,
+      "value_out_eur": 0,
+      "squad_value_eur": 446700000,
+      "share_of_squad": 0.0
     }
   ],
   "players": [
@@ -189,15 +189,6 @@
       "reason": "Cruciate ligament injury",
       "expected_return": "2027-07-20",
       "market_value_eur": 18000000
-    },
-    {
-      "player": "Antef Tsoungui",
-      "team": "Estoril",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Red card suspension",
-      "expected_return": "2026-12-12",
-      "market_value_eur": 1000000
     },
     {
       "player": "Abraham Marcus",
@@ -326,13 +317,13 @@
       "market_value_eur": 1500000
     },
     {
-      "player": "Eduardo Quaresma",
+      "player": "Maximiliano Araújo",
       "team": "Sporting CP",
       "kind": "suspension",
       "position": "Defender",
-      "reason": "Disciplinary suspension",
-      "expected_return": "2026-12-12",
-      "market_value_eur": 17000000
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-22",
+      "market_value_eur": null
     },
     {
       "player": "Matija Mitrović",
