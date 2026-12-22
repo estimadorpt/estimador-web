@@ -119,7 +119,7 @@ export function ScrollStage({ scenes, children }: { scenes: readonly Scene[]; ch
 
   return (
     <div ref={root} className="sstage">
-      <noscript><style>{'.sstage{display:block}.sstage-view{display:none}.sstage .sbeat::after{height:1.5rem!important}.sstage .sbeat-text{position:static}.sstage-text{padding-top:1.5rem}'}</style></noscript>
+      <noscript><style>{'.sstage{display:block}.sstage-view{display:none}.sstage .sbeat::after{height:1.5rem!important}.sstage .sbeat-text{position:static}.sstage .sbeat-place{top:0}.sstage-text{padding-top:1.5rem}'}</style></noscript>
       <div ref={view} className="sstage-view" aria-hidden="true">
         <div ref={rail} className="sstage-rail">{scenes.map((_, i) => <i key={i} />)}</div>
         <canvas ref={canvas} className="sstage-canvas" />

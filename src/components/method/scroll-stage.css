@@ -36,7 +36,7 @@
 .sbeat p { margin: 0 0 .5rem; font-size: 16px; line-height: 23px; }
 .sbeat a { text-decoration: underline; text-underline-offset: 4px; }
 /* 45% into the scene once the browser has put this under the header (html's 5rem): the reading line, as scroll-story.ts sets it. */
-.sbeat-place { position: absolute; top: max(0px, calc(45% + 5rem - 0.65 * (var(--sstage-h) + 113px) - 35svh)); }
+.sbeat-place { position: absolute; top: calc(45% + 5rem - 0.65 * (var(--sstage-h) + 113px) - 35svh); }
 
 @media (max-width: 1023px) and (max-height: 540px) {
   .sstage-view { display: none; }
@@ -60,7 +60,7 @@
   .sbeat-text { top: min(24vh, calc(100svh - var(--tall, 0px) - 24px)); padding-top: 0; }
   .sbeat h2 { margin-bottom: .75rem; font-size: 34px; line-height: 39px; }
   .sbeat p { margin-bottom: .75rem; font-size: 18px; line-height: 28px; }
-  .sbeat-place { top: max(0px, calc(45% + 5rem - 55svh)); }
+  .sbeat-place { top: calc(45% + 5rem - 55svh); }
 }
 
 @media print {
