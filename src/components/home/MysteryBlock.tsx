@@ -14,6 +14,7 @@ import {
 import { RECIPE_COPY, type Locale } from '@/lib/population/labels';
 import { indexPlaces, type Parish } from '@/lib/population/places';
 import type { GameEntry, ParishResponses, PopulationRecipe, PortraitRecipe } from '@/types/population';
+import { HOME_BLOCK } from './block';
 import { useNear } from './useNear';
 
 interface Board { day: number; entry: GameEntry; choices: Parish[] }
@@ -109,15 +110,18 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
   const linkClass = 'inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink';
 
   return (
-    <section ref={block} aria-labelledby="home-mystery" className="min-w-0">
-      <h2 id="home-mystery" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{pt ? 'Que freguesia é esta?' : 'Which parish is this?'}</h2>
-      <p className="mt-1 text-[14px] leading-[18px] text-graphite">{lead}</p>
+    <section ref={block} aria-labelledby="home-mystery" className={`${HOME_BLOCK} min-[900px]:max-[1199.98px]:row-span-1 min-[900px]:max-[1199.98px]:grid-rows-none`}>
+      <div>
+        <h2 id="home-mystery" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{pt ? 'Que freguesia é esta?' : 'Which parish is this?'}</h2>
+        <p className="mt-1 text-[14px] leading-[18px] text-graphite">{lead}</p>
+      </div>
+      <div className="flex min-h-0 flex-col min-[1200px]:row-span-3">
       {/* The board's own height, so nothing under it moves when the day's parishes arrive. */}
-      <div className="min-h-[204px] min-[900px]:min-h-[262px] min-[1120px]:min-h-[302px]">
+      <div className="flex min-h-[204px] grow flex-col min-[900px]:min-h-[262px]">
         {board && record && (
           <>
-            <div role="img" aria-label={ages.map(a => `${a.labels[0]}: ${a.display}`).join('; ')} className="mt-2 flex h-[52px] items-end gap-0.5 border-b border-ink min-[900px]:h-[110px] min-[1120px]:h-[150px]">
-              {ages.map(a => <i key={a.values[0]} className="flex-1 bg-ink [forced-color-adjust:none]" style={{ height: `${((a.share ?? 0) / tallest) * 100}%` }} />)}
+            <div role="img" aria-label={ages.map(a => `${a.labels[0]}: ${a.display}`).join('; ')} className="mt-2 flex h-[52px] items-stretch gap-0.5 border-b border-ink min-[900px]:h-[110px] min-[1200px]:h-auto min-[1200px]:min-h-[110px] min-[1200px]:grow">
+              {ages.map(a => <i key={a.values[0]} className="flex-1 self-end bg-ink [forced-color-adjust:none]" style={{ height: `${((a.share ?? 0) / tallest) * 100}%` }} />)}
             </div>
             <p aria-hidden="true" className="mt-0.5 flex justify-between text-[13px] leading-[17px] text-graphite">
               <span>{pt ? '0 anos' : 'Age 0'}</span><span>45</span><span>{pt ? '90 ou mais' : '90 or over'}</span>
@@ -153,7 +157,8 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
           ? pt ? `Acertaste ${clueOrdinal(record.cluesOpened, 'pt')}, ${errorsPhrase(wrongPicks(record, won.code), 'pt')}. Amanhã há outra.` : `You got it ${clueOrdinal(record.cluesOpened, 'en')}, ${errorsPhrase(wrongPicks(record, won.code), 'en')}. There is another tomorrow.`
           : said}
       </p>
-      <p className="mt-0.5 flex flex-wrap gap-x-6">
+      </div>
+      <p className="mt-1 flex flex-wrap gap-x-6">
         {won && <ParishLink code={won.code} locale={locale} className={linkClass}>{pt ? `Ver tudo sobre ${buttonName(won)}` : `Everything on ${buttonName(won)}`}</ParishLink>}
         {record && open && record.cluesOpened < CLUE_COUNT && <button type="button" onClick={nextClue} className={linkClass}>{pt ? 'Ver a próxima pista' : 'See the next clue'}</button>}
         <Link href={POPULATION_ROUTES.game} locale={locale} className={linkClass}>{won ? (pt ? 'Estatísticas e dias anteriores' : 'Your stats and earlier days') : pt ? 'Jogar com o mapa' : 'Play with the map'}</Link>

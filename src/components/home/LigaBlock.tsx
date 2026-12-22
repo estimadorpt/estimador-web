@@ -9,6 +9,7 @@ import { formatPercent } from '@/lib/football-format';
 import { kickoffSteps } from '@/lib/football-status';
 import type { HomeClub, HomeGame, HomeLiga } from '@/lib/home-liga';
 import { SeasonLines } from './SeasonLines';
+import { HOME_BLOCK } from './block';
 
 const HUB = '/desporto/liga';
 
@@ -41,14 +42,17 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
   const game = club ? club.game : liga.game;
 
   return (
-    <section aria-labelledby="home-liga" className="min-w-0">
-      <div className="flex items-start justify-between gap-3">
-        <h2 id="home-liga" className="min-w-0 text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{shown.title}</h2>
+    <section aria-labelledby="home-liga" className={`${HOME_BLOCK} max-[899.98px]:grid-cols-[minmax(0,1fr)_132px] max-[899.98px]:gap-x-3 max-[899.98px]:[&>*:nth-child(n+3)]:col-span-2`}>
+      {/* The picker sits beside the title on a phone, and under it with its label, level with
+          the parish search, once the blocks are side by side. */}
+      <h2 id="home-liga" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{shown.title}</h2>
+      <div className="min-[900px]:mt-3">
+        <label htmlFor="home-club" className="mb-1.5 block text-sm font-semibold text-ink max-[899.98px]:sr-only">{pt ? 'Escolhe o teu clube' : 'Pick your club'}</label>
         <select
-          aria-label={pt ? 'Escolhe o teu clube' : 'Pick your club'}
+          id="home-club"
           value={slug}
           onChange={event => { setSlug(event.target.value); writeStoredClub(event.target.value || null); }}
-          className="h-11 w-[132px] shrink-0 border border-ink bg-paper px-2.5 text-[16px] text-ink"
+          className="h-11 w-full border border-ink bg-paper px-2.5 text-[16px] text-ink min-[900px]:h-12 min-[900px]:text-[15px]"
         >
           <option value="">{pt ? 'O teu clube' : 'Your club'}</option>
           {liga.clubs.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
@@ -61,11 +65,15 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
         locale={locale}
         printed={p => formatPercent(p, locale)}
       />
-      <p className="mt-2 text-[14px] leading-[19px] text-graphite">{shown.note}</p>
-      {game && <NextGame key={game.slug} game={game} locale={locale} />}
-      <TextLink href={club ? `${HUB}/${club.slug}` : HUB} locale={locale} className="mt-0.5 text-[15px]">
-        {club ? club.link : pt ? 'Ver todas as previsões da Liga' : 'See every Liga forecast'}
-      </TextLink>
+      <div>
+        <p className="mt-2 text-[14px] leading-[19px] text-graphite">{shown.note}</p>
+        {game && <NextGame key={game.slug} game={game} locale={locale} />}
+      </div>
+      <p className="mt-1">
+        <TextLink href={club ? `${HUB}/${club.slug}` : HUB} locale={locale} className="text-[15px]">
+          {club ? club.link : pt ? 'Ver todas as previsões da Liga' : 'See every Liga forecast'}
+        </TextLink>
+      </p>
     </section>
   );
 }

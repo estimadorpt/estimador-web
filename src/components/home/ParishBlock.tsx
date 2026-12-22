@@ -12,6 +12,7 @@ import { HONESTY, type Locale } from '@/lib/population/labels';
 import { indexPlaces, type Parish } from '@/lib/population/places';
 import type { ParishRecord } from '@/types/population';
 import { ParishMap } from './ParishMap';
+import { HOME_BLOCK } from './block';
 import { useNear } from './useNear';
 
 export interface ParishStory {
@@ -78,12 +79,14 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
   const phrase = municipalityPhrase(story.municipality, locale);
 
   return (
-    <section ref={block} aria-labelledby="home-parish" className="min-w-0">
-      <h2 id="home-parish" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{name}</h2>
-      <p className="mt-1 text-[14px] leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, nos Censos 2021` : `${phrase}, in the 2021 Census`}</p>
+    <section ref={block} aria-labelledby="home-parish" className={HOME_BLOCK}>
+      <div>
+        <h2 id="home-parish" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{name}</h2>
+        <p className="mt-1 text-[14px] leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, nos Censos 2021` : `${phrase}, in the 2021 Census`}</p>
+      </div>
       <ParishSearch locale={locale} label={pt ? 'Procura a tua freguesia' : 'Find your parish'} onChoose={choose} className="mt-3" inputClassName="!border-ink" />
-      <div className="mt-3 grid grid-cols-[132px_minmax(0,1fr)] gap-3.5 min-[1120px]:grid-cols-[150px_minmax(0,1fr)]">
-        <div className="relative min-h-[232px] min-[1120px]:min-h-[260px]">
+      <div className="mt-3 grid grid-cols-[132px_minmax(0,1fr)] gap-3.5 min-[1200px]:grid-cols-[150px_minmax(0,1fr)]">
+        <div className="relative min-h-[232px]">
           <ParishMap
             parishes={places}
             chosen={story.code}
@@ -104,10 +107,12 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
           </dl>
         )}
       </div>
-      <p className="mt-2.5 leading-[17px]">
-        <NoMargin locale={locale} className="[&>svg]:shrink-0">{pt ? 'Uma corrida do modelo, sem margem.' : 'One model run, no margin.'} {HONESTY.synthetic[locale]}</NoMargin>
-      </p>
-      {districts[story.region] && <p className="mt-2.5 text-[15px] leading-[21px] text-ink">{districts[story.region]}</p>}
+      <div>
+        <p className="mt-2.5 leading-[17px]">
+          <NoMargin locale={locale} className="[&>svg]:shrink-0">{pt ? 'Uma corrida do modelo, sem margem.' : 'One model run, no margin.'} {HONESTY.synthetic[locale]}</NoMargin>
+        </p>
+        {districts[story.region] && <p className="mt-2.5 text-[15px] leading-[21px] text-ink">{districts[story.region]}</p>}
+      </div>
       <p className="mt-1">
         <ParishLink code={story.code} locale={locale} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
           {pt ? `Ver tudo sobre ${name}` : `Everything on ${name}`}

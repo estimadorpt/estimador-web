@@ -1,5 +1,3 @@
-import { FURNITURE } from '@/components/viz/theme';
-import { BRAND } from '@/lib/brand';
 import { matchdayTicks, spreadLabels } from '@/lib/home-liga';
 
 export interface SeasonLine {
@@ -13,18 +11,16 @@ export interface SeasonLine {
   quiet?: boolean;
 }
 
-const WIDTH = 340;
-const HEIGHT = 184;
-const LEFT = 40;
-const TOP = 10;
-const BOTTOM = 24;
-/** The closest two labels at the lines' ends may sit. */
+/** The shortest the plot is drawn, in pixels. It grows with its column. */
+const PLOT = 150;
+/** The closest two labels at the lines' ends may sit, in pixels, on the shortest plot. */
 const LABEL_GAP = 18;
 
 /**
  * A chance after every matchday, on a 0–100% scale, each line named at its end with its
- * latest value. Drawn in the page's own HTML, so it needs no script; the table twin after it
- * holds every point.
+ * latest value. The plot takes the height its column has left, so the lines are stretched
+ * and every word is the page's own text; it needs no script. The table twin after it holds
+ * every point.
  */
 export function SeasonLines({ lines, matchdays, label, locale, printed }: { lines: readonly SeasonLine[]; matchdays: readonly number[]; label: string; locale: string; printed: (p: number) => string }) {
   const pt = locale !== 'en';
@@ -32,35 +28,39 @@ export function SeasonLines({ lines, matchdays, label, locale, printed }: { line
   const text = (line: SeasonLine) => (names ? `${line.name} ${line.now}` : line.now);
   const right = Math.min(136, Math.max(46, ...lines.map(l => text(l).length * 7.6 + 14)));
   const last = Math.max(1, matchdays.at(-1) ?? 1);
-  const x = (matchday: number) => LEFT + (matchday / last) * (WIDTH - LEFT - right);
-  const y = (p: number) => TOP + (1 - p) * (HEIGHT - TOP - BOTTOM);
-  const labels = spreadLabels(lines.map(l => y(l.series.at(-1) ?? 0)), LABEL_GAP, HEIGHT - BOTTOM + 2);
+  /** Percent of the plot's width and height. */
+  const x = (matchday: number) => (matchday / last) * 100;
+  const y = (p: number) => (1 - p) * 100;
+  const labels = spreadLabels(lines.map(l => (y(l.series.at(-1) ?? 0) / 100) * PLOT), LABEL_GAP, PLOT + 2).map(px => (px / PLOT) * 100);
   // The quiet lines first, so the reader's club is drawn over them.
   const order = lines.map((line, i) => ({ line, i })).sort((a, b) => Number(b.line.quiet ?? false) - Number(a.line.quiet ?? false));
 
   return (
-    <>
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label} className="mt-2 block w-full max-w-[480px]" fontFamily={FURNITURE.font}>
-        {[0, 0.5, 1].map(v => (
-          <g key={v}>
-            <line x1={LEFT} x2={WIDTH - right} y1={y(v)} y2={y(v)} stroke={v === 0 ? BRAND.ink : 'var(--color-grid)'} />
-            <text x={0} y={y(v) + 4.5} fontSize={13} fill={FURNITURE.axis}>{v * 100}{v === 1 ? '%' : ''}</text>
-          </g>
-        ))}
-        {matchdayTicks(last).map(j => (
-          <text key={j} x={x(j)} y={HEIGHT - 5} textAnchor="middle" fontSize={13} fill={FURNITURE.axis}>{j === 1 ? (pt ? 'J1' : 'MD1') : j}</text>
-        ))}
-        {order.map(({ line, i }) => (
-          <g key={i}>
-            <path
-              d={line.series.map((p, j) => `${j ? 'L' : 'M'}${x(matchdays[j]).toFixed(1)} ${y(p).toFixed(1)}`).join('')}
-              fill="none" stroke={line.colour} strokeWidth={line.quiet ? 1.5 : 2.75} strokeLinejoin="round" opacity={line.quiet ? 0.45 : 1}
-            />
-            <circle cx={x(last)} cy={y(line.series.at(-1) ?? 0)} r={line.quiet ? 2.5 : 4} fill={line.colour} />
-            <text x={WIDTH - right + 9} y={labels[i] + 5} fontSize={14.5} fontWeight={line.quiet ? 400 : 700} fill={BRAND.ink}>{text(line)}</text>
-          </g>
-        ))}
-      </svg>
+    <div className="mt-3 flex flex-col">
+      <div role="img" aria-label={label} className="relative grow pb-6 pt-2.5 text-[13px] leading-none text-graphite" style={{ paddingRight: right }}>
+        <div className="relative ml-10 h-full" style={{ minHeight: PLOT }}>
+          {[0, 0.5, 1].map(v => (
+            <div key={v} className={`absolute inset-x-0 border-t ${v === 0 ? 'border-ink' : 'border-grid'}`} style={{ top: `${y(v)}%` }}>
+              <span className="absolute -left-10 -top-[7px]">{v * 100}{v === 1 ? '%' : ''}</span>
+            </div>
+          ))}
+          {matchdayTicks(last).map(j => (
+            <span key={j} className="absolute top-full mt-2 -translate-x-1/2" style={{ left: `${x(j)}%` }}>{j === 1 ? (pt ? 'J1' : 'MD1') : j}</span>
+          ))}
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+            {order.map(({ line, i }) => (
+              <g key={i} fill="none" stroke={line.colour} strokeLinejoin="round">
+                <path d={line.series.map((p, j) => `${j ? 'L' : 'M'}${x(matchdays[j]).toFixed(2)} ${y(p).toFixed(2)}`).join('')} strokeWidth={line.quiet ? 1.5 : 2.75} opacity={line.quiet ? 0.45 : 1} vectorEffect="non-scaling-stroke" />
+                {/* A dot that stays round however the plot is stretched: a line of no length with round ends. */}
+                <path d={`M100 ${y(line.series.at(-1) ?? 0).toFixed(2)}h0.001`} strokeWidth={line.quiet ? 5 : 8} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              </g>
+            ))}
+          </svg>
+          {lines.map((line, i) => (
+            <span key={line.name} className={`absolute left-full ml-[9px] -translate-y-1/2 whitespace-nowrap text-[14.5px] text-ink ${line.quiet ? '' : 'font-bold'}`} style={{ top: `${labels[i].toFixed(2)}%` }}>{text(line)}</span>
+          ))}
+        </div>
+      </div>
       {/* The box is what is hidden: a table ignores the 1px width and would widen the page. */}
       <div className="sr-only"><table>
         <caption>{label}</caption>
@@ -74,6 +74,6 @@ export function SeasonLines({ lines, matchdays, label, locale, printed }: { line
           ))}
         </tbody>
       </table></div>
-    </>
+    </div>
   );
 }

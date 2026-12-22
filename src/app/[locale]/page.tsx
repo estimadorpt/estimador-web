@@ -75,7 +75,7 @@ const MORE = [
  * The homepage: one thing to do with each model, each in the form that suits it. In nowcast
  * mode (the shipped setting, src/lib/config/homepage.ts) the live legislative estimate leads
  * as one hundred possible results; then a parish on the map, a football club's season line
- * and today's mystery parish, side by side from 1120px. Without the estimate's files the
+ * and today's mystery parish, side by side from 1200px. Without the estimate's files the
  * blocks stand under the masthead with the elections channel after them, and in election mode
  * the configured election leads instead. The economy appears only once it publishes. Every
  * number on the page comes from the loaders; nothing is typed in.
@@ -147,8 +147,9 @@ export default async function HomePage({
         )}
 
         {/* One column with a rule over each block on a phone, two with the game across the
-            page from 900px, three from 1120px. */}
-        <div className="mt-5 grid border-ink min-[900px]:mt-7 min-[900px]:grid-cols-2 min-[900px]:gap-x-10 min-[900px]:border-t min-[1120px]:grid-cols-3 [&>*]:border-ink [&>*]:pb-5 [&>*]:pt-4 max-[899.98px]:[&>*]:border-t min-[900px]:[&>*]:pt-5 min-[900px]:max-[1119.98px]:[&>*:last-child]:col-span-2 min-[900px]:max-[1119.98px]:[&>*:last-child]:border-t">
+            page from 900px, three from 1200px. Blocks side by side share five rows
+            (HOME_BLOCK), so they end on one line; the drawings' row takes the slack. */}
+        <div className="mt-5 grid border-ink min-[900px]:mt-7 min-[900px]:grid-cols-2 min-[900px]:gap-x-10 min-[900px]:grid-rows-[auto_auto_1fr_auto_auto] min-[900px]:border-t min-[1200px]:grid-cols-3 [&>*]:border-ink [&>*]:pb-5 [&>*]:pt-4 max-[899.98px]:[&>*]:border-t min-[900px]:[&>*]:pt-5 min-[900px]:max-[1199.98px]:[&>*:last-child]:col-span-2 min-[900px]:max-[1199.98px]:[&>*:last-child]:border-t">
           {parish?.place && populationMeta && (
             <ParishBlock
               locale={lang}
