@@ -59,8 +59,8 @@ export default async function NowcastMethodPage({ params }: { params: Promise<{ 
           eyebrow={pt ? 'Como fazemos a estimativa' : 'How the estimate is made'}
           title={pt ? `De ${number(polls.length)} sondagens a 230 deputados` : `From ${number(polls.length)} polls to 230 seats`}
           lede={pt
-            ? 'Uma sondagem diz como responderam umas centenas de pessoas numa semana. Isto é o que lhe fazemos até dar um parlamento.'
-            : 'A poll says how a few hundred people answered in one week. This is what we do with it until it gives a parliament.'}
+            ? 'Cada sondagem tem umas centenas de respostas, recolhidas em poucos dias. Esta página mostra como passamos delas à estimativa dos 230 deputados.'
+            : 'Each poll has a few hundred answers, collected over a few days. This page shows how we get from them to the estimate of the 230 seats.'}
           meta={
             <>
               <span>{pt ? `Com os números da estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}` : `With the figures of the estimate of ${shortDate(run.as_of)}, with polls up to ${shortDate(run.last_poll)}`}</span>
@@ -79,7 +79,7 @@ export default async function NowcastMethodPage({ params }: { params: Promise<{ 
               MaxRhat: () => <>{number(run.diagnostics.max_rhat, 3)}</>,
             })}
             title={pt ? 'Em detalhe' : 'In detail'}
-            lede={pt ? 'Para quem quer refazer a conta ou discordar dela.' : 'For anyone who wants to redo the sum, or disagree with it.'}
+            lede={pt ? 'O modelo, as sondagens que entram e os cálculos.' : 'The model, the polls that go in and the calculations.'}
           />
           <p className="-mt-6 pb-14"><TextLink href="/eleicoes/metodologia" locale={locale}>{pt ? 'Como foram feitas as previsões arquivadas' : 'How the archived forecasts were made'}</TextLink></p>
         </div>

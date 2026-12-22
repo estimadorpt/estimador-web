@@ -229,17 +229,17 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
         </button>
       )}
 
-      <Disclosure summary={pt ? 'De onde vêm os grupos e o que não sabem' : 'Where the groups come from, and what they miss'}>
+      <Disclosure summary={pt ? 'De onde vêm os grupos e os seus limites' : 'Where the groups come from and their limits'}>
         <div className="mt-1 max-w-[68ch] space-y-2 text-[14px] text-graphite">
           <p>
             {pt
-              ? 'Os grupos são os cidadãos portugueses residentes com 18 ou mais anos (Censos 2021). Quanto votou cada grupo em cada lista vem do resultado de 2025 em cada círculo; as diferenças entre grupos vêm do Estudo Eleitoral Português 2024, um inquérito a cerca de 800 pessoas, por isso as dos partidos pequenos são pouco precisas, e a Madeira e os Açores usam as do continente.'
-              : 'The groups are Portuguese citizens aged 18 and over living in Portugal (2021 census). How much each group voted for each list comes from the 2025 result in each circle; the gaps between groups come from the 2024 Portuguese Election Study, a survey of about 800 people, so those of small parties are imprecise, and Madeira and the Azores use the mainland’s.'}
+              ? 'Os grupos são os cidadãos portugueses residentes com 18 ou mais anos (Censos 2021). Os votos de cada grupo somam o resultado oficial de 2025 em cada círculo. As diferenças entre grupos vêm do Estudo Eleitoral Português 2024, um inquérito a cerca de 800 pessoas: são pouco precisas nos partidos pequenos, e a Madeira e os Açores usam as do continente.'
+              : 'The groups are Portuguese citizens aged 18 and over living in Portugal (2021 census). Each group’s votes add up to the official 2025 result in each district. The gaps between groups come from the 2024 Portuguese Election Study, a survey of about 800 people: they are imprecise for the small parties, and Madeira and the Azores use the mainland’s.'}
           </p>
           <p>
             {pt
-              ? 'Os votos movidos ficam nos círculos onde esse grupo vive e votou assim. As mudanças aplicam-se pela ordem da lista, cada uma sobre o que as anteriores deixaram. Votos que passam à abstenção ou a brancos e nulos deixam de contar para os mandatos. Os círculos da emigração ficam como em 2025.'
-              : 'Votes moved stay in the circles where that group lives and voted that way. Moves apply in the order of the list, each to what the earlier ones left. Votes that go to abstention or to blank and spoilt no longer count towards seats. The emigration circles stay as in 2025.'}
+              ? 'Os votos mudam nos círculos onde esse grupo vive e votou assim. As mudanças aplicam-se pela ordem da lista, cada uma sobre o que as anteriores deixaram. Os votos que passam a abstenção, brancos ou nulos deixam de contar para os mandatos. Os círculos da emigração ficam como em 2025.'
+              : 'Votes change in the districts where that group lives and voted that way. Moves apply in the order of the list, each to what the earlier ones left. Votes that become abstention, blank or spoilt no longer count towards seats. The emigration districts stay as in 2025.'}
             {methodHref && (
               <>
                 {' '}

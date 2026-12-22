@@ -23,15 +23,14 @@ export function UncertaintyExplainer({ numPolls, intervals }: UncertaintyExplain
     <Disclosure summary={t('uncertainty.title')} className="mt-4">
       <div className="mt-1 text-sm text-graphite">
         <p className="mb-2">{t('uncertainty.description')}</p>
-        <ul className="mt-2 space-y-1">
+        <ul className="mt-2 list-disc space-y-1 pl-5">
           {intervals.map(interval => (
             <li key={interval.where}>
-              • <strong>{interval.label}</strong>: {interval.where}
+              <strong>{interval.label}</strong>: {interval.where}
             </li>
           ))}
-          <li>• {t('uncertainty.ci_explanation')}</li>
-          <li>• {t('uncertainty.based_on_polls', { count: numPolls })}</li>
-          <li>• {t('uncertainty.wider_bands')}</li>
+          <li>{t('uncertainty.ci_explanation')}</li>
+          <li>{t('uncertainty.based_on_polls', { count: numPolls })}</li>
         </ul>
       </div>
     </Disclosure>

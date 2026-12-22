@@ -16,7 +16,6 @@ import { SectionNotes } from "@/components/articles/SectionNotes";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TextLink } from "@/components/brand/TextLink";
 import { DataCard } from "@/components/viz/DataCard";
-import { ModelAssumptionsCard } from "@/components/ModelAssumptionsCard";
 import { UncertaintyExplainer } from "@/components/UncertaintyExplainer";
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
@@ -294,17 +293,6 @@ export default async function PresidentialArchivePage({
                 <p className="leading-relaxed">{t('presidential.modelDescription')}</p>
                 {/* A caveat: a bold lead word and amber text, no fill. */}
                 <p className="text-sm leading-relaxed text-amber-800"><strong className="font-semibold">{pt ? 'Ressalva' : 'Caveat'}:</strong> {t('presidential.undecidedWarning')}</p>
-                <div className="pt-2">
-                  <h4 className="text-[13px] font-semibold text-ink mb-2">{t('presidential.keyFactors')}</h4>
-                  <ul className="space-y-1 text-graphite text-sm">
-                    {[t('presidential.factor1'), t('presidential.factor2'), t('presidential.factor3')].map(factor => (
-                      <li key={factor}><span aria-hidden="true">→ </span>{factor}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-4">
-                  <ModelAssumptionsCard />
-                </div>
                 <UncertaintyExplainer
                   numPolls={polls.polls.length}
                   intervals={[

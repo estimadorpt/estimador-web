@@ -254,8 +254,8 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
     <div className="w-full">
       {showNote && <p className="mb-2 text-xs text-graphite">
         {pt
-          ? `Todos os partidos, cada um com o nome ao fim da sua linha. A faixa clara (${band.percent}%) só nos três maiores: a dos outros sobrepor-se-ia junto ao fundo.`
-          : `Every party, each named at the end of its line. The light band (${band.percent}%) on the three largest only: the others' would overlap near the floor.`}
+          ? `O nome de cada partido está na ponta da sua linha. Só os três maiores têm a faixa clara (${band.percent}%), para as dos outros não se sobreporem em baixo.`
+          : `Each party is named at the end of its line. Only the three largest have the light band (${band.percent}%), so that the others’ do not overlap at the bottom.`}
       </p>}
       <div ref={containerRef} />
       <ChartTable

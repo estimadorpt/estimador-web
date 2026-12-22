@@ -92,18 +92,6 @@ export default async function MapPage({
 
             {/* Sidebar */}
             <div className="min-w-0 space-y-10">
-              <section aria-labelledby="map-reading">
-                <h2 id="map-reading" className="border-b border-ink pb-2 text-[19px] leading-6 text-ink">{t('map.howToInterpret')}</h2>
-                <dl className="mt-1 text-sm">
-                  {(['colors', 'interaction', 'islands'] as const).map(key => (
-                    <div key={key} className="border-b border-grid py-3">
-                      <dt className="font-semibold text-ink">{t(`map.${key}`)}</dt>
-                      <dd className="mt-1 text-graphite">{t(`map.${key}Description`)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-
               <section aria-labelledby="map-stats">
                 <h2 id="map-stats" className="border-b border-ink pb-2 text-[19px] leading-6 text-ink">{t('map.generalStats')}</h2>
                 <MapStats districtForecast={districtForecast} t={t} locale={locale} />
@@ -115,8 +103,8 @@ export default async function MapPage({
               <div className="border-t border-rule pt-3">
                 <p className="text-sm text-graphite mb-1">
                   {locale === 'pt'
-                    ? 'Esta cor mostra apenas a percentagem de votos prevista. Para saber onde os mandatos podiam realmente mudar de partido, vê a análise distrital com o índice ENSC.'
-                    : 'This colour only shows the predicted vote share. For where seats could actually change party, see the district analysis with the ENSC index.'}
+                    ? 'O mapa mostra quem ia à frente nos votos. Os distritos onde os mandatos podiam mudar de partido estão na página da previsão.'
+                    : 'The map shows who was ahead in votes. The districts where seats could change party are on the forecast’s page.'}
                 </p>
                 <Link
                   href="/eleicoes/legislativas#district-analysis"
@@ -166,11 +154,7 @@ function MapStats({ districtForecast, t, locale }: { districtForecast: DistrictF
       <p className="mt-3 text-sm text-graphite">
         {t('map.totalDistricts')} <span className="font-semibold text-ink tabular-nums">{districtForecast.length}</span>
       </p>
-      <p className="text-xs text-graphite mt-1">
-        {locale === 'pt'
-          ? `Os ${districtForecast.length} distritos e regiões autónomas, pelo partido com maior percentagem de votos prevista. Não é o número de mandatos prováveis.`
-          : `All ${districtForecast.length} districts and autonomous regions, by the party with the highest predicted vote share. It is not the count of likely seats.`}
-      </p>
+      <p className="mt-1 text-sm text-graphite">{t('map.islandsDescription')}</p>
     </div>
   );
 }

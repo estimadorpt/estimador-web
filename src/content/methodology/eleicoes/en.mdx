@@ -1,8 +1,8 @@
 ## In short
 
-Both estimador.pt election forecasts are archived: the **parliamentary election of 18 May 2025** (forecast of 16 May, with polls up to 15 May) and the **2026 presidential election** (first round on 18 January, forecast of 16 January with polls up to 15 January; runoff on 8 February, forecast of 6 February). This page describes the models as they ran on those dates. The live estimate for the next parliamentary election uses a different model, described [on its own page](/eleicoes/proximas-legislativas/metodologia).
+The archive holds three forecasts: the **parliamentary election of 18 May 2025** (made on 16 May, with polls up to the 15th) and the two rounds of the **2026 presidential election** (first round on 18 January, forecast on the 16th with polls up to the 15th; runoff on 8 February, forecast on the 6th). This page describes the models as they were used on those dates. The estimate for the next parliamentary election uses a different model, explained [on its own page](/eleicoes/proximas-legislativas/metodologia).
 
-Both models are Bayesian: instead of a single result, they estimate a distribution of possible results, and the published figures (shares, intervals and probabilities) summarise thousands of simulations from that distribution. They were written in [PyMC](https://www.pymc.io/), a probabilistic programming library.
+All three models are Bayesian and were written in [PyMC](https://www.pymc.io/), a probabilistic programming library. Each generates thousands of simulations of possible results, and the published shares, intervals and probabilities are calculated from those simulations.
 
 ---
 
@@ -27,7 +27,7 @@ The model combined polls with the results of previous parliamentary elections to
 - Captures campaign dynamics and reactions to events
 - Matérn 3/2 kernel, which allows faster changes
 
-The sum of the three separates the long-term signal from short-term noise while still capturing real movement during the campaign. The three curves lived on a log-odds (logit) scale and were turned into shares that sum to 100% by a softmax transformation.
+Adding the three curves separates lasting changes from swings of a few days, without losing the movements of the campaign. The curves were calculated on the logit (log-odds) scale and turned into shares that sum to 100% by a softmax transformation.
 
 <details>
 <summary>**Technical details: Gaussian processes**</summary>
@@ -103,31 +103,31 @@ The result is a distribution of possible parliaments. The national and district 
 From the simulations, the page publishes:
 
 - **The probability of each party winning the most seats.**
-- **The probability of a majority (116 seats) for two blocs**: AD + IL and PS + L + CDU + BE. These are arithmetic groupings of seats, not government forecasts. The page also publishes the share of simulations in which neither reaches 116 (over 99% in the archived forecast) and, as arithmetic only, the AD + CH sum (116 or more in over 99% of the simulations, by the same rounding rule as the probabilities; median 138).
+- **The probability of a majority (116 seats) for two blocs**: AD + IL and PS + L + CDU + BE. These are sums of seats, made without knowing whether the parties would agree to govern. The page also publishes the share of simulations in which neither reaches 116 (over 99% in the archived forecast) and, as arithmetic only, the AD + CH sum (116 or more in over 99% of the simulations, by the same rounding rule as the probabilities; median 138).
 - **Seats by party**: the mean and 50% (P25–P75) and 80% (P10–P90) credible intervals.
 - **Seats in play by district**, with the **ENSC** (effective number of seat changes). For each party, it counts the share of simulations in which the party ends with a seat count different from its most frequent one in that district; the ENSC adds those shares across parties. An ENSC of 0 says every simulation gives the same allocation; above 0.8 (the threshold used), at least one seat changes party in a large share of the simulations, and the district counts as "in play". The +1 and −1 on the cards compare each party with its own most frequent count and also count two seats or more, so a district's gains and losses need not balance. Each card shows every party with a chance above 5% of gaining or losing a seat. Below the threshold a seat can still change party often: the page names the districts with an ENSC between 0.4 and 0.8.
 
-### Each circle’s last seat
+### Each district’s last seat
 
-The last-seats table, on the forecast's page, and the seat simulator, on a page of its own, come not from the forecast but from the official result of 18 May 2025. The table applies the D'Hondt method to each list's official votes in the 22 circles, on the 2025 seat map (Mapa Oficial n.º 1/2025: Setúbal with 19 seats and Viana do Castelo with 5), and reproduces the 230 official seats, circle by circle. A circle's last seat is the last quotient to get in; the next list in line holds the largest quotient left out, from another list. The votes it needed are the extra votes that list needed, everything else equal, for its quotient to pass the last one, or to equal it with fewer votes: in a tie, the law gives the seat to the list with fewer votes (Lei n.º 14/79, article 16). The votes in Portugal are SGMAI's results by parish; those of the Europe and Outside Europe circles come from Mapa Oficial n.º 2-A/2025.
+The last-seats table, on the forecast's page, and the [seat simulator](/eleicoes/simulador) start from the official result of 18 May 2025. The table applies the D'Hondt method to each list's official votes in the 22 districts, on the 2025 seat map (Mapa Oficial n.º 1/2025: Setúbal with 19 seats and Viana do Castelo with 5), and reproduces the 230 official seats. A district's last seat goes to the last quotient to get in. The next list is the one with the largest quotient left out, not counting the list that won that seat. The votes it needed are the extra votes it would have needed, with the other lists unchanged, for its quotient to pass the last one or equal it with fewer votes: in a tie, the law gives the seat to the list with fewer votes (Lei n.º 14/79, article 16). The votes in Portugal are SGMAI's results by parish; those of the Europe and Outside Europe districts come from Mapa Oficial n.º 2-A/2025.
 
 ### The “Move votes” simulator
 
-In the “By party” mode, the simulator starts from the 2025 national vote for lists in Portugal, or from the 2024 or 2022 national shares laid over the 2025 geography (these are not those results: the map and the voters changed). Its user changes each party’s national share, or the other lists’, with a slider; when one goes up, the others go down in proportion to what they have, and the other lists never pass half the vote.
+In the “By party” mode, the simulator starts from the 2025 national vote for lists in Portugal. It can also start from the 2024 or 2022 national shares applied to the 2025 geography, which does not reproduce those elections, because the map and the voters changed. You change each party’s share, or the other lists’, with a slider. When one goes up, the others go down in proportion to what they have, and the other lists never pass half the vote.
 
-The new national vote is spread over the 20 circles in Portugal by the rule we used to test the district model: half proportional swing (each party grows or shrinks in each circle in proportion to its weight there in 2025), half uniform swing (the same points in every circle, never below zero), each half rescaled to add up to 100%. Then the D'Hondt method runs in each circle. Three things stay as in 2025: JPP, with its share in each circle (it only wins a seat in Madeira); the two emigration circles, where the rule was never tested; and the other lists, which count towards the shares but never get seats, because they are many and none came close to one in 2025.
+The new national vote is spread over the 20 districts in Portugal by the rule we used to test the district model. Half the change is proportional (each party grows or shrinks in each district in proportion to its weight there in 2025) and half is uniform (the same points in every district, never below zero), and each half is rescaled to add up to 100%. Then the D'Hondt method runs in each district. JPP keeps the share it had in each district in 2025, and only wins a seat in Madeira. The two emigration districts also stay as in 2025, because the rule was never tested there. The other lists count towards the shares but never get seats: they are many and none came close to one in 2025.
 
-It is a scenario, not a forecast, and it has no margin. Even given the right national vote, this rule gave between 3 and 8 of the 226 seats in Portugal to another party in each of the four elections from 2019 to 2025, applied to the previous result and the 2025 map. And where a shift happens matters: the same 3-point transfer can be worth 3 to 5 seats either way depending on the circles it happens in, which the rule does not know. The scenario is kept in the page's address, so it can be shared.
+The result is a scenario, with no margin of error. Even given the right national vote, this rule gave between 3 and 8 of the 226 seats in Portugal to another party in each of the four elections from 2019 to 2025, applied to the previous result and the 2025 map. Where the change happens matters too: the same 3-point transfer can be worth 3 to 5 seats either way depending on the districts, and the rule does not capture that. The page's address keeps the scenario, so you can share it.
 
 ### Moving votes by group
 
-In the “By group of voters” mode, the simulator does not use the swing rule. It starts from a table that splits the 2025 result in each of the 20 circles in Portugal into 42 groups (sex, seven age bands and three education levels) and by what each group did: voted for a party, for JPP, for the other lists, blank or spoilt, or abstained. Its user picks a group, what it did in 2025, what it does instead and what share of it changes. The simulator takes that share in each circle, where the group lives and voted that way, adds the change to the official result and runs the D'Hondt method. Moves apply in the order they were made. With none, it gives the 2025 seats.
+In the “By group of voters” mode, the simulator does not use that rule. It starts from a table that splits the 2025 result in each of the 20 districts in Portugal into 42 groups (sex, seven age bands and three education levels) and by what each group did: voted for a party, for JPP, for the other lists, blank or spoilt, or abstained. You pick a group, what it did in 2025, what it does instead and what share of it changes. The simulator takes that share in every district where the group voted that way, adds the change to the official result and runs the D'Hondt method. Moves apply in the order you make them. With none, the seats are those of 2025.
 
-The table brings three sources together. The groups are the Portuguese citizens aged 18 or over living in each district and autonomous region in the 2021 census (about 8.2 million, not aged forward to 2025). The gaps between groups (how much each age, sex and education level votes for each party, and how much it abstains) come from an additive multinomial model fitted to the 2024 Portuguese Election Study (Estudo Eleitoral Português, ICS, University of Lisbon): 791 mainland respondents whose vote or abstention is known, weighted to match the 2024 result. The levels come from the result: in each circle, every group's shares rise or fall, party by party, until they add up exactly to the 2025 votes for each list, the blank and spoilt ballots and abstention (the residents who did not vote).
+The table brings three sources together. The groups are the Portuguese citizens aged 18 or over living in each district and autonomous region in the 2021 census (about 8.2 million, not aged forward to 2025). Differences in party choice and abstention by age, sex and education come from an additive multinomial model fitted to the 2024 Portuguese Election Study (Estudo Eleitoral Português, ICS, University of Lisbon), with 791 mainland respondents whose vote or abstention is known, weighted to match the 2024 result. The levels come from the official result: in each district, every group's shares rise or fall, party by party, until they add up exactly to the 2025 votes for each list, the blank and spoilt ballots and abstention (the residents who did not vote).
 
-The limits are several. The gaps between groups come from a survey of about 800 people: they serve for the larger parties and for abstention, and are imprecise for the smaller ones (between 10 and 19 respondents voted for each of IL, Livre, CDU, BE and PAN). The other lists and JPP have the same share in every group. Madeira and the Azores use the mainland's gaps. Abstention is among residents, not registered voters: the rolls in Portugal held about a million more names in 2025 than there are resident adult Portuguese citizens. The two emigration circles stay as in 2025. As in the other mode, it is a scenario with no margin.
+With a survey of about 800 people, the gaps between groups are reasonable for the larger parties and for abstention, and imprecise for the smaller ones: between 10 and 19 respondents voted for each of IL, Livre, CDU, BE and PAN. The other lists and JPP have the same share in every group. Madeira and the Azores use the mainland's gaps. Abstention counts residents who did not vote, rather than registered voters: the rolls in Portugal held about a million more names in 2025 than there are resident adult Portuguese citizens. The two emigration districts stay as in 2025. This scenario has no margin of error either.
 
-The 2024 Portuguese Election Study data belong to ICS (the University of Lisbon's Institute of Social Sciences) and are used here under its licence, for non-commercial purposes only; the gaps between groups derived from them stay under those terms. The 2021 census figures are INE's (CC BY 4.0) and the official results SGMAI's.
+The 2024 Portuguese Election Study data belong to ICS (the University of Lisbon's Institute of Social Sciences) and are used here under its licence, for non-commercial purposes only, as are the differences between groups we calculated from them. The 2021 census figures are INE's (CC BY 4.0) and the official results SGMAI's.
 
 ---
 
@@ -138,7 +138,7 @@ The 2024 Portuguese Election Study data belong to ICS (the University of Lisbon'
 The presidential model differed from the parliamentary one because:
 - candidates are people, not parties with a long history;
 - the system has two rounds (an absolute majority of valid votes is needed);
-- campaign dynamics matter more.
+- the campaign matters more.
 
 Support for each candidate followed a daily **random walk** on the logit scale: each day, the previous day's support plus a small change.
 
@@ -164,7 +164,7 @@ For candidates with a known party, the starting point came from that party's his
 ### Data and dates
 
 - **Polls**: 20 polls from 8 October 2025 to 15 January 2026, by Aximage, CESOP–Católica, Consulmark2, ICS/ISCTE, Intercampus and Pitagórica.
-- **Archived forecast**: run on 16 January 2026, for the election on 18 January. The model forecast declared voting intention only, about 65% of respondents; the roughly 35% undecided are not in the bands.
+- **Archived forecast**: calculated on 16 January 2026, for the election on 18 January. It covers declared voting intention only, about 65% of respondents. The roughly 35% undecided are left out of the intervals.
 
 ### Who reaches the runoff
 
@@ -179,9 +179,9 @@ The probability of each pair contesting the runoff is the share of simulations i
 After the first round, on 18 January 2026, the runoff between António José Seguro and André Ventura was forecast with a model of its own. This is the forecast the archived page shows by default.
 
 - **Inputs**: the runoff polls available up to the forecast date, 6 February 2026, and a prior built from the first-round shares and a vote-transfer survey (ICS/ISCTE, January 2026), which estimates where each eliminated candidate's votes went.
-- **Model**: a daily random walk on a logistic scale over four responses: Seguro, Ventura, blank and void, and undecided. Abstention is removed from the polls before fitting.
+- **Model**: a daily random walk on a logistic scale over four responses: Seguro, Ventura, blank and spoilt, and undecided. Abstention is removed from the polls before fitting.
 - **Undecided**: on election day, the undecided are split between the two candidates in proportion to their valid votes.
-- **Blank and void**: enter the model as a response of their own. That is why the page has two bases: the share of **all ballots** (blank and void included, in the bars and the trend chart) and the share of **valid votes** (without blank and void), which is the basis of the 50% majority and of the win probability.
+- **Blank and spoilt**: enter the model as a response of their own. That is why the page has two bases: the share of **all ballots** (blank and spoilt included, in the bars and the trend chart) and the share of **valid votes** (without blank and spoilt), which is the basis of the 50% majority and of the win probability.
 - **Simulations**: 8,000 daily trajectories, from 21 January to 8 February. The win probability is the share of simulations in which the candidate passes 50% of the valid vote on election day. With 8,000 simulations, values that round to 0% or 100% appear as "under 1%" and "over 99%".
 - **Intervals**: the cards and bars show 95% credible intervals (P2.5–P97.5) and the **mean** of the simulations; the trend chart shows 50% (P25–P75) and 90% (P5–P95) bands. The dot chart draws up to 800 of the 8,000 simulations, chosen at regular intervals, and marks the **median**; the medians and the table use all of them.
 
@@ -198,9 +198,9 @@ The models built in several sources of uncertainty:
 
 ### How the pages show uncertainty
 
-Uncertainty appears as credible intervals, probabilities ("70% chance that X wins the most seats") and distributions of simulations. An X% interval holds the value in X% of the model's simulations; it is not a poll's margin of error. Each chart says which interval it draws:
+An 80% interval holds the value in 80% of the model's simulations. It covers more than a poll's margin of error, which only counts the luck of the sample. Each chart says which interval it draws:
 
-- **Parliamentary 2025**: the trend estimated from the polls draws the 94% credible band (HDI) of the chosen parties, and the table has it for every party; the seats-by-party chart shows 50% (P25–P75) and 80% (P10–P90) intervals; the bloc chart draws individual simulations (up to 750 of the 9,000: one model draw in every twelve, with its three emigrant scenarios) and its table gives the P5 to P95 percentiles, computed over all 9,000.
+- **Parliamentary 2025**: the trend estimated from the polls draws the 94% credible band (HDI) of the three largest parties, and the table has it for every party; the seats-by-party chart shows 50% (P25–P75) and 80% (P10–P90) intervals; the bloc chart draws individual simulations (up to 750 of the 9,000: one model draw in every twelve, with its three emigrant scenarios) and its table gives the P5 to P95 percentiles, computed over all 9,000.
 - **Presidential 2026, first round**: the trend chart shows 50% (P25–P75) and 90% (P5–P95) bands; the cards and the election-day forecast bars show 95% intervals (P2.5–P97.5).
 - **Presidential 2026, runoff**: see the [runoff](#segunda-volta-2026).
 
@@ -208,11 +208,11 @@ Uncertainty appears as credible intervals, probabilities ("70% chance that X win
 
 ## Evaluation
 
-We have not published a full evaluation of the election forecasts, and none is scheduled. The forecasts for the 2025 parliamentary and 2026 presidential elections are archived as published, with links to the official results, but without a calculated comparison against those results. The one exception is a sentence on the homepage which, while there is an estimate for the next parliamentary election, says how many seats we forecast in 2025 for the three largest parties and how many they won.
+We have not published a full evaluation of the election forecasts, and none is scheduled. The forecasts are archived as published, with links to the official results. While there is an estimate for the next parliamentary election, the homepage says how many seats we forecast in 2025 for the three largest parties and how many they won.
 
-If one is published, it will measure the error of each estimate, whether the credible intervals contained the result as often as expected, and the score of the probabilities (log score). A single election is not enough to show that the probabilities are well calibrated.
+A full evaluation would measure the error of each estimate, how often the credible intervals contained the result, and the score of the probabilities (log score). A single election is not enough to know whether the probabilities are well calibrated.
 
-The only evaluation published on the site is the [football model's](/en/desporto/liga/modelo/).
+The [football model](/en/desporto/liga/modelo/) has a published evaluation.
 
 ---
 
@@ -233,17 +233,13 @@ The only evaluation published on the site is the [football model's](/en/desporto
 
 - **Reliance on polls**: the model corrected for the average deviation the polls showed in previous elections; if that deviation changes, or if polls carry systematic errors that the history does not reveal, the forecast inherits them.
 - **Fixed district differences**: the model had no district polls and assumed each district deviated from the country as in previous elections; a regional shift outside that pattern was not captured, and that assumption is what decides close seats such as Castelo Branco's.
-- **Unforeseen events**: scandals, crises or other events can change the picture quickly.
-- **Historical patterns**: the model assumes the past informs the future, which can fail in unprecedented situations.
-- **Undecided voters**: how people who have not decided will vote is hard to predict.
-
-The forecasts should be read as **probabilistic estimates**, not certainties.
+- **Undecided voters**: in the first round of the presidential election, about 35% of respondents did not say how they would vote, and the forecast left them out.
 
 ---
 
 ## References
 
-The methodology drew on:
+Work we drew on:
 - [The Economist Election Forecast](https://www.economist.com/interactive/us-2024-election/prediction-model/president)
 - [FiveThirtyEight](https://web.archive.org/web/20221231234624/https://fivethirtyeight.com/) (closed in March 2025; archived copy)
 - [Andrew Gelman, Bayesian Data Analysis](http://www.stat.columbia.edu/~gelman/book/)

@@ -183,7 +183,7 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
 
   return <div className="w-full">
     <p className="mb-3 text-sm text-graphite">
-      {pt ? `Ao fim de cada linha, a estimativa a ${formatElectionLongDate(dates[latest], locale)} e o seu intervalo de 90%.` : `At the end of each line, the estimate on ${formatElectionLongDate(dates[latest], locale)} and its 90% interval.`}
+      {pt ? `Na ponta de cada linha estão a estimativa de ${formatElectionLongDate(dates[latest], locale)} e o seu intervalo de 90%.` : `At the end of each line are the estimate of ${formatElectionLongDate(dates[latest], locale)} and its 90% interval.`}
     </p>
     <div ref={containerRef} className="relative w-full">
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block max-w-full" role="img"

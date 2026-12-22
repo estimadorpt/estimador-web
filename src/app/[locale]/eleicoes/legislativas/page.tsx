@@ -138,11 +138,11 @@ export default async function ParliamentaryArchivePage({
   const lastSeatStandfirst = closest && closestRunner && closeSeats
     ? (pt
       ? `Em ${closest.name}, ${withArticle(closestRunner.list)} precisava de mais ${num(closestRunner.votes)} votos para tirar ${toList(closest.lastSeat.list)} o último dos ${num(closest.seats)} mandatos. As margens destes ${num(closeSeats.count)} círculos somam ${num(closeSeats.votes)} votos.`
-      : `In ${circleName(closest.name, 'en')}, ${listName(closestRunner.list, 'en')} needed ${num(closestRunner.votes)} more votes to take the last of ${num(closest.seats)} seats from ${listName(closest.lastSeat.list, 'en')}. The margins of these ${num(closeSeats.count)} circles add up to ${num(closeSeats.votes)} votes.`)
+      : `In ${circleName(closest.name, 'en')}, ${listName(closestRunner.list, 'en')} needed ${num(closestRunner.votes)} more votes to take the last of ${num(closest.seats)} seats from ${listName(closest.lastSeat.list, 'en')}. The margins of these ${num(closeSeats.count)} districts add up to ${num(closeSeats.votes)} votes.`)
     : '';
   const resultsSource = pt
     ? 'Fonte: resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração), contas estimador.pt'
-    : 'Source: official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration circles), estimador.pt calculations';
+    : 'Source: official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration districts), estimador.pt calculations';
   const resultsFrame = {
     updated: pt ? `Eleição de ${electionDate}, mapa de mandatos de 2025` : `Election of ${electionDate}, 2025 seat map`,
     methodologyLabel: t('common.methodology'),
@@ -361,23 +361,17 @@ export default async function ParliamentaryArchivePage({
       {simulator && closeSeats && (
         <section className="pb-12">
           <div className="max-w-7xl mx-auto px-4 space-y-12">
-            <p className="max-w-3xl border-t border-rule pt-8 text-sm text-graphite">
-              {pt
-                ? `A secção seguinte parte do resultado oficial de ${electionDate}, não da previsão.`
-                : `The next section starts from the official result of ${electionDate}, not from the forecast.`}
-            </p>
-
-            <div id="ultimos-mandatos">
+            <div id="ultimos-mandatos" className="border-t border-rule pt-8">
               <h2 className={sectionTitleClass}>
                 {pt
-                  ? `Em ${num(closeSeats.count)} dos ${num(closeSeats.total)} círculos, o último mandato decidiu-se por menos de ${num(CLOSE_LAST_SEAT)} votos`
-                  : `In ${num(closeSeats.count)} of the ${num(closeSeats.total)} circles, the last seat came down to fewer than ${num(CLOSE_LAST_SEAT)} votes`}
+                  ? `No resultado oficial, o último mandato decidiu-se por menos de ${num(CLOSE_LAST_SEAT)} votos em ${num(closeSeats.count)} dos ${num(closeSeats.total)} círculos`
+                  : `In the official result, the last seat came down to fewer than ${num(CLOSE_LAST_SEAT)} votes in ${num(closeSeats.count)} of the ${num(closeSeats.total)} districts`}
               </h2>
               <DataCard
-                title={pt ? 'O último mandato de cada círculo, em 2025' : 'Each circle’s last seat, in 2025'}
+                title={pt ? 'O último mandato de cada círculo, em 2025' : 'Each district’s last seat, in 2025'}
                 subtitle={`${pt
-                  ? 'A lista que ficou com o último mandato, a lista seguinte e quantos votos a mais esta precisava para o levar, com tudo o resto igual. Os mais renhidos primeiro.'
-                  : 'The list that took the last seat, the next list in line and how many more votes it needed to take it, everything else equal. The closest first.'} ${lastSeatStandfirst}`}
+                  ? 'A lista que ficou com o último mandato, a seguinte e os votos a mais de que esta precisava para o ganhar, com os das outras iguais. Os casos mais renhidos vêm primeiro.'
+                  : 'The list that took the last seat, the next one and the extra votes it needed to win it, with the others’ unchanged. The closest cases come first.'} ${lastSeatStandfirst}`}
                 source={resultsSource}
                 {...resultsFrame}
                 methodologyHref={electionMethodHref('lastSeats', locale)}
@@ -386,11 +380,11 @@ export default async function ParliamentaryArchivePage({
                   rows={simulator.circles.map(c => ({ circle: c.name, seats: c.seats, list: c.lastSeat.list, runnerUp: c.lastSeat.runnerUp }))}
                   locale={pt ? 'pt' : 'en'}
                   shown={Math.max(closeSeats.count, 1)}
-                  caption={pt ? 'O último mandato de cada círculo em 2025, e os votos que faltavam à lista seguinte' : 'Each circle’s last seat in 2025, and the votes the next list needed'}
+                  caption={pt ? 'O último mandato de cada círculo em 2025, e os votos que faltavam à lista seguinte' : 'Each district’s last seat in 2025, and the votes the next list needed'}
                   votesHeading={pt ? 'Votos que faltavam' : 'Votes it needed'}
                   restLabel={pt
                     ? `Ver os outros ${num(closeSeats.total - closeSeats.count)} círculos`
-                    : `Show the other ${num(closeSeats.total - closeSeats.count)} circles`}
+                    : `Show the other ${num(closeSeats.total - closeSeats.count)} districts`}
                 />
               </DataCard>
             </div>
@@ -404,8 +398,8 @@ export default async function ParliamentaryArchivePage({
               </h2>
               <p className="text-[15.5px] leading-6 text-ink">
                 {pt
-                  ? 'O simulador de mandatos parte destes votos: muda a percentagem de cada partido, ou o voto de um grupo de eleitores, e vê os deputados que dariam.'
-                  : 'The seat simulator starts from these votes: change each party’s share, or the vote of a group of voters, and see the seats they would give.'}
+                  ? 'O simulador de mandatos parte destes votos. Muda a percentagem de cada partido, ou o voto de um grupo de eleitores, e vê os deputados que dariam.'
+                  : 'The seat simulator starts from these votes. Change each party’s share, or the vote of a group of voters, and see the seats they would give.'}
               </p>
               <TextLink href="/eleicoes/simulador" locale={locale}>
                 {pt ? 'Abrir o simulador de mandatos' : 'Open the seat simulator'}<span aria-hidden="true">&nbsp;→</span>

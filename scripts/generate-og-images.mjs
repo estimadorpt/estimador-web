@@ -133,7 +133,7 @@ const COPY = {
     simulatorCaveat: 'A scenario, not a forecast: the official result with the votes you change, with no margin.',
     simulatorRegister: (seats, circles, groups) => [
       { label: 'Seats', value: seats },
-      { label: 'Circles', value: circles },
+      { label: 'Districts', value: circles },
       { label: 'Groups of voters', value: groups, note: 'INE, 2021 Census' },
     ],
     simulatorFooter: 'Official results (SGMAI), estimador.pt calculations',

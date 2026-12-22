@@ -248,7 +248,7 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
         columns={[pt ? 'Distrito ou região' : 'District or region', pt ? 'À frente' : 'Leading', ...tableParties]}
         rows={[...districtForecast].sort((a, b) => a.district_name.localeCompare(b.district_name, pt ? 'pt' : 'en')).map(d => [d.district_name, d.winning_party, ...tableParties.map(p => d.probs[p] != null ? format(d.probs[p]) : '—')])}
       />
-      <p className="mt-2 text-xs text-graphite">{pt ? 'A cor indica o partido com maior percentagem de votos prevista (estimativa), não uma probabilidade de vitória. Arquivo da previsão, não resultados oficiais.' : 'Colour shows the party with the highest estimated vote share, not a probability of winning. Archived forecast, not official results.'}</p>
+      <p className="mt-2 text-xs text-graphite">{pt ? 'Cada distrito tem a cor do partido à frente na percentagem de votos prevista.' : 'Each district has the colour of the party ahead on predicted vote share.'}</p>
     </div>
   );
 }

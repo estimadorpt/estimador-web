@@ -130,8 +130,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
             <h2 id="metodo-titulo" className="text-[21px] leading-[27px] text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>
             <p className="mt-2 text-[16px] leading-[25px] text-ink">
               {pt
-                ? 'Descontamos o desvio habitual de cada empresa, juntamos o erro que todas as sondagens partilham e repartimos os deputados círculo a círculo, milhares de vezes.'
-                : 'We take off each pollster’s usual lean, add the error all polls share and give out the seats district by district, thousands of times.'}
+                ? 'O modelo desconta o desvio habitual de cada empresa, conta com o erro que todas as sondagens podem partilhar e distribui os deputados pelos 22 círculos, milhares de vezes.'
+                : 'The model removes each pollster’s usual lean, allows for the error all polls can share and shares out the seats across the 22 districts, thousands of times.'}
             </p>
             <p className="mt-2 flex flex-wrap gap-x-6">
               <TextLink href={`${PATH}/metodologia`} locale={locale}>{pt ? 'Ver como se faz, passo a passo' : 'See how it is done, step by step'}</TextLink>

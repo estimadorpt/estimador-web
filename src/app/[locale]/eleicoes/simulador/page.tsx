@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Simulador de mandatos: muda o voto de 2025' : 'Seat simulator: change the 2025 vote',
     description: pt
-      ? 'Muda a percentagem de cada partido, ou o voto de um grupo de eleitores, e vê os 230 deputados que daria, círculo a círculo, sobre o resultado de 2025.'
-      : 'Change each party’s share, or the vote of a group of voters, and see the 230 seats it would give, circle by circle, on the 2025 result.',
+      ? 'Muda a percentagem de cada partido, ou o voto de um grupo de eleitores, e vê os 230 deputados que daria, círculo a círculo, a partir do resultado de 2025.'
+      : 'Change each party’s share, or the vote of a group of voters, and see the 230 seats it would give, district by district, from the 2025 result.',
   });
 }
 
@@ -57,16 +57,16 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
           eyebrow={t('elections.navSimulator')}
           title={pt ? 'Muda o voto de 2025 e vê o parlamento que daria' : 'Change the 2025 vote and see the parliament it would give'}
           lede={pt
-            ? `Muda a percentagem de cada partido, ou o voto de um grupo de eleitores (abstenção incluída), e o parlamento segue, círculo a círculo, pelo método de Hondt. Parte do resultado oficial de ${electionDate}, não de uma previsão, e não tem margem.`
-            : `Change each party’s share, or the vote of a group of voters (abstention included), and the parliament follows, circle by circle, by the D’Hondt method. It starts from the official result of ${electionDate}, not from a forecast, and has no margin.`}
+            ? `Muda a percentagem de cada partido ou o voto de um grupo de eleitores, abstenção incluída, e vê quantos deputados elegeria cada um pelo método de Hondt, círculo a círculo. O ponto de partida é o resultado oficial de ${electionDate}. As contas não têm margem de erro.`
+            : `Change each party’s share or the vote of a group of voters, abstention included, and see how many seats each party would win by the D’Hondt method, district by district. The starting point is the official result of ${electionDate}. The figures carry no margin of error.`}
         />
         <div className="mx-auto max-w-7xl space-y-8 px-4 pb-12 pt-2">
           <DataCard
-            title={pt ? 'Mandatos com os votos que escolheres, sobre o mapa de 2025' : 'Seats with the votes you choose, on the 2025 map'}
+            title={pt ? 'Mandatos com os votos que escolheres' : 'Seats with the votes you choose'}
             badge={pt ? 'Cenário, não previsão' : 'A scenario, not a forecast'}
             source={pt
-              ? 'Fonte: resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração); por grupos, também INE, Censos 2021, e Estudo Eleitoral Português 2024 (ICS); contas estimador.pt'
-              : 'Source: official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration circles); by group, also INE, Censos 2021, and the Portuguese Election Study 2024 (ICS); estimador.pt calculations'}
+              ? 'Fonte: resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração). Os grupos usam também o INE, Censos 2021, e o Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt'
+              : 'Source: official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration districts). The groups also use INE, Censos 2021, and the Portuguese Election Study 2024 (ICS). estimador.pt calculations'}
             updated={pt ? `Eleição de ${electionDate}, mapa de mandatos de 2025` : `Election of ${electionDate}, 2025 seat map`}
             methodologyHref={electionMethodHref('simulator', locale)}
             methodologyLabel={t('common.methodology')}
@@ -82,7 +82,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
           <ul className="max-w-3xl border-t border-rule pt-3">
             <li>
               <TextLink href="/eleicoes/legislativas#ultimos-mandatos" locale={locale}>
-                {pt ? 'Os últimos mandatos de 2025 e os votos que faltavam' : 'The last seats of 2025 and the votes they came down to'}
+                {pt ? 'Os últimos mandatos de 2025 e os votos que faltaram' : 'The last seats of 2025 and the votes they came down to'}
               </TextLink>
             </li>
             <li>

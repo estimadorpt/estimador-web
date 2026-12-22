@@ -27,12 +27,12 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/desporto/liga/jogadores': '2026-12-22',
   '/desporto/liga/modelo': '2026-12-22',
   '/populacao/metodologia': '2026-12-22',
-  '/populacao/qualidade': '2026-12-15',
-  '/populacao/dados': '2026-12-15',
+  '/populacao/qualidade': '2026-12-22',
+  '/populacao/dados': '2026-12-22',
   '/eleicoes/arquivo': '2026-12-22',
   // The seat simulator moved to its own page; the archive kept the last seats and a link.
-  '/eleicoes/legislativas': '2026-12-04',
-  '/eleicoes/simulador': '2026-12-04',
+  '/eleicoes/legislativas': '2026-12-22',
+  '/eleicoes/simulador': '2026-12-22',
 };
 
 /** The later of the dates given (any may be missing); undefined when none is. */

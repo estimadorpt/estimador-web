@@ -110,13 +110,10 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
           {/* The heading, its caveat, then the frame: the explanation is the
               frame's subtitle, not a second grey line above it (UXD3-11). */}
           <h2 className="text-2xl text-ink mb-3">{t('supportTrends')}</h2>
-          <p className="text-[13px] leading-5 text-graphite mb-6 max-w-xl">
-            {t('noRunoffPollsNote', { date: cutoffLabel })}
-          </p>
           {hasTrend ? (
             <DataCard
               title={pt ? 'Apoio estimado na segunda volta, dia a dia' : 'Estimated runoff support, day by day'}
-              subtitle={t('trendDescription')}
+              subtitle={t('trendDescription', { date: cutoffLabel })}
               source={pt ? 'Fonte: modelo estimador.pt' : 'Source: estimador.pt model'}
               {...frame}
             >

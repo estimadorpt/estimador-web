@@ -1,8 +1,8 @@
 ## A linha de cada partido
 
-Cada partido segue um passeio aleatório semanal: na escala dos rácios logarítmicos, o valor de uma semana é o da anterior mais um passo, e o tamanho habitual desse passo é estimado para cada partido. As percentagens dos oito partidos somam sempre 100%. Um partido só entra a partir da altura em que existe.
+Cada partido segue um passeio aleatório semanal, na escala dos rácios logarítmicos: o valor de uma semana é o da anterior mais um passo, e o tamanho habitual desse passo é estimado para cada partido. As percentagens dos oito partidos somam sempre 100%. Um partido só entra a partir da data em que passou a existir.
 
-A linha passa pelos resultados das legislativas desde 2009, que pesam muito mais do que qualquer sondagem.
+A linha passa pelos resultados das legislativas desde 2009, que têm muito mais peso do que qualquer sondagem.
 
 ## As sondagens que entram
 
@@ -10,15 +10,15 @@ Usamos o histórico de sondagens de legislativas desde 2009 e, desde as eleiçõ
 
 Os indecisos, os brancos e os partidos fora dos oito são retirados, e o resto é recalculado para somar 100%. Quando um partido não é divulgado à parte, a sondagem conta só para os que são.
 
-O tracking da Pitagórica junta quatro semanas de entrevistas em cada edição. Contamos apenas as novas, para que a mesma entrevista não pese quatro vezes.
+A sondagem contínua (tracking) da Pitagórica junta quatro semanas de entrevistas em cada edição. Contamos só as novas, para que cada entrevista entre uma vez.
 
 ## O peso de cada sondagem
 
-As respostas são modeladas com uma distribuição Dirichlet-multinomial. Na prática, uma amostra maior conta mais, mas com um teto: o modelo sabe que as sondagens variam mais entre si do que a teoria da amostragem diz, e aprende quanto.
+As respostas são modeladas com uma distribuição Dirichlet-multinomial. Uma amostra maior conta mais, mas só até certo ponto, porque as sondagens diferem entre si mais do que o acaso da amostra explica. O modelo estima quanto.
 
 ## O desvio de cada empresa
 
-Cada empresa tem um desvio por partido, estimado com todas as suas sondagens desde 2009. Os desvios somam zero entre empresas e entre partidos: medem a distância à média das empresas, não à verdade.
+Cada empresa tem um desvio por partido, estimado com todas as suas sondagens desde 2009. Os desvios somam zero entre empresas e entre partidos, ou seja, medem a distância à média das empresas.
 
 ## O erro que todas partilham
 
@@ -26,7 +26,7 @@ Depois de estimar a linha, juntamos um erro comum a todas as sondagens, com desv
 
 O valor foi escolhido nas seis legislativas de 2011 a 2025, deixando sempre de fora a eleição que estava a ser avaliada. A linha e a margem da página das sondagens não o incluem; os votos e os deputados incluem.
 
-Testámos formas de corrigir também a direção do erro. Nenhuma melhorou as eleições seguintes, por isso não corrigimos nenhuma.
+Também testámos formas de corrigir a direção do erro. Nenhuma melhorou as previsões das eleições seguintes, por isso não usamos nenhuma.
 
 ## Dos votos nacionais aos círculos
 
@@ -42,10 +42,10 @@ O JPP elegeu 1 deputado pela Madeira em 2025 e não é modelado. O seu lugar é 
 
 ## Como é feito o cálculo
 
-O modelo é bayesiano e é estimado com <Chains /> cadeias de <Draws /> amostras cada. Só publicamos se a amostragem convergir em todos os valores: r-hat até 1,01 e amostra efetiva de 400 ou mais. Na estimativa atual, o r-hat máximo foi <MaxRhat />.
+O modelo é bayesiano e é estimado com <Chains /> cadeias de <Draws /> amostras cada. Só publicamos se todos os valores convergirem, com r-hat até 1,01 e amostra efetiva de 400 ou mais. Na estimativa atual, o r-hat máximo foi <MaxRhat />. Os parlamentos da animação vêm de uma parte destas amostras, cada uma com as duas repartições da emigração.
 
-Procuramos sondagens novas de hora a hora. Quando há uma, a estimativa é refeita do princípio e a página atualiza-se sozinha. As datas e os números desta página vêm dessa última estimativa.
+Procuramos sondagens novas de hora a hora. Quando sai uma, refazemos a estimativa do princípio e a página é atualizada, com as datas e os números novos.
 
 ## O que é diferente da previsão de 2025
 
-A [previsão arquivada das legislativas de 2025](/eleicoes/legislativas) usava outro modelo nacional, com tendências mais lentas. Corrigia o desvio médio que as sondagens mostraram em eleições anteriores, mas não contava com um erro novo na eleição a prever. Comparámos os dois nas seis legislativas de 2011 a 2025, a 7, 28 e 56 dias do voto, e ficou o atual. O [método da previsão de 2025](/eleicoes/metodologia#legislativas) continua descrito no arquivo.
+A [previsão arquivada das legislativas de 2025](/eleicoes/legislativas) usava outro modelo nacional, com tendências mais lentas. Corrigia o desvio médio que as sondagens mostraram em eleições anteriores, mas não contava com um erro novo na eleição a prever. Comparámos os dois nas seis legislativas de 2011 a 2025, a 7, 28 e 56 dias do voto, e ficámos com o atual. O [método da previsão de 2025](/eleicoes/metodologia#legislativas) continua descrito no arquivo.

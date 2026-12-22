@@ -155,55 +155,54 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
   return (
     <>
       <NowcastStory data={story} locale={locale}>
-        <Beat id={id.polls} title={pt ? 'As sondagens não dizem o mesmo' : 'The polls do not agree'}>
+        <Beat id={id.polls} title={pt ? 'As sondagens dão números diferentes' : 'The polls give different numbers'}>
           <p>{pt
             ? `Juntamos todas as que saíram desde as eleições de ${formatElectionLongDate(previous.date, locale)}. Só entre as mais recentes, ${dec(spread.width, 0)} pontos separam a mais alta da mais baixa para ${partyName(spread.party) === spread.party && ['AD', 'IL', 'CDU'].includes(spread.party) ? 'a' : 'o'} ${partyName(spread.party)}.`
             : `We take every one published since the election of ${formatElectionLongDate(previous.date, locale)}. Among the latest alone, ${dec(spread.width, 0)} points separate the highest from the lowest for ${partyName(spread.party)}.`}</p>
-          <p>{pt ? 'Parte é acaso, parte é a forma como cada empresa trabalha, parte é o país a mudar.' : 'Some of it is chance, some is how each firm works, some is the country changing.'}</p>
+          <p>{pt ? 'A diferença vem do acaso da amostra, da forma como cada empresa trabalha e do que mudou na opinião entre uma sondagem e outra.' : 'The gap comes from the luck of the sample, from how each firm works and from what changed in opinion between one poll and the next.'}</p>
         </Beat>
         {leanRows.length > 0 && (
           <Beat id={id.lean} title={pt ? 'Cada empresa tem um desvio habitual' : 'Each pollster has a usual lean'}>
             <p>{pt
-              ? 'Umas dão quase sempre mais a um partido do que as outras. O modelo aprende esse desvio com todas as sondagens desde 2009, e desconta-o.'
-              : 'Some nearly always give a party more than the others do. The model learns that lean from every poll since 2009, and takes it off.'}</p>
-            <p>{pt ? 'É um desvio face às outras empresas, não face à verdade.' : 'It is a lean relative to the other firms, not to the truth.'}</p>
+              ? 'Há empresas que dão quase sempre mais a um partido do que as outras. O modelo mede esse desvio com todas as sondagens desde 2009 e desconta-o. A comparação é com a média das outras empresas.'
+              : 'Some firms nearly always give a party more than the others do. The model measures that lean on every poll since 2009 and removes it. The comparison is with the average of the other firms.'}</p>
           </Beat>
         )}
         <Beat id={id.line} long title={pt ? 'Cada semana parte da anterior' : 'Each week starts from the last'}>
           <p>{pt
-            ? 'A opinião de um país raramente dá saltos. A estimativa começa onde ficou na semana anterior, e só se mexe na medida em que as sondagens novas a puxam.'
-            : 'A country’s opinion rarely jumps. The estimate starts where it ended the week before, and moves only as far as the new polls pull it.'}</p>
-          <p>{pt ? 'Uma sondagem fora do sítio mexe pouco na linha. Várias, de empresas diferentes, mexem muito.' : 'One poll out of place barely moves the line. Several, from different firms, move it a lot.'}</p>
+            ? 'A opinião muda devagar. A estimativa começa onde ficou na semana anterior e só se mexe quando as sondagens novas a puxam.'
+            : 'Opinion changes slowly. The estimate starts where it ended the week before and moves only when new polls pull it.'}</p>
+          <p>{pt ? 'Uma sondagem isolada, muito diferente das outras, quase não mexe na linha. Várias, de empresas diferentes, já a levam consigo.' : 'A single poll far from the others barely moves the line. Several, from different firms, take it with them.'}</p>
         </Beat>
-        <Beat id={id.error} long title={pt ? 'As sondagens podem errar todas juntas' : 'The polls can all miss together'}>
+        <Beat id={id.error} long title={pt ? 'As sondagens podem errar todas para o mesmo lado' : 'The polls can all miss on the same side'}>
           <p>{pt
-            ? 'Em 2025 deram ao Chega 18,4% em média, e teve 22,8%.'
-            : 'In 2025 they gave Chega 18.4% on average, and it won 22.8%.'}</p>
+            ? 'Em 2025, as sondagens davam ao Chega 18,4%, em média. Teve 22,8%.'
+            : 'In 2025 the polls had Chega on 18.4% on average. It won 22.8%.'}</p>
           <p>{pt
-            ? 'Medimos esse erro em seis legislativas, de 2011 a 2025, e juntamo-lo à margem. Não corrigimos a direção, porque não se repetiu de uma eleição para a outra.'
-            : 'We measured that error over six parliamentary elections, 2011 to 2025, and add it to the margin. We do not correct its direction, because it did not repeat from one election to the next.'}</p>
+            ? 'Medimos esse erro em seis legislativas, de 2011 a 2025, e juntamo-lo à margem. Só entra o tamanho do erro. A direção mudou de eleição para eleição, por isso não a corrigimos.'
+            : 'We measured that error over six parliamentary elections, 2011 to 2025, and add it to the margin. Only its size goes in. Its direction changed from one election to the next, so we do not correct for it.'}</p>
         </Beat>
         {district && table && (
           <Beat id={id.seats} long title={pt ? 'Cada círculo reparte os seus deputados' : 'Each district shares out its own seats'}>
             <p>{pt
-              ? `Levamos a mudança nacional a cada círculo, a partir do que lá se votou em ${prevYear}. Depois dividimos os votos por 1, 2, 3… e ganham os maiores números. É o método de Hondt.`
-              : `We carry the national change to each district, from how it voted in ${prevYear}. Then we divide the votes by 1, 2, 3… and the largest numbers win. This is the D’Hondt method.`}</p>
+              ? `Aplicamos a mudança nacional a cada círculo, a partir do que lá se votou em ${prevYear}. Depois os deputados são repartidos pelo método de Hondt: dividem-se os votos de cada partido por 1, 2, 3 e assim por diante, e os números mais altos elegem.`
+              : `We apply the national change to each district, starting from how it voted in ${prevYear}. Then the seats go out by the D’Hondt method: each party’s votes are divided by 1, 2, 3 and so on, and the highest numbers win.`}</p>
             <p><TextLink href="/eleicoes/simulador" locale={locale}>{pt ? 'Experimenta mover votos' : 'Try moving votes'}</TextLink></p>
           </Beat>
         )}
         {parliaments.length > 0 && (
           <Beat id={pt ? 'um-parlamento' : 'one-parliament'} long title={pt ? 'Os 22 círculos dão um parlamento' : 'The 22 districts make a parliament'}>
             <p>{pt
-              ? 'Mas só um entre muitos. Votos um pouco diferentes, todos compatíveis com as sondagens e com os erros do costume, dão outro.'
-              : 'But only one of many. Slightly different votes, all compatible with the polls and their usual errors, make another.'}</p>
+              ? 'Votos um pouco diferentes, também compatíveis com as sondagens e com os erros habituais, dariam outro parlamento.'
+              : 'Slightly different votes, also compatible with the polls and their usual errors, would give another parliament.'}</p>
           </Beat>
         )}
         {parliaments.length > 0 && (
-          <Beat id={id.count} long title={pt ? 'Fazemos milhares, e contamos' : 'We make thousands, and count'}>
+          <Beat id={id.count} long title={pt ? 'Repetimos milhares de vezes e contamos' : 'We repeat it thousands of times and count'}>
             <p>{pt ? 'Cada parlamento cai na coluna de quem tem mais deputados.' : 'Each parliament falls into the column of whoever has most seats.'}</p>
             {leader && <p>{pt
-              ? `${partyName(leader.p)} em primeiro em ${formatElectionProbability(leader.share, locale)} dos ${count(nowcast.draws)}: é essa a probabilidade que publicamos.`
-              : `${partyName(leader.p)} comes first in ${formatElectionProbability(leader.share, locale)} of the ${count(nowcast.draws)}: that is the probability we publish.`}</p>}
+              ? `Nos ${count(nowcast.draws)} parlamentos, o primeiro lugar é ${deArt(leader.p)} em ${formatElectionProbability(leader.share, locale)}. É a probabilidade que publicamos.`
+              : `Of the ${count(nowcast.draws)} parliaments, ${partyName(leader.p)} comes first in ${formatElectionProbability(leader.share, locale)}. That is the probability we publish.`}</p>}
           </Beat>
         )}
       </NowcastStory>
@@ -211,27 +210,27 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
       <div className="mt-14">
         <MethodStep
           id={pt ? 'confiar' : 'trust'}
-          title={pt ? 'Até onde podes confiar' : 'How far to trust it'}
+          title={pt ? 'O que a estimativa não prevê' : 'What the estimate cannot tell'}
           figure={
             <LeftOut items={pt ? [
-              { title: 'É uma fotografia, não uma previsão', text: 'Diz o que dariam as sondagens de hoje. Uma campanha pode mudar tudo, e ainda não há eleições marcadas.' },
-              { title: 'A conta dos deputados também erra', text: 'Mesmo com os votos nacionais certos, a regra dos círculos trocou 3 a 8 de 226 deputados nas eleições de 2019 a 2025.' },
-              { title: `Os 4 deputados da emigração`, text: `Quase não há sondagens lá fora. Repartimo-los como em ${patternYears.join(' ou como em ')}, metade dos casos cada.` },
-              { title: 'Partidos pequenos e novos', text: `O JPP, que elegeu 1 deputado em ${prevYear}, não é estimado, nem um partido que ainda não exista.` },
+              { title: 'Só vale para hoje', text: 'Mostra o que dariam as sondagens publicadas até agora. Ainda não há eleições marcadas, e uma campanha pode mudar o resultado.' },
+              { title: 'A distribuição por círculos também erra', text: 'Nas eleições de 2019 a 2025, com os votos nacionais certos, a regra que usamos deu a outro partido 3 a 8 dos 226 deputados.' },
+              { title: `Os 4 deputados da emigração`, text: `Quase não há sondagens na emigração. Metade dos cenários reparte-os como em ${patternYears.join(' e a outra metade como em ')}.` },
+              { title: 'O JPP e os partidos novos', text: `O JPP elegeu 1 deputado em ${prevYear}, mas quase não aparece nas sondagens e fica fora da estimativa. Um partido novo também fica.` },
             ] : [
-              { title: 'It is a snapshot, not a forecast', text: 'It says what today’s polls would give. A campaign can change everything, and no election has been called.' },
-              { title: 'The seat sum has its own error', text: 'Even with the national vote right, the district rule misplaced 3 to 8 of 226 seats in the elections from 2019 to 2025.' },
-              { title: 'The 4 emigration seats', text: `There is almost no polling abroad. We share them out as in ${patternYears.join(' or as in ')}, half the cases each.` },
-              { title: 'Small and new parties', text: `JPP, which won 1 seat in ${prevYear}, is not estimated, and neither is a party that does not exist yet.` },
+              { title: 'It is for today', text: 'It shows what the polls published so far would give. No election has been called, and a campaign can change the result.' },
+              { title: 'The split by district also misses', text: 'In the elections from 2019 to 2025, with the national vote right, the rule we use gave 3 to 8 of the 226 seats to another party.' },
+              { title: 'The 4 emigration seats', text: `There is almost no polling abroad. Half the scenarios share them out as in ${patternYears.join(' and the other half as in ')}.` },
+              { title: 'JPP and new parties', text: `JPP won 1 seat in ${prevYear}, but it barely appears in the polls and is left out of the estimate. So is any new party.` },
             ]} />
           }
         >
           <p>{pt
-            ? `Cada estimativa só sai se o cálculo tiver estabilizado em todos os ${count(run.diagnostics.n_values)} valores do modelo. Se não, fica no ar a anterior.`
-            : `An estimate goes out only if the calculation has settled on all ${count(run.diagnostics.n_values)} of the model’s values. If not, the previous one stays up.`}</p>
+            ? `Só publicamos uma estimativa quando o cálculo estabiliza nos ${count(run.diagnostics.n_values)} valores do modelo. Até lá, fica online a anterior.`
+            : `We publish an estimate only when the calculation has settled on all ${count(run.diagnostics.n_values)} of the model’s values. Until then the previous one stays online.`}</p>
         </MethodStep>
 
-        <Disclosure className="mb-14" summary={pt ? 'Os números da animação, em gráficos e tabelas' : 'The animation’s figures, as charts and tables'}>
+        <Disclosure className="mb-14" summary={pt ? 'Gráficos e tabelas com os números da animação' : 'Charts and tables with the animation’s figures'}>
           <div className="grid gap-x-12 gap-y-12 pt-4 lg:grid-cols-2">
             <StepFigure
               title={pt ? 'A sondagem mais recente de cada empresa, nos últimos seis meses' : 'Each pollster’s latest poll, over the last six months'}

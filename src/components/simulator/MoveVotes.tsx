@@ -281,14 +281,14 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
           })}
         </ul>
         <p className="mt-1 text-[12px] text-graphite">
-          {pt ? 'Somas, não governos. Barra vazada: cenário; quadrado: 2025; traço: 116.' : 'Sums, not governments. Hollow bar: scenario; square: 2025; line: 116.'}
+          {pt ? 'A barra sem preenchimento é o cenário, o quadrado é 2025 e o traço são os 116 da maioria.' : 'The hollow bar is the scenario, the square is 2025 and the line is the 116 of a majority.'}
         </p>
       </div>
 
       <div>
         <p className="border-b border-ink pb-1 text-[12px] font-semibold text-graphite">{pt ? 'Onde mudam os mandatos' : 'Where the seats change'}</p>
         {changedCircles.length === 0 ? (
-          <p className="py-2 text-[14px] text-graphite">{pt ? 'Em nenhum círculo: os mandatos são os de 2025.' : 'In no circle: the seats are 2025’s.'}</p>
+          <p className="py-2 text-[14px] text-graphite">{pt ? 'Nenhum mandato muda face a 2025.' : 'No seat changes against 2025.'}</p>
         ) : (
           <ul className="divide-y divide-grid text-[14px] tabular-nums">
             {changedCircles.map(c => (
@@ -337,7 +337,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
                   label={pt ? 'Ver os mandatos' : 'Show the seats'}
                   options={[
                     { value: 'parliament' as View, label: pt ? 'Parlamento' : 'Parliament' },
-                    { value: 'map' as View, label: pt ? 'Por círculo' : 'By circle' },
+                    { value: 'map' as View, label: pt ? 'Por círculo' : 'By district' },
                   ]}
                   value={view}
                   onChange={setView}
@@ -354,10 +354,10 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
                     {legend}
                     <p className="mt-1 flex items-center justify-center gap-1.5 text-[12px] text-graphite">
                       <RingKey />
-                      {pt ? 'Anel: mandato que muda de partido face a 2025.' : 'Ring: a seat that changes party against 2025.'}
+                      {pt ? 'Os mandatos com um anel mudam de partido face a 2025.' : 'Seats with a ring change party against 2025.'}
                     </p>
                     <p className="mt-1 text-balance text-center text-[12px] text-graphite">
-                      {pt ? 'A posição dos pontos dentro de um círculo não indica onde se votou.' : 'Where a seat sits inside a circle says nothing about where its votes were.'}
+                      {pt ? 'A posição de um ponto dentro do círculo não indica onde se votou.' : 'A dot’s position inside a district does not show where the votes were.'}
                     </p>
                   </div>
                   <div className="mt-4 xl:mt-0">
@@ -428,14 +428,14 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
                   ? 'Quando um partido sobe, os outros descem na proporção do que têm. O JPP fica como em 2025 (1 mandato, na Madeira); as outras listas nunca recebem mandatos.'
                   : 'When one party goes up, the others go down in proportion to what they have. JPP stays as in 2025 (1 seat, in Madeira); the other lists never get seats.'}
                 {preset && preset !== '2025' && (pt
-                  ? ` Os votos de ${preset} são as percentagens nacionais desse ano sobre a geografia de 2025, não o resultado de ${preset}.`
-                  : ` The ${preset} vote is that year's national shares on 2025's geography, not the ${preset} result.`)}
+                  ? ` Os votos de ${preset} são as percentagens nacionais desse ano aplicadas à geografia de 2025, por isso não dão o parlamento de ${preset}.`
+                  : ` The ${preset} vote is that year’s national shares applied to the 2025 geography, so it does not give the ${preset} parliament.`)}
               </p>
-              <Disclosure summary={pt ? 'Como o voto nacional se distribui pelos círculos' : 'How the national vote is spread over the circles'}>
+              <Disclosure summary={pt ? 'Como o voto nacional se distribui pelos círculos' : 'How the national vote is spread over the districts'}>
                 <p className="mt-1 max-w-[68ch] text-[14px] text-graphite">
                   {pt
-                    ? 'Cada mudança nacional é distribuída pelos 20 círculos do território nacional metade em proporção ao peso de cada partido em 2025, metade por igual, e os mandatos saem do método de Hondt em cada círculo. Mesmo com o voto nacional certo, esta regra deu a outro partido entre 3 e 8 dos 226 mandatos do território nacional em cada eleição de 2019 a 2025. Os círculos da emigração ficam como em 2025.'
-                    : 'Each national change is spread over the 20 circles in Portugal half in proportion to each party’s weight there in 2025, half evenly, and the seats come from the D’Hondt method in each circle. Even given the right national vote, this rule gave between 3 and 8 of the 226 seats in Portugal to another party in each election from 2019 to 2025. The emigration circles stay as in 2025.'}
+                    ? 'Metade de cada mudança nacional é distribuída pelos 20 círculos do território nacional em proporção ao que o partido lá teve em 2025, e a outra metade por igual. Os mandatos saem do método de Hondt em cada círculo. Mesmo com o voto nacional certo, esta regra deu a outro partido entre 3 e 8 dos 226 mandatos do território nacional em cada eleição de 2019 a 2025. Os círculos da emigração ficam como em 2025.'
+                    : 'Half of each national change is spread over the 20 districts in Portugal in proportion to what the party had there in 2025, and the other half evenly. The seats come from the D’Hondt method in each district. Even given the right national vote, this rule gave between 3 and 8 of the 226 seats in Portugal to another party in each election from 2019 to 2025. The emigration districts stay as in 2025.'}
                 </p>
               </Disclosure>
             </div>
@@ -493,17 +493,17 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
           <p className="mt-2 text-[12.5px] text-graphite">
             {pt
               ? 'Percentagens dos votos em listas no território nacional. O JPP e os dois círculos da emigração ficam como em 2025.'
-              : 'Shares of the vote for lists in Portugal. JPP and the two emigration circles stay as in 2025.'}
+              : 'Shares of the vote for lists in Portugal. JPP and the two emigration districts stay as in 2025.'}
           </p>
         </Disclosure>
-        <Disclosure summary={pt ? 'O último mandato de cada círculo, com estes votos' : 'Each circle’s last seat, with these votes'}>
+        <Disclosure summary={pt ? 'O último mandato de cada círculo, com estes votos' : 'Each district’s last seat, with these votes'}>
           <div className="mt-2">
             <LastSeatsTable
               rows={lastSeatRows}
               locale={locale}
-              caption={pt ? 'O último mandato de cada círculo, com estes votos' : 'Each circle’s last seat, with these votes'}
+              caption={pt ? 'O último mandato de cada círculo, com estes votos' : 'Each district’s last seat, with these votes'}
               votesHeading={pt ? 'Votos que faltariam' : 'Votes it would need'}
-              restLabel={pt ? 'Ver os outros círculos' : 'Show the other circles'}
+              restLabel={pt ? 'Ver os outros círculos' : 'Show the other districts'}
               fixedNote={pt ? 'como em 2025' : 'as in 2025'}
             />
           </div>

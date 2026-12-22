@@ -180,7 +180,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
   const summary = now && before ? circleSummary(now, before, locale) : '';
   const settledSummary = useSettled(summary, 400);
 
-  const choose = pt ? 'Escolhe um círculo' : 'Choose a circle';
+  const choose = pt ? 'Escolhe um círculo' : 'Choose a district';
   // Each line chooses its circle.
   const changeList = (
     <ul className="tabular-nums">
@@ -200,7 +200,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
         <span className={styles.choice}>
           <span aria-hidden="true">{now ? circleName(now.name, locale) : choose}</span>
           <select
-            aria-label={pt ? 'Círculo eleitoral' : 'Electoral circle'}
+            aria-label={pt ? 'Círculo eleitoral' : 'Electoral district'}
             value={selected ?? ''}
             onChange={e => onSelect(e.target.value || null)}
           >
@@ -219,13 +219,13 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
           <div className="pt-2 text-[14px]">
             <p className="text-graphite">
               {changed.length === 0
-                ? (pt ? 'Toca num círculo do mapa, ou escolhe-o acima, para ver os seus votos e o último mandato.' : 'Tap a circle on the map, or choose it above, to see its votes and its last seat.')
-                : (pt ? 'Toca num círculo, no mapa ou na lista, para ver os seus votos e o último mandato.' : 'Tap a circle, on the map or in the list, to see its votes and its last seat.')}
+                ? (pt ? 'Toca num círculo do mapa, ou escolhe-o acima, para ver os seus votos e o último mandato.' : 'Tap a district on the map, or choose it above, to see its votes and its last seat.')
+                : (pt ? 'Toca num círculo, no mapa ou na lista, para ver os seus votos e o último mandato.' : 'Tap a district, on the map or in the list, to see its votes and its last seat.')}
             </p>
             {changed.length === 0 ? (
               <>
                 <p className="mt-2 font-semibold text-ink">{pt ? 'Onde mudam os mandatos' : 'Where the seats change'}</p>
-                <p className="text-graphite">{pt ? 'Em nenhum círculo: os mandatos são os de 2025.' : 'In no circle: the seats are 2025’s.'}</p>
+                <p className="text-graphite">{pt ? 'Nenhum mandato muda face a 2025.' : 'No seat changes against 2025.'}</p>
               </>
             ) : (
               <>
@@ -234,7 +234,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
                   className="mt-1 lg:hidden"
                   summary={pt
                     ? `Ver onde mudam os mandatos (${num(changed.length)} ${changed.length === 1 ? 'círculo' : 'círculos'})`
-                    : `See where the seats change (${num(changed.length)} ${changed.length === 1 ? 'circle' : 'circles'})`}
+                    : `See where the seats change (${num(changed.length)} ${changed.length === 1 ? 'district' : 'districts'})`}
                 >
                   {changeList}
                 </Disclosure>
@@ -325,7 +325,7 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
       </table>
       <p className="mt-2 text-[14px] text-ink">
         {now.fixed
-          ? (pt ? 'Como em 2025: o simulador não mexe nos círculos da emigração.' : 'As in 2025: the simulator leaves the emigration circles alone.')
+          ? (pt ? 'Como em 2025: o simulador não muda os círculos da emigração.' : 'As in 2025: the simulator does not change the emigration districts.')
           : (
             <>
               <span className="font-semibold">{pt ? 'Último mandato' : 'Last seat'}: {listName(now.lastSeat.list, locale)}</span>

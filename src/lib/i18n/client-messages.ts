@@ -48,9 +48,8 @@ export const CLIENT_MESSAGE_KEYS = [
   'forecast.pollsterHeader', 'forecast.voteShareLabel',
 
   // Presidential archive: model assumptions and the uncertainty explainer.
-  'model.assumptions.title', 'model.assumptions.declared_voters', 'model.assumptions.house_effects',
-  'model.assumptions.random_walk', 'model.uncertainty.title', 'model.uncertainty.description',
-  'model.uncertainty.based_on_polls', 'model.uncertainty.ci_explanation', 'model.uncertainty.wider_bands',
+  'model.uncertainty.title', 'model.uncertainty.description',
+  'model.uncertainty.based_on_polls', 'model.uncertainty.ci_explanation',
 
   // Legislativas district map.
   'map.topTwoGap', 'map.voteShareByParty',

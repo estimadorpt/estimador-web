@@ -105,7 +105,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-[13.5px] leading-5 text-graphite">{pt ? 'Diferença média, em pontos, entre cada sondagem e a estimativa da mesma semana, nos oito maiores partidos.' : 'Mean difference, in points, between each poll and the estimate of the same week, among the eight largest parties.'}</p>
+            <p className="mt-2 text-[13.5px] leading-5 text-graphite">{pt ? 'Diferença média, em pontos, para a estimativa da mesma semana, entre os oito maiores partidos. Um valor positivo quer dizer que a empresa dá mais ao partido do que a estimativa.' : 'Mean difference, in points, from the estimate of the same week, among the eight largest parties. A positive value means the pollster gives the party more than the estimate does.'}</p>
             <div className="mt-3">
               <ChartTable
                 caption={pt ? 'Sondagens desde as últimas legislativas' : 'Polls since the last parliamentary election'}
