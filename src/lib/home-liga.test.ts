@@ -49,8 +49,8 @@ describe('homeLiga', () => {
     expect(club('Porto', homeLiga(history, [], 'en')!).title).toBe('Porto’s chance of the title is 66%');
   });
   it('dates the forecast and says what the one before gave', () => {
-    expect(club('Porto').note).toBe('Previsão de 12 dez., depois da jornada 2. Na anterior tinha 50%.');
-    expect(club('Estoril').note).toMatch(/Na anterior tinha o mesmo\.$/);
+    expect(club('Porto').note).toBe('Previsão de 12 dez., depois da jornada 2. Na anterior, o Porto tinha 50%.');
+    expect(club('Estoril').note).toMatch(/O mesmo que na anterior\.$/);
   });
   it('draws the title contenders, the favourite first, and leaves the rest out', () => {
     expect(pt.leaders).toEqual(['porto', 'benfica']);

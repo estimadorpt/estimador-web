@@ -121,15 +121,14 @@ export default async function PopulationHub({ params }: { params: Promise<{ loca
           <h2 id="mapa" className="border-b border-ink pb-2 text-[26px] leading-7 md:text-[28px] md:leading-8">{pt ? 'O mapa das freguesias' : 'The parish map'}</h2>
           <p className="mb-4 mt-3 max-w-3xl text-[15px] leading-relaxed text-graphite">
             {pt
-              ? 'Aproxima um distrito, depois um concelho, e escolhe uma freguesia. O preenchimento de cada freguesia é só a sua dimensão, pelos residentes do INE (mais de 10 000 em branco; quanto menos residentes, mais tracejado); não é um número da população gerada.'
-              : 'Zoom into a district, then a municipality, and pick a parish. A parish’s fill is only its size, by INE’s residents (over 10,000 plain; the fewer residents, the denser the hatching); it is not a figure from the generated population.'}
+              ? 'Aproxima um distrito, depois um concelho, e escolhe uma freguesia. O tracejado mostra só a dimensão de cada uma, pelos residentes do INE.'
+              : 'Zoom into a district, then a municipality, and pick a parish. The hatching shows only each one’s size, by INE’s residents.'}
           </p>
           <PopulationMap locale={locale} bandNotes={meta ? bandNotesFor(meta.size_bands, locale) : undefined} />
         </section>
 
         {ageCells && (
           <section id="idade" aria-labelledby="idade-titulo" className="mt-12">
-            <h2 id="idade-titulo" tabIndex={-1} className="mb-4 text-[26px] leading-7 md:text-[28px] md:leading-8">{pt ? 'Idades em Portugal' : 'Ages in Portugal'}</h2>
             <NationalAgeCard cells={ageCells} locale={locale} id={national?.response.id ?? null} headingId="idade-titulo" />
           </section>
         )}

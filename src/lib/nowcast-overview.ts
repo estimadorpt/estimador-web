@@ -43,8 +43,8 @@ export function nowcastOverview(nowcast: AvailableNowcast, locale: string): Nowc
   const title = overviewTitle(rows.filter(r => r.before != null).map(r => ({ ...r, before: r.before! })), seats.first, loc);
   const lede = overviewLede(rows.slice(0, 3), seats.first, singleMajority, prevMonth, loc);
   const emigrationNote = pt
-    ? `Votos em percentagem dos oito maiores partidos. Os 4 deputados da emigração repartidos como em ${patternYears.join(' e ')}.`
-    : `Votes as a share of the eight largest parties. The 4 emigration seats shared out as in ${patternYears.join(' and ')}.`;
+    ? `Votos em percentagem dos oito maiores partidos; os outros, como o JPP, ficam de fora do modelo. Os 4 deputados da emigração repartidos como em ${patternYears.join(' e ')}.`
+    : `Votes as a share of the eight largest parties; the others, such as JPP, are not in the model. The 4 emigration seats shared out as in ${patternYears.join(' and ')}.`;
 
   return { rows, title, lede, prevYear, prevMonth, firstPoll, emigrationNote };
 }

@@ -161,31 +161,23 @@ export function PlayerRatingList({
                           style={{ backgroundColor: chip }}
                         />
                       )}
-                      {e.team && (
-                        <>
-                          <span className="text-[11px] text-stone-500 break-words sm:hidden">
-                            {ligaTeamShortNames[e.team] || e.team}
-                          </span>
-                          <span className="text-[11px] text-stone-500 break-words hidden sm:inline">
-                            {teamDisplayName(e.team)}
-                          </span>
-                        </>
-                      )}
-                      {e.position && (
-                        <span className="text-[11px] text-stone-500 hidden sm:inline">
-                         , {posLabel(e.position)}
+                      {/* One run of text, so the commas sit against the words. */}
+                      <span className="min-w-0 break-words text-[11px] text-stone-500">
+                        {e.team && (
+                          <>
+                            <span className="sm:hidden">{ligaTeamShortNames[e.team] || e.team}</span>
+                            <span className="hidden sm:inline">{teamDisplayName(e.team)}</span>
+                          </>
+                        )}
+                        <span className="hidden sm:inline">
+                          {[
+                            e.position ? posLabel(e.position) : null,
+                            e.minutes !== null
+                              ? `${int(e.minutes)} min`
+                              : e.shots !== null ? `${int(e.shots)} ${pt ? "remates" : "shots"}` : null,
+                          ].filter(Boolean).map(part => `${e.team ? ", " : ""}${part}`).join("")}
                         </span>
-                      )}
-                      {e.minutes !== null && (
-                        <span className="text-[11px] text-stone-500 hidden sm:inline">
-                         , {int(e.minutes)} min
-                        </span>
-                      )}
-                      {e.minutes === null && e.shots !== null && (
-                        <span className="text-[11px] text-stone-500 hidden sm:inline">
-                         , {int(e.shots)} {pt ? "remates" : "shots"}
-                        </span>
-                      )}
+                      </span>
                     </div>
                   </div>
 

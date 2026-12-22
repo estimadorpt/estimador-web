@@ -5,3 +5,6 @@
  * drawings take up the slack. On a phone each block is its own height.
  */
 export const HOME_BLOCK = 'grid min-w-0 content-start min-[900px]:row-span-5 min-[900px]:grid-rows-subgrid';
+
+/** The line over a block's title that says which part of the site it belongs to, as the lead's does. */
+export const HOME_LABEL = 'mb-1 text-[14px] font-semibold leading-[18px] text-ink';

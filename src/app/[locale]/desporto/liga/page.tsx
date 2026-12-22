@@ -364,7 +364,6 @@ export default async function LigaPage({
               championship: t("football.championship"),
               top3: t("football.top3"),
               relegation: t("football.relegation"),
-              teamClickHint: t("football.teamClickHint"),
               played: t("football.played"),
               actualPoints: t("football.actualPoints"),
             }}
@@ -437,8 +436,8 @@ export default async function LigaPage({
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
               {locale === "en"
-                ? "Lisbon time. Under each game is the club with most at stake, and what its title or relegation chance becomes if it wins, draws or loses."
-                : "Hora de Lisboa. Por baixo de cada jogo está o clube que mais tem em jogo, e como ficam as suas hipóteses de título ou de despromoção se ganhar, empatar ou perder."}{" "}
+                ? "Lisbon time. Under each game is the club with most at stake, and what its title or relegation chance becomes if it wins, draws or loses. Little at stake means neither club’s chance moves by 5 percentage points."
+                : "Hora de Lisboa. Por baixo de cada jogo está o clube que mais tem em jogo, e como ficam as suas hipóteses de título ou de despromoção se ganhar, empatar ou perder. Pouco em jogo quer dizer que nenhum dos dois muda 5 pontos percentuais."}{" "}
               {/* The method behind these swings, not the generic page (audit METH3-17). */}
               <Link
                 href={locale === "pt" ? "/desporto/liga/metodologia#jogos-decisivos" : "/desporto/liga/metodologia#decisive-matches"}
@@ -475,12 +474,8 @@ export default async function LigaPage({
       {historical.length > 1 && (
         <section className="border-b border-rule">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            {/* One title level per chart: the section's name, then the
-                card that names the plot (audit UXD3-11). */}
-            <h2 className="text-2xl md:text-[28px] mb-6">
-              {t("football.titleRace")}
-            </h2>
             <DataCard
+              titleAs="h2"
               title={locale === "pt" ? "Probabilidade de ser campeão, jornada a jornada" : "Chance of the title, matchday by matchday"}
               subtitle={`${locale === "pt"
                 ? "Uma linha por clube que já passou de 1%. Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma aparece ao passar o cursor e na tabela."
@@ -517,10 +512,8 @@ export default async function LigaPage({
       {historical.length > 1 && (
         <section className="border-b border-rule">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 className="text-2xl md:text-[28px] mb-6">
-              {t("football.relegationBattle")}
-            </h2>
             <DataCard
+              titleAs="h2"
               title={locale === "pt" ? "Probabilidade de despromoção, jornada a jornada" : "Chance of relegation, matchday by matchday"}
               subtitle={`${locale === "pt"
                 ? "Despromoção é acabar em 17.º ou 18.º; o 16.º vai ao play-off e não conta aqui."
@@ -542,11 +535,10 @@ export default async function LigaPage({
         <section className="border-b border-rule">
           <div className="max-w-7xl mx-auto px-4 py-10">
             {/* Club pages link here for every club's rank (PUB3-12). */}
-            <h2 id="forca-das-equipas" className="text-2xl md:text-[28px] mb-6">
-              {t("football.teamStrengths")}
-            </h2>
             <DataCard
-              title={locale === "pt" ? "Ataque e defesa estimados" : "Estimated attack and defence"}
+              titleAs="h2"
+              titleId="forca-das-equipas"
+              title={locale === "pt" ? "Ataque e defesa de cada equipa" : "Each club’s attack and defence"}
               source={sourceLine}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"

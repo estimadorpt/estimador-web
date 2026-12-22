@@ -774,7 +774,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
         {/* Where you are, and a way back up */}
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-rule px-3 py-1.5 sm:px-4">
           <nav aria-label={t.breadcrumb} className="flex min-w-0 items-center gap-1">
-            <button type="button" onClick={up} disabled={view.level === 'country'} aria-label={t.up} className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink hover:bg-field disabled:pointer-events-none disabled:opacity-30">
+            <button type="button" onClick={up} disabled={view.level === 'country'} aria-label={t.up} className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink hover:bg-field disabled:hidden">
               <ChevronLeft aria-hidden="true" className="h-5 w-5" />
             </button>
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm">

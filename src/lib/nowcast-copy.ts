@@ -42,13 +42,14 @@ const FRACTIONS: Array<[number, string, string, string, string]> = [
   [9 / 10, 'nove vezes em dez', 'nove em dez', 'nine times in ten', 'nine in ten'],
 ];
 
-/** A chance as people say it: "uma vez em duas" when it sits near a simple fraction, else "em 61% dos casos". */
+/** A chance as people say it: "uma vez em duas" when it sits near a simple fraction, else "em 61% dos casos"; `short` for the second of a pair ("um em três", "em 39%"). */
 export function chance(p: number, locale: NowcastLocale, short = false): string {
   if (p >= 0.93) return locale === 'pt' ? 'quase sempre' : 'almost every time';
   if (p < 0.02) return locale === 'pt' ? 'quase nunca' : 'almost never';
   const hit = FRACTIONS.find(([v]) => Math.abs(p - v) <= Math.max(0.01, v * 0.08));
   if (hit) return locale === 'pt' ? (short ? hit[2] : hit[1]) : (short ? hit[4] : hit[3]);
   const n = Math.round(p * 100);
+  if (short) return locale === 'pt' ? `em ${n}%` : `in ${n}%`;
   return locale === 'pt' ? `em ${n}% dos casos` : `in ${n}% of cases`;
 }
 
@@ -119,8 +120,8 @@ export function overviewLede(top: ReadonlyArray<{ party: string; seats: number }
       ? (locale === 'pt' ? `${Art(one[0])} ficaria à frente ${chance(one[1], 'pt')}.` : `${partyName(one[0])} would come first ${chance(one[1], 'en')}.`)
       : two
         ? (locale === 'pt'
-          ? `${Art(one[0])} ficaria à frente ${chance(one[1], 'pt')}; ${art(two[0])}, ${chance(two[1], 'pt', true)}.`
-          : `${partyName(one[0])} would come first ${chance(one[1], 'en')}; ${partyName(two[0])}, ${chance(two[1], 'en', true)}.`)
+          ? `${Art(one[0])} ficaria à frente ${chance(one[1], 'pt')} e ${art(two[0])} ${chance(two[1], 'pt', true)}.`
+          : `${partyName(one[0])} would come first ${chance(one[1], 'en')} and ${partyName(two[0])} ${chance(two[1], 'en', true)}.`)
         : '';
   return [seatsLine, majorityLine, oddsLine].filter(Boolean).join(' ');
 }

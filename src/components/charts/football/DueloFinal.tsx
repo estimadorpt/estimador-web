@@ -121,8 +121,8 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
     : `${nameA} finish with more points than ${nameB} in ${formatPercent(shareA, "en")} of the seasons; ${nameB}, in ${formatPercent(shareB, "en")}; they finish level on points in ${formatPercent(shareTie, "en")}.`;
   // The margin in one plain sentence.
   const marginNote = pt
-    ? `Contámos ${formatInteger(stats.n, "pt")} épocas completas tiradas à sorte das ${formatInteger(samples.n_sims, "pt")} simulações, por isso cada uma destas percentagens pode estar uns ${margin} pontos percentuais acima ou abaixo.`
-    : `We counted ${formatInteger(stats.n, "en")} complete seasons drawn at random from the ${formatInteger(samples.n_sims, "en")} simulations, so each of these percentages can be about ${margin} percentage points higher or lower.`;
+    ? `São ${formatInteger(stats.n, "pt")} épocas tiradas à sorte das simulações, por isso cada percentagem pode estar uns ${margin} pontos acima ou abaixo.`
+    : `These are ${formatInteger(stats.n, "en")} seasons drawn at random from the simulations, so each percentage can be about ${margin} points higher or lower.`;
   const axis = pt
     ? `Diferença de pontos no fim da época: ${nameA} e ${nameB}`
     : `Points gap at the end of the season: ${nameA} and ${nameB}`;
@@ -139,9 +139,6 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
   return (
     <DataCard
       title={axis}
-      subtitle={pt
-        ? `Quem acaba com mais pontos, ${teamWithArticle(samples.teams[iA], "o")} ou outro clube à tua escolha.`
-        : `Who finishes with more points, ${nameA} or another club of your choice.`}
       controls={
         <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:gap-6">
           <div className="min-w-0 flex-1">
@@ -151,7 +148,6 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
             </p>
             {figure(iA)}
           </div>
-          <span aria-hidden="true" className="hidden pb-6 text-lg font-bold text-stone-500 sm:block">–</span>
           <div className="min-w-0 flex-1">
             <label htmlFor={selectId} className="mb-1 block text-xs font-semibold text-stone-600">
               {pt ? "Contra" : "Against"}

@@ -92,7 +92,6 @@ interface LeagueTableProps {
     championship: string;
     top3: string;
     relegation: string;
-    teamClickHint?: string;
     played?: string;
     actualPoints?: string;
   };
@@ -189,7 +188,6 @@ export function LeagueTable({
 
   return (
     <div>
-      {labels.teamClickHint && <p className="mb-3 text-xs text-stone-500">{labels.teamClickHint}</p>}
       {/* Below `sm` the table keeps five columns (position, club, points,
           title, relegation) so nothing sits off screen at 320 px; the
           predicted points, goal difference and top 3 join from `sm` up
@@ -199,8 +197,8 @@ export function LeagueTable({
           caption says so before the first row (audit PUB2-01). */}
       <p className="mb-2 text-xs leading-relaxed text-stone-600 sm:hidden">
         {pt
-          ? "Ordenada pelos pontos previstos no fim da época (Prev.). Os pontos atuais estão na página de cada clube e num ecrã maior."
-          : "Ordered by predicted end-of-season points (Pred.). Current points are on each club's page and on a wider screen."}
+          ? "Ordenada pelos pontos previstos no fim da época (Prev.). Os pontos atuais estão por baixo do nome."
+          : "Ordered by predicted end-of-season points (Pred.). Current points are under each club’s name."}
       </p>
       <div tabIndex={0} role="region" aria-label={pt ? "Classificação prevista" : "Predicted standings"} className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -282,7 +280,14 @@ export function LeagueTable({
                   ) : (
                     <i aria-hidden="true" className="h-5 w-1 shrink-0" style={{ backgroundColor: color }} />
                   )}
-                  <span className="font-medium leading-tight text-ink">{teamDisplayName(team.team)}</span>
+                  <span className="leading-tight text-ink">
+                    <span className="block font-medium">{teamDisplayName(team.team)}</span>
+                    {actual && (
+                      <span className="inline-block text-[11px] tabular-nums text-graphite sm:hidden">
+                        {formatInteger(actual.points, locale)} {pt ? (actual.points === 1 ? "ponto" : "pontos") : actual.points === 1 ? "point" : "points"}
+                      </span>
+                    )}
+                  </span>
                 </>
               );
               return (
@@ -364,8 +369,8 @@ export function LeagueTable({
 
       <p className="mt-3 text-[11px] leading-relaxed text-stone-500 sm:hidden">
         {pt
-          ? "Num ecrã maior, a tabela mostra também os pontos atuais, a diferença de golos e o top 3; cada equipa tem tudo na sua página."
-          : "On a wider screen the table also shows current points, goal difference and top 3; each club's page has everything."}
+          ? "Num ecrã maior, a tabela mostra também os jogos disputados, a diferença de golos e o top 3."
+          : "On a wider screen the table also shows games played, goal difference and top 3."}
       </p>
 
       {/* What the relegation column counts (audit M-07): the play-off place is not in it. */}

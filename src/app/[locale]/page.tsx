@@ -67,7 +67,7 @@ async function electionSnapshot(id: string): Promise<ElectionSnapshot | null> {
 const MORE = [
   { href: '/eleicoes/simulador', pt: 'Simulador de mandatos', en: 'Seat simulator' },
   { href: '/desporto/liga/jogo-previsoes', pt: 'Contra o Modelo', en: 'Beat the Model' },
-  { href: '/populacao/dados', pt: 'Dados abertos', en: 'Open data' },
+  { href: '/populacao/dados', pt: 'Dados abertos da população', en: 'Open population data' },
   { href: '/metodologia', pt: 'Como funcionam os modelos', en: 'How the models work' },
 ] as const;
 
@@ -182,7 +182,7 @@ export default async function HomePage({
         <nav aria-label={pt ? 'Mais no site' : 'More on the site'} className="mt-2 border-t border-ink pt-2">
           <ul className="flex flex-wrap gap-x-6">
             {MORE.map(link => <li key={link.href}><TextLink href={link.href} locale={locale} className="text-[15px]">{link[lang]}</TextLink></li>)}
-            {latestArticle && <li><TextLink href={`/artigos/${latestArticle.slug}`} locale={locale} className="text-[15px]">{latestArticle.title}</TextLink></li>}
+            {latestArticle && <li><TextLink href={`/artigos/${latestArticle.slug}`} locale={locale} className="text-[15px]">{pt ? 'Artigo: ' : 'Article: '}{latestArticle.title}</TextLink></li>}
           </ul>
         </nav>
       </main>

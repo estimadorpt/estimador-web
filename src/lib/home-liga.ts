@@ -128,8 +128,8 @@ export function homeLiga(history: readonly LigaPrediction[], fixtures: readonly 
       const now = formatPercent(p, locale);
       const before = previous ? chances.at(-2)! : null;
       const change = before == null ? ''
-        : formatPercent(before, locale) === now ? (pt ? ' Na anterior tinha o mesmo.' : ' It was the same in the one before.')
-        : (pt ? ` Na anterior tinha ${percentWords(before, locale)}.` : ` It was ${percentWords(before, locale)} in the one before.`);
+        : formatPercent(before, locale) === now ? (pt ? ' O mesmo que na anterior.' : ' The same as in the one before.')
+        : (pt ? ` Na anterior, ${teamWithArticle(row.team)} tinha ${percentWords(before, locale)}.` : ` The one before gave ${teamDisplayName(row.team)} ${percentWords(before, locale)}.`);
       const next = dated.find(f => f.home === row.team || f.away === row.team);
       return [{
         slug,

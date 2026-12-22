@@ -9,7 +9,7 @@ import { formatPercent } from '@/lib/football-format';
 import { kickoffSteps } from '@/lib/football-status';
 import type { HomeClub, HomeGame, HomeLiga } from '@/lib/home-liga';
 import { SeasonLines } from './SeasonLines';
-import { HOME_BLOCK } from './block';
+import { HOME_BLOCK, HOME_LABEL } from './block';
 
 const HUB = '/desporto/liga';
 
@@ -45,7 +45,10 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
     <section aria-labelledby="home-liga" className={`${HOME_BLOCK} max-[899.98px]:grid-cols-[minmax(0,1fr)_132px] max-[899.98px]:gap-x-3 max-[899.98px]:[&>*:nth-child(n+3)]:col-span-2`}>
       {/* The picker sits beside the title on a phone, and under it with its label, level with
           the parish search, once the blocks are side by side. */}
-      <h2 id="home-liga" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{shown.title}</h2>
+      <div>
+        <p className={HOME_LABEL}>Liga Portugal</p>
+        <h2 id="home-liga" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{shown.title}</h2>
+      </div>
       <div className="min-[900px]:mt-3">
         <label htmlFor="home-club" className="mb-1.5 block text-sm font-semibold text-ink max-[899.98px]:sr-only">{pt ? 'Escolhe o teu clube' : 'Pick your club'}</label>
         <select

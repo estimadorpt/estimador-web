@@ -103,8 +103,8 @@ describe('the last forecast', () => {
   });
   it('says it in two sentences, in both languages', () => {
     const join = (w: ReturnType<typeof recordWords>) => w && w.before + w.linked + w.after;
-    expect(join(recordWords(rows, '2025', 'pt'))).toBe('Em 2025 prevíamos 90 deputados para a AD, 70 para o PS e 49 para o Chega. Elegeram 91, 58 e 60.');
-    expect(join(recordWords(rows, '2025', 'en'))).toBe('In 2025 we forecast 90 seats for AD, 70 for PS and 49 for Chega. They won 91, 58 and 60.');
+    expect(join(recordWords(rows, '2025', 'pt'))).toBe('Em 2025 prevíamos 90 deputados para a AD (elegeu 91), 70 para o PS (elegeu 58) e 49 para o Chega (elegeu 60).');
+    expect(join(recordWords(rows, '2025', 'en'))).toBe('In 2025 we forecast 90 seats for AD (it won 91), 70 for PS (it won 58) and 49 for Chega (it won 60).');
     expect(recordWords([], '2025', 'pt')).toBeNull();
   });
 });

@@ -434,6 +434,15 @@ export default async function TeamDetailPage({
             )}
             {/* Season projection summary */}
             <div className="mt-4 pt-4 border-t border-grid flex flex-wrap gap-x-6 gap-y-1 text-sm text-stone-500">
+              {actualStanding && (
+                <span>
+                  {pt ? "Pontos agora" : "Points now"}:{" "}
+                  <strong className="text-ink">{formatInteger(actualStanding.points, locale)}</strong>{" "}
+                  {pt
+                    ? `em ${actualStanding.played} ${actualStanding.played === 1 ? "jogo" : "jogos"}`
+                    : `from ${actualStanding.played} ${actualStanding.played === 1 ? "game" : "games"}`}
+                </span>
+              )}
               <span>
                 {t("football.expectedPoints")}:{" "}
                 <strong className="text-ink">{formatInteger(Math.round(standing.mean_pts), locale)}</strong>
@@ -520,16 +529,11 @@ export default async function TeamDetailPage({
       {positionProbs && positionProbs.length > 0 && (
         <section className="border-b border-rule">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 className="text-2xl md:text-[28px] mb-1">
-              {t("football.positionDistribution")}
-            </h2>
-            <p className="text-sm text-stone-500 mb-6">
-              {t("football.positionDistributionDescription")}
-            </p>
             {/* Framed like every other chart: title, source, date, method (UXD2-07). */}
             <DataCard
+              titleAs="h2"
               title={pt ? `Onde ${teamWithArticle(teamName)} pode acabar` : `Where ${teamDisplayName(teamName)} can finish`}
-              subtitle={pt ? "Parte das simulações em que termina em cada posição, numa escala de 0 a 100%." : "Share of simulations finishing in each position, on a 0–100% scale."}
+              subtitle={pt ? "Probabilidade de terminar em cada posição." : "Chance of finishing in each position."}
               source={sourceLine()}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"
@@ -619,12 +623,9 @@ export default async function TeamDetailPage({
       {timelineData.length >= 5 && (
         <section className="border-b border-rule">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            {/* One title level per chart (UXD3-11); the card says what each
-                point is, as on the hub (FA3-05, VFA-M4). */}
-            <h2 className="text-2xl md:text-[28px] mb-6">
-              {t("football.probabilityOverTime")}
-            </h2>
+            {/* The card says what each point is, as on the hub (FA3-05, VFA-M4). */}
             <DataCard
+              titleAs="h2"
               title={pt ? `Probabilidade de ${timelineTarget}, jornada a jornada` : `Chance of ${timelineTarget}, matchday by matchday`}
               subtitle={`${pt
                 ? "Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma aparece ao passar o cursor e na tabela."

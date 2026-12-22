@@ -12,7 +12,7 @@ import { HONESTY, type Locale } from '@/lib/population/labels';
 import { indexPlaces, type Parish } from '@/lib/population/places';
 import type { ParishRecord } from '@/types/population';
 import { ParishMap } from './ParishMap';
-import { HOME_BLOCK } from './block';
+import { HOME_BLOCK, HOME_LABEL } from './block';
 import { useNear } from './useNear';
 
 export interface ParishStory {
@@ -81,6 +81,7 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
   return (
     <section ref={block} aria-labelledby="home-parish" className={HOME_BLOCK}>
       <div>
+        <p className={HOME_LABEL}>{pt ? 'População' : 'Population'}</p>
         <h2 id="home-parish" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{name}</h2>
         <p className="mt-1 text-[14px] leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, nos Censos 2021` : `${phrase}, in the 2021 Census`}</p>
       </div>

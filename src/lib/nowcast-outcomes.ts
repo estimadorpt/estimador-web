@@ -177,20 +177,19 @@ export function forecastRecord(draws: readonly SeatDraw[], results: Readonly<Rec
 }
 
 /**
- * What we forecast last time and what happened, in two short sentences (published on the
- * owner's word, 22 December 2026, only beside the live estimate). `before` and `linked`
- * split the first at the word that links to the archived forecast.
+ * What we forecast last time and, beside each figure, what happened, in one sentence
+ * (published on the owner's word, 22 December 2026, only beside the live estimate).
+ * `before` and `linked` split it at the word that links to the archived forecast.
  */
 export function recordWords(rows: readonly RecordRow[], year: string, locale: NowcastLocale): { before: string; linked: string; after: string } | null {
   if (rows.length < 2) return null;
   const pt = locale === 'pt';
   const paraArt = (p: string) => (pt ? `para ${art(p)}` : `for ${partyName(p)}`);
-  const said = list(rows.map((r, i) => `${r.forecast}${i === 0 ? (pt ? ' deputados' : ' seats') : ''} ${paraArt(r.party)}`), locale);
-  const won = list(rows.map(r => String(r.result)), locale);
+  const said = list(rows.map((r, i) => `${r.forecast}${i === 0 ? (pt ? ' deputados' : ' seats') : ''} ${paraArt(r.party)} (${pt ? 'elegeu' : 'it won'} ${r.result})`), locale);
   return {
     before: pt ? `Em ${year} ` : `In ${year} `,
     linked: pt ? 'prevíamos' : 'we forecast',
-    after: pt ? ` ${said}. Elegeram ${won}.` : ` ${said}. They won ${won}.`,
+    after: ` ${said}.`,
   };
 }
 

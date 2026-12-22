@@ -14,7 +14,7 @@ import {
 import { RECIPE_COPY, type Locale } from '@/lib/population/labels';
 import { indexPlaces, type Parish } from '@/lib/population/places';
 import type { GameEntry, ParishResponses, PopulationRecipe, PortraitRecipe } from '@/types/population';
-import { HOME_BLOCK } from './block';
+import { HOME_BLOCK, HOME_LABEL } from './block';
 import { useNear } from './useNear';
 
 interface Board { day: number; entry: GameEntry; choices: Parish[] }
@@ -105,13 +105,14 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
   const won = record?.status === 'won' && board ? board.choices.find(c => c.code === board.entry.code) : undefined;
   const clues = record && board ? CLUE_ORDER.slice(1, open ? cluesOpen(record) : record.cluesOpened).flat() : [];
   const lead = board
-    ? pt ? `Jogo n.º ${board.day + 1}. Primeira pista, as idades de quem lá vive:` : `Game No. ${board.day + 1}. First clue, the ages of the people who live there:`
+    ? pt ? 'Primeira pista, as idades de quem lá vive:' : 'First clue, the ages of the people who live there:'
     : pt ? 'Quatro freguesias, as pistas de uma delas. Todos os dias há quatro novas.' : 'Four parishes, the clues to one of them. There are four new ones every day.';
   const linkClass = 'inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink';
 
   return (
     <section ref={block} aria-labelledby="home-mystery" className={`${HOME_BLOCK} min-[900px]:max-[1199.98px]:row-span-1 min-[900px]:max-[1199.98px]:grid-rows-none`}>
       <div>
+        <p className={HOME_LABEL}>{pt ? 'Jogo do dia' : 'Daily game'}{board && (pt ? `, n.º ${board.day + 1}` : `, No. ${board.day + 1}`)}</p>
         <h2 id="home-mystery" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{pt ? 'Que freguesia é esta?' : 'Which parish is this?'}</h2>
         <p className="mt-1 text-[14px] leading-[18px] text-graphite">{lead}</p>
       </div>

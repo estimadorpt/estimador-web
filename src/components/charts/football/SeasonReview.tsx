@@ -512,9 +512,7 @@ export function TitleRaceEvolution({
           <div className="mb-1 font-bold text-ink">
             {pt ? "Jornada" : "Matchday"} {mds[hover]}
             {rebuilt.has(mds[hover]) && (
-              <span className="ml-1 font-normal text-stone-500">
-               , {pt ? "reconstituída" : "reconstructed"}
-              </span>
+              <span className="font-normal text-stone-500">{pt ? ", reconstituída" : ", reconstructed"}</span>
             )}
           </div>
           {race.series.map((s) => (

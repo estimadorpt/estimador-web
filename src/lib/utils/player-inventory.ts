@@ -69,10 +69,10 @@ export function listPhrase(items: string[], locale: string): string {
 
 /**
  * The inventory in two or three plain sentences, conclusion last (audit
- * CL3-12): "Com lista ordenada: finalização, contribuição ofensiva, posse
- * disputada e intervenção em cruzamentos. Sem lista ordenada, porque o modelo
- * ainda não separa os jogadores: guarda-redes (defesa de remates, 4 épocas) e
- * defesas."
+ * CL3-12): "Há listas ordenadas para finalização, contribuição ofensiva, posse
+ * disputada e intervenção em cruzamentos. Não há para guarda-redes (defesa de
+ * remates, 4 épocas) e defesas, porque o modelo não consegue distinguir os
+ * jogadores."
  */
 export function playerInventorySentence(inv: PlayerInventory, locale: string): string {
   const pt = locale !== 'en';
@@ -80,8 +80,8 @@ export function playerInventorySentence(inv: PlayerInventory, locale: string): s
   parts.push(
     inv.ranked.length
       ? pt
-        ? `Com lista ordenada: ${listPhrase(inv.ranked, locale)}.`
-        : `Ranked lists: ${listPhrase(inv.ranked, locale)}.`
+        ? `Há listas ordenadas para ${listPhrase(inv.ranked, locale)}.`
+        : `There are ranked lists for ${listPhrase(inv.ranked, locale)}.`
       : pt
         ? 'Ainda não há nenhuma lista ordenada.'
         : 'There is no ranked list yet.',
@@ -89,15 +89,15 @@ export function playerInventorySentence(inv: PlayerInventory, locale: string): s
   if (inv.unranked.length) {
     parts.push(
       pt
-        ? `Sem lista ordenada, porque o modelo ainda não separa os jogadores: ${listPhrase(inv.unranked, locale)}.`
-        : `No ranked list yet, because the model cannot tell the players apart: ${listPhrase(inv.unranked, locale)}.`,
+        ? `Não há para ${listPhrase(inv.unranked, locale)}, porque o modelo não consegue distinguir os jogadores.`
+        : `There are none for ${listPhrase(inv.unranked, locale)}, because the model cannot tell the players apart.`,
     );
   }
   if (inv.missing.length) {
     parts.push(
       pt
-        ? `Ainda sem métrica: ${listPhrase(inv.missing, locale)}, que não aparece aqui como espaço vazio nem como estimativa provisória.`
-        : `No metric yet: ${listPhrase(inv.missing, locale)}, which appears here as neither an empty slot nor a provisional estimate.`,
+        ? `Ainda sem métrica: ${listPhrase(inv.missing, locale)}.`
+        : `No metric yet: ${listPhrase(inv.missing, locale)}.`,
     );
   }
   return parts.join(' ');
@@ -106,8 +106,7 @@ export function playerInventorySentence(inv: PlayerInventory, locale: string): s
 /**
  * The finishing and contribution fits' data cut-off, said once for the page
  * (audit UXD2-29): "Dados até 16 mai. 2026 (fim da época 2025-26) em
- * finalização e contribuição, ainda sem jogos de 2026-27; as outras métricas
- * dizem as épocas que cobrem."
+ * finalização e contribuição, ainda sem jogos de 2026-27."
  */
 export function playerCutoffMeta(
   through: string | null | undefined,
@@ -120,12 +119,12 @@ export function playerCutoffMeta(
   // so ("época 2026-27 em curso"): no "ainda sem jogos de 2027-28".
   if (playerFitInProgress(seasons)) {
     return locale === 'en'
-      ? `${label} for finishing and contribution; the other metrics state the seasons they cover.`
-      : `${label} em finalização e contribuição; as outras métricas dizem as épocas que cobrem.`;
+      ? `${label} for finishing and contribution.`
+      : `${label} em finalização e contribuição.`;
   }
   const last = seasons?.length ? seasons[seasons.length - 1] : null;
   const next = last ? nextSeason(last) : null;
   return locale === 'en'
-    ? `${label} for finishing and contribution, with no ${next ?? 'current-season'} matches yet; the other metrics state the seasons they cover.`
-    : `${label} em finalização e contribuição, ainda sem jogos de ${next ?? 'esta época'}; as outras métricas dizem as épocas que cobrem.`;
+    ? `${label} for finishing and contribution, with no ${next ?? 'current-season'} matches yet.`
+    : `${label} em finalização e contribuição, ainda sem jogos de ${next ?? 'esta época'}.`;
 }

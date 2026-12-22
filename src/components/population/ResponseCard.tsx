@@ -8,7 +8,7 @@ import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
 import { TextLink } from '@/components/brand/TextLink';
 import { Action } from '@/components/brand/Action';
 import { methodologyAnchorForRecipe } from '@/components/population/quality/anchors';
-import { POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
+import { POPULATION_ROUTES } from '@/lib/config/population';
 import { isWhole, readCells } from '@/lib/population/compact';
 import { DIMENSION_LABEL, RECIPE_CAVEAT, RECIPE_COPY, REASON_COPY, sourceLine, type Locale } from '@/lib/population/labels';
 import { responsePermalink } from '@/lib/population/permalink';
@@ -124,8 +124,8 @@ export function ResponseCard({ recipeName, recipe, record, locale, placeName, fa
  * length (UXD2-12): the source sentence on its own; then "Como foi feito",
  * which opens the methodology at the row of the field this card groups or
  * derives and names the card's title to a screen reader (MR2-10,
- * PRO2-11), on the left, and the release with the full result id (the one a
- * permalink resolves, PRO2-01) and "Copiar link" on the right.
+ * PRO2-11), on the left, and "Copiar link" on the right. The copied link
+ * carries the release and the result's id; the card does not print them.
  */
 export function CardFooter({ source, id, title, recipe, locale }: { source: string; id: string | null; title: string; recipe: string; locale: Locale }) {
   return (
@@ -137,10 +137,7 @@ export function CardFooter({ source, id, title, recipe, locale }: { source: stri
           <span className="sr-only">: {title}</span>
         </TextLink>
         {id && (
-          <span className="inline-flex flex-wrap items-center justify-end gap-x-3">
-            <span className="font-mono text-[11px] text-graphite [overflow-wrap:anywhere]">v{POPULATION_RELEASE}, {id}</span>
-            <CopyPermalink id={id} title={title} locale={locale} />
-          </span>
+          <CopyPermalink id={id} title={title} locale={locale} />
         )}
       </div>
     </footer>

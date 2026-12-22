@@ -22,7 +22,7 @@ describe('nowcast headings', () => {
 
   it('writes the standfirst with chances people say', () => {
     expect(overviewLede(rows, { PS: 0.526, CH: 0.347, AD: 0.104 }, { party: 'PS', reach: 0 }, 'maio de 2025', 'pt')).toBe(
-      'Com base nas sondagens publicadas desde as eleições de maio de 2025, o PS elegeria cerca de 75 deputados, o Chega 71 e a AD 63. Nenhum partido alcança os 116 da maioria absoluta. O PS ficaria à frente uma vez em duas; o Chega, uma em três.',
+      'Com base nas sondagens publicadas desde as eleições de maio de 2025, o PS elegeria cerca de 75 deputados, o Chega 71 e a AD 63. Nenhum partido alcança os 116 da maioria absoluta. O PS ficaria à frente uma vez em duas e o Chega uma em três.',
     );
     expect(chance(0.61, 'pt')).toBe('em 61% dos casos');
     expect(chance(0.0545, 'pt')).toBe('uma vez em vinte');

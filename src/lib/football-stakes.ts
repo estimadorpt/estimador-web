@@ -45,7 +45,7 @@ export function clubStake(match: NextMatchdayScenarioMatch | null | undefined, {
 /** "Título do Porto: 55% se ganhar, 43% se empatar, 39% se perder." */
 export function stakeSentence(stake: ClubStake | null, locale: string): string {
   const pt = locale !== 'en';
-  if (!stake) return pt ? 'Pouco em jogo: nenhum dos dois clubes muda 5 pontos percentuais no título ou na despromoção.' : 'Little at stake: neither club’s title or relegation chance moves by 5 percentage points.';
+  if (!stake) return pt ? 'Pouco em jogo.' : 'Little at stake.';
   const [w, d, l] = [stake.win, stake.draw, stake.lose].map(p => formatPercent(p, locale));
   if (pt) {
     const what = stake.metric === 'p_champion' ? 'Título' : 'Despromoção';
