@@ -263,8 +263,8 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
       <div className="mt-10">
         <MethodStep id={steps.games} n={1} title={pt ? 'Os jogos recentes contam mais' : 'Recent games count for more'} figure={<DecayFigure prediction={prediction} locale={locale} />}>
           <p>{pt
-            ? 'De cada jogo tiramos dois sinais: os golos, e os remates à baliza, que dizem mais sobre quem mandou no jogo do que um 1-0.'
-            : 'We take two signals from each game: the goals, and the shots on target, which say more about who ran the game than a 1-0 does.'}</p>
+            ? 'De cada jogo tiramos dois sinais: os golos, e os remates à baliza, que dizem mais sobre quem mandou no jogo do que um 1–0.'
+            : 'We take two signals from each game: the goals, and the shots on target, which say more about who ran the game than a 1–0 does.'}</p>
           <p>{pt
             ? 'Entram as últimas quatro épocas da Primeira Liga e da Liga 2, para que os clubes promovidos cheguem com historial. Um jogo de há cerca de 23 meses conta metade de um de hoje.'
             : 'The last four seasons of the Primeira Liga and Liga 2 go in, so promoted clubs arrive with a record. A game from about 23 months ago counts for half of one played today.'}</p>
