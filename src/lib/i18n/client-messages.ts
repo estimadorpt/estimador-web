@@ -47,7 +47,7 @@ export const CLIENT_MESSAGE_KEYS = [
   'forecast.houseEffectsLoading', 'forecast.houseEffectsTerm', 'forecast.houseEffectsValuesNote',
   'forecast.pollsterHeader', 'forecast.voteShareLabel',
 
-  // Presidential archive: model assumptions and the uncertainty explainer.
+  // Presidential archive: the uncertainty explainer.
   'model.uncertainty.title', 'model.uncertainty.description',
   'model.uncertainty.based_on_polls', 'model.uncertainty.ci_explanation',
 

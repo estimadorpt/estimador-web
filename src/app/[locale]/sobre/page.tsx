@@ -12,7 +12,8 @@ import { getMDXComponents } from '@/mdx-components';
 import { loadEconomyDashboard, loadJsonData } from '@/lib/utils/data-loader';
 import { NOWCAST_DIR, nowcastProblems, type NowcastFile } from '@/lib/legislative-nowcast';
 import { formatElectionLongDate } from '@/lib/election-display';
-import { loadLigaPlayers, loadLigaSummary } from '@/lib/utils/football-data-loader';
+import { loadLigaData, loadLigaPlayers, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
+import { forecastCoverage, forecastStatusInput } from '@/lib/football-status';
 import { formatLongDate } from '@/lib/football-format';
 import { ECONOMY_PUBLISHED, economyState, type EconomyState } from '@/lib/config/economy-status';
 import { Link } from '@/i18n/routing';
@@ -100,8 +101,8 @@ function EstadoAtual({
   economyDateLabel: string | null;
   /** The last season in the player models' fit ("2025-26"), or null. */
   playerSeason: string | null;
-  /** The latest Liga forecast: the round it follows and when it was updated, or null. */
-  ligaLatest: { matchday: number; updated: string } | null;
+  /** The latest Liga forecast: how much of its round it had seen and when it was updated, or null. */
+  ligaLatest: { coverage: string; updated: string } | null;
   /** The live legislative nowcast's run day and last poll (formatted), or null. */
   nowcastLatest: { estimate: string; lastPoll: string } | null;
   locale: string;
@@ -111,13 +112,13 @@ function EstadoAtual({
   // (FR3V-M3), read from the file the Liga page reads.
   const ligaStatus = ligaLatest
     ? (pt
-        ? `Publicada. Última previsão a ${ligaLatest.updated}, depois da jornada ${ligaLatest.matchday}.`
-        : `Published. Latest forecast on ${ligaLatest.updated}, after matchday ${ligaLatest.matchday}.`)
+        ? `Publicada. Última previsão a ${ligaLatest.updated}, ${ligaLatest.coverage}.`
+        : `Published. Latest forecast on ${ligaLatest.updated}, ${ligaLatest.coverage}.`)
     : (pt
         ? 'Publicada, com uma previsão nova a cada jornada.'
         : 'Published, with a new forecast every matchday.');
   const economyStatus = economyNow === 'preparing'
-    ? (pt ? 'Em preparação. Ainda não publicámos leituras da economia.' : 'In preparation. We have not published any readings of the economy yet.')
+    ? (pt ? 'Em preparação. Ainda não publica números.' : 'In preparation. It publishes no figures yet.')
     : economyNow === 'paused'
     ? (pt
         ? `Em pausa${economyDateLabel ? `, última leitura a ${economyDateLabel}` : ''}.`
@@ -145,8 +146,8 @@ function EstadoAtual({
       href: '/desporto/liga',
       status: ligaStatus,
       text: pt
-        ? `Um modelo bayesiano simula milhares de épocas para estimar a classificação final, as probabilidades de título e de despromoção e o que cada jogo muda nessas contas.${playerSeason ? ` Outros modelos avaliam os jogadores, com uma métrica para cada dimensão. Os de finalização e de contribuição ofensiva ${playerSeason}.` : ''}`
-        : `A Bayesian model simulates thousands of seasons to estimate the final table, the title and relegation probabilities and what each match does to them.${playerSeason ? ` Other models rate the players, with one metric per dimension. The finishing and attacking contribution models ${playerSeason}.` : ''}`,
+        ? `O modelo simula o resto da época milhares de vezes para estimar a classificação final, as probabilidades de título e de despromoção e quanto pesa cada jogo.${playerSeason ? ` Outros modelos avaliam os jogadores. Os de finalização e de contribuição ofensiva ${playerSeason}.` : ''}`
+        : `The model simulates the rest of the season thousands of times to estimate the final table, the title and relegation probabilities and how much each match matters.${playerSeason ? ` Other models rate the players. The finishing and attacking contribution models ${playerSeason}.` : ''}`,
       method: { href: '/desporto/liga/metodologia', label: pt ? 'Metodologia da Liga Portugal' : 'Liga Portugal methodology' },
     },
     ...(nowcastLatest ? [{
@@ -163,16 +164,16 @@ function EstadoAtual({
     {
       label: pt ? 'Eleições presidenciais 2026' : 'Presidential election 2026',
       href: '/eleicoes/presidenciais',
-      status: pt ? 'Arquivo. Fica como foi publicada.' : 'Archive. It stays as published.',
+      status: pt ? 'Arquivo. Já não é atualizada.' : 'Archive. No longer updated.',
       text: pt
-        ? 'As previsões que publicámos para as duas voltas, com as sondagens dessa altura e a evolução de cada candidato. O modelo também estimou o desvio habitual de cada empresa de sondagens, mas ficou muito perto de zero e não o mostramos.'
-        : 'The forecasts we published for both rounds, with the polls of the time and each candidate’s trend. The model also estimated each pollster’s usual deviation, but it came out very close to zero and we do not show it.',
+        ? 'As previsões que publicámos para as duas voltas, com as sondagens dessa altura e a evolução de cada candidato.'
+        : 'The forecasts we published for both rounds, with the polls of the time and each candidate’s trend.',
       method: { href: '/eleicoes/metodologia', label: pt ? 'Metodologia das eleições' : 'Election methodology' },
     },
     {
       label: pt ? 'Eleições legislativas 2025' : 'Parliamentary election 2025',
       href: '/eleicoes/legislativas',
-      status: pt ? 'Arquivo. Fica como foi publicada.' : 'Archive. It stays as published.',
+      status: pt ? 'Arquivo. Já não é atualizada.' : 'Archive. No longer updated.',
       text: pt
         ? 'Quantos deputados o modelo dava a cada partido, distrito a distrito, com os mandatos em disputa e o desvio habitual de cada empresa de sondagens.'
         : 'How many seats the model gave each party, district by district, with the seats in play and each pollster’s usual deviation.',
@@ -231,12 +232,19 @@ export default async function AboutPage({
   const economyDateLabel = economyData?.vintage_date ? fmtDate(economyData.vintage_date, locale) : null;
   // The player models' cut-off, the same season /desporto/liga/jogadores and
   // the Liga methodology name (CL2-02).
-  const [players, ligaSummary] = await Promise.all([loadLigaPlayers(), loadLigaSummary()]);
+  const [players, ligaData, upcoming] = await Promise.all([
+    loadLigaPlayers(),
+    loadLigaData().catch(() => null),
+    loadUpcomingFixtures().catch(() => []),
+  ]);
   // "vão até ao fim da época 2025-26", or "incluem a época 2026-27, em curso".
   const playerSeason = playerSeasonReach(players?.generated_from?.seasons, locale);
-  // The latest forecast's round and update date, as the Liga page's status line has them.
-  const ligaUpdated = ligaSummary?.timestamp ? formatLongDate(ligaSummary.timestamp, locale) : '';
-  const ligaLatest = ligaSummary && ligaUpdated ? { matchday: ligaSummary.matchday, updated: ligaUpdated } : null;
+  // The latest forecast's coverage and update date, as the Liga page's status line has them.
+  const ligaPrediction = ligaData?.prediction;
+  const ligaUpdated = ligaPrediction?.timestamp ? formatLongDate(ligaPrediction.timestamp, locale) : '';
+  const ligaLatest = ligaPrediction && ligaUpdated
+    ? { coverage: forecastCoverage(forecastStatusInput(ligaPrediction, upcoming), locale), updated: ligaUpdated }
+    : null;
   // The live nowcast's dates, from the file its page reads; no row when the file is missing or refused.
   const nowcast = await loadJsonData<NowcastFile>('nowcast.json', NOWCAST_DIR).catch(() => null);
   const nowcastLatest = nowcast && nowcastProblems(nowcast).length === 0

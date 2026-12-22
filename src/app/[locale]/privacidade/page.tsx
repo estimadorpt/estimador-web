@@ -5,6 +5,7 @@ import { PageHero } from '@/components/PageHero';
 import { RevisedDate } from '@/components/brand/RevisedDate';
 import { getTranslations } from 'next-intl/server';
 import { setRequestLocale } from '@/i18n/request-locale';
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { readFileSync, existsSync } from 'fs';
 import path from 'path';
@@ -51,23 +52,24 @@ function getContent(locale: string): { content: string; actualLocale: string } {
  * variable the subscribe card reads, so the page cannot describe a form the
  * site does not show (or hide one it does).
  */
+const NEWSLETTER_ACTIVE = Boolean(process.env.NEXT_PUBLIC_NEWSLETTER_ENDPOINT);
+
 function NewsletterStatus({ locale }: { locale: string }) {
-  const active = Boolean(process.env.NEXT_PUBLIC_NEWSLETTER_ENDPOINT);
   const pt = locale !== 'en';
   return (
     <p>
-      <strong>
-        {active
-          ? (pt ? 'O envio por e-mail está ativo.' : 'Email delivery is active.')
-          : (pt ? 'Neste momento, o envio por e-mail não está ativo.' : 'Email delivery is not active at the moment.')}
-      </strong>{' '}
-      {active
-        ? (pt ? 'É assim que funciona:' : 'This is how it works:')
+      {NEWSLETTER_ACTIVE
+        ? (pt ? 'Podes receber um e-mail quando sai uma análise nova.' : 'You can get an email when a new piece comes out.')
         : (pt
-            ? 'O site não mostra nenhum campo de e-mail e não envia nada ao Buttondown. O que se segue descreve o serviço tal como funcionará quando for ligado.'
-            : 'The site shows no email field and sends nothing to Buttondown. What follows describes the service as it will work once it is switched on.')}
+            ? 'O envio por e-mail está desligado. O site não mostra nenhum formulário de subscrição nem envia nada ao Buttondown, o serviço que usaria. Esta página será atualizada antes de o ligarmos.'
+            : 'Email delivery is switched off. The site shows no subscription form and sends nothing to Buttondown, the service it would use. This page will be updated before we switch it on.')}
     </p>
   );
+}
+
+/** How the list works: only in a build where the site shows the form. */
+function NewsletterDetails({ children }: { children?: ReactNode }) {
+  return NEWSLETTER_ACTIVE ? <>{children}</> : null;
 }
 
 export default async function PrivacyPage({
@@ -81,6 +83,7 @@ export default async function PrivacyPage({
   const { content, actualLocale } = getContent(locale);
   const components = getMDXComponents({
     NewsletterStatus: () => <NewsletterStatus locale={actualLocale} />,
+    NewsletterDetails,
   });
 
   return (
@@ -93,8 +96,8 @@ export default async function PrivacyPage({
           compact
           title={pt ? 'Privacidade' : 'Privacy'}
           lede={pt
-            ? 'O que o estimador.pt regista sobre quem o visita. Descreve o comportamento real do site, não intenções.'
-            : 'What estimador.pt records about its visitors. It describes what the site actually does, not what it intends to do.'}
+            ? 'O que o estimador.pt regista sobre quem visita o site.'
+            : 'What estimador.pt records about the people who visit it.'}
           meta={<RevisedDate date={PRIVACY_REVISED} locale={locale} />}
         />
 

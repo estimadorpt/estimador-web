@@ -959,24 +959,6 @@ export async function loadLigaWithDeltas() {
 }
 
 // Lightweight loader for homepage summary
-export async function loadLigaSummary() {
-  try {
-    const latestMd = await findLatestMatchday();
-    const prediction = await loadFootballJson<LigaPrediction>(mdFile(latestMd));
-    return {
-      matchday: latestMd,
-      season: prediction.season,
-      timestamp: prediction.timestamp,
-      top3: prediction.table.slice(0, 3),
-      nextMatchday: prediction.next_matchday,
-      totalTeams: prediction.table.length,
-    };
-  } catch (error) {
-    console.error('Error loading liga summary:', error);
-    return null;
-  }
-}
-
 /** The trimmed history the title-race and relegation charts read (SP-08). */
 export function probabilityHistory(historical: LigaHistorical): LigaProbabilityHistory {
   return historical.map(md => ({
