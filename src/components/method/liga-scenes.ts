@@ -130,14 +130,14 @@ export function ligaScenes(d: LigaStoryData, locale: string): Scene[] {
         pen.text(pt ? `${int(weights.length)} jogos` : `${int(weights.length)} games`, 0, b.phone ? 22 : 34, { size: b.phone ? 26 : 40, bold: true });
         seasonNames(pen, b);
       },
-      note: pt ? 'Cada quadrado é um jogo da Primeira Liga, do mais antigo ao mais recente.' : 'Each square is a Primeira Liga game, from the oldest to the latest.',
+      note: pt ? 'Cada quadrado é um jogo da Primeira Liga, por ordem de data.' : 'One square per Primeira Liga game, oldest to latest.',
     },
     {
       marks: (b, q) => games(b, ease(q)),
       carriesOn: true,
       under: (pen, b, q) => {
         const f = field(b);
-        pen.text(pt ? 'Quanto conta cada jogo hoje' : 'What each game counts for today', 0, b.phone ? 22 : 34, { size: b.phone ? 17 : 26, bold: true });
+        pen.text(pt ? 'Peso de cada jogo hoje' : 'Weight of each game today', 0, b.phone ? 22 : 34, { size: b.phone ? 17 : 26, bold: true });
         seasonNames(pen, b);
         const show = within(q, 0.6, 1);
         d.games.forEach((s, k) => {
@@ -148,7 +148,7 @@ export function ligaScenes(d: LigaStoryData, locale: string): Scene[] {
           pen.text(text, f.starts[k], f.bottom - w * f.rows * f.cell - 11, { size: b.phone ? 13 : 17, bold: true, a: show });
         });
       },
-      note: pt ? 'A altura é o peso do jogo no modelo. A percentagem é a do primeiro jogo de cada época.' : 'The height is the game’s weight in the model. The percentage is for each season’s first game.',
+      note: pt ? 'A altura marca o peso no modelo; o número é o primeiro jogo de cada época.' : 'Height shows weight in the model; the figures mark each season’s opener.',
     },
     {
       marks: b => {
@@ -187,7 +187,7 @@ export function ligaScenes(d: LigaStoryData, locale: string): Scene[] {
           pen.text(c.name, spot[0], spot[1], { size: font, bold });
         });
       },
-      note: pt ? 'Cada clube, contra o mesmo adversário e sem o fator casa. Os nomes que faltam estão na tabela do fim.' : 'Each club, against the same opponent and without home advantage. Names left out are in the table at the end.',
+      note: pt ? 'Contra o mesmo adversário e sem fator casa. Os restantes nomes estão na tabela abaixo.' : 'Against the same opponent, without home advantage. Unlabelled clubs are in the table below.',
     },
     {
       marks: (b, q) => {
@@ -217,9 +217,9 @@ export function ligaScenes(d: LigaStoryData, locale: string): Scene[] {
           pen.text(String(n), x + 20, y, { size: b.phone ? 26 : 44, bold: true });
           pen.text(label, x, y + (b.phone ? 22 : 36), { size: b.phone ? 12 : 16, color: BRAND.muted });
         });
-        pen.text(pt ? `${played} vezes jogado` : `played ${played} times`, 0, gr.top + gr.side + 18, { size: b.phone ? 13 : 16, color: BRAND.muted });
+        pen.text(pt ? `jogado ${played} vezes` : `played ${played} times`, 0, gr.top + gr.side + 18, { size: b.phone ? 13 : 16, color: BRAND.muted });
       },
-      note: pt ? `Jornada ${d.game.matchday}. As probabilidades publicadas, arredondadas a 100 jogos.` : `Matchday ${d.game.matchday}. The published probabilities, rounded to 100 games.`,
+      note: pt ? `Jornada ${d.game.matchday}, probabilidades publicadas arredondadas a 100 jogos.` : `Matchday ${d.game.matchday}, published probabilities rounded to 100 games.`,
     },
     {
       marks: (b, q) => {
@@ -248,13 +248,13 @@ export function ligaScenes(d: LigaStoryData, locale: string): Scene[] {
           pen.text(String(Math.round(p)), b.w, y, { size, align: 'right', bold: place < 0.5 });
         }
       },
-      note: pt ? 'Cada traço é um ponto no fim da época. Os dois últimos descem.' : 'Each stroke is a point at the end of the season. The bottom two go down.',
+      note: pt ? 'Cada traço vale um ponto na tabela. Os dois últimos descem.' : 'One stroke per point on the table. The bottom two go down.',
     },
     countScene({
       winners,
       columns: d.champions.map(c => ({ name: name(c.club), color: c.color, published: c.published })),
       title: n => (pt ? `${n} ${n === 1 ? 'época' : 'épocas'}` : `${n} ${n === 1 ? 'season' : 'seasons'}`),
-      note: pt ? `${winners.length} das ${int(d.sims)} épocas simuladas, cada uma na cor de quem a ganha. O valor publicado conta-as todas.` : `${winners.length} of the ${int(d.sims)} simulated seasons, each in the colour of whoever wins it. The published figure counts them all.`,
+      note: pt ? `${winners.length} das ${int(d.sims)} simulações, na cor do campeão. A percentagem publicada conta-as todas.` : `${winners.length} of ${int(d.sims)} simulated seasons, coloured by winner. Published figures count all of them.`,
       locale,
     }),
     {
@@ -274,7 +274,7 @@ export function ligaScenes(d: LigaStoryData, locale: string): Scene[] {
         for (const v of [lo, md, hi]) pen.text(String(v), p.X(v), y + (b.phone ? 22 : 30), { size: b.phone ? 14 : 19, bold: true, align: 'center', a: show });
         pen.text(pt ? '90% das simulações' : '90% of simulations', p.X(md), y + (b.phone ? 40 : 54), { size: b.phone ? 12 : 15, align: 'center', color: BRAND.muted, a: show });
       },
-      note: pt ? `As mesmas ${own.length} épocas, na cor do campeão. A faixa é calculada com todas as ${int(d.sims)}.` : `The same ${own.length} seasons, in the champion’s colour. The band is worked out from all ${int(d.sims)}.`,
+      note: pt ? `As mesmas ${own.length} épocas, na cor do campeão. A faixa usa todas as ${int(d.sims)}.` : `The same ${own.length} seasons, coloured by winner. The band uses all ${int(d.sims)}.`,
     },
   ];
 }

@@ -29,10 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: POPULATION_ROUTES.methodology,
-    title: pt ? 'Como foi feita a população sintética de Portugal' : 'How the synthetic population of Portugal was made',
+    title: pt ? 'Como foi feita a população sintética de Portugal' : 'How Portugal’s synthetic population was made',
     description: pt
-      ? 'Como a população sintética foi gerada em cinco passos, que tabelas do INE cada campo segue, e a privacidade, os usos e as limitações.'
-      : 'How the synthetic population was made in five steps, which INE tables each field follows, and its privacy, uses and limitations.',
+      ? 'Os cinco passos para gerar a população sintética dos Censos 2021, que tabelas do INE cada campo acompanha, privacidade e limitações.'
+      : 'The five steps behind Portugal’s synthetic population from the 2021 Census, which INE tables each field tracks, privacy and limits.',
   });
 }
 
@@ -84,11 +84,11 @@ export default async function PopulationMethodology({ params }: { params: Promis
         back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
         eyebrow={pt ? `População sintética, versão ${POPULATION_RELEASE}` : `Synthetic population, release ${POPULATION_RELEASE}`}
         title={millions
-          ? (pt ? `Como se inventam ${millions} milhões de pessoas` : `How ${millions} million people were invented`)
-          : (pt ? 'Como foi feita a população sintética' : 'How the synthetic population was made')}
+          ? (pt ? `Como o modelo inventa ${millions} milhões de pessoas` : `How the model invents ${millions} million people`)
+          : (pt ? 'Como o modelo gera a população sintética' : 'How the model builds the synthetic population')}
         lede={pt
-          ? 'O modelo gera milhares de agregados para cada freguesia e fica com os que mais se aproximam das contagens dos Censos 2021. O exemplo é uma freguesia inventada de 10 casas.'
-          : 'The model generates thousands of households for each parish and keeps those that come closest to the 2021 Census counts. The example is an invented parish of 10 homes.'}
+          ? 'Em cada freguesia, o modelo cria milhares de agregados fictícios e escolhe os que mais se aproximam dos Censos 2021. O exemplo usa uma freguesia inventada de 10 casas.'
+          : 'For every parish, the model creates thousands of synthetic households and picks those that best match the 2021 Census counts. The example uses an invented parish of 10 homes.'}
         meta={<><span>{pt ? 'Censos 2021 (INE)' : '2021 Census (INE)'}</span><span>{pt ? `Versão de ${formatDay(POPULATION_PUBLISHED, locale)}` : `Release dated ${formatDay(POPULATION_PUBLISHED, locale)}`}</span></>}
       />
       <div className="mx-auto w-full max-w-7xl px-4 pb-6 pt-8">
@@ -105,7 +105,7 @@ export default async function PopulationMethodology({ params }: { params: Promis
               components={components}
               options={MDX_OPTIONS}
               title={pt ? 'Em detalhe' : 'In detail'}
-              lede={pt ? 'Os campos, a privacidade, as limitações e como citar.' : 'The fields, privacy, limitations and how to cite.'}
+              lede={pt ? '' : ''}
               openTitles={openTitles}
             />
           </>

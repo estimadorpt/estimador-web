@@ -123,11 +123,11 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
       <noscript><style>{'.mstory{display:block}.mstory-stage,.mstory .mstory-short{display:none}.mstory .mstory-beat::after{height:1.5rem!important}.mstory .mstory-beat-text{position:static}.mstory-beats{padding:0}'}</style></noscript>
       <p className="mstory-short">
         {pt
-          ? 'Com o telemóvel na vertical, um desenho acompanha estes passos. Os desenhos fixos estão no fim desta secção.'
-          : 'With your phone upright, a drawing follows these steps. The fixed drawings are at the end of this section.'}
+          ? 'Roda o telemóvel para a vertical para ver o desenho animado. As imagens fixas estão no fim da secção.'
+          : 'Turn your phone upright to see the animated drawing. Static drawings sit at the end of this section.'}
       </p>
       <div ref={stage} className="mstory-stage">
-        <nav className="mstory-steps" aria-label={pt ? 'Porquê e os cinco passos' : 'Why, and the five steps'}>
+        <nav className="mstory-steps" aria-label={pt ? 'Porquê e os cinco passos' : 'Why and the five steps'}>
           <ol>
             {STEP_NAMES[locale].map((name, i) => (
               <li key={name}>

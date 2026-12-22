@@ -89,30 +89,30 @@ async function playerMetricFacts(isPt: boolean): Promise<PlayerMetricFact[]> {
   if (players) facts.push({
     name: isPt ? 'Finalização' : 'Finishing',
     what: isPt
-      ? 'golos por 90 minutos acima de um jogador de nível de substituição (SAR, do inglês skill above replacement), descontados os minutos, o adversário e o fator casa. Os golos de cada jogo são limitados antes da conta, para que uma tarde de quatro golos não passe por talento permanente.'
-      : 'goals per 90 minutes above a replacement-level player (SAR, skill above replacement), adjusted for minutes, opponent and home advantage. Each match\'s goals are capped before the estimate, so one four-goal afternoon is not read as permanent skill.',
+      ? 'golos por 90 minutos acima de um jogador de substituição (SAR, do inglês skill above replacement), descontados os minutos, o adversário e o fator casa. Os golos de cada jogo têm um teto antes da estimativa, para que uma tarde de quatro golos não passe por talento permanente.'
+      : 'goals per 90 minutes above a replacement-level player (SAR, skill above replacement), adjusted for minutes, opponent and home advantage. Goals in any one match are capped beforehand, so a four-goal afternoon does not read as permanent skill.',
     seasons: asSeasons(get(players, 'generated_from', 'seasons')),
     minMinutes: num(get(players, 'generated_from', 'min_minutes')),
   });
   if (contrib) facts.push({
     name: isPt ? 'Contribuição ofensiva' : 'Attacking contribution',
-    what: isPt ? 'a mesma conta, com golos e assistências juntos.' : 'the same calculation, with goals and assists together.',
+    what: isPt ? 'o mesmo cálculo, juntando golos e assistências.' : 'the same measure, combining goals and assists.',
     seasons: asSeasons(get(contrib, 'generated_from', 'seasons')),
     minMinutes: num(get(contrib, 'generated_from', 'min_minutes')),
   });
   if (contested) facts.push({
     name: isPt ? 'Posse disputada' : 'Contested possession',
     what: isPt
-      ? 'a probabilidade de ganhar duelos aéreos e no chão, para defesas e médios, agregada sobre a carreira nessas épocas.'
-      : 'the probability of winning aerial and ground duels, for defenders and midfielders, pooled over the career in those seasons.',
+      ? 'probabilidade de defesas e médios ganharem duelos aéreos e no chão, juntando todas essas épocas.'
+      : 'probability of winning aerial and ground duels for defenders and midfielders, pooled across those seasons.',
     seasons: asSeasons(get(contested, 'seasons')),
     minMinutes: null,
   });
   if (channels) facts.push({
     name: isPt ? 'Guarda-redes' : 'Goalkeepers',
     what: isPt
-      ? 'a intervenção em cruzamentos e as saídas da área, publicadas em separado. A defesa de remates não separa os guarda-redes da média nestas épocas, por isso não tem lista.'
-      : 'cross intervention and sweeping, published separately. Shot-stopping does not separate keepers from the average over these seasons, so it has no list.',
+      ? 'intervenção em cruzamentos e saídas da área, publicadas em separado. A defesa de remates não distingue os guarda-redes da média nestas épocas, por isso não tem lista.'
+      : 'dealing with crosses and sweeping, listed separately. Shot-stopping does not separate goalkeepers from the average over these seasons, so it has no list.',
     seasons: asSeasons(get(channels, 'seasons')),
     minMinutes: null,
   });
@@ -121,8 +121,8 @@ async function playerMetricFacts(isPt: boolean): Promise<PlayerMetricFact[]> {
     facts.push({
       name: isPt ? 'Defesas' : 'Defenders',
       what: isPt
-        ? `uma mais-valia ajustada sobre golos sofridos, estimada mas sem ranking: nenhum dos ${n != null ? formatInteger(n, 'pt') : ''} jogadores passou o critério pré-registado para se separar dos colegas de equipa.`
-        : `an adjusted plus-minus on goals conceded, estimated but not ranked: none of the ${n != null ? formatInteger(n, 'en') : ''} players passed the pre-registered test for separating from their team-mates.`,
+        ? `mais-valia ajustada nos golos sofridos, estimada mas sem tabela. Nenhum dos ${n != null ? formatInteger(n, 'pt') : ''} jogadores passou o critério pré-registado para se distinguir dos colegas de equipa.`
+        : `adjusted plus-minus on goals conceded, estimated but unranked. None of the ${n != null ? formatInteger(n, 'en') : ''} players cleared the pre-registered test to separate from their team-mates.`,
       seasons: asSeasons(get(def, 'data', 'seasons')),
       minMinutes: num(get(def, 'data', 'min_minutes')),
     });
@@ -164,8 +164,8 @@ export default async function LigaMethodologyPage({
     Sims: () => <>{sims}</>,
     PointsCalibration: () => (
       <>{points ?? (isPt
-        ? 'A verificação ainda não foi publicada para o modelo atual.'
-        : 'The check has not been published for the current model yet.')}</>
+        ? 'Ainda não há verificação publicada para o modelo atual.'
+        : 'No check has been published for the current model yet.')}</>
     ),
     TitleCaveat: () => <Callout kind="caveat">{t("football.titleCalibrationCaveat")}</Callout>,
     TitleCalibration: () => (
@@ -195,8 +195,8 @@ export default async function LigaMethodologyPage({
   const club = prediction ? followedClub(prediction) : null;
   const title = club && club.p >= 0.1 && club.p < 0.995
     ? (isPt
-      ? `Como chegamos aos ${formatPercent(club.p, locale)} ${teamWithArticle(club.team, "de")}`
-      : `How we get to ${formatPercent(club.p, locale)} for ${teamDisplayName(club.team)}`)
+      ? `De onde vêm os ${formatPercent(club.p, locale)} ${teamWithArticle(club.team, "de")}`
+      : `Where the ${formatPercent(club.p, locale)} for ${teamDisplayName(club.team)} comes from`)
     : t("football.methodologyTitle");
 
   return (
@@ -210,11 +210,11 @@ export default async function LigaMethodologyPage({
           eyebrow={isPt ? "Como funciona o modelo" : "How the model works"}
           title={title}
           lede={isPt
-            ? "Seguimos um só número, a probabilidade de título, desde os jogos que entram no modelo até às épocas que contamos no fim."
-            : "We follow a single number, the chance of the title, from the games that go into the model to the seasons we count at the end."}
+            ? "Os resultados das últimas quatro épocas medem a força de cada clube e as simulações do resto do campeonato dão a probabilidade de título."
+            : "Four seasons of results set each club’s strength, and simulating the remaining fixtures turns that into a title chance."}
           meta={
             <>
-              {prediction && <span>{isPt ? `Com os números da previsão de ${formatReadingTime(prediction.timestamp, locale)}` : `With the figures of the forecast of ${formatReadingTime(prediction.timestamp, locale)}`}</span>}
+              {prediction && <span>{isPt ? `Números da previsão de ${formatReadingTime(prediction.timestamp, locale)}` : `Forecast figures from ${formatReadingTime(prediction.timestamp, locale)}`}</span>}
               <RevisedDate date={REVISED} locale={locale} />
             </>
           }
@@ -225,7 +225,7 @@ export default async function LigaMethodologyPage({
             source={readMethodology(locale)}
             components={components}
             title={isPt ? "Em detalhe" : "In detail"}
-            lede={isPt ? "O modelo completo, os jogadores, os pontos esperados e o que avaliámos. Abre o que te interessa." : "The full model, the players, expected points and what we have evaluated. Open what you need."}
+            lede={isPt ? '' : ''}
           />
         </div>
       </main>

@@ -1,6 +1,6 @@
 # How the synthetic population was made
 
-The full technical account, for release <Release />, is the <ModelCardLink>model card</ModelCardLink>.
+Full technical documentation for release <Release /> is in the <ModelCardLink>model card</ModelCardLink>.
 
 <MethodStory>
 
@@ -8,45 +8,45 @@ The full technical account, for release <Release />, is the <ModelCardLink>model
 
 ## Why a synthetic population is needed
 
-Picture a small parish with 10 homes and 23 people. In the 2021 Census, each person answered questions about their age, their education, their work and who they live with. INE keeps those answers, one by one.
+Take a small invented parish of 10 homes and 23 residents. In the 2021 Census, each resident answered questions about their age, education, work and who shares their home. INE holds all of those individual records.
 
 </Beat>
 
 <Beat at="count">
 
-But it does not publish them that way, because it has to protect the people who answered (statistical confidentiality). It publishes counts: how many people there are in each age group, how many households of each size. In this parish, 3 people live alone and 8 are aged 65 or over. Who lives in which home, and with whom, is left out.
+Statistical confidentiality stops INE from releasing individual answers, since people could be identified from them. It publishes aggregate counts instead, such as how many residents fall into each age bracket or how many households are of each size. In this parish, 3 people live alone and 8 are aged 65 or over. Who lives in which home, and with whom, disappears from the published figures.
 
 </Beat>
 
 <Beat at="question">
 
-Many questions cross two tables. How many of the 8 people aged 65 or over live alone? One table says 3 people live alone and the other that 8 are aged 65 or over, but neither says how many are both. INE publishes some cross-tabulations by parish. It does not publish them all, because many would have cells of one or two people.
+Many questions cross two tables. How many of those 8 people aged 65 or over live alone? One table tells us 3 people live alone and another gives 8 aged 65 or over, without saying how many belong to both groups. INE does release some parish cross-tabulations, though never all of them, because too many cells would contain just one or two people.
 
 </Beat>
 
 <Beat at="ambiguity">
 
-Arithmetic on the tables is not enough. The same 23 people fit into the same 10 homes in many ways, and they all give the same tables. In one of them, nobody aged 65 or over lives alone. In another, 3 of them do.
+Arithmetic on the tables cannot settle it. The same 23 people can be arranged across the same 10 homes in several ways that all yield identical totals. In one arrangement, nobody aged 65 or over lives alone. In another, 3 of them do.
 
 </Beat>
 
 <Beat at="sample">
 
-INE also publishes a sample of answers, the 2021 Census Public Use File: about 1 in 20 households in the country, with each person's answers kept together, but without the parish (only the region, NUTS II). The sample shows how people live together, and the tables say how many there are in each parish.
+Alongside the tables, INE releases the 2021 Census Public Use File, a sample covering roughly 1 in 20 households nationwide. Each person's answers stay grouped inside their household, though geography stops at the regional level (NUTS II), leaving out the parish.
 
-A synthetic population joins the two. The households look like the sample's and are chosen so that together they add up to each parish's tables. After that, to cross two things, you just count people.
+A synthetic population brings both sources together. Households follow the patterns seen in the sample and are selected so that, added up, they reproduce every parish's tables. Crossing two variables then comes down to counting people.
 
 </Beat>
 
 <Beat at="learn">
 
-## Five steps to generate it
+## The five steps
 
-### 1. Learn how attributes go together
+### 1. Learn how households fit together
 
-From that sample, a model (an autoregressive generator) learns which combinations of age, education, work and family are common. It is trained once and then frozen. It generates each person's age, year by year, and says who is whose partner or child, under a few fixed rules: a couple lives in the same home and nobody marries before 16.
+Trained on the public sample, a model (an autoregressive generator, which predicts each value from what came before) learns which combinations of age, education, work and family ties occur in Portugal. It is trained once and kept fixed. It generates each person's age year by year and links partners and parents to children inside the home, subject to hard rules such as couples living together and nobody marrying under 16.
 
-The generator writes each household like a sentence, one attribute at a time, and every choice depends on what is already written. The second person's age tends to stay close to the first's, and a four-year-old cannot have a degree or a job.
+The generator builds each household one attribute at a time, reading everything it has already written. As a result, a second person's age tends to stay close to the first's, and a four-year-old can neither hold a degree nor have a job.
 
 </Beat>
 
@@ -54,65 +54,63 @@ The generator writes each household like a sentence, one attribute at a time, an
 
 ### 2. Fit each parish to its tables
 
-The generator invents possible households, and then the ones that together come closest to INE's tables are chosen. For the example parish it invents 24 candidates, all with the same weight. The bars show what they add up to. The black squares show what the parish's tables ask for, 10 households and 23 people.
+For a given parish, the generator invents candidate households from which the best match to INE's tables will be drawn. In our example it produces 24 candidates, all starting with the same weight. The bars show their combined totals, and the black squares mark what the parish tables require, 10 households and 23 people.
 
 </Beat>
 
 <Beat at="mask">
 
-If INE counts zero people or zero households in a combination, no candidate with that combination gets in (this is the mask). This parish has no households of 5 or more people, so 3 candidates are left out. A second filter removes households with implausible family relationships.
+First, a mask rules out any candidate that conflicts with a zero in INE's tables for that parish. Because this parish has no households of 5 or more people, 3 candidates drop out immediately. A second filter weeds out households with implausible family relationships.
 
 </Beat>
 
 <Beat at="tilt">
 
-It then gives more weight to the candidates that bring the totals closer to INE's tables for the parish, changing each one's weight as little as possible (a maximum-entropy tilt).
+Next, the model raises the weight of candidates that pull the totals towards INE's parish tables and lowers the rest, altering each weight as little as possible (a maximum-entropy tilt).
 
-In this example the candidates came out too young. As you scroll, the households of people aged 65 or over grow, the young couples shrink and the bars reach the squares.
+Here the initial candidates came out too young for the parish. As you scroll, households with residents aged 65 or over gain weight, young couples shrink and the bars reach the black squares.
 
 </Beat>
 
 <Beat at="choose">
 
-### 3. Draw whole households
+### 3. Pick whole households
 
-There is no such thing as 0.4 of a household. Whole households are chosen from the candidates, as close as possible to what the tables ask for (an integer allocation). In parishes of under 500 people the best possible choice is always found. Even so, the total may not be INE's. <AllocationGap />
+You cannot have 0.4 of a household. Whole households are therefore selected from the candidates to get as close as possible to the table totals (an integer allocation). In parishes with fewer than 500 residents the best possible selection is always found, though the exact count is still not guaranteed. <AllocationGap />
 
-Here 10 of the 21 candidates stay, the household written in step 1 among them, and the sums match both tables exactly.
+In the example, 10 of the 21 candidates make the cut, including the household built in step 1, and their totals match both tables exactly.
 
 </Beat>
 
 <Beat at="answer">
 
-Now you just count. In this population, 3 of the 8 people aged 65 or over live alone. The tables only said that the answer lay between 0 and 3. The 3 comes from what the generator learned from the sample about who lives with whom.
+From there, you just count. In this synthetic population, 3 of the 8 residents aged 65 or over live alone. Since the tables only pinned the figure between 0 and 3, that 3 comes from what the generator learnt in the sample about who tends to live with whom.
 
-In the parish we began with, it was 2. The model gives a possible answer that respects the tables, and it can be wrong. For a real parish we do not know by how much, because nobody publishes the true value. That is why every answer on the site says whether it follows an INE table or is a count no table confirms. [Each parish's page](/en/populacao/) answers this same question.
+In the starting parish, the number was 2. The model offers a plausible picture consistent with the tables, and it can miss the mark. For a real parish there is no way to tell by how much, because nobody publishes the true figure. Every answer on the site therefore flags whether it tracks an INE table or relies on counting the generated households. [Each parish's page](/en/populacao/) answers this exact question.
 
 </Beat>
 
 <Beat at="collective">
 
-### 4. Fit work and add collective quarters
+### 4. Fit work and collective quarters
 
-With the households chosen, a last pass rewrites each person's occupation, industry, place of work or study and means of transport, so that they follow INE's four work tables.
+Once the households are settled, a final pass redraws each person's occupation, industry, place of work or study and means of transport so they align with INE's four work tables.
 
-People living in care homes and other collective quarters are written by the same model, one by one. There are exactly as many as INE counts in each parish, by sex and age group, and they have no family assigned.
-
-In the invented parish, besides the 10 homes, INE counts 5 people in a care home.
+People living in care homes and other collective quarters are generated by the same model, one at a time, with no family assigned. Their numbers match INE's exact counts in each parish by sex and age group. Alongside the 10 homes in the example, INE counts 5 residents in a care home.
 
 </Beat>
 
 <Beat at="publish">
 
-### 5. Publish the columns and each parish's error
+### 5. Publish the records and error
 
-Each person takes one row of the file. The [column dictionary](/en/populacao/dados/#dicionario) explains each column and says where it comes from. Among them are the links between partners and between parents and children in the same home, which are the model's and follow no INE table.
+In the final file, each person takes one row. The [column dictionary](/en/populacao/dados/#dicionario) documents every field and its origin, including partner and parent-child links inside each home, which come solely from the model and follow no INE table.
 
 </Beat>
 
 <Beat at="size">
 
-Each parish comes out with its typical error, how far it ended up from the 12 INE person tables used in the fit. The example has 28 residents. It is among those under 500, where each person weighs more and the error is larger.
+Every parish is published alongside its typical error, measuring how far it sits from the 12 INE person tables used in the fit. Our example has 28 residents, placing it in the under-500 bracket where each person shifts percentages further and errors run larger.
 
 </Beat>
 
@@ -122,53 +120,53 @@ Each parish comes out with its typical error, how far it ended up from the 12 IN
 
 ## Fitted fields and derived fields
 
-For each field the site's questions use, the list gives the microdata column, or the rule that computes it, and whether an INE table fixes it in each parish. Most follow an INE table. A few are computed by a rule no table checks: "lives alone", for example, means that the household has one person.
+Every field behind the site's questions maps either to a microdata column or to a rule, and most follow an INE table in each parish. A few rely on rules that no table checks, such as counting someone as living alone whenever their household has a single resident.
 
 <ProvenanceFields />
 
-The household questions, "who lives alone" and "people aged 65 or over who live alone" count private households only, as INE does. People living in a care home or other collective quarters are not part of them.
+Following INE's convention, the household questions, "who lives alone" and "people aged 65 or over who live alone" cover private households only, excluding care homes and other collective quarters.
 
-The letter in brackets is the [column dictionary](/en/populacao/dados/#dicionario)'s: generated by the model (G), derived from another column (D), made consistent after generation (C) or assigned from the geographic code (X). The [quality page](/en/populacao/qualidade/#tabelas) says which tables were fitted.
+Letters in brackets follow the [column dictionary](/en/populacao/dados/#dicionario): generated by the model (G), derived from another column (D), made consistent after generation (C) or assigned from the geographic code (X). The [quality page](/en/populacao/qualidade/#tabelas) lists every table used in the fit.
 
 ## Each parish's error
 
-Each parish page shows the residents INE counted and the typical error, beside the median for parishes of the same size. The error is the distance to the 12 person tables used in the fit. It says nothing about combinations INE does not publish. The [quality page](/en/populacao/qualidade/#dimensao) gives the error for each size, and its [glossary](/en/populacao/qualidade/#glossario) explains how it is computed.
+Alongside INE's resident count, each parish page shows its typical error next to the median for parishes of the same size. That figure measures distance from the 12 person tables used in the fit and says nothing about cross-tabulations INE does not publish. Error figures by parish size appear on the [quality page](/en/populacao/qualidade/#dimensao), and the calculation is set out in the [glossary](/en/populacao/qualidade/#glossario).
 
 <PublicationRules />
 
-## A single run, with no margins of error
+## No margins of error
 
-This release comes from a single run of the model. With no others to compare it with, we do not know how much each figure would move. That is why the site shows no margins, ranks no parishes and does not say that one has more than another. With more runs, we could show the variation between them.
+This release comes from a single model run. Without other runs to compare against, we cannot tell how far each estimate would move from run to run, so the site displays no error margins, avoids ranking parishes and never claims one parish exceeds another. Multiple runs would make it possible to show that spread.
 
 ## Privacy, uses and limitations
 
-The records carry no names, no addresses and no link to INE's sample. An audit tested whether the data reveal anything about the people in that sample, and the [results](/en/populacao/qualidade/#privacidade) are on the quality page.
+No record carries a name, an address or any link to INE's sample. An audit tested whether the files reveal anything about people inside that sample, with [results](/en/populacao/qualidade/#privacidade) posted on the quality page.
 
-The data are for describing parishes and households, for scenarios and for testing tools. They are not for identifying people or making decisions about them. The [data page](/en/populacao/dados/#licenca) has the full list of uses.
+The dataset is built for describing parishes and households, exploring scenarios and testing tools, and cannot be used to identify individuals or make decisions about them. The [data page](/en/populacao/dados/#licenca) sets out the full list of uses.
 
-The weakest point is the combinations INE does not publish, because no table confirms them. The [quality page](/en/populacao/qualidade/#limitacoes) says which ones we compared with the sample and where the model falls short.
+Its main weakness lies in combinations INE does not publish, since no parish table checks them. The [quality page](/en/populacao/qualidade/#limitacoes) shows which combinations we checked against the sample and where the model falls short.
 
-## What is new in release 1.2
+## New in release 1.2
 
-Release <Release /> was generated from scratch. The people and households are different, and the parish answers changed.
+Release <Release /> was generated from scratch, with fresh residents and households, so every parish's figures changed.
 
-- Occupation, industry, place of work or study and means of transport now follow each parish's INE tables. So do homes: tenure, rooms, when the building was built and wheelchair access.
-- Every parish answers twelve more questions: nationality, marital status, main source of livelihood, status in employment, occupation, industry, place of work or study, means of transport, owned or rented homes, rooms, when the building was built and wheelchair access.
-- Residents of care homes and other collective quarters are generated with the rest of the population, instead of being added at the end.
+- Occupation, industry, place of work or study and means of transport now track each parish's INE tables, as do housing fields (tenure, rooms, construction period and wheelchair access).
+- Each parish gains twelve new questions: nationality, marital status, main source of livelihood, status in employment, occupation, industry, place of work or study, means of transport, owned or rented homes, rooms, building construction period and wheelchair access.
+- Residents of care homes and other collective quarters are now generated alongside the rest of the population rather than added at the end.
 
 <NewQuestions />
 
 <Superseded />
 
-## Corrections and new releases
+## Corrections and releases
 
-- The releases published on GitHub (1.0.0, 1.0.1, 1.0.3 and <Release />) stay available and can be cited; 1.0.2 and 1.1 were never published. Each answer's link names its release. A parish page always shows the latest one, so cite it with the date you read it.
-- Corrections go in a public <ErrataLink>errata log</ErrataLink>.
-- A release with 2025 data will say which fields were updated and which are still from 2021.
-- The model weights are not published. That would first need a review of memorisation, privacy and licensing.
+- Releases published on GitHub (1.0.0, 1.0.1, 1.0.3 and <Release />) stay online and citable. Releases 1.0.2 and 1.1 were never published. Each answer's URL names its release, whereas a parish page always displays the latest one, so cite the date you accessed it.
+- Corrections are logged in a public <ErrataLink>errata log</ErrataLink>.
+- A release with 2025 data will state which fields were updated and which still come from 2021.
+- Model weights are not published, as releasing them would first require reviewing memorisation, privacy and licensing.
 
 ## How to cite
 
-The licence is CC BY-NC 4.0, which does not cover commercial use. In a news story, a chart or a card, the short form is enough, with a link to the [data page](/en/populacao/dados/#citar): <ShortAttribution />
+The dataset carries a CC BY-NC 4.0 licence, excluding commercial use. For a news story, chart or card, the short credit with a link to the [data page](/en/populacao/dados/#citar) is enough: <ShortAttribution />
 
-If you redistribute the files, or tables taken from them, use the [full attribution](/en/populacao/dados/#citar).
+If you redistribute the files or tables drawn from them, use the [full attribution](/en/populacao/dados/#citar).

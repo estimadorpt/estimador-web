@@ -1,28 +1,28 @@
-## How the model works
+## The match model
 
-The model estimates an attacking and a defensive strength for each club. From each match it uses the goals scored and conceded and the shots on target. The two teams' goals are modelled jointly, with a bivariate Poisson, because within a match they are not independent. Shots help tell a dominant 1-0 win from a lucky one.
+Each club gets an estimated attacking strength and defensive strength from goals scored, goals conceded and shots on target. Both teams' goals are modelled together with a bivariate Poisson, a joint count model used because the two scores in a match are not independent. Shots on target help tell a dominant 1-0 apart from a fortunate one.
 
-The data is the last four seasons of the Primeira Liga and Liga 2, so promoted clubs have a record too. The older a match, the less it counts: one from about 23 months ago is worth half of one played today. Each club's starting point is its squad value (Transfermarkt) in each season.
+The data covers the last four seasons of the Primeira Liga and Liga 2, so newly promoted sides arrive with a record. Older games fade over time, with a match from about 23 months ago carrying half the weight of one played today. Each season starts from the club's squad value on Transfermarkt.
 
-The model is refitted from scratch at every publication, with the matches played up to then. Some publications already include games of the next matchday, or come out before the matchday is over. The [open data](/en/desporto/liga/dados/) page says which.
+Every publication refits the model from scratch using all matches played up to that point. Some runs go out before a matchday ends or already take in fixtures from the next round, and the [open data](/en/desporto/liga/dados/) page says which.
 
-## The model behind the forecasts
+## Which model made each forecast
 
-Since matchday 1 of 2026-27 (August 2026), the forecasts come from the model described above. The 2026-27 pre-season forecast and the 2025-26 forecasts came from the previous model. The [open data](/en/desporto/liga/dados/) page says which model produced each forecast.
+Everything published since matchday 1 of 2026-27, in August 2026, comes from the model above. The 2026-27 pre-season forecast and all of 2025-26 came from the previous version, and the [open data](/en/desporto/liga/dados/) page notes which model produced each run.
 
-## The simulations
+## Simulating the season
 
-With the strengths estimated, we simulate every remaining match <Sims /> times. Each simulation first draws every club's strength, within the model's uncertainty, and then the goals of each match, with home advantage. At the end there is a complete table.
+From those ratings, the remaining fixtures are simulated <Sims /> times. Each run first draws every club's strength from within the model's uncertainty, then draws the goals for every match with home advantage included, giving a complete final table.
 
-The probabilities are counts of these simulations. If a team finishes first in 51% of them, we say it has a 51% chance of winning the title. Final points come with the range that holds 90% of the simulations.
+Published probabilities come straight from counting those tables. A club finishing top in 51% of runs gets a 51% title chance, and projected points carry the range that holds 90% of simulations.
 
-## Relegation means finishing 17th or 18th
+## What counts as relegation
 
-The 17th and 18th go straight down to Liga 2. The 16th plays off against Liga 2's third and can go down too, but does not count towards the relegation probability we show.
+The published relegation probability covers only 17th and 18th place, which go straight down to Liga 2. Finishing 16th sends a club into a play-off against Liga 2's third-placed side, where relegation is still possible, but that route is left out of the figure shown.
 
-## Calibration of the points ranges
+## How the points bands held up
 
-A 90% range should contain the real result about 90% of the time. <PointsCalibration />
+A 90% band should capture the real total roughly nine times in ten. <PointsCalibration />
 
 ## Leaders win the title more often than the model says
 
@@ -32,45 +32,45 @@ A 90% range should contain the real result about 90% of the time. <PointsCalibra
 
 ## Expected points (xPts)
 
-Expected points come from each match's xG, from FotMob. With a Poisson distribution, the two teams' xG gives the win, draw and loss probabilities. A match's expected points are three times the win probability plus the draw probability, and the season's sum is the xPts.
+Expected points start from each match's expected goals (xG), taken from FotMob. Passing both teams' xG through a Poisson distribution gives probabilities of a win, a draw and a loss, so a match's expected points equal three times the win chance plus the draw chance; adding them across the season gives xPts.
 
-xPts do not use the forecasting model. The gap between real points and xPts combines finishing, goalkeeping and chance, so it is not enough to say that a team was lucky.
+The forecasting model plays no part in xPts. Any gap between actual points and xPts blends finishing quality, goalkeeping and luck, so it cannot on its own label a side lucky.
 
-## Other games that matter, and the two-club race
+## Other fixtures and the two-club race
 
-Each club's page follows one objective: the title, if the club has at least a 1% chance of winning it, or else relegation, also from 1%. "Other games that matter" lists other clubs' games, in the next matchday or postponed, that change that chance by at least 3 percentage points. The figures come from the simulations in which each result happened, without refitting the model. Smaller differences are lost in the simulations' noise.
+Each club page tracks one target, the title if its chance is at least 1% or relegation, again from 1%. "Other games that matter" picks out fixtures involving other clubs, in the next round or postponed, that move that probability by at least 3 percentage points. The numbers come straight from the subset of simulations in which each result happened, with no refitting, as smaller swings get lost in simulation noise.
 
-The two-club race uses <Samples /> complete seasons drawn from the simulations. It counts who finishes with more points and in how many they are level. With a sample this size, a share such as 64% can be about 5 percentage points higher or lower. The title probabilities, computed from every simulation, are far more precise.
+The two-club race draws <Samples /> full seasons from the simulations to count who finishes ahead on points and how often they tie. With a sample that size, a share such as 64% can sit around 5 percentage points either side, whereas the title probabilities use every run and are much tighter.
 
 ## Decisive matches
 
-To measure how much a match matters, we split the <Sims /> simulations by its result (home win, draw, away win) and compare the title probability, or the relegation probability, in each group. The most decisive matches are those with the largest gap between the best and the worst result.
+To weigh a fixture, we split the <Sims /> simulations by its result (home win, draw or away win) and compare the title or relegation chance across the three groups. The matches with the widest gap between best and worst outcome sit at the top.
 
-Each simulation also draws the teams' strengths. In the simulations a club wins, it tends to be stronger, and that is part of the gap too. So the gap does not measure the effect of the three points alone. The same is true on the match and club pages.
+Because each run draws team strengths too, a club tends to be stronger in the simulations it wins, and that widens the swing. The gap reflects both the three points at stake and that shift in drawn strength, which applies equally on the match and club pages.
 
 ## Build your own scenario
 
-On each club's page you can fix the result of any game it has left and see how the title or relegation chance changes. A game is marked as decisive when winning or losing it changes that chance by at least 5 percentage points more than the club's typical remaining game.
+On any club page you can lock in the result of remaining fixtures and see how the title or relegation chance moves. A match gets flagged as decisive when a win or defeat shifts that probability by at least 5 percentage points more than the club's typical remaining game.
 
-With one pick, the number comes from the simulations in which that result happened. With several it is an approximation: the published file holds the effect of each game, and the picks are combined as if they were independent.
+One pick pulls the exact figure from the simulations where that result occurred. Several picks rely on an approximation, since the published file stores each fixture's effect on its own and combines them as if they were independent.
 
 ## How we measure players
 
-The [players page](/en/desporto/liga/jogadores/) publishes one metric for each dimension of the game. Each has its own Bayesian model, fitted to individual Liga appearances, with these seasons and minimum minutes:
+The [players page](/en/desporto/liga/jogadores/) publishes one metric for each area of play, using a separate Bayesian model fitted to individual Liga appearances over the seasons and minute thresholds below.
 
 <PlayerMetrics />
 
-Each value has a 90% credible interval: according to the model, there is a 90% probability that the true value lies inside it. With few minutes, the value moves towards replacement level and the interval widens. Each fit's technical checks are on the players page.
+Every estimate carries a 90% credible interval, the range that the model gives a 90% probability of holding the true value. With fewer minutes played, estimates pull back towards replacement level and the interval widens. Technical checks for each model sit on the players page.
 
-A player "separates" from the average when their 90% interval leaves out the positional average (for defenders, zero). Beside each count, the page says how many would separate by chance alone. For contested possession we use a permutation test: the same fit, with the duels shuffled among team-mates of the same club, season and position. For goalkeepers and defenders we use the rate of a 90% interval, which leaves one value in ten outside. For defenders, whose values the model pulls close to the average, that rate overstates what chance would give.
+A player "separates" from the average when their 90% interval excludes the positional average, or zero for defenders. Beside each count we state how many would separate by chance alone. For contested possession that comes from a permutation test, running the same model with duels shuffled among team-mates of the same club, season and position. For goalkeepers and defenders we use the nominal 90% interval rate, which leaves one value in ten outside; because the defenders model pulls estimates tightly towards the average, that rate overstates what chance would produce.
 
 <PlayersCutoff />
 
-## What we have evaluated, and what not
+## What has been tested
 
-- **Evaluated**: the win, draw or loss forecast for each game of the next matchday, compared with the bookmakers' closing odds over past seasons. The result is on [model vs market](/en/desporto/liga/modelo/).
-- **Evaluated**: the 90% ranges for final points.
-- **Partly checked**: the title probabilities of the team in front, which the model tends to underrate.
-- **Not evaluated**: the relegation and top-three probabilities, the decisive matches, "Build your own scenario", the other games that matter and the two-club race.
+- **Tested.** Next-matchday win, draw and loss forecasts against bookmakers' closing odds over past seasons, shown on [model vs market](/en/desporto/liga/modelo/).
+- **Tested.** The 90% ranges for final points.
+- **Partly checked.** Title probabilities for league leaders, which the model tends to underestimate.
+- **Not yet tested.** Relegation and top-three probabilities, decisive matches, "Build your own scenario", other games that matter and the two-club race.
 
-The current model was chosen from variants tested on the same seasons in which we compare it with the market, which tends to favour it. The 2026-27 season will be the first evaluation on games that played no part in that choice.
+The current model was selected from variants tested on the same seasons used in the market comparison, which tends to favour it. The 2026-27 season will be the first evaluation on matches that played no part in choosing it.
