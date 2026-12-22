@@ -143,8 +143,8 @@ export function ContestedSection({
       </p>
       <p className="text-xs text-stone-500 mb-5 max-w-3xl leading-relaxed">
         {pt
-          ? "Juntamos todas as épocas porque uma sozinha não chega para distinguir jogadores, e um reforço demora cerca de duas a poder ser avaliado. Nos duelos aéreos dos defesas, a etiqueta de perfil (muita ou pouca solicitação aérea) separa centrais de laterais: compara dentro do mesmo perfil."
-          : "We pool every season because one is not enough to tell players apart, and a new signing takes about two before he can be rated. In defenders’ aerial duels, the profile tag (high or low aerial involvement) separates centre-backs from full-backs: compare within the same profile."}
+          ? "Juntamos todas as épocas porque uma sozinha não chega para distinguir jogadores, e um reforço demora cerca de duas a poder ser avaliado. Nos duelos aéreos dos defesas, a etiqueta de perfil (muita ou pouca solicitação aérea) separa centrais de laterais: compara dentro do mesmo perfil. As listas mostram só quem está na Liga esta época. Para saber quantos se distinguiriam só por acaso, baralhamos os duelos entre colegas do mesmo clube, época e posição e refazemos as contas."
+          : "We pool every season because one is not enough to tell players apart, and a new signing takes about two before he can be rated. In defenders’ aerial duels, the profile tag (high or low aerial involvement) separates centre-backs from full-backs: compare within the same profile. The lists show only players in the league this season. To know how many would stand apart by chance, we shuffle the duels among team-mates of the same club, season and position and run the numbers again."}
       </p>
 
       {shipped.map((cell) => (
@@ -154,8 +154,8 @@ export function ContestedSection({
           </h3>
           <p className="text-[11px] text-stone-500 mb-3">
             {pt
-              ? `${cell.separable} de ${int(cell.n_players)} jogadores distinguem-se da média da posição. Se baralharmos os duelos entre colegas do mesmo clube, época e posição, distinguem-se em média ${cell.permutation_null.toLocaleString("pt-PT", { maximumFractionDigits: 2 })}: é o que o acaso daria. A lista mostra só quem está na Liga esta época.`
-              : `${cell.separable} of ${int(cell.n_players)} players stand apart from the average for their position. If we shuffle the duels among team-mates of the same club, season and position, ${cell.permutation_null.toLocaleString("en-GB", { maximumFractionDigits: 2 })} do on average: that is what chance would give. The list shows only players in the league this season.`}
+              ? `${cell.separable} de ${int(cell.n_players)} jogadores distinguem-se da média da posição. Só por acaso seriam ${cell.permutation_null.toLocaleString("pt-PT", { maximumFractionDigits: 2 })}.`
+              : `${cell.separable} of ${int(cell.n_players)} players stand apart from the average for their position. Chance alone would give ${cell.permutation_null.toLocaleString("en-GB", { maximumFractionDigits: 2 })}.`}
           </p>
           <PlayerRatingList
             entries={contestedEntries(cell).slice(0, 8)}
