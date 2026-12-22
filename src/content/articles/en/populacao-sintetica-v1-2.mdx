@@ -1,8 +1,8 @@
 export const metadata = {
-  "title": "TODO: a headline with v1.2's finding (agree with the parish-page thread)",
-  "excerpt": "TODO: one-sentence summary.",
+  "title": "All 3,092 parishes now answer 25 questions, from work to home",
+  "excerpt": "Version 1.2 of the synthetic population adds work, commuting, housing, origin and literacy to every parish’s portrait.",
   "author": "estimador.pt",
-  "date": "2026-12-09",
+  "date": "2026-12-17",
   "kind": "nota",
   "section": "demographics",
   "draft": true,
@@ -13,36 +13,39 @@ export const metadata = {
   "slug": "populacao-sintetica-v1-2"
 };
 
-{/* Draft of note 3 (v1.2 launch: no fixed day; it publishes the day v1.2 goes live, on the owner's yes. "date" is a placeholder, set on that day, then `npm run og`). Same rules as the Portuguese draft beside it. */}
-
-TODO: first paragraph. The finding, as a sentence people repeat, with the count behind it.
-
-## What it is
+{/* Note 3: v1.2.0 has been live since 17 December 2026 (the release is dated 11 December). It stays a draft until the owner's yes; "date" is a placeholder, set on the day it publishes, then `npm run og`. Same rules as the Portuguese draft beside it. */}
 
 <NoMargin locale="en">Generated people and households, not real people, families, or addresses.</NoMargin>
 
-estimador.pt’s synthetic population is a set of people and households generated, one by one, for each of the 3,092 parishes of the 2021 Census (CAOP 2021). Every parish answers the same questions with its own numbers and its own measured quality tier.
+estimador.pt’s synthetic population has reached version 1.2. The 3,092 parishes of the 2021 Census (CAOP 2021) now hold 10,339,177 generated people, in 4,149,096 private households and with 146,008 residents of care homes and other collective quarters, and every parish page answers 25 questions with that parish’s own numbers. Until now there were eight.
 
-## Why it is needed
+## What it is
 
-INE publishes, for each parish, tables that count one thing at a time: how many people of each age, how many households of each size. They do not say how those things combine inside homes, such as how many people aged 65 or over live alone in a given parish. The [methodology](/en/populacao/metodologia) shows the problem with an invented parish of 10 homes and 23 people, and the five steps that generate the population.
+The synthetic population is a set of people and households generated, one by one, for each parish. INE publishes, for each parish, tables that count one thing at a time: how many people of each age, how many households of each size. They do not say how those things combine inside homes, such as how many people aged 65 or over live alone in a given parish. The [methodology](/en/populacao/metodologia) shows the problem with an invented parish of 10 homes and 23 people, and the five steps that generate the population.
 
 ## What is new in v1.2
 
-Every parish page answers new questions. Some are fixed, parish by parish, by an INE table for that parish that the population was fitted to:
+To the eight questions already there (ages, work, education, people per home, families, who lives alone, older people living alone and several generations) 17 are added. Most are fixed, parish by parish, by INE tables for that parish that the population was fitted to:
 
-- **Work:** status in employment, occupation, industry, where people work or study and how they get there (INE tables 12306, 12370, 12369 and 12371, fitted per parish for the first time).
-- **Home:** whether it is owned or rented, how many rooms it has, when the building was built and whether a wheelchair can get in.
-- **Origin and schooling:** who has lived abroad and who cannot read or write (tables 12297 and 12274), as a mean of five draws.
+- **Work and commuting:** status in employment, occupation, industry, where people work or study and how they get there (INE tables 12306, 12370, 12369 and 12371, fitted per parish for the first time).
+- **Home:** whether it is owned or rented, how many rooms it has, when the building was built and whether a wheelchair user can get in.
+- **People:** nationality, marital status and main source of livelihood.
+- **Origin and literacy:** who has lived abroad and who cannot read or write (tables 12297 and 12274), as a mean of five draws.
 
-Others are the model's and sit in a section of their own, “Modelled”, with what anchors them: declared income (anchored on the IRS tables by município), where people were born, where they lived in 2019 and school attendance. Vote and the 20 attitudes stay in the download, labelled by how much they say about each person.
+Three questions are the model’s, and no parish table fixes them in full: where people were born, where they lived in 2019 and school attendance. They sit in a section of their own, “Modelled”, and each card says what anchors it.
 
-TODO: check the list against the final bundle and docs/population/v1.2-parish-questions.md.
+The download also carries, within each household, who is whose spouse or partner and who is whose child, generated by the model: no INE table fixes them, and in a synthetic population there is no real person for them to be right or wrong about.
 
 ## What v1.2 says
 
-TODO: one named parish and the “Where people work or study” card (recipe work_place, #local-de-trabalho, table 12369): “In X, N% of employed people and students work or study in another municipality.” No comparison with other parishes. Second choice: lived abroad (mean of five draws). Only from the real v1.2 bundle (after ~29 November).
+In the parish of [Odivelas](/en/populacao/freguesia/111603/#local-de-trabalho), in the municipality of the same name, 52.7% of employed people and students work or study in another municipality. That is the “Where people work or study” card, fitted to INE table 12369; the same page says 16.0% of those who travel to get there go by metro.
+
+Each page also gives the parish’s size and how much, typically, its population differs from INE’s counts on the 12 person tables the model aims to reproduce. This release comes from a single run of the model: no range is published for any parish, and that error is not a way to rank them. The [quality page](/en/populacao/qualidade) explains how to read it.
+
+## What comes later
+
+Income, vote and attitudes are not in v1.2.0, neither on the pages nor in the download. They come in later releases, each with its own number.
 
 ## Download and cite
 
-TODO: v1.2 sizes and files from release.json. The data are at [/populacao/dados](/en/populacao/dados) under CC BY-NC 4.0; INE’s data and DGT’s geometry keep their CC BY 4.0 licence. Every parish page ends with a “How to cite” block.
+The data are at [/populacao/dados](/en/populacao/dados): the full package (about 270 MB), the person and household files in Parquet, quality by parish and the census attributes layer, under CC BY-NC 4.0; INE’s data and DGT’s geometry keep their CC BY 4.0 licence. Every parish page ends with a “How to cite” block.
