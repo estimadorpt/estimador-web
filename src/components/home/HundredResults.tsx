@@ -125,7 +125,7 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
                 {first.map(f => <Count key={f.party} n={f.count} name={partyName(f.party)} colour={colours[f.party]} />)}
                 {tie > 0 && <Count n={tie} name={pt ? (tie === 1 ? 'empate' : 'empates') : tie === 1 ? 'tie' : 'ties'} colour={TIE_COLOUR} />}
               </p>
-              <p className="mt-0.5 text-[14px] leading-[18px] text-graphite">{pt ? 'Quem elege mais deputados em cada um. Escolhe um ponto.' : 'Who wins the most seats in each. Pick a dot.'}</p>
+              <p className="mt-0.5 text-[14px] leading-[18px] text-graphite">{pt ? 'Quem tem mais deputados. Escolhe um ponto.' : 'Most seats in each. Pick a dot.'}</p>
             </div>
           )}
           <button type="button" onClick={draw} className="min-h-11 shrink-0 border border-ink bg-ink px-3.5 text-[15px] font-semibold leading-none text-paper hover:bg-ink-dark">
@@ -139,7 +139,7 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
       <div className="min-w-0 min-[900px]:mt-3.5">
         <table className="mt-1.5 w-full table-fixed border-collapse">
           <caption className="sr-only">
-            {pt ? `Deputados estimados dos três maiores partidos, onde ficam nove vezes em dez, e a diferença para ${previousYear}.` : `Estimated seats of the three largest parties, where they land nine times in ten, and the change since ${previousYear}.`}
+            {pt ? `Deputados estimados dos três maiores partidos, margem de 90% e variação face a ${previousYear}.` : `Estimated seats for the three largest parties, 90% range and change since ${previousYear}.`}
           </caption>
           <colgroup><col className="w-[62px] min-[900px]:w-[80px]" /><col className="w-[34px] min-[900px]:w-[40px]" /><col /><col className="w-[78px] min-[900px]:w-[92px]" /></colgroup>
           <thead>
@@ -147,19 +147,19 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
               <th scope="col" className="pb-0.5 text-left font-normal"><span className="sr-only">{pt ? 'Partido' : 'Party'}</span></th>
               <th scope="col" className="relative pb-0.5 font-normal"><span className="absolute bottom-0.5 right-0 whitespace-nowrap">{pt ? 'Deputados' : 'Seats'}</span></th>
               <th scope="col" className="pb-0.5 pl-3.5 font-normal">
-                <span className="sr-only">{pt ? 'Nove vezes em dez' : 'Nine times in ten'}</span>
+                <span className="sr-only">{pt ? 'Margem de 90%' : '90% range'}</span>
                 <span aria-hidden="true" className="relative block h-4">
                   {[40, 80, MAJORITY].map(v => <span key={v} className="absolute -translate-x-1/2 tabular-nums" style={{ left: onScale(v, 0, top) }}>{v}</span>)}
                 </span>
               </th>
-              <th scope="col" className="pb-0.5 text-right font-normal">{pt ? `Face a ${previousYear}` : `Since ${previousYear}`}</th>
+              <th scope="col" className="pb-0.5 text-right font-normal">{pt ? `Face a ${previousYear}` : `vs ${previousYear}`}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(r => {
               const change = r.before == null ? null : r.seats - r.before;
               const here = seatsIn(r.party);
-              const range = pt ? `entre ${r.lo} e ${r.hi}` : `between ${r.lo} and ${r.hi}`;
+              const range = pt ? `entre ${r.lo} e ${r.hi}` : `${r.lo} to ${r.hi}`;
               const picked = here == null ? '' : pt ? `; ${here} neste resultado` : `; ${here} in this result`;
               return (
                 <tr key={r.party} className="h-[37px] border-b border-grid min-[900px]:h-[42px]">
@@ -175,14 +175,14 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
           </tbody>
         </table>
         <p className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-[13px] leading-[18px] text-graphite">
-          <span className="inline-flex items-center gap-1.5"><BandGlyph />{pt ? 'onde fica nove vezes em dez' : 'where it lands nine times in ten'}</span>
+          <span className="inline-flex items-center gap-1.5"><BandGlyph />{pt ? '9 em 10 vezes' : '9 times in 10'}</span>
           <span className="inline-flex items-center gap-1.5"><NowGlyph />{previousYear}</span>
           {seats && <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 w-3 border-2 border-ink" />{pt ? 'este resultado' : 'this result'}</span>}
           <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 border-l border-dashed border-ink" />{pt ? `${MAJORITY} é maioria` : `${MAJORITY} is a majority`}</span>
         </p>
         {others.length > 0 && (
           <p className="mt-1.5 text-[14px] leading-5 text-graphite">
-            {pt ? 'Os outros' : 'The others'}: {otherSeats(others.map(o => ({ party: o.party, seats: seatsIn(o.party) ?? o.seats })), locale)}.
+            {pt ? 'Outros' : 'Others'}: {otherSeats(others.map(o => ({ party: o.party, seats: seatsIn(o.party) ?? o.seats })), locale)}.
           </p>
         )}
       </div>

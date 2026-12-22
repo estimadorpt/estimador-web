@@ -369,7 +369,7 @@ the system changes.
   never an LLM); the owner's `approved` label posts it to Bluesky and X (`docs/brand/social-kit.md`).
   The scripts keep their own copy of the club names, colours, finding, percentages
   and reading times; `src/lib/football-brand-script.test.ts` holds them to the site's.
-- **Communications**: one line ("Dados para compreender Portugal."), one descriptor and two bios,
+- **Communications**: one line ("Dados e modelos sobre Portugal."), one descriptor and two bios,
   written once in `src/lib/brand/descriptor.json` (`descriptor.ts` for the app) and read by
   `meta.defaultDescription`, the footer blurb, the feed description, the OG brand card, the social
   kit and the README; `descriptor.test.ts` fails on a retyped copy. `npm run brand` regenerates

@@ -85,17 +85,17 @@ export function percentWords(p: number, locale: string): string {
 function raceTitle(team: string, race: LigaRace, p: number, locale: string): string {
   const chance = percentWords(p, locale);
   if (locale === 'en') {
-    const what = { title: 'chance of the title', relegation: 'chance of going down', half: 'chance of a top-half finish' }[race];
+    const what = { title: 'title chance', relegation: 'relegation chance', half: 'top-half chance' }[race];
     return `${teamDisplayName(team)}’s ${what} is ${chance}`;
   }
-  const what = { title: 'ser campeão', relegation: 'descer', half: 'acabar na primeira metade' }[race];
+  const what = { title: 'título', relegation: 'descer', half: 'ficar na 1.ª metade' }[race];
   return `${cap(teamWithArticle(team))} tem ${chance} de hipóteses de ${what}`;
 }
 
 function game(fixture: UpcomingFixture, stake: ClubStake | null, locale: string, club?: string): HomeGame | null {
   if (!fixture.kickoff) return null;
   const quiet = club
-    ? (locale === 'en' ? `Little at stake for ${teamDisplayName(club)}, whatever the result.` : `Pouco em jogo para ${teamWithArticle(club)}, seja qual for o resultado.`)
+    ? (locale === 'en' ? `Little at stake for ${teamDisplayName(club)}.` : `Pouco em jogo para ${teamWithArticle(club)}.`)
     : '';
   return {
     slug: fixture.slug,
@@ -128,8 +128,8 @@ export function homeLiga(history: readonly LigaPrediction[], fixtures: readonly 
       const now = formatPercent(p, locale);
       const before = previous ? chances.at(-2)! : null;
       const change = before == null ? ''
-        : formatPercent(before, locale) === now ? (pt ? ' O mesmo que na anterior.' : ' The same as in the one before.')
-        : (pt ? ` Na anterior, ${teamWithArticle(row.team)} tinha ${percentWords(before, locale)}.` : ` The one before gave ${teamDisplayName(row.team)} ${percentWords(before, locale)}.`);
+        : formatPercent(before, locale) === now ? (pt ? ' Igual à anterior.' : ' Unchanged.')
+        : (pt ? ` Na anterior, ${teamWithArticle(row.team)} tinha ${percentWords(before, locale)}.` : ` Previously ${percentWords(before, locale)} for ${teamDisplayName(row.team)}.`);
       const next = dated.find(f => f.home === row.team || f.away === row.team);
       return [{
         slug,
@@ -140,7 +140,7 @@ export function homeLiga(history: readonly LigaPrediction[], fixtures: readonly 
         now,
         title: raceTitle(row.team, race, p, locale),
         note: `${made}${change}`,
-        link: pt ? `Ver tudo sobre ${teamWithArticle(row.team)}` : `Everything on ${teamDisplayName(row.team)}`,
+        link: pt ? `Tudo sobre ${teamWithArticle(row.team)}` : `More on ${teamDisplayName(row.team)}`,
         game: next ? game(next, clubStake(next.scenario, { only: row.team }), locale, row.team) : null,
       }];
     })

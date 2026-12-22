@@ -1,54 +1,51 @@
 ## Summary
 
-- estimador.pt uses **no cookies**, builds no visitor profiles and records no sessions.
-- It counts **views per page category** and, for articles, per article.
-- Images, data and fonts come from the site itself.
-- Your preferences and games are **kept in your browser**.
+- Counts only views by page category and, for articles, by article.
+- Images, data and fonts are served from estimador.pt itself.
+- Preferences and games stay stored in your browser.
 
 ---
 
 ## Audience measurement
 
-We use [PostHog](https://posthog.com/), hosted in the European Union and set up without cookies.
+The site uses [PostHog](https://posthog.com/), hosted in the European Union and configured without cookies.
 
-- **We only send page views.** The site's code drops every other event before it leaves the browser.
-- **The page address is reduced to a category.** For example, `/en/desporto/liga/jogador/joao-silva/` is sent as `/en/desporto/liga/jogador/`. An address that matches no category is sent as `/en/other/`.
-- **For articles, the whole address is sent**, as in `/en/artigos/article-name/`, so that we know which pieces are read. Only the addresses of published articles get through. Any other address under `/artigos/` is sent as `/en/artigos/artigo/`.
-- **Nothing after the `?` in the address is sent**, including what you chose on a chart or the parish you selected.
-- **Nothing is stored on your device.** The library runs in memory, with no cookies and no `localStorage`, and its state is cleared when you close the tab.
-- There are no session recordings, click tracking, heatmaps, surveys or error logs.
-- **The IP address is not recorded** by the library and is not used for geolocation.
-- The site you came from, campaign parameters and browser properties are not sent. Only the library's version is.
+- **Page views only.** The site’s code drops every other event before it leaves the browser.
+- **Addresses stripped to categories.** For example, `/en/desporto/liga/jogador/joao-silva/` is sent as `/en/desporto/liga/jogador/`. Any address matching no category is sent as `/en/other/`.
+- **Published articles in full.** For `/en/artigos/article-name/`, the full path is sent to count which pieces are read, for published articles only. Any other address under `/artigos/` is sent as `/en/artigos/artigo/`.
+- **Nothing after `?`.** Nothing after `?` in the address is sent, including chart choices or the parish you picked.
+- **Nothing stored on your device.** The library runs in memory only, with no cookies and no `localStorage`, and clears when you close the tab.
+- **No tracking or metadata.** There are no session recordings, click tracking, heatmaps, surveys or error logs. The library does not record IP addresses or run geolocation, and sends no referrer, campaign parameters or browser properties. Only the library version is sent.
 
-A filter in the site's code drops any event or field not on this list, even if a new version of the library adds it.
+A filter in the site’s code drops any event or field outside this list, even if a future version of the library adds it.
 
 ---
 
 ## Server logs
 
-The site runs on **Azure Static Web Apps** (Microsoft). Like any web server, Microsoft keeps its own access logs, which may include the IP address and the browser agent. estimador.pt does not control those logs or use them for analysis.
+The site runs on **Azure Static Web Apps** (Microsoft). Like any web server, Microsoft keeps standard access logs, which may include your IP address and browser user agent. estimador.pt does not control these logs or use them for analysis.
 
 ---
 
-## Kept in your browser
+## Stored in your browser
 
-Some pages keep preferences and games in your browser's local storage (`localStorage`). They stay on this device and are not sent. If you clear the site's data, they are gone.
+Some pages save preferences and games in your browser’s local storage (`localStorage`). They stay on this device, are never sent, and disappear if you clear the site’s data.
 
-| Key | What it keeps | Where |
+| Key | What it stores | Where |
 | --- | --- | --- |
-| `estimador.club` | The club you picked, to show it first on your next visit | Homepage |
-| `estimador:freguesia:v1` | The parish you picked, to show it on your next visit | Homepage |
-| `liga-team-hint-seen` | That you have seen the hint about the table, so it is not repeated | Liga Portugal |
-| `estimador:misteriosa:v2` | The parishes you picked, the clues you opened and your record (games, days in a row, the clue you got it on) in the Mystery parish | Homepage and Mystery parish |
-| `estimador:contra-o-modelo:v1` | Your picks in Beat the Model (the result and how sure you are, game by game), to set them against the model once the games are played | Beat the Model |
+| `estimador.club` | The club you picked, shown first on your next visit | Homepage |
+| `estimador:freguesia:v1` | The parish you picked, shown on your next visit | Homepage |
+| `liga-team-hint-seen` | Whether you saw the table hint, so it is not shown again | Liga Portugal |
+| `estimador:misteriosa:v2` | Your parish picks, opened clues and record (games, streak, clue solved on) in Mystery parish | Homepage and Mystery parish |
+| `estimador:contra-o-modelo:v1` | Your picks in Beat the Model (result and confidence per match), to compare with the model afterwards | Beat the Model |
 
 ---
 
 ## Beat the Model
 
-[Beat the Model](/en/desporto/liga/jogo-previsoes/) has no accounts, no names and no leaderboard. Your picks stay in your browser. The page asks for the results estimador.pt publishes for everyone, and that request does not carry your picks.
+[Beat the Model](/en/desporto/liga/jogo-previsoes/) has no accounts, names or leaderboard. Your picks stay in your browser. The page fetches only the public results published for everyone, without sending your picks.
 
-Until October 2026 the game had a leaderboard on a server of ours. For each player it kept a random identifier, the name they chose and the cryptographic digest of a secret, with no email address or account. That server has been switched off and its records will be deleted. On your next visit, the game page removes the key that went with it (`estimador:contra-o-modelo:player:v1`) from your browser.
+Until October 2026 the game had a leaderboard on an estimador.pt server. Per player, it stored a random identifier, the chosen name and the cryptographic digest of a secret, with no email address or account. That server has been switched off and its records will be deleted. On your next visit, the game page deletes the old key (`estimador:contra-o-modelo:player:v1`) from your browser.
 
 ---
 
@@ -58,29 +55,29 @@ Until October 2026 the game had a leaderboard on a server of ours. For each play
 
 <NewsletterDetails>
 
-The list is run by [Buttondown](https://buttondown.com/), under its [privacy policy](https://buttondown.com/legal/privacy) and [GDPR compliance commitment](https://buttondown.com/legal/gdpr-eu-compliance). It is the only processor involved.
+The list is managed by [Buttondown](https://buttondown.com/), under its [privacy policy](https://buttondown.com/legal/privacy) and [GDPR compliance commitment](https://buttondown.com/legal/gdpr-eu-compliance), the only processor involved.
 
-- When you press "Subscribe", your browser sends the address straight to Buttondown, in a new window, where it may ask for a check. estimador.pt does not receive the address and keeps no list of its own. Buttondown is not contacted until you send the form.
-- The address is only used after you confirm the subscription in the message you receive. Without confirmation it is discarded.
-- Every message carries an unsubscribe link that takes effect immediately.
-- The address is not shared or sold, and audience measurement does not know it.
+- Pressing “Subscribe” sends your email straight from your browser to Buttondown in a new window, which may ask for verification. estimador.pt does not receive the address and keeps no list of its own. Buttondown is not contacted until you submit the form.
+- Your address is only used after you confirm in the email you receive; without confirmation it is discarded.
+- Every email carries an unsubscribe link that takes effect straight away.
+- Your address is never shared or sold, and audience measurement has no access to it.
 
 </NewsletterDetails>
 
-The [RSS feed](/en/feed.xml) carries the same pieces and asks for no address.
+The [RSS feed](/en/feed.xml) publishes the same pieces and asks for no address.
 
 ---
 
-## The data we publish
+## Published data and location
 
-We publish official data (election results, statistics, sports results) and the output of models built on them. None of it comes from the behaviour of the site's visitors.
+The site publishes official data (election results, statistics and sports results) and model outputs built on them. None comes from visitor behaviour.
 
-The [synthetic population](/en/populacao/) was generated by a model from the 2021 Census. Its people, families and homes are not real, so it contains no personal data. The privacy audit and the sample-match figures are on the [quality page](/en/populacao/qualidade/).
+The [synthetic population](/en/populacao/) was generated by a model from the 2021 Census. Its people, families and homes are not real, so it holds no personal data. The privacy audit and sample-match figures are on [Quality](/en/populacao/qualidade/).
 
-**"Use my location"**, in the parish search, works only on your device. The browser asks for your position, the nearest parish is worked out from the public list of parishes, and nothing is sent. That parish's code is kept in the tab until its page opens, and deleted at that moment. In audience measurement, parish and region pages count only as `/en/populacao/freguesia/` and `/en/populacao/regiao/`, without the place's code.
+**“Use my location”**, in parish search, runs only on your device. The browser asks for your position, works out the nearest parish from the public list, and sends nothing. That parish code stays in the tab until its page opens and is deleted at that moment. In audience measurement, parish and region pages count only as `/en/populacao/freguesia/` and `/en/populacao/regiao/`, without the place code.
 
 ---
 
 ## Contact
 
-For questions about this page, or to have a record from Beat the Model's old leaderboard removed now, write to [info@estimador.pt](mailto:info@estimador.pt).
+For questions about this page, or to request immediate removal of a record from Beat the Model’s old leaderboard, write to [info@estimador.pt](mailto:info@estimador.pt).

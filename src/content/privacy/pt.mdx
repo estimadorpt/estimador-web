@@ -1,54 +1,51 @@
-## Resumo
+## Em resumo
 
-- O estimador.pt **não usa cookies**, não cria perfis de visitante e não grava sessões.
-- Conta as **visualizações por categoria de página** e, nos artigos, por artigo.
-- As imagens, os dados e os tipos de letra vêm do próprio site.
-- As preferências e os jogos ficam **guardados no teu navegador**.
+- Conta apenas visualizações por categoria de página e, nos artigos, por artigo.
+- Imagens, dados e tipos de letra vêm do próprio estimador.pt.
+- Preferências e jogos ficam guardados só no teu navegador.
 
 ---
 
 ## Medição de audiência
 
-Usamos o [PostHog](https://posthog.com/), alojado na União Europeia e configurado sem cookies.
+O site usa o [PostHog](https://posthog.com/), alojado na União Europeia e configurado sem cookies.
 
-- **Só enviamos visualizações de página.** O código do site descarta todos os outros eventos antes de saírem do navegador.
-- **O endereço da página é reduzido a uma categoria.** Por exemplo, `/pt/desporto/liga/jogador/joao-silva/` é enviado como `/pt/desporto/liga/jogador/`. Um endereço que não corresponda a nenhuma categoria é enviado como `/pt/other/`.
-- **Nos artigos, o endereço segue por inteiro**, como em `/pt/artigos/nome-do-artigo/`, para sabermos que textos são lidos. Só passam os endereços de artigos publicados. Qualquer outro endereço sob `/artigos/` é enviado como `/pt/artigos/artigo/`.
-- **Nada do que vem depois do `?` no endereço é enviado**, incluindo o que escolheste num gráfico ou a freguesia que selecionaste.
-- **Nada fica guardado no teu dispositivo.** A biblioteca funciona em memória, sem cookies e sem `localStorage`, e o estado apaga-se quando fechas o separador.
-- Não há gravação de sessões, registo de cliques, mapas de calor, inquéritos nem registo de erros.
-- **O endereço IP não é registado** pela biblioteca nem usado para geolocalização.
-- Não são enviados o site de onde vieste, os parâmetros de campanha nem as propriedades do navegador. Segue apenas a versão da biblioteca.
+- **Só visualizações de página.** O código do site descarta qualquer outro evento antes de sair do navegador.
+- **Endereços reduzidos a categorias.** Por exemplo, `/pt/desporto/liga/jogador/joao-silva/` segue como `/pt/desporto/liga/jogador/`. Um endereço sem categoria segue como `/pt/other/`.
+- **Artigos publicados por inteiro.** Em `/pt/artigos/nome-do-artigo/`, o endereço segue completo para saber que textos são lidos, mas só para artigos publicados. Qualquer outro endereço sob `/artigos/` segue como `/pt/artigos/artigo/`.
+- **Nada depois do `?`.** Nada do que vem depois do `?` é enviado, incluindo escolhas num gráfico ou a freguesia selecionada.
+- **Nada guardado no dispositivo.** A biblioteca corre só em memória, sem cookies nem `localStorage`, e apaga-se quando fechas o separador.
+- **Sem rastreio nem metadados.** Não há gravação de sessões, registo de cliques, mapas de calor, inquéritos nem registo de erros. A biblioteca não regista o endereço IP nem faz geolocalização, e não envia o site de origem, parâmetros de campanha nem propriedades do navegador. Segue apenas a versão da biblioteca.
 
-Um filtro no código do site descarta qualquer evento ou campo que não esteja nesta lista, mesmo que uma versão nova da biblioteca o acrescente.
+Um filtro no código bloqueia qualquer evento ou campo fora desta lista, mesmo que uma versão futura da biblioteca o acrescente.
 
 ---
 
 ## Registos do servidor
 
-O site corre no **Azure Static Web Apps** (Microsoft). Como qualquer servidor web, a Microsoft mantém registos de acesso próprios, que podem incluir o endereço IP e o agente do navegador. O estimador.pt não controla esses registos nem os usa para análise.
+O site está alojado no **Azure Static Web Apps** (Microsoft). Como qualquer servidor web, a Microsoft guarda registos de acesso próprios, que podem incluir o endereço IP e o agente do navegador. O estimador.pt não controla esses registos nem os usa para análise.
 
 ---
 
 ## Guardado no teu navegador
 
-Algumas páginas guardam preferências e jogos no armazenamento local do teu navegador (`localStorage`). Ficam neste dispositivo e não são enviados. Se limpares os dados do site, desaparecem.
+Algumas páginas guardam preferências e jogos no armazenamento local do navegador (`localStorage`). Ficam neste dispositivo, nunca são enviados e desaparecem se limpares os dados do site.
 
 | Chave | O que guarda | Onde |
 | --- | --- | --- |
-| `estimador.club` | O clube que escolheste, para o mostrar primeiro na próxima visita | Página inicial |
-| `estimador:freguesia:v1` | A freguesia que escolheste, para a mostrar na próxima visita | Página inicial |
-| `liga-team-hint-seen` | Que já viste a dica sobre a tabela, para não a repetir | Liga Portugal |
-| `estimador:misteriosa:v2` | As freguesias que escolheste, as pistas que abriste e o teu registo (jogos, dias seguidos, pista em que acertaste) na Freguesia misteriosa | Página inicial e Freguesia misteriosa |
-| `estimador:contra-o-modelo:v1` | As tuas escolhas no Contra o Modelo (o resultado e a certeza de cada jogo), para as comparar com o modelo depois dos jogos | Contra o Modelo |
+| `estimador.club` | Clube escolhido, para aparecer primeiro na próxima visita | Página inicial |
+| `estimador:freguesia:v1` | Freguesia escolhida, para aparecer na próxima visita | Página inicial |
+| `liga-team-hint-seen` | Se já viste a dica da tabela, para não repetir | Liga Portugal |
+| `estimador:misteriosa:v2` | Freguesias escolhidas, pistas abertas e registo (jogos, dias seguidos, pista em que acertaste) na Freguesia misteriosa | Página inicial e Freguesia misteriosa |
+| `estimador:contra-o-modelo:v1` | Palpites no Contra o Modelo (resultado e confiança de cada jogo), para comparar com o modelo depois dos jogos | Contra o Modelo |
 
 ---
 
 ## Contra o Modelo
 
-O [Contra o Modelo](/pt/desporto/liga/jogo-previsoes/) não tem contas, nomes nem tabela classificativa. As tuas escolhas ficam no teu navegador. A página pede os resultados que o estimador.pt publica para toda a gente, e esse pedido não leva as tuas escolhas.
+O [Contra o Modelo](/pt/desporto/liga/jogo-previsoes/) não tem contas, nomes nem tabela classificativa. Os teus palpites ficam no navegador. A página descarrega apenas os resultados públicos do estimador.pt, sem enviar as tuas escolhas.
 
-Até outubro de 2026, o jogo tinha uma tabela classificativa num servidor nosso. Guardava, por jogador, um identificador aleatório, o nome escolhido e o resumo criptográfico de um segredo, sem e-mail nem conta. Esse servidor foi desligado e os registos vão ser apagados. Na tua próxima visita, a página do jogo apaga do teu navegador a chave que lhe correspondia (`estimador:contra-o-modelo:player:v1`).
+Até outubro de 2026, o jogo teve uma tabela classificativa num servidor próprio. Guardava por jogador um identificador aleatório, o nome escolhido e o resumo criptográfico de um segredo, sem e-mail nem conta. Esse servidor foi desligado e os registos vão ser apagados. Na próxima visita, a página do jogo apaga do teu navegador a antiga chave (`estimador:contra-o-modelo:player:v1`).
 
 ---
 
@@ -58,29 +55,29 @@ Até outubro de 2026, o jogo tinha uma tabela classificativa num servidor nosso.
 
 <NewsletterDetails>
 
-A lista é gerida pelo [Buttondown](https://buttondown.com/), ao abrigo da sua [política de privacidade](https://buttondown.com/legal/privacy) e do [compromisso de conformidade com o RGPD](https://buttondown.com/legal/gdpr-eu-compliance). É o único subcontratante envolvido.
+A lista é gerida pelo [Buttondown](https://buttondown.com/), sob a sua [política de privacidade](https://buttondown.com/legal/privacy) e [conformidade com o RGPD](https://buttondown.com/legal/gdpr-eu-compliance), o único subcontratante envolvido.
 
-- Quando carregas em «Subscrever», o teu navegador envia o endereço diretamente ao Buttondown, numa janela nova, onde pode ser pedida uma verificação. O estimador.pt não recebe o endereço nem mantém uma lista própria. Enquanto não enviares o formulário, o Buttondown não é contactado.
-- O endereço só é usado depois de confirmares a subscrição na mensagem que recebes. Sem confirmação, é descartado.
-- Cada mensagem leva um link para cancelar, com efeito imediato.
-- O endereço não é partilhado nem vendido, e a medição de audiência não o conhece.
+- Ao carregar em «Subscrever», o navegador envia o e-mail diretamente ao Buttondown numa janela nova, onde pode ser pedida verificação. O estimador.pt não recebe o endereço nem mantém lista própria. O Buttondown só é contactado quando envias o formulário.
+- O endereço só é usado depois de confirmares no e-mail recebido; sem confirmação, é descartado.
+- Cada mensagem inclui um link para cancelar de imediato.
+- O endereço não é partilhado nem vendido, e a medição de audiência não tem acesso a ele.
 
 </NewsletterDetails>
 
-O [feed RSS](/pt/feed.xml) publica as mesmas análises e não pede nenhum endereço.
+O [feed RSS](/pt/feed.xml) publica os mesmos textos e não pede qualquer endereço.
 
 ---
 
-## Os dados que publicamos
+## Dados publicados e localização
 
-Publicamos dados oficiais (resultados eleitorais, estatísticas, resultados desportivos) e resultados de modelos feitos a partir deles. Nada disto vem do comportamento de quem visita o site.
+O site publica dados oficiais (resultados eleitorais, estatísticas e resultados desportivos) e resultados de modelos feitos a partir deles. Nenhum vem do comportamento de quem visita o site.
 
-A [população sintética](/pt/populacao/) foi gerada por um modelo a partir dos Censos 2021. As pessoas, as famílias e as casas não são reais, por isso não contém dados pessoais. A auditoria de privacidade e os números de coincidência com a amostra estão na [página de qualidade](/pt/populacao/qualidade/).
+A [população sintética](/pt/populacao/) foi gerada por um modelo a partir dos Censos 2021. As pessoas, famílias e casas não são reais, pelo que não contém dados pessoais. A auditoria de privacidade e a coincidência com a amostra estão em [Qualidade](/pt/populacao/qualidade/).
 
-**«Usar a minha localização»**, na pesquisa de freguesias, funciona só no teu dispositivo. O navegador pede a posição, a freguesia mais próxima é calculada a partir da lista pública de freguesias e nada é enviado. O código dessa freguesia fica guardado no separador até a página dela abrir, e é apagado nesse momento. Na medição de audiência, as páginas de freguesia e de região contam só como `/pt/populacao/freguesia/` e `/pt/populacao/regiao/`, sem o código do lugar.
+**«Usar a minha localização»**, na pesquisa de freguesias, corre apenas no teu dispositivo. O navegador pede a posição, calcula a freguesia mais próxima a partir da lista pública e não envia nada. O código dessa freguesia fica guardado no separador até a página abrir e é apagado nesse momento. Na medição de audiência, as páginas de freguesia e região contam só como `/pt/populacao/freguesia/` e `/pt/populacao/regiao/`, sem o código do lugar.
 
 ---
 
 ## Contacto
 
-Para questões sobre esta página, ou para pedir já a remoção de um registo da antiga tabela do Contra o Modelo, escreve para [info@estimador.pt](mailto:info@estimador.pt).
+Para dúvidas sobre esta página ou para pedir já a remoção de um registo da antiga tabela do Contra o Modelo, escreve para [info@estimador.pt](mailto:info@estimador.pt).
