@@ -54,7 +54,8 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
 
   const start = useCallback(() => {
     setStore(readStore());
-    loadBoard().then(next => { setBoard(next); setFailed(false); }).catch(() => setFailed(true));
+    // A new day that does not load takes yesterday's four parishes away with it.
+    loadBoard().then(next => { setBoard(next); setFailed(false); }).catch(() => { setBoard(null); setFailed(true); });
   }, []);
   useEffect(() => { if (near) start(); }, [near, start]);
 

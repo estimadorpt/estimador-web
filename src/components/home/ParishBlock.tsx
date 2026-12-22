@@ -96,7 +96,12 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
           />
         </div>
         {story.facts?.length === 0 ? (
-          <p className="text-[15px] leading-[21px] text-graphite">{pt ? 'Não foi possível carregar esta freguesia. Tenta outra vez.' : 'Could not load this parish. Try again.'}</p>
+          <div>
+            <p className="text-[15px] leading-[21px] text-graphite">{pt ? 'Não foi possível carregar esta freguesia.' : 'Could not load this parish.'}</p>
+            <button type="button" onClick={() => load(story.code, { ...story, facts: null })} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
+              {pt ? 'Tenta outra vez' : 'Try again'}
+            </button>
+          </div>
         ) : (
           <dl aria-busy={story.facts === null || undefined} className="grid content-between">
             {(story.facts ?? initial.facts ?? []).map(fact => (
