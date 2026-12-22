@@ -4,7 +4,8 @@
  * time; the sentences are shared with the client component that shows one result at a time.
  *
  * The count of each colour is the published chance of first place, rounded as the Deputados
- * page prints it ("46%" there is 46 of the hundred here), so the two pages never disagree.
+ * page prints it ("46%" there is 46 of the hundred here). Only when the rounded chances pass
+ * a hundred does the leader give up the extra one.
  */
 import { quantileSorted, type SeatDraw } from '@/lib/election-aggregates';
 import { Art, art, partyName, type NowcastLocale } from '@/lib/nowcast-copy';
