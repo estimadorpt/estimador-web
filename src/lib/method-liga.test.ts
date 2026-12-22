@@ -24,8 +24,8 @@ describe('the Liga method page’s figures', () => {
   });
 
   it('packs a season and reads it back in table order', () => {
-    const packed = packSeason({ pos: [2, 1, 3], pts: [70, 88, 9] });
-    expect(unpackSeason(packed)).toEqual([{ team: 1, points: 88 }, { team: 0, points: 70 }, { team: 2, points: 9 }]);
+    const packed = packSeason({ pos: [2, 1, 3], pts: [70, 102, 9] });
+    expect(unpackSeason(packed)).toEqual([{ team: 1, points: 102 }, { team: 0, points: 70 }, { team: 2, points: 9 }]);
   });
 
   it('counts every season once in the histogram', () => {

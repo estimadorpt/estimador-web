@@ -56,14 +56,14 @@ export function monthWeights(season: string, asOf: string): Array<{ season: stri
   return out;
 }
 
-/** One sampled season as text: for each place, the club's index (base 36) and its points (two digits). */
+/** One sampled season as text: for each place, the club's index and its points (two characters), both in base 36, so 100 points fit too. */
 export function packSeason(sample: { pos: number[]; pts: number[] }): string {
   const byPlace = sample.pos.map((place, team) => ({ place, team })).sort((a, b) => a.place - b.place);
-  return byPlace.map(({ team }) => team.toString(36) + String(sample.pts[team]).padStart(2, '0')).join('');
+  return byPlace.map(({ team }) => team.toString(36) + sample.pts[team].toString(36).padStart(2, '0')).join('');
 }
 
 export function unpackSeason(packed: string): Array<{ team: number; points: number }> {
-  return (packed.match(/.{3}/g) ?? []).map(cell => ({ team: parseInt(cell[0], 36), points: Number(cell.slice(1)) }));
+  return (packed.match(/.{3}/g) ?? []).map(cell => ({ team: parseInt(cell[0], 36), points: parseInt(cell.slice(1), 36) }));
 }
 
 /** How many of the sampled seasons end on each points total, from the lowest to the highest (gaps included). */

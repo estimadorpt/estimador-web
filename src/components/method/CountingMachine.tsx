@@ -28,6 +28,8 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
 }) {
   const total = winners.length;
   const [count, setCount] = useState(1);
+  /** The count last asked for: a screen reader hears where the count lands, not each frame on the way. */
+  const [settled, setSettled] = useState<number | null>(null);
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -37,6 +39,7 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
     const to = Math.min(total, target);
     if (to - from <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setCount(to);
+      setSettled(to);
       return;
     }
     const start = performance.now();
@@ -45,6 +48,7 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
       const t = Math.min(1, (now - start) / length);
       setCount(Math.round(from + (to - from) * t));
       if (t < 1) frame.current = requestAnimationFrame(tick);
+      else setSettled(to);
     };
     frame.current = requestAnimationFrame(tick);
   };
@@ -63,6 +67,9 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
             <i key={i} className={`h-2.5 w-2.5 ${i < count ? '' : 'invisible'}`} style={{ background: outcomes[w].color }} />
           ))}
         </div>
+        <p className="sr-only" aria-live="polite">
+          {settled === count ? `${copy.counted(count)}. ${outcomes.map((o, i) => `${o.name}: ${tally[i]}`).join(', ')}.` : ''}
+        </p>
         <table className="mt-4 w-full border-collapse text-[14px]">
           <thead>
             <tr className="border-b border-ink text-[12px] text-graphite">
@@ -86,7 +93,7 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
         </table>
         <div className="mt-4 flex flex-wrap gap-2">
           {done ? (
-            <Action variant="secondary" onClick={() => { cancelAnimationFrame(frame.current); setCount(1); }}>{copy.again}</Action>
+            <Action variant="secondary" onClick={() => { cancelAnimationFrame(frame.current); setCount(1); setSettled(1); }}>{copy.again}</Action>
           ) : (
             <>
               <Action onClick={() => goTo(count + 1)}>{copy.one}</Action>
