@@ -78,7 +78,8 @@ export function hundredOutcomes(draws: readonly SeatDraw[], parties: readonly st
   rows.forEach((row, i) => {
     const lead = leadersOf(row);
     const key = lead.length === 1 ? parties[lead[0]] : 'tie';
-    pools.set(key, [...(pools.get(key) ?? []), i]);
+    const pool = pools.get(key);
+    if (pool) pool.push(i); else pools.set(key, [i]);
   });
   const counts = firstPlaceCounts(first, pools.get('tie')?.length ?? 0);
   const wanted: Array<[string, number]> = [...counts.first.map((c): [string, number] => [c.party, c.count]), ['tie', counts.tie]];

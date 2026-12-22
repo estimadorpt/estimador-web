@@ -69,7 +69,8 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
     const last = outcomes.length - 1;
     if (event.key === 'Escape') { setChosen(NONE); return; }
     const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLUMNS, ArrowUp: -COLUMNS } as Record<string, number>)[event.key];
-    const target = event.key === 'Home' ? 0 : event.key === 'End' ? last : step == null ? null : Math.min(last, Math.max(0, chosen + step));
+    // From no dot at all, any arrow starts at the first.
+    const target = event.key === 'Home' ? 0 : event.key === 'End' ? last : step == null ? null : chosen === NONE ? 0 : Math.min(last, Math.max(0, chosen + step));
     if (target == null) return;
     event.preventDefault();
     setChosen(target);

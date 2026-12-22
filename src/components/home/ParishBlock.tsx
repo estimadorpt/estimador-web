@@ -54,7 +54,8 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
     fetchParish(code)
       .then(record => {
         const next = storyOf(record, locale);
-        if (next && asked.current === code) setStory(next);
+        if (!next) throw new Error(`no place in the file of ${code}`);
+        if (asked.current === code) setStory(next);
       })
       .catch(() => { if (known && asked.current === code) setStory({ ...known, facts: [] }); });
   }, [locale]);
