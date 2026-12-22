@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { hashId } from '@/lib/hash-id';
 
 /**
  * A link into a closed row ("#como-medimos-os-jogadores") opens it: on
@@ -11,7 +12,7 @@ import { useEffect } from 'react';
 export function OpenOnHash() {
   useEffect(() => {
     const open = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      const id = hashId(window.location.hash);
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
       let opened = false;

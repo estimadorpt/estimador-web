@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Action } from '@/components/brand/Action';
+import { hashId } from '@/lib/hash-id';
 import { BEATS, BEAT_STEP, PLAYED, READOUT, STEP_NAMES, type BeatId } from './data';
 import { Stage, type StoryData } from './Stage';
 import { STEP_IDS, WHY_IDS } from '../rules';
@@ -62,7 +63,7 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
   // An address or a link that names a heading of the story opens its scene.
   useEffect(() => {
     const follow = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      const id = hashId(window.location.hash);
       const target = id ? document.getElementById(id) : null;
       const scene = target?.closest<HTMLElement>('.mstory-beat[data-beat]');
       if (!scene || !root.current?.contains(scene)) return;

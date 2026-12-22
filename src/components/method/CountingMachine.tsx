@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Action } from '@/components/brand/Action';
+import { formatPercent } from '@/lib/football-format';
 
 export interface CountOutcome {
   name: string;
@@ -50,7 +51,6 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
 
   const tally = outcomes.map(() => 0);
   for (let i = 0; i < count; i++) tally[winners[i]]++;
-  const pct = (n: number) => `${Math.round((n / count) * 100)}%`;
   const done = count >= total;
 
   return (
@@ -78,7 +78,7 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
                   <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ background: o.color }} />{o.name}</span>
                 </th>
                 <td className="text-right tnum text-graphite">{tally[i]}</td>
-                <td className="w-14 text-right text-[17px] font-bold tnum text-ink">{pct(tally[i])}</td>
+                <td className="w-14 text-right text-[17px] font-bold tnum text-ink">{formatPercent(tally[i] / count, locale)}</td>
                 <td className="pl-3 text-right tnum text-ink">{o.published}</td>
               </tr>
             ))}
