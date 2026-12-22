@@ -97,15 +97,15 @@ export function playerDataCutoffSentence(
   const next = season ? nextSeason(season) : null;
   if (season && playerFitInProgress(seasons, currentSeason)) {
     return locale === 'en'
-      ? `The finishing and contribution data runs to ${date}, with the ${season} season in progress: minutes, goals and recent appearances stop there until those models are refitted; contested possession, goalkeepers and defenders use the seasons their own files list.`
-      : `Os dados de finalização e de contribuição vão até ${date}, com a época ${season} em curso: minutos, golos e últimas partidas param aí até esses modelos serem reajustados; a posse disputada, os guarda-redes e as defesas usam as épocas que os seus ficheiros indicam.`;
+      ? `The finishing and contribution data runs to ${date}, with the ${season} season in progress. Minutes, goals and recent appearances stay as they were on that date until those models are refitted.`
+      : `Os dados de finalização e de contribuição vão até ${date}, com a época ${season} em curso. Os minutos, os golos e os últimos jogos ficam como estavam nessa data até reajustarmos esses modelos.`;
   }
   if (locale === 'en') {
-    return `The finishing and contribution data runs to ${date}${season ? `, the end of the ${season} season` : ''}. Those models have not been refitted with ${next ? `${next} matches` : 'this season’s matches'} yet, so minutes, goals and recent appearances stop there; contested possession, goalkeepers and defenders use the seasons their own files list.`;
+    return `The finishing and contribution data runs to ${date}${season ? `, the end of the ${season} season` : ''}. Those models have not been refitted with ${next ? `${next} matches` : 'this season’s matches'} yet, so minutes, goals and recent appearances stop there.`;
   }
   // Only finishing and contribution stop there; duels, goalkeepers and
   // defenders already include the season in course (audit MR2-05).
-  return `Os dados de finalização e de contribuição vão até ${date}${season ? `, o fim da época ${season}` : ''}. Esses modelos ainda não foram reajustados com os jogos de ${next ?? 'esta época'}, por isso minutos, golos e últimas partidas param aí; a posse disputada, os guarda-redes e as defesas usam as épocas que os seus ficheiros indicam.`;
+  return `Os dados de finalização e de contribuição vão até ${date}${season ? `, o fim da época ${season}` : ''}. Esses modelos ainda não foram reajustados com os jogos de ${next ?? 'esta época'}, por isso os minutos, os golos e os últimos jogos param aí.`;
 }
 
 /** "2025-26" → "2026-27". */

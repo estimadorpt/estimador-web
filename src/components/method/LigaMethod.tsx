@@ -76,7 +76,7 @@ function StrengthFigure({ prediction, locale }: { prediction: LigaPrediction; lo
   );
   return (
     <StepFigure
-      title={pt ? 'Golos de cada clube, em vezes o clube médio da Liga' : 'Each club’s goals, as a multiple of the average Liga club'}
+      title={pt ? 'Golos marcados e sofridos, em relação à média da Liga' : 'Goals scored and conceded, relative to the Liga average'}
       source={pt
         ? `Estimativa central do modelo na previsão de ${formatReadingTime(prediction.timestamp, locale)}, contra o mesmo adversário e sem o fator casa. Barra preta: melhor do que a média. Cinzenta: pior.`
         : `The model’s central estimate in the forecast of ${formatReadingTime(prediction.timestamp, locale)}, against the same opponent and without home advantage. Black bar: better than average. Grey: worse.`}
@@ -247,8 +247,8 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
     saidText: pct(calibration.interval_mass),
     happenedText: pct(calibration.coverage, 1),
     note: pt
-      ? `${calibration.n_seasons} épocas, de ${calibration.first_season} a ${calibration.last_season}, revistas em ${calibration.checkpoints.length} momentos cada. A margem cumpre o que promete.`
-      : `${calibration.n_seasons} seasons, ${calibration.first_season} to ${calibration.last_season}, checked at ${calibration.checkpoints.length} points in each. The margin does what it says.`,
+      ? `${calibration.n_seasons} épocas, de ${calibration.first_season} a ${calibration.last_season}, avaliadas em ${calibration.checkpoints.length} momentos cada.`
+      : `${calibration.n_seasons} seasons, ${calibration.first_season} to ${calibration.last_season}, checked at ${calibration.checkpoints.length} points in each.`,
   });
   checks.push({
     label: pt ? `Quem lidera por ${t.leadPoints} ou mais pontos é campeão` : `A leader by ${t.leadPoints} points or more wins the title`,
@@ -257,8 +257,8 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
     saidText: pct(t.modelMeanClean),
     happenedText: pct(t.leadersWonClean),
     note: pt
-      ? `${t.cellsClean} momentos em ${t.cellsSeasons} épocas, poucos e não independentes. O modelo é cauteloso de mais com quem vai à frente, e ainda não sabemos corrigi-lo.`
-      : `${t.cellsClean} moments in ${t.cellsSeasons} seasons, few and not independent. The model is too cautious about whoever is in front, and we do not yet know how to fix it.`,
+      ? `${t.cellsClean} momentos em ${t.cellsSeasons} épocas, poucos e não independentes. O modelo dá probabilidades baixas de mais a quem vai à frente, e ainda não sabemos corrigi-lo.`
+      : `${t.cellsClean} moments in ${t.cellsSeasons} seasons, few and not independent. The model gives the team in front too low a chance, and we do not yet know how to fix it.`,
   });
 
   const steps = {
@@ -273,50 +273,50 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
     <>
       {story && own && (
         <LigaStory data={story} locale={locale}>
-          <Beat id={steps.games} title={pt ? 'Começa nos jogos' : 'It starts with the games'}>
+          <Beat id={steps.games} title={pt ? 'Os jogos das últimas quatro épocas' : 'The games of the last four seasons'}>
             <p>{pt
-              ? `Tens à frente ${formatInteger(games, locale)} jogos: as últimas quatro épocas da Primeira Liga. Os da Liga 2 também entram, para que os clubes promovidos cheguem com historial.`
-              : `In front of you are ${formatInteger(games, locale)} games: the last four seasons of the Primeira Liga. Liga 2’s go in too, so promoted clubs arrive with a record.`}</p>
+              ? `São ${formatInteger(games, locale)} jogos da Primeira Liga. Os da Liga 2 também entram, para que os clubes promovidos tenham historial.`
+              : `That is ${formatInteger(games, locale)} Primeira Liga games. Liga 2’s go in too, so promoted clubs have a record.`}</p>
             <p>{pt
-              ? 'De cada um tiramos os golos e os remates à baliza, que dizem mais sobre quem mandou no jogo do que um 1–0.'
-              : 'From each we take the goals and the shots on target, which say more about who ran the game than a 1–0 does.'}</p>
+              ? 'De cada um usamos os golos e os remates à baliza. Os remates ajudam a perceber se um 1–0 foi domínio ou sorte.'
+              : 'From each we use the goals and the shots on target. The shots help tell whether a 1–0 was control or luck.'}</p>
           </Beat>
-          <Beat id={pt ? 'o-peso' : 'the-weight'} long title={pt ? 'Os antigos vão perdendo peso' : 'Old ones lose weight'}>
-            <p>{pt ? 'Um jogo de há cerca de 23 meses conta metade de um de hoje. Nenhum desaparece, mas o passado manda cada vez menos.' : 'A game from about 23 months ago counts for half of one played today. None disappears, but the past has less and less say.'}</p>
+          <Beat id={pt ? 'o-peso' : 'the-weight'} long title={pt ? 'Os jogos antigos contam menos' : 'Older games count for less'}>
+            <p>{pt ? 'Um jogo de há cerca de 23 meses conta metade de um de hoje.' : 'A game from about 23 months ago counts for half of one played today.'}</p>
           </Beat>
-          <Beat id={steps.strengths} title={pt ? 'Os jogos juntam-se em clubes' : 'Games gather into clubs'}>
+          <Beat id={steps.strengths} title={pt ? 'A força de cada clube' : 'How strong each club is'}>
             <p>{pt
-              ? `De cada clube ficam dois números: quanto marca e quanto sofre. ${cap(teamWithArticle(team))} marca ${x(own.scored)} vezes os golos de um clube médio e sofre ${x(own.conceded)} vezes.`
-              : `Each club comes down to two numbers: how much it scores and how much it concedes. ${teamDisplayName(team)} score ${x(own.scored)} times an average club’s goals and concede ${x(own.conceded)} times as many.`}</p>
-            <p>{pt ? 'O ponto de partida é o valor do plantel. Os resultados puxam cada clube a partir daí.' : 'The starting point is the squad’s value. Results pull each club from there.'}</p>
+              ? `O modelo estima quantos golos cada clube marca e sofre em relação à média da Liga. ${cap(teamWithArticle(team))} marca ${x(own.scored)} golos e sofre ${x(own.conceded)} por cada golo de um clube médio.`
+              : `The model estimates how many goals each club scores and concedes relative to the Liga average. ${teamDisplayName(team)} score ${x(own.scored)} goals and concede ${x(own.conceded)} for every goal of an average club.`}</p>
+            <p>{pt ? 'Antes do primeiro jogo, a estimativa vem do valor do plantel. Depois, os resultados vão mudando-a.' : 'Before the first game, the estimate comes from the squad’s value. After that, results change it.'}</p>
           </Beat>
-          <Beat id={steps.game} long title={pt ? 'Dois clubes dão um jogo' : 'Two clubs make a game'}>
+          <Beat id={steps.game} long title={pt ? 'O próximo jogo, simulado cem vezes' : 'The next game, simulated a hundred times'}>
             <p>{pt
-              ? 'O ataque de um contra a defesa do outro, mais a vantagem de jogar em casa. Continua a descer: o próximo jogo é jogado cem vezes.'
-              : 'One’s attack against the other’s defence, plus home advantage. Keep scrolling: the next game is played a hundred times.'}</p>
+              ? 'O modelo cruza o ataque de cada clube com a defesa do outro e junta a vantagem de jogar em casa.'
+              : 'The model sets each club’s attack against the other’s defence and adds home advantage.'}</p>
             <p>{pt
-              ? `${pWin != null ? `${cap(teamWithArticle(team))} ganha ${pWin} dessas cem. ` : ''}Nenhum resultado fica de fora: a surpresa também sai.`
-              : `${pWin != null ? `${teamDisplayName(team)} win ${pWin} of the hundred. ` : ''}No result is ruled out: the upset comes up too.`}</p>
+              ? `${pWin != null ? `${cap(teamWithArticle(team))} ganha ${pWin} dessas cem.` : ''}`
+              : `${pWin != null ? `${teamDisplayName(team)} win ${pWin} of the hundred.` : ''}`}</p>
           </Beat>
-          <Beat id={steps.season} long title={pt ? 'Muitos jogos dão uma época' : 'Many games make a season'}>
+          <Beat id={steps.season} long title={pt ? 'O resto da época, jogo a jogo' : 'The rest of the season, game by game'}>
             <p>{pt
-              ? 'Jogamos assim todos os jogos que faltam, até ao fim. Sai uma classificação. Depois recomeçamos e sai outra.'
-              : 'We play every remaining game this way, to the end. Out comes a table. Then we start again, and out comes another.'}</p>
-            <p>{pt ? 'Repara em quem sobe e em quem desce de uma época para a outra. Nenhuma delas é a previsão.' : 'Watch who climbs and who falls from one season to the next. No single one is the forecast.'}</p>
+              ? 'Simulamos assim todos os jogos que faltam e ficamos com uma classificação final. Depois repetimos, e sai outra.'
+              : 'We simulate every remaining game this way and get a final table. Then we repeat it, and get another.'}</p>
+            <p>{pt ? 'Cada época simulada é diferente, e a previsão junta-as todas.' : 'Each simulated season is different, and the forecast puts them all together.'}</p>
           </Beat>
-          <Beat id={pt ? 'a-contagem' : 'the-count'} long title={pt ? 'A percentagem é uma contagem' : 'The percentage is a count'}>
+          <Beat id={pt ? 'a-contagem' : 'the-count'} long title={pt ? 'Em quantas épocas cada clube é campeão' : 'How many seasons each club wins'}>
             <p>{pt
-              ? `Fazemos isto ${sims} vezes. Cada época cai na coluna de quem a ganha.`
-              : `We do this ${sims} times. Each season falls into the column of whoever wins it.`}</p>
+              ? `Fazemos isto ${sims} vezes. Cada época entra na coluna do campeão.`
+              : `We do this ${sims} times. Each season goes into its champion’s column.`}</p>
             <p>{pt
-              ? `Com poucas, a percentagem salta. Com muitas, assenta: ${teamWithArticle(team)} é campeão em ${formatPercent(p, locale)}. É só isso que a probabilidade de título quer dizer.`
-              : `With a few, the percentage jumps about. With many, it settles: ${teamDisplayName(team)} are champions in ${formatPercent(p, locale)}. That is all a title probability means.`}</p>
+              ? `${cap(teamWithArticle(team))} é campeão em ${formatPercent(p, locale)} delas, e é essa a sua probabilidade de título.`
+              : `${teamDisplayName(team)} are champions in ${formatPercent(p, locale)} of them, and that is their title chance.`}</p>
           </Beat>
-          <Beat id={steps.margin} long title={pt ? 'E a margem também' : 'And so is the margin'}>
+          <Beat id={steps.margin} long title={pt ? 'A margem dos pontos' : 'The margin on the points'}>
             <p>{pt
-              ? `As mesmas épocas, arrumadas pelos pontos ${teamWithArticle(team, 'de')}. Tiramos os 5% mais baixos e os 5% mais altos: o que sobra é a faixa amarela que vês na classificação prevista.`
-              : `The same seasons, sorted by ${teamDisplayName(team)}’s points. We take off the lowest 5% and the highest 5%: what is left is the yellow band you see in the predicted table.`}</p>
-            <p>{pt ? 'Uma em cada dez vezes, o total acaba fora dela. Tem de ser assim, ou a margem seria larga de mais.' : 'One time in ten, the total ends up outside it. It has to, or the margin would be too wide.'}</p>
+              ? `As mesmas épocas, por ordem dos pontos ${teamWithArticle(team, 'de')}. A faixa amarela da classificação prevista deixa de fora os 5% mais baixos e os 5% mais altos.`
+              : `The same seasons, in order of ${teamDisplayName(team)}’s points. The yellow band in the predicted table leaves out the lowest 5% and the highest 5%.`}</p>
+            <p>{pt ? 'Em cerca de uma época em cada dez, o total real deve ficar fora dela.' : 'In about one season in ten, the real total should fall outside it.'}</p>
           </Beat>
         </LigaStory>
       )}
@@ -324,7 +324,7 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
       <div className="mt-10">
         <MethodStep
           id={pt ? 'verificado' : 'checked'}
-          title={pt ? 'O que prometemos e o que aconteceu' : 'What we promised and what happened'}
+          title={pt ? 'As previsões de épocas passadas contra o que aconteceu' : 'Forecasts of past seasons against what happened'}
           figure={
             <>
               <CheckScale checks={checks} locale={locale} />
@@ -339,8 +339,8 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
           }
         >
           <p>{pt
-            ? 'Refizemos as previsões de épocas passadas só com o que se sabia em cada momento, e comparámos com o fim.'
-            : 'We remade the forecasts of past seasons with only what was known at each point, and compared them with the end.'}</p>
+            ? 'Refizemos as previsões de épocas passadas, usando só o que se sabia em cada momento, e comparámo-las com a classificação final.'
+            : 'We remade the forecasts of past seasons, using only what was known at each point, and compared them with the final table.'}</p>
           <p>{pt
             ? 'As probabilidades de despromoção e de pódio ainda não foram verificadas desta forma.'
             : 'The relegation and top-three probabilities have not been checked this way yet.'}</p>
@@ -348,22 +348,22 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
 
         <MethodStep
           id={pt ? 'nao-sabe' : 'does-not-know'}
-          title={pt ? 'O que o modelo não vê' : 'What the model does not see'}
+          title={pt ? 'O que o modelo não sabe' : 'What the model does not know'}
           figure={
             <LeftOut items={pt ? [
-              { title: 'Quem joga', text: 'Lesões, castigos e onzes iniciais não entram.' },
-              { title: 'O mercado de janeiro', text: 'O valor do plantel é o da época; uma venda a meio não muda a força do clube.' },
-              { title: 'O treinador novo', text: 'Só conta quando os resultados mudarem.' },
-              { title: 'O cansaço e a motivação', text: 'Um jogo três dias depois da Europa vale o mesmo que outro qualquer.' },
+              { title: 'Quem joga', text: 'Não usa lesões, castigos nem onzes iniciais.' },
+              { title: 'O mercado de janeiro', text: 'Usa um só valor do plantel por época. Uma venda a meio não muda a força do clube.' },
+              { title: 'Um treinador novo', text: 'Só se nota nas previsões quando os resultados mudam.' },
+              { title: 'O cansaço e a motivação', text: 'Um jogo três dias depois de outro para as competições europeias conta como qualquer outro.' },
             ] : [
-              { title: 'Who plays', text: 'Injuries, suspensions and line-ups are left out.' },
-              { title: 'The January window', text: 'The squad value is the season’s; a mid-season sale does not change the club’s strength.' },
-              { title: 'The new manager', text: 'Counts only once the results change.' },
+              { title: 'Who plays', text: 'It does not use injuries, suspensions or line-ups.' },
+              { title: 'The January window', text: 'It uses one squad value per season. A mid-season sale does not change the club’s strength.' },
+              { title: 'A new manager', text: 'It shows in the forecasts only once results change.' },
               { title: 'Tiredness and motivation', text: 'A game three days after a European one counts like any other.' },
             ]} />
           }
         >
-          <p>{pt ? 'Cada clube tem uma só força até ao fim da época. Se sabes algo desta lista que mude um jogo, sabes mais do que o modelo.' : 'Each club has a single strength to the end of the season. If you know something on this list that changes a game, you know more than the model.'}</p>
+          <p>{pt ? 'O modelo dá a cada clube a mesma força até ao fim da época.' : 'The model gives each club the same strength to the end of the season.'}</p>
         </MethodStep>
         <Disclosure className="mb-14" summary={pt ? 'Os números da animação, em gráficos e tabelas' : 'The animation’s figures, as charts and tables'}>
           <div className="space-y-12 py-6">

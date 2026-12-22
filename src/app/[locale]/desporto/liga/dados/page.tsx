@@ -39,9 +39,9 @@ const copy = {
     back: "Liga Portugal",
     kicker: "Dados abertos",
     standfirstA:
-      "As previsões das páginas da Liga Portugal vêm de ficheiros JSON que podes descarregar daqui, sem chave nem limite de pedidos. As escolhas de quem joga o Contra o Modelo não estão aqui: ficam só no browser de cada um.",
+      "As previsões das páginas da Liga Portugal vêm de ficheiros JSON que podes descarregar daqui, sem chave nem limite de pedidos.",
     standfirstB:
-      "Podes usar os dados do nosso modelo nos termos da licença CC BY-NC 4.0: uso não comercial, com atribuição a estimador.pt e um link para a página de onde vêm. Os dados de terceiros que alguns ficheiros trazem ficam fora dessa licença (vê abaixo). Se fizeres alguma coisa com eles, diz-nos: gostamos de ver.",
+      "Os dados do nosso modelo têm a licença CC BY-NC 4.0, para uso não comercial e com atribuição. Alguns ficheiros também trazem dados de terceiros, que ficam fora dela.",
     filesTitle: "Ficheiros publicados",
     filesIntro:
       "Os ficheiros que estavam no servidor quando esta página foi publicada.",
@@ -52,16 +52,16 @@ const copy = {
       "Quase tudo parte dos ficheiros de jornada (mdNN.json). Os campos mais usados são estes.",
     usageTitle: "Como usar",
     usageIntro:
-      "Não há índice: os ficheiros de jornada seguem o padrão mdNN.json com dois dígitos, e o mais recente é o do número mais alto. A jornada em curso está sempre no ficheiro com o NN mais elevado da época atual.",
+      "Os ficheiros de jornada chamam-se mdNN.json, com dois dígitos. O mais recente da época atual é o do número mais alto.",
     licenceTitle: "Licença e atribuição",
     licenceOwn:
       "As saídas do modelo do estimador.pt (probabilidades, simulações, cenários, avaliações de jogadores e a avaliação do modelo) estão sob a licença Creative Commons Atribuição-NãoComercial 4.0 Internacional",
     licenceOwnAfter:
-      ": podes usá-las, redistribuí-las e transformá-las para fins não comerciais, desde que digas que a fonte é o estimador.pt, com link para a página de onde vêm. Para um uso comercial, escreve-nos.",
+      ". Podes usá-las, redistribuí-las e transformá-las para fins não comerciais, se indicares o estimador.pt como fonte, com um link para a página de onde vêm. Para uso comercial, escreve para info@estimador.pt.",
     licenceThirdParty:
-      "A licença não abrange os dados de terceiros que alguns ficheiros trazem, marcados na lista acima como «Fora da licença»: resultados e estatísticas de jogo (SofaScore), xG (FotMob), cotações de casas de apostas (Pinnacle e Bet365, via football-data.co.uk), baixas por lesão ou castigo (SofaScore) e valores de mercado (Transfermarkt). Esses dados vêm da fonte original e não são redistribuíveis por nós: para os reutilizar, segue os termos de cada fonte.",
+      "A licença não abrange os dados de terceiros que alguns ficheiros trazem, marcados na lista acima como «Fora da licença»: resultados e estatísticas de jogo (SofaScore), xG (FotMob), cotações de casas de apostas (Pinnacle e Bet365, via football-data.co.uk), baixas por lesão ou castigo (SofaScore) e valores de mercado (Transfermarkt). Para os reutilizares, segue os termos de cada fonte.",
     licenceWarranty:
-      "Os dados são fornecidos como estão, sem garantias. São previsões, e parte delas vai estar errada.",
+      "Os dados são fornecidos sem garantias.",
     licenceUrl: "https://creativecommons.org/licenses/by-nc/4.0/deed.pt",
     thirdPartyLabel: "Fora da licença:",
     provenanceTitle: "Proveniência",
@@ -83,9 +83,9 @@ const copy = {
     back: "Liga Portugal",
     kicker: "Open data",
     standfirstA:
-      "The forecasts on the Liga Portugal pages come from JSON files you can download here, with no key and no rate limit. The picks of people who play Beat the Model are not here: they stay in each player’s own browser.",
+      "The forecasts on the Liga Portugal pages come from JSON files you can download here, with no key and no rate limit.",
     standfirstB:
-      "You may use our model’s data under the CC BY-NC 4.0 licence: non-commercial use, with attribution to estimador.pt and a link to the page they come from. The third-party data some files carry are outside that licence (see below). If you make something with them, tell us: we like seeing it.",
+      "Our model’s data are under the CC BY-NC 4.0 licence, for non-commercial use with attribution. Some files also carry third-party data, which that licence does not cover.",
     filesTitle: "Published files",
     filesIntro:
       "The files that were on the server when this page was published.",
@@ -96,16 +96,16 @@ const copy = {
       "Almost everything starts from the matchday files (mdNN.json). These are the fields you will use most.",
     usageTitle: "How to use it",
     usageIntro:
-      "There is no index: matchday files follow the mdNN.json pattern with two digits, and the most recent is the highest number. The current matchday is always the highest NN in the current season's directory.",
+      "Matchday files are named mdNN.json, with two digits. The latest of the current season is the one with the highest number.",
     licenceTitle: "Licence and attribution",
     licenceOwn:
       "The estimador.pt model's outputs (probabilities, simulations, scenarios, player ratings and the model evaluation) are under the Creative Commons Attribution-NonCommercial 4.0 International licence",
     licenceOwnAfter:
-      ": you may use, redistribute and transform them for non-commercial purposes, as long as you credit estimador.pt with a link to the page they come from. For commercial use, write to us.",
+      ". You may use, redistribute and transform them for non-commercial purposes if you credit estimador.pt with a link to the page they come from. For commercial use, write to info@estimador.pt.",
     licenceThirdParty:
-      "The licence does not cover the third-party data some files carry, marked “Not under the licence” in the list above: results and match statistics (SofaScore), xG (FotMob), bookmaker odds (Pinnacle and Bet365, via football-data.co.uk), absences through injury or suspension (SofaScore), and market values (Transfermarkt). Those data come from their original sources and are not ours to redistribute: to reuse them, follow each source's terms.",
+      "The licence does not cover the third-party data some files carry, marked “Not under the licence” in the list above: results and match statistics (SofaScore), xG (FotMob), bookmaker odds (Pinnacle and Bet365, via football-data.co.uk), absences through injury or suspension (SofaScore), and market values (Transfermarkt). To reuse them, follow each source's terms.",
     licenceWarranty:
-      "The data are provided as they are, with no warranty. They are forecasts, and some of them will be wrong.",
+      "The data are provided with no warranty.",
     licenceUrl: "https://creativecommons.org/licenses/by-nc/4.0/",
     thirdPartyLabel: "Not under the licence:",
     provenanceTitle: "Provenance",
@@ -394,16 +394,15 @@ function gameNotes(rounds: ManifestRoundLike[], locale: string): string[] {
       ? `Jornada ${l.matchday}: as probabilidades do modelo foram publicadas a ${formatLongDate(l.publishedAt, locale)}, depois de ${l.startedBefore} dos ${l.total} jogos terem começado. Ninguém podia jogar essa jornada. A partir da jornada ${l.matchday + 1}, as probabilidades são publicadas antes do primeiro jogo.`
       : `Matchday ${l.matchday}: the model's probabilities were published on ${formatLongDate(l.publishedAt, locale)}, after ${l.startedBefore} of its ${l.total} games had started. Nobody could play that round. From matchday ${l.matchday + 1} on, the probabilities are published before the first game.`);
   }
-  for (const e of earlyLocks(rounds)) {
-    // The round's lock, the earliest of its games, is when the game closed
-    // (audit FA2-05); its own locks_at is the original kickoff only while
-    // the game is unplayed, so that aside is printed only when known.
-    const original = e.locksAt
-      ? (pt ? ` (a hora original do jogo era ${formatLongDate(e.locksAt, locale)})` : ` (its original kickoff was ${formatLongDate(e.locksAt, locale)})`)
-      : "";
+  // Postponed games close with their own round (audit FA2-05): the rule is
+  // said once, then each game with its new date and the round's lock.
+  const postponed = earlyLocks(rounds).map(e => pt
+    ? `${teamDisplayName(e.home)} – ${teamDisplayName(e.away)} (jornada ${e.matchday}, fechada a ${formatLongDate(e.roundLocksAt, locale)}, jogo a ${formatKickoff(e.kickoff, locale)})`
+    : `${teamDisplayName(e.home)} – ${teamDisplayName(e.away)} (matchday ${e.matchday}, closed on ${formatLongDate(e.roundLocksAt, locale)}, game on ${formatKickoff(e.kickoff, locale)})`);
+  if (postponed.length) {
     notes.push(pt
-      ? `${teamDisplayName(e.home)} – ${teamDisplayName(e.away)} (jornada ${e.matchday}) foi adiado para ${formatKickoff(e.kickoff, locale)}, mas fechou com a jornada ${e.matchday}, a ${formatLongDate(e.roundLocksAt, locale)}${original}: é avaliado com as probabilidades que o modelo publicou para essa jornada.`
-      : `${teamDisplayName(e.home)} – ${teamDisplayName(e.away)} (matchday ${e.matchday}) was postponed to ${formatKickoff(e.kickoff, locale)}, but it closed with matchday ${e.matchday}, on ${formatLongDate(e.roundLocksAt, locale)}${original}: it is scored on the probabilities the model published for that round.`);
+      ? `Os jogos adiados fecham com a sua jornada e contam com as probabilidades que o modelo publicou para ela: ${postponed.join("; ")}.`
+      : `Postponed games close with their matchday and are scored on the probabilities the model published for it: ${postponed.join("; ")}.`);
   }
   // Odds frozen while the previous round was still being played (audit
   // FA2-04, FRESH-02): they miss the results still to come.
@@ -413,13 +412,13 @@ function gameNotes(rounds: ManifestRoundLike[], locale: string): string[] {
     const last = frozen[frozen.length - 1];
     const join = (xs: number[]) => xs.length > 1 ? `${xs.slice(0, -1).join(", ")}${pt ? " e " : " and "}${xs[xs.length - 1]}` : `${xs[0]}`;
     notes.push(pt
-      ? `As probabilidades ${list.length > 1 ? "das jornadas" : "da jornada"} ${join(list)} foram congeladas antes do fim da jornada anterior (por exemplo, as da jornada ${last.matchday} a ${formatLongDate(last.publishedAt, locale)}, com a jornada ${last.previous} ainda a decorrer até ${formatLongDate(last.previousLastKickoff, locale)}): não incluem os resultados que faltavam. O modelo é avaliado no jogo com essas probabilidades, tal como foram congeladas.`
-      : `The probabilities for matchday${list.length > 1 ? "s" : ""} ${join(list)} were frozen before the previous round ended (for example, matchday ${last.matchday}'s on ${formatLongDate(last.publishedAt, locale)}, with matchday ${last.previous} still being played until ${formatLongDate(last.previousLastKickoff, locale)}): they do not include the results still to come. The model is scored in the game on those probabilities, as frozen.`);
+      ? `As probabilidades ${list.length > 1 ? "das jornadas" : "da jornada"} ${join(list)} foram fixadas antes do fim da jornada anterior, sem os resultados que faltavam (por exemplo, as da jornada ${last.matchday} a ${formatLongDate(last.publishedAt, locale)}, com a jornada ${last.previous} ainda a decorrer até ${formatLongDate(last.previousLastKickoff, locale)}). É com essas probabilidades que o modelo é avaliado no jogo.`
+      : `The probabilities for matchday${list.length > 1 ? "s" : ""} ${join(list)} were fixed before the previous round ended, without the results still to come (for example, matchday ${last.matchday}'s on ${formatLongDate(last.publishedAt, locale)}, with matchday ${last.previous} still being played until ${formatLongDate(last.previousLastKickoff, locale)}). The model is scored in the game on those probabilities.`);
   }
   const noSource = roundsWithoutSource(rounds);
   notes.push(pt
-    ? `O registo de cada jogo é o game_fixtures.json: published_at diz quando as probabilidades foram congeladas e probs_source de que publicação vieram (ficheiro e commit). O mdNN.json com esse nome pode ter sido regenerado depois, por isso o seu timestamp e os seus números podem não coincidir com os do jogo.${noSource.length ? ` ${noSource.length > 1 ? "As jornadas" : "A jornada"} ${noSource.join(pt ? " e " : " and ")} não ${noSource.length > 1 ? "têm" : "tem"} probs_source.` : ""}`
-    : `Each game's record is game_fixtures.json: published_at says when the probabilities were frozen and probs_source which publication they came from (file and commit). The mdNN.json of that name may have been regenerated since, so its timestamp and numbers may not match the game's.${noSource.length ? ` Matchday${noSource.length > 1 ? "s" : ""} ${noSource.join(" and ")} ${noSource.length > 1 ? "have" : "has"} no probs_source.` : ""}`);
+    ? `O registo de cada jogo está em game_fixtures.json: published_at diz quando as probabilidades foram fixadas e probs_source de que publicação vieram (ficheiro e commit). O mdNN.json com esse nome pode ter sido regenerado depois, por isso o seu timestamp e os seus números podem não coincidir com os do jogo.${noSource.length ? ` ${noSource.length > 1 ? "As jornadas" : "A jornada"} ${noSource.join(pt ? " e " : " and ")} não ${noSource.length > 1 ? "têm" : "tem"} probs_source.` : ""}`
+    : `Each game's record is in game_fixtures.json: published_at says when the probabilities were fixed and probs_source which publication they came from (file and commit). The mdNN.json of that name may have been regenerated since, so its timestamp and numbers may not match the game's.${noSource.length ? ` Matchday${noSource.length > 1 ? "s" : ""} ${noSource.join(" and ")} ${noSource.length > 1 ? "have" : "has"} no probs_source.` : ""}`);
   return notes;
 }
 
@@ -679,8 +678,8 @@ export default async function LigaDataPage({
             </h2>
             <p className="text-sm text-stone-500 mb-4 max-w-3xl">
               {pt
-                ? "Lidas do próprio game_fixtures.json: onde as regras de fecho e de avaliação se afastam do calendário."
-                : "Read from game_fixtures.json itself: where the lock and scoring rules part from the calendar."}
+                ? "Jogos e jornadas em que o fecho das escolhas ou a avaliação não seguem o calendário."
+                : "Games and matchdays where the lock or the scoring does not follow the calendar."}
             </p>
             <ul className="max-w-3xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
               {notes.map((n) => <li key={n.slice(0, 40)}>{n}</li>)}

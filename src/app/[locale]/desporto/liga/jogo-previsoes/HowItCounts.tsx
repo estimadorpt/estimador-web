@@ -26,56 +26,58 @@ export function HowItCounts({ locale, frozenRounds }: { locale: string; frozenRo
         {pt ? (
           <>
             <p>
-              Em cada jogo escolhes um resultado: vitória da casa, empate ou vitória de fora. A escolha vale {pct(media)} para esse
-              resultado, ou {pct(leve)} e {pct(alta)} se disseres que tens pouca ou muita certeza; o resto divide-se pelos outros dois.
+              Em cada jogo escolhes vitória da casa, empate ou vitória de fora. O resultado que escolhes fica com {pct(media)}, ou com{" "}
+              {pct(leve)} se disseres que tens pouca certeza e {pct(alta)} se tiveres muita. O resto divide-se pelos outros dois.
             </p>
             <p>
-              O modelo tem as suas percentagens para cada jogo, congeladas quando a jornada abriu. Aqui só aparecem depois de a
-              jornada fechar, no primeiro jogo; até lá estão na{" "}
+              As percentagens do modelo ficam fixas quando a jornada abre. Aqui só aparecem quando a jornada fecha, à hora do
+              primeiro jogo. Até lá, estão na{" "}
               <Link href="/desporto/liga" locale={locale} className={linkClass}>página da Liga Portugal</Link>.
             </p>
             <p>
-              Depois de cada jogo vemos quem ficou mais perto do que aconteceu, com a medida com que{" "}
-              <Link href="/desporto/liga/modelo" locale={locale} className={linkClass}>avaliamos o modelo</Link> (o Ranked
-              Probability Score). Pesa sobretudo a percentagem dada ao resultado, mas também onde ficou o resto: quando ganha a
-              equipa de fora, ter escolhido o empate custa menos do que ter escolhido a vitória da casa.
+              Depois de cada jogo, comparamos as tuas percentagens com as do modelo, com o Ranked Probability Score, a mesma medida que
+              usamos para{" "}
+              <Link href="/desporto/liga/modelo" locale={locale} className={linkClass}>avaliar o modelo</Link>. Conta sobretudo a
+              percentagem que deste ao resultado certo. Errar por pouco também custa menos: se ganhar a equipa de fora, é melhor ter
+              escolhido o empate do que a vitória da casa.
             </p>
             <p>
-              Ganhas a jornada se ficares mais perto em mais jogos do que o modelo. Só contam os jogos que escolheste, e na época
-              só contam as jornadas com todos os jogos disputados.
+              Dos jogos que escolheste, ganhas a jornada se ficares mais perto em mais jogos do que o modelo. Na época só contam as
+              jornadas com todos os jogos disputados.
             </p>
             {frozen && (
               <p className="text-[14px] text-graphite">
-                As percentagens do modelo {frozenRounds.length > 1 ? "das jornadas" : "da jornada"} {frozen} foram congeladas antes
-                do fim da jornada anterior, sem os resultados que faltavam; contam tal como foram congeladas.
+                As percentagens do modelo {frozenRounds.length > 1 ? "das jornadas" : "da jornada"} {frozen} foram fixadas antes
+                do fim da jornada anterior, sem os resultados que faltavam.
               </p>
             )}
           </>
         ) : (
           <>
             <p>
-              For each game you pick a result: a home win, a draw or an away win. Your pick gives that result {pct(media)}, or{" "}
-              {pct(leve)} and {pct(alta)} if you say you are a little or very sure; the rest is split between the other two.
+              For each game you pick a home win, a draw or an away win. The result you pick gets {pct(media)}, or {pct(leve)} if you
+              say you are not very sure and {pct(alta)} if you are. The rest is split between the other two.
             </p>
             <p>
-              The model has its own percentages for each game, frozen when the matchday opened. They appear here only once the
-              matchday closes, at its first game; until then they are on the{" "}
+              The model’s percentages are fixed when the matchday opens. They appear here only when the matchday closes, at the
+              kickoff of its first game. Until then they are on the{" "}
               <Link href="/desporto/liga" locale={locale} className={linkClass}>Liga Portugal page</Link>.
             </p>
             <p>
-              After each game we see whose forecast came closer to what happened, with the measure we{" "}
-              <Link href="/desporto/liga/modelo" locale={locale} className={linkClass}>grade the model</Link> by (the Ranked
-              Probability Score). What weighs most is the percentage given to the result, but where the rest went counts too: when
-              the away side wins, having picked the draw costs less than having picked the home win.
+              After each game we compare your percentages with the model’s, using the Ranked Probability Score, the same measure we
+              use to{" "}
+              <Link href="/desporto/liga/modelo" locale={locale} className={linkClass}>evaluate the model</Link>. What counts most is
+              the percentage you gave the right result. Near misses cost less too: if the away side wins, it is better to have picked
+              the draw than the home win.
             </p>
             <p>
-              You win the matchday if you were closer than the model in more games than it was. Only the games you picked count,
-              and over the season only matchdays whose games have all been played count.
+              Among the games you picked, you win the matchday if you come closer in more of them than the model does. Over the
+              season, only matchdays whose games have all been played count.
             </p>
             {frozen && (
               <p className="text-[14px] text-graphite">
-                The model&rsquo;s percentages for {frozenRounds.length > 1 ? "matchdays" : "matchday"} {frozen} were frozen before
-                the previous matchday ended, without the results still to come; they count as frozen.
+                The model&rsquo;s percentages for {frozenRounds.length > 1 ? "matchdays" : "matchday"} {frozen} were fixed before
+                the previous matchday ended, without the results still to come.
               </p>
             )}
           </>

@@ -627,8 +627,8 @@ export default async function TeamDetailPage({
             <DataCard
               title={pt ? `Probabilidade de ${timelineTarget}, jornada a jornada` : `Chance of ${timelineTarget}, matchday by matchday`}
               subtitle={`${pt
-                ? "Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma está na dica e na tabela."
-                : "Each dot is a published forecast, with the matches played up to then; each one's date is in the tip and the table."}${
+                ? "Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma aparece ao passar o cursor e na tabela."
+                : "Each dot is a published forecast, with the matches played up to then; each one's date is in the table, or on the chart when you hover over it."}${
                 previousModel.size > 0
                   ? pt ? " O ponto da pré-época (J0) vem do modelo anterior." : " The pre-season point (MD0) comes from the previous model."
                   : ""}`}
@@ -694,7 +694,7 @@ export default async function TeamDetailPage({
         <section className="border-b border-rule" aria-labelledby="outros-jogos">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <h2 id="outros-jogos" className="text-2xl md:text-[28px] mb-1">
-              {pt ? "Outros jogos que pesam" : "Other games that weigh"}
+              {pt ? "Outros jogos que pesam" : "Other games that matter"}
             </h2>
             <RivalGames
               team={teamName}
@@ -714,7 +714,7 @@ export default async function TeamDetailPage({
         <section className="border-b border-rule" aria-labelledby="duelo-final">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <h2 id="duelo-final" className="text-2xl md:text-[28px] mb-6">
-              {pt ? "Duelo final" : "Final duel"}
+              {pt ? "Duelo final" : "Two-club race"}
             </h2>
             <DueloFinal
               samples={samples}

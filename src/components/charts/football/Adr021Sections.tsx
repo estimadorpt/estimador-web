@@ -300,13 +300,13 @@ export function GkChannelsSection({
           </h3>
           <p className="text-xs text-stone-500 mb-1 max-w-3xl leading-relaxed">
             {pt
-              ? `A percentagem de cruzamentos em que o guarda-redes sai para socar ou agarrar a bola. Aqui distinguem-se da média ${cross.separable} de ${int(cross.n_fitted ?? cross.ranking.length)}; só por acaso seriam ${formatDecimal(cross.expected_false_positives, "pt", 1)}, porque num intervalo de 90% um em cada dez fica de fora. E a diferença é do guarda-redes, não do clube: dois da mesma equipa não se parecem um com o outro (correlação ${withMinus(formatDecimal(cross.teammate_r, "pt", 2))}). A lista mostra só quem está na Liga esta época.`
+              ? `A percentagem de cruzamentos em que o guarda-redes sai para agarrar a bola ou afastá-la a punhos. Aqui distinguem-se da média ${cross.separable} de ${int(cross.n_fitted ?? cross.ranking.length)}; só por acaso seriam ${formatDecimal(cross.expected_false_positives, "pt", 1)}, porque num intervalo de 90% um em cada dez fica de fora. E a diferença é do guarda-redes, não do clube: dois da mesma equipa não se parecem um com o outro (correlação ${withMinus(formatDecimal(cross.teammate_r, "pt", 2))}). A lista mostra só quem está na Liga esta época.`
               : `The share of crosses where the keeper comes out to punch or catch the ball. Here ${cross.separable} of ${int(cross.n_fitted ?? cross.ranking.length)} stand apart from the average; chance alone would give ${formatDecimal(cross.expected_false_positives, "en", 1)}, because one in ten falls outside a 90% interval. And the difference belongs to the keeper, not the club: two keepers at the same club do not resemble each other (correlation ${withMinus(formatDecimal(cross.teammate_r, "en", 2))}). The list shows only keepers in the league this season.`}
           </p>
           <p className="text-[11px] text-stone-500 mb-2 max-w-3xl">
             {pt
-              ? "A métrica não distingue um guarda-redes que agarra de um que soca tudo."
-              : "The metric cannot tell a keeper who catches from one who punches everything."}
+              ? "A métrica não distingue um guarda-redes que agarra a bola de um que a afasta a punhos."
+              : "The metric cannot tell a keeper who catches the ball from one who punches it away."}
           </p>
           {/* The ranked axis's own reliability, beside its list (audit
               VFA-M6): it separates within the sample but does not repeat

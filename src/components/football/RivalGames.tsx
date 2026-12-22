@@ -54,8 +54,8 @@ export function RivalGames({
     return (
       <p className="max-w-3xl text-sm leading-relaxed text-ink">
         {pt
-          ? `Nenhum jogo de outros clubes nesta previsão, na jornada publicada ou em atraso, mexe 3 pontos percentuais ou mais ${inFrame}. `
-          : `No other clubs' game in this forecast, in the published round or postponed, moves ${inFrame} by 3 percentage points or more. `}
+          ? `Nenhum jogo de outros clubes, da próxima jornada ou em atraso, muda pelo menos 3 pontos percentuais ${inFrame}. `
+          : `No other clubs' game, in the next matchday or postponed, changes ${inFrame} by at least 3 percentage points. `}
         <span className="text-graphite">{noise}</span>
       </p>
     );
@@ -65,8 +65,8 @@ export function RivalGames({
     <>
     <p className="mb-6 max-w-3xl text-sm text-stone-500">
       {pt
-        ? `Jogos de outros clubes, na jornada publicada e em atraso, cujo resultado mexe 3 pontos percentuais ou mais ${inFrame}. ${noise} Por ordem de início, hora de Lisboa.`
-        : `Other clubs' games, in the published round and postponed, whose result moves ${inFrame} by 3 percentage points or more. ${noise} In kickoff order, Lisbon time.`}
+        ? `Jogos de outros clubes, da próxima jornada ou em atraso, que mudam pelo menos 3 pontos percentuais ${inFrame}. ${noise} Por ordem de início, hora de Lisboa.`
+        : `Other clubs' games, in the next matchday or postponed, that change ${inFrame} by at least 3 percentage points. ${noise} In kickoff order, Lisbon time.`}
     </p>
     <ol className="max-w-3xl border-t border-ink">
       {games.map(g => {

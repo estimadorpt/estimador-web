@@ -275,8 +275,8 @@ export default async function LigaPage({
       body: (
         <ClockSwitch
           initial={pt
-            ? "Prevê os jogos de uma jornada antes de começarem e vê, depois de jogados, em quantos ficaste mais perto do que o modelo. Sem conta: fica no teu browser."
-            : "Call a matchday’s games before they kick off and see, once they are played, in how many you came closer than the model. No account: it stays in your browser."}
+            ? "Prevê os jogos da jornada antes de começarem e vê em quantos ficas mais perto do que o modelo. Não precisas de conta."
+            : "Predict a matchday’s games before they kick off and see in how many you come closer than the model. You do not need an account."}
           steps={playedSteps(pt
             ? "A próxima jornada abre com a nova previsão; até lá, vê em quantos jogos ficaste mais perto do que o modelo."
             : "The next matchday opens with the new forecast; until then, see in how many games you came closer than the model.")}
@@ -483,8 +483,8 @@ export default async function LigaPage({
             <DataCard
               title={locale === "pt" ? "Probabilidade de ser campeão, jornada a jornada" : "Chance of the title, matchday by matchday"}
               subtitle={`${locale === "pt"
-                ? "Uma linha por clube que já passou de 1%. Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma está na dica e na tabela."
-                : "One line per club that has been above 1%. Each dot is a published forecast, with the matches played up to then; each one's date is in the tip and the table."}${preSeasonNote}`}
+                ? "Uma linha por clube que já passou de 1%. Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma aparece ao passar o cursor e na tabela."
+                : "One line per club that has been above 1%. Each dot is a published forecast, with the matches played up to then; each one's date is in the table, or on the chart when you hover over it."}${preSeasonNote}`}
               source={sourceLine}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"

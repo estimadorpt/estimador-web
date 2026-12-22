@@ -110,8 +110,8 @@ export default async function PlayerRatingsPage({
         lede={
           <>
             {pt
-              ? "Uma métrica por dimensão, cada uma com o seu intervalo, e nenhuma nota global: um número só não chega para comparar um guarda-redes com um ponta de lança."
-              : "One metric per dimension, each with its own interval, and no overall score: one number cannot compare a goalkeeper with a centre-forward."}
+              ? "Medimos cada dimensão do jogo em separado, com a sua margem de erro. Não há uma nota global, porque não faria sentido comparar um guarda-redes com um ponta de lança."
+              : "We measure each dimension of the game separately, with its own margin of error. There is no overall score, because comparing a goalkeeper with a centre-forward would make no sense."}
             <span className="hidden sm:inline"> {inventory}</span>
           </>
         }

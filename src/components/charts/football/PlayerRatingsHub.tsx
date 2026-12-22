@@ -325,8 +325,8 @@ export function PlayerRatingsHub({
         <p className="text-[11px] leading-relaxed text-stone-500">
           {bits.join(", ")}.{" "}
           {pt
-            ? "O r̂ (R-hat) compara as várias cadeias do algoritmo: perto de 1 quer dizer que concordam. Zero divergências quer dizer que o algoritmo não encontrou zonas que não conseguiu explorar. Os dois juntos dizem que o ajuste convergiu; não dizem que o modelo está certo."
-            : "R-hat compares the algorithm's chains: close to 1 means they agree. Zero divergences means the algorithm met no regions it could not explore. Together they say the fit converged; they do not say the model is right."}
+            ? "Com um r̂ perto de 1 e poucas ou nenhumas divergências, o algoritmo convergiu. Isso não garante que o modelo esteja certo."
+            : "With an r̂ close to 1 and few or no divergences, the algorithm has converged. That does not guarantee the model is right."}
         </p>
       </Disclosure>
     );
@@ -370,8 +370,8 @@ export function PlayerRatingsHub({
             className="mt-2"
             summary={
               pt
-                ? `O que esta métrica não mede (${block.meta.caveats.length}, em inglês tal como o modelo os publica)`
-                : `What this metric does not measure (${block.meta.caveats.length})`
+                ? "Limites técnicos desta métrica (em inglês)"
+                : "This metric’s technical limits"
             }
           >
             <ul className="mt-2 space-y-1.5 border-l border-stone-200 pl-3">
