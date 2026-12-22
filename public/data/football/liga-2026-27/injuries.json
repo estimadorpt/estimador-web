@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-21",
+  "snapshot_date": "2026-12-22",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 16,
-  "n_injuries": 9,
+  "n_out": 20,
+  "n_injuries": 13,
   "n_suspensions": 7,
   "teams": [
     {
@@ -25,6 +25,15 @@
       "value_out_eur": 17000000,
       "squad_value_eur": 446700000,
       "share_of_squad": 0.0381
+    },
+    {
+      "team": "SC Braga",
+      "as_of": "2026-12-22",
+      "opponent": "Academico Viseu",
+      "n_out": 4,
+      "value_out_eur": 14000000,
+      "squad_value_eur": 155000000,
+      "share_of_squad": 0.0903
     },
     {
       "team": "Vitoria SC",
@@ -91,12 +100,12 @@
     },
     {
       "team": "Academico Viseu",
-      "as_of": "2026-12-11",
-      "opponent": "Arouca",
-      "n_out": 0,
-      "value_out_eur": 0,
+      "as_of": "2026-12-22",
+      "opponent": "SC Braga",
+      "n_out": 1,
+      "value_out_eur": 75000,
       "squad_value_eur": 15330000,
-      "share_of_squad": 0.0
+      "share_of_squad": 0.0049
     },
     {
       "team": "Alverca",
@@ -160,18 +169,18 @@
       "value_out_eur": 0,
       "squad_value_eur": 467100000,
       "share_of_squad": 0.0
-    },
-    {
-      "team": "SC Braga",
-      "as_of": "2026-12-14",
-      "opponent": "Benfica",
-      "n_out": 1,
-      "value_out_eur": 0,
-      "squad_value_eur": 155000000,
-      "share_of_squad": 0.0
     }
   ],
   "players": [
+    {
+      "player": "Luís Silva",
+      "team": "Academico Viseu",
+      "kind": "suspension",
+      "position": "Midfielder",
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-22",
+      "market_value_eur": 75000
+    },
     {
       "player": "Leandro Barreiro",
       "team": "Benfica",
@@ -263,12 +272,39 @@
       "market_value_eur": 3000000
     },
     {
-      "player": "Gabriel Martínez",
+      "player": "Adrian Leon Barišić",
       "team": "SC Braga",
-      "kind": "suspension",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": null,
+      "expected_return": "2027-01-20",
+      "market_value_eur": null
+    },
+    {
+      "player": "Gustaf Lagerbielke",
+      "team": "SC Braga",
+      "kind": "injury",
+      "position": "Defender",
+      "reason": "Muscle injury",
+      "expected_return": "2027-01-10",
+      "market_value_eur": 10000000
+    },
+    {
+      "player": "Jonas Wind",
+      "team": "SC Braga",
+      "kind": "injury",
+      "position": "Forward",
+      "reason": null,
+      "expected_return": "2027-01-10",
+      "market_value_eur": 4000000
+    },
+    {
+      "player": "Tomás Marqués",
+      "team": "SC Braga",
+      "kind": "injury",
       "position": "Midfielder",
-      "reason": "Red card suspension",
-      "expected_return": "2026-12-14",
+      "reason": null,
+      "expected_return": "2027-01-10",
       "market_value_eur": null
     },
     {
