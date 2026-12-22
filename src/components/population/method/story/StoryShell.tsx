@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BEATS, BEAT_STEP, READOUT, SCRUBBED, STEP_NAMES, type BeatId } from './data';
-import { BESIDE_QUERY, activeBeat, readingLine } from './scroll';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Action } from '@/components/brand/Action';
+import { BEATS, BEAT_STEP, PLAYED, READOUT, STEP_NAMES, type BeatId } from './data';
 import { Stage, type StoryData } from './Stage';
 import { STEP_IDS, WHY_IDS } from '../rules';
 import './story.css';
@@ -10,27 +10,29 @@ import './story.css';
 type Locale = 'pt' | 'en';
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
-/** How long a change of scene takes to land (story.css's longest move plus its delays). */
+/** How long a change of scene takes to land (story.css's longest move plus its delays); a scene that plays starts after it. */
 const SETTLE_MS = 1100;
 
 /**
- * The scroll story's frame: a sticky stage (the ruler of why and the five
- * steps, the drawing and a caption) and the page's own text, split into beats. Which beat crosses the
- * reading line sets the scene; inside a scrubbed beat, how far it has crossed
- * sets the drawing's progress. The server renders the text; the drawing
- * appears once the stage is measured. A screen reader hears the caption of a
- * scene once it has held, so a fast scroll through several is not read out in
- * a queue.
+ * The story's frame: the ruler of why and the five steps, the drawing with its
+ * caption, the buttons that turn the scenes, and the page's own text, split
+ * into beats of which one shows at a time. The reader sets the pace; a few
+ * scenes play once on arrival (PLAYED) and can be paused or played again. A
+ * link to a step's heading opens its scene. The server renders every beat, so
+ * without scripts the text reads as a page.
  */
 export function StoryShell({ locale, data, children }: { locale: Locale; data: StoryData; children: ReactNode }) {
   const pt = locale === 'pt';
   const root = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  const [state, setState] = useState<{ beat: BeatId; progress: number; inside: boolean }>({ beat: BEATS[0], progress: 0, inside: false });
-  // Right after a change of scene the moves take their time; once they have landed, a scrubbed scene follows the scroll closely.
-  const [settled, setSettled] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  // Read out only what the reader asked for, not the first scene on load.
+  const [turned, setTurned] = useState(false);
+  const beat = BEATS[index];
+  const length = PLAYED[beat] ?? 0;
 
   useEffect(() => {
     const el = box.current;
@@ -46,96 +48,102 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const beats = Array.from(el.querySelectorAll<HTMLElement>('.mstory-beat[data-beat]'));
-    if (beats.length === 0) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const s = stage.current;
-      // A short window hides the stage (story.css): then there is no drawing to follow and nothing to read out.
-      const shown = !!s && s.getClientRects().length > 0;
-      const line = readingLine(window.innerHeight, window.matchMedia(BESIDE_QUERY).matches, shown && s ? s.getBoundingClientRect().bottom : null);
-      const rects = beats.map(b => b.getBoundingClientRect());
-      const { index, progress: through } = activeBeat(rects, line);
-      const inside = shown && rects[0].top <= line && rects[rects.length - 1].bottom > 0;
-      const beat = (beats[index].dataset.beat ?? BEATS[0]) as BeatId;
-      // Only a scrubbed scene draws from the progress; elsewhere it stays 0, so the stage re-renders on a change of scene, not every frame.
-      const progress = SCRUBBED.includes(beat) ? through : 0;
-      setState(prev => (prev.beat === beat && prev.inside === inside && Math.abs(prev.progress - progress) < 0.003
-        ? prev
-        : { beat, progress: Math.round(progress * 1000) / 1000, inside }));
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    measure();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    // The text can change height without a scroll (the font arriving, a note opening): measure again then too.
-    const observer = new ResizeObserver(schedule);
-    const text = el.querySelector('.mstory-beats');
-    if (text) observer.observe(text);
-    return () => {
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-    };
+  const goTo = useCallback((next: number) => {
+    const target = Math.max(0, Math.min(BEATS.length - 1, next));
+    const plays = PLAYED[BEATS[target]] != null;
+    const still = window.matchMedia(REDUCED_QUERY).matches;
+    setIndex(target);
+    // Under reduced motion a scene that plays shows its end.
+    setProgress(plays && still ? 1 : 0);
+    setPlaying(plays && !still);
+    setTurned(true);
   }, []);
 
+  // An address or a link that names a heading of the story opens its scene.
   useEffect(() => {
-    // The beats are server-rendered children React never re-renders, so their data-active is set here, not through props.
-    root.current?.querySelectorAll<HTMLElement>('.mstory-beat[data-beat]').forEach(b => b.toggleAttribute('data-active', b.dataset.beat === state.beat));
-    setSettled(false);
-    // Under reduced motion nothing glides, so there is nothing to wait for.
-    const wait = window.matchMedia(REDUCED_QUERY).matches ? 0 : SETTLE_MS;
-    const timer = window.setTimeout(() => setSettled(true), wait);
-    return () => window.clearTimeout(timer);
-  }, [state.beat]);
+    const follow = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const target = id ? document.getElementById(id) : null;
+      const scene = target?.closest<HTMLElement>('.mstory-beat[data-beat]');
+      if (!scene || !root.current?.contains(scene)) return;
+      goTo(BEATS.indexOf(scene.dataset.beat as BeatId));
+      root.current.scrollIntoView({ block: 'start' });
+    };
+    follow();
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  }, [goTo]);
 
-  const step = BEAT_STEP[state.beat];
-  const readout = READOUT[locale][state.beat];
+  // The beats are server-rendered children React never re-renders, so their data-active is set here, not through props.
+  useEffect(() => {
+    root.current?.querySelectorAll<HTMLElement>('.mstory-beat[data-beat]').forEach(b => b.toggleAttribute('data-active', b.dataset.beat === beat));
+  }, [beat]);
+
+  useEffect(() => {
+    if (!playing || !length) return;
+    let frame = 0;
+    let last: number | null = null;
+    const tick = (now: number) => {
+      const passed = last == null ? 0 : now - last;
+      last = now;
+      setProgress(p => Math.min(1, p + passed / length));
+      frame = requestAnimationFrame(tick);
+    };
+    const timer = window.setTimeout(() => { frame = requestAnimationFrame(tick); }, SETTLE_MS);
+    return () => { window.clearTimeout(timer); cancelAnimationFrame(frame); };
+  }, [playing, length, beat]);
+
+  useEffect(() => { if (progress >= 1) setPlaying(false); }, [progress]);
+
+  const step = BEAT_STEP[beat];
+  const readout = READOUT[locale][beat];
+  const place = pt ? `${index + 1} de ${BEATS.length}` : `${index + 1} of ${BEATS.length}`;
+  const pick = (part: number) => (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    goTo(BEATS.findIndex(b => BEAT_STEP[b] === part));
+  };
 
   return (
     <div ref={root} className="mstory">
-      {/* Without a script there is no drawing: the text reads as a page, and the fixed drawings follow it. */}
-      <noscript><style>{'.mstory{display:block}.mstory-stage,.mstory .mstory-short{display:none}.mstory-beat,.mstory-beat[data-scrubbed]{padding-bottom:1.5rem}.mstory-beats{padding:0}'}</style></noscript>
-      <p className="mstory-short">
-        {pt
-          ? 'Com o telemóvel na vertical, um desenho acompanha estes passos. Os desenhos fixos estão no fim desta secção.'
-          : 'With your phone upright, a drawing follows these steps. The fixed drawings are at the end of this section.'}
-      </p>
-      <div ref={stage} className="mstory-stage">
-        <nav className="mstory-steps" aria-label={pt ? 'Porquê e os cinco passos' : 'Why, and the five steps'}>
-          <ol>
-            {STEP_NAMES[locale].map((name, i) => (
-              <li key={name}>
-                <a href={`#${i === 0 ? WHY_IDS[locale] : STEP_IDS[i - 1]}`} aria-current={step === i ? 'step' : undefined} data-why={i === 0 ? '' : undefined}>
-                  {i > 0 && <span className="tnum">{i}</span>}
-                  <span className="mstory-step-name">{name}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <div ref={box} className="mstory-box">
-          {size && size.width > 0 && size.height > 0 && (
-            <Stage
-              locale={locale}
-              beat={state.beat}
-              progress={state.progress}
-              width={size.width}
-              height={size.height}
-              data={data}
-              scrub={settled && SCRUBBED.includes(state.beat)}
-            />
-          )}
+      {/* Without a script nothing turns the scenes: the text reads as a page, and the fixed drawings follow it. */}
+      <noscript><style>{'.mstory-stage,.mstory-steps{display:none}.mstory-frame,.mstory-beats{display:block}.mstory-beats>.mstory-beat:not([data-active]){display:block;visibility:visible}.mstory-beat{max-width:48rem;padding-bottom:1.5rem}'}</style></noscript>
+      <nav className="mstory-steps" aria-label={pt ? 'Porquê e os cinco passos' : 'Why, and the five steps'}>
+        <ol>
+          {STEP_NAMES[locale].map((name, i) => (
+            <li key={name}>
+              <a href={`#${i === 0 ? WHY_IDS[locale] : STEP_IDS[i - 1]}`} onClick={pick(i)} aria-current={step === i ? 'step' : undefined} data-why={i === 0 ? '' : undefined}>
+                {i > 0 && <span className="tnum">{i}</span>}
+                <span className="mstory-step-name">{name}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="mstory-frame">
+        <div className="mstory-stage">
+          <div ref={box} className="mstory-box">
+            {size && size.width > 0 && size.height > 0 && (
+              <Stage locale={locale} beat={beat} progress={progress} width={size.width} height={size.height} data={data} scrub={playing && progress > 0} />
+            )}
+          </div>
+          <p className="mstory-readout" aria-hidden="true">{readout}</p>
+          <div className="mstory-turn">
+            <Action variant="secondary" onClick={() => goTo(index - 1)} disabled={index === 0}>{pt ? 'Anterior' : 'Back'}</Action>
+            {index < BEATS.length - 1
+              ? <Action onClick={() => goTo(index + 1)}>{pt ? 'Seguinte' : 'Next'}</Action>
+              : <Action variant="secondary" onClick={() => goTo(0)}>{pt ? 'Do início' : 'From the start'}</Action>}
+            {length > 0 && (
+              <Action variant="text" onClick={() => { if (progress >= 1) setProgress(0); setPlaying(v => !v); }}>
+                {playing ? (pt ? 'Pausa' : 'Pause') : progress >= 1 ? (pt ? 'Repetir' : 'Replay') : (pt ? 'Continuar' : 'Resume')}
+              </Action>
+            )}
+            <span className="ml-auto whitespace-nowrap text-[13px] text-graphite tnum" aria-hidden="true">{place}</span>
+          </div>
+          <p className="sr-only" aria-live="polite">{turned ? `${place}. ${readout}` : ''}</p>
         </div>
-        <p className="mstory-readout" aria-hidden="true">{readout}</p>
-        <p className="sr-only" aria-live="polite">{settled && state.inside ? readout : ''}</p>
+        <div className="mstory-beats">{children}</div>
       </div>
-      <div className="mstory-beats">{children}</div>
     </div>
   );
 }

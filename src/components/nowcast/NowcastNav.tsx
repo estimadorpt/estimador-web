@@ -2,16 +2,17 @@
 
 import { Link } from '@/i18n/routing';
 
-export type NowcastPage = 'resumo' | 'sondagens' | 'deputados' | 'circulos';
+export type NowcastPage = 'resumo' | 'sondagens' | 'deputados' | 'circulos' | 'metodologia';
 
 const BASE = '/eleicoes/proximas-legislativas';
 
-/** The live nowcast's pages, in the order a reader goes: the overview, the polls, the seats, the districts. */
+/** The live nowcast's pages, in the order a reader goes: the overview, the polls, the seats, the districts, the method. */
 export const NOWCAST_TABS: ReadonlyArray<{ key: NowcastPage; href: string; pt: string; en: string }> = [
   { key: 'resumo', href: BASE, pt: 'Resumo', en: 'Overview' },
   { key: 'sondagens', href: `${BASE}/sondagens`, pt: 'Sondagens', en: 'Polls' },
   { key: 'deputados', href: `${BASE}/deputados`, pt: 'Deputados', en: 'Seats' },
   { key: 'circulos', href: `${BASE}/circulos`, pt: 'Círculos', en: 'Districts' },
+  { key: 'metodologia', href: `${BASE}/metodologia`, pt: 'Metodologia', en: 'Method' },
 ];
 
 /**

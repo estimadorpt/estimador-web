@@ -121,7 +121,7 @@ describe('the household step 1 writes', () => {
       for (const j of t.looksAt ?? []) expect(j).toBeLessThan(i);
     });
   });
-  it('is written as the scroll goes, whole before the scene ends', () => {
+  it('is written as the scene plays, whole before the scene ends', () => {
     expect(tokensWritten(0)).toBe(0);
     expect(tokensWritten(0.9)).toBe(WRITE.length);
     for (let p = 0; p < 1; p += 0.01) expect(tokensWritten(p + 0.01)).toBeGreaterThanOrEqual(tokensWritten(p));

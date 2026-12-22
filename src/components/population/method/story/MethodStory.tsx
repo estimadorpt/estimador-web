@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { methodExample } from '@/lib/population/method-example';
 import { formatErrorPercent, SIZE_BAND_COPY, SIZE_BAND_ORDER, type Locale } from '@/lib/population/labels';
 import type { PopulationMeta, PopulationReleaseInfo } from '@/types/population';
-import { BEAT_STEP, SCRUBBED, type BeatId } from './data';
+import { BEATS, type BeatId } from './data';
 import type { StoryData } from './Stage';
 import { StoryShell } from './StoryShell';
 
@@ -43,7 +43,7 @@ export function storyData(release: PopulationReleaseInfo, meta: PopulationMeta, 
   };
 }
 
-/** The five steps as a scroll story: the page's text in beats beside (or under) one drawing that changes with them. */
+/** The why and the five steps as a story the reader turns: the page's text in beats beside (or under) one drawing that changes with them. */
 export function MethodStory({ locale, release, meta, children }: { locale: Locale; release: PopulationReleaseInfo; meta: PopulationMeta; children?: ReactNode }) {
   const data = storyData(release, meta, locale);
   if (!data) {
@@ -54,10 +54,10 @@ export function MethodStory({ locale, release, meta, children }: { locale: Local
   return <StoryShell locale={locale} data={data}>{children}</StoryShell>;
 }
 
-/** One scene of the story: the text the reader reads while the drawing shows `at`. */
+/** One scene of the story: the text the reader reads while the drawing shows `at`. The first is shown from the server on. */
 export function Beat({ at, children }: { at: BeatId; children?: ReactNode }) {
   return (
-    <div className="mstory-beat" data-beat={at} data-step={BEAT_STEP[at]} data-scrubbed={SCRUBBED.includes(at) ? 'on' : undefined}>
+    <div className="mstory-beat" data-beat={at} data-active={at === BEATS[0] ? '' : undefined}>
       {children}
     </div>
   );

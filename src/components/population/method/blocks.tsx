@@ -18,7 +18,7 @@ function stepNumber(children: ReactNode): number | null {
 }
 
 /**
- * The methodology's drawings as MDX components: the scroll story (`<MethodStory>`
+ * The methodology's drawings as MDX components: the story (`<MethodStory>`
  * around `<Beat at="…">` blocks of the page's text), the same steps as fixed
  * drawings with their tables (`<MethodDrawings />`), and the step headings the
  * story's ruler links to: "### 1. …" to "### 5. …" get passo-1 … passo-5, the
@@ -30,7 +30,7 @@ export function methodFigureBlocks({ locale, meta, release }: { locale: Locale; 
     h3: ({ children }: { children?: ReactNode }) => {
       const n = stepNumber(children);
       return (
-        <h3 id={n ? STEP_IDS[n - 1] : undefined} className="mb-2 mt-12 text-[21px] leading-7 text-ink">
+        <h3 id={n ? STEP_IDS[n - 1] : undefined} className="mb-2 mt-8 text-[21px] leading-7 text-ink">
           {children}
         </h3>
       );

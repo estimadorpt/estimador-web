@@ -1,5 +1,5 @@
 /**
- * The scroll story's script: the scenes in order, which part (why, or one of
+ * The story's script: the scenes in order, which part (why, or one of
  * the five steps) each belongs to, what the stage says in each, and the household that step 1
  * writes token by token. Shared by the server (which checks the MDX against
  * it) and the client stage. Every number here belongs to the invented parish
@@ -28,8 +28,8 @@ export const BEAT_STEP: Record<BeatId, number> = {
   learn: 1, candidates: 2, mask: 2, tilt: 2, choose: 3, answer: 3, collective: 4, publish: 5, size: 5,
 };
 
-/** Scenes the scroll plays through rather than switches: the reader's position inside them is the animation's. */
-export const SCRUBBED: readonly BeatId[] = ['count', 'ambiguity', 'learn', 'tilt'];
+/** Scenes that play once when the reader arrives, and how long each takes, in milliseconds (the household is written token by token, so it needs the longest). */
+export const PLAYED: Partial<Record<BeatId, number>> = { count: 4500, ambiguity: 5000, learn: 15000, tilt: 5000 };
 
 /** The ruler over the stage: why, then the five steps' short names. */
 export const STEP_NAMES: Record<Locale, string[]> = {

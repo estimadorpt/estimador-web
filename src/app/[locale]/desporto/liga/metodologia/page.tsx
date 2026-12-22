@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ReactNode } from 'react';
-import { MDXRemote } from 'next-mdx-remote/rsc';
 import { createPageMetadata } from '@/lib/metadata';
 import { Header } from "@/components/Header";
 import { PageHero } from '@/components/PageHero';
@@ -18,15 +16,17 @@ import {
   loadLigaPlayersDetail,
   loadLigaSamples,
 } from "@/lib/utils/football-data-loader";
-import { formatInteger } from "@/lib/football-format";
+import { formatInteger, formatPercent, formatReadingTime } from "@/lib/football-format";
 import { pointsCalibrationSentence, titleCalibrationParagraphs } from "@/lib/football-model-evaluation";
 import { playerDataCutoffSentence } from "@/lib/utils/player-pages";
-import { headingSlug, headingText } from "@/lib/election-methodology";
+import { LigaMethod, followedClub } from "@/components/method/LigaMethod";
+import { MethodDetails } from "@/components/method/parts";
+import { teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import type { Metadata } from "next";
 import { setRequestLocale } from '@/i18n/request-locale';
 
 /** When this page's text was last checked against the production model. */
-const REVISED = '2026-10-06';
+const REVISED = '2026-12-22';
 
 export async function generateMetadata({
   params,
@@ -46,16 +46,6 @@ export async function generateMetadata({
 
 function readMethodology(locale: 'pt' | 'en'): string {
   return readFileSync(path.join(process.cwd(), 'src/content/football-methodology', `${locale}.mdx`), 'utf8');
-}
-
-/**
- * A stable anchor from a heading's text ("Como medimos os jogadores" →
- * como-medimos-os-jogadores). Other pages link to these slugs:
- * football-methodology-anchors.test.ts keeps every link in step with the MDX,
- * with the same headingSlug the election and economy methodologies use.
- */
-function slugify(node: ReactNode): string | undefined {
-  return headingSlug(headingText(node)) || undefined;
 }
 
 type Json = Record<string, unknown>;
@@ -171,11 +161,6 @@ export default async function LigaMethodologyPage({
   const span = (s: string[]) => (s.length ? (isPt ? `${s[0]} a ${s[s.length - 1]}` : `${s[0]} to ${s[s.length - 1]}`) : '');
 
   const components = getMDXComponents({
-    h2: ({ children }) => (
-      <h2 id={slugify(children)} className="mt-12 mb-3 text-2xl text-ink">
-        {children}
-      </h2>
-    ),
     Sims: () => <>{sims}</>,
     PointsCalibration: () => (
       <>{points ?? (isPt
@@ -206,26 +191,43 @@ export default async function LigaMethodologyPage({
     PlayersCutoff: () => (cutoff ? <Callout kind="context">{cutoff}</Callout> : null),
   });
 
+  // The title is the number the page follows; near certainty, or with no forecast, a plain statement.
+  const club = prediction ? followedClub(prediction) : null;
+  const title = club && club.p >= 0.1 && club.p < 0.995
+    ? (isPt
+      ? `Como chegamos aos ${formatPercent(club.p, locale)} ${teamWithArticle(club.team, "de")}`
+      : `How we get to ${formatPercent(club.p, locale)} for ${teamDisplayName(club.team)}`)
+    : t("football.methodologyTitle");
+
   return (
     <div className="min-h-screen bg-paper">
       <Header />
       <main id="main-content" tabIndex={-1}>
       <LigaSectionNav current="previsoes" locale={locale} />
         <PageHero
-          measure="reading"
           compact
           back={{ href: "/desporto/liga", label: t("football.title"), locale }}
-          eyebrow={isPt ? "Metodologia" : "Methodology"}
-          title={t("football.methodologyTitle")}
-          lede={t("football.methodologySubtitle")}
-          meta={<RevisedDate date={REVISED} locale={locale} />}
+          eyebrow={isPt ? "Como funciona o modelo" : "How the model works"}
+          title={title}
+          lede={isPt
+            ? "Seguimos um só número, a probabilidade de título, desde os jogos que entram no modelo até às épocas que contamos no fim."
+            : "We follow a single number, the chance of the title, from the games that go into the model to the seasons we count at the end."}
+          meta={
+            <>
+              {prediction && <span>{isPt ? `Com os números da previsão de ${formatReadingTime(prediction.timestamp, locale)}` : `With the figures of the forecast of ${formatReadingTime(prediction.timestamp, locale)}`}</span>}
+              <RevisedDate date={REVISED} locale={locale} />
+            </>
+          }
         />
-
-        <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-3xl">
-          <article className="article-body max-w-none" lang={locale}>
-            <MDXRemote source={readMethodology(locale)} components={components} />
-          </article>
-        </div></div>
+        <div className="mx-auto w-full max-w-7xl px-4">
+          {prediction && <LigaMethod prediction={prediction} samples={samples} scorecard={scorecard} locale={locale} />}
+          <MethodDetails
+            source={readMethodology(locale)}
+            components={components}
+            title={isPt ? "Em detalhe" : "In detail"}
+            lede={isPt ? "O modelo completo, os jogadores, os pontos esperados e o que avaliámos. Abre o que te interessa." : "The full model, the players, expected points and what we have evaluated. Open what you need."}
+          />
+        </div>
       </main>
       <SiteFooter locale={locale} />
     </div>

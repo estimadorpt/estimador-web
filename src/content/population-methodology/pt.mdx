@@ -2,29 +2,6 @@
 
 Esta página explica, para quem não é especialista, porque é precisa uma população sintética, como foi gerada a População Sintética de Portugal (versão <Release />), o que se pode e não se pode fazer com ela, e onde estão os seus limites. A versão técnica completa é a <ModelCardLink>ficha do modelo</ModelCardLink>, em inglês.
 
-## O que há de novo na versão 1.2
-
-A versão <Release /> é uma população gerada de novo, não uma correção da 1.0.3: as pessoas e os agregados são outros, e as respostas das freguesias mudam por isso. O que muda:
-
-- **O trabalho entra no ajuste.** A profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte passam a ser ajustados às tabelas do INE de cada freguesia, depois de escolhidos os agregados (ver «Onde os dados são mais fracos»).
-- **As casas também.** O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados freguesia a freguesia.
-- **Cada freguesia responde a mais doze perguntas**: nacionalidade, estado civil, principal meio de vida, situação na profissão, profissão, atividade económica, local de trabalho ou estudo, meio de transporte, casa própria ou arrendada, divisões, época de construção do edifício e acessibilidade em cadeira de rodas.
-- **Quem vive em alojamentos coletivos é gerado com o resto da população**, e ajustado à tabela do INE que o conta por freguesia, em vez de ser acrescentado depois do ajuste.
-
-<NewQuestions />
-
-A história desta página conta o método com uma freguesia inventada e vale para as duas versões.
-
-## Pessoas geradas, não pessoas reais
-
-Uma população sintética é um conjunto de pessoas e agregados gerados por computador, com um registo por pessoa, cujas contagens somadas seguem as tabelas que o INE publicou nos Censos 2021 para cada freguesia. Nenhum registo é uma pessoa real. Pode servir de camada de base para análises demográficas, mas não substitui as estatísticas oficiais.
-
-<Synthetic />
-
-<Positioning />
-
-O desenho que se segue conta, com uma freguesia inventada, porque é precisa e como se faz: à medida que desces a página, ele avança.
-
 <MethodStory>
 
 <Beat at="census">
@@ -91,7 +68,7 @@ O modelo evita as combinações que o INE publica como zero nessa freguesia (uma
 
 Depois, dá mais peso aos candidatos que aproximam as somas das tabelas do INE para a freguesia, mudando o peso de cada um o menos possível (um ajuste de máxima entropia). Antes disso, uma verificação recusaria qualquer freguesia cujas tabelas impliquem totais incoerentes entre si; nenhuma das 3 092 foi recusada.
 
-Aqui os candidatos saíram novos de mais para a freguesia: à medida que desces, os agregados de pessoas com 65 ou mais anos crescem, os casais jovens encolhem e as barras chegam aos quadrados.
+Aqui os candidatos saíram novos de mais para a freguesia: no desenho, os agregados de pessoas com 65 ou mais anos crescem, os casais jovens encolhem e as barras chegam aos quadrados.
 
 </Beat>
 
@@ -143,6 +120,14 @@ Cada freguesia sai com a sua dimensão, pelos residentes que o INE contou, e o s
 
 <MethodDrawings />
 
+## Pessoas geradas, não pessoas reais
+
+Uma população sintética é um conjunto de pessoas e agregados gerados por computador, com um registo por pessoa, cujas contagens somadas seguem as tabelas que o INE publicou nos Censos 2021 para cada freguesia. Nenhum registo é uma pessoa real. Pode servir de camada de base para análises demográficas, mas não substitui as estatísticas oficiais.
+
+<Synthetic />
+
+<Positioning />
+
 ## Campos ajustados e campos derivados
 
 A tabela diz, para cada campo que as perguntas do site usam, a coluna dos microdados ou a regra que o calcula a partir delas, com as mesmas letras do dicionário de colunas, e se uma tabela do INE o fixa em cada freguesia. A maior parte são colunas geradas cuja tabela do INE entra no ajuste, ou agrupamentos delas (a idade em grupos de 5 anos agrupa a idade gerada, ano a ano); alguns são derivados por uma regra fixa que nenhuma tabela do ajuste verifica (por exemplo, «vive sozinho» quer dizer que o agregado tem uma só pessoa).
@@ -190,6 +175,19 @@ Os pormenores estão na [página de qualidade](/pt/populacao/qualidade/#privacid
 São limitações da população gerada na versão <Release />, declaradas em vez de escondidas:
 
 <Limitations />
+
+## O que há de novo na versão 1.2
+
+A versão <Release /> é uma população gerada de novo, não uma correção da 1.0.3: as pessoas e os agregados são outros, e as respostas das freguesias mudam por isso. O que muda:
+
+- **O trabalho entra no ajuste.** A profissão, o ramo de atividade, o local de trabalho ou estudo e o meio de transporte passam a ser ajustados às tabelas do INE de cada freguesia, depois de escolhidos os agregados (ver «Onde os dados são mais fracos»).
+- **As casas também.** O regime de ocupação, o número de divisões, a época de construção do edifício e a acessibilidade a cadeira de rodas são ajustados freguesia a freguesia.
+- **Cada freguesia responde a mais doze perguntas**: nacionalidade, estado civil, principal meio de vida, situação na profissão, profissão, atividade económica, local de trabalho ou estudo, meio de transporte, casa própria ou arrendada, divisões, época de construção do edifício e acessibilidade em cadeira de rodas.
+- **Quem vive em alojamentos coletivos é gerado com o resto da população**, e ajustado à tabela do INE que o conta por freguesia, em vez de ser acrescentado depois do ajuste.
+
+<NewQuestions />
+
+A história desta página conta o método com uma freguesia inventada e vale para as duas versões.
 
 ## Correções e novas versões
 

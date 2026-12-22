@@ -155,12 +155,12 @@ export function Stage({ locale, beat, progress, width, height, data, scrub }: {
   width: number;
   height: number;
   data: StoryData;
-  /** Whether the scroll is playing a scrubbed scene (moves follow it closely) rather than switching scenes. */
+  /** Whether a scene is playing (moves follow its clock closely) rather than the scenes changing. */
   scrub: boolean;
 }) {
   const pt = locale === 'pt';
   const id = `ms${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  // Everything placed from the stage's size alone, computed once per size rather than on every scroll tick of a scrubbed scene.
+  // Everything placed from the stage's size alone, computed once per size rather than on every frame of a scene that plays.
   const { f, grids, learn, parish, T, sampleSpots } = useMemo(() => {
     const f = frame(width, height);
     return {

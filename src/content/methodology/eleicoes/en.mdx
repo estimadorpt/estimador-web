@@ -1,12 +1,10 @@
 ## In short
 
-Both estimador.pt election forecasts are archived: the **parliamentary election of 18 May 2025** (forecast of 16 May, with polls up to 15 May) and the **2026 presidential election** (first round on 18 January, forecast of 16 January with polls up to 15 January; runoff on 8 February, forecast of 6 February). This page describes the models as they ran on those dates. No election is under way and there is no new forecast.
+Both estimador.pt election forecasts are archived: the **parliamentary election of 18 May 2025** (forecast of 16 May, with polls up to 15 May) and the **2026 presidential election** (first round on 18 January, forecast of 16 January with polls up to 15 January; runoff on 8 February, forecast of 6 February). This page describes the models as they ran on those dates. The live estimate for the next parliamentary election uses a different model, described [on its own page](/eleicoes/proximas-legislativas/metodologia).
 
 Both models are Bayesian: instead of a single result, they estimate a distribution of possible results, and the published figures (shares, intervals and probabilities) summarise thousands of simulations from that distribution. They were written in [PyMC](https://www.pymc.io/), a probabilistic programming library.
 
 ---
-
-<span id="legislativas" className="block"></span>
 
 ## Parliamentary 2025
 
@@ -133,8 +131,6 @@ The 2024 Portuguese Election Study data belong to ICS (the University of Lisbon'
 
 ---
 
-<span id="presidenciais" className="block"></span>
-
 ## Presidential 2026: first round
 
 ### How the presidential model differed
@@ -177,8 +173,6 @@ In each simulation of the forecast for election day:
 2. if none does, record the top two.
 
 The probability of each pair contesting the runoff is the share of simulations in which that pair takes the top two places; each candidate's chance of reaching the runoff is the sum of the pairs they appear in. The cards, the list of pairs and the vote-share bars all use the forecast for election day.
-
-<span id="segunda-volta-2026" className="block"></span>
 
 ## Presidential 2026: runoff
 
