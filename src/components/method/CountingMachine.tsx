@@ -31,6 +31,7 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
   /** The count last asked for: a screen reader hears where the count lands, not each frame on the way. */
   const [settled, setSettled] = useState<number | null>(null);
   const frame = useRef(0);
+  const buttons = useRef<HTMLDivElement>(null);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const goTo = (target: number) => {
@@ -56,6 +57,12 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
   const tally = outcomes.map(() => 0);
   for (let i = 0; i < count; i++) tally[winners[i]]++;
   const done = count >= total;
+
+  // The buttons change when the count ends or starts again: the keyboard's place moves to the first new one.
+  const asked = settled !== null;
+  useEffect(() => {
+    if (asked && document.activeElement === document.body) buttons.current?.querySelector('button')?.focus({ preventScroll: true });
+  }, [done, asked]);
 
   return (
     <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
@@ -91,7 +98,7 @@ export function CountingMachine({ winners, outcomes, locale, copy, children }: {
             ))}
           </tbody>
         </table>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div ref={buttons} className="mt-4 flex flex-wrap gap-2">
           {done ? (
             <Action variant="secondary" onClick={() => { cancelAnimationFrame(frame.current); setCount(1); setSettled(1); }}>{copy.again}</Action>
           ) : (

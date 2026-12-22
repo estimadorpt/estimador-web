@@ -25,6 +25,7 @@ const SETTLE_MS = 1100;
 export function StoryShell({ locale, data, children }: { locale: Locale; data: StoryData; children: ReactNode }) {
   const pt = locale === 'pt';
   const root = useRef<HTMLDivElement>(null);
+  const turn = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [index, setIndex] = useState(0);
@@ -104,6 +105,11 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
     event.preventDefault();
     goTo(BEATS.findIndex(b => BEAT_STEP[b] === part));
   };
+  const back = () => {
+    goTo(index - 1);
+    // On the first scene this button is switched off: the keyboard's place moves to the next one.
+    if (index === 1) turn.current?.querySelectorAll('button')[1]?.focus({ preventScroll: true });
+  };
 
   return (
     <div ref={root} className="mstory">
@@ -129,8 +135,8 @@ export function StoryShell({ locale, data, children }: { locale: Locale; data: S
             )}
           </div>
           <p className="mstory-readout" aria-hidden="true">{readout}</p>
-          <div className="mstory-turn">
-            <Action variant="secondary" onClick={() => goTo(index - 1)} disabled={index === 0}>{pt ? 'Anterior' : 'Back'}</Action>
+          <div ref={turn} className="mstory-turn">
+            <Action variant="secondary" onClick={back} disabled={index === 0}>{pt ? 'Anterior' : 'Back'}</Action>
             {index < BEATS.length - 1
               ? <Action onClick={() => goTo(index + 1)}>{pt ? 'Seguinte' : 'Next'}</Action>
               : <Action variant="secondary" onClick={() => goTo(0)}>{pt ? 'Do início' : 'From the start'}</Action>}
