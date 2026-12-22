@@ -1,6 +1,9 @@
 import type { MDXRemoteProps } from 'next-mdx-remote/rsc';
 import { onScale } from '@/components/instrument';
-import { LeftOut, MethodDetails, MethodPath, MethodStep, StepFigure } from './parts';
+import { Disclosure } from '@/components/viz/Disclosure';
+import { Beat } from './Beat';
+import { EconomyStory } from './EconomyStory';
+import { LeftOut, MethodDetails, MethodStep, StepFigure } from './parts';
 
 /**
  * How the economy section would work, from the prototype tested up to July
@@ -40,19 +43,30 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
 
   return (
     <>
-      <div className="mb-10">
-        <MethodPath
-          label={pt ? 'O caminho de um número' : 'The path of a number'}
-          stops={[
-            { href: '#quatro-selos', figure: '4', label: pt ? 'selos dizem o que cada número é' : 'labels say what each number is' },
-            { href: '#contra-a-referencia', figure: '80', label: pt ? 'trimestres para pôr o modelo à prova' : 'quarters to put the model to the test' },
-            { href: '#limites-da-economia', figure: `±${num(0.3, 1)} pp`, label: pt ? 'é o que o próprio INE costuma rever' : 'is what INE itself usually revises' },
-          ]}
-        />
-      </div>
+      <EconomyStory errors={RELATIVE_ERROR.map(e => Math.round(e * 100))} locale={locale}>
+        <Beat id={pt ? 'as-series' : 'the-series'} title={pt ? 'Muitos sinais, cada um a seu tempo' : 'Many signals, each on its own clock'}>
+          <p>{pt
+            ? 'O PIB de um trimestre só sai um mês depois de ele acabar. Até lá, há sinais: uns saem todos os dias, outros todos os meses. O protótipo juntava cerca de 210.'
+            : 'A quarter’s GDP comes out only a month after it ends. Until then there are signals: some come daily, others monthly. The prototype brought about 210 together.'}</p>
+        </Beat>
+        <Beat id={pt ? 'voltar-atras' : 'going-back'} long title={pt ? 'Voltar atrás, sem ver o futuro' : 'Going back, without seeing the future'}>
+          <p>{pt
+            ? 'Para o pôr à prova, repetimos 80 trimestres um a um. Em cada um, o modelo só via o que já tinha saído nessa altura.'
+            : 'To put it to the test, we replayed 80 quarters one by one. In each, the model saw only what was already out at the time.'}</p>
+          <p>{pt ? 'Depois comparámos a estimativa com a primeira publicação do PIB, onde ela existe.' : 'Then we compared the estimate with GDP as first published, where that exists.'}</p>
+        </Beat>
+        <Beat id="contra-a-referencia" long title={pt ? 'Tinha de bater uma conta simples' : 'It had to beat a simple sum'}>
+          <p>{pt
+            ? 'A conta simples estima um trimestre só a partir do anterior. O modelo errava um pouco menos, e menos ainda com o trimestre a chegar ao fim.'
+            : 'The simple sum estimates a quarter from the one before and nothing else. The model missed by a little less, and by less still as the quarter neared its end.'}</p>
+          <p>{pt
+            ? <>O ganho foi modesto. E no primeiro trimestre avaliado depois disso, o 1.º de 2026, <b>todos os modelos perderam para a conta simples</b>.</>
+            : <>The gain was modest. And in the first quarter scored afterwards, 2026 Q1, <b>every model lost to the simple sum</b>.</>}</p>
+        </Beat>
+      </EconomyStory>
+      <div className="mt-14" />
       <MethodStep
         id="quatro-selos"
-        n={1}
         title={pt ? 'Cada número diria de quem é' : 'Each number would say whose it is'}
         figure={
           <StepFigure title={pt ? 'Os quatro selos, do mais certo ao menos certo' : 'The four labels, from the most certain to the least'}>
@@ -70,13 +84,30 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
         <p>{pt
           ? 'Numa página de economia, um valor do INE e um palpite de um modelo parecem iguais. Aqui não poderiam parecer.'
           : 'On an economy page, a figure from INE and a model’s guess look the same. Here they could not.'}</p>
-        <p>{pt ? 'Os dados viriam de cerca de 210 séries públicas.' : 'The data would come from about 210 public series.'}</p>
       </MethodStep>
       <MethodStep
-        id="contra-a-referencia"
-        n={2}
-        title={pt ? 'O modelo tinha de bater uma conta simples' : 'The model had to beat a simple sum'}
+        id="limites-da-economia"
+        title={pt ? 'O PIB do trimestre ficaria para o fim' : 'Quarterly GDP would come last'}
         figure={
+          <LeftOut items={pt ? [
+            { title: 'O próprio valor oficial muda', text: 'Entre a primeira publicação e a mais recente, o PIB trimestral muda tipicamente cerca de 0,3 pontos percentuais.' },
+            { title: 'Oitenta trimestres são poucos', text: 'Muitos resultados honestos ficam em «modesto, não significativo».' },
+            { title: 'Faltam as versões antigas', text: 'A maioria das séries só existe com os valores revistos, o que favorece o modelo no teste.' },
+            { title: 'O que não aguenta sai', text: 'Modelos que pareciam bons foram retirados quando os números não se repetiram.' },
+          ] : [
+            { title: 'The official figure itself moves', text: 'Between its first release and the latest, quarterly GDP typically changes by about 0.3 percentage points.' },
+            { title: 'Eighty quarters are few', text: 'Many honest results end up as “modest, not significant”.' },
+            { title: 'Past versions are missing', text: 'Most series exist only with revised values, which favours the model in the test.' },
+            { title: 'What does not hold goes', text: 'Models that looked good were dropped when their numbers did not repeat.' },
+          ]} />
+        }
+      >
+        <p>{pt
+          ? 'A secção começaria pelas leituras de dados oficiais. A estimativa do PIB seria o número com menos autoridade da página.'
+          : 'The section would open with readings of official data. The GDP estimate would be the least authoritative number on the page.'}</p>
+      </MethodStep>
+      <Disclosure className="mb-14" summary={pt ? 'Os números da animação' : 'The animation’s figures'}>
+        <div className="py-6">
           <StepFigure
             title={pt ? 'Erro do modelo por cada 1 de erro da conta simples' : 'The model’s error for each 1 of the simple sum’s'}
             source={pt
@@ -103,37 +134,8 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
               ))}
             </dl>
           </StepFigure>
-        }
-      >
-        <p>{pt
-          ? 'Repetimos 80 trimestres como se fosse em tempo real, e comparámos cada estimativa com a primeira publicação do PIB, onde ela existe.'
-          : 'We replayed 80 quarters as if in real time, and compared each estimate with GDP as first published, where that exists.'}</p>
-        <p>{pt
-          ? <>O ganho foi modesto. E no primeiro trimestre avaliado depois disso, o 1.º de 2026, <b>todos os modelos perderam para a conta simples</b>.</>
-          : <>The gain was modest. And in the first quarter scored afterwards, 2026 Q1, <b>every model lost to the simple sum</b>.</>}</p>
-      </MethodStep>
-      <MethodStep
-        id="limites-da-economia"
-        n={3}
-        title={pt ? 'O PIB do trimestre ficaria para o fim' : 'Quarterly GDP would come last'}
-        figure={
-          <LeftOut items={pt ? [
-            { title: 'O próprio valor oficial muda', text: 'Entre a primeira publicação e a mais recente, o PIB trimestral muda tipicamente cerca de 0,3 pontos percentuais.' },
-            { title: 'Oitenta trimestres são poucos', text: 'Muitos resultados honestos ficam em «modesto, não significativo».' },
-            { title: 'Faltam as versões antigas', text: 'A maioria das séries só existe com os valores revistos, o que favorece o modelo no teste.' },
-            { title: 'O que não aguenta sai', text: 'Modelos que pareciam bons foram retirados quando os números não se repetiram.' },
-          ] : [
-            { title: 'The official figure itself moves', text: 'Between its first release and the latest, quarterly GDP typically changes by about 0.3 percentage points.' },
-            { title: 'Eighty quarters are few', text: 'Many honest results end up as “modest, not significant”.' },
-            { title: 'Past versions are missing', text: 'Most series exist only with revised values, which favours the model in the test.' },
-            { title: 'What does not hold goes', text: 'Models that looked good were dropped when their numbers did not repeat.' },
-          ]} />
-        }
-      >
-        <p>{pt
-          ? 'A secção começaria pelas leituras de dados oficiais. A estimativa do PIB seria o número com menos autoridade da página.'
-          : 'The section would open with readings of official data. The GDP estimate would be the least authoritative number on the page.'}</p>
-      </MethodStep>
+        </div>
+      </Disclosure>
       <MethodDetails
         source={source}
         components={components}

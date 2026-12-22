@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstPlace, latestByFirm, quotientTable, sampleParliaments } from './method-nowcast';
+import { firstPlace, latestByFirm, parliamentsOf, quotientTable, sampleDraws } from './method-nowcast';
 
 const poll = (pollster: string, fieldwork_end: string, AD: number) => ({ pollster, fieldwork_start: null, fieldwork_end, sample_size: 800, shares: { AD, PS: 0.5 - AD, Others: 0.5 }, source_url: null });
 
@@ -22,11 +22,11 @@ describe('quotientTable', () => {
   });
 });
 
-describe('sampleParliaments', () => {
+describe('sampleDraws', () => {
   const draws = Array.from({ length: 1000 }, (_, i) => ({ A: i, B: 230 - i })) as never[];
   it('is deterministic, spreads over all the draws and repeats none', () => {
-    const a = sampleParliaments(draws, ['A', 'B'], 100);
-    expect(a).toEqual(sampleParliaments(draws, ['A', 'B'], 100));
+    const a = parliamentsOf(sampleDraws(draws, 100), ['A', 'B']);
+    expect(a).toEqual(parliamentsOf(sampleDraws(draws, 100), ['A', 'B']));
     expect(new Set(a.map(s => s[0])).size).toBe(100);
     expect(Math.max(...a.map(s => s[0]))).toBeGreaterThan(980);
   });

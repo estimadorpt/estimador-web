@@ -1,12 +1,17 @@
 import { ProbBar, Register, onScale } from '@/components/instrument';
 import { TextLink } from '@/components/brand/TextLink';
+import { Disclosure } from '@/components/viz/Disclosure';
 import { ChartTable } from '@/components/viz/ChartTable';
 import { partyColors } from '@/lib/config/colors';
 import type { RunoffSimulations, TrendSeries } from '@/lib/election-aggregates';
 import { electionMethodHref } from '@/lib/election-methodology';
 import { formatElectionNumber, formatElectionProbability } from '@/lib/election-display';
 import { partyName } from '@/lib/nowcast-copy';
-import { LeftOut, MethodPath, MethodStep, StepFigure } from './parts';
+import { hundredths } from '@/lib/method-liga';
+import type { ArchiveStoryData } from './archive-scenes';
+import { ArchiveStory } from './ArchiveStory';
+import { Beat } from './Beat';
+import { LeftOut, MethodStep, StepFigure } from './parts';
 
 const colour = (p: string) => partyColors[p as keyof typeof partyColors] ?? '#5e5e5e';
 const TREND_PARTIES = ['AD', 'PS', 'CH'];
@@ -141,70 +146,100 @@ function RunoffShare({ runoff, locale }: { runoff: RunoffSimulations; locale: st
 export function ArchiveMethod({ simulations, trend, pairs, runoff, locale }: {
   simulations: number;
   trend: TrendSeries;
-  pairs: Array<{ candidate_a: string; candidate_b: string; probability: number }>;
+  pairs: Array<{ candidate_a: string; candidate_b: string; probability: number; color_a?: string; color_b?: string }>;
   runoff: RunoffSimulations | null;
   locale: 'pt' | 'en';
 }) {
   const pt = locale === 'pt';
   const count = (n: number) => formatElectionNumber(n, locale);
-  const pair = [...pairs].sort((a, b) => b.probability - a.probability)[0];
+
+  const ranked = [...pairs].sort((a, b) => b.probability - a.probability);
+  const short = (name: string) => name.replace('António José Seguro', 'Seguro').replace('André Ventura', 'Ventura');
+  const named = ranked.slice(0, 5);
+  const rest = ranked.slice(5).reduce((sum, p) => sum + p.probability, 0);
+  const counts = hundredths([...named.map(p => p.probability), rest]);
+  const leader = runoff?.candidates[0] ?? null;
+  const story: ArchiveStoryData = {
+    dates: trend.dates,
+    parties: TREND_PARTIES.map(p => ({ name: partyName(p), color: colour(p), mean: (trend.parties[p]?.mean ?? []).map(v => (v == null || v < FOUNDED ? null : Math.round(v * 1000) / 10)) })),
+    pairs: [
+      ...named.map((p, k) => ({
+        name: `${short(p.candidate_a)} ${pt ? 'e' : 'and'} ${short(p.candidate_b)}`,
+        colors: [p.color_a ?? '#111111', p.color_b ?? '#5e5e5e'] as [string, string],
+        count: counts[k],
+        published: formatElectionProbability(p.probability, locale),
+      })),
+      ...(rest > 0 ? [{ name: pt ? 'Outros pares' : 'Other pairs', colors: ['#8a8a8a', '#8a8a8a'] as [string, string], count: counts[named.length], published: formatElectionProbability(rest, locale) }] : []),
+    ],
+    runoff: runoff && leader ? { name: leader.name, values: leader.sample.filter(Number.isFinite).map(v => v * 100), total: runoff.total, published: formatElectionProbability(leader.winShare, locale) } : null,
+  };
+  const runs = [
+    { name: pt ? 'Legislativas de 2025' : 'Parliamentary 2025', href: '/eleicoes/legislativas', facts: [
+      { label: pt ? 'Sondagens' : 'Polls', value: pt ? 'até 15 de maio de 2025' : 'up to 15 May 2025' },
+      { label: pt ? 'Previsão' : 'Forecast', value: pt ? '16 de maio de 2025' : '16 May 2025' },
+      { label: pt ? 'Simulações' : 'Simulations', value: count(simulations) },
+    ] },
+    { name: pt ? 'Presidenciais, 1.ª volta' : 'Presidential, first round', href: '/eleicoes/presidenciais', facts: [
+      { label: pt ? 'Sondagens' : 'Polls', value: pt ? '20, de 8 de outubro de 2025 a 15 de janeiro de 2026' : '20, from 8 October 2025 to 15 January 2026' },
+      { label: pt ? 'Previsão' : 'Forecast', value: pt ? '16 de janeiro de 2026' : '16 January 2026' },
+    ] },
+    ...(runoff ? [{ name: pt ? 'Presidenciais, 2.ª volta' : 'Presidential, runoff', href: '/eleicoes/presidenciais', facts: [
+      { label: pt ? 'Sondagens' : 'Polls', value: pt ? 'até 6 de fevereiro de 2026' : 'up to 6 February 2026' },
+      { label: pt ? 'Previsão' : 'Forecast', value: pt ? '6 de fevereiro de 2026' : '6 February 2026' },
+      { label: pt ? 'Simulações' : 'Simulations', value: count(runoff.total) },
+    ] }] : []),
+  ];
+
   return (
     <>
-      <MethodPath
-        label={pt ? 'As três previsões' : 'The three forecasts'}
-        numbered={false}
-        stops={[
-          { href: '#legislativas', figure: pt ? 'Maio de 2025' : 'May 2025', label: pt ? 'Legislativas: três curvas somadas e 230 deputados' : 'Parliamentary: three curves added up and 230 seats' },
-          { href: '#presidenciais', figure: pt ? 'Janeiro de 2026' : 'January 2026', label: pt ? 'Presidenciais, 1.ª volta: quem fica nos dois primeiros' : 'Presidential, first round: who takes the first two places' },
-          { href: '#segunda-volta-2026', figure: pt ? 'Fevereiro de 2026' : 'February 2026', label: pt ? 'Presidenciais, 2.ª volta: quem passa os 50%' : 'Presidential, runoff: who passes 50%' },
-        ]}
-      />
-      <div className="mt-10">
-        <MethodStep id="legislativas" title={pt ? 'Legislativas de 2025: três ritmos numa só linha' : 'Parliamentary 2025: three rhythms in one line'} figure={<ThreeScales trend={trend} locale={locale} />}>
+      <ArchiveStory data={story} locale={locale}>
+        <Beat id="legislativas" long title={pt ? 'Legislativas de 2025: uma curva lenta' : 'Parliamentary 2025: a slow curve'}>
           <p>{pt
-            ? 'A opinião de um país mexe-se a ritmos diferentes. O modelo somava uma curva lenta, uma média e uma rápida, para não confundir uma semana má com o fim de um partido.'
-            : 'A country’s opinion moves at different speeds. The model added up a slow curve, a medium one and a fast one, so as not to mistake a bad week for the end of a party.'}</p>
+            ? 'A opinião de um país mexe-se a ritmos diferentes. O modelo somava três curvas. A mais lenta seguia o sistema partidário: o Chega a nascer, os dois maiores a perder.'
+            : 'A country’s opinion moves at different speeds. The model added up three curves. The slowest followed the party system: Chega being born, the two largest losing.'}</p>
+        </Beat>
+        <Beat id={pt ? 'curva-media' : 'medium-curve'} long title={pt ? 'Uma média' : 'A medium one'}>
+          <p>{pt ? 'Mais de perto vêem-se os ciclos políticos, de cerca de um ano: um governo que se gasta, um líder novo.' : 'Closer in, the political cycles show, about a year long: a government wearing out, a new leader.'}</p>
+        </Beat>
+        <Beat id={pt ? 'curva-rapida' : 'fast-curve'} long title={pt ? 'E uma rápida' : 'And a fast one'}>
           <p>{pt
-            ? 'De cada simulação tirava os votos de cada distrito e aplicava o método de Hondt.'
-            : 'From each simulation it took each district’s vote and applied the D’Hondt method.'}</p>
-          <Register items={[
-            { label: pt ? 'Sondagens' : 'Polls', value: pt ? 'até 15 de maio de 2025' : 'up to 15 May 2025' },
-            { label: pt ? 'Previsão' : 'Forecast', value: pt ? '16 de maio de 2025' : '16 May 2025' },
-            { label: pt ? 'Simulações' : 'Simulations', value: count(simulations) },
-          ]} />
-          <p className="flex flex-wrap gap-x-6"><TextLink href="/eleicoes/legislativas" locale={locale}>{pt ? 'A previsão arquivada' : 'The archived forecast'}</TextLink></p>
-        </MethodStep>
-
-        <MethodStep id="presidenciais" title={pt ? 'Presidenciais, 1.ª volta: contar pares, não vencedores' : 'Presidential, first round: counting pairs, not winners'} figure={<Pairs pairs={pairs} locale={locale} />}>
-          <p>{pt
-            ? 'Ninguém chegava perto dos 50%. A pergunta era outra: quem ficava nos dois primeiros lugares. Em cada simulação registávamos o par.'
-            : 'No one was close to 50%. The question was a different one: who would take the first two places. In each simulation we recorded the pair.'}</p>
-          <p>{pt
-            ? `O apoio a cada candidato mexia-se um pouco todos os dias, a partir da véspera. ${pair ? `O par mais frequente saía em ${formatElectionProbability(pair.probability, locale)} dos casos: quase tudo ainda estava em aberto.` : ''}`
-            : `Each candidate’s support moved a little every day, from where it was the day before. ${pair ? `The most common pair came up ${formatElectionProbability(pair.probability, locale)} of the time: most of it was still open.` : ''}`}</p>
-          <Register items={[
-            { label: pt ? 'Sondagens' : 'Polls', value: pt ? '20, de 8 de outubro de 2025 a 15 de janeiro de 2026' : '20, from 8 October 2025 to 15 January 2026' },
-            { label: pt ? 'Previsão' : 'Forecast', value: pt ? '16 de janeiro de 2026' : '16 January 2026' },
-          ]} />
-          <p><TextLink href="/eleicoes/presidenciais" locale={locale}>{pt ? 'A previsão arquivada' : 'The archived forecast'}</TextLink></p>
-        </MethodStep>
-
-        {runoff && (
-          <MethodStep id="segunda-volta-2026" title={pt ? 'Presidenciais, 2.ª volta: para onde iam os votos' : 'Presidential, runoff: where the votes would go'} figure={<RunoffShare runoff={runoff} locale={locale} />}>
+            ? 'Nas últimas semanas, a campanha. Separar os ritmos evita confundir uma semana má com o fim de um partido.'
+            : 'In the last weeks, the campaign. Keeping the speeds apart avoids mistaking a bad week for the end of a party.'}</p>
+          <p>{pt ? 'De cada simulação saíam os votos de cada distrito, e o método de Hondt dava os deputados.' : 'Each simulation gave every district’s vote, and the D’Hondt method gave the seats.'}</p>
+        </Beat>
+        {ranked.length > 0 && (
+          <Beat id="presidenciais" long title={pt ? 'Presidenciais, 1.ª volta: contar pares' : 'Presidential, first round: counting pairs'}>
             <p>{pt
-              ? 'Com dois candidatos, a conta começava nos votos da 1.ª volta e num inquérito que perguntava para onde iam os eleitores dos eliminados. As sondagens da 2.ª volta corrigiam-na dia a dia.'
-              : 'With two candidates left, the sum started from the first-round votes and a survey that asked where the eliminated candidates’ voters would go. The runoff polls then corrected it day by day.'}</p>
+              ? 'Ninguém chegava perto dos 50%. A pergunta era quem ficava nos dois primeiros lugares, e em cada simulação registávamos o par.'
+              : 'No one was close to 50%. The question was who would take the first two places, and in each simulation we recorded the pair.'}</p>
             <p>{pt
-              ? 'Os indecisos eram repartidos pelos dois na proporção dos votos de cada um. Brancos e nulos ficavam à parte, porque não contam para os 50%.'
-              : 'Undecided voters were shared between the two in proportion to their votes. Blank and spoiled ballots were kept apart, because they do not count towards the 50%.'}</p>
-            <Register items={[
-              { label: pt ? 'Sondagens' : 'Polls', value: pt ? 'até 6 de fevereiro de 2026' : 'up to 6 February 2026' },
-              { label: pt ? 'Previsão' : 'Forecast', value: pt ? '6 de fevereiro de 2026' : '6 February 2026' },
-              { label: pt ? 'Simulações' : 'Simulations', value: count(runoff.total) },
-            ]} />
-          </MethodStep>
+              ? `O mais frequente saía em ${formatElectionProbability(ranked[0].probability, locale)} dos casos: muito estava ainda em aberto.`
+              : `The most common came up ${formatElectionProbability(ranked[0].probability, locale)} of the time: much was still open.`}</p>
+          </Beat>
         )}
+        {runoff && (
+          <Beat id="segunda-volta-2026" long title={pt ? '2.ª volta: para onde iam os votos' : 'Runoff: where the votes would go'}>
+            <p>{pt
+              ? 'Com dois candidatos, a conta começava nos votos da 1.ª volta e num inquérito sobre para onde iam os eleitores dos eliminados. As sondagens corrigiam-na dia a dia.'
+              : 'With two candidates left, the sum started from the first-round votes and a survey on where the eliminated candidates’ voters would go. The polls corrected it day by day.'}</p>
+            <p>{pt ? 'Brancos e nulos ficavam à parte: não contam para os 50%.' : 'Blank and spoiled ballots were kept apart: they do not count towards the 50%.'}</p>
+          </Beat>
+        )}
+      </ArchiveStory>
 
+      <div className="mt-14">
+        <section aria-labelledby="as-tres" className="mb-14 border-t border-ink pt-6">
+          <h2 id="as-tres" className="mb-5 text-[24px] leading-[30px] text-ink">{pt ? 'As três, tal como correram' : 'All three, as they ran'}</h2>
+          <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+            {runs.map(r => (
+              <div key={r.name}>
+                <h3 className="mb-2 text-[17px] text-ink">{r.name}</h3>
+                <Register items={r.facts} />
+                <p className="mt-2"><TextLink href={r.href} locale={locale}>{pt ? 'A previsão arquivada' : 'The archived forecast'}<span className="sr-only">: {r.name}</span></TextLink></p>
+              </div>
+            ))}
+          </div>
+        </section>
         <MethodStep
           id={pt ? 'simulador' : 'simulator'}
           title={pt ? 'O simulador não é uma previsão' : 'The simulator is not a forecast'}
@@ -228,6 +263,13 @@ export function ArchiveMethod({ simulations, trend, pairs, runoff, locale }: {
             <TextLink href={electionMethodHref('simulator', locale)} locale={locale}>{pt ? 'A regra completa' : 'The full rule'}</TextLink>
           </p>
         </MethodStep>
+        <Disclosure className="mb-14" summary={pt ? 'Os números da animação, em gráficos e tabelas' : 'The animation’s figures, as charts and tables'}>
+          <div className="space-y-12 py-6">
+            <ThreeScales trend={trend} locale={locale} />
+            <Pairs pairs={pairs} locale={locale} />
+            {runoff && <RunoffShare runoff={runoff} locale={locale} />}
+          </div>
+        </Disclosure>
       </div>
     </>
   );

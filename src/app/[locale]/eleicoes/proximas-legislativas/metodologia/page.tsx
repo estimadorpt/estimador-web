@@ -18,7 +18,7 @@ import { loadNowcastMethod } from '@/lib/utils/data-loader';
 import { getMDXComponents } from '@/mdx-components';
 
 const PATH = '/eleicoes/proximas-legislativas/metodologia';
-/** The last revision of this page's copy; `COPY_REVISED` in sitemap-dates.ts repeats it. */
+/** The last revision of this page's copy (the sitemap dates the page by the estimate itself). */
 const REVISED = '2026-12-22';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -43,7 +43,7 @@ export default async function NowcastMethodPage({ params }: { params: Promise<{ 
   const pt = locale === 'pt';
   const method = await loadNowcastMethod();
   if (!method) notFound();
-  const { nowcast, parliaments, parliamentParties, district } = method;
+  const { nowcast, parliaments, parliamentVotes, parliamentParties, district } = method;
   const { run, polls } = nowcast.file;
   const number = (v: number, digits = 0) => formatElectionNumber(v, locale, digits);
   const shortDate = (iso: string) => formatElectionShortDate(iso, locale);
@@ -69,7 +69,7 @@ export default async function NowcastMethodPage({ params }: { params: Promise<{ 
           }
         />
         <div className="mx-auto w-full max-w-7xl px-4">
-          <NowcastMethod nowcast={nowcast} parliaments={parliaments} parliamentParties={parliamentParties} district={district} locale={locale} />
+          <NowcastMethod nowcast={nowcast} parliaments={parliaments} parliamentVotes={parliamentVotes} parliamentParties={parliamentParties} district={district} locale={locale} />
           <MethodDetails
             source={readFileSync(path.join(process.cwd(), 'src/content/nowcast-methodology', `${locale}.mdx`), 'utf8')}
             components={getMDXComponents({

@@ -28,7 +28,7 @@ import { calculateBlocMajorityProbability, calculatePartyMostSeatsProbability } 
 import { compactTrendSeries, noBlocMajorityShare, recentTrendRows, seatSumArithmetic, summariseBlocs, summariseRunoff, summariseSeats, type RunoffSimulations } from '@/lib/election-aggregates';
 import { PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/legislative-nowcast';
-import { sampleParliaments } from '@/lib/method-nowcast';
+import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
 import { firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
@@ -276,6 +276,8 @@ export async function loadNowcastMethod() {
     loadSimulatorData(),
   ]);
   const kept = seatData.filter(d => NOWCAST_EMIGRATION_PATTERNS.includes(String(d.diaspora_scenario_applied)));
+  const sample = sampleDraws(kept.length > 0 ? kept : seatData, METHOD_PARLIAMENTS);
+  const votes = sample.map(d => d.vote as unknown as Record<string, number> | undefined);
   const parliamentParties = NOWCAST_HOUSE_ORDER.filter(p => nowcast.file.parties.includes(p));
   const seatsOf = new Map((simulator?.circles ?? []).map(c => [c.name, c.seats] as const));
   const row = nowcast.districtForecast.find(d => d.district_name === METHOD_DISTRICT && seatsOf.has(d.district_name))
@@ -283,7 +285,9 @@ export async function loadNowcastMethod() {
   return {
     nowcast,
     parliamentParties,
-    parliaments: sampleParliaments(kept.length > 0 ? kept : seatData, parliamentParties, METHOD_PARLIAMENTS),
+    parliaments: parliamentsOf(sample, parliamentParties),
+    /** The national vote each of those parliaments starts from; null in a file without it. */
+    parliamentVotes: votes.every(v => v != null) ? votes as Array<Record<string, number>> : null,
     district: row ? { name: row.district_name, seats: seatsOf.get(row.district_name)!, shares: row.probs as Record<string, number> } : null,
   };
 }

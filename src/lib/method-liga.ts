@@ -73,3 +73,30 @@ export function pointsHistogram(points: readonly number[]): Array<{ points: numb
   const hi = Math.max(...points);
   return Array.from({ length: hi - lo + 1 }, (_, i) => ({ points: lo + i, seasons: points.filter(p => p === lo + i).length }));
 }
+
+/** Games a Primeira Liga season has: 18 clubs, everyone home and away. */
+export const SEASON_GAMES = 306;
+
+/**
+ * The Primeira Liga games behind the forecast, oldest first, each with what it
+ * still counts for: three whole seasons and this one's `played`. Dates are
+ * spread evenly from mid-August to mid-May (to the forecast, this season): the
+ * drawing shows how many and how old, not which.
+ */
+export function gameWeights(season: string, asOf: string, played: number): Array<{ season: string; weights: number[] }> {
+  const end = Date.parse(asOf);
+  const last = Number(season.slice(0, 4));
+  if (!Number.isFinite(end) || !Number.isFinite(last)) return [];
+  return Array.from({ length: 4 }, (_, k) => {
+    const year = last - 3 + k;
+    const from = Date.UTC(year, 7, 10);
+    const to = k === 3 ? end : Date.UTC(year + 1, 4, 17);
+    const n = k === 3 ? played : SEASON_GAMES;
+    return {
+      season: `${year}-${String((year + 1) % 100).padStart(2, '0')}`,
+      weights: Array.from({ length: n }, (_, i) => Math.exp((-DECAY_PER_DAY * (end - lerpDate(from, to, (i + 0.5) / n))) / 86_400_000)),
+    };
+  });
+}
+
+const lerpDate = (a: number, b: number, t: number) => a + (b - a) * t;

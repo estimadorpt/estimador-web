@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { MDXRemote, type MDXRemoteProps } from 'next-mdx-remote/rsc';
 import { ChevronDown } from 'lucide-react';
 import { onScale } from '@/components/instrument';
@@ -7,40 +7,12 @@ import { splitMethodSections, type MethodSection } from '@/lib/method-sections';
 import { OpenOnHash } from './OpenOnHash';
 
 /**
- * The method pages' shared pieces. Every model is explained the same way: the
- * path of one published number (`MethodPath`), a numbered step for each thing
- * the model does to it with a figure drawn from the published files
- * (`MethodStep`), what was checked against what happened (`CheckScale`), what
+ * The method pages' shared pieces. Every model is explained the same way: a
+ * drawing the scroll plays (`ScrollStage`), then sections beside a figure
+ * (`MethodStep`): what was checked against what happened (`CheckScale`), what
  * the model leaves out (`LeftOut`) and the full account in closed rows
  * (`MethodDetails`).
  */
-
-export interface PathStop {
-  /** The step it links to. */
-  href: string;
-  figure: ReactNode;
-  label: ReactNode;
-}
-
-/** The path of the number: each step's own figure in a row, from what goes in to what is published. */
-export function MethodPath({ stops, label, numbered = true }: { stops: PathStop[]; label: string; numbered?: boolean }) {
-  return (
-    <nav aria-label={label} className="border-b border-ink">
-      <ol className="grid grid-cols-1 lg:grid-cols-[repeat(var(--stops),minmax(0,1fr))]" style={{ '--stops': stops.length } as CSSProperties}>
-        {stops.map((stop, i) => (
-          <li key={stop.href} className="border-t border-rule first:border-t-0 lg:border-l lg:border-t-0 lg:first:border-l-0">
-            <a href={stop.href} className={`group flex min-h-14 ${numbered ? 'items-center gap-4' : 'flex-col items-start justify-center'} py-2.5 lg:h-full lg:flex-col lg:items-start lg:justify-start lg:gap-1 lg:px-4 lg:py-4 lg:[li:first-child>&]:pl-0`}>
-              <span className="fig w-[7.5rem] shrink-0 whitespace-nowrap text-[22px] leading-7 text-ink lg:w-auto lg:text-[28px] lg:leading-8">{stop.figure}</span>
-              <span className="text-[14px] leading-5 text-graphite underline decoration-transparent underline-offset-4 group-hover:decoration-ink">
-                {numbered && <span className="font-semibold text-ink">{i + 1}. </span>}{stop.label}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
 
 /** One step: its number and statement with a few sentences on the left, its figure on the right (below on a phone). */
 export function MethodStep({ id, n, title, children, figure }: { id: string; n?: number; title: ReactNode; children: ReactNode; figure: ReactNode }) {

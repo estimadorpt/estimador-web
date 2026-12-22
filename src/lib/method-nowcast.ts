@@ -45,8 +45,8 @@ export function quotientTable(shares: Record<string, number>, seats: number, min
   return { rows, columns };
 }
 
-/** `n` whole parliaments spread evenly over the draws, in a fixed shuffled order, as seats per party in `parties`' order. */
-export function sampleParliaments(draws: readonly SeatDraw[], parties: readonly string[], n: number): number[][] {
+/** `n` draws spread evenly over all of them, in a fixed shuffled order. */
+export function sampleDraws<T>(draws: readonly T[], n: number): T[] {
   const size = Math.min(n, draws.length);
   const picked = Array.from({ length: size }, (_, i) => draws[Math.floor((i * draws.length) / size)]);
   // mulberry32 with a fixed seed: the same build gives the same order.
@@ -61,7 +61,12 @@ export function sampleParliaments(draws: readonly SeatDraw[], parties: readonly 
     const j = Math.floor(random() * (i + 1));
     [picked[i], picked[j]] = [picked[j], picked[i]];
   }
-  return picked.map(d => parties.map(p => (typeof d[p] === 'number' ? (d[p] as number) : 0)));
+  return picked;
+}
+
+/** Each draw's whole parliament, as seats per party in `parties`' order. */
+export function parliamentsOf(draws: readonly SeatDraw[], parties: readonly string[]): number[][] {
+  return draws.map(d => parties.map(p => (typeof d[p] === 'number' ? (d[p] as number) : 0)));
 }
 
 /** The index of the party with most seats, or -1 when first place is tied. */
