@@ -144,8 +144,8 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
 
       <section className="mt-8 max-w-3xl border-t border-line pt-6 text-sm leading-relaxed text-ink-muted">
         <p>{pt
-          ? 'Não publicámos uma avaliação destas previsões contra os resultados oficiais, e não há data marcada para a publicar, por isso esta página não atribui uma pontuação ao modelo. A única avaliação publicada no site é a do modelo de futebol.'
-          : 'We have not published an evaluation of these forecasts against the official results, and none is scheduled, so this page does not score the model. The only published evaluation on the site is the football model’s.'}</p>
+          ? 'Enquanto houver uma estimativa para as próximas legislativas, a página inicial diz quantos deputados prevíamos em 2025 para os três maiores partidos e quantos elegeram. Não publicámos uma avaliação completa destas previsões contra os resultados oficiais, e não há data marcada para a publicar, por isso esta página não atribui uma pontuação ao modelo. A única avaliação publicada no site é a do modelo de futebol.'
+          : 'While there is an estimate for the next parliamentary election, the homepage says how many seats we forecast in 2025 for the three largest parties and how many they won. We have not published a full evaluation of these forecasts against the official results, and none is scheduled, so this page does not score the model. The only published evaluation on the site is the football model’s.'}</p>
         <div className="mt-2 flex flex-wrap gap-x-6">
           <Action href="/eleicoes/metodologia" locale={locale} variant="text" arrow>{pt ? 'Como foram construídas as previsões' : 'How the forecasts were built'}</Action>
           <Action href="/desporto/liga/modelo" locale={locale} variant="text" arrow>{pt ? 'A avaliação do modelo de futebol' : 'The football model’s evaluation'}</Action>

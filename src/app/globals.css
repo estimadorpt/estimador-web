@@ -482,6 +482,7 @@
   .iv.low > b { background: var(--color-signal-low); }
   .iv > s { position: absolute; z-index: 1; top: 6px; left: calc(var(--now) - 4px); width: 8px; height: 8px; background: var(--color-ink); box-shadow: 0 0 0 1px var(--color-paper); text-decoration: none; }
   .iv > u { position: absolute; z-index: 1; top: 5px; left: calc(var(--res) - 5px); width: 10px; height: 10px; background: var(--color-ink); text-decoration: none; }
+  .iv > em { position: absolute; z-index: 1; top: 4px; left: calc(var(--pick) - 6px); width: 12px; height: 12px; background: var(--color-paper); border: 2px solid var(--color-ink); transition: left 200ms; }
   .iv > .iv-ref { position: absolute; top: 0; bottom: 0; left: var(--ref); border-left: 1px dashed var(--color-ink); }
   /* The ruler edge (RulerEdge): graduations along a rule, drawn with
      hard-stop stripes, so no image and no script. Hidden in forced colours,
@@ -512,6 +513,7 @@
     .empty-mark rect { fill: CanvasText; }
     .empty-mark rect[stroke] { fill: none; stroke: CanvasText; }
   }
+  @media (prefers-reduced-motion: reduce) { .iv > em { transition: none; } }
   @media (forced-colors: active) {
     .iv > b { background: Canvas; border-inline-color: CanvasText; }
     .iv > i, .iv > s, .iv > u { background: CanvasText; }

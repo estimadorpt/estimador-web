@@ -20,13 +20,15 @@ export interface ClubStake {
  * title or relegation chance of one of the two clubs playing, if it wins,
  * draws or loses. A rival's chance is never the stake: the reader follows
  * the club on the pitch. Null when the game moves neither club's title or
- * relegation chance by STAKE_MIN_SPREAD.
+ * relegation chance by STAKE_MIN_SPREAD. `only` keeps to one of the two
+ * clubs, for a reader who has said which one is theirs.
  */
-export function clubStake(match: NextMatchdayScenarioMatch | null | undefined): ClubStake | null {
+export function clubStake(match: NextMatchdayScenarioMatch | null | undefined, { only }: { only?: string } = {}): ClubStake | null {
   if (!match?.conditionals) return null;
   const outcome = (o: 'H' | 'D' | 'A') => match.conditionals[o]?.teams ?? {};
   let best: ClubStake | null = null;
   for (const [team, side] of [[match.home_team, 'home'], [match.away_team, 'away']] as const) {
+    if (only && team !== only) continue;
     for (const metric of ['p_champion', 'p_relegation'] as const) {
       const h = outcome('H')[team]?.[metric];
       const d = outcome('D')[team]?.[metric];

@@ -34,7 +34,7 @@ describe('clubStake', () => {
   it('finds a stake for most games of the published round', () => {
     const file = path.join(process.cwd(), 'public/data/football/liga-2026-27/md08_scenarios.json');
     const scenarios = JSON.parse(readFileSync(file, 'utf8')) as { next_matchday_scenarios: { matches: NextMatchdayScenarioMatch[] } };
-    const stakes = scenarios.next_matchday_scenarios.matches.map(clubStake);
+    const stakes = scenarios.next_matchday_scenarios.matches.map(m => clubStake(m));
     expect(stakes.filter(Boolean).length).toBeGreaterThan(0);
     for (const s of stakes.filter(Boolean)) expect(s!.spread).toBeGreaterThanOrEqual(STAKE_MIN_SPREAD);
   });

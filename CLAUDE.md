@@ -21,7 +21,7 @@ status list, `/metodologia` and the descriptor.
 
 **One name for football: "Liga Portugal"** (both locales) for the section wherever it is
 named as a place on the site: the header item (`nav.sport`), its menu, the footer
-(`nav.liga`), the 404 header, the homepage's Liga channel, `/sobre` and `/metodologia`. "Futebol"/"football" is a common noun, for prose only ("um modelo de
+(`nav.liga`), the 404 header, `/sobre` and `/metodologia`. "Futebol"/"football" is a common noun, for prose only ("um modelo de
 futebol"); never "Desporto" or "campeonato português" as the section's name. The URLs keep
 `/desporto/liga`. In English write "Liga Portugal" without an article ("How could Liga
 Portugal end?"); "the Liga" reads as Spain's league. The one exception is the owner's
@@ -221,8 +221,7 @@ pieces in `src/components/design-system/parts.tsx`): fourteen chapters built fro
 components, with figures from the site's own formatters and contrasts computed. Change it when
 the system changes.
 
-- **The reading rule**, printed in the homepage masthead and the footer (`<ReadingRule>`), and
-  as a short key under any chart that uses the marks:
+- **The reading rule**, printed in the footer (`<ReadingRule>`), and as a short key under any chart that uses the marks:
   - a **black square**: what has already happened (a club's points today, a game's result, the
     count that occurred);
   - a **yellow band between thin ink caps, with an ink median tick** (`<IntervalBand>`): the
@@ -278,7 +277,7 @@ the system changes.
   at 12px in graphite: no letter-spaced uppercase kickers anywhere. Nothing below 11px. Fonts
   are self-hosted; no page view contacts a font host.
 - **Primitives** (`src/components/instrument/`, server-safe): `IntervalBand` (lo/md/hi on the
-  cell's own scale, `now` square, `result`, `reference`, `low`), `Ruler` (the scale printed in a
+  cell's own scale, `now` square, `result`, `pick` hollow square, `reference`, `low`), `Ruler` (the scale printed in a
   column head, same min/max as the bands below it), `ReadingRule` and the three glyphs,
   `NoMargin`, `ChannelHead` (an instrument's h2, optional serial such as "J8" or "v1.0.3", and the
   reading's date on the right, over an ink rule), `Register` (a reading's facts as a ruled
@@ -398,59 +397,59 @@ the system changes.
 
 ## Homepage
 
-The site's live readings as instruments (`src/app/[locale]/page.tsx`, pieces in
-`src/components/home/`), in the order of what is live. It opens with a masthead line: the brand
-line as the page's h1 (`brandLine`, small), "Sobre o projeto", and on the right the reading rule.
-Then:
+One thing to do with each model, each in the form that suits it (`src/app/[locale]/page.tsx`, pieces
+in `src/components/home/`). Rebuilt on 22 December 2026 after three proposals the owner judged:
+news-led sections ("I think you can do better"), a hundred dots for every model ("too much space and
+repetitive across models? But interesting!"), then this one, which he approved. The rules that came
+out of it: **compact** (about 2,000px of `<main>` on a phone, 1,100 on a desktop) and **a different
+form for each model, never one device repeated**.
 
-- **Próximas legislativas**, the hero (`NowcastHero`, full width; owner's call, 4 December 2026:
-  "given that we have a legislativa nowcast, I think we need to make it the hero"): `ChannelHead`
-  ("Próximas legislativas", the estimate's date and the last poll's), the Resumo page's h1 as the
-  finding (`overviewTitle`) and its standfirst (`overviewLede`), the no-election-called line
-  (`home.nowcastNote`), then the seat table (`SeatTable` and its key, three fifths from `lg`:
-  every party's margin on one ruler, in the yellow band the reading rule above it defines; the
-  owner on the seat columns first shipped there, 4 December 2026: "over indexed on El País") and,
-  beside it, who could govern without Chega (`GovernBlock`, the Resumo page's own block), the
-  source line and one link to the whole estimate (`TextLink`). The finding is 34/46 and, from
-  `lg`, 56px: the one finding on the site above 46. The headline, standfirst, seat rows and source
-  line come from `nowcastOverview` (`src/lib/nowcast-overview.ts`), which the Resumo page also
-  reads, so the homepage never says something the page it links to does not.
-- **Liga Portugal** (`LigaInstrument`, two thirds of the first row from `lg`): `ChannelHead`
-  ("Liga Portugal", serial "J8", "previsão de 11 out. 2026, 00:11"), the finding as a large
-  display line (`titleFinding`), a standfirst with the count of seasons (`titleSeasons`), how many
-  of the round's games the forecast had seen and the biggest title move since the previous
-  forecast; the clubs with a title chance on one 0–100 points ruler (title share, change, today's
-  points as a square and the final-points band from `samples.json`, the place histogram); then,
-  below the table at every width (two columns from `md`), relegation (17th or 18th, `ProbBar`)
-  and the next five games as a `Coupon`. The container stops at 1280px, so there is never room
-  beside the table: a wide screen gains margins, not columns (a 1560px side-by-side layout
-  squeezed both into 134px columns on wide screens, 11 October 2026).
-- **População sintética** (`PopulationPanel`, the first row's last third): `ChannelHead` with the
-  release version and its own date (`home.populationStatus`, "datada de 5 de outubro de 2026"),
-  the statement "As 3 092 freguesias dos Censos 2021, uma a uma" (`home.populationTitle`), the
-  release counts from `meta.json` in one sentence (`home.populationText`), the no-margin sign and
-  `HONESTY.synthetic` before any further figure, the parish search, today's Freguesia misteriosa
-  and the open data as text links.
-- **Eleições** (`ElectionsPanel` standard variant, serial "arquivo" while the nowcast leads,
-  the page passes it no nowcast): in the standard layout the live nowcast first when its files are there (the
-  estimated seats of the top three, `home.nowcast*`, linked to `/eleicoes/proximas-legislativas`), then the archive: one dated finding per election, read
-  from its own files ("António José Seguro vencia a 2.ª volta em mais de 99% das simulações";
-  "A AD elegia mais deputados do que qualquer outro partido em mais de 99% das simulações", from
-  the 9 000 seat draws), each with a link to its archive page.
-- **Economia** appears only once it publishes (`EconomyPanel`); while it is in preparation the
-  homepage says nothing about it. There are no shortcut chips, pills, paintings or status dots.
+- **Se as legislativas fossem agora**, the hero (`NowcastHero`, server; `HundredResults`, client): the
+  h1 counts who comes first in a hundred possible results (`hundredTitle`), the hundred are dots
+  coloured by who elects most seats (a slider for the keyboard, a drag for the finger, "Sortear um"
+  for one at random), and the three largest parties' seats sit beside them from 900px, on one ruler with
+  the yellow band, 2025's black square and the 116 line; a chosen result is a hollow square on the
+  same ruler (`IntervalBand`'s `pick`). `loadNowcastHundred` (`src/lib/utils/home-loader.ts`) picks
+  the hundred from the build-only draws with `hundredOutcomes` (`src/lib/nowcast-outcomes.ts`): seeded,
+  so a build repeats, first places in the proportions of all the draws, ties apart. The seats are the
+  Resumo page's (`nowcastOverview`). Never "simulações": "resultados possíveis".
+- **The 2025 sentence** ("Em 2025 prevíamos 90 deputados para a AD…; elegeram 91…"): what the archived
+  forecast said and what happened, for the three largest parties, read from the archive
+  (`loadLastForecastRecord`, `recordWords`). The owner chose to publish it, and only beside the live
+  estimate ("the only reason to build this is for the nowcast, otherwise it's old news no?"), so it
+  lives in the hero and leaves with it. It is not an evaluation: `/eleicoes/arquivo` and the election
+  methodology say so.
+- **A freguesia** (`ParishBlock`, `ParishMap`): every parish as a dot on a canvas map that is tapped
+  (`src/lib/home-map.ts`), the search (`ParishSearch` with `onChoose`), four published answers as
+  printed in the release (`parishFacts`, `src/lib/home-parish.ts`), the no-margin mark with
+  `HONESTY.synthetic`, and where the parish's district stands in the live estimate
+  (`districtSentences`, only while there is one). It opens on Belém (`DEFAULT_PARISH`) or on the parish
+  the reader chose last (`estimador:freguesia:v1`). The map colours no statistic.
+- **Liga Portugal** (`LigaBlock`, `SeasonLines`): the season as lines, matchday by matchday. The three
+  likeliest champions, or the reader's club (`estimador.club`) in the one race it is in: the title from
+  1%, relegation from 5%, else the top half (`clubRace`, `src/lib/home-liga.ts`), with its next game and
+  what is at stake (`clubStake`), which turns with the reader's clock.
+- **Que freguesia é esta?** (`MysteryBlock`): today's Freguesia misteriosa, played on the spot, with the
+  game's own rules, clues and storage key, so a game begun here goes on at `/populacao/misteriosa`.
+- One row of links closes the page (the simulator, Contra o Modelo, the open data, how the models work,
+  the latest article). **Economia** appears only once it publishes (`EconomyPanel`).
+
+The map, the parish list and the game's files are fetched only as their block comes near (`useNear`).
+Below 900px the page is one column; from 900px two, with the game across the page; from 1120px three.
 
 What leads is an editorial setting in `src/lib/config/homepage.ts`. It ships as `HOMEPAGE = {
-mode: 'nowcast' }`: the hero above; when the nowcast's files are missing or fail the loader's
-checks, the build logs a warning and the page keeps the standard layout (the Liga and the
-population first, the nowcast inside the elections channel). `{ mode: 'standard' }` is that
-layout on purpose. Election mode (`{ mode: 'election', election: '<id>' }`; preview with
-`HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build`, and
-`HOMEPAGE_MODE=standard` or `nowcast` the same way): the configured election's lead panel comes
-first, then the same first row; an id without published data falls back to the standard layout
-with a build-log warning, and a past election is labelled an archived forecast. Every number on
-the page comes from the loaders; the panels' copy lives under `home` in `messages/*.json`, the
-Liga instrument's and the hero's inline, as on their own pages.
+mode: 'nowcast' }`: the hero above (owner's call, 4 December 2026: "given that we have a legislativa
+nowcast, I think we need to make it the hero"). When the nowcast's files are missing or fail the
+loader's checks, the build logs a warning and the page keeps the standard layout: the brand line as a
+small h1 with the reading rule, the three blocks, then the elections channel (`ElectionsPanel`: the
+nowcast's seats when there are any, and one dated finding per archived election). `{ mode:
+'standard' }` is that layout on purpose. Election mode (`{ mode: 'election', election: '<id>' }`;
+preview with `HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build`, and
+`HOMEPAGE_MODE=standard` or `nowcast` the same way): the configured election's lead panel comes first,
+then the same three blocks; an id without published data falls back to the standard layout with a
+build-log warning, and a past election is labelled an archived forecast. Every number on the page
+comes from the loaders; the blocks' copy is inline in pt and en, `ElectionsPanel`'s lives under `home`
+in `messages/*.json`.
 
 ## Economy section
 
@@ -661,14 +660,12 @@ on the map in full ink, with a terracotta (`BRAND.terracotta`) cross beside it.
   (`RESERVED`).
 - **Plain links**: link to parish pages with `ParishLink`/`parishHref` (a plain `<a>`),
   never `next/link` — there is no RSC payload behind the rewrite.
-- **Site wiring**: `PopulationPanel` on the homepage (search, game, data link; counts from
-  `meta.json`), the `population` entry in `sections.ts`, the header item
+- **Site wiring**: `ParishBlock` and `MysteryBlock` on the homepage (see "Homepage"), the `population` entry in `sections.ts`, the header item
   (`nav.population`), the sitemap (hub pages discovered on disk, plus 20 regions and
   3,092 parishes per locale from places.json; `miniatura` and `consulta` hidden), and
   analytics (`analytics-privacy.ts` keeps the page kind, never the parish code or region).
 - **Copy**: page copy is inline (`locale === 'pt' ? … : …`) or in the section's copy
-  modules; the homepage panel's strings are `home.population*` in `messages/*.json`; the
-  About, privacy and site methodology pages carry one paragraph or row each.
+  modules; the About, privacy and site methodology pages carry one paragraph or row each.
 - **Smoke check**: `scripts/smoke-check.mjs` probes the rewritten parish and query URLs
   (the unslashed, lower-case parish address included: the rewrite answers it with the
   shell) and keeps a missing parish file a 404.
@@ -685,7 +682,7 @@ on the map in full ink, with a terracotta (`BRAND.terracotta`) cross beside it.
 - **Permalinks and citing**: `responsePermalink` (`src/lib/population/permalink.ts`) builds `/populacao/v/{release}/q/{id}` (with `/en` in front for an English reader); the host rewrites it to the consultation page, whose resolver opens the response on its parish page at the card's anchor (e.g. `/pt/populacao/freguesia/010103/#vivem-sozinhas`), upper-case ids and an `/en` prefix included. A link to a replaced release (an earlier x.y.z) never opens its old answer: the resolver reads that release's kept lookup (`replacedLookupPath`) and shows "A versão X foi substituída" with a plain link to the same card in the current release (`equivalentLabel`), or the search when the lookup is gone. The parish page replaces its address with the upper-case, trailing-slash form, and the header's language switch is a plain anchor built from that address. Every parish page ends with a "Como citar" block (`#citar`) from `src/lib/population/cite.ts` (release citation, parish citation, short attribution).
 - **Methodology story** (`/populacao/metodologia`, `src/components/population/method/`): why a synthetic population is needed, then the five steps, as one scroll story. The why (owner's ask, 19 October 2026: "why it's needed … is really missing") follows one invented parish of 10 homes and 23 people (`RESIDENTS`, `HOME_SIZES` in `method-example.ts`): its answers become INE's two tables (the people fly into tally marks), the tables cannot answer a question that crosses them ("how many of the 8 aged 65 or over live alone?", a cross-table with its margins known and its inside not), the same people rearranged in the same homes give the same tables with 0 or 3 elders alone (`ARRANGEMENTS`: real 2, none 0, three 3; `ELDERS_ALONE_RANGE` 0–3), and the public sample (the Censos 2021 PUF: about 1 in 20 households, NUTS II only; `SAMPLE` is invented, never INE's records) knows how people live together but not where. After step 3 the answer scene counts the chosen households (3 of the 8; the parish began with 2) on a 0–3 ruler with the reading rule's square and lone tick. The MDX wraps the text in `<MethodStory>` and cuts it into `<Beat at="…">` blocks, one per scene of `BEATS` (`story/data.ts`: census, count, question, ambiguity, sample, learn, candidates, mask, tilt, choose, answer, collective, publish, size; `BEAT_STEP` puts the first five in part 0, "Porquê" on the ruler, linked to the `## ` heading's slug `WHY_IDS`, `rules.test.ts` holds it); `StoryShell` (client) keeps one SVG stage sticky (under the header on a phone, beside the text from 1024px, `story/story.css`) and sets the scene from the beat that crosses the reading line (the beats are server-rendered children React never re-renders, so the shell sets their `data-active` itself); in the scrubbed scenes (`SCRUBBED`: the count, the rearranging, the household written token by token, the weights moving) the scroll is the animation. Below 1024px and 540px tall (a phone held sideways) there is no room for both, so the stage is hidden, the beats read as a page and a line points to the fixed drawings. The caption is `aria-hidden`; a screen reader hears it from a separate live region only once a scene has held (`SETTLE_MS`), so a fast scroll is not read out in a queue. Which beat is active is `activeBeat`/`readingLine` (`story/scroll.ts`, tested). Houses, figures and rows persist between scenes and glide (CSS transforms, instant under reduced motion); positions are pure functions of the stage's size (`story/layout.ts`, `story.test.ts` checks no two houses touch from 328×290 to 848×640). The step headings `### 1.` to `### 5.` open each step's first beat (step 1's after the "## Cinco passos para a gerar" h2) and get ids `passo-1` to `passo-5`, which the stage's step ruler links to. The story's twin, and what a reader without scripts sees beside the text, is `<MethodDrawings />`: the fixed figures (`MethodFigures.tsx`: `FigureWhy` with the tables, the cross-table and the three arrangements, `FigureSample`, the five steps and `FigureAnswer`) with their tables, in a `Disclosure`. Everything follows one invented parish (`src/lib/population/method-example.ts`: 24 hand-written candidate households and two small tables); the reweighting and the exact choice of whole households are computed there on the server (`storyData`), and `method-example.test.ts` checks they land on the tables; step 1's odds (`WRITE`) are illustrative and the caption says so. Never import release records into it. The publish scene reads column provenance from `release.json`, the size scene its four bands from `meta.size_bands` and `meta.counts.size_bands`.
 - **Miniatura** (`/populacao/miniatura`, noindex; simplified by owner decision of 11 October 2026): 100 invented people in 30 households, written by hand in `src/lib/miniatura/population.ts`, under the population tab row (Metodologia lit) and `<PageHero>` ("Uma população sintética lê-se agregado a agregado", `MINIATURA_TITLE`). One client part, `Miniature`: the scene (`Scene.tsx`, ink lines on one plain ground; `layout.ts` draws it 1000×540 or, below 640px, 400×440 with four homes to a row, inside the first phone screen) with, beside it from 1024px and under it on a phone, the three views as a `ChoiceGroup` (homes, by age, by household size: rows of the same figures), a live readout and, for a chosen home, `HouseholdInspector`. A chosen home stays highlighted in every view; figures glide between views except under reduced motion; the homes are one tab stop (roving tabindex); a touch between homes picks the nearest within 44px (`nearestHouse`, `hit-test.ts`). The rest is server-rendered (`Explainer.tsx`): table twins, the fit (`FIT`: the age groups of an invented target table, a random draw and the fitted neighbourhood), the five steps, and a real parish (`<NoMargin>`, `HONESTY.synthetic`, the search, `REAL_PARISH`). Parish pages link to it ("Um exemplo com 100 pessoas inventadas"). No landscapes, zoom, tour or postcard, and no figure from Portugal.
-- **Formats**: `src/lib/population/format.ts` (`formatCount`) is the one count formatter for every INE and release count, the homepage panel included ("3 092" with a no-break space in Portuguese, where Intl's pt-PT leaves four digits ungrouped). Each page states the parish's size band and error once, in the hero; cards carry no repeated status line.
+- **Formats**: `src/lib/population/format.ts` (`formatCount`) is the one count formatter for every INE and release count, the homepage included ("3 092" with a no-break space in Portuguese, where Intl's pt-PT leaves four digits ungrouped). Each page states the parish's size band and error once, in the hero; cards carry no repeated status line.
 
 ### Data Organization
 ```
@@ -777,7 +774,7 @@ All chart components follow a consistent pattern:
 - **LigaSectionNav** (`src/components/football/LigaSectionNav.tsx`) — the Liga tab row (Previsões, Jogadores, Contra o Modelo, Modelo, Dados; `LIGA_TABS`) under the header on every Liga page; club and match pages light Previsões
 - **MarketScorecard.tsx** — model vs closing line (`/desporto/liga/modelo`); every figure, the RPS axis range, n per point, the season span and the bookmakers (`market_sources`) are read from `market_scorecard.json`
 - Helpers: `src/lib/football-format.ts` (pt-PT/en-GB numbers, Lisbon dates), `src/lib/football-injuries.ts` (when an injury list is recent enough to show; since 19 Nov 2026 `injuries.json` is each club's absentees at its last game from SofaScore line-ups, `basis: "last_game"`, shown up to `LAST_GAME_MAX_AGE_DAYS` (15) after that game), `src/lib/football-scorecard.ts` (verdicts, model names, market sources, and the league table's calibration sentence from `market_scorecard.json` → `calibration`, quoted only for the model it was measured on), `src/lib/football-path-builder.ts` (the club page's scenario builder maths), `src/lib/football-status.ts` (the dated forecast line), `src/lib/football-model-evaluation.ts` (the one ±2 SE verdict source for `/modelo`; `TITLE_CALIBRATION` is a dated constant from the 2026-09 assessment, to update when it is re-run), `src/lib/season-review-provenance.ts` (published vs reconstructed forecasts on `/2025-26`), `src/lib/utils/prediction-game-record.ts` (the model's frozen-odds record and the matchday-1 late-publication flag; the game itself has no server: picks stay in localStorage, `estimador:contra-o-modelo:v1`, and each game is scored in the browser from `game_fixtures.json`, "Mais perto do que o modelo em 5 de 9 jogos", the season line counting completed rounds only; see `docs/football-runbook.md`), `src/lib/utils/player-pages.ts` (`playerDataCutoffLabel`/`Sentence`, `playerFitInProgress`, `playerSeasonReach`: the player models' data cut-off, "(época 2026-27 em curso)" while that season is played, shown beside every SAR figure, match pages and player meta descriptions included; on `/jogadores` it is said once in the hero's meta line and again in the finishing and contribution footers, not above each list), `src/lib/utils/player-inventory.ts` (`playerInventory`, `playerInventorySentence`, `playerCutoffMeta`: what `/jogadores` ranks and what it does not, stated once in the hero, from 640px up), `src/components/charts/football/player-marks.ts` (`PLAYER_MARKS`: the player charts' bars and marks, at least 3:1, held by `player-marks.test.ts`; their 90% intervals are drawn as the band, `IntervalBand`; `BRAND.faint` is not used for a meaningful mark), `src/lib/football-next-matchday.ts` (where an `mdNN`'s `next_matchday` and the game record disagree, for `/dados`) and `src/lib/football-scenarios.ts` (`clubFrame`: one frame per club page, the title from 1% of title chance, `TITLE_DEFAULT_FROM`, else relegation from 1%, else none; `clubObjective`, `rivalGames`, `duelRival`). The simulator page was retired on 11 October 2026; its unique parts live on club pages. Seasons in the copy are read, not typed: the player models' cut-off season is the last entry of `players.json` → `generated_from.seasons`, which `/sobre`'s Liga row reads (`loadLigaPlayers`, CL2-02) as the player hub and the Liga methodology do, and `meta.ligaDescription` takes `{season}` (the latest prediction's `season`, else `CURRENT_LIGA_SEASON` in `config/football.ts`). In `config/football.ts`: `teamDisplayName` (accents, e.g. Paços de Ferreira), `teamPhoneName` (narrow columns), `teamColorOnPaper` (a club colour that reads on paper), `distinctTeamColors` (lines that stay apart on one chart), `teamWithArticle(team, form)` (Portuguese copy never writes "para Porto" or "de Benfica": "para o Porto", "do Benfica", "no Casa Pia") and `OUTCOME_TONES`, the 1X2 split-bar encoding (home dark, draw pale, away mid, on the match page; club colours never fill the split bar; lists of games use the `Coupon`'s figures instead). `src/components/football/ClubFixtures.tsx` lists a club's played and remaining fixtures on its page.
-- **The reader's clock**: a Liga page is exported once per forecast, so what changes with time is read in the browser. `ClockSwitch` / `useClockReached` (`src/components/football/ClockSwitch.tsx`) swap a line once an instant has passed, using `clockValue`, `roundPlayedAt`, `matchStartedLine`, `roundPlayedLine` and `forecastStatusLinePlayed` from `football-status.ts` ("Jogo começou · previsão de 25 set.", "Jornada 8 jogada, nova previsão em preparação"). Every Liga hero's status comes from one helper, `forecastStatus` ("Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados · …"), with one vocabulary for a forecast published mid-round. The server render, and the first client render, are always the published state; the clock is read only after mount, and re-read every minute. `football-status.ts` owns the instants, so the hub, the club pages and the match pages turn stale together; the homepage's Liga instrument (`LigaInstrument`) states the forecast's own date and time and lets its `Coupon` rows turn with `kickoffSteps`, so it holds no round rule of its own. The helpers: `nextRoundTiming` (used by the hub, the club and match pages; the round the next forecast waits for: the round in progress when the forecast came out mid-round, else the next; its kickoffs, start, `playedAt`, and the postponed leftovers it also prices), `roundPlayedAt` (the last kickoff plus `ROUND_SETTLE_MS`, two hours), `kickoffSteps` / `matchPlayedLine` (a game reads "Jogo começou" at kickoff and "Jogo disputado · previsão de …" two hours later), and `forecastAsOf` ("na previsão de 25 set.", what "agora" becomes once the forecast is out of date). A postponed game ("jogo em atraso") says its new forecast comes "com a próxima atualização", never "depois da jornada". A game of the forecast's own round is also postponed when its confirmed slot (kickoff plus `ROUND_SETTLE_MS`) had passed without a result when the forecast was made (`slotPassedBeforeForecast`; Estoril–Marítimo, jornada 11, 8 November 2026, read "Jogo disputado" and its round "jogada, nova previsão em preparação" for weeks): the loaders (`loadUpcomingFixtures`, `listSupportedFixtures`, `clubFixtureRows`) then mark it `postponed` and drop the old slot, the round counts as over ("com 8 dos 9 jogos da jornada 11 disputados e um adiado") and the next forecast waits for the next round. An unconfirmed kickoff is a placeholder and proves nothing.
+- **The reader's clock**: a Liga page is exported once per forecast, so what changes with time is read in the browser. `ClockSwitch` / `useClockReached` (`src/components/football/ClockSwitch.tsx`) swap a line once an instant has passed, using `clockValue`, `roundPlayedAt`, `matchStartedLine`, `roundPlayedLine` and `forecastStatusLinePlayed` from `football-status.ts` ("Jogo começou · previsão de 25 set.", "Jornada 8 jogada, nova previsão em preparação"). Every Liga hero's status comes from one helper, `forecastStatus` ("Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados · …"), with one vocabulary for a forecast published mid-round. The server render, and the first client render, are always the published state; the clock is read only after mount, and re-read every minute. `football-status.ts` owns the instants, so the hub, the club pages and the match pages turn stale together; the homepage's Liga block (`LigaBlock`) states the forecast with the same helper and lets its next game turn with `kickoffSteps`, so it holds no round rule of its own. The helpers: `nextRoundTiming` (used by the hub, the club and match pages; the round the next forecast waits for: the round in progress when the forecast came out mid-round, else the next; its kickoffs, start, `playedAt`, and the postponed leftovers it also prices), `roundPlayedAt` (the last kickoff plus `ROUND_SETTLE_MS`, two hours), `kickoffSteps` / `matchPlayedLine` (a game reads "Jogo começou" at kickoff and "Jogo disputado · previsão de …" two hours later), and `forecastAsOf` ("na previsão de 25 set.", what "agora" becomes once the forecast is out of date). A postponed game ("jogo em atraso") says its new forecast comes "com a próxima atualização", never "depois da jornada". A game of the forecast's own round is also postponed when its confirmed slot (kickoff plus `ROUND_SETTLE_MS`) had passed without a result when the forecast was made (`slotPassedBeforeForecast`; Estoril–Marítimo, jornada 11, 8 November 2026, read "Jogo disputado" and its round "jogada, nova previsão em preparação" for weeks): the loaders (`loadUpcomingFixtures`, `listSupportedFixtures`, `clubFixtureRows`) then mark it `postponed` and drop the old slot, the round counts as over ("com 8 dos 9 jogos da jornada 11 disputados e um adiado") and the next forecast waits for the next round. An unconfirmed kickoff is a placeholder and proves nothing.
 - **Scenarios** (`src/lib/football-scenarios.ts`, behind the club page's scenario builder, "Outros jogos que pesam" and final duel, and the match page's impact panel): each club page keeps one frame (`clubFrame`: title or relegation, never "permanência" for the same thing); the rival list uses that frame and a 3 pp floor (`RIVAL_GAME_MIN_SWING`) and never the club's own games; the builder marks the decisive games itself (or says none stands out); the impact panel draws its what-ifs hollow; the final-duel bins carry a tie bar (`duelBins`), and `samplingMargin` states the simulation margin, in one plain sentence, beside a share.
 - **The prediction game's record** (`src/lib/utils/prediction-game-record.ts`): `frozenBeforePreviousRoundEnded` lists the rounds whose odds were frozen before the previous round's last game (2026-27: matchdays 3, 5, 6 and 7), `roundsWithoutSource` the rounds whose games carry no `probs_source`, `earlyLocks` the postponed games that closed with their round (found by a kickoff after the next round began, since the producer rewrites a played game's `locks_at` to its real kickoff), and `roundLockAt` the instant a round closes in the game (its earliest lock); `/desporto/liga/dados` names both kinds of round and `/jogo-previsoes` the frozen ones. The dates in the files: an `mdNN.json` `timestamp` is its last regeneration, not its first publication; its `next_matchday` may differ from the game's record (md01, md03, md04 and md08 to md10 in 2026-27, md09 by 1.45 pp: a file regenerated after the next round was frozen) and may list only part of the round, which `/desporto/liga/dados` states, read from the files by `src/lib/football-next-matchday.ts`; and `game_fixtures.json` (its `published_at`, its frozen odds) is the record that counts.
 - **One percentage rule** for every football figure: `formatPercent` / `formatPp` in `football-format.ts` (whole numbers from 10%, one decimal below, `<0,1%` and `>99%` at the ends so nothing non-zero reads 0% and nothing short of certain reads 100%, U+2212 for minus, pp for changes), grouped four-digit counts, and `matchLabel(home, away)` with an en dash ("Benfica – Vitória"). No `Math.round(p * 100)` in new code. Posteriors (`p_above_replacement`, `p_above_average`) go through `formatPosterior`, so 1.0 prints ">99%" and 0 "<0,1%"; `formatPercent`'s "100%" and "0%" are for exact shares of simulations only. Probability table twins (title race, relegation) list matchdays newest first, while the charts stay oldest first.
@@ -820,7 +817,7 @@ test pins a value.
   line for parties of 20 seats or more, the change since 2025, the vote share), the three latest polls as published, who can
   govern without Chega (`ParliamentBar` and the sums; the sums with Chega folded under "E com o Chega?", owner: a coalition with
   Chega is close to impossible, so they never lead), the method folded at `#metodo`. That block is
-  `GovernBlock` (`src/components/nowcast/GovernBlock.tsx`), shared with the homepage hero; its heading and its
+  `GovernBlock` (`src/components/nowcast/GovernBlock.tsx`); its heading and its
   rows are decided by the same figures, the estimated seats the rows print (`governSums` in
   `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
 - **Sondagens**: the trend since 2025 with every poll as a dot, how each pollster compares with the estimate, every poll.
@@ -830,7 +827,7 @@ test pins a value.
 - **El País-style charts** (owner's pick, 26 Nov 2026, after Kiko Llaneras's election thread; on 4 December 2026 the owner
   judged them over-indexed on El País, and the seat columns, `SeatBars`, were removed: they printed each figure at the top
   of its range and drew the margin in the party's pale colour, a second language beside the yellow band. Seats lead the
-  Resumo page and the homepage hero as `SeatTable`, every margin on one ruler. Do not bring the columns back):
+  Resumo page as `SeatTable`, and the homepage hero prints the same seats, every margin on one ruler. Do not bring the columns back):
   - **Poll line ends** print the page's own vote shares (`PollingChart` `endValues`), so the chart and the figures agree.
   - **`LeadHistogram`** (Deputados): every simulation by the leader's lead over the runner-up in votes, coloured by who
     wins most seats, with the shares in a legend above. It needs each seat draw's national vote shares, which the export
@@ -847,8 +844,8 @@ test pins a value.
   never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
   frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
   contested seat in each district, as in the owner's mock of 26 Nov 2026).
-- The homepage leads with it (`NowcastHero`, see "Homepage"), with the Resumo page's headline, standfirst and seat
-  table (`nowcastOverview`, `src/lib/nowcast-overview.ts`, read by both).
+- The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
+  (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one forest ink on every cell, the red and blue ramps capped where it still reaches 4.5:1, `election-heatmap.test.ts` sweeps them)

@@ -13,6 +13,8 @@ export interface IntervalBandProps {
   now?: number | null;
   /** The outcome, once known: an ink marker on the band. */
   result?: number | null;
+  /** One possible value the reader is looking at: a hollow square, since it has not happened. */
+  pick?: number | null;
   /** A dashed reference line (zero, a threshold). */
   reference?: number | null;
   /** A de-emphasised band (mid-table rows). */
@@ -28,13 +30,14 @@ export interface IntervalBandProps {
  * renders on the server and scales with its column. Yellow means this and
  * nothing else on the site.
  */
-export function IntervalBand({ lo, md, hi, min, max, now = null, result = null, reference = null, low = false, label, className = '' }: IntervalBandProps) {
+export function IntervalBand({ lo, md, hi, min, max, now = null, result = null, pick = null, reference = null, low = false, label, className = '' }: IntervalBandProps) {
   const style = {
     '--lo': onScale(lo, min, max),
     '--hi': onScale(hi, min, max),
     '--md': onScale(md, min, max),
     ...(now != null ? { '--now': onScale(now, min, max) } : {}),
     ...(result != null ? { '--res': onScale(result, min, max) } : {}),
+    ...(pick != null ? { '--pick': onScale(pick, min, max) } : {}),
     ...(reference != null ? { '--ref': onScale(reference, min, max) } : {}),
   } as CSSProperties;
   return (
@@ -50,6 +53,7 @@ export function IntervalBand({ lo, md, hi, min, max, now = null, result = null, 
       <b />
       <i />
       {result != null && <u />}
+      {pick != null && <em />}
     </span>
   );
 }

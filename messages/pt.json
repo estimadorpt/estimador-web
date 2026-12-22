@@ -275,13 +275,6 @@
     }
   },
   "home": {
-    "populationKicker": "População sintética",
-    "populationTitle": "As {parishes} freguesias dos Censos 2021, uma a uma",
-    "populationText": "<b>{persons} pessoas</b> e <b>{households} agregados privados</b>, gerados por um modelo a partir das tabelas do INE. Cada freguesia responde às mesmas {questions} perguntas, com a sua dimensão e o seu erro.",
-    "populationSearchLabel": "Procura a tua freguesia",
-    "populationGame": "Jogar a Freguesia misteriosa de hoje",
-    "populationData": "Dados abertos e download",
-    "populationStatus": "datada de {date}",
     "footballUnavailable": "As previsões da Liga chegam com a próxima jornada publicada.",
     "economyKicker": "Economia",
     "economyTitlePaused": "Inflação mais baixa não quer dizer preços mais baixos",
@@ -308,10 +301,8 @@
     "electionsUncertainty": "Cada estimativa traz o seu intervalo de credibilidade.",
     "electionsForecastAsOf": "previsão de {date}",
     "electionsLeadRunoffLabel": "2.ª volta a {date}, dos votos válidos. {interval}.",
-    "moreMethodology": "Metodologia de cada secção",
     "moreArticle": "Última análise",
-    "electionsForecastRunoff": "previsão de {date} para a 2.ª volta",
-    "aboutLink": "Sobre o projeto"
+    "electionsForecastRunoff": "previsão de {date} para a 2.ª volta"
   },
   "sections": {
     "ligaPortugal": "Liga Portugal",

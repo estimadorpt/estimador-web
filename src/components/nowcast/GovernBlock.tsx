@@ -8,8 +8,7 @@ import { SumRow } from './parts';
 
 /**
  * Who could govern without Chega: the heading, the 230 seats as one bar and the sums against
- * 116 (`governSums`, which decides the heading and the rows from the same seats). One block
- * for the Resumo page and the homepage hero, so the two cannot drift.
+ * 116 (`governSums`, which decides the heading and the rows from the same seats).
  */
 export function GovernBlock({ nowcast, locale, heading: Heading, headingId, headingClassName, children }: {
   nowcast: AvailableNowcast;

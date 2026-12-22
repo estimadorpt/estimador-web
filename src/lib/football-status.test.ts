@@ -79,7 +79,7 @@ describe('a forecast published mid-round (md08: 7 of 9 games played)', () => {
     );
   });
 
-  it('says the same as the homepage instrument about what the forecast had seen', () => {
+  it('says the same as the homepage block about what the forecast had seen', () => {
     expect(forecastCoverage(forecastStatusInput(md08, upcoming), 'pt')).toBe('com 7 dos 9 jogos da jornada 8 disputados');
   });
 

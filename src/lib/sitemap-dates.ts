@@ -20,7 +20,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/metodologia': '2026-10-06',
   '/desporto/liga/metodologia': '2026-10-06',
   '/eleicoes/metodologia': ELECTION_METHODOLOGY_REVISED,
-  '/privacidade': '2026-10-11',
+  '/privacidade': '2026-12-22',
   '/sobre': '2026-11-23',
   // The reconstituted forecasts were labelled on 6 October; the review data is of 10 August.
   '/desporto/liga/2025-26': '2026-10-06',
@@ -29,7 +29,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/populacao/metodologia': '2026-12-15',
   '/populacao/qualidade': '2026-12-15',
   '/populacao/dados': '2026-12-15',
-  '/eleicoes/arquivo': '2026-10-06',
+  '/eleicoes/arquivo': '2026-12-22',
   // The seat simulator moved to its own page; the archive kept the last seats and a link.
   '/eleicoes/legislativas': '2026-12-04',
   '/eleicoes/simulador': '2026-12-04',

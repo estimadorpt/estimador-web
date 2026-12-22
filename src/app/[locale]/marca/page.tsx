@@ -196,8 +196,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §2 The reading rule */}
           <Chapter id="regra" n={chapterNumber('regra')} title={chapterTitle('regra', pt)}
             lede={pt
-              ? 'Três marcas, e só três, para tudo o que o site mede. Estão impressas no topo da página inicial e no rodapé, e em versão curta debaixo de qualquer gráfico que as use.'
-              : 'Three marks, and only three, for everything the site measures. They are printed at the top of the homepage and in the footer, and in short form under any chart that uses them.'}>
+              ? 'Três marcas, e só três, para tudo o que o site mede. Estão impressas no rodapé, e em versão curta debaixo de qualquer gráfico que as use.'
+              : 'Three marks, and only three, for everything the site measures. They are printed in the footer, and in short form under any chart that uses them.'}>
             <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
               <Specimen name={pt ? 'Quadrado preto' : 'Black square'} code="<NowGlyph />, IntervalBand now">
                 <p className="flex items-center gap-3 text-[15px]"><span className="inline-block size-4 bg-ink" aria-hidden="true" />{pt ? 'O que já aconteceu.' : 'What has already happened.'}</p>
@@ -212,7 +212,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <p className="mt-2 text-[13px] leading-[19px] text-graphite">{pt ? 'Uma corrida do modelo, sem margem. Todo o número da população sintética o leva, antes do primeiro valor.' : 'One model run, no margin. Every synthetic-population figure carries it, before the first value.'}</p>
               </Specimen>
             </div>
-            <Part title={pt ? 'A legenda' : 'The legend'} note={pt ? 'Completa no topo da página inicial e no rodapé; curta debaixo de um gráfico, só com as marcas que ele usa.' : 'In full at the top of the homepage and in the footer; short under a chart, with only the marks it uses.'}>
+            <Part title={pt ? 'A legenda' : 'The legend'} note={pt ? 'Completa no rodapé; curta debaixo de um gráfico, só com as marcas que ele usa.' : 'In full in the footer; short under a chart, with only the marks it uses.'}>
               <div className="grid gap-3 text-[13px] text-graphite">
                 <ReadingRule locale={locale} />
                 <ReadingRule locale={locale} variant="short" marks={['now', 'band']} />
@@ -507,14 +507,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) para tudo. Uma coluna mais estreita é uma medida alinhada à esquerda dentro dele, nunca uma segunda caixa centrada.</>,
               'Filetes: 1 px border-rule entre instrumentos, border-grid entre linhas de tabela, 1 px border-ink sob a cabeça de um instrumento ou de uma tabela, 2 px de tinta por cima do rodapé.',
               'Pontos de quebra: sm 640, md 768, lg 1024, xl 1280. O contentor para nos 1280 px, por isso nada se reorganiza acima disso: num ecrã largo a página ganha margens, não colunas.',
-              'Página inicial: abre com a estimativa das próximas legislativas a toda a largura (a conclusão a 34/46 e, a partir de lg, 56 px, o único sítio onde passa dos 46; os deputados em três quintos e quem pode governar ao lado). Por baixo, a Liga em dois terços e a população no último terço a partir de lg; empilhados abaixo.',
+              'Página inicial: abre com a estimativa das próximas legislativas a toda a largura (a conclusão, os cem resultados possíveis e, ao lado a partir dos 900 px, os deputados). Por baixo, a freguesia, a Liga e o jogo do dia: três colunas a partir dos 1120 px, duas a partir dos 900, uma abaixo. Cada modelo tem a sua forma, e nenhuma se repete.',
               'Alvos de toque com 44 px pelo menos (min-h-11); campos de formulário com 44 a 48 px, etiqueta visível e 16 px de letra abaixo de 640 px.',
               'scroll-padding-top de 5rem no html, para as âncoras não ficarem debaixo do cabeçalho.',
             ] : [
               <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) for everything. A narrower column is a left-aligned measure inside it, never a second centred box.</>,
               'Rules: 1px border-rule between instruments, border-grid between table rows, 1px border-ink under an instrument’s or a table’s head, 2px of ink above the footer.',
               'Breakpoints: sm 640, md 768, lg 1024, xl 1280. The container stops at 1280px, so nothing rearranges above it: a wide screen gains margins, not columns.',
-              'Homepage: it opens with the estimate for the next parliamentary election at full width (the finding at 34/46 and, from lg, 56px, the one place it goes past 46; the seats in three fifths and who could govern beside them). Under it, the Liga in two thirds and the population in the last third from lg; stacked below.',
+              'Homepage: it opens with the estimate for the next parliamentary election at full width (the finding, the hundred possible results and, beside them from 900px, the seats). Under it, the parish, the Liga and the daily game: three columns from 1120px, two from 900, one below. Each model has its own form, and none is repeated.',
               'Tap targets at least 44px (min-h-11); form fields 44 to 48px, with a visible label and 16px type below 640px.',
               'scroll-padding-top of 5rem on html, so anchors do not land under the header.',
             ]} />

@@ -24,7 +24,7 @@ export interface ForecastStatusInput {
  * What the forecast had seen, in the one vocabulary every Liga page uses:
  * "depois da jornada 7" once a round is complete, "com 7 dos 9 jogos da
  * jornada 8 disputados" when it came out mid-round (the homepage's Liga
- * instrument says it the same way). "Durante a jornada 8" and "depois da
+ * block says it the same way). "Durante a jornada 8" and "depois da
  * jornada 8" named one state on two pages, and "Durante a jornada 8 · …
  * jornada 8 jogada" contradicted itself once the round was over (review,
  * October 2026).

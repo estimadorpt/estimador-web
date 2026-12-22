@@ -1,8 +1,7 @@
 /**
- * The nowcast's overview, read once for the two places that print it: the Resumo page
- * (`/eleicoes/proximas-legislativas`) and the homepage hero. Both show the same headline,
- * standfirst, seat rows and source line, so the homepage can never say something the
- * page it links to does not.
+ * The nowcast's overview for the Resumo page (`/eleicoes/proximas-legislativas`): the
+ * headline, the standfirst, the seat rows and the source line. The homepage hero reads its
+ * seat rows from here too, so it never prints a seat the page it links to does not.
  */
 import { PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
 import { majorityThreshold } from '@/lib/config/blocs';

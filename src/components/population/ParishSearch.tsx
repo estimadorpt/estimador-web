@@ -14,6 +14,7 @@ import {
   regionSlug,
   searchPlaces,
   type MunicipalityHit,
+  type Parish,
   type PlaceHit,
   type PlaceIndex,
 } from '@/lib/population/places';
@@ -27,6 +28,8 @@ interface ParishSearchProps {
   /** Offer "use my location" (computed on the device, nothing is sent). */
   withLocation?: boolean;
   disabled?: boolean;
+  /** Called with the chosen parish instead of opening its page. A município still opens its list. */
+  onChoose?: (parish: Parish) => void;
   className?: string;
   inputClassName?: string;
 }
@@ -44,7 +47,7 @@ function municipalityHref(municipality: MunicipalityHit, locale: string): string
  * and then its parishes. The place list (every parish) is fetched when the
  * field is first focused, not with the page.
  */
-export function ParishSearch({ locale, label, placeholder, withLocation, disabled, className = '', inputClassName = '' }: ParishSearchProps) {
+export function ParishSearch({ locale, label, placeholder, withLocation, disabled, onChoose, className = '', inputClassName = '' }: ParishSearchProps) {
   const id = useId();
   const listId = `${id}-list`;
   const [index, setIndex] = useState<PlaceIndex | null>(null);
@@ -118,6 +121,10 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
       return;
     }
     setQuery('');
+    if (onChoose) {
+      onChoose(hit.parish);
+      return;
+    }
     window.location.assign(parishHref(hit.parish.code, locale));
   };
 
