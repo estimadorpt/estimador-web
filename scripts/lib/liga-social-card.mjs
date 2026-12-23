@@ -1,6 +1,6 @@
 /**
  * The Liga Portugal matchday post image, shared by generate-social-images.mjs
- * (writes the PNG) and social-post.mjs (attaches it to the post).
+ * (writes the PNG) and social.mts (attaches it to the post).
  */
 
 import fs from 'node:fs';
@@ -8,9 +8,18 @@ import path from 'node:path';
 import { h, renderCard, ROOT_DIR, COLOR, formatPercent, formatCount, formatReadingTime } from './og-render.mjs';
 import { shell, headline, probBar, label, CARD_WIDTH } from './og-cards.mjs';
 import { teamName, teamColor, titleFinding, titleSeasons } from './football-brand.mjs';
-import { formatPp } from './social-posts.mjs';
 
 export const CARD_HEIGHT = 675;
+
+/** A change in percentage points as the site prints it (formatPp): one decimal under 10 pp, U+2212 for minus. */
+export function formatPp(delta, locale = 'pt') {
+  const pp = delta * 100;
+  const abs = Math.abs(pp);
+  if (abs < 0.05) return '0 pp';
+  const digits = abs < 9.95 ? 1 : 0;
+  const text = abs.toFixed(digits).replace('.', locale === 'en' ? '.' : ',');
+  return `${pp > 0 ? '+' : '\u2212'}${text} pp`;
+}
 const CONTENDER_THRESHOLD = 0.0005;
 
 export function seasonDir() {

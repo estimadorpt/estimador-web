@@ -61,6 +61,7 @@
     "satori": "^0.33.4",
     "sharp": "^0.35.4",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "tw-animate-css": "^1.3.7",
     "typescript": "^5",
     "vitest": "^4.1.10"

@@ -1,0 +1,423 @@
+#!/usr/bin/env -S npx tsx
+/**
+ * The social scheduler: reads what the site publishes, decides which posts are
+ * due (src/lib/social), keeps the record in GitHub issues labelled `social`
+ * and posts to Bluesky and X. Run hourly by .github/workflows/social.yml.
+ *
+ *   npx tsx scripts/social.mts [--at 2026-12-24T09:00:00Z] [--out dir] [--no-live-check]
+ *       Dry run: the posts the data make now, their texts and what the
+ *       scheduler would do. Reads the ledger only when GITHUB_TOKEN is set.
+ *   npx tsx scripts/social.mts --tick
+ *       The same, then does it: drafts, redrafts, drops and posts.
+ *
+ * Env: GITHUB_TOKEN, GITHUB_REPOSITORY (owner/name), SOCIAL_MODE
+ * (off|approve|veto|auto), SOCIAL_APPROVER (default bernardocaldas),
+ * SOCIAL_RUN_URL (the workflow run, where the cards are attached), and the
+ * networks' secrets (scripts/lib/social-networks.mjs).
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
+import { loadLigaData, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
+import { nowcastOverview } from '@/lib/nowcast-overview';
+import { pollOutlet } from '@/lib/nowcast-polls';
+import { afterRoundPost, duelPosts } from '@/lib/social/liga';
+import { nowcastPost } from '@/lib/social/nowcast';
+import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
+import { readNetworkRecord, postingLine } from '@/lib/social/record';
+import { parseMode, plan, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
+import type { LigaPrediction } from '@/types/football';
+import { loadForecast, renderMatchdayCard, CARD_HEIGHT as LIGA_CARD_HEIGHT } from './lib/liga-social-card.mjs';
+import { renderNowcastCard, NOWCAST_CARD_HEIGHT } from './lib/nowcast-social-card.mjs';
+import { CARD_WIDTH } from './lib/og-cards.mjs';
+import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
+
+/** The mode when the SOCIAL_MODE variable is not set. */
+// Approve until the owner chooses otherwise (repository variable SOCIAL_MODE=veto or auto).
+const DEFAULT_MODE: SocialMode = 'approve';
+const SITE = 'https://estimador.pt';
+const LABEL = 'social';
+const MARKER = /<!-- social-post: (\{.*\}) -->\s*$/;
+const BOT = 'github-actions[bot]';
+/** The freshness check's issue (.github/workflows/site-freshness.yml): while it is open, nothing is drafted or posted. */
+const STALE_ALERT_TITLE = 'estimador.pt has stopped updating';
+/** Bluesky refuses a blob near 1 MB: the card goes at 1200 px wide when the 2× one is larger. */
+const BLUESKY_MAX_BYTES = 950_000;
+
+const args = process.argv.slice(2);
+const arg = (name: string) => { const i = args.indexOf(name); return i === -1 ? null : args[i + 1]; };
+const has = (name: string) => args.includes(name);
+const tick = has('--tick');
+const now = arg('--at') ? Date.parse(arg('--at')!) : Date.now();
+const mode = parseMode(process.env.SOCIAL_MODE, DEFAULT_MODE);
+const approver = process.env.SOCIAL_APPROVER || 'bernardocaldas';
+const lisbon = (ms: number) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+
+/* ------------------------------------------------------------- GitHub --- */
+
+async function github(method: string, route: string, body?: unknown) {
+  const response = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${route}`, {
+    method,
+    headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!response.ok) throw new Error(`GitHub ${method} ${route}: ${response.status} ${await response.text()}`);
+  return response.status === 204 ? null : response.json();
+}
+
+interface Issue {
+  number: number;
+  title: string;
+  body: string | null;
+  state: 'open' | 'closed';
+  state_reason: string | null;
+  closed_at: string | null;
+  labels: Array<{ name: string }>;
+  user: { login: string } | null;
+  pull_request?: unknown;
+}
+
+async function socialIssues(): Promise<Issue[]> {
+  const all: Issue[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const issues = await github('GET', `/issues?labels=${LABEL}&state=all&per_page=100&page=${page}`) as Issue[];
+    all.push(...issues.filter(i => !i.pull_request));
+    if (issues.length < 100) break;
+    if (page === 10) console.log('The social ledger has over 1 000 issues; only the newest 1 000 are read.');
+  }
+  return all;
+}
+
+/**
+ * The ledger, from the issues this workflow opened (its marker, author and
+ * title must agree). A closed issue labelled `posted` went out; one labelled
+ * `dropped` was closed here; any other closed one was stopped by a person.
+ */
+function readLedger(issues: Issue[]): LedgerEntry[] {
+  const entries: LedgerEntry[] = [];
+  for (const issue of issues) {
+    // The marker is the body's last line, written here; a hand-edited one that no longer parses is skipped.
+    const match = MARKER.exec((issue.body ?? '').trimEnd());
+    if (!match || issue.user?.login !== BOT) continue;
+    let marker;
+    try { marker = JSON.parse(match[1]); } catch { console.log(`#${issue.number}: its marker does not parse; skipped.`); continue; }
+    if (issue.title !== `Social post: ${marker.id}`) continue;
+    const labels = new Set(issue.labels.map(l => l.name));
+    const scheduled = marker.v === 2;
+    entries.push({
+      number: issue.number,
+      id: marker.id,
+      scheduled,
+      open: issue.state === 'open',
+      outcome: issue.state === 'open' ? undefined : labels.has('posted') ? 'posted' : labels.has('dropped') ? 'dropped' : 'stopped',
+      postedAt: labels.has('posted') && issue.closed_at ? Date.parse(issue.closed_at) : undefined,
+      hash: marker.hash,
+      postAt: typeof marker.postAt === 'string' ? Date.parse(marker.postAt) : undefined,
+      expiresAt: typeof marker.expiresAt === 'string' ? Date.parse(marker.expiresAt) : undefined,
+      kind: marker.kind,
+      keys: Array.isArray(marker.keys) ? marker.keys : [],
+      hold: labels.has('hold'),
+      approved: labels.has('approved'),
+    });
+  }
+  return entries;
+}
+
+/** Whether the `approved` label on an issue was last added by the approver. */
+async function approvedByApprover(issueNumber: number): Promise<boolean> {
+  type Event = { event: string; label?: { name: string }; actor?: { login: string } };
+  const events: Event[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const batch = await github('GET', `/issues/${issueNumber}/events?per_page=100&page=${page}`) as Event[];
+    events.push(...batch);
+    if (batch.length < 100) break;
+  }
+  const last = events.filter(e => e.event === 'labeled' && e.label?.name === 'approved').at(-1);
+  return last?.actor?.login === approver;
+}
+
+async function staleAlertOpen(): Promise<boolean> {
+  for (let page = 1; page <= 10; page++) {
+    const issues = await github('GET', `/issues?state=open&per_page=100&page=${page}`) as Issue[];
+    if (issues.some(i => i.title === STALE_ALERT_TITLE)) return true;
+    if (issues.length < 100) return false;
+  }
+  return false;
+}
+
+/* --------------------------------------------------------------- data --- */
+
+/** A file as the live site serves it, or null when the site does not answer. */
+async function liveJson(sitePath: string) {
+  if (has('--no-live-check')) return undefined;
+  try {
+    const response = await fetch(`${SITE}${sitePath}`, { signal: AbortSignal.timeout(20_000), headers: { 'cache-control': 'no-cache' } });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+function previousForecast(dir: string, matchday: number): LigaPrediction | null {
+  const files = fs.readdirSync(dir).map(f => /^md(\d+)\.json$/.exec(f)).filter(Boolean).map(m => Number(m![1])).filter(n => n < matchday).sort((a, b) => a - b);
+  const md = files.at(-1);
+  return md === undefined ? null : JSON.parse(fs.readFileSync(path.join(dir, `md${String(md).padStart(2, '0')}.json`), 'utf8'));
+}
+
+/** The posts the data make now, by kind, and the kinds whose data matched the live site. */
+async function candidates(handledPolls: Set<string>): Promise<{ posts: SocialPost[]; evaluated: Set<string>; notes: string[] }> {
+  const posts: SocialPost[] = [];
+  const evaluated = new Set<string>();
+  const notes: string[] = [];
+
+  const liga = await loadLigaData();
+  if (liga.prediction) {
+    const prediction = liga.prediction as LigaPrediction;
+    const file = `md${String(liga.matchday).padStart(2, '0')}.json`;
+    const live = await liveJson(`/data/football/liga-${prediction.season}/${file}`);
+    if (live === undefined || live?.timestamp === prediction.timestamp) {
+      const upcoming = await loadUpcomingFixtures();
+      const dir = path.join(process.cwd(), 'public', 'data', 'football', `liga-${prediction.season}`);
+      const round = afterRoundPost({ prediction, previous: previousForecast(dir, prediction.matchday), upcoming });
+      if (round) posts.push(round);
+      posts.push(...duelPosts({ prediction, upcoming }));
+      evaluated.add('liga-round').add('liga-duel');
+    } else {
+      notes.push(`Liga: the live site serves ${file} of ${live?.timestamp ?? '(no answer)'}, this checkout ${prediction.timestamp}; Liga waits for the deploy.`);
+    }
+  }
+
+  const nowcast = await loadLegislativeNowcast();
+  if (nowcast.available) {
+    const live = await liveJson('/data/elections/legislative-nowcast/nowcast.json');
+    if (live === undefined || live?.run?.id === nowcast.file.run.id) {
+      const overview = nowcastOverview(nowcast, 'pt');
+      const post = nowcastPost({ file: nowcast.file, overview, handled: handledPolls, outletOf: url => pollOutlet(url)?.pt ?? null });
+      if (post) posts.push(post);
+      evaluated.add('nowcast');
+    } else {
+      notes.push(`Nowcast: the live site serves run ${live?.run?.id ?? '(no answer)'}, this checkout ${nowcast.file.run.id}; the nowcast waits for the deploy.`);
+    }
+  }
+  // Nothing past its time, nothing a network cannot take.
+  return { posts: posts.filter(p => now < Date.parse(p.expiresAt)), evaluated, notes };
+}
+
+/* -------------------------------------------------------------- cards --- */
+
+async function renderPostCard(post: SocialPost, scale = 2): Promise<{ png: Buffer; aspect: { width: number; height: number } } | null> {
+  if (!post.card) return null;
+  if (post.card.kind === 'liga') {
+    const { matchday } = post.card.data as { matchday: number };
+    return { png: await renderMatchdayCard(loadForecast(matchday), { scale }), aspect: { width: CARD_WIDTH, height: LIGA_CARD_HEIGHT } };
+  }
+  return { png: await renderNowcastCard(post.card.data, { scale }), aspect: { width: CARD_WIDTH, height: NOWCAST_CARD_HEIGHT } };
+}
+
+/* -------------------------------------------------------------- texts --- */
+
+function marker(post: SocialPost, hash: string, postAt: number) {
+  return JSON.stringify({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys });
+}
+
+function issueBody(post: SocialPost, hash: string, postAt: number): string {
+  const when = mode === 'approve'
+    ? `**Ready from ${lisbon(postAt)} (Lisbon).** Add the \`approved\` label to post it to Bluesky and X; close the issue to drop it.`
+    : `**Goes out ${lisbon(postAt)} (Lisbon)** to Bluesky and X, unless you close this issue or add the \`hold\` label.`;
+  const card = post.card
+    ? `The card is in the artifacts of the run that drafted this${process.env.SOCIAL_RUN_URL ? ` (${process.env.SOCIAL_RUN_URL})` : ''}; to see it here: \`npx tsx scripts/social.mts --out social-out\`.`
+    : 'No card: the networks show the linked page\'s own preview.';
+  return [
+    when,
+    '',
+    `Why: ${post.why} It stops being timely at ${lisbon(Date.parse(post.expiresAt))}; if it has not gone out by then it is dropped.`,
+    '',
+    '**Bluesky**', '```text', fitTo('bluesky', post), '```',
+    '**X**', '```text', fitTo('x', post), '```',
+    '**Full text** (LinkedIn or anywhere by hand)', '```text', fullText(post), '```',
+    `${card} Alt text: ${post.alt}`,
+    '',
+    `<!-- social-post: ${marker(post, hash, postAt)} -->`,
+  ].join('\n');
+}
+
+/* ------------------------------------------------------------ actions --- */
+
+async function closeEntry(entry: LedgerEntry, why: string) {
+  await github('POST', `/issues/${entry.number}/comments`, { body: why });
+  await github('POST', `/issues/${entry.number}/labels`, { labels: ['dropped'] });
+  await github('PATCH', `/issues/${entry.number}`, { state: 'closed', state_reason: 'not_planned' });
+}
+
+/**
+ * What earlier runs did on this issue, from its own comments: the networks it
+ * went out to, and the ones a run started posting to without recording how it ended.
+ */
+async function networkRecord(issueNumber: number) {
+  const comments: Array<{ body?: string; user?: { login: string } | null }> = [];
+  for (let page = 1; page <= 10; page++) {
+    const batch = await github('GET', `/issues/${issueNumber}/comments?per_page=100&page=${page}`) as typeof comments;
+    // Only this workflow's own comments count.
+    comments.push(...batch.filter(c => c.user?.login === BOT));
+    if (batch.length < 100) break;
+  }
+  return readNetworkRecord(comments.map(c => c.body ?? ''));
+}
+
+async function publish(entry: LedgerEntry, post: SocialPost) {
+  // Read the issue again: a `hold` or a close in the last hour may not have had a run of its own
+  // (GitHub keeps one pending run per concurrency group).
+  const fresh = await github('GET', `/issues/${entry.number}`) as Issue;
+  if (fresh.state !== 'open' || fresh.labels.some(l => l.name === 'hold') || (mode === 'approve' && !fresh.labels.some(l => l.name === 'approved'))) {
+    console.log(`#${entry.number} changed since the ledger was read (closed, on hold or not approved); not posted.`);
+    return;
+  }
+  const { done, unknown } = await networkRecord(entry.number);
+  if (unknown.size > 0) {
+    // A run died between a network call and its record: posting again could post twice.
+    await github('POST', `/issues/${entry.number}/comments`, { body: `An earlier run started posting to ${[...unknown].join(' and ')} and did not record the result. Check the account${unknown.size > 1 ? 's' : ''}; if the post is not there, delete the line "Posting to …" above and remove \`hold\` to try again.` });
+    await github('POST', `/issues/${entry.number}/labels`, { labels: ['hold'] });
+    return;
+  }
+  const card = await renderPostCard(post);
+  const small = card && card.png.length > BLUESKY_MAX_BYTES ? await renderPostCard(post, 1) : card;
+  const networks: Array<[string, () => Promise<{ url?: string; skipped?: string }>]> = [
+    ['Bluesky', () => postToBluesky({ text: fitTo('bluesky', post), png: small?.png ?? null, alt: post.alt, aspect: small?.aspect, link: post.link })],
+    ['X', () => postToX({ text: fitTo('x', post), png: card?.png ?? null, alt: post.alt })],
+  ];
+  const lines: string[] = [];
+  let failed = false;
+  for (const [network, send] of networks) {
+    if (done.has(network)) { lines.push(`- ${network}: already posted, see above`); continue; }
+    try {
+      const configured = network === 'X' ? configuredNetworks().x : configuredNetworks().bluesky;
+      // Recorded before the call, so a run that dies half-way never leads to a second post.
+      if (configured) await github('POST', `/issues/${entry.number}/comments`, { body: postingLine(network as 'Bluesky' | 'X') });
+      const result = await send();
+      const line = result.url ? `- ${network}: ${result.url}` : `- ${network}: skipped, ${result.skipped}`;
+      lines.push(line);
+      // Recorded at once, so a retry after a later failure never posts this network twice.
+      if (result.url) await github('POST', `/issues/${entry.number}/comments`, { body: `Posted:\n${line}` })
+        .catch(error => console.error(`Posted to ${network} but could not record it on #${entry.number}: ${error.message}`));
+    } catch (error) {
+      failed = true;
+      lines.push(`- ${network}: failed, ${(error as Error).message}`);
+    }
+  }
+  if (failed) {
+    // No hourly retries into a failing network: the draft waits on hold for a person.
+    await github('POST', `/issues/${entry.number}/comments`, { body: `Summary:\n${lines.join('\n')}\n\nA network failed, so this draft is now on \`hold\`. Remove the label to try again; networks already posted are skipped.` });
+    await github('POST', `/issues/${entry.number}/labels`, { labels: ['hold'] });
+  } else {
+    await github('POST', `/issues/${entry.number}/comments`, { body: `Summary:\n${lines.join('\n')}` });
+    await github('POST', `/issues/${entry.number}/labels`, { labels: ['posted'] });
+    await github('PATCH', `/issues/${entry.number}`, { state: 'closed', state_reason: 'completed' });
+  }
+  console.log(lines.join('\n'));
+  if (failed) process.exitCode = 1;
+}
+
+const CLOSE_WHY: Record<string, string> = {
+  expired: 'Dropped: the time when this post was news has passed.',
+  superseded: 'Dropped: the data no longer make this post (a newer forecast or estimate replaced it). Whatever the new data make is drafted as a new post, under its own name.',
+  legacy: 'Dropped: drafts are now scheduled per round and per poll (scripts/social.mts), not per forecast file. This draft was made after the first game of its round, so its figures went out of date within the weekend.',
+  'no-slot': 'Dropped: the figures changed and no posting slot was left before the post stopped being timely.',
+};
+
+async function execute(actions: Action[]) {
+  const networks = configuredNetworks();
+  // Until a network has its secrets nothing could go out, so nothing is drafted
+  // either (drafts that could only expire would be noise in the owner's issues);
+  // the old flow's drafts are still closed.
+  const live = Boolean(networks.bluesky || networks.x);
+  if (!live) console.log('No network has its secrets: nothing is drafted or posted (see the plan above).');
+  for (const action of actions) {
+    if (!live && action.type !== 'close') continue;
+    // One failing action (a GitHub call) never stops the others of this run.
+    try {
+      if (action.type === 'create') {
+        const issue = await github('POST', '/issues', {
+          title: `Social post: ${action.post.id}`,
+          body: issueBody(action.post, action.hash, action.postAt),
+          labels: [LABEL],
+          ...(mode === 'auto' ? {} : { assignees: [approver] }),
+        }) as Issue;
+        console.log(`Drafted #${issue.number} ${action.post.id} for ${lisbon(action.postAt)}`);
+      } else if (action.type === 'update') {
+        await github('PATCH', `/issues/${action.entry.number}`, { body: issueBody(action.post, action.hash, action.postAt) });
+        await github('POST', `/issues/${action.entry.number}/comments`, { body: `The figures changed, so the text above is new and the post moved to ${lisbon(action.postAt)} (Lisbon).` });
+        console.log(`Redrafted #${action.entry.number} ${action.post.id} for ${lisbon(action.postAt)}`);
+      } else if (action.type === 'close') {
+        await closeEntry(action.entry, CLOSE_WHY[action.reason]);
+        console.log(`Dropped #${action.entry.number} ${action.entry.id} (${action.reason})`);
+      } else if (action.type === 'publish') {
+        await publish(action.entry, action.post);
+      } else {
+        console.log(`${action.id}: waits, ${action.reason}`);
+      }
+    } catch (error) {
+      console.error(`${action.type} failed: ${(error as Error).message}`);
+      process.exitCode = 1;
+    }
+  }
+}
+
+/* --------------------------------------------------------------- main --- */
+
+async function main() {
+  const withGitHub = Boolean(process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY);
+  if (tick && !withGitHub) throw new Error('--tick needs GITHUB_TOKEN and GITHUB_REPOSITORY');
+  console.log(`Mode: ${mode}. Now: ${lisbon(now)} (Lisbon).`);
+  if (mode === 'off') return;
+  if (withGitHub && await staleAlertOpen()) {
+    console.log(`"${STALE_ALERT_TITLE}" is open: nothing is drafted or posted while the site is stale.`);
+    return;
+  }
+
+  let ledger: LedgerEntry[] = [];
+  if (withGitHub) {
+    ledger = readLedger(await socialIssues());
+    for (const entry of ledger) if (entry.open && entry.approved && mode === 'approve') entry.approved = await approvedByApprover(entry.number);
+  }
+  // Polls a post named, or a person stopped: never posted again.
+  const handled = new Set(ledger.filter(e => e.kind === 'nowcast' && (e.outcome === 'posted' || e.outcome === 'stopped')).flatMap(e => e.keys));
+  const { posts, evaluated, notes } = await candidates(handled);
+  for (const note of notes) console.log(note);
+
+  // A post that cannot fit a network is left out (and logged), never allowed to stop the others.
+  const list: Candidate[] = posts.flatMap(post => {
+    try {
+      return [{ post, hash: postHash(post) }];
+    } catch (error) {
+      console.log(`${post.id}: left out, ${(error as Error).message}`);
+      return [];
+    }
+  });
+  const outDir = arg('--out');
+  for (const { post } of list) {
+    console.log(`\n=== ${post.id} (${post.kind}), from ${lisbon(Date.parse(post.notBefore))} to ${lisbon(Date.parse(post.expiresAt))}\n${post.why}`);
+    console.log(`--- Bluesky\n${fitTo('bluesky', post)}\n--- X\n${fitTo('x', post)}\n--- alt\n${post.alt}`);
+    if (outDir) {
+      const card = await renderPostCard(post);
+      if (card) {
+        fs.mkdirSync(outDir, { recursive: true });
+        fs.writeFileSync(path.join(outDir, `${post.id}.png`), card.png);
+      }
+    }
+  }
+
+  const actions = plan({ candidates: list, ledger, now, mode, evaluated });
+  console.log(`\nPlan (${actions.length}):`);
+  for (const a of actions) {
+    const id = a.type === 'create' ? a.post.id : a.type === 'wait' ? a.id : a.entry.id;
+    const when = a.type === 'create' || a.type === 'update' ? ` for ${lisbon(a.postAt)}` : '';
+    console.log(`- ${a.type} ${id}${when}${a.type === 'close' ? ` (${a.reason})` : a.type === 'wait' ? ` (${a.reason})` : ''}`);
+  }
+  if (tick) await execute(actions);
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
