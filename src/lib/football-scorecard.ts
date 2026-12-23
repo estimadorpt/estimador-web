@@ -55,27 +55,30 @@ export function blockVerdict(block: ScorecardBlock): BlockVerdict {
 
 export function verdictSentence(block: ScorecardBlock, locale: string, tLabel: string): string {
   const pt = locale !== 'en';
+  const limit = SIGNIFICANCE_T === 2
+    ? (pt ? 'duas vezes' : 'twice')
+    : (pt ? `${SIGNIFICANCE_T} vezes` : `${SIGNIFICANCE_T} times`);
   switch (blockVerdict(block)) {
     case 'market_ahead':
       return pt
-        ? `O mercado está à frente, e a diferença passa de duas vezes o erro padrão (t = ${tLabel}).`
-        : `The market is ahead, and the gap is more than twice its standard error (t = ${tLabel}).`;
+        ? `O mercado está à frente. A diferença é de pelo menos ${limit} o erro padrão (t = ${tLabel}).`
+        : `The market is ahead. The gap is at least ${limit} its standard error (t = ${tLabel}).`;
     case 'model_ahead':
       return pt
-        ? `O modelo está à frente, e a diferença passa de duas vezes o erro padrão (t = ${tLabel}).`
-        : `The model is ahead, and the gap is more than twice its standard error (t = ${tLabel}).`;
+        ? `O modelo está à frente. A diferença é de pelo menos ${limit} o erro padrão (t = ${tLabel}).`
+        : `The model is ahead. The gap is at least ${limit} its standard error (t = ${tLabel}).`;
     case 'tie_model_sign':
       return pt
-        ? 'O modelo iguala a linha de fecho: o sinal é favorável, mas dentro do ruído.'
-        : 'The model matches the closing line: the sign favours it, but stays inside the noise.';
+        ? `Empate técnico. O sinal favorece o modelo, mas a diferença fica abaixo de ${limit} o erro padrão (t = ${tLabel}).`
+        : `Statistical tie. The sign favours the model, but the gap is under ${limit} its standard error (t = ${tLabel}).`;
     case 'tie_market_sign':
       return pt
-        ? 'Empate técnico: o sinal favorece o mercado, mas fica dentro do ruído.'
-        : 'A statistical tie: the sign favours the market, but stays inside the noise.';
+        ? `Empate técnico. O sinal favorece o mercado, mas a diferença fica abaixo de ${limit} o erro padrão (t = ${tLabel}).`
+        : `Statistical tie. The sign favours the market, but the gap is under ${limit} its standard error (t = ${tLabel}).`;
     default:
       return pt
-        ? 'A diferença é menor do que o seu próprio erro padrão: indistinguível de zero.'
-        : 'The gap is smaller than its own standard error: indistinguishable from zero.';
+        ? `Empate técnico. A diferença é menor do que o erro padrão (t = ${tLabel}).`
+        : `Statistical tie. The gap is smaller than its standard error (t = ${tLabel}).`;
   }
 }
 
@@ -169,6 +172,6 @@ export function calibrationSentence(
       : `Over ${c.n_seasons} seasons (${range}), the ${nominal}% interval contained the final points total ${observed}% of the time.`;
   }
   return pt
-    ? 'A calibração destes intervalos ainda não foi medida para o modelo que produz esta previsão.'
-    : 'The calibration of these intervals has not been measured yet for the model behind this forecast.';
+    ? 'Estes intervalos ainda não foram verificados para o modelo desta previsão.'
+    : 'These intervals have not yet been checked for the model behind this forecast.';
 }

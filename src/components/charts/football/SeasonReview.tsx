@@ -153,10 +153,10 @@ export function FinalTable({
               <abbr title={pt ? "Derrotas" : "Lost"} className="no-underline">{pt ? "D" : "L"}</abbr>
             </th>
             <th scope="col" className={`${th} pl-2 text-right w-10 hidden sm:table-cell`}>
-              {pt ? "MM" : "GF"}
+              <abbr title={pt ? "Golos marcados" : "Goals for"} className="no-underline">{pt ? "GM" : "GF"}</abbr>
             </th>
             <th scope="col" className={`${th} pl-2 text-right w-10 hidden sm:table-cell`}>
-              {pt ? "MS" : "GA"}
+              <abbr title={pt ? "Golos sofridos" : "Goals against"} className="no-underline">{pt ? "GS" : "GA"}</abbr>
             </th>
             <th scope="col" className={`${th} pl-2 text-right w-11`}>
               {pt ? "DG" : "GD"}
@@ -593,6 +593,7 @@ export function ReportCard({
   const nRebuilt = rc.checkpoints.filter((c) => rebuilt.has(c.matchday)).length;
   const nPublished = rc.checkpoints.length - nRebuilt;
 
+  const lastCp = rc.checkpoints[rc.checkpoints.length - 1];
   const maxMae = Math.max(...rc.checkpoints.map((c) => c.points_mae ?? 0), 1);
 
   return (
@@ -602,8 +603,8 @@ export function ReportCard({
           {
             value: `${rc.checkpoints.filter((c) => c.favourite_correct).length}/${rc.n_forecasts}`,
             label: pt
-              ? `previsões com o campeão certo como favorito${nRebuilt ? ` (${nPublished} publicadas, ${nRebuilt} reconstituídas)` : ""}`
-              : `forecasts with the eventual champion as favourite${nRebuilt ? ` (${nPublished} published, ${nRebuilt} reconstructed)` : ""}`,
+              ? `previsões com o campeão como favorito${nRebuilt ? ` (${nPublished} publicadas, ${nRebuilt} reconstituídas)` : ""}`
+              : `forecasts with the champion as favourite${nRebuilt ? ` (${nPublished} published, ${nRebuilt} reconstructed)` : ""}`,
           },
           {
             value:
@@ -613,14 +614,14 @@ export function ReportCard({
                   : `matchday ${rc.relegation_correct_from}`
                 : "—",
             label: pt
-              ? `a partir da qual os dois despromovidos foram sempre os dois últimos do modelo${rc.relegation_correct_from !== null && rebuilt.has(rc.relegation_correct_from) ? " (a começar numa previsão reconstituída)" : ""}`
-              : `from which the two relegated clubs were always the model's bottom two${rc.relegation_correct_from !== null && rebuilt.has(rc.relegation_correct_from) ? " (starting from a reconstructed forecast)" : ""}`,
+              ? `a partir da qual os dois despromovidos foram sempre os dois últimos do modelo${rc.relegation_correct_from !== null && rebuilt.has(rc.relegation_correct_from) ? " (começando numa previsão reconstituída)" : ""}`
+              : `from which the two relegated clubs were always the model’s bottom two${rc.relegation_correct_from !== null && rebuilt.has(rc.relegation_correct_from) ? " (starting from a reconstructed forecast)" : ""}`,
           },
           {
-            value: `${fmt(rc.checkpoints[rc.checkpoints.length - 1].points_mae ?? 0, 1, pt)} ${pt ? "pts" : "pts"}`,
+            value: `${fmt(lastCp.points_mae ?? 0, 1, pt)} pts`,
             label: pt
-              ? "erro médio dos pontos finais previstos na última previsão publicada"
-              : "average error on predicted final points in the last published forecast",
+              ? `erro médio nos pontos finais na última previsão (jornada ${lastCp.matchday}${rebuilt.has(lastCp.matchday) ? ", reconstituída" : ""})`
+              : `mean error on final points in the last forecast (matchday ${lastCp.matchday}${rebuilt.has(lastCp.matchday) ? ", reconstructed" : ""})`,
           },
         ].map((kpi) => (
           <div key={kpi.label} className="border-t border-ink pt-3">

@@ -54,27 +54,27 @@ function summary(
 
   const which = same
     ? pt
-      ? `O modelo avaliado é ${evaluated}, o que produz as previsões publicadas neste site.`
-      : `The model evaluated is ${evaluated}, the one producing the forecasts published on this site.`
+      ? `O modelo avaliado é ${evaluated}, o mesmo que produz as previsões do site.`
+      : `The model evaluated is ${evaluated}, the same one producing the site’s forecasts.`
     : pt
-      ? `Esta avaliação é de ${evaluated}. As previsões publicadas vêm de ${current ?? "outro modelo"}, que ainda não passou por esta comparação com o mercado.`
-      : `This evaluation is of ${evaluated}. The published forecasts come from ${current ?? "another model"}, which has not been through this comparison with the market yet.`;
+      ? `Avaliámos ${evaluated}. As previsões publicadas usam ${current ?? "outro modelo"}, que ainda não passou por esta comparação com o mercado.`
+      : `This evaluation covers ${evaluated}. The published forecasts come from ${current ?? "another model"}, which has not yet been tested against the market.`;
 
   return {
     same,
     which,
     lead,
     intro: pt
-      ? `Em ${formatInteger(sc.n, locale)} jogos ao longo de ${sc.n_seasons} épocas (${range}): ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`
-      : `Over ${formatInteger(sc.n, locale)} matches across ${sc.n_seasons} seasons (${range}): ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`,
+      ? `Testámos ${formatInteger(sc.n, locale)} jogos de ${sc.n_seasons} épocas (${range}). ${lead}`
+      : `We tested ${formatInteger(sc.n, locale)} matches across ${sc.n_seasons} seasons (${range}). ${lead}`,
     // What the page finds, not a claim the model is "à frente" anywhere
     // (audit FA2-09): the verdicts come from the file.
     description: pt
-      ? `Modelo vs linha de fecho do mercado, ${formatInteger(sc.n, locale)} jogos: ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`
-      : `Model vs the market's closing line, ${formatInteger(sc.n, locale)} matches: ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`,
+      ? `Modelo vs linha de fecho (${formatInteger(sc.n, locale)} jogos): ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`
+      : `Model vs closing line (${formatInteger(sc.n, locale)} matches): ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`,
     footnote: pt
-      ? `Avaliação em ${formatInteger(sc.n, locale)} jogos: ${sc.n_seasons} épocas (${range}) × ${mds.length} jornadas (${gamesOfMatchdays(mds, locale)}). Para prever cada jornada, o modelo só usa os jogos disputados até à anterior. As probabilidades do mercado são calculadas a partir das cotações de fecho publicadas pela football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", com a margem retirada pelo método de Shin" : ""}. Avaliação gerada a ${formatLongDate(sc.generated_at, locale)}.`
-      : `Evaluated on ${formatInteger(sc.n, locale)} matches: ${sc.n_seasons} seasons (${range}) × ${mds.length} matchdays (${gamesOfMatchdays(mds, locale)}). To forecast each matchday, the model uses only the matches played up to the one before. Market probabilities are calculated from the closing odds published by football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", with the margin removed using Shin's method" : ""}. Evaluation generated on ${formatLongDate(sc.generated_at, locale)}.`,
+      ? `Avaliámos ${formatInteger(sc.n, locale)} jogos em ${sc.n_seasons} épocas (${range}), distribuídos por ${mds.length} jornadas (${gamesOfMatchdays(mds, locale)}). Cada jornada é prevista só com os jogos disputados até à anterior. As probabilidades do mercado vêm das cotações de fecho publicadas pela football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", sem margem pelo método de Shin" : ""}. Avaliação gerada a ${formatLongDate(sc.generated_at, locale)}.`
+      : `We scored ${formatInteger(sc.n, locale)} matches over ${sc.n_seasons} seasons (${range}), across ${mds.length} matchdays (${gamesOfMatchdays(mds, locale)}). Each matchday is forecast using only games played up to the round before. Market probabilities come from closing odds published by football-data.co.uk${sources ? ` (${sources})` : ""}${shin ? ", with the margin removed by Shin’s method" : ""}. Evaluation generated on ${formatLongDate(sc.generated_at, locale)}.`,
     // The evaluation is retrospective and not independent of the model's
     // choice (audit MR2-V01, FRESH-V1).
     selection: selectionCaveat(CURRENT_LIGA_SEASON, locale),
@@ -84,43 +84,43 @@ function summary(
 const copy = {
   pt: {
     title: "Modelo vs mercado",
-    fallbackDescription: "O modelo da Liga Portugal comparado com a linha de fecho do mercado.",
+    fallbackDescription: "O modelo da Liga Portugal comparado com a linha de fecho das casas de apostas.",
     back: "Liga Portugal",
     kicker: "Avaliação do modelo",
     standfirstA:
-      "Comparamos as nossas previsões com as do mercado: as probabilidades que as casas de apostas davam a cada jogo mesmo antes do apito inicial, a chamada linha de fecho. É a referência mais difícil de bater nas previsões de futebol. Não publicamos cotações nem sugestões de aposta.",
+      "Comparamos o modelo com a linha de fecho das casas de apostas, as probabilidades antes do apito inicial. Não publicamos cotações nem sugestões de aposta.",
     caveat:
-      "Uma diferença menor do que duas vezes o seu erro padrão pode ser só acaso. Nesse caso dizemos que é um empate técnico.",
+      "Uma diferença abaixo de duas vezes o erro padrão pode ser acaso e conta como empate técnico.",
     unavailable: "Dados de avaliação indisponíveis.",
     evaluated: "Modelo avaliado",
-    footnoteTitle: "Como fizemos esta avaliação",
+    footnoteTitle: "Dados e método da avaliação",
     methodology: "Como funciona o modelo",
     // The title-calibration finding, as the methodology heads it; the label
     // stands in if a re-run of the assessment no longer supports it.
     calibrationFinding: "Quem lidera ganha o título mais vezes do que o modelo diz",
-    calibrationTitle: "Calibração das probabilidades de título",
+    calibrationTitle: "Probabilidades de título",
     calibrationScope:
-      "A comparação com o mercado só diz respeito a cada jogo: vitória, empate ou derrota. As probabilidades de título e de despromoção têm de ser verificadas de outra forma.",
-    pointsTitle: "Calibração dos intervalos de pontos",
+      "A comparação com o mercado avalia apenas resultados de jogos individuais. As probabilidades de título e despromoção têm de ser verificadas à parte.",
+    pointsTitle: "Intervalos de pontos finais",
   },
   en: {
     title: "Model vs market",
-    fallbackDescription: "The Liga Portugal model compared with the market's closing line.",
+    fallbackDescription: "The Liga Portugal model compared with the bookmakers’ closing line.",
     back: "Liga Portugal",
     kicker: "Model evaluation",
     standfirstA:
-      "We compare our forecasts with the market’s: the chances the bookmakers gave each match just before kick-off, known as the closing line. It is the hardest benchmark to beat in football forecasting. We publish no odds and no betting advice.",
+      "We compare the model with the bookmakers’ closing line, the probabilities before kick-off. We publish no odds and no betting advice.",
     caveat:
-      "A gap smaller than twice its standard error can be chance alone. When that happens, we call it a statistical tie.",
+      "A gap under twice its standard error can be chance alone and counts as a statistical tie.",
     unavailable: "Evaluation data unavailable.",
     evaluated: "Model evaluated",
-    footnoteTitle: "How we ran this evaluation",
+    footnoteTitle: "Evaluation data and method",
     methodology: "How the model works",
     calibrationFinding: "Leaders win the title more often than the model says",
-    calibrationTitle: "Calibration of the title probabilities",
+    calibrationTitle: "Title probabilities",
     calibrationScope:
-      "The comparison with the market only concerns single matches: win, draw or loss. The title and relegation chances have to be checked in another way.",
-    pointsTitle: "Calibration of the points ranges",
+      "The market comparison tests single matches only. Title and relegation chances have to be checked separately.",
+    pointsTitle: "Final points ranges",
   },
 } as const;
 

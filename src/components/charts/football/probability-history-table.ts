@@ -49,7 +49,7 @@ export function trendTipTitle(
   const date = md.timestamp ? formatShortDate(md.timestamp, locale) : '';
   const when = [
     `${pt ? 'J' : 'MD'}${md.matchday}`,
-    date ? `${pt ? 'previsão de' : 'forecast of'} ${date}` : '',
+    date ? (pt ? `previsão de ${date}` : `${date} forecast`) : '',
     previousModel ? (pt ? 'modelo anterior' : 'previous model') : '',
   ].filter(Boolean).join(', ');
   return `${team}\n${when}\n${formatPercent(value, locale)}`;

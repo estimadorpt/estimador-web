@@ -39,7 +39,7 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
         figure={
           <StepFigure
             title={pt ? 'Origem de cada resposta' : 'Origin of each answer'}
-            source={pt ? `Fonte: população sintética, versão ${POPULATION_RELEASE}.` : `Source: synthetic population, release ${POPULATION_RELEASE}.`}
+            source={pt ? `População sintética, versão ${POPULATION_RELEASE}.` : `Synthetic population, release ${POPULATION_RELEASE}.`}
           >
             <dl className="border-t border-ink">
               {groups.map(g => (
@@ -73,8 +73,8 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
           <StepFigure
             title={pt ? 'Erro típico em percentagem de uma célula média do INE' : 'Typical error as a share of an average INE table cell'}
             source={pt
-              ? `Fonte: população sintética, versão ${POPULATION_RELEASE}. Mediana por escalão nas 12 tabelas de pessoas usadas no ajuste.`
-              : `Source: synthetic population, release ${POPULATION_RELEASE}. Median per size bracket across the 12 fitted person tables.`}
+              ? `População sintética, versão ${POPULATION_RELEASE}. Mediana por escalão nas 12 tabelas de pessoas usadas no ajuste.`
+              : `Synthetic population, release ${POPULATION_RELEASE}. Median per size bracket across the 12 fitted person tables.`}
           >
             <table className="w-full border-t border-ink text-[14px] leading-5 text-ink">
               <thead>

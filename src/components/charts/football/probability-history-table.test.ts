@@ -78,7 +78,7 @@ describe('probabilityHistoryTable', () => {
   it('writes the tip on three short lines (audit UXM3-01)', () => {
     expect(trendTipTitle('Sporting', history[0], 0.59, 'pt')).toBe('Sporting\nJ1, previsão de 10 ago.\n59%');
     expect(trendTipTitle('Sporting', { matchday: 0, timestamp: '2026-08-10T20:00:00Z' }, 0.59, 'en', true)).toBe(
-      'Sporting\nMD0, forecast of 10 Aug, previous model\n59%',
+      'Sporting\nMD0, 10 Aug forecast, previous model\n59%',
     );
   });
 });

@@ -35,41 +35,41 @@ const copy = {
   pt: {
     title: "Dados abertos da Liga Portugal",
     description:
-      "Todas as previsões da Liga Portugal do estimador.pt em JSON estático, sem chave nem registo: cada ficheiro e os seus campos principais.",
+      "Previsões da Liga Portugal em JSON estático, sem chave nem registo: ficheiros publicados, campos principais e licença.",
     back: "Liga Portugal",
     kicker: "Dados abertos",
     standfirstA:
-      "As previsões das páginas da Liga Portugal vêm de ficheiros JSON que podes descarregar daqui, sem chave nem limite de pedidos.",
+      "As previsões da Liga Portugal vêm de ficheiros JSON estáticos que podes descarregar diretamente, sem chave nem limite de pedidos.",
     standfirstB:
-      "Os dados do nosso modelo têm a licença CC BY-NC 4.0, para uso não comercial e com atribuição. Alguns ficheiros também trazem dados de terceiros, que ficam fora dela.",
+      "As saídas do modelo estão sob licença CC BY-NC 4.0, para uso não comercial com atribuição. Os dados de terceiros incluídos em alguns ficheiros ficam fora dessa licença.",
     filesTitle: "Ficheiros publicados",
     filesIntro:
-      "Os ficheiros que estavam no servidor quando esta página foi publicada.",
+      "Ficheiros disponíveis na última atualização da página.",
     currentSeason: "época atual",
     archived: "época arquivada",
-    schemaTitle: "Os campos principais",
+    schemaTitle: "Campos principais",
     schemaIntro:
-      "Quase tudo parte dos ficheiros de jornada (mdNN.json). Os campos mais usados são estes.",
+      "Campos mais usados nos ficheiros de jornada (mdNN.json).",
     usageTitle: "Como usar",
     usageIntro:
       "Os ficheiros de jornada chamam-se mdNN.json, com dois dígitos. O mais recente da época atual é o do número mais alto.",
     licenceTitle: "Licença e atribuição",
     licenceOwn:
-      "As saídas do modelo do estimador.pt (probabilidades, simulações, cenários, avaliações de jogadores e a avaliação do modelo) estão sob a licença Creative Commons Atribuição-NãoComercial 4.0 Internacional",
+      "As saídas do modelo do estimador.pt (probabilidades, simulações, cenários, avaliações de jogadores e a avaliação do modelo) estão sob licença Creative Commons Atribuição-NãoComercial 4.0 Internacional",
     licenceOwnAfter:
-      ". Podes usá-las, redistribuí-las e transformá-las para fins não comerciais, se indicares o estimador.pt como fonte, com um link para a página de onde vêm. Para uso comercial, escreve para info@estimador.pt.",
+      ". Podes usá-las, redistribuí-las e transformá-las para fins não comerciais, desde que indiques o estimador.pt como fonte com ligação para a página de origem. Para uso comercial, escreve para info@estimador.pt.",
     licenceThirdParty:
-      "A licença não abrange os dados de terceiros que alguns ficheiros trazem, marcados na lista acima como «Fora da licença»: resultados e estatísticas de jogo (SofaScore), xG (FotMob), cotações de casas de apostas (Pinnacle e Bet365, via football-data.co.uk), baixas por lesão ou castigo (SofaScore) e valores de mercado (Transfermarkt). Para os reutilizares, segue os termos de cada fonte.",
+      "A licença não abrange os dados de terceiros presentes em alguns ficheiros, assinalados acima como «Fora da licença»: resultados e estatísticas de jogo (SofaScore), xG (FotMob), cotações de casas de apostas (Pinnacle e Bet365, via football-data.co.uk), baixas por lesão ou castigo (SofaScore) e valores de mercado (Transfermarkt). Para os reutilizares, segue os termos de cada fonte.",
     licenceWarranty:
       "Os dados são fornecidos sem garantias.",
     licenceUrl: "https://creativecommons.org/licenses/by-nc/4.0/deed.pt",
     thirdPartyLabel: "Fora da licença:",
-    provenanceTitle: "Proveniência",
+    provenanceTitle: "Fontes e modelo",
     provenance:
-      "Resultados e estatísticas de jogo (incluindo remates à baliza) da SofaScore; xG da FotMob; cotações de fecho (Pinnacle e Bet365) via football-data.co.uk; baixas por lesão ou castigo, lidas nos onzes da SofaScore (até 16 de outubro de 2026, do Transfermarkt); valores de mercado do Transfermarkt. As probabilidades vêm de um modelo bayesiano de Poisson bivariado (bivcross), ajustado aos golos e aos remates à baliza das últimas quatro épocas da Primeira Liga e da Liga 2, com os jogos mais antigos a pesar menos e o valor de cada plantel como ponto de partida, e de 50 000 simulações de Monte Carlo por publicação. A pré-época (md00) foi publicada pelo modelo anterior, joint_sot.",
+      "Resultados e estatísticas de jogo (incluindo remates à baliza) da SofaScore; xG da FotMob; cotações de fecho (Pinnacle e Bet365) via football-data.co.uk; baixas por lesão ou castigo lidas nos onzes da SofaScore (até 16 de outubro de 2026, do Transfermarkt); valores de mercado do Transfermarkt. As probabilidades vêm de um modelo bayesiano de Poisson bivariado (bivcross), ajustado aos golos e remates à baliza das últimas quatro épocas da Primeira Liga e da Liga 2, com menor peso para jogos mais antigos e o valor de cada plantel como ponto de partida, e de 50\u00a0000 simulações de Monte Carlo por publicação. A pré-época (md00) foi publicada pelo modelo anterior, joint_sot.",
     unavailable: "Não foi possível listar os ficheiros publicados.",
     methodology: "Como funciona o modelo",
-    review: "A época 2025-26 em revista",
+    review: "Revisão da época 2025-26",
     files: "ficheiros",
     field: "Campo",
     meaning: "O que é",
@@ -79,41 +79,41 @@ const copy = {
   en: {
     title: "Liga Portugal open data",
     description:
-      "Every Liga Portugal forecast on estimador.pt as static JSON, with no key and no sign-up: each file and its main fields.",
+      "Liga Portugal forecasts as static JSON, with no key or sign-up: published files, main fields and licence.",
     back: "Liga Portugal",
     kicker: "Open data",
     standfirstA:
-      "The forecasts on the Liga Portugal pages come from JSON files you can download here, with no key and no rate limit.",
+      "The Liga Portugal forecasts come from static JSON files you can download directly, with no key and no rate limit.",
     standfirstB:
-      "Our model’s data are under the CC BY-NC 4.0 licence, for non-commercial use with attribution. Some files also carry third-party data, which that licence does not cover.",
+      "The model’s outputs are under the CC BY-NC 4.0 licence, for non-commercial use with attribution. Third-party data carried in some files are not covered.",
     filesTitle: "Published files",
     filesIntro:
-      "The files that were on the server when this page was published.",
+      "Files available when this page was last updated.",
     currentSeason: "current season",
     archived: "archived season",
-    schemaTitle: "The main fields",
+    schemaTitle: "Main fields",
     schemaIntro:
-      "Almost everything starts from the matchday files (mdNN.json). These are the fields you will use most.",
-    usageTitle: "How to use it",
+      "Most-used fields in the matchday files (mdNN.json).",
+    usageTitle: "How to use",
     usageIntro:
       "Matchday files are named mdNN.json, with two digits. The latest of the current season is the one with the highest number.",
     licenceTitle: "Licence and attribution",
     licenceOwn:
-      "The estimador.pt model's outputs (probabilities, simulations, scenarios, player ratings and the model evaluation) are under the Creative Commons Attribution-NonCommercial 4.0 International licence",
+      "Outputs of the estimador.pt model (probabilities, simulations, scenarios, player ratings and model evaluation) are licensed under Creative Commons Attribution-NonCommercial 4.0 International",
     licenceOwnAfter:
-      ". You may use, redistribute and transform them for non-commercial purposes if you credit estimador.pt with a link to the page they come from. For commercial use, write to info@estimador.pt.",
+      ". You may use, redistribute and adapt them for non-commercial purposes if you credit estimador.pt with a link to the source page. For commercial use, write to info@estimador.pt.",
     licenceThirdParty:
-      "The licence does not cover the third-party data some files carry, marked “Not under the licence” in the list above: results and match statistics (SofaScore), xG (FotMob), bookmaker odds (Pinnacle and Bet365, via football-data.co.uk), absences through injury or suspension (SofaScore), and market values (Transfermarkt). To reuse them, follow each source's terms.",
+      "The licence does not cover third-party data carried in some files, marked “Not under the licence” above: results and match statistics (SofaScore), xG (FotMob), bookmaker odds (Pinnacle and Bet365, via football-data.co.uk), absences through injury or suspension (SofaScore), and market values (Transfermarkt). To reuse them, follow each source’s terms.",
     licenceWarranty:
       "The data are provided with no warranty.",
     licenceUrl: "https://creativecommons.org/licenses/by-nc/4.0/",
     thirdPartyLabel: "Not under the licence:",
-    provenanceTitle: "Provenance",
+    provenanceTitle: "Sources and model",
     provenance:
-      "Results and match statistics (shots on target included) from SofaScore; xG from FotMob; closing odds (Pinnacle and Bet365) via football-data.co.uk; absences through injury or suspension from SofaScore line-ups (until 16 October 2026, from Transfermarkt); market values from Transfermarkt. The probabilities come from a bivariate Poisson Bayesian model (bivcross), fitted to goals and shots on target from the last four seasons of the Primeira Liga and Liga 2, with older games counting for less and each squad's value as the starting point, and from 50,000 Monte Carlo season simulations per publication. The pre-season file (md00) was published by the previous model, joint_sot.",
+      "Results and match statistics (shots on target included) from SofaScore; xG from FotMob; closing odds (Pinnacle and Bet365) via football-data.co.uk; absences through injury or suspension from SofaScore line-ups (until 16 October 2026, from Transfermarkt); market values from Transfermarkt. The probabilities come from a bivariate Poisson Bayesian model (bivcross), fitted to goals and shots on target from the last four seasons of Primeira Liga and Liga 2, with older games counting for less and each squad’s value as the starting point, plus 50,000 Monte Carlo simulations per publication. The pre-season file (md00) was published by the previous model, joint_sot.",
     unavailable: "Could not list the published files.",
     methodology: "How the model works",
-    review: "The 2025-26 season reviewed",
+    review: "2025-26 season review",
     files: "files",
     field: "Field",
     meaning: "What it is",
@@ -136,176 +136,176 @@ const FILE_DOCS: { match: RegExp; label: string; doc: Doc; thirdParty?: Doc }[] 
     match: /^md\d+\.json$/,
     label: "mdNN.json",
     doc: {
-      pt: "A previsão publicada depois de uma jornada: classificação simulada com probabilidades de título, top 3 e despromoção (17.º ou 18.º lugar), forças de ataque e defesa, xPts e a classificação real nessa altura.",
-      en: "The forecast published after a matchday: simulated standings with title, top-three and relegation (17th or 18th place) probabilities, attack and defence strengths, xPts, and the real table at that moment.",
+      pt: "Previsão publicada após uma jornada: classificação simulada com probabilidades de título, top 3 e despromoção (17.º ou 18.º lugar), forças de ataque e defesa, xPts e classificação real nessa altura.",
+      en: "Forecast published after a matchday: simulated standings with title, top-three and relegation (17th or 18th place) probabilities, attack and defence strengths, xPts and the real table at that moment.",
     },
     thirdParty: {
-      pt: "os resultados (actual_standings, matchday_results), da SofaScore, e o xG de xpts_table (xgf, xga, e os xPts calculados a partir dele), da FotMob.",
-      en: "the results (actual_standings, matchday_results), from SofaScore, and the xG in xpts_table (xgf, xga, and the xPts computed from it), from FotMob.",
+      pt: "os resultados (actual_standings, matchday_results), da SofaScore, e o xG da FotMob em xpts_table (xgf, xga e os xPts calculados a partir desse xG).",
+      en: "the results (actual_standings, matchday_results), from SofaScore, and FotMob’s xG in xpts_table (xgf, xga and the xPts computed from it).",
     },
   },
   {
     match: /^md\d+_scenarios\.json$/,
     label: "mdNN_scenarios.json",
     doc: {
-      pt: "Análise condicional da mesma jornada: jogos decisivos, caminhos para o título e para a manutenção, e probabilidades condicionadas a cada resultado. São ficheiros grandes.",
-      en: "Conditional analysis for the same matchday: decisive fixtures, paths to the title and to survival, and probabilities conditioned on each result. These files are large.",
+      pt: "Análise condicional da mesma jornada: jogos decisivos, caminhos para o título e para a manutenção e probabilidades condicionadas a cada resultado. São ficheiros grandes.",
+      en: "Conditional analysis for the same matchday: decisive fixtures, paths to the title and survival, and probabilities conditioned on each result. These files are large.",
     },
   },
   {
     match: /^samples\.json$/,
     label: "samples.json",
     doc: {
-      pt: "Épocas completas tiradas à sorte da simulação de Monte Carlo: posição, pontos e diferença de golos de cada equipa em cada época sorteada, mais os quantis de pontos.",
-      en: "Complete seasons drawn from the Monte Carlo simulation: position, points and goal difference for every team in each drawn season, plus points quantiles.",
+      pt: "Épocas completas sorteadas da simulação de Monte Carlo: posição, pontos e diferença de golos de cada equipa por época sorteada, além dos quantis de pontos.",
+      en: "Complete seasons drawn from the Monte Carlo simulation: position, points and goal difference for each team in every drawn season, plus points quantiles.",
     },
   },
   {
     match: /^players\.json$/,
     label: "players.json",
     doc: {
-      pt: "A lista de finalização: golos por 90 minutos acima do nível de substituição (SAR), com intervalo de credibilidade de 90% e a variação face à época anterior. generated_from.seasons diz as épocas usadas.",
-      en: "The finishing list: goals per 90 minutes above replacement level (SAR), with a 90% credible interval and the change from last season. generated_from.seasons names the seasons used.",
+      pt: "Lista de finalização: golos por 90 minutos acima do nível de substituição (SAR), com intervalo de credibilidade de 90% e variação face à época anterior. O campo generated_from.seasons indica as épocas usadas.",
+      en: "Finishing list: goals per 90 minutes above replacement level (SAR), with a 90% credible interval and the change from last season. generated_from.seasons lists the seasons used.",
     },
     thirdParty: {
-      pt: "os minutos, jogos e golos de cada jogador (SofaScore).",
-      en: "each player's minutes, matches and goals (SofaScore).",
+      pt: "minutos, jogos e golos de cada jogador (SofaScore).",
+      en: "each player’s minutes, matches and goals (SofaScore).",
     },
   },
   {
     match: /^contrib_ratings\.json$/,
     label: "contrib_ratings.json",
     doc: {
-      pt: "Contribuição ofensiva: golos mais assistências por 90 acima do substituto, com intervalo e a distribuição da métrica por posição. rank_goals_only e rank_change_vs_goals_only contam posições entre todos os jogadores do modelo, não na lista de finalização publicada; /jogadores compara com essa lista.",
-      en: "Attacking contribution: goals plus assists per 90 above replacement, with interval and the metric's distribution by position. rank_goals_only and rank_change_vs_goals_only count places among every player in the model, not in the published finishing list; /jogadores compares against that list.",
+      pt: "Contribuição ofensiva: golos mais assistências por 90 minutos acima do nível de substituição, com intervalo e distribuição por posição. Os campos rank_goals_only e rank_change_vs_goals_only contam posições entre todos os jogadores do modelo, não apenas na lista de finalização publicada; /jogadores compara com essa lista.",
+      en: "Attacking contribution: goals plus assists per 90 minutes above replacement, with interval and positional distribution. rank_goals_only and rank_change_vs_goals_only count places among every player in the model, not just the published finishing list; /jogadores compares against that list.",
     },
     thirdParty: {
-      pt: "os minutos, golos e assistências de cada jogador (SofaScore).",
-      en: "each player's minutes, goals and assists (SofaScore).",
+      pt: "minutos, golos e assistências de cada jogador (SofaScore).",
+      en: "each player’s minutes, goals and assists (SofaScore).",
     },
   },
   {
     match: /^gk_ratings\.json$/,
     label: "gk_ratings.json",
     doc: {
-      pt: "Guarda-redes: golos evitados face ao xGOT dos remates enfrentados, em bruto e modelado, por 90 minutos e com intervalo. Traz também a validação fora da amostra e as regras de exclusão de remates.",
-      en: "Goalkeepers: goals prevented against the xGOT of the shots faced, raw and modelled, per 90 minutes and with an interval. Also carries the out-of-sample validation and the shot-exclusion rules.",
+      pt: "Guarda-redes: golos evitados face ao xGOT dos remates enfrentados, em bruto e modelado, por 90 minutos e com intervalo. Inclui a validação fora da amostra e as regras de exclusão de remates.",
+      en: "Goalkeepers: goals prevented against the xGOT of shots faced, raw and modelled, per 90 minutes and with an interval. Also includes out-of-sample validation and shot-exclusion rules.",
     },
     thirdParty: {
-      pt: "os remates enfrentados, o seu xGOT e os golos sofridos (SofaScore).",
-      en: "the shots faced, their xGOT and the goals conceded (SofaScore).",
+      pt: "remates enfrentados, respetivo xGOT e golos sofridos (SofaScore).",
+      en: "shots faced, their xGOT and goals conceded (SofaScore).",
     },
   },
   {
     match: /^def_ratings\.json$/,
     label: "def_ratings.json",
     doc: {
-      pt: "Defesas: mais-valia ajustada sobre golos sofridos. Pode trazer apenas diagnósticos, se o modelo concluir que os jogadores não são separáveis dos colegas de equipa.",
-      en: "Defenders: adjusted plus-minus on goals conceded. May carry diagnostics only, if the model finds the players are not separable from their team-mates.",
+      pt: "Defesas: mais-valia ajustada sobre golos sofridos. Pode trazer apenas diagnósticos se o modelo concluir que os jogadores não se separam dos colegas de equipa.",
+      en: "Defenders: adjusted plus-minus on goals conceded. May carry diagnostics only if the model finds players cannot be separated from their team-mates.",
     },
     thirdParty: {
-      pt: "as contagens de ações em descriptive_actions (SofaScore).",
-      en: "the action counts in descriptive_actions (SofaScore).",
+      pt: "contagens de ações em descriptive_actions (SofaScore).",
+      en: "action counts in descriptive_actions (SofaScore).",
     },
   },
   {
     match: /^contested_ratings\.json$/,
     label: "contested_ratings.json",
     doc: {
-      pt: "Posse disputada: probabilidade de ganhar duelos aéreos e no chão, defesas e médios, agregada sobre as épocas que o próprio ficheiro lista (seasons; quatro nesta versão, 2023-24 a 2026-27). As listas que não passaram nos critérios fixados antes trazem ranking: null.",
-      en: "Contested possession: probability of winning aerial and ground duels, defenders and midfielders, pooled over the seasons the file itself lists (seasons; four in this version, 2023-24 to 2026-27). Lists that did not meet the criteria set in advance carry ranking: null.",
+      pt: "Posse disputada: probabilidade de ganhar duelos aéreos e no chão, para defesas e médios, agregada nas épocas listadas em seasons (quatro nesta versão, 2023-24 a 2026-27). As listas que não passaram nos critérios definidos antes trazem ranking: null.",
+      en: "Contested possession: probability of winning aerial and ground duels, for defenders and midfielders, pooled over the seasons listed in seasons (four in this version, 2023-24 to 2026-27). Lists that did not meet the pre-set criteria carry ranking: null.",
     },
     thirdParty: {
-      pt: "as contagens de duelos (duels, won, rate_raw), da SofaScore.",
-      en: "the duel counts (duels, won, rate_raw), from SofaScore.",
+      pt: "contagens de duelos (duels, won, rate_raw), da SofaScore.",
+      en: "duel counts (duels, won, rate_raw), from SofaScore.",
     },
   },
   {
     match: /^gk_channels\.json$/,
     label: "gk_channels.json",
     doc: {
-      pt: "As três métricas de guarda-redes, sempre em separado: intervenção em cruzamentos (distingue guarda-redes), saídas da área (mostra o estilo) e defesa de remates (não os distingue). As épocas usadas estão no campo seasons (quatro nesta versão, 2023-24 a 2026-27).",
-      en: "The three goalkeeper metrics, always separate: cross intervention (tells keepers apart), sweeping (shows style) and shot-stopping (does not tell them apart). The seasons used are in the seasons field (four in this version, 2023-24 to 2026-27).",
+      pt: "As três métricas de guarda-redes, sempre em separado: intervenção em cruzamentos (distingue guarda-redes), saídas da área (mostra o estilo) e defesa de remates (não os distingue). As épocas usadas estão em seasons (quatro nesta versão, 2023-24 a 2026-27).",
+      en: "The three goalkeeper metrics, always separate: cross intervention (distinguishes keepers), sweeping (shows style) and shot-stopping (does not distinguish them). The seasons used are in seasons (four in this version, 2023-24 to 2026-27).",
     },
     thirdParty: {
-      pt: "as contagens de cada guarda-redes (y, n), da SofaScore.",
-      en: "each keeper's counts (y, n), from SofaScore.",
+      pt: "contagens de cada guarda-redes (y, n), da SofaScore.",
+      en: "each goalkeeper’s counts (y, n), from SofaScore.",
     },
   },
   {
     match: /^injuries\.json$/,
     label: "injuries.json",
     doc: {
-      pt: "Lesionados e suspensos de cada clube no seu último jogo (data e adversário em cada clube), com motivo, regresso previsto quando conhecido e valor de mercado.",
-      en: "Each club's injured and suspended players at its last game (date and opponent per club), with reason, expected return where known, and market value.",
+      pt: "Lesionados e suspensos de cada clube no último jogo (com data e adversário), incluindo motivo, regresso previsto quando conhecido e valor de mercado.",
+      en: "Each club’s injured and suspended players at its last match (with date and opponent), including reason, expected return where known and market value.",
     },
     thirdParty: {
-      pt: "o ficheiro inteiro: lesões e castigos da SofaScore, valores de mercado do Transfermarkt.",
-      en: "the whole file: injuries and suspensions from SofaScore, market values from Transfermarkt.",
+      pt: "todo o ficheiro: lesões e castigos da SofaScore, valores de mercado do Transfermarkt.",
+      en: "the entire file: injuries and suspensions from SofaScore, market values from Transfermarkt.",
     },
   },
   {
     match: /^market_scorecard\.json$/,
     label: "market_scorecard.json",
     doc: {
-      pt: "Uma avaliação do modelo contra a linha de fecho do mercado, com o número de jogos e de épocas, o erro padrão emparelhado em cada bloco, as casas de apostas cujas cotações foram usadas (market_sources), a verificação dos intervalos de pontos finais (calibration) e, no campo model, o modelo avaliado (que pode não ser o que publica as previsões).",
-      en: "An evaluation of the model against the market's closing line, with the number of matches and seasons, the paired standard error on every block, the bookmakers whose prices were used (market_sources), the final-points interval check (calibration) and, in the model field, the model evaluated (which may not be the one publishing the forecasts).",
+      pt: "Avaliação do modelo face à linha de fecho do mercado: número de jogos e de épocas, erro padrão emparelhado por bloco, casas de apostas usadas (market_sources), verificação dos intervalos de pontos finais (calibration) e, em model, o modelo avaliado (que pode não coincidir com o das previsões publicadas).",
+      en: "Evaluation of the model against the market’s closing line: number of matches and seasons, paired standard error per block, bookmakers used (market_sources), final-points interval check (calibration) and, in model, the model evaluated (which may differ from the one behind the published forecasts).",
     },
     thirdParty: {
-      pt: "as probabilidades e os erros do mercado (os campos market_*), derivados das cotações de fecho da Pinnacle e da Bet365 via football-data.co.uk.",
-      en: "the market's probabilities and errors (the market_* fields), derived from Pinnacle and Bet365 closing odds via football-data.co.uk.",
+      pt: "probabilidades e erros do mercado (campos market_*), calculados a partir das cotações de fecho da Pinnacle e da Bet365 via football-data.co.uk.",
+      en: "the market’s probabilities and errors (market_* fields), derived from Pinnacle and Bet365 closing odds via football-data.co.uk.",
     },
   },
   {
     match: /^game_fixtures\.json$/,
     label: "game_fixtures.json",
     doc: {
-      pt: "O calendário da época para o jogo Contra o Modelo: cada jogo com hora de início (UTC; kickoff_confirmed diz se já é a oficial), a sua hora de fecho (locks_at), as probabilidades do modelo e quando foram publicadas (published_at; probs_source diz de que ficheiro vieram) e o resultado. No jogo, uma jornada fecha inteira no locks_at mais cedo dos seus jogos. As notas abaixo dizem onde estas regras se afastam do calendário.",
-      en: "The season calendar for the Beat the Model game: every fixture with its kickoff (UTC; kickoff_confirmed says whether it is official yet), its lock time (locks_at), the model's probabilities and when they were published (published_at; probs_source names the file they came from) and the result. In the game, a round closes as a whole at the earliest locks_at of its games. The notes below say where these rules part from the calendar.",
+      pt: "Calendário da época para o jogo Contra o Modelo: hora de início (kickoff em UTC; kickoff_confirmed indica se já é oficial), hora de fecho (locks_at), probabilidades do modelo e momento de publicação (published_at; probs_source indica o ficheiro de origem) e resultado. No jogo, cada jornada fecha inteira no locks_at mais cedo dos seus jogos; as exceções estão nas notas abaixo.",
+      en: "Season schedule for the Beat the Model game: kick-off time (kickoff in UTC; kickoff_confirmed says whether it is official), lock time (locks_at), model probabilities and publication time (published_at; probs_source names the source file) and result. In the game, each round locks as a whole at its earliest locks_at; exceptions are listed in the notes below.",
     },
     thirdParty: {
-      pt: "os resultados (home_goals, away_goals), da SofaScore.",
-      en: "the results (home_goals, away_goals), from SofaScore.",
+      pt: "resultados (home_goals, away_goals), da SofaScore.",
+      en: "results (home_goals, away_goals), from SofaScore.",
     },
   },
   {
     match: /^players_detail\.json$/,
     label: "players_detail.json",
     doc: {
-      pt: "O detalhe por jogador por trás das páginas de jogador: histórico época a época e jogos recentes. appearances_through é a data do último jogo incluído. As páginas mostram só os jogadores da lista de players.json, com a posição e os números dessa lista; team é o plantel atual.",
-      en: "The per-player detail behind the player pages: season-by-season history and recent matches. appearances_through is the date of the last match included. The pages show only the players in players.json's list, with that list's position and numbers; team is the current squad.",
+      pt: "Detalhe por jogador por trás das páginas individuais: histórico época a época e jogos recentes. O campo appearances_through indica a data do último jogo incluído. As páginas mostram apenas os jogadores listados em players.json, com a posição e os números dessa lista; team é o plantel atual.",
+      en: "Per-player detail behind the individual pages: season history and recent matches. appearances_through is the date of the last match included. Pages show only players listed in players.json, with that list’s position and figures; team is the current squad.",
     },
     thirdParty: {
-      pt: "os minutos, jogos, golos e assistências por época e por jogo, e a nota de cada jogo (rating), da SofaScore.",
-      en: "the minutes, matches, goals and assists by season and by match, and each match's rating, from SofaScore.",
+      pt: "minutos, jogos, golos e assistências por época e por jogo, além da nota de cada jogo (rating), da SofaScore.",
+      en: "minutes, matches, goals and assists by season and by match, plus each match’s rating, from SofaScore.",
     },
   },
   {
     match: /^ask\.json$/,
     label: "ask.json",
     doc: {
-      pt: "Para perguntas condicionais sobre a época («e se o Porto perder em Braga?»): as probabilidades de cada equipa (título, top 3, Europa, despromoção) e os jogos em aberto cobertos. Ainda sem página própria no site.",
-      en: "For conditional questions about the season (“what if Porto lose at Braga?”): each team's probabilities (title, top three, Europe, relegation) and the open fixtures covered. No page of its own on the site yet.",
+      pt: "Dados para perguntas condicionais sobre a época («e se o Porto perder em Braga?»): probabilidades de título, top 3, Europa e despromoção por equipa e jogos em aberto cobertos. Ainda não tem página própria no site.",
+      en: "Data for conditional questions about the season (“what if Porto lose at Braga?”): each team’s probabilities for the title, top three, Europe and relegation, plus the open fixtures covered. It has no page of its own on the site yet.",
     },
   },
   {
     match: /^ask_samples\.json$/,
     label: "ask_samples.json",
     doc: {
-      pt: "Uma amostra das épocas simuladas, compactada, para responder a essas perguntas: em cada uma, o resultado de cada jogo em aberto e a posição final de cada equipa (a codificação está descrita no próprio ficheiro).",
-      en: "A compact sample of the simulated seasons, for answering those questions: in each, the result of every open fixture and every team's final position (the encoding is described in the file itself).",
+      pt: "Amostra compactada de épocas simuladas usada nessas perguntas: em cada época traz o resultado de cada jogo em aberto e a posição final de cada equipa (a codificação está descrita no próprio ficheiro).",
+      en: "Compact sample of simulated seasons used for those questions: each season holds the result of every open fixture and every team’s final position (the encoding is described inside the file).",
     },
   },
   {
     match: /^review\.json$/,
     label: "review.json",
     doc: {
-      pt: "A revisão de uma época terminada: classificação final, xPts por equipa, a diferença entre pontos e xPts (luck) e a evolução das probabilidades de título e de despromoção ao longo do ano. Em 2025-26, as previsões das jornadas 4 a 22 foram reconstituídas depois, a 4 de março de 2026; o timestamp de cada mdNN.json mostra-o.",
-      en: "The review of a finished season: final table, per-team xPts, the gap between points and xPts (luck) and how the title and relegation probabilities moved through the year. In 2025-26, the matchday 4 to 22 forecasts were reconstructed afterwards, on 4 March 2026; each mdNN.json's timestamp shows it.",
+      pt: "Revisão de uma época terminada: classificação final, xPts por equipa, diferença entre pontos e xPts (luck) e evolução das probabilidades de título e despromoção. Em 2025-26, as previsões das jornadas 4 a 22 foram reconstituídas depois, a 4 de março de 2026, o que se vê no timestamp de cada mdNN.json.",
+      en: "Review of a finished season: final table, per-team xPts, the gap between points and xPts (luck) and how title and relegation probabilities moved through the year. In 2025-26, forecasts for matchdays 4 to 22 were reconstructed afterwards, on 4 March 2026, as each mdNN.json’s timestamp shows.",
     },
     thirdParty: {
-      pt: "a classificação final (SofaScore) e o xG por trás dos xPts (FotMob).",
-      en: "the final table (SofaScore) and the xG behind the xPts (FotMob).",
+      pt: "classificação final (SofaScore) e o xG por trás dos xPts (FotMob).",
+      en: "final table (SofaScore) and the xG behind xPts (FotMob).",
     },
   },
 ];
@@ -314,57 +314,57 @@ const MD_FIELDS: { name: string; doc: Doc }[] = [
   {
     name: "table[]",
     doc: {
-      pt: "Uma entrada por equipa: mean_pts, std_pts, mean_gd e as probabilidades p_champion, p_top3 e p_relegation (despromoção = terminar em 17.º ou 18.º; o 16.º, que vai ao play-off, não conta). p_champion e p_relegation trazem ainda _lo/_hi: os percentis 3 e 97 da mesma probabilidade calculada em 100 blocos de 500 simulações. É a dispersão de uma estimativa com 500 simulações, cerca de dez vezes a margem de erro de Monte Carlo do número publicado (±0,4 pontos percentuais com 50 000 simulações), e não é a incerteza do modelo. O site não os mostra. p_top3 não tem _lo/_hi.",
-      en: "One entry per team: mean_pts, std_pts, mean_gd and the probabilities p_champion, p_top3 and p_relegation (relegation = finishing 17th or 18th; 16th, which goes to the play-off, does not count). p_champion and p_relegation also carry _lo/_hi: the 3rd and 97th percentiles of the same probability computed over 100 blocks of 500 simulations. That is the spread of a 500-simulation estimate, about ten times the Monte Carlo error of the published number (±0.4 percentage points with 50,000 simulations), and it is not the model's uncertainty. The site does not show them. p_top3 has no _lo/_hi.",
+      pt: "Uma entrada por equipa: mean_pts, std_pts, mean_gd e as probabilidades p_champion, p_top3 e p_relegation (despromoção significa acabar em 17.º ou 18.º; o 16.º vai ao play-off e não conta). p_champion e p_relegation incluem ainda _lo/_hi: os percentis 3 e 97 da mesma probabilidade calculada em 100 blocos de 500 simulações. Isso mede a dispersão de uma estimativa com 500 simulações, cerca de dez vezes o erro de Monte Carlo do número publicado (±0,4 pontos percentuais com 50\u00a0000 simulações), e não a incerteza do modelo. O site não mostra esses campos, e p_top3 não tem _lo/_hi.",
+      en: "One entry per team: mean_pts, std_pts, mean_gd and the probabilities p_champion, p_top3 and p_relegation (relegation means finishing 17th or 18th; 16th goes to the play-off and is not counted). p_champion and p_relegation also carry _lo/_hi: the 3rd and 97th percentiles of the same probability across 100 blocks of 500 simulations. That is the spread of a 500-simulation estimate, about ten times the Monte Carlo error of the published figure (±0.4 percentage points with 50,000 simulations), not the model’s uncertainty. The site does not display them, and p_top3 has no _lo/_hi.",
     },
   },
   {
     name: "actual_standings[]",
     doc: {
-      pt: "A classificação real no momento da previsão: played, points, gf, ga, gd.",
-      en: "The real table at forecast time: played, points, gf, ga, gd.",
+      pt: "Classificação real no momento da previsão: played, points, gf, ga e gd.",
+      en: "Real table at forecast time: played, points, gf, ga and gd.",
     },
   },
   {
     name: "xpts_table[]",
     doc: {
-      pt: "Pontos esperados a partir do xG de cada jogo: xpts, xgf, xga, played. Não usa os parâmetros do modelo.",
-      en: "Expected points from each match's xG: xpts, xgf, xga, played. It does not use the model's parameters.",
+      pt: "Pontos esperados a partir do xG de cada jogo: xpts, xgf, xga e played. Não usa os parâmetros do modelo.",
+      en: "Expected points from each match’s xG: xpts, xgf, xga and played. Does not use the model’s parameters.",
     },
   },
   {
     name: "team_strengths{}",
     doc: {
-      pt: "Ataque e defesa por equipa, em escala logarítmica e centrados em zero. Valores positivos de defense significam pior defesa.",
-      en: "Attack and defence per team, on a log scale centred at zero. Positive defence values mean a worse defence.",
+      pt: "Ataque e defesa por equipa, em escala logarítmica centrada em zero. Valores positivos de defense significam pior defesa.",
+      en: "Attack and defence per team, on a log scale centred at zero. Positive values of defense mean a worse defence.",
     },
   },
   {
     name: "position_probs{}",
     doc: {
-      pt: "Por equipa, a probabilidade de terminar em cada posição, do 1.º ao último. Soma 1.",
-      en: "Per team, the probability of finishing in each position, first to last. Sums to 1.",
+      pt: "Por equipa, a probabilidade de acabar em cada posição, do 1.º ao último lugar. A soma é 1.",
+      en: "Per team, the probability of finishing in each position, from first to last. Sums to 1.",
     },
   },
   {
     name: "next_matchday{}",
     doc: {
       pt: "A jornada seguinte com p_home, p_draw e p_away por jogo. Pode incluir jogos adiados de jornadas anteriores.",
-      en: "The next matchday with p_home, p_draw and p_away for each fixture. It can include postponed games from earlier matchdays.",
+      en: "The next matchday with p_home, p_draw and p_away per fixture. May include postponed matches from earlier rounds.",
     },
   },
   {
     name: "matchday_results[] / matches_remaining[]",
     doc: {
-      pt: "matchday_results: os resultados que entraram desde a publicação anterior, que podem ser de mais do que uma jornada (jogos adiados ou antecipados). matches_remaining: jogos da jornada em curso ainda por disputar quando o ficheiro foi gerado (com kickoff quando conhecido); fica vazio quando a jornada acabou, mesmo que haja jogos adiados. Um mdNN.json não é cortado exatamente na jornada NN: actual_standings diz quantos jogos cada equipa já tinha.",
-      en: "matchday_results: the results that came in since the previous publication, which can span more than one matchday (postponed or brought-forward games). matches_remaining: games of the current matchday still to play when the file was generated (with kickoff where known); empty once the matchday is over, even with postponed games outstanding. An mdNN.json is not cut exactly at matchday NN: actual_standings says how many games each team had played.",
+      pt: "matchday_results reúne os resultados entrados desde a publicação anterior, que podem ser de mais do que uma jornada (jogos adiados ou antecipados). matches_remaining lista os jogos da jornada em curso ainda por disputar quando o ficheiro foi gerado (com kickoff quando conhecido) e fica vazio quando a jornada termina, mesmo havendo jogos adiados. Um mdNN.json não corta exatamente na jornada NN: actual_standings indica quantos jogos cada equipa já tinha.",
+      en: "matchday_results holds the results that came in since the previous publication, which may span more than one round (postponed or brought-forward matches). matches_remaining lists games of the current round still to play when the file was generated (with kickoff where known) and empties once the round finishes, even with postponed games outstanding. An mdNN.json is not cut strictly at matchday NN: actual_standings shows how many games each team had played.",
     },
   },
   {
     name: "season, matchday, model, n_sims, timestamp",
     doc: {
-      pt: "Metadados: que época, que jornada, que modelo, quantas simulações e quando foi gerado pela última vez (UTC, ISO 8601). Um mdNN.json é regenerado no mesmo endereço enquanto a sua jornada decorre, à medida que entram resultados, por isso timestamp é a última regeneração e não a primeira publicação. Em 2026-27, model é joint_sot (o modelo anterior) na pré-época (md00) e bivcross (o modelo atual, Poisson bivariado com remates à baliza) da jornada 1 em diante; toda a época 2025-26 é joint_sot.",
-      en: "Metadata: which season, which matchday, which model, how many simulations, and when it was last generated (UTC, ISO 8601). An mdNN.json is regenerated at the same address while its matchday is played, as results come in, so timestamp is the last regeneration, not the first publication. In 2026-27, model is joint_sot (the previous model) for the pre-season file (md00) and bivcross (the current model, bivariate Poisson with shots on target) from matchday 1 on; all of 2025-26 is joint_sot.",
+      pt: "Metadados do ficheiro: época, jornada, modelo, número de simulações e data da última geração (UTC, ISO 8601). Um mdNN.json é regenerado no mesmo endereço enquanto a jornada decorre, à medida que entram resultados, pelo que timestamp marca a última regeneração e não a primeira publicação. Em 2026-27, model é joint_sot (o modelo anterior) na pré-época (md00) e bivcross (o modelo atual, Poisson bivariado com remates à baliza) a partir da jornada 1; toda a época 2025-26 usa joint_sot.",
+      en: "File metadata: season, matchday, model, simulation count and time of last generation (UTC, ISO 8601). An mdNN.json is regenerated at the same address while its round is under way as results come in, so timestamp is the last regeneration rather than the first publication. In 2026-27, model is joint_sot (the previous model) in pre-season (md00) and bivcross (the current model, bivariate Poisson with shots on target) from matchday 1 onward; all of 2025-26 uses joint_sot.",
     },
   },
 ];

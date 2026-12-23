@@ -1008,7 +1008,7 @@ are available, alongside the election chart components (`CoalitionDotPlot`, `Pol
 `SeatChart`, `HouseEffects`, `DistrictSummary`), which take inline data:
 
 ```mdx
-<Figure caption="…" source="Fonte: CNE" asOf="2026-09-08">
+<Figure caption="…" source="CNE" asOf="2026-09-08">
   <SeatChart data={[{ party: "PS", seats: 78 }]} />
 </Figure>
 ```

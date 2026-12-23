@@ -15,7 +15,6 @@ import {
   openingLineSentence,
   phaseMatchdays,
   predictedMatchday,
-  readingRule,
   verdictLine,
 } from "@/lib/football-model-evaluation";
 
@@ -393,7 +392,7 @@ function CheckpointChart({
         >
           {lateFrom != null
             ? narrow
-              ? `J${lateFrom}+`
+              ? pt ? `J${lateFrom}+` : `MD${lateFrom}+`
               : pt ? `Jornada ${lateFrom} em diante` : `Matchday ${lateFrom} onward`
             : ""}
         </text>
@@ -446,8 +445,8 @@ function CheckpointChart({
           fill={BRAND.ink}
         >
           {pt
-            ? `Diferença (modelo − mercado), com ±${K} erros padrão`
-            : `Difference (model − market), with ±${K} standard errors`}
+            ? `Diferença (modelo − mercado) com ±${K} erros padrão`
+            : `Difference (model − market) with ±${K} standard errors`}
         </text>
         {[stripTick, -stripTick].map((v) => (
           <g key={`dg-${v}`}>
@@ -584,8 +583,8 @@ function CheckpointChart({
 
       <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
         {pt
-          ? `O eixo vertical começa em ${num(yLo, 2)} e não em zero, para as diferenças se verem. Cada ponto junta os jogos de uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos por ponto)` : ""}. Na faixa de baixo, uma barra cuja linha de ±${K} erros padrão atravessa o zero é um empate técnico. Em ${cps.length} jornadas, uma ou outra passa os ${K} erros padrão só por acaso, por isso conta mais o resultado dos três cartões, que juntam os jogos todos.`
-          : `The vertical axis starts at ${num(yLo, 2)}, not at zero, so that the differences can be seen. Each point pools one matchday’s games across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches per point)` : ""}. In the lower strip, a bar whose ±${K} standard-error line crosses zero is a statistical tie. Over ${cps.length} matchdays one or two pass ${K} standard errors by chance alone, so the three cards, which pool every match, count for more.`}
+          ? `O eixo vertical começa em ${num(yLo, 2)} para tornar as diferenças visíveis. Cada ponto junta uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos)` : ""}. Em baixo, uma barra cuja margem de ±${K} erros padrão cruza o zero indica empate técnico; em ${cps.length} jornadas, uma ou outra passa esse limite por acaso, pelo que vale mais o resultado agregado acima.`
+          : `The vertical axis starts at ${num(yLo, 2)} so the gaps are visible. Each point pools one matchday across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches)` : ""}. Below, a bar whose ±${K} standard-error whisker crosses zero is a statistical tie; over ${cps.length} matchdays one or two cross that line by chance, so the pooled cards above carry more weight.`}
       </p>
 
       {/* Table view twin: the shared ChartTable (audit A11Y2-06), a named,
@@ -595,8 +594,8 @@ function CheckpointChart({
         caption={pt ? "RPS do modelo e do mercado por jornada prevista" : "Model and market RPS by matchday forecast"}
         columns={
           pt
-            ? ["Jornada prevista", "Modelo", "Mercado", "Diferença", "Erro padrão", "t", "Jogos"]
-            : ["Matchday forecast", "Model", "Market", "Difference", "Std. error", "t", "Matches"]
+            ? ["Jornada", "Modelo", "Mercado", "Diferença", "Erro padrão", "t", "Jogos"]
+            : ["Matchday", "Model", "Market", "Difference", "Std. error", "t", "Matches"]
         }
         rows={cps.map((c) => [
           String(predictedMatchday(c)),
@@ -647,7 +646,7 @@ function PhaseTile({
         {signed(block.delta, 4)}
       </p>
       <p className="text-xs text-stone-500 mt-0.5">
-        {pt ? "erro padrão" : "standard error"} {num(block.se, 4)}, n = {block.n}
+        {pt ? "erro padrão" : "standard error"} {num(block.se, 4)}, n = {formatInteger(block.n, pt ? "pt" : "en")}
       </p>
       <p className="text-sm text-stone-600 mt-2 leading-snug">{verdict}</p>
     </div>
@@ -751,7 +750,7 @@ function Disagreements({ data, pt, locale }: { data: MarketScorecardData; pt: bo
       </ul>
       <p className="mt-3 text-[11px] text-stone-500">
         {pt
-          ? `Os ${data.disagreements.length} jogos em que os dois favoritos mais se afastaram um do outro. «Nenhum» significa que saiu o terceiro resultado.`
+          ? `Os ${data.disagreements.length} jogos em que os dois favoritos mais divergiram. «Nenhum» indica que saiu o terceiro resultado.`
           : `The ${data.disagreements.length} matches where the two favourites were furthest apart. “Neither” means the third result came in.`}
       </p>
     </div>
@@ -787,12 +786,12 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
       {/* Headline numbers */}
       <section>
         <h2 className="text-2xl md:text-[28px] mb-1">
-          {pt ? "O resultado, em três números" : "The result, in three numbers"}
+          {pt ? "Diferença face à linha de fecho" : "Gap to the closing line"}
         </h2>
         <p className="text-sm text-stone-500 mb-5 max-w-3xl">
           {pt
-            ? `Quanto o modelo erra a mais ou a menos do que a linha de fecho, jogo a jogo, medido em RPS. Um valor negativo quer dizer que o modelo erra menos. São ${data.n} jogos de ${data.n_seasons} épocas.`
-            : `How much more or less the model errs than the closing line, match by match, measured in RPS. A negative value means the model errs less. ${data.n} matches from ${data.n_seasons} seasons.`}
+            ? "Quanto o modelo erra a mais ou a menos do que o mercado, jogo a jogo, em RPS. Valores negativos favorecem o modelo."
+            : "How much more or less the model errs than the market, match by match, in RPS. Negative values favour the model."}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
           <PhaseTile
@@ -825,12 +824,12 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
       {/* The chart */}
       <section>
         <h2 className="text-2xl md:text-[28px] mb-1">
-          {pt ? "A diferença ao longo da época" : "The gap through the season"}
+          {pt ? "O erro ao longo da época" : "Error through the season"}
         </h2>
         <p className="text-sm text-stone-500 mb-5 max-w-3xl">
           {pt
-            ? "Erro de previsão (RPS) do modelo e da linha de fecho, para cada jornada prevista. Mais baixo é melhor."
-            : "Forecast error (RPS) for the model and the closing line at each matchday forecast. Lower is better."}
+            ? "Erro de previsão (RPS) do modelo e da linha de fecho em cada jornada prevista. Mais baixo é melhor."
+            : "Forecast error (RPS) for the model and closing line at each matchday forecast. Lower is better."}
           {crossing ? ` ${crossing}` : ""}
         </p>
         {/* The one chart frame (CLAUDE.md, "Visualisations"): title, then the
@@ -838,13 +837,13 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
             table twin sits under it. */}
         <DataCard
           title={pt
-            ? "Erro de previsão do modelo e do mercado, jornada a jornada"
-            : "Model and market forecast error, matchday by matchday"}
+            ? "Erro do modelo e do mercado por jornada"
+            : "Model and market error by matchday"}
           // Named like every other card, not by its file (audit FA3-11); the
           // file is listed on /desporto/liga/dados.
           source={pt
-            ? "Fonte: avaliação do modelo estimador.pt; cotações de fecho via football-data.co.uk"
-            : "Source: estimador.pt model evaluation; closing odds via football-data.co.uk"}
+            ? "Avaliação do modelo estimador.pt e cotações de fecho via football-data.co.uk"
+            : "estimador.pt model evaluation and closing odds via football-data.co.uk"}
           updated={pt
             ? `Atualizado a ${formatLongDate(data.generated_at, locale)}`
             : `Updated ${formatLongDate(data.generated_at, locale)}`}
@@ -859,27 +858,27 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
       {/* Explainer */}
       <section className="border-t border-ink pt-3">
         <h2 className="text-base mb-3">
-          {pt ? "Como lemos isto" : "How to read this"}
+          {pt ? "Como ler os números" : "How to read the figures"}
         </h2>
         <dl className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
           <div>
             <dt className="font-semibold text-stone-900 mb-1">
-              {pt ? "RPS: menos é melhor" : "RPS: lower is better"}
+              {pt ? "O que mede o RPS" : "What RPS measures"}
             </dt>
             <dd className="text-stone-600 leading-relaxed">
               {pt
-                ? "O RPS (Ranked Probability Score) mede a que distância uma previsão de vitória, empate ou derrota ficou do resultado, e os erros grandes pesam mais. Zero é uma previsão perfeita. Dar 33% a cada resultado daria cerca de 0,23 a 0,24 na Liga."
-                : "The RPS (Ranked Probability Score) measures how far a win, draw or loss forecast was from the result, and big misses weigh more. Zero is a perfect forecast. Giving each result 33% would score about 0.23 to 0.24 in this league."}
+                ? "O RPS (Ranked Probability Score) mede a distância entre a previsão de vitória, empate ou derrota e o resultado real, penalizando mais os erros grandes. Zero é uma previsão perfeita; dar 33% a cada resultado daria cerca de 0,23 a 0,24 na Liga."
+                : "The RPS (Ranked Probability Score) measures how far a win, draw or loss forecast fell from the result, weighting big misses more heavily. Zero is a perfect forecast; giving 33% to each outcome would score roughly 0.23 to 0.24 in this league."}
             </dd>
           </div>
           <div>
             <dt className="font-semibold text-stone-900 mb-1">
-              {pt ? "O que é a linha de fecho" : "What the closing line is"}
+              {pt ? "Linha de fecho" : "The closing line"}
             </dt>
             <dd className="text-stone-600 leading-relaxed">
               {pt
-                ? "É o último preço das casas de apostas antes do apito inicial, já sem a margem delas (retirada pelo método de Shin). A essa hora já se conhecem os onzes, as lesões e os castigos."
-                : "It is the bookmakers’ last price before kick-off, without their margin (removed with Shin’s method). By then the line-ups, injuries and suspensions are known."}
+                ? "É o último preço das casas de apostas antes do apito inicial, retirada a margem pelo método de Shin. Nessa altura já são conhecidos os onzes, as lesões e os castigos."
+                : "It is the bookmakers’ last price before kick-off, with their margin removed by Shin’s method. By then line-ups, injuries and suspensions are known."}
             </dd>
           </div>
           <div>
@@ -889,26 +888,18 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
             <dd className="text-stone-600 leading-relaxed">
               {pt
                 ? "A linha de fecho junta o que sabem milhares de apostadores com dinheiro em jogo."
-                : "The closing line gathers what thousands of bettors with money at stake know."}
+                : "The closing line pools what thousands of bettors with money at stake know."}
               {openLine ? ` ${openLine}` : ""}
             </dd>
           </div>
         </dl>
-        <p className="mt-5 text-sm text-stone-600 leading-relaxed max-w-3xl">
-          {readingRule(locale)}
-        </p>
       </section>
 
       {/* Disagreements */}
       <section>
-        <h2 className="text-2xl md:text-[28px] mb-1">
-          {pt ? "Quando discordámos do mercado" : "When we disagreed with the market"}
+        <h2 className="text-2xl md:text-[28px] mb-3">
+          {pt ? "Quando o modelo e o mercado discordaram" : "When model and market disagreed"}
         </h2>
-        <p className="text-sm text-stone-500 mb-4 max-w-3xl">
-          {pt
-            ? "São os jogos em que o modelo e o mercado apontavam favoritos diferentes."
-            : "These are the matches where model and market named different favourites."}
-        </p>
         <Disagreements data={data} pt={pt} locale={locale} />
       </section>
     </div>
