@@ -16,7 +16,7 @@ export function Chapter({ id, n, title, lede, children }: { id: string; n: numbe
   return (
     <section aria-labelledby={id} className="mt-16 first:mt-10 md:mt-24">
       <ChannelHead id={id} title={title} serial={`§${n}`} />
-      {lede && <p className="mt-4 max-w-[68ch] text-[16px] leading-[25px]">{lede}</p>}
+      {lede && <p className="mt-4 max-w-[68ch] text-base leading-[25px]">{lede}</p>}
       <div className="mt-8">{children}</div>
     </section>
   );
@@ -26,8 +26,8 @@ export function Chapter({ id, n, title, lede, children }: { id: string; n: numbe
 export function Part({ title, note, children, flush = false, className = '' }: { title: string; note?: ReactNode; children: ReactNode; flush?: boolean; className?: string }) {
   return (
     <div className={`${flush ? '' : 'mt-10 first:mt-0'} ${className}`}>
-      <h3 className="text-[19px] leading-6">{title}</h3>
-      {note && <p className="mt-1.5 max-w-[68ch] text-[14px] leading-[21px] text-graphite">{note}</p>}
+      <h3 className="text-lg leading-6">{title}</h3>
+      {note && <p className="mt-1.5 max-w-[68ch] text-sm leading-[21px] text-graphite">{note}</p>}
       <div className="mt-4">{children}</div>
     </div>
   );
@@ -35,7 +35,7 @@ export function Part({ title, note, children, flush = false, className = '' }: {
 
 /** "Exemplo": every specimen with figures says its figures are illustrative. */
 export function ExampleTag({ pt }: { pt: boolean }) {
-  return <span className="text-[12px] text-graphite">{pt ? 'Exemplo com valores ilustrativos' : 'Example with illustrative values'}</span>;
+  return <span className="text-xs text-graphite">{pt ? 'Exemplo com valores ilustrativos' : 'Example with illustrative values'}</span>;
 }
 
 /** A specimen: the live component on the page's ground, with what it is and how it is called. */
@@ -43,12 +43,12 @@ export function Specimen({ name, code, note, children, example }: { name: string
   return (
     <figure className="min-w-0 border-t border-rule pt-3">
       <figcaption className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-[14px] font-semibold">{name}</span>
-        {code && <code className="font-mono text-[12px] text-graphite">{code}</code>}
+        <span className="text-sm font-semibold">{name}</span>
+        {code && <code className="font-mono text-xs text-graphite">{code}</code>}
         {example && <span className="ml-auto">{example}</span>}
       </figcaption>
       <div className="mt-4 min-w-0">{children}</div>
-      {note && <p className="mt-3 max-w-[68ch] text-[13px] leading-[19px] text-graphite">{note}</p>}
+      {note && <p className="mt-3 max-w-[68ch] text-sm leading-[19px] text-graphite">{note}</p>}
     </figure>
   );
 }
@@ -66,10 +66,10 @@ export function Swatch({ name, token, hex, use, pt, textual = false }: { name: s
     <div className="grid grid-cols-[56px_minmax(0,1fr)] gap-x-3 border-b border-grid py-3">
       <span className="block size-14 border border-rule" style={{ backgroundColor: hex }} aria-hidden="true" />
       <div className="min-w-0">
-        <p className="text-[14px] font-semibold">{name}</p>
-        <p className="font-mono text-[12px] text-graphite">{token}, {hex}</p>
-        <p className="mt-1 text-[13px] leading-[18px]">{use}</p>
-        <p className="mt-0.5 text-[12px] text-graphite tnum">
+        <p className="text-sm font-semibold">{name}</p>
+        <p className="font-mono text-xs text-graphite">{token}, {hex}</p>
+        <p className="mt-1 text-sm leading-[18px]">{use}</p>
+        <p className="mt-0.5 text-xs text-graphite tnum">
           {pt
             ? `Contraste de ${fmtRatio(ratio, pt)} sobre branco${textual ? (passes ? ', serve para texto (AA)' : ', não serve para texto') : ''}.`
             : `Contrast of ${fmtRatio(ratio, pt)} on white${textual ? (passes ? ', suitable for text (AA)' : ', not for text') : ''}.`}
@@ -83,12 +83,12 @@ export function Swatch({ name, token, hex, use, pt, textual = false }: { name: s
 export function DoDont({ pt, of, rows }: { pt: boolean; of: string; rows: ReadonlyArray<readonly [doThis: ReactNode, notThis: ReactNode, why?: ReactNode]> }) {
   return (
     <div tabIndex={0} role="region" aria-label={`${of}: ${pt ? 'sim e não' : 'do and don’t'}`} className="scroll-cue overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-[14px]">
+      <table className="w-full min-w-[560px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-ink text-left text-[12.5px] text-graphite">
-            <th scope="col" className="w-[42%] pb-1.5 pr-4 font-medium">{pt ? 'Sim' : 'Do'}</th>
-            <th scope="col" className="w-[33%] pb-1.5 pr-4 font-medium">{pt ? 'Não' : 'Don’t'}</th>
-            <th scope="col" className="pb-1.5 font-medium">{pt ? 'Porquê' : 'Why'}</th>
+          <tr className="border-b border-ink text-left text-xs text-graphite">
+            <th scope="col" className="w-[42%] pb-1.5 pr-4 font-semibold">{pt ? 'Sim' : 'Do'}</th>
+            <th scope="col" className="w-[33%] pb-1.5 pr-4 font-semibold">{pt ? 'Não' : 'Don’t'}</th>
+            <th scope="col" className="pb-1.5 font-semibold">{pt ? 'Porquê' : 'Why'}</th>
           </tr>
         </thead>
         <tbody>
@@ -96,7 +96,7 @@ export function DoDont({ pt, of, rows }: { pt: boolean; of: string; rows: Readon
             <tr key={i} className="border-b border-grid align-top">
               <td className="py-2.5 pr-4 font-semibold">{yes}</td>
               <td className="py-2.5 pr-4 text-graphite line-through decoration-graphite/60">{no}</td>
-              <td className="py-2.5 text-[13px] leading-[19px] text-graphite">{why}</td>
+              <td className="py-2.5 text-sm leading-[19px] text-graphite">{why}</td>
             </tr>
           ))}
         </tbody>
@@ -110,7 +110,7 @@ export function Rules({ items }: { items: ReadonlyArray<ReactNode> }) {
   return (
     <ul className="max-w-[72ch] border-t border-ink">
       {items.map((item, i) => (
-        <li key={i} className="border-b border-grid py-2.5 text-[14.5px] leading-[21px]">{item}</li>
+        <li key={i} className="border-b border-grid py-2.5 text-sm leading-[21px]">{item}</li>
       ))}
     </ul>
   );
@@ -132,7 +132,7 @@ export function MarkConstruction({ pt, left, band, right }: { pt: boolean; left:
       <line x1={x1 * s} y1={y} x2={x2 * s} y2={y} stroke="var(--color-graphite)" strokeWidth="1" />
       <line x1={x1 * s} y1={y - 5} x2={x1 * s} y2={y + 5} stroke="var(--color-graphite)" strokeWidth="1" />
       <line x1={x2 * s} y1={y - 5} x2={x2 * s} y2={y + 5} stroke="var(--color-graphite)" strokeWidth="1" />
-      <text x={((x1 + x2) / 2) * s} y={y - 8} textAnchor="middle" fontSize="13" fill="var(--color-graphite)">{text}</text>
+      <text x={((x1 + x2) / 2) * s} y={y - 8} textAnchor="middle" fontSize="12" fill="var(--color-graphite)">{text}</text>
     </g>
   );
   return (

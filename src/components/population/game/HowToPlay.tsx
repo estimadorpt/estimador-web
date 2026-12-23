@@ -38,11 +38,11 @@ export function HowToPlay({ locale }: { locale: Locale }) {
           <span className="text-sm text-graphite">{t.howSummary}</span>
         </span>
       </summary>
-      <div className="border-t border-grid pb-5 pt-4 text-[15px] leading-relaxed text-ink">
+      <div className="border-t border-grid pb-5 pt-4 text-base leading-relaxed text-ink">
         <ol className="flex flex-col gap-2.5">
           {t.howSteps.map((step, i) => (
             <li key={i} className="flex gap-3">
-              <span aria-hidden="true" className="disp mt-0.5 w-5 shrink-0 text-[15px] text-ink">{i + 1}</span>
+              <span aria-hidden="true" className="disp mt-0.5 w-5 shrink-0 text-base text-ink">{i + 1}</span>
               <span>{step}</span>
             </li>
           ))}

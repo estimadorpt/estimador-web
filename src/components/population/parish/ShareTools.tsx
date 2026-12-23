@@ -91,7 +91,7 @@ export function ShareTools({ model, url, title, locale }: { model: ShareCardMode
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="max-w-2xl text-[15px] leading-relaxed text-graphite">
+        <p className="max-w-2xl text-base leading-relaxed text-graphite">
           {pt
             ? 'Partilha o link desta página ou descarrega um cartão (1200 × 630 px), já com a fonte e a licença.'
             : 'Share this page’s link or download a 1200 × 630 px card, with source and licence included.'}

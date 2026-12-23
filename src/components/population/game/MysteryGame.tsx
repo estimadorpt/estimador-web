@@ -286,7 +286,7 @@ export function MysteryGame({ locale, meta }: { locale: Locale; meta: Population
   if (failed) {
     return (
       <div className="border-t border-ink pt-4">
-        <p className="text-[15px] text-ink">{t.loadError}</p>
+        <p className="text-base text-ink">{t.loadError}</p>
         <Action variant="secondary" onClick={() => { setFailed(false); setAttempt(n => n + 1); }} className="mt-4">
           {t.retry}
         </Action>
@@ -306,7 +306,7 @@ export function MysteryGame({ locale, meta }: { locale: Locale; meta: Population
   }
 
   if (!answer) {
-    return <div className="border-t border-ink pt-4 text-[15px] text-ink">{t.loadError}</div>;
+    return <div className="border-t border-ink pt-4 text-base text-ink">{t.loadError}</div>;
   }
 
   const playing = record.status === 'playing';
@@ -336,7 +336,7 @@ export function MysteryGame({ locale, meta }: { locale: Locale; meta: Population
       )}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <p className="text-[13px] font-semibold text-ink">
+        <p className="text-sm font-semibold text-ink">
           {t.dayLabel(day + 1)}, {formatGameDate(date, locale)}
         </p>
         {playing && (

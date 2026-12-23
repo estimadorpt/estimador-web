@@ -86,10 +86,10 @@ export async function InflationTile({
         <div className="mb-5">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             {/* producer's own name for the number, verbatim — never INE's name */}
-            <span className="text-[12px] font-semibold text-graphite">
+            <span className="text-xs font-semibold text-graphite">
               {data.model?.name ?? 'estimativa indicativa da inflação'}
             </span>
-            <span className="text-3xl md:text-4xl font-display font-extrabold tabular-nums text-ink">
+            <span className="text-2xl font-display font-bold tabular-nums text-ink">
               {fmtSignedPpLoc(data.model?.point_mm_pp, locale, 2)}
             </span>
             <span className="text-xs text-stone-400">
@@ -114,7 +114,7 @@ export async function InflationTile({
               {fmtSignedPpLoc(data.model?.band80_mm_pp?.[1], locale, 2)}
             </p>
           )}
-          <p className="mt-1 text-[11px] text-stone-400">
+          <p className="mt-1 text-xs text-stone-400">
             {t('inflationCheckpoint', {
               name: data.model?.checkpoint?.name ?? '—',
               day: data.model?.checkpoint?.frozen_at_day ?? '—',
@@ -123,7 +123,7 @@ export async function InflationTile({
           </p>
           {/* scored-vs-flash ledger (fills as INE flashes land) */}
           <div className="mt-3 border-t border-grid pt-2">
-            <h3 className="text-[12px] font-semibold text-graphite mb-1">
+            <h3 className="text-xs font-semibold text-graphite mb-1">
               {t('inflationLedgerTitle')}
             </h3>
             {ledger?.rows && ledger.rows.length > 0 ? (
@@ -136,7 +136,7 @@ export async function InflationTile({
                 ))}
               </ul>
             ) : (
-              <p className="text-[11px] text-stone-400">{t('inflationLedgerEmpty')}</p>
+              <p className="text-xs text-stone-400">{t('inflationLedgerEmpty')}</p>
             )}
           </div>
         </div>
@@ -146,14 +146,14 @@ export async function InflationTile({
       {officialOk && (
         <div>
           {isModelMode && (
-            <h3 className="text-[12px] font-semibold text-graphite mb-1.5">
+            <h3 className="text-xs font-semibold text-graphite mb-1.5">
               {t('inflationOfficialBlockTitle')}
             </h3>
           )}
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span
-              className={`font-display font-extrabold tabular-nums leading-none text-ink ${
-                isModelMode ? 'text-2xl md:text-3xl' : 'text-4xl md:text-5xl'
+              className={`font-display font-bold tabular-nums leading-none text-ink ${
+                isModelMode ? 'text-xl' : 'text-2xl'
               }`}
             >
               {fmtPctLoc(official?.headline_yoy_pct, locale, 1)}
@@ -180,7 +180,7 @@ export async function InflationTile({
             </p>
           )}
           {data?.model_unavailable_reason && (
-            <p className="mt-1 text-[11px] text-stone-400 max-w-prose">
+            <p className="mt-1 text-xs text-stone-400 max-w-prose">
               {t('inflationModelUnavailable')} ({data.model_unavailable_reason})
             </p>
           )}
@@ -188,39 +188,39 @@ export async function InflationTile({
           {/* component grid: core / energy / food / m-m */}
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-px bg-stone-200 border border-rule">
             <div className="bg-paper p-3">
-              <div className="text-[12px] font-semibold text-graphite">
+              <div className="text-xs font-semibold text-graphite">
                 {t('inflationCore')}
               </div>
-              <div className="text-xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+              <div className="text-lg font-display font-bold tabular-nums mt-0.5 text-ink">
                 {fmtPctLoc(official?.core_yoy_pct, locale, 1)}
               </div>
             </div>
             <div className="bg-paper p-3">
-              <div className="text-[12px] font-semibold text-graphite">
+              <div className="text-xs font-semibold text-graphite">
                 {t('inflationEnergy')}
               </div>
-              <div className="text-xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+              <div className="text-lg font-display font-bold tabular-nums mt-0.5 text-ink">
                 {fmtPctLoc(official?.energy_yoy_pct, locale, 1)}
               </div>
             </div>
             <div className="bg-paper p-3">
-              <div className="text-[12px] font-semibold text-graphite">
+              <div className="text-xs font-semibold text-graphite">
                 {t('inflationFood')}
               </div>
-              <div className="text-xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+              <div className="text-lg font-display font-bold tabular-nums mt-0.5 text-ink">
                 {fmtPctLoc(official?.food_yoy_pct, locale, 1)}
               </div>
             </div>
             <div className="bg-paper p-3">
-              <div className="text-[12px] font-semibold text-graphite">
+              <div className="text-xs font-semibold text-graphite">
                 {t('inflationMm')}
               </div>
-              <div className="text-xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+              <div className="text-lg font-display font-bold tabular-nums mt-0.5 text-ink">
                 {fmtSignedPpLoc(official?.mm_pp, locale, 2)}
               </div>
               {/* compound badge string from the producer, verbatim */}
               {official?.mm_badge && (
-                <div className="text-[11px] text-stone-400 mt-0.5">{official.mm_badge}</div>
+                <div className="text-xs text-stone-400 mt-0.5">{official.mm_badge}</div>
               )}
             </div>
           </div>
@@ -236,12 +236,12 @@ export async function InflationTile({
       {carry && isNum(carry.mm_pp_same_month_mean) && (
         <div className="mt-4 border-t border-rule pt-3 max-w-xl">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[12px] font-semibold text-graphite">
+            <span className="text-xs font-semibold text-graphite">
               {pickI18n(locale, carry.label_i18n) ?? t('inflationCarryTitle')}
             </span>
             {/* compound badge string from the producer, verbatim */}
             {carry.badge && (
-              <span className="text-[11px] text-stone-400">{carry.badge}</span>
+              <span className="text-xs text-stone-400">{carry.badge}</span>
             )}
           </div>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
@@ -259,7 +259,7 @@ export async function InflationTile({
           </div>
           {/* the "NOT a model estimate / NOT a forecast" note, verbatim */}
           {pickI18n(locale, carry.note_i18n) && (
-            <p className="mt-1.5 text-[11px] leading-relaxed text-graphite">
+            <p className="mt-1.5 text-xs leading-relaxed text-graphite">
               {pickI18n(locale, carry.note_i18n)}
             </p>
           )}
@@ -269,7 +269,7 @@ export async function InflationTile({
       {/* ---- next official release + pre-committed tracking rule ------------- */}
       <div className="mt-4 space-y-1">
         {data?.next_flash?.expected_date && (
-          <p className="text-[11px] text-stone-400">
+          <p className="text-xs text-stone-400">
             {t('inflationNextFlash', {
               month: fmtMonthLoc(data.next_flash.reference_month, locale),
             })}
@@ -277,7 +277,7 @@ export async function InflationTile({
           </p>
         )}
         {pickI18n(locale, data?.tracking_rule) && (
-          <p className="text-[11px] leading-snug text-stone-400 max-w-prose">
+          <p className="text-xs leading-snug text-stone-400 max-w-prose">
             {pickI18n(locale, data.tracking_rule)}
           </p>
         )}

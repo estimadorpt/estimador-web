@@ -27,7 +27,7 @@ export function SecondRoundScenarios({ simulations, locale, translations }: Seco
   return (
     <div data-testid="scenarios">
       {/* A section of the page like its siblings, so the same level and size. */}
-      <h2 className="text-2xl text-ink">
+      <h2 className="section-head text-xl text-ink">
         {translations.keyScenarios}
       </h2>
 

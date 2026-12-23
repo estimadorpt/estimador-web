@@ -1,11 +1,11 @@
 "use client";
 
+import { ClubSquare } from '@/components/football/ClubSquare';
 import { useEffect, useRef, useState } from "react";
 import {
   ligaTeamColors,
   ligaTeamShortNames,
   teamDisplayName,
-  teamLogoSrc,
 } from "@/lib/config/football";
 import { ChartTable } from "@/components/viz/ChartTable";
 import { Square } from "@/components/viz/Square";
@@ -127,7 +127,7 @@ export function FinalTable({
   const luck = new Map(data.luck.map((r) => [r.team, r]));
   const relegated = new Set(data.relegated);
 
-  const th = "text-[12px] font-semibold text-graphite py-2";
+  const th = "text-xs font-semibold text-graphite py-2";
   // Numbers need air between them on a phone: at 360 px "13 11 10" ran
   // together as "131110" (audit UXM-V01). Draws and defeats drop below sm.
   const num = "py-2 pl-2 text-right tabular-nums";
@@ -181,7 +181,6 @@ export function FinalTable({
           {data.table.map((row) => {
             const x = xpts.get(row.team);
             const l = luck.get(row.team);
-            const color = ligaTeamColors[row.team] || BRAND.muted;
             const isChampion = row.pos === 1;
             const isRelegated = relegated.has(row.team);
             return (
@@ -197,30 +196,15 @@ export function FinalTable({
                 <td className="py-2 tabular-nums text-stone-500 text-xs">{row.pos}</td>
                 <td className="py-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className="w-0.5 h-4 flex-shrink-0"
-                      style={{ backgroundColor: color }}
-                    />
-                    {teamLogoSrc(row.team) && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={teamLogoSrc(row.team)}
-                        alt=""
-                        width={16}
-                        height={16}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-4 h-4 object-contain flex-shrink-0"
-                      />
-                    )}
-                    <span className={`${isChampion ? "font-semibold text-ink" : "font-medium text-stone-800"} truncate sm:hidden`}>
+                    <ClubSquare team={row.team} />
+                    <span className={`${isChampion ? "font-semibold text-ink" : "font-semibold text-stone-800"} truncate sm:hidden`}>
                       {ligaTeamShortNames[row.team] || row.team}
                     </span>
-                    <span className={`${isChampion ? "font-semibold text-ink" : "font-medium text-stone-800"} truncate hidden sm:inline`}>
+                    <span className={`${isChampion ? "font-semibold text-ink" : "font-semibold text-stone-800"} truncate hidden sm:inline`}>
                       {teamDisplayName(row.team)}
                     </span>
                     {row.lost === 0 && (
-                      <span className="flex-shrink-0 text-[12px] font-semibold text-emerald-700">
+                      <span className="flex-shrink-0 text-xs font-semibold text-ink">
                         {pt ? "invicto" : "unbeaten"}
                       </span>
                     )}
@@ -246,7 +230,7 @@ export function FinalTable({
                 </td>
                 <td
                   className={`${num} font-semibold ${
-                    !l ? "text-stone-500" : l.delta >= 0 ? "text-emerald-700" : "text-red-700"
+                    l ? "text-ink" : "text-stone-500"
                   }`}
                 >
                   {l ? signed(l.delta, 1, pt) : "—"}
@@ -386,7 +370,7 @@ export function TitleRaceEvolution({
               y={y(tk) + 3}
               textAnchor="end"
               className="fill-stone-500"
-              fontSize="11"
+              fontSize="12"
             >
               {Math.round(tk * 100)}%
             </text>
@@ -437,7 +421,7 @@ export function TitleRaceEvolution({
                   <text
                     x={x(lastForecastMd) + 17}
                     y={endY.get(s.team)!}
-                    fontSize="11"
+                    fontSize="12"
                     fontWeight="600"
                     fill={BRAND.ink}
                   >
@@ -465,7 +449,7 @@ export function TitleRaceEvolution({
             y={padT + plotH + 15}
             textAnchor="middle"
             className="fill-stone-500"
-            fontSize="11"
+            fontSize="12"
           >
             {tk}
           </text>
@@ -474,7 +458,7 @@ export function TitleRaceEvolution({
           x={padL}
           y={padT + plotH + 28}
           className="fill-stone-500"
-          fontSize="11"
+          fontSize="12"
         >
           {pt ? "jornada" : "matchday"}
         </text>
@@ -530,7 +514,7 @@ export function TitleRaceEvolution({
       )}
 
       {narrow && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[11px]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs">
           {race.series.map((s) => (
             <span key={s.team} className="inline-flex items-center gap-1.5">
               <span
@@ -544,7 +528,7 @@ export function TitleRaceEvolution({
       )}
 
       {rebuilt.size > 0 && (
-        <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[11px] text-stone-600">
+        <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-xs text-stone-600">
           <span className="inline-flex items-center gap-1.5">
             <svg width="10" height="10" aria-hidden="true"><Square cx={5} cy={5} side={7} fill={BRAND.muted} /></svg>
             {pt ? "Publicada na altura" : "Published at the time"}
@@ -629,8 +613,8 @@ export function ReportCard({
               : `mean error on final points in the last forecast (matchday ${lastCp.matchday}${rebuilt.has(lastCp.matchday) ? ", reconstructed" : ""})`,
           },
         ].map((kpi) => (
-          <div key={kpi.label} className="border-t border-ink pt-3">
-            <div className="text-2xl font-display font-extrabold text-ink tabular-nums">
+          <div key={kpi.label} className="border-t border-rule pt-3">
+            <div className="text-xl font-display font-bold text-ink tabular-nums">
               {kpi.value}
             </div>
             <div className="text-xs text-stone-500 mt-1 leading-snug">{kpi.label}</div>
@@ -649,13 +633,13 @@ export function ReportCard({
             <tr className="border-b border-ink">
               <th
                 scope="col"
-                className="text-[12px] font-semibold text-graphite py-2 text-left"
+                className="text-xs font-semibold text-graphite py-2 text-left"
               >
                 {pt ? "Jornada" : "Matchday"}
               </th>
               <th
                 scope="col"
-                className="text-[12px] font-semibold text-graphite py-2 text-right w-20"
+                className="text-xs font-semibold text-graphite py-2 text-right w-20"
               >
                 {pt
                   ? `${teamDisplayName(rc.champion)} campeão`
@@ -663,7 +647,7 @@ export function ReportCard({
               </th>
               <th
                 scope="col"
-                className="text-[12px] font-semibold text-graphite py-2 text-left pl-4"
+                className="text-xs font-semibold text-graphite py-2 text-left pl-4"
               >
                 {pt ? "Erro médio nos pontos finais" : "Mean error on final points"}
               </th>
@@ -675,12 +659,12 @@ export function ReportCard({
                 <td className="py-1.5 tabular-nums text-stone-600">
                   {c.matchday}
                   {rebuilt.has(c.matchday) && (
-                    <span className="ml-2 text-[11px] text-stone-500">
+                    <span className="ml-2 text-xs text-stone-500">
                       {pt ? "reconstituída" : "reconstructed"}
                     </span>
                   )}
                 </td>
-                <td className="py-1.5 tabular-nums text-right text-stone-700 font-medium">
+                <td className="py-1.5 tabular-nums text-right text-stone-700 font-semibold">
                   {c.champion_p === null ? "—" : formatPercent(c.champion_p, locale)}
                 </td>
                 <td className="py-1.5 pl-4">

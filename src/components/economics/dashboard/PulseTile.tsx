@@ -89,17 +89,17 @@ function WeeklySparkline({
       <text
         x={W - padR + 6}
         y={yAt(last.value) + 3.5}
-        fontSize="11"
+        fontSize="12"
         fontWeight="600"
         fill={COLORS.stoneDark}
         className="tabular-nums"
       >
         {fmtSignedPctValue(last.value, 1)}
       </text>
-      <text x={padL} y={H - 3} fontSize="11" fill={COLORS.stone}>
+      <text x={padL} y={H - 3} fontSize="12" fill={COLORS.stone}>
         {fmtDateShort(pts[0]?.date, locale)}
       </text>
-      <text x={W - padR} y={H - 3} textAnchor="end" fontSize="11" fill={COLORS.stone}>
+      <text x={W - padR} y={H - 3} textAnchor="end" fontSize="12" fill={COLORS.stone}>
         {fmtDateShort(last?.date, locale)}
       </text>
     </svg>
@@ -156,12 +156,12 @@ export async function PulseTile({
       {/* ---- LEAD: the ANCHOR level (BdP Coincident Activity) ---------------- */}
       <div className="mt-4 grid grid-cols-1 md:grid-cols-5 md:gap-8">
         <div className="md:col-span-3">
-          <div className="text-[12px] font-semibold text-graphite mb-1">
+          <div className="text-xs font-semibold text-graphite mb-1">
             {t('pulseAnchorTitle')}
           </div>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span
-              className="text-4xl md:text-5xl font-display font-extrabold tabular-nums leading-none"
+              className="text-2xl font-display font-bold tabular-nums"
               style={{ color: anchorColor }}
             >
               {fmtSignedPctValue(anchor?.value, 1)}
@@ -173,7 +173,7 @@ export async function PulseTile({
             <StatusBadge kind="reading" label={t('badgeReading')} title={t('badgeReadingDef')} />
           </div>
           {/* source + the anchor's measured correlation */}
-          <p className="mt-1.5 text-[11px] text-graphite">
+          <p className="mt-1.5 text-xs text-graphite">
             {anchor?.source ?? '—'}
             {isNum(anchor?.corr_yoy_gdp_exclcovid) && (
               <>
@@ -192,7 +192,7 @@ export async function PulseTile({
 
         {/* ---- TILT: small directional chip + combined read (secondary) ------ */}
         <div className="md:col-span-2 mt-4 md:mt-0 md:border-l md:border-grid md:pl-6">
-          <div className="text-[12px] font-semibold text-graphite mb-1">
+          <div className="text-xs font-semibold text-graphite mb-1">
             {t('pulseTiltTitle')}
           </div>
           <div
@@ -209,23 +209,23 @@ export async function PulseTile({
             )}
           </div>
           {/* verbatim payload claim for the tilt */}
-          <p className="mt-1 text-[11px] leading-snug text-stone-400">
+          <p className="mt-1 text-xs leading-snug text-stone-400">
             {pickOwnLanguage(locale, data?.anchor_honesty?.tilt_claim_i18n, data?.anchor_honesty?.tilt_claim) ?? t('pulseTiltNote')}
           </p>
 
           {isNum(data?.combined_read) && (
             <div className="mt-3">
-              <div className="text-[12px] font-semibold text-graphite mb-0.5">
+              <div className="text-xs font-semibold text-graphite mb-0.5">
                 {t('pulseCombinedTitle')}
               </div>
               {/* When the producer marks render_as='direction', the combined
                   number is NOT a validated level — show the direction word only. */}
-              <span className="text-lg font-bold tabular-nums text-graphite">
+              <span className="text-base font-bold tabular-nums text-graphite">
                 {data?.render_as === 'direction'
                   ? tiltWord
                   : fmtSignedPctValue(data.combined_read, 1)}
               </span>
-              <span className="ml-2 text-[11px] text-stone-400">{t('pulseCombinedNote')}</span>
+              <span className="ml-2 text-xs text-stone-400">{t('pulseCombinedNote')}</span>
             </div>
           )}
         </div>
@@ -235,10 +235,10 @@ export async function PulseTile({
       {history.length >= 2 && (
         <div className="mt-5 border-t border-grid pt-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-            <h3 className="text-[12px] font-semibold text-graphite">
+            <h3 className="text-xs font-semibold text-graphite">
               {t('pulseWeeklyTitle')}
             </h3>
-            <span className="text-[11px] text-stone-400">{t('pulseWeeklyNote')}</span>
+            <span className="text-xs text-stone-400">{t('pulseWeeklyNote')}</span>
           </div>
           <WeeklySparkline history={history} ariaLabel={t('pulseChartAria')} locale={locale} />
           <ChartTable

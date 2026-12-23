@@ -249,8 +249,8 @@ export default async function SeasonReviewPage({
                 : `points below xG for relegated ${teamDisplayName(unluckiest.team)} (finishing, goalkeeping and chance)`,
             },
           ].map((kpi) => (
-            <div key={kpi.label} className="border-t border-ink pt-3">
-              <div className="text-3xl font-display font-extrabold text-ink tabular-nums">
+            <div key={kpi.label} className="border-t border-rule pt-3">
+              <div className="text-xl font-display font-bold text-ink tabular-nums">
                 {kpi.value}
               </div>
               <div className="text-xs text-stone-500 mt-1 leading-snug">{kpi.label}</div>
@@ -260,7 +260,7 @@ export default async function SeasonReviewPage({
 
         {/* Final table */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-1">{c.tableTitle}</h2>
+          <h2 className="section-head text-xl mb-1">{c.tableTitle}</h2>
           <p className="text-sm text-stone-500 mb-6 max-w-3xl">
             {pt
               ? `Os ${review.matches_played} jogos da época, com os pontos esperados (xPts) calculados a partir do xG de cada jogo e a diferença entre pontos reais e esperados.`
@@ -271,12 +271,12 @@ export default async function SeasonReviewPage({
 
         {/* Luck index */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-1">{c.luckTitle}</h2>
+          <h2 className="section-head text-xl mb-1">{c.luckTitle}</h2>
           <p className="text-sm text-stone-500 mb-6 max-w-3xl">{c.luckIntro}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="border-t-2 border-emerald-700 pt-3">
-              <div className="text-[12px] font-semibold text-graphite mb-1">
+            <div className="border-t border-rule pt-3">
+              <div className="text-xs font-semibold text-graphite mb-1">
                 {pt ? "Mais acima do xG" : "Furthest above xG"}
               </div>
               <p className="text-sm text-stone-700 leading-relaxed">
@@ -289,7 +289,7 @@ export default async function SeasonReviewPage({
                     {xgLeaders.length === 2 && Math.abs(xgLeaders[0].xpts - xgLeaders[1].xpts) < 3
                       ? <>Pelo xG, o {teamDisplayName(xgLeaders[0].team)} e o {teamDisplayName(xgLeaders[1].team)} ficaram quase empatados ({nf(xgLeaders[0].xpts)} e {nf(xgLeaders[1].xpts)}).</>
                       : xgLeaders[0] ? <>A tabela do xG punha o {teamDisplayName(xgLeaders[0].team)} em primeiro.</> : null}{" "}
-                    <Link href="/desporto/liga/metodologia#pontos-esperados-xpts" locale={locale} className="font-medium text-ink underline underline-offset-4">O que o xPts mede</Link>
+                    <Link href="/desporto/liga/metodologia#pontos-esperados-xpts" locale={locale} className="font-semibold text-ink underline underline-offset-4">O que o xPts mede</Link>
                   </>
                 ) : (
                   <>
@@ -300,13 +300,13 @@ export default async function SeasonReviewPage({
                     {xgLeaders.length === 2 && Math.abs(xgLeaders[0].xpts - xgLeaders[1].xpts) < 3
                       ? <>On xG, {teamDisplayName(xgLeaders[0].team)} and {teamDisplayName(xgLeaders[1].team)} were virtually level ({nf(xgLeaders[0].xpts)} and {nf(xgLeaders[1].xpts)}).</>
                       : xgLeaders[0] ? <>The xG table had {teamDisplayName(xgLeaders[0].team)} first.</> : null}{" "}
-                    <Link href="/desporto/liga/metodologia#expected-points-xpts" locale={locale} className="font-medium text-ink underline underline-offset-4">What xPts measures</Link>
+                    <Link href="/desporto/liga/metodologia#expected-points-xpts" locale={locale} className="font-semibold text-ink underline underline-offset-4">What xPts measures</Link>
                   </>
                 )}
               </p>
             </div>
-            <div className="border-t-2 border-red-600 pt-3">
-              <div className="text-[12px] font-semibold text-graphite mb-1">
+            <div className="border-t border-rule pt-3">
+              <div className="text-xs font-semibold text-graphite mb-1">
                 {pt ? "Mais abaixo do xG" : "Furthest below xG"}
               </div>
               <p className="text-sm text-stone-700 leading-relaxed">
@@ -329,7 +329,7 @@ export default async function SeasonReviewPage({
               </p>
             </div>
             <div className="border-t-2 border-stone-400 pt-3">
-              <div className="text-[12px] font-semibold text-graphite mb-1">
+              <div className="text-xs font-semibold text-graphite mb-1">
                 {pt ? "Melhor finalização" : "Best finishing"}
               </div>
               <p className="text-sm text-stone-700 leading-relaxed">
@@ -373,14 +373,14 @@ export default async function SeasonReviewPage({
               }}
             />
           </DataCard>
-          <p className="text-xs text-stone-500 mt-4 max-w-3xl border-l-2 border-stone-200 pl-4">
+          <p className="text-xs text-stone-500 mt-4 max-w-3xl border-l border-ink pl-4">
             {c.luckNote}
           </p>
         </section>
 
         {/* Title race evolution */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-1">{c.raceTitle}</h2>
+          <h2 className="section-head text-xl mb-1">{c.raceTitle}</h2>
           <p className="text-sm text-stone-500 mb-6 max-w-3xl">
             {pt
               ? `Probabilidade de título atribuída pelo modelo anterior em cada previsão${simCounts.length === 1 ? `, com ${formatInteger(simCounts[0], locale)} simulações por jornada` : ""}.`
@@ -411,7 +411,7 @@ export default async function SeasonReviewPage({
         {/* Report card */}
         {rc && (
           <section className="mb-14">
-            <h2 className="text-2xl md:text-[28px] mb-3">{c.reportTitle}</h2>
+            <h2 className="section-head text-xl mb-3">{c.reportTitle}</h2>
             <div className="mb-6 max-w-3xl space-y-2 border-t border-rule pt-3 text-sm leading-relaxed text-stone-700">
               {provenance.map((line) => <p key={line.slice(0, 32)}>{line}</p>)}
               <p>
@@ -424,7 +424,7 @@ export default async function SeasonReviewPage({
             </div>
             <ReportCard data={review} locale={locale} reconstructed={reconstructed} />
 
-            <div className="mt-8 border-l-2 border-stone-300 pl-4 max-w-3xl">
+            <div className="mt-8 border-l border-ink pl-3 max-w-3xl">
               <h3 className="text-sm font-bold text-stone-500 mb-2">
                 {c.wrongTitle}
               </h3>
@@ -487,7 +487,7 @@ export default async function SeasonReviewPage({
             <Link
               href="/desporto/liga"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {c.current}
               <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -495,7 +495,7 @@ export default async function SeasonReviewPage({
             <Link
               href="/desporto/liga/dados"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {c.data}
               <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -503,7 +503,7 @@ export default async function SeasonReviewPage({
             <Link
               href="/desporto/liga/metodologia"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {c.methodology}
               <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

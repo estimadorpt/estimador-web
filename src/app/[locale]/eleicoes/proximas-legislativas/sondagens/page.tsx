@@ -86,12 +86,12 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
           </section>
 
           <section aria-labelledby="empresas-titulo" className="max-w-3xl border-t border-ink pt-3">
-            <p className="text-[12.5px] text-graphite">{pt ? 'Empresas de sondagens' : 'Pollsters'}</p>
-            <h2 id="empresas-titulo" className="mt-0.5 text-[21px] leading-[27px] text-ink">{gapTitle(gapRows, loc)}</h2>
-            <table className="mt-3 w-full border-collapse border-t border-ink text-[14.5px]">
+            <p className="text-xs text-graphite">{pt ? 'Empresas de sondagens' : 'Pollsters'}</p>
+            <h2 id="empresas-titulo" className="mt-0.5 text-lg leading-[27px] text-ink">{gapTitle(gapRows, loc)}</h2>
+            <table className="mt-3 w-full border-collapse border-t border-ink text-sm">
               <caption className="sr-only">{pt ? 'Diferença média, em pontos, entre cada empresa e a estimativa da mesma semana.' : 'Mean gap, in points, between each pollster and the same week’s estimate.'}</caption>
               <thead>
-                <tr className="border-b border-grid text-[12.5px] text-graphite">
+                <tr className="border-b border-grid text-xs text-graphite">
                   <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Empresa (sondagens)' : 'Pollster (polls)'}</th>
                   {NOWCAST_GAP_PARTIES.map(p => <th key={p} scope="col" className="pl-3 text-right font-normal">{partyName(p)}</th>)}
                 </tr>
@@ -105,7 +105,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-[13.5px] leading-5 text-graphite">{pt ? 'Diferença média em pontos face à estimativa da mesma semana, entre os oito maiores partidos. Um valor positivo significa que a empresa dá mais ao partido do que a estimativa.' : 'Mean gap in points against the same week’s estimate, among the eight largest parties. A positive value means the pollster gives the party more than the estimate.'}</p>
+            <p className="mt-2 text-sm leading-5 text-graphite">{pt ? 'Diferença média em pontos face à estimativa da mesma semana, entre os oito maiores partidos. Um valor positivo significa que a empresa dá mais ao partido do que a estimativa.' : 'Mean gap in points against the same week’s estimate, among the eight largest parties. A positive value means the pollster gives the party more than the estimate.'}</p>
             <div className="mt-3">
               <ChartTable
                 caption={pt ? 'Sondagens desde as últimas legislativas' : 'Polls since the last parliamentary election'}

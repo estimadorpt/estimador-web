@@ -32,7 +32,7 @@
 .sbeat:last-child::after { height: 40svh; }
 /* One too tall for its place scrolls to its end first (--tall, set by ScrollStage). */
 .sbeat-text { position: sticky; top: min(calc(var(--sstage-h) + 113px), calc(100svh - var(--tall, 0px) - 8px)); padding-top: 1.25rem; }
-.sbeat h2 { margin: 0 0 .5rem; font-size: 24px; line-height: 28px; }
+.sbeat h2 { margin: 0 0 .5rem; font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
 .sbeat p { margin: 0 0 .5rem; font-size: 16px; line-height: 23px; }
 .sbeat a { text-decoration: underline; text-underline-offset: 4px; }
 /* 45% into the scene once the browser has put this under the header (html's 5rem): the reading line, as scroll-story.ts sets it. */
@@ -58,8 +58,8 @@
   .sbeat[data-long]::after { height: 160vh; }
   .sbeat:last-child::after { height: 45vh; }
   .sbeat-text { top: min(24vh, calc(100svh - var(--tall, 0px) - 24px)); padding-top: 0; }
-  .sbeat h2 { margin-bottom: .75rem; font-size: 34px; line-height: 39px; }
-  .sbeat p { margin-bottom: .75rem; font-size: 18px; line-height: 28px; }
+  .sbeat h2 { margin-bottom: .75rem; }
+  .sbeat p { margin-bottom: .75rem; line-height: 25px; }
   .sbeat-place { top: calc(45% + 5rem - 55svh); }
 }
 

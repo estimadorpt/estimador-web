@@ -27,7 +27,7 @@ export function ReadMore({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1 text-[12px] font-semibold text-graphite hover:text-ink transition-colors"
+        className="inline-flex items-center gap-1 text-xs font-semibold text-graphite hover:text-ink transition-colors"
       >
         {open ? lessLabel : moreLabel}
         <ChevronDown

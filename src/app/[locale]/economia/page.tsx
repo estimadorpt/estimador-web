@@ -429,7 +429,7 @@ export default async function EconomiaPage({
         {/* The way to the method comes after the useful data, never above it:
             a ruled block, a statement and one action (no tinted band). */}
         <section aria-labelledby="economy-method" className="mt-4 border-t border-ink pt-3">
-          <h2 id="economy-method" className="text-2xl">{locale === "pt" ? "Fontes e metodologia" : "Sources and methodology"}</h2>
+          <h2 id="economy-method" className="text-xl">{locale === "pt" ? "Fontes e metodologia" : "Sources and methodology"}</h2>
           <p className="mt-2 max-w-xl text-base leading-relaxed text-ink">
             {locale === "pt"
               ? "A metodologia indica as fontes oficiais, o que é estimativa nossa e a data a que cada painel se refere."

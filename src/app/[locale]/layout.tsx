@@ -6,7 +6,7 @@ import { locales } from '@/i18n/routing';
 
 import { PostHogProvider } from '../providers';
 import '../globals.css';
-import { fontVariables } from '../fonts';
+import '../fonts';
 import type { Metadata } from 'next';
 import { createPageMetadata } from '@/lib/metadata';
 import { getMDXArticlesByLocale } from '@/lib/mdx-articles';
@@ -91,7 +91,7 @@ export default async function RootLayout({
   return (
     // pt-PT / en-GB, the tags og:locale, the JSON-LD and the feeds use (SEO3-12);
     // hreflang stays "pt"/"en".
-    <html lang={languageTag(locale)} className={fontVariables} suppressHydrationWarning>
+    <html lang={languageTag(locale)} suppressHydrationWarning>
       <body className="antialiased" suppressHydrationWarning>
         {/* The site and its publisher, for search engines (schema.org WebSite + Organization). */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd(locale)) }} />

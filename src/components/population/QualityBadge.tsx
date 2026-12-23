@@ -30,7 +30,7 @@ export function QualityBadge({ kind, locale, label, title, short = false, classN
         : SIZE_BAND_COPY[kind][short ? 'short' : 'label'][locale]);
   const Icon = kind === 'municipality' ? Building2 : kind === 'refused' ? CircleSlash : null;
   // A município's figures are a caveat: the caveat colour, as text (700 on white).
-  const tone = kind === 'municipality' ? 'text-amber-700' : kind === 'refused' ? 'text-graphite' : 'text-ink';
+  const tone = kind === 'municipality' ? 'text-ink' : kind === 'refused' ? 'text-graphite' : 'text-ink';
   return (
     <span title={title} className={`inline-flex items-center gap-1.5 font-semibold ${tone} ${className}`}>
       {Icon && <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}

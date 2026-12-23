@@ -49,10 +49,10 @@ export async function Subscribe({ variant = 'page', locale }: SubscribeProps) {
       aria-labelledby="subscribe-heading"
     >
       <div className="max-w-2xl">
-        <p className="text-[12px] font-semibold text-graphite mb-2">
+        <p className="text-xs font-semibold text-graphite mb-2">
           {ENDPOINT ? t('eyebrow') : t('eyebrowFeed')}
         </p>
-        <h2 id="subscribe-heading" className={`font-semibold text-ink ${compact ? 'text-lg' : 'text-xl'} mb-2`}>
+        <h2 id="subscribe-heading" className={`font-semibold text-ink ${compact ? 'text-lg' : 'text-lg'} mb-2`}>
           {ENDPOINT ? t('title') : t('titleFeed')}
         </h2>
         {/* The promise has to match the capability: only offer email delivery
@@ -80,7 +80,7 @@ export async function Subscribe({ variant = 'page', locale }: SubscribeProps) {
         <p className="text-sm text-graphite">
           <a
             href={`/${locale}/feed.xml`}
-            className="inline-flex items-center gap-1.5 font-medium text-ink underline underline-offset-4 hover:text-ink-dark"
+            className="inline-flex items-center gap-1.5 font-semibold text-ink underline underline-offset-4 hover:text-ink-dark"
           >
             <Rss aria-hidden="true" className="h-3.5 w-3.5" />
             {t('rss')}

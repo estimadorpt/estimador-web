@@ -180,12 +180,12 @@ export default async function LigaModelPage({
           {s && (
             <div className="max-w-3xl space-y-4 mb-10">
               {!s.same && (
-                <p className="text-base text-stone-800 leading-relaxed border-l-2 border-amber-400 pl-4">
+                <p className="text-base text-stone-800 leading-relaxed border-l border-ink pl-4">
                   {s.which}
                 </p>
               )}
-              <p className="text-lg text-stone-800 leading-relaxed font-medium">{s.intro}</p>
-              <p className="text-sm text-stone-500 leading-relaxed border-l-2 border-stone-200 pl-4">
+              <p className="text-base text-stone-800 leading-relaxed font-semibold">{s.intro}</p>
+              <p className="text-sm text-stone-500 leading-relaxed border-l border-ink pl-4">
                 {c.caveat} {s.selection}
               </p>
             </div>
@@ -199,11 +199,11 @@ export default async function LigaModelPage({
 
           {/* What this page does not evaluate (audit F-H2, X-01). */}
           <section className="mt-12 max-w-3xl" aria-labelledby="calibracao-titulo">
-            <h2 id="calibracao-titulo" className="text-2xl md:text-[28px] mb-3">
+            <h2 id="calibracao-titulo" className="section-head text-xl mb-3">
               {TITLE_CALIBRATION.leadersWonClean > TITLE_CALIBRATION.modelMeanClean ? c.calibrationFinding : c.calibrationTitle}
             </h2>
             <p className="text-sm text-stone-600 leading-relaxed mb-4">{c.calibrationScope}</p>
-            <p className="mb-4 border-t border-rule pt-2 text-sm font-medium leading-relaxed text-amber-800">
+            <p className="mb-4 border-t border-rule pt-2 text-sm font-semibold leading-relaxed text-ink">
               {t("football.titleCalibrationCaveat")}
             </p>
             <div className="space-y-3 text-sm text-stone-600 leading-relaxed">
@@ -211,7 +211,7 @@ export default async function LigaModelPage({
             </div>
             {points && (
               <>
-                <h3 className="text-lg text-stone-900 mt-8 mb-2">{c.pointsTitle}</h3>
+                <h3 className="text-base text-stone-900 mt-8 mb-2">{c.pointsTitle}</h3>
                 <p className="text-sm text-stone-600 leading-relaxed">{points}</p>
               </>
             )}
@@ -232,7 +232,7 @@ export default async function LigaModelPage({
               <Link
                 href="/desporto/liga/metodologia"
                 locale={locale}
-                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink underline underline-offset-4"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4"
               >
                 {c.methodology}
                 <ArrowRight aria-hidden="true" className="w-4 h-4" />

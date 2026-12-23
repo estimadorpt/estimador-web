@@ -12,7 +12,7 @@ export function RegionsIndex({ regions, locale }: { regions: RegionEntry[]; loca
           <Link
             href={POPULATION_ROUTES.region(region.slug)}
             locale={locale}
-            className="group flex min-h-12 items-center justify-between gap-3 py-2 text-[15px] font-semibold text-ink"
+            className="group flex min-h-12 items-center justify-between gap-3 py-2 text-base font-semibold text-ink"
           >
             <span className="underline-offset-4 group-hover:underline">{region.title}</span>
             <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-graphite transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />

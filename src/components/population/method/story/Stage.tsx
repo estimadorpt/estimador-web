@@ -418,7 +418,7 @@ export function Stage({ locale, beat, progress, width, height, data, scrub }: {
           const ages = agesOf([arrangement[slot]])[0].sort((a, b) => b - a);
           const show = f.agesUnder && (beat === 'census' || (beat === 'count' && countP < 0.04) || (beat === 'ambiguity' && arranged));
           return (
-            <text key={slot} className="ms-t tnum" style={spotStyle({ x: at.x, y: at.y + 14, o: show ? 1 : 0 })} textAnchor="middle" fontSize={11} fill={INK}>
+            <text key={slot} className="ms-t tnum" style={spotStyle({ x: at.x, y: at.y + 14, o: show ? 1 : 0 })} textAnchor="middle" fontSize={12} fill={INK}>
               {ages.join(' ')}
             </text>
           );
@@ -497,7 +497,7 @@ export function Stage({ locale, beat, progress, width, height, data, scrub }: {
           const show = labelled && h.o > 0 && !(beat === 'tilt' && h.masked);
           const out = h.masked && from('mask');
           return (
-            <text key={candidate} className="ms-t tnum" style={spotStyle({ x: h.x, y: h.y + 13, o: show ? (out ? 0.6 : 1) : 0 }, h.delay)} textAnchor="middle" fontSize={11} fill={out ? GRAPHITE : INK}>
+            <text key={candidate} className="ms-t tnum" style={spotStyle({ x: h.x, y: h.y + 13, o: show ? (out ? 0.6 : 1) : 0 }, h.delay)} textAnchor="middle" fontSize={12} fill={out ? GRAPHITE : INK}>
               {ages.join(' ')}
             </text>
           );
@@ -583,7 +583,7 @@ function Head({ f, locale, beat, alone, shown }: { f: Frame; locale: Locale; bea
   return (
     <text key={beat} className="ms-head" x={0} y={f.field.y + (wide ? 16 : 14)} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>
       {line[wide ? 0 : 1]}
-      {beat === 'ambiguity' && <tspan className="tnum" fontWeight={800}>{alone}</tspan>}
+      {beat === 'ambiguity' && <tspan className="tnum" fontWeight={700}>{alone}</tspan>}
     </text>
   );
 }
@@ -623,7 +623,7 @@ function TallyFrame({ f, locale, counts, focus, note }: {
               return (
                 <g key={i} className="ms-dim" style={{ opacity: on ? 1 : 0.3 }}>
                   {ti === 1 && <rect x={x0} y={y + 0.5} width={5.6} height={9} fill={SERIES[i]} />}
-                  <text x={x0 + (ti === 1 ? 9 : 0)} y={y + 9} fontSize={11.5} fontWeight={strong ? 600 : 400} fill={INK}>{label}</text>
+                  <text x={x0 + (ti === 1 ? 9 : 0)} y={y + 9} fontSize={12} fontWeight={strong ? 600 : 400} fill={INK}>{label}</text>
                   <text x={x0 + T.colW} y={y + 9} fontSize={strong ? 13 : 11.5} fontWeight={strong ? 700 : 400} fill={INK} textAnchor="end" className="tnum">{t.values[i]}</text>
                 </g>
               );
@@ -632,10 +632,10 @@ function TallyFrame({ f, locale, counts, focus, note }: {
         );
       })}
       <rect x={0} y={f.height - 12} width={8} height={8} fill={INK} />
-      <text x={12} y={f.height - 4} fontSize={11.5} fill={GRAPHITE}>
+      <text x={12} y={f.height - 4} fontSize={12} fill={GRAPHITE}>
         {pt ? (wide ? 'cada quadrado vale um agregado ou uma pessoa do INE' : 'um agregado ou uma pessoa') : (wide ? 'each square is one household or person counted by INE' : 'one household or person')}
       </text>
-      <text className="ms-fade" data-show={note ? 'on' : 'off'} style={{ opacity: note ? 1 : 0 }} x={f.width} y={f.height - 4} fontSize={11.5} fontWeight={600} fill={INK} textAnchor="end">
+      <text className="ms-fade" data-show={note ? 'on' : 'off'} style={{ opacity: note ? 1 : 0 }} x={f.width} y={f.height - 4} fontSize={12} fontWeight={600} fill={INK} textAnchor="end">
         {pt ? 'As tabelas não mudam' : 'Tables stay fixed'}
       </text>
     </g>
@@ -727,12 +727,12 @@ function Answer({ f, locale, generated, real }: { f: Frame; locale: Locale; gene
     <g>
       <line x1={0} x2={f.width} y1={top} y2={top} stroke={INK} strokeWidth={1} />
       <text x={0} y={top + 18} fontSize={wide ? 13 : 12} fontWeight={600} fill={INK}>{pt ? 'Pessoas com 65 ou mais anos a viver sozinhas' : 'People aged 65 or over living alone'}</text>
-      <text x={0} y={top + (wide ? 36 : 33)} fontSize={11.5} fill={GRAPHITE}>{pt ? `As duas tabelas permitem de ${lo} a ${hi}` : `The two tables allow ${lo} to ${hi}`}</text>
+      <text x={0} y={top + (wide ? 36 : 33)} fontSize={12} fill={GRAPHITE}>{pt ? `As duas tabelas permitem de ${lo} a ${hi}` : `The two tables allow ${lo} to ${hi}`}</text>
       <line x1={0} x2={w} y1={ry} y2={ry} stroke={INK} strokeWidth={1} />
       {ticks.map(v => (
         <g key={v}>
           <line x1={x(v)} x2={x(v)} y1={ry} y2={ry + 5} stroke={INK} strokeWidth={1} />
-          <text x={x(v)} y={ry + 18} fontSize={11.5} fill={GRAPHITE} textAnchor="middle" className="tnum">{v}</text>
+          <text x={x(v)} y={ry + 18} fontSize={12} fill={GRAPHITE} textAnchor="middle" className="tnum">{v}</text>
         </g>
       ))}
       <rect className="ms-pop" x={x(real) - 5} y={ry - 5} width={10} height={10} fill={INK} stroke={PAPER} strokeWidth={1.5} style={{ '--delay': '700ms' } as CSSProperties} />
@@ -819,7 +819,7 @@ function Learn({ f, locale, written, arrow }: { f: Frame; locale: Locale; writte
       )}
       {/* The column heads. */}
       {FIELDS.map((field, col) => (
-        <text key={field} x={L.xs[col]} y={L.rows[0] - L.boxH} fontSize={11} fill={GRAPHITE}>{fieldName[field][locale]}</text>
+        <text key={field} x={L.xs[col]} y={L.rows[0] - L.boxH} fontSize={12} fill={GRAPHITE}>{fieldName[field][locale]}</text>
       ))}
       {[0, 1, 2].map(m => (
         <text key={m} x={0} y={L.rows[m]} fontSize={12} fill={GRAPHITE}>{pt ? `Pessoa ${m + 1}` : `Person ${m + 1}`}</text>
@@ -864,12 +864,12 @@ function Learn({ f, locale, written, arrow }: { f: Frame; locale: Locale; writte
               {ch.impossible ? (
                 <>
                   <path d={`M${panel.x + labelW} ${y} l8 8 M${panel.x + labelW + 8} ${y} l-8 8`} stroke={CROSS} strokeWidth={1.6} />
-                  <text x={panel.x + labelW + 14} y={y + 9} fontSize={11} fill={GRAPHITE}>{pt ? 'impossível' : 'impossible'}</text>
+                  <text x={panel.x + labelW + 14} y={y + 9} fontSize={12} fill={GRAPHITE}>{pt ? 'impossível' : 'impossible'}</text>
                 </>
               ) : (
                 <>
                   <rect className="ms-grow" x={panel.x + labelW} y={y} width={Math.max(1, ch.p * barMax)} height={10} fill={picked ? INK : DEEMPHASIS} />
-                  <text x={panel.x + labelW + ch.p * barMax + 5} y={y + 9} fontSize={11} fill={picked ? INK : GRAPHITE} className="tnum">{Math.round(ch.p * 100)}%</text>
+                  <text x={panel.x + labelW + ch.p * barMax + 5} y={y + 9} fontSize={12} fill={picked ? INK : GRAPHITE} className="tnum">{Math.round(ch.p * 100)}%</text>
                 </>
               )}
             </g>
@@ -898,7 +898,7 @@ function Sequence({ f, locale, written }: { f: Frame; locale: Locale; written: n
   const shift = (lines - 1) * 26;
   return (
     <g>
-      <text x={0} y={f.height - 46 - shift} fontSize={11.5} fill={GRAPHITE}>
+      <text x={0} y={f.height - 46 - shift} fontSize={12} fill={GRAPHITE}>
         {pt ? 'O gerador lê uma sequência, escrevendo cada valor após os anteriores' : 'The generator reads one sequence, writing each value after the rest'}
       </text>
       {chips.map(c => {
@@ -955,10 +955,10 @@ function Tables({ f, locale, counts, beat, gap, scale }: { f: Frame; locale: Loc
                   {extra && <line x1={x0} x2={x0 + colW} y1={y - 3} y2={y - 3} stroke={RULE} strokeWidth={1} />}
                   {/* The people table's labels carry the figures' colours, so it is the drawing's key too. */}
                   {ti === 1 && !extra && <rect x={x0} y={y + 0.5} width={5.6} height={9} fill={SERIES[i]} />}
-                  <text x={x0 + (ti === 1 && !extra ? 9 : 0)} y={y + 9} fontSize={11.5} fontWeight={r.strong ? 600 : 400} fill={INK}>{r.label}</text>
+                  <text x={x0 + (ti === 1 && !extra ? 9 : 0)} y={y + 9} fontSize={12} fontWeight={r.strong ? 600 : 400} fill={INK}>{r.label}</text>
                   <rect className="ms-bar" x={0} y={0} width={1} height={9} fill={INK} style={{ transform: `translate(${barX}px, ${y + 1}px) scaleX(${Math.max(0.001, (r.v / t.max) * barMax)})`, '--delay': extra && collective ? '700ms' : '0ms' } as CSSProperties} />
                   <rect x={barX + (r.target / t.max) * barMax - 4} y={y + 1.5} width={8} height={8} fill={INK} stroke={PAPER} strokeWidth={1.5} />
-                  <text x={x0 + colW} y={y + 9} fontSize={11.5} fill={INK} textAnchor="end" className="tnum">{integer || extra ? String(Math.round(r.v)) : one(r.v, locale)}</text>
+                  <text x={x0 + colW} y={y + 9} fontSize={12} fill={INK} textAnchor="end" className="tnum">{integer || extra ? String(Math.round(r.v)) : one(r.v, locale)}</text>
                 </g>
               );
             })}
@@ -968,11 +968,11 @@ function Tables({ f, locale, counts, beat, gap, scale }: { f: Frame; locale: Loc
       {/* The key, and how far the sums are from the tables. */}
       <g>
         <rect x={0} y={f.height - 12} width={8} height={8} fill={INK} />
-        <text x={12} y={f.height - 4} fontSize={11.5} fill={GRAPHITE}>{pt ? (wide ? 'contagem do INE' : 'INE') : (wide ? 'INE’s count' : 'INE')}</text>
+        <text x={12} y={f.height - 4} fontSize={12} fill={GRAPHITE}>{pt ? (wide ? 'contagem do INE' : 'INE') : (wide ? 'INE’s count' : 'INE')}</text>
         <rect x={wide ? 118 : 42} y={f.height - 11} width={16} height={6} fill={INK} />
-        <text x={(wide ? 118 : 42) + 20} y={f.height - 4} fontSize={11.5} fill={GRAPHITE}>{pt ? 'soma dos agregados' : 'household sum'}</text>
+        <text x={(wide ? 118 : 42) + 20} y={f.height - 4} fontSize={12} fill={GRAPHITE}>{pt ? 'soma dos agregados' : 'household sum'}</text>
       </g>
-      <text x={f.width} y={f.height - 4} fontSize={11.5} fill={INK} textAnchor="end" fontWeight={600} className="tnum">
+      <text x={f.width} y={f.height - 4} fontSize={12} fill={INK} textAnchor="end" fontWeight={600} className="tnum">
         {`${pt ? (wide ? 'Diferença para as tabelas' : 'Diferença') : (wide ? 'Gap to the tables' : 'Gap')}: ${one(gap, locale)}`}
       </text>
     </g>
@@ -1005,7 +1005,7 @@ function Rows({ f, locale, rows, table, data, householdNumber, householdSize }: 
       {heads.map((h, i) => (
         <g key={i}>
           <text x={table.cols[i]} y={table.top - 16} fontSize={fs} fontWeight={600} fill={INK}>{h.name}</text>
-          <text x={table.cols[i]} y={table.top - 3} fontSize={11} fill={GRAPHITE}>{letter(h.p)}</text>
+          <text x={table.cols[i]} y={table.top - 3} fontSize={12} fill={GRAPHITE}>{letter(h.p)}</text>
         </g>
       ))}
       <line x1={0} x2={f.width} y1={table.top + 2} y2={table.top + 2} stroke={INK} strokeWidth={1} />
@@ -1022,11 +1022,11 @@ function Rows({ f, locale, rows, table, data, householdNumber, householdSize }: 
         );
       })}
       {rows.length > table.shown && (
-        <text className="ms-row" style={{ '--i': table.shown } as CSSProperties} x={table.cols[0]} y={table.top + table.rowH * (table.shown + 1)} fontSize={11.5} fill={GRAPHITE}>
+        <text className="ms-row" style={{ '--i': table.shown } as CSSProperties} x={table.cols[0]} y={table.top + table.rowH * (table.shown + 1)} fontSize={12} fill={GRAPHITE}>
           {pt ? `e mais ${rows.length - table.shown} linhas` : `and ${rows.length - table.shown} more rows`}
         </text>
       )}
-      <Lines x={0} y={f.height - 4 - (legend.length - 1) * 14} lines={legend} step={14} fontSize={11.5} fill={GRAPHITE} />
+      <Lines x={0} y={f.height - 4 - (legend.length - 1) * 14} lines={legend} step={14} fontSize={12} fill={GRAPHITE} />
     </g>
   );
 }

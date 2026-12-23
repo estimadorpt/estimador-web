@@ -37,7 +37,7 @@ export function SeasonLines({ lines, matchdays, label, locale, printed }: { line
 
   return (
     <div className="mt-3 flex flex-col">
-      <div role="img" aria-label={label} className="relative grow pb-6 pt-2.5 text-[13px] leading-none text-graphite" style={{ paddingRight: right }}>
+      <div role="img" aria-label={label} className="relative grow pb-6 pt-2.5 text-sm leading-none text-graphite" style={{ paddingRight: right }}>
         <div className="relative ml-10 h-full" style={{ minHeight: PLOT }}>
           {[0, 0.5, 1].map(v => (
             <div key={v} className={`absolute inset-x-0 border-t ${v === 0 ? 'border-ink' : 'border-grid'}`} style={{ top: `${y(v)}%` }}>
@@ -57,7 +57,7 @@ export function SeasonLines({ lines, matchdays, label, locale, printed }: { line
             ))}
           </svg>
           {lines.map((line, i) => (
-            <span key={line.name} className={`absolute left-full ml-[9px] -translate-y-1/2 whitespace-nowrap text-[14.5px] text-ink ${line.quiet ? '' : 'font-bold'}`} style={{ top: `${labels[i].toFixed(2)}%` }}>{text(line)}</span>
+            <span key={line.name} className={`absolute left-full ml-[9px] -translate-y-1/2 whitespace-nowrap text-sm text-ink ${line.quiet ? '' : 'font-bold'}`} style={{ top: `${labels[i].toFixed(2)}%` }}>{text(line)}</span>
           ))}
         </div>
       </div>

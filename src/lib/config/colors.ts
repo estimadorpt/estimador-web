@@ -6,7 +6,7 @@ export const partyColors = {
   "PS": "#E57373",  // Muted Pink
   "CH": "#377EB8",  // Blue
   "IL": "#A6CEE3",  // Light Blue 
-  "BE": "#000000",  // Black
+  "BE": "#7A1F3D",  // Burgundy: black is what happened, never a party
   "CDU": "#E41A1C", // Red
   "L":  "#90EE90",  // Light Green
   "PAN": "#4CAF50", // Green for PAN

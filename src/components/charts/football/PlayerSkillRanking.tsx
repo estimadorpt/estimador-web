@@ -1,17 +1,15 @@
 "use client";
 
+import { ClubSquare } from '@/components/football/ClubSquare';
 import { formatInteger } from "@/lib/football-format";
 import { PLAYER_MARKS } from "@/components/charts/football/player-marks";
-import { BRAND } from "@/lib/brand";
 
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import {
-  ligaTeamColors,
   ligaTeamShortNames,
   teamDisplayName,
-  teamLogoSrc,
 } from "@/lib/config/football";
 import { positionCodeEn, positionCodePt } from "@/lib/i18n/football-labels";
 
@@ -180,7 +178,7 @@ export function PlayerSkillRanking({
 
   return (
     <div>
-      <h2 className="text-2xl md:text-[28px] mb-1">{t.title}</h2>
+      <h2 className="section-head text-xl mb-1">{t.title}</h2>
       <p className="text-sm text-stone-500 mb-3 max-w-3xl leading-relaxed">{t.intro}</p>
 
       {/* One number cannot rank a keeper against a striker; the hub carries
@@ -189,24 +187,24 @@ export function PlayerSkillRanking({
         <Link
           href="/desporto/liga/jogadores"
           locale={locale}
-          className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-ink-dark"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-ink-dark"
         >
           {t.hubLink}
           <ChevronRight className="w-3 h-3" />
         </Link>
-        <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">{t.hubHint}</p>
+        <p className="text-xs text-stone-500 mt-1 leading-relaxed">{t.hubHint}</p>
       </div>
 
       {/* Column header */}
       <div className="flex items-center gap-2 mb-2 pb-2 border-b border-stone-200">
         <div className="w-6 flex-shrink-0" />
-        <div className="w-32 sm:w-52 flex-shrink-0 text-[12px] font-semibold text-graphite">
+        <div className="w-32 sm:w-52 flex-shrink-0 text-xs font-semibold text-graphite">
           {pt ? "Jogador" : "Player"}
         </div>
-        <div className="flex-1 text-[12px] font-semibold text-graphite">
+        <div className="flex-1 text-xs font-semibold text-graphite">
           {t.metric}
         </div>
-        <div className="w-12 sm:w-16 flex-shrink-0 text-right text-[12px] font-semibold text-graphite">
+        <div className="w-12 sm:w-16 flex-shrink-0 text-right text-xs font-semibold text-graphite">
           SAR
         </div>
         {/* Keeps the header aligned with the per-row link column */}
@@ -215,14 +213,14 @@ export function PlayerSkillRanking({
 
       {hasUnavailable && (
         <div className="flex items-center gap-1.5 mb-1 mt-1">
-          <span className="text-[11px] text-stone-500"><span className="font-semibold text-red-700">{t.out}</span>: {t.legendOut}</span>
+          <span className="text-xs text-stone-500"><span className="font-semibold text-ink">{t.out}</span>: {t.legendOut}</span>
         </div>
       )}
 
       {hasPages && (
         <div className="flex items-center gap-1.5 mb-1 mt-1">
           <ChevronRight className="w-3 h-3 text-stone-500 flex-shrink-0" />
-          <span className="text-[11px] text-stone-500">{t.legendPage}</span>
+          <span className="text-xs text-stone-500">{t.legendPage}</span>
         </div>
       )}
 
@@ -234,7 +232,6 @@ export function PlayerSkillRanking({
           const stale = teamSet ? !teamSet.has(p.team) : false;
           const outReason = unavailable?.[p.player];
           const isOpen = openRank === p.rank;
-          const chip = ligaTeamColors[p.team] || BRAND.muted;
           const slug = playerSlugs?.[p.player];
 
           return (
@@ -265,7 +262,7 @@ export function PlayerSkillRanking({
                     </span>
                     {outReason && (
                       <span
-                        className="flex-shrink-0 text-[11px] font-semibold text-red-700"
+                        className="flex-shrink-0 text-xs font-semibold text-ink"
                         title={outReason}
                       >
                         {t.out}
@@ -273,36 +270,21 @@ export function PlayerSkillRanking({
                     )}
                   </div>
                   <div className="flex items-center gap-1 mt-0.5">
-                    {teamLogoSrc(p.team) ? (
-                      <img
-                        src={teamLogoSrc(p.team)}
-                        alt=""
-                        width={12}
-                        height={12}
-                        loading="lazy"
-                        decoding="async"
-                        className={`w-3 h-3 object-contain flex-shrink-0 ${stale ? "opacity-40" : ""}`}
-                      />
-                    ) : (
-                      <span
-                        className="w-1 h-3 flex-shrink-0"
-                        style={{ backgroundColor: chip }}
-                      />
-                    )}
-                    <span className="text-[11px] text-stone-500 truncate sm:hidden">
+                    <ClubSquare team={p.team} />
+                    <span className="text-xs text-stone-500 truncate sm:hidden">
                       {ligaTeamShortNames[p.team] || p.team}
                     </span>
-                    <span className="text-[11px] text-stone-500 truncate hidden sm:inline">
+                    <span className="text-xs text-stone-500 truncate hidden sm:inline">
                       {teamDisplayName(p.team)}
                     </span>
-                    <span className="text-[11px] text-stone-500 hidden sm:inline">
+                    <span className="text-xs text-stone-500 hidden sm:inline">
                      , {posLabel(p.position)}, {int(p.minutes)} min
                     </span>
-                    <span className="text-[11px] text-stone-500 sm:hidden">
+                    <span className="text-xs text-stone-500 sm:hidden">
                      , {int(p.minutes)}&apos;
                     </span>
                     {stale && (
-                      <span className="text-[11px] text-amber-800 flex-shrink-0">
+                      <span className="text-xs text-ink flex-shrink-0">
                         {t.notInLeague}
                       </span>
                     )}
@@ -376,7 +358,7 @@ export function PlayerSkillRanking({
                 <div className="pl-8 pr-2 pb-3 pt-1">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-xs">
                     <div>
-                      <div className="text-[12px] text-graphite">
+                      <div className="text-xs text-graphite">
                         {t.minutes}
                       </div>
                       <div className="font-semibold tabular-nums text-stone-800">
@@ -384,7 +366,7 @@ export function PlayerSkillRanking({
                       </div>
                     </div>
                     <div>
-                      <div className="text-[12px] text-graphite">
+                      <div className="text-xs text-graphite">
                         {t.goals} / {t.matches}
                       </div>
                       <div className="font-semibold tabular-nums text-stone-800">
@@ -392,7 +374,7 @@ export function PlayerSkillRanking({
                       </div>
                     </div>
                     <div>
-                      <div className="text-[12px] text-graphite">
+                      <div className="text-xs text-graphite">
                         {t.perNinety}
                       </div>
                       <div className="font-semibold tabular-nums text-stone-800">
@@ -400,7 +382,7 @@ export function PlayerSkillRanking({
                       </div>
                     </div>
                     <div>
-                      <div className="text-[12px] text-graphite">
+                      <div className="text-xs text-graphite">
                         {t.interval}
                       </div>
                       <div className="font-semibold tabular-nums text-stone-800">
@@ -409,13 +391,13 @@ export function PlayerSkillRanking({
                     </div>
                   </div>
                   {outReason && (
-                    <div className="mt-2 text-[11px] text-red-600">{outReason}</div>
+                    <div className="mt-2 text-xs text-ink">{outReason}</div>
                   )}
                   {slug && (
                     <Link
                       href={`/desporto/liga/jogador/${slug}`}
                       locale={locale}
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-ink hover:text-ink-dark"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-ink-dark"
                     >
                       {t.playerPage}
                       <ChevronRight className="w-3 h-3" />
@@ -432,19 +414,19 @@ export function PlayerSkillRanking({
         <button
           type="button"
           onClick={() => setShowAll(!showAll)}
-          className="mt-3 text-xs font-medium text-ink hover:text-ink-dark"
+          className="mt-3 text-xs font-semibold text-ink hover:text-ink-dark"
         >
           {showAll ? t.showLess : t.showAll}
         </button>
       )}
 
-      <p className="text-[11px] text-stone-500 mt-4 leading-relaxed max-w-3xl">
+      <p className="text-xs text-stone-500 mt-4 leading-relaxed max-w-3xl">
         {t.rangeHint} {t.footnote}
       </p>
 
       {/* The null result, shipped as content */}
       {topMover && (
-        <div className="mt-8 border-l-2 border-stone-300 pl-4 py-1 max-w-3xl">
+        <div className="mt-8 border-l border-ink pl-3 py-1 max-w-3xl">
           <h3 className="text-sm text-stone-900 mb-1">{t.moversTitle}</h3>
           <p className="text-sm text-stone-600 leading-relaxed">{t.moversBody}</p>
           <p className="text-xs text-stone-500 mt-2 tabular-nums">

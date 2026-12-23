@@ -105,8 +105,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           </section>
 
           <section aria-labelledby="sondagens-titulo" className="max-w-3xl border-t border-ink pt-3">
-            <h2 id="sondagens-titulo" className="text-[21px] leading-[27px] text-ink">{trendTitle(changes, prevYear, loc)}</h2>
-            <p className="mt-1 text-[13.5px] text-graphite">{pt ? 'Cada ponto é uma sondagem e a linha é a estimativa, semana a semana.' : 'Each dot is a poll and the line is the weekly estimate.'}</p>
+            <h2 id="sondagens-titulo" className="text-lg leading-[27px] text-ink">{trendTitle(changes, prevYear, loc)}</h2>
+            <p className="mt-1 text-sm text-graphite">{pt ? 'Cada ponto é uma sondagem e a linha é a estimativa, semana a semana.' : 'Each dot is a poll and the line is the weekly estimate.'}</p>
             <div className="mt-3">
               <PollingChart series={{ dates: file.trend.dates, parties: file.trend.parties }} voteShareLabel={pt ? '% dos votos' : '% of the vote'} band={{ percent: Math.round(file.trend.interval * 100), hdi: false }} showNote={false} polls={dots} endLabels="party" endValues={votes} />
             </div>
@@ -114,7 +114,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           </section>
 
           <section aria-labelledby="governar-titulo" className="max-w-2xl border-t border-ink pt-3">
-            <GovernBlock nowcast={nowcast} locale={locale} heading="h2" headingId="governar-titulo" headingClassName="text-[21px] leading-[27px] text-ink">
+            <GovernBlock nowcast={nowcast} locale={locale} heading="h2" headingId="governar-titulo" headingClassName="text-lg leading-[27px] text-ink">
               <Disclosure summary={pt ? 'E com o Chega?' : 'And with Chega?'} className="mt-1">
                 <table className="w-full border-collapse">
                   <caption className="sr-only">{pt ? 'Somas de deputados com o Chega.' : 'Seat sums with Chega.'}</caption>
@@ -127,8 +127,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           </section>
 
           <section id="metodo" aria-labelledby="metodo-titulo" className="max-w-2xl border-t border-ink pt-3">
-            <h2 id="metodo-titulo" className="text-[21px] leading-[27px] text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>
-            <p className="mt-2 text-[16px] leading-[25px] text-ink">
+            <h2 id="metodo-titulo" className="text-lg leading-[27px] text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>
+            <p className="mt-2 text-base leading-[25px] text-ink">
               {pt
                 ? 'O modelo desconta o desvio habitual de cada empresa, inclui o erro comum às sondagens e reparte os 230 deputados pelos 22 círculos, milhares de vezes.'
                 : 'The model strips out each pollster’s usual lean, adds the error all polls can share and shares out the 230 seats across the 22 districts, thousands of times.'}

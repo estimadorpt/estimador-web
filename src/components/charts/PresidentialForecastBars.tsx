@@ -55,7 +55,7 @@ export function PresidentialForecastBars({
                   className="w-2.5 h-2.5 flex-shrink-0"
                   style={{ backgroundColor: candidate.color }}
                 />
-                <span className="text-sm font-medium text-ink">
+                <span className="text-sm font-semibold text-ink">
                   {candidate.name}
                 </span>
 

@@ -22,7 +22,7 @@ interface SummaryStatsProps {
   };
 }
 
-const figureClass = 'block text-4xl font-display font-extrabold tabular-nums text-ink mb-1';
+const figureClass = 'block text-2xl font-display font-bold tabular-nums text-ink mb-1';
 
 /** The parliamentary archive's headline probabilities. */
 export function ElectionSummaryStats({

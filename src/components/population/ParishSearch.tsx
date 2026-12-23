@@ -275,7 +275,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
                 setOpen(false);
               }
             }}
-            className={`parish-search h-11 w-full border border-ink bg-paper pl-10 pr-11 text-base text-ink placeholder:text-graphite sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${inputClassName}`}
+            className={`parish-search h-11 w-full border border-ink bg-paper pl-10 pr-11 text-base text-ink placeholder:text-graphite [&::-webkit-search-cancel-button]:appearance-none ${inputClassName}`}
           />
           {query && !disabled && (
             <button
@@ -301,7 +301,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
                 const key = hit.kind === 'municipality' ? `m-${hit.municipality.code}` : hit.parish.code;
                 // The concelho's group is closed before the other matches (PUB3-V02).
                 const divider = i === othersStart && (
-                  <li role="presentation" aria-hidden="true" className="mt-1 border-y border-grid bg-paper px-4 py-2 text-[12px] font-semibold text-graphite">
+                  <li role="presentation" aria-hidden="true" className="mt-1 border-y border-grid bg-paper px-4 py-2 text-xs font-semibold text-graphite">
                     {t.others(query.trim())}
                   </li>
                 );
@@ -321,13 +321,13 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
                     {selected && <span aria-hidden="true" className="absolute inset-y-1 left-0 w-1 bg-ink" />}
                     {hit.kind === 'municipality' ? (
                       <>
-                        <span className="block text-[15px] font-bold text-ink">{t.municipality(hit.municipality.name)}</span>
-                        <span className="block text-[12px] text-graphite">{regionLabel(hit.municipality.region, hit.municipality.regionName, locale)}, {t.municipalityCount(hit.municipality.parishCount)}</span>
+                        <span className="block text-base font-bold text-ink">{t.municipality(hit.municipality.name)}</span>
+                        <span className="block text-xs text-graphite">{regionLabel(hit.municipality.region, hit.municipality.regionName, locale)}, {t.municipalityCount(hit.municipality.parishCount)}</span>
                       </>
                     ) : (
                       <>
-                        <span className="block text-[15px] font-semibold text-ink">{hit.parish.name}</span>
-                        <span className="block text-[12px] text-graphite">
+                        <span className="block text-base font-semibold text-ink">{hit.parish.name}</span>
+                        <span className="block text-xs text-graphite">
                           {hit.underMunicipality ? t.underMunicipality : `${hit.parish.municipalityName}, ${regionLabel(hit.parish.region, hit.parish.regionName, locale)}`}
                         </span>
                       </>
@@ -338,7 +338,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
               })}
             </ul>
             {hidden > 0 && (
-              <p aria-hidden="true" className="border-t border-grid px-4 py-2 text-[12px] text-graphite">{countLine}</p>
+              <p aria-hidden="true" className="border-t border-grid px-4 py-2 text-xs text-graphite">{countLine}</p>
             )}
             </div>
           )}
@@ -368,7 +368,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
             // While it locates the button stays focusable (aria-disabled, not disabled), so focus does not fall to the page (A11Y3-01).
             disabled={disabled}
             aria-disabled={locating === 'busy' || undefined}
-            className="inline-flex min-h-11 items-center gap-2 border border-ink bg-paper px-4 text-[14px] font-semibold text-ink transition-colors duration-150 hover:bg-field disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 border border-ink bg-paper px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-field disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50"
           >
             <LocateFixed aria-hidden="true" className="h-4 w-4" />
             {locating === 'busy' ? t.locating : t.locate}
@@ -380,7 +380,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
         {typed && index ? (hits.length === 0 ? t.none : countLine) : ''}
       </p>
       {withLocation && (
-        <p className={`mt-1.5 text-[12px] ${locating === 'far' || locating === 'denied' ? 'font-semibold text-ink' : 'text-graphite'}`} aria-live="polite">{locationMessage}</p>
+        <p className={`mt-1.5 text-xs ${locating === 'far' || locating === 'denied' ? 'font-semibold text-ink' : 'text-graphite'}`} aria-live="polite">{locationMessage}</p>
       )}
     </div>
   );

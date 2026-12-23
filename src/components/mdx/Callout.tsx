@@ -8,7 +8,7 @@ const TONE: Record<CalloutKind, { rule: string; lead: string }> = {
   context: { rule: 'border-rule', lead: 'text-graphite' },
   // What the analysis cannot support. The load-bearing one on this site:
   // the caveat colour on its rule and its lead word, as a line and as text.
-  caveat: { rule: 'border-amber-700', lead: 'text-amber-800' },
+  caveat: { rule: 'border-ink', lead: 'text-ink' },
   // How a number was produced, for readers who want to check it.
   method: { rule: 'border-ink', lead: 'text-ink' },
 };
@@ -32,7 +32,7 @@ export function Callout({ children, kind = 'context', label }: CalloutProps) {
   return (
     <div role="note" className={`my-6 border-t pt-3 font-sans text-sm leading-relaxed text-ink ${tone.rule}`}>
       {label && (
-        <p className={`mb-1.5 text-[13px] font-semibold ${tone.lead}`}>{label}</p>
+        <p className={`mb-1.5 text-sm font-semibold ${tone.lead}`}>{label}</p>
       )}
       <div className="[&>p]:mb-2 [&>p:last-child]:mb-0">{children}</div>
     </div>

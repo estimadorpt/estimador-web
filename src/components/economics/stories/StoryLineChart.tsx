@@ -91,7 +91,7 @@ function StoryLinePlot({
 
   const label = { color: FURNITURE.axis };
   return (
-    <div role="img" aria-label={ariaLabel} className="relative w-full text-[11px] leading-none tabular-nums" style={{ height: H }}>
+    <div role="img" aria-label={ariaLabel} className="relative w-full text-xs leading-none tabular-nums" style={{ height: H }}>
       <div aria-hidden="true">
         {ticks.map((v) => (
           <span
@@ -159,7 +159,7 @@ export function StoryChartLegend({
   items: Array<{ label: string; color: string; value?: string; dashed?: boolean }>;
 }) {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[11px] text-graphite">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-graphite">
       {items.map((it, i) => (
         <span key={i} className="inline-flex items-center gap-1.5">
           <svg aria-hidden="true" width="14" height="2" className="shrink-0">

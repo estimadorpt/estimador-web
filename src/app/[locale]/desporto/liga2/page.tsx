@@ -167,9 +167,9 @@ export default async function Liga2Page({
         {/* Lighter-model label, stated before any number is shown */}
         <div className="border-t border-rule pt-3 mb-8 max-w-3xl">
           <div className="flex items-start gap-3">
-            <TriangleAlert aria-hidden="true" className="w-5 h-5 text-amber-700 mt-0.5 flex-shrink-0" />
+            <TriangleAlert aria-hidden="true" className="w-5 h-5 text-ink mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-sm font-bold text-amber-800 mb-1">
+              <p className="text-sm font-bold text-ink mb-1">
                 {c.lighterLabel}: {pt ? data.model_label.pt : data.model_label.en}
               </p>
               <p className="text-sm text-stone-600 leading-relaxed">
@@ -182,7 +182,7 @@ export default async function Liga2Page({
         {/* Status: review vs live, said plainly */}
         {data.status === "review" && review && (
           <div className="max-w-3xl space-y-4 mb-10">
-            <p className="text-lg text-stone-600 leading-relaxed">
+            <p className="text-base text-stone-600 leading-relaxed">
               {pt ? (
                 <>
                   Esta página ainda não acompanha a época {data.target_season}:
@@ -201,7 +201,7 @@ export default async function Liga2Page({
               )}
             </p>
             {champion && runnerUp && third && (
-              <p className="text-lg text-stone-800 leading-relaxed font-medium">
+              <p className="text-base text-stone-800 leading-relaxed font-semibold">
                 {pt ? (
                   <>
                     O {liga2DisplayName(champion.team)} subiu como campeão com{" "}
@@ -275,8 +275,8 @@ export default async function Liga2Page({
               label: pt ? "descidas à Liga 3" : "relegation places to Liga 3",
             },
           ].map(kpi => (
-            <div key={kpi.label} className="border-t border-ink pt-3">
-              <div className="text-3xl font-display font-extrabold text-ink tabular-nums">
+            <div key={kpi.label} className="border-t border-rule pt-3">
+              <div className="text-xl font-display font-bold text-ink tabular-nums">
                 {kpi.value}
               </div>
               <div className="text-xs text-stone-500 mt-1 leading-snug">
@@ -289,7 +289,7 @@ export default async function Liga2Page({
         {/* Live season, when the data has one */}
         {live && (
           <section className="mb-14">
-            <h2 className="text-2xl md:text-[28px] mb-1">
+            <h2 className="section-head text-xl mb-1">
               {pt ? `Época ${live.season} em curso` : `${live.season} season in progress`}
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
@@ -309,7 +309,7 @@ export default async function Liga2Page({
           <>
             {/* Final table */}
             <section className="mb-14">
-              <h2 className="text-2xl md:text-[28px] mb-1">
+              <h2 className="section-head text-xl mb-1">
                 {pt ? `Classificação final de ${review.season}` : `${review.season} final table`}
               </h2>
               <p className="text-sm text-stone-500 mb-6 max-w-3xl">
@@ -329,7 +329,7 @@ export default async function Liga2Page({
             {/* Promotion race across checkpoints */}
             {review.checkpoints.length > 1 && (
               <section className="mb-14">
-                <h2 className="text-2xl md:text-[28px] mb-1">
+                <h2 className="section-head text-xl mb-1">
                   {c.raceTitle}
                 </h2>
                 <p className="text-sm text-stone-500 mb-6 max-w-3xl">
@@ -368,7 +368,7 @@ export default async function Liga2Page({
 
             {/* Checkpoint tables */}
             <section className="mb-14">
-              <h2 className="text-2xl md:text-[28px] mb-1">
+              <h2 className="section-head text-xl mb-1">
                 {c.checkpointTitle}
               </h2>
               <p className="text-sm text-stone-500 mb-6 max-w-3xl">
@@ -402,7 +402,7 @@ export default async function Liga2Page({
 
             {/* Team strengths */}
             <section className="mb-14">
-              <h2 className="text-2xl md:text-[28px] mb-1">
+              <h2 className="section-head text-xl mb-1">
                 {c.strengthsTitle}
               </h2>
               <p className="text-sm text-stone-500 mb-6 max-w-3xl">
@@ -417,7 +417,7 @@ export default async function Liga2Page({
 
         {/* Caveats */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-6">
+          <h2 className="section-head text-xl mb-6">
             {c.caveatsTitle}
           </h2>
           <Liga2Caveats items={c.caveats} />
@@ -455,7 +455,7 @@ export default async function Liga2Page({
             <Link
               href="/desporto/liga"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {c.primeira}
               <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -463,7 +463,7 @@ export default async function Liga2Page({
             <Link
               href="/desporto/liga/metodologia"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {c.methodology}
               <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

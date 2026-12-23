@@ -81,7 +81,7 @@ export function SeatChart({ data, stats: provided, seatsLabel, tableCaption }: S
               ? `${name(d.party)}, média de ${d.mean} (${d.p25}–${d.p75} em 50%, ${d.p10}–${d.p90} em 80%)`
               : `${name(d.party)}, mean ${d.mean} (${d.p25}–${d.p75} in 50%, ${d.p10}–${d.p90} in 80%)`,
           })),
-          Plot.text(stats, { x: "mean", y: "party", text: "mean", dx: 15, fontSize: 11, fontWeight: 600, fill: FURNITURE.text }),
+          Plot.text(stats, { x: "mean", y: "party", text: "mean", dx: 15, fontSize: 12, fontWeight: 600, fill: FURNITURE.text }),
         ],
       });
       // The table twin below is the accessible version; Plot labels role-less <g>s (A11Y-12).

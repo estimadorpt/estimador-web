@@ -541,7 +541,7 @@ export default async function LigaDataPage({
 
         {/* Published files */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-1">{c.filesTitle}</h2>
+          <h2 className="section-head text-xl mb-1">{c.filesTitle}</h2>
           <p className="text-sm text-stone-500 mb-6 max-w-3xl">{c.filesIntro}</p>
 
           {seasons.length === 0 ? (
@@ -555,7 +555,7 @@ export default async function LigaDataPage({
                     <h3 className="text-base text-stone-900">
                       {pt ? "Época" : "Season"} {season.season}
                     </h3>
-                    <span className="text-[12px] font-semibold text-graphite">
+                    <span className="text-xs font-semibold text-graphite">
                       {season.current ? c.currentSeason : c.archived}
                     </span>
                   </div>
@@ -570,19 +570,19 @@ export default async function LigaDataPage({
                         <tr className="border-b border-stone-300">
                           <th
                             scope="col"
-                            className="text-[12px] font-semibold text-graphite py-2 text-left w-28 sm:w-52"
+                            className="text-xs font-semibold text-graphite py-2 text-left w-28 sm:w-52"
                           >
                             {c.file}
                           </th>
                           <th
                             scope="col"
-                            className="text-[12px] font-semibold text-graphite py-2 text-left"
+                            className="text-xs font-semibold text-graphite py-2 text-left"
                           >
                             {c.meaning}
                           </th>
                           <th
                             scope="col"
-                            className="text-[12px] font-semibold text-graphite py-2 text-right w-20"
+                            className="text-xs font-semibold text-graphite py-2 text-right w-20"
                           >
                             {c.size}
                           </th>
@@ -601,7 +601,7 @@ export default async function LigaDataPage({
                                   {g.label}
                                 </a>
                                 {g.names.length > 1 && (
-                                  <div className="text-[11px] text-stone-500 mt-0.5">
+                                  <div className="text-xs text-stone-500 mt-0.5">
                                     {g.names.length} {c.files} ({g.names[0]} …{" "}
                                     {g.names[g.names.length - 1]})
                                   </div>
@@ -633,7 +633,7 @@ export default async function LigaDataPage({
 
         {/* Schema */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-1">{c.schemaTitle}</h2>
+          <h2 className="section-head text-xl mb-1">{c.schemaTitle}</h2>
           <p className="text-sm text-stone-500 mb-6 max-w-3xl">{c.schemaIntro}</p>
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={c.schemaTitle}>
             <table className="w-full text-sm">
@@ -641,13 +641,13 @@ export default async function LigaDataPage({
                 <tr className="border-b border-stone-300">
                   <th
                     scope="col"
-                    className="text-[12px] font-semibold text-graphite py-2 text-left w-64"
+                    className="text-xs font-semibold text-graphite py-2 text-left w-64"
                   >
                     {c.field}
                   </th>
                   <th
                     scope="col"
-                    className="text-[12px] font-semibold text-graphite py-2 text-left"
+                    className="text-xs font-semibold text-graphite py-2 text-left"
                   >
                     {c.meaning}
                   </th>
@@ -673,7 +673,7 @@ export default async function LigaDataPage({
         {/* Game manifest notes */}
         {notes.length > 0 && (
           <section className="mb-14" aria-labelledby="notas-jogo">
-            <h2 id="notas-jogo" className="text-2xl md:text-[28px] mb-1">
+            <h2 id="notas-jogo" className="section-head text-xl mb-1">
               {pt ? "Notas sobre o jogo Contra o Modelo" : "Notes on the Beat the Model game"}
             </h2>
             <p className="text-sm text-stone-500 mb-4 max-w-3xl">
@@ -689,7 +689,7 @@ export default async function LigaDataPage({
 
         {/* Usage */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-1">{c.usageTitle}</h2>
+          <h2 className="section-head text-xl mb-1">{c.usageTitle}</h2>
           <p className="text-sm text-stone-500 mb-4 max-w-3xl">{c.usageIntro}</p>
           <pre tabIndex={0} role="region" aria-label={c.usageTitle} className="bg-forest text-paper text-xs overflow-x-auto p-4 leading-relaxed max-sm:whitespace-pre-wrap max-sm:[overflow-wrap:anywhere]">
             <code>{pt
@@ -734,7 +734,7 @@ curl -s ${SITE}/data/football/liga-2025-26/review.json | jq '.luck[:3]'`}</code>
             <Link
               href="/desporto/liga/metodologia"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {c.methodology}
               <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -742,7 +742,7 @@ curl -s ${SITE}/data/football/liga-2025-26/review.json | jq '.luck[:3]'`}</code>
             <Link
               href="/desporto/liga/2025-26"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {c.review}
               <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

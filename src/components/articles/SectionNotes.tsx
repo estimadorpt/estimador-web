@@ -46,7 +46,7 @@ export async function SectionNotes({
   return (
     <section className={className}>
       <div className={containerClassName}>
-        <h2 className="text-2xl text-ink mb-4">
+        <h2 className="text-xl text-ink mb-4">
           {t('articles.sectionHeading')}
         </h2>
 
@@ -58,7 +58,7 @@ export async function SectionNotes({
                 locale={locale}
                 className="group block py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
-                <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold text-graphite">
+                <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-graphite">
                   <span className="text-ink">
                     {t(article.kind === 'nota' ? 'articles.kindNota' : 'articles.kindExplicador')}
                   </span>
@@ -78,7 +78,7 @@ export async function SectionNotes({
         <Link
           href="/artigos"
           locale={locale}
-          className="group mt-4 inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-ink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="group mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink hover:text-ink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           {t('articles.viewAll')}
           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

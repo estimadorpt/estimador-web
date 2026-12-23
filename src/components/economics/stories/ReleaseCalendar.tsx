@@ -61,16 +61,16 @@ export async function ReleaseCalendarCard({
             <div className="text-xs font-semibold text-ink leading-snug">
               {pickText(locale, e.name)}
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-graphite tabular-nums">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-graphite tabular-nums">
               <span>{fmtPeriodLoc(e.date_estimated, locale)}</span>
               {e.estimated !== false && (
-                <span className="inline-block text-[12px] font-semibold text-graphite">
+                <span className="inline-block text-xs font-semibold text-graphite">
                   {t('calendarEstimated')}
                 </span>
               )}
             </div>
             {pickText(locale, e.updates) && (
-              <div className="mt-0.5 text-[11px] text-stone-400">
+              <div className="mt-0.5 text-xs text-stone-400">
                 {t('calendarUpdates')}: {pickText(locale, e.updates)}
               </div>
             )}

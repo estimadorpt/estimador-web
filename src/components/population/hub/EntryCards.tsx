@@ -72,9 +72,9 @@ export function EntryCards({ locale }: { locale: Locale }) {
     <ul className="grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
       {entries(locale).map(entry => (
         <li key={entry.key} className={`flex flex-col border-t ${entry.wide ? 'border-ink md:col-span-2' : 'border-rule'} pt-3`}>
-          <p className="mb-1 text-[12px] text-graphite">{entry.kicker}</p>
-          <h3 className={`text-ink ${entry.wide ? 'text-[24px] leading-7' : 'text-[19px] leading-6'}`}>{entry.title}</h3>
-          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-graphite">{entry.text}</p>
+          <p className="mb-1 text-xs text-graphite">{entry.kicker}</p>
+          <h3 className={`text-ink ${entry.wide ? 'text-xl' : 'text-lg leading-6'}`}>{entry.title}</h3>
+          <p className="mt-2 max-w-xl text-base leading-relaxed text-graphite">{entry.text}</p>
           <div className="mt-auto pt-2">
             <Action
               href={entry.href}

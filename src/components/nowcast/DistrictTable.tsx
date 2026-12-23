@@ -19,17 +19,17 @@ export function DistrictTable({ rows, locale, sinceYear }: { rows: readonly Dist
     change: pt ? `Mais provável face a ${sinceYear}` : `Most likely vs ${sinceYear}`,
     open: pt ? 'Em aberto' : 'Open',
   };
-  const Label = ({ children }: { children: string }) => <span className="block text-[12px] leading-4 text-graphite md:hidden">{children}</span>;
+  const Label = ({ children }: { children: string }) => <span className="block text-xs leading-4 text-graphite md:hidden">{children}</span>;
   const cell = 'block py-0.5 align-top md:table-cell md:py-2 md:pl-4';
   return (
-    <table className="block w-full border-collapse text-[14.5px] md:table">
+    <table className="block w-full border-collapse text-sm md:table">
       <caption className="sr-only">
         {pt
           ? `Os ${rows.length} círculos do território, com os dois partidos à frente nos votos, o resultado mais provável face a ${sinceYear} e os partidos que podem eleger mais um ou menos um deputado.`
           : `The ${rows.length} home districts, with the top two parties in votes, the most likely change from ${sinceYear} and the parties that could win one seat more or fewer.`}
       </caption>
       <thead className="sr-only md:not-sr-only md:table-header-group">
-        <tr className="border-b border-ink text-[12.5px] text-graphite">
+        <tr className="border-b border-ink text-xs text-graphite">
           <th scope="col" className="pb-1 text-left font-normal">{pt ? 'Círculo' : 'District'}</th>
           <th scope="col" className="pb-1 pl-4 text-left font-normal">{heads.lead}</th>
           <th scope="col" className="pb-1 pl-4 text-left font-normal">{heads.change}</th>
@@ -39,7 +39,7 @@ export function DistrictTable({ rows, locale, sinceYear }: { rows: readonly Dist
       <tbody className="block md:table-row-group">
         {rows.map(r => (
           <tr key={r.district} className="block border-b border-grid py-2.5 md:table-row md:py-0">
-            <th scope="row" className="block pb-1 text-left align-top text-[15.5px] font-semibold text-ink md:table-cell md:w-[11rem] md:py-2">{r.district}</th>
+            <th scope="row" className="block pb-1 text-left align-top text-base font-semibold text-ink md:table-cell md:w-[11rem] md:py-2">{r.district}</th>
             <td className={`${cell} md:w-[16rem] md:whitespace-nowrap`}>
               <Label>{heads.lead}</Label>
               <span className="flex flex-wrap gap-x-3 tabular-nums">

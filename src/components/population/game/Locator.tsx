@@ -94,7 +94,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
               strokeWidth={s === 'out' ? 1 : 1.5}
               strokeDasharray={s === 'out' ? '2 2' : undefined}
             />
-            <text x={spot.x} y={spot.y + 4} textAnchor="middle" fontSize="11" fontWeight={700} fill={s === 'answer' ? BRAND.paper : BRAND.ink} fontFamily={FURNITURE.font}>{n}</text>
+            <text x={spot.x} y={spot.y + 4} textAnchor="middle" fontSize="12" fontWeight={700} fill={s === 'answer' ? BRAND.paper : BRAND.ink} fontFamily={FURNITURE.font}>{n}</text>
             {s === 'out' && (
               <g transform={`translate(${spot.x + r - 1} ${spot.y - r + 1})`}>
                 <Square cx={0} cy={0} side={9} fill={BRAND.paper} />
@@ -109,7 +109,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
 
   return (
     <figure className={`border-t border-rule pt-3 ${className}`}>
-      <figcaption className="mb-2 text-[12px] text-graphite">{t.locatorTitle}</figcaption>
+      <figcaption className="mb-2 text-xs text-graphite">{t.locatorTitle}</figcaption>
       {withKey ? (
         <div className="flex flex-col items-center gap-4 min-[480px]:flex-row min-[480px]:items-start">
           {map}
@@ -122,10 +122,10 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
                   <span className={`mt-px inline-flex h-6 w-6 shrink-0 items-center justify-center border text-xs font-bold tabular-nums ${s === 'answer' ? 'border-ink bg-ink text-paper' : s === 'out' ? 'border-dashed border-scale bg-paper text-ink' : 'border-ink bg-paper text-ink'}`}>{i + 1}</span>
                   <span className="min-w-0">
                     <span className={`block font-semibold leading-snug ${s === 'out' ? 'text-graphite line-through decoration-1' : 'text-ink'}`}>{parish.name}</span>
-                    <span className="block text-[12px] text-graphite">{parish.municipalityName}</span>
+                    <span className="block text-xs text-graphite">{parish.municipalityName}</span>
                     {s !== 'open' && (
-                      <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-semibold text-ink">
-                        {s === 'answer' ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <X aria-hidden="true" className="h-3.5 w-3.5 text-terracotta" strokeWidth={2.5} />}
+                      <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-ink">
+                        {s === 'answer' ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <X aria-hidden="true" className="h-3.5 w-3.5 text-ink" strokeWidth={2.5} />}
                         {s === 'answer' ? t.locatorAnswer : t.locatorRuledOut}
                       </span>
                     )}
@@ -138,7 +138,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
       ) : (
         <>
           <div className="flex justify-center">{map}</div>
-          <p className="mt-2 text-[12px] text-graphite">{t.locatorKey}</p>
+          <p className="mt-2 text-xs text-graphite">{t.locatorKey}</p>
         </>
       )}
     </figure>

@@ -136,9 +136,9 @@ export default async function PresidentialArchivePage({
       <section id="forecast">
         <div className="max-w-7xl mx-auto px-4 pt-7 pb-5">
           <div className="max-w-3xl">
-            <p className="text-[12px] font-semibold text-graphite mb-2">{t('presidential.firstRoundKicker')}</p>
-            <h2 className="text-2xl md:text-3xl text-ink mb-3 leading-tight">{t('presidential.firstRoundTitle', { probability: probability(winProbabilities.second_round_probability) })}</h2>
-            <p className="text-lg text-graphite leading-relaxed">
+            <p className="text-xs font-semibold text-graphite mb-2">{t('presidential.firstRoundKicker')}</p>
+            <h2 className="section-head text-xl text-ink mb-3">{t('presidential.firstRoundTitle', { probability: probability(winProbabilities.second_round_probability) })}</h2>
+            <p className="text-base text-graphite leading-relaxed">
               {t('presidential.firstRoundLede', { date: firstForecast ?? firstElection, polls: formatElectionNumber(polls.polls.length, locale) })}
             </p>
             {firstResult && (
@@ -165,7 +165,7 @@ export default async function PresidentialArchivePage({
 
       <section className="py-8 bg-paper border-b border-rule">
         <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-2xl text-ink mb-1">{t('presidential.winProbabilitiesToday')}</h2>
+          <h2 className="section-head text-xl text-ink mb-1">{t('presidential.winProbabilitiesToday')}</h2>
           <p className="text-sm text-graphite mb-6">{firstRoundDateLine}</p>
           <ErrorBoundary componentName="Candidate Cards">
             <PresidentialCandidateCards
@@ -240,7 +240,7 @@ export default async function PresidentialArchivePage({
 
       <section className="py-10 border-b border-rule">
         <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-2xl text-ink mb-1">
+          <h2 className="section-head text-xl text-ink mb-1">
             {topPair
               ? t('presidential.runoffPairFinding', { a: topPair.candidate_a, b: topPair.candidate_b, probability: probability(topPair.probability) })
               : t('presidential.runoffScenariosTitle')}
@@ -287,11 +287,11 @@ export default async function PresidentialArchivePage({
             </div>
 
             <div className="lg:col-span-2 lg:border-l lg:border-rule lg:pl-12">
-              <h3 className="border-b border-ink pb-2 text-[19px] leading-6 text-ink mb-4">{t('presidential.aboutModel')}</h3>
+              <h3 className="border-b border-ink pb-2 text-lg leading-6 text-ink mb-4">{t('presidential.aboutModel')}</h3>
               <div className="space-y-4 text-sm text-graphite">
                 <p className="leading-relaxed">{t('presidential.modelDescription')}</p>
                 {/* A caveat: a bold lead word and amber text, no fill. */}
-                <p className="text-sm leading-relaxed text-amber-800"><strong className="font-semibold">{pt ? 'Indecisos.' : 'Undecided voters.'}</strong> {t('presidential.undecidedWarning')}</p>
+                <p className="text-sm leading-relaxed text-ink"><strong className="font-semibold">{pt ? 'Indecisos.' : 'Undecided voters.'}</strong> {t('presidential.undecidedWarning')}</p>
                 <UncertaintyExplainer
                   numPolls={polls.polls.length}
                   intervals={[
@@ -359,7 +359,7 @@ export default async function PresidentialArchivePage({
         <section className="py-8 border-b border-rule">
           <div className="max-w-7xl mx-auto px-4">
             {/* A kicker, not a heading: the links below are navigation, not a section. */}
-            <p className="text-[12px] text-graphite mb-2">{t('nav.moreFrom')}</p>
+            <p className="text-xs text-graphite mb-2">{t('nav.moreFrom')}</p>
             <div className="flex flex-wrap gap-6">
               {[
                 { href: '/eleicoes/legislativas', label: t('nav.parliamentaryForecast') },
@@ -378,7 +378,7 @@ export default async function PresidentialArchivePage({
         <section id="evidence" className="border-t border-line">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <div className="max-w-2xl">
-              <h2 className="text-2xl mb-3">{t('presidential.aboutForecast')}</h2>
+              <h2 className="section-head text-xl mb-3">{t('presidential.aboutForecast')}</h2>
               <p className="text-sm leading-relaxed text-graphite mb-5">{t('presidential.aboutDescription')}</p>
               {/* One fact per line: inline "·" separators were left dangling
                   at the end of a wrapped line. */}

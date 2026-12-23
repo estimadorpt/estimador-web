@@ -32,14 +32,13 @@ interface PageHeroProps {
 
 /**
  * The opening of every page: the section's name, the title (a finding where
- * the page has one), a lede and the reading's facts, on white, closed by a
- * rule. No icon, no tinted field, no painting.
+ * the page has one), a lede and the reading's facts, on white. No icon, no tinted field, no painting.
  */
 export function PageHero({ eyebrow: givenEyebrow, title, lede, back, meta, actions, width = '7xl', measure = 'full', compact = false, className = '' }: PageHeroProps) {
   // Under a back link, the kicker does not say the section's name again (CL3-07).
   const eyebrow = back ? kickerWithoutBack(givenEyebrow, back.label) : givenEyebrow;
   return (
-    <section className={`relative border-b border-rule bg-paper ${className}`}>
+    <section className={`relative bg-paper ${className}`}>
       <div className={`relative ${containerClass(width)} ${compact ? 'pt-6 pb-6 md:pt-7 md:pb-7' : 'pt-8 pb-8 md:pt-10 md:pb-10'}`}>
         <div className={`min-w-0 ${MEASURES[measure]}`}>
         {back && (
@@ -47,19 +46,19 @@ export function PageHero({ eyebrow: givenEyebrow, title, lede, back, meta, actio
             href={back.href}
             locale={back.locale}
             // 44px tall for a thumb; the negative margin keeps the visual rhythm.
-            className="-mt-3 mb-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-ink underline decoration-scale underline-offset-4 hover:decoration-ink"
+            className="-mt-3 mb-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-scale underline-offset-4 hover:decoration-ink"
           >
             <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
             {back.label}
           </Link>
         )}
         {eyebrow && (
-          <p className="disp mb-2 text-[15px] leading-5">{eyebrow}</p>
+          <p className="disp mb-2 text-base leading-5">{eyebrow}</p>
         )}
-        <h1 className={`max-w-4xl leading-[1.02] text-ink ${compact ? 'text-[2rem] md:text-[2.75rem]' : 'text-[2.25rem] md:text-[3.5rem]'}`}>{title}</h1>
-        {lede && <p className={`max-w-2xl leading-relaxed text-ink ${compact ? 'mt-3 text-base' : 'mt-3 text-base md:text-[17px]'}`}>{lede}</p>}
+        <h1 className={`max-w-4xl text-ink text-2xl`}>{title}</h1>
+        {lede && <p className={`max-w-2xl leading-relaxed text-ink ${compact ? 'mt-3 text-base' : 'mt-3 text-base'}`}>{lede}</p>}
         {actions && <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 ${compact ? 'mt-5' : 'mt-6'}`}>{actions}</div>}
-        {meta && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-graphite">{meta}</div>}
+        {meta && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-graphite">{meta}</div>}
         </div>
       </div>
     </section>

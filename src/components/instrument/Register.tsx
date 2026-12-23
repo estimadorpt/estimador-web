@@ -12,8 +12,8 @@ export function Register({ items, title, className = '' }: {
 }) {
   return (
     <div className={className}>
-      {title && <p className="mb-1.5 text-[13px] font-bold">{title}</p>}
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] border-t border-ink text-[13px] leading-[18px]">
+      {title && <p className="mb-1.5 text-sm font-bold">{title}</p>}
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] border-t border-ink text-sm leading-[18px]">
         {items.map((item, i) => (
           <div key={i} className="contents">
             <dt className="border-b border-grid py-1.5 pr-4 text-graphite">{item.label}</dt>

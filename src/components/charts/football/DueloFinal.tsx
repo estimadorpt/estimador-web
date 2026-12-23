@@ -158,7 +158,7 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
                 id={selectId}
                 value={iB}
                 onChange={(e) => setIB(Number(e.target.value))}
-                className="min-h-11 w-full border border-ink bg-paper px-2 text-base font-medium text-ink sm:text-sm"
+                className="min-h-11 w-full border border-ink bg-paper px-2 text-base font-semibold text-ink sm:text-sm"
               >
                 {teamOptions.map((o) => (
                   <option key={o.i} value={o.i}>{teamDisplayName(o.name)}</option>
@@ -181,7 +181,7 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
     >
       {/* A readout beside the control that changed it, in a live region. */}
       <div aria-live="polite">
-        <p className="mb-1 text-lg font-bold text-stone-900 sm:text-xl">{hero}</p>
+        <p className="mb-1 text-lg font-bold text-stone-900">{hero}</p>
       </div>
       <p className="mb-4 max-w-3xl text-xs leading-relaxed text-stone-600">{marginNote}</p>
 
@@ -203,12 +203,12 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
         </div>
         <div aria-hidden="true" className="flex gap-1 border-t border-ink pt-1">
           {shownBins.map((b) => (
-            <span key={`${b.lo}`} className="flex-1 text-center text-[11px] leading-tight tabular-nums text-stone-600">
+            <span key={`${b.lo}`} className="flex-1 text-center text-xs leading-tight tabular-nums text-stone-600">
               {b.side === "tie" ? (pt ? "Empate" : "Level") : rangeLabel(b.lo, b.hi)}
             </span>
           ))}
         </div>
-        <div aria-hidden="true" className="mt-1 flex justify-between text-[11px] text-stone-600">
+        <div aria-hidden="true" className="mt-1 flex justify-between text-xs text-stone-600">
           <span className="flex items-center gap-1">
             <span className="inline-block h-2 w-2" style={{ backgroundColor: colorA }} />
             {pt ? `${nameA} à frente` : `${nameA} ahead`}
@@ -218,7 +218,7 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
             <span className="inline-block h-2 w-2" style={{ backgroundColor: colorB }} />
           </span>
         </div>
-        <p aria-hidden="true" className="mt-2 text-center text-[11px] text-stone-600">{pt ? "Diferença de pontos" : "Points gap"}</p>
+        <p aria-hidden="true" className="mt-2 text-center text-xs text-stone-600">{pt ? "Diferença de pontos" : "Points gap"}</p>
       </div>
 
       <ChartTable

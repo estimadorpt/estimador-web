@@ -50,13 +50,13 @@ export function TileCard({
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div className="min-w-0">
           {eyebrow && (
-            <div className="text-[12px] text-graphite mb-2">
+            <div className="text-xs text-graphite mb-2">
               {eyebrow}
             </div>
           )}
           <h2
             className={`font-bold text-ink ${
-              hero ? 'text-2xl' : 'text-xl'
+              hero ? 'text-xl' : 'text-lg'
             }`}
           >
             {title}

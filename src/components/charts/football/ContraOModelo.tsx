@@ -326,7 +326,7 @@ export function ContraOModelo({ data, locale, builtAt, manifestUrl }: ContraOMod
           <ChannelHead id="cm-aberta" title={t.noOpenTitle} />
           <div className="mt-4 flex items-start gap-4">
             <EmptyStateMark className="mt-1" />
-            <p className="text-[15px] leading-relaxed text-ink">{t.noOpen}</p>
+            <p className="text-base leading-relaxed text-ink">{t.noOpen}</p>
           </div>
         </section>
       )}
@@ -340,7 +340,7 @@ export function ContraOModelo({ data, locale, builtAt, manifestUrl }: ContraOMod
               return (
                 <li key={tally.matchday} className="border-b border-rule py-1">
                   <Disclosure summary={`${t.matchday(tally.matchday)}: ${roundFinding(tally, fixtures.length, t)}`}>
-                    <div className="space-y-4 pb-4 pt-1 text-[15px] leading-relaxed">
+                    <div className="space-y-4 pb-4 pt-1 text-base leading-relaxed">
                       <Remaining tally={tally} clock={clock} locale={locale} t={t} />
                       <GameList games={tally.games} clock={clock} locale={locale} t={t} />
                       {tally.complete && tally.scored > 0 && <ShareRound tally={tally} locale={locale} t={t} />}
@@ -354,8 +354,8 @@ export function ContraOModelo({ data, locale, builtAt, manifestUrl }: ContraOMod
       )}
 
       <section className="max-w-3xl space-y-2 border-t border-rule pt-4 noscript:hidden">
-        <p className="text-[13px] leading-relaxed text-graphite">{t.storage}</p>
-        {!stored && <p className="text-[13px] font-semibold text-ink">{t.notStored}</p>}
+        <p className="text-sm leading-relaxed text-graphite">{t.storage}</p>
+        {!stored && <p className="text-sm font-semibold text-ink">{t.notStored}</p>}
         {hasPicks && (
           <Action variant="text" onClick={reset}>
             {t.reset}
@@ -420,7 +420,7 @@ function OpenRound({
         ))}
       </ul>
       {allPicked && (
-        <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-ink">{t.allPicked(pickedCount, when)}</p>
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink">{t.allPicked(pickedCount, when)}</p>
       )}
     </section>
   );
@@ -453,9 +453,9 @@ function GamePicker({
   return (
     <div role="group" aria-labelledby={`${id}-name`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 id={`${id}-name`} className="name-cut text-[16px] leading-6">{name}</h3>
+        <h3 id={`${id}-name`} className="name-cut text-base leading-6">{name}</h3>
         {when && (
-          <p className="text-[12.5px] text-graphite">
+          <p className="text-xs text-graphite">
             {when}
             {!confirmed && (locale === "pt" ? ", horário por confirmar" : ", kickoff to be confirmed")}
           </p>
@@ -482,7 +482,7 @@ function GamePicker({
           beside its label at its own width, under the pick it qualifies. */}
       {stored && (
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 noscript:hidden" role="group" aria-label={`${t.certainty}: ${name}`}>
-          <span aria-hidden="true" className="text-[12.5px] text-graphite">{t.certainty}</span>
+          <span aria-hidden="true" className="text-xs text-graphite">{t.certainty}</span>
           <div className={CHOICE_GROUP_CLASS}>
             {CONFIDENCE_LEVELS.map(c => {
               const on = (stored.conf ?? null) === c;
@@ -504,7 +504,7 @@ function GamePicker({
       )}
 
       {/* The readout, beside the control that sets it; on the page from load. */}
-      <p aria-live="polite" className="mt-2 text-[13px] leading-5 text-graphite noscript:hidden">
+      <p aria-live="polite" className="mt-2 text-sm leading-5 text-graphite noscript:hidden">
         {picked && pct ? t.readout(OUTCOMES.map((o, i) => `${readoutWord(o)} ${pct[i]}%`)) : ""}
       </p>
     </div>
@@ -535,8 +535,8 @@ function LatestRound({
   return (
     <section aria-labelledby={headingId} className="max-w-3xl">
       <ChannelHead id={headingId} title={t.matchday(tally.matchday)} aside={span || undefined} />
-      <p className="disp mt-3 text-[24px] leading-tight text-ink md:text-[28px]">{roundFinding(tally, fixtures.length, t, { capital: true })}</p>
-      <div className="mt-2 space-y-1 text-[15px] leading-relaxed text-ink">
+      <p className="disp mt-3 text-xl text-ink">{roundFinding(tally, fixtures.length, t, { capital: true })}</p>
+      <div className="mt-2 space-y-1 text-base leading-relaxed text-ink">
         <Remaining tally={tally} clock={clock} locale={locale} t={t} />
         {season.completed > 0 && <p>{t.season(season.won, season.completed, season.level)}</p>}
       </div>
@@ -582,7 +582,7 @@ function Remaining({ tally, clock, locale, t }: { tally: RoundTally; clock: numb
 function GameList({ games, clock, locale, t }: { games: GameVerdict[]; clock: number; locale: Locale; t: Copy }) {
   return (
     <div>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 pb-2 text-[12.5px] text-graphite">
+      <p className="flex flex-wrap gap-x-4 gap-y-1 pb-2 text-xs text-graphite">
         <span className="inline-flex items-center gap-1.5"><NowGlyph />{t.keyResult}</span>
         <span className="inline-flex items-center gap-1.5"><GuessGlyph />{t.keyPick}</span>
       </p>
@@ -620,10 +620,10 @@ function GameLine({ verdict, clock, locale, t }: { verdict: GameVerdict; clock: 
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <p className="name-cut text-[15px] leading-6">{title}</p>
-        <p className={`text-[13px] text-ink ${verdict.status === "closer" ? "font-semibold" : ""}`}>{word}</p>
+        <p className="name-cut text-base leading-6">{title}</p>
+        <p className={`text-sm text-ink ${verdict.status === "closer" ? "font-semibold" : ""}`}>{word}</p>
       </div>
-      <p className="text-[13px] leading-5 text-graphite">
+      <p className="text-sm leading-5 text-graphite">
         {pick && userPct && (
           <span className="mr-2 inline">
             <GuessGlyph /> {t.picked1(t.pickName(pick, f), userPct[outcomeIndex(pick)])}
@@ -661,13 +661,13 @@ function ShareRound({ tally, locale, t }: { tally: RoundTally; locale: Locale; t
 
   return (
     <div className="space-y-2">
-      <p className="select-all break-words border-l-2 border-rule pl-3 text-[13px] leading-5 text-graphite">{text}</p>
+      <p className="select-all break-words border-l border-ink pl-3 text-sm leading-5 text-graphite">{text}</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Action variant="secondary" onClick={() => void copy()}>
           {t.copy}
           <span className="sr-only">{t.copyWhat}</span>
         </Action>
-        <span role="status" className="text-[13px] text-graphite">
+        <span role="status" className="text-sm text-graphite">
           {state === "copied" ? t.copied : state === "failed" ? t.copyFailed : ""}
         </span>
       </div>

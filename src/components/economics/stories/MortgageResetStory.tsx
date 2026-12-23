@@ -93,7 +93,7 @@ export async function MortgageResetStory({
                 />
               )}
               {decided.reset_month && (
-                <span className="text-[11px] text-stone-400">
+                <span className="text-xs text-stone-400">
                   {t('mortgageResetMonth')} {fmtMonthLoc(decided.reset_month, locale)}
                 </span>
               )}
@@ -107,17 +107,17 @@ export async function MortgageResetStory({
                       {tn.label ?? key}
                     </span>
                     <span
-                      className="text-lg font-display font-extrabold tabular-nums"
+                      className="text-lg font-display font-bold tabular-nums"
                       style={{ color: deltaColor(tn.delta_eur_month) }}
                     >
                       {fmtSignedEurLoc(tn.delta_eur_month, locale)}
-                      <span className="text-[11px] font-semibold text-stone-400">
+                      <span className="text-xs font-semibold text-stone-400">
                         {' '}
                         /{t('mortgagePerMonth')}
                       </span>
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-graphite tabular-nums">
+                  <div className="mt-0.5 text-xs text-graphite tabular-nums">
                     {fmtEurLoc(tn.instalment_old_eur, locale)} →{' '}
                     <span className="font-semibold text-ink">
                       {fmtEurLoc(tn.instalment_new_eur, locale)}
@@ -126,7 +126,7 @@ export async function MortgageResetStory({
                       <span> ({fmtSignedPctLoc(tn.delta_pct, locale, 1)})</span>
                     )}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-stone-400 tabular-nums">
+                  <div className="mt-0.5 text-xs text-stone-400 tabular-nums">
                     {t('mortgageFixing')}: {fmtNumLoc(tn.fixing_old?.value_pct, locale, 3)}%{' '}
                     ({fmtMonthLoc(tn.fixing_old?.month, locale)}) →{' '}
                     {fmtNumLoc(tn.fixing_new?.value_pct, locale, 3)}%{' '}
@@ -137,7 +137,7 @@ export async function MortgageResetStory({
             </ul>
 
             {pickText(locale, decided.note) && (
-              <p className="mt-3 text-[11px] leading-relaxed text-graphite border-t border-grid pt-2">
+              <p className="mt-3 text-xs leading-relaxed text-graphite border-t border-grid pt-2">
                 {pickText(locale, decided.note)}
               </p>
             )}
@@ -169,13 +169,13 @@ export async function MortgageResetStory({
                       <span className="text-sm font-semibold text-ink">
                         {tn.label ?? key}
                       </span>
-                      <span className="text-[11px] text-stone-400">
+                      <span className="text-xs text-stone-400">
                         {t('mortgageNextReset')} {fmtMonthLoc(tn.next_reset_month, locale)}
                       </span>
                     </div>
                     <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center">
                       <div className="bg-paper border border-rule px-1 py-1.5">
-                        <div className="text-[12px] font-semibold text-graphite">
+                        <div className="text-xs font-semibold text-graphite">
                           −50 {t('mortgageBp')}
                         </div>
                         <div
@@ -186,7 +186,7 @@ export async function MortgageResetStory({
                         </div>
                       </div>
                       <div className="bg-paper border border-rule px-1 py-1.5">
-                        <div className="text-[12px] font-semibold text-graphite">
+                        <div className="text-xs font-semibold text-graphite">
                           {t('mortgageFlat')}
                         </div>
                         <div className="text-xs font-bold tabular-nums mt-0.5 text-graphite">
@@ -194,7 +194,7 @@ export async function MortgageResetStory({
                         </div>
                       </div>
                       <div className="bg-paper border border-rule px-1 py-1.5">
-                        <div className="text-[12px] font-semibold text-graphite">
+                        <div className="text-xs font-semibold text-graphite">
                           +50 {t('mortgageBp')}
                         </div>
                         <div
@@ -211,7 +211,7 @@ export async function MortgageResetStory({
             </ul>
 
             {pickText(locale, open.note) && (
-              <p className="mt-3 text-[11px] leading-relaxed text-graphite border-t border-rule/70 pt-2">
+              <p className="mt-3 text-xs leading-relaxed text-graphite border-t border-rule/70 pt-2">
                 {pickText(locale, open.note)}
               </p>
             )}
@@ -221,7 +221,7 @@ export async function MortgageResetStory({
 
       {/* ---------------- assumptions (published, not buried) ---------------- */}
       {a && (
-        <p className="mt-4 text-[11px] leading-relaxed text-graphite max-w-prose">
+        <p className="mt-4 text-xs leading-relaxed text-graphite max-w-prose">
           {t('mortgageAssumptions', {
             principal: fmtEurLoc(a.principal_eur, locale, 0),
             years: isNum(a.term_months) ? Math.round(a.term_months / 12) : 30,
@@ -232,7 +232,7 @@ export async function MortgageResetStory({
 
       {/* context: average new-loan rates + the stock's median instalment */}
       {ctx && isNum(ctx.new_loan_rate_variable_pct?.value) && (
-        <p className="mt-1.5 text-[11px] text-stone-400 max-w-prose tabular-nums">
+        <p className="mt-1.5 text-xs text-stone-400 max-w-prose tabular-nums">
           {t('mortgageContext', {
             period: fmtMonthLoc(ctx.new_loan_rate_variable_pct?.period, locale),
             variable: fmtPctLoc(ctx.new_loan_rate_variable_pct?.value, locale, 2),

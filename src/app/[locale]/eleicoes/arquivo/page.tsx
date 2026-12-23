@@ -85,13 +85,13 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
     />
     <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
       <section aria-labelledby="archive-choice-title" className="border-b border-line pb-7">
-        <h2 id="archive-choice-title" className="text-2xl">{pt ? 'Previsões publicadas' : 'Published forecasts'}</h2>
+        <h2 id="archive-choice-title" className="section-head text-xl">{pt ? 'Previsões publicadas' : 'Published forecasts'}</h2>
         <div className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
           {entries.map(entry => (
-            <div key={entry.href} className="border-t border-ink pt-3">
+            <div key={entry.href} className="border-t border-rule pt-3">
               <h3 className="text-lg font-semibold text-ink">{entry.name}</h3>
               {entry.rounds.map(line => <p key={line} className="mt-1 text-sm text-ink-muted">{line}</p>)}
-              {entry.finding && <p className="disp mt-3 text-[22px] leading-[1.1] md:text-[24px]">{entry.finding}</p>}
+              {entry.finding && <p className="disp mt-3 text-xl">{entry.finding}</p>}
               <div className="mt-4">
                 {/* Two equal choices, one style: a primary on the first card read as a recommendation. */}
                 <Action href={entry.href} locale={locale} variant="secondary" arrow>
@@ -121,7 +121,7 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
       </section>
 
       <section aria-labelledby="archive-guide-title" className="mt-10">
-        <h2 id="archive-guide-title" className="text-2xl">{pt ? 'Como ler estas previsões' : 'How to read these forecasts'}</h2>
+        <h2 id="archive-guide-title" className="section-head text-xl">{pt ? 'Como ler estas previsões' : 'How to read these forecasts'}</h2>
         <div className="mt-3 max-w-3xl space-y-3 leading-relaxed text-ink-muted">
           {guide.map(line => <p key={line}>{line}</p>)}
         </div>

@@ -159,8 +159,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             <ol className={contentsCols}>
               {CHAPTERS.map(([id, title], i) => (
                 <li key={id} className="border-b border-grid">
-                  <a href={`#${id}`} className="flex min-h-11 items-center gap-3 text-[14.5px] no-underline hover:underline">
-                    <span className="disp w-7 text-[13px] text-graphite">§{i + 1}</span>{tr(pt, title)}
+                  <a href={`#${id}`} className="flex min-h-11 items-center gap-3 text-sm no-underline hover:underline">
+                    <span className="disp w-7 text-sm text-graphite">§{i + 1}</span>{tr(pt, title)}
                   </a>
                 </li>
               ))}
@@ -183,7 +183,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 [['Sem enfeites.', 'No ornament.'], ['Não há pílulas, etiquetas em maiúsculas espaçadas, sombras, cantos redondos, gradientes nem emoji. A única decoração é a aresta da régua no cabeçalho e no rodapé.', 'There are no pills, letter-spaced uppercase labels, shadows, rounded corners, gradients or emoji. The only decoration is the ruler edge in the header and footer.']],
               ] as const).map(([title, body], i) => (
                 <li key={i} className="grid grid-cols-[32px_minmax(0,1fr)] border-b border-grid py-3.5">
-                  <span className="disp text-[15px]">{i + 1}</span>
+                  <span className="disp text-base">{i + 1}</span>
                   <span><b className="font-semibold">{tr(pt, title)}</b> <span className="text-graphite">{tr(pt, body)}</span></span>
                 </li>
               ))}
@@ -197,32 +197,32 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               : 'Three marks cover everything the site measures. They appear in full in the footer and in short form under charts that use them.'}>
             <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
               <Specimen name={pt ? 'Quadrado preto' : 'Black square'} code="<NowGlyph />, IntervalBand now">
-                <p className="flex items-center gap-3 text-[15px]"><span className="inline-block size-4 bg-ink" aria-hidden="true" />{pt ? 'O que aconteceu.' : 'What happened.'}</p>
-                <p className="mt-2 text-[13px] leading-[19px] text-graphite">{pt ? 'Os pontos de um clube até agora, o resultado de um jogo ou uma contagem já observada.' : 'A club’s points so far, a match result or a count already observed.'}</p>
+                <p className="flex items-center gap-3 text-base"><span className="inline-block size-4 bg-ink" aria-hidden="true" />{pt ? 'O que aconteceu.' : 'What happened.'}</p>
+                <p className="mt-2 text-sm leading-[19px] text-graphite">{pt ? 'Os pontos de um clube até agora, o resultado de um jogo ou uma contagem já observada.' : 'A club’s points so far, a match result or a count already observed.'}</p>
               </Specimen>
               <Specimen name={pt ? 'Banda amarela' : 'Yellow band'} code="<IntervalBand />">
                 <IntervalBand lo={35} md={52} hi={70} min={0} max={100} label={pt ? 'Exemplo de banda de 35 a 70, mediana 52' : 'Example band from 35 to 70, median 52'} />
-                <p className="mt-2 text-[13px] leading-[19px] text-graphite">{pt ? 'A margem do modelo. Salvo indicação em contrário, marca um intervalo de 90%. Tem tampas finas a tinta e um traço para a mediana.' : 'The model’s margin. Unless labelled otherwise, it shows a 90% interval. It has thin ink caps and a tick for the median.'}</p>
+                <p className="mt-2 text-sm leading-[19px] text-graphite">{pt ? 'A margem do modelo. Salvo indicação em contrário, marca um intervalo de 90%. Tem tampas finas a tinta e um traço para a mediana.' : 'The model’s margin. Unless labelled otherwise, it shows a 90% interval. It has thin ink caps and a tick for the median.'}</p>
               </Specimen>
               <Specimen name={pt ? 'Traço só' : 'Lone tick'} code="<NoMargin />">
                 <NoMargin locale={locale} />
-                <p className="mt-2 text-[13px] leading-[19px] text-graphite">{pt ? 'Uma única execução do modelo, sem margem de erro. Todos os números da população sintética trazem este sinal antes do primeiro valor.' : 'One run of the model, with no margin of error. Every synthetic-population figure carries this mark before the first value.'}</p>
+                <p className="mt-2 text-sm leading-[19px] text-graphite">{pt ? 'Uma única execução do modelo, sem margem de erro. Todos os números da população sintética trazem este sinal antes do primeiro valor.' : 'One run of the model, with no margin of error. Every synthetic-population figure carries this mark before the first value.'}</p>
               </Specimen>
             </div>
             <Part title={pt ? 'A legenda' : 'The legend'} note={pt ? 'Completa no rodapé. Debaixo de um gráfico entra a versão curta, só com as marcas que esse gráfico usa.' : 'In full in the footer. Under a chart, the short version lists only the marks that chart uses.'}>
-              <div className="grid gap-3 text-[13px] text-graphite">
+              <div className="grid gap-3 text-sm text-graphite">
                 <ReadingRule locale={locale} />
                 <ReadingRule locale={locale} variant="short" marks={['now', 'band']} />
               </div>
             </Part>
             <Part title={pt ? 'Variantes da banda' : 'Band variants'} note={pt ? 'Todas usam a escala da própria célula. Os limites min e max coincidem com a régua (Ruler) impressa por cima.' : 'All use the cell’s own scale. The min and max values match the Ruler printed above.'}>
               <div tabIndex={0} role="region" aria-label={pt ? 'Variantes da banda' : 'Band variants'} className="scroll-cue overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse text-[14px]">
+                <table className="w-full min-w-[560px] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-ink text-left text-[12.5px] text-graphite">
-                      <th scope="col" className="w-[38%] pb-1.5 pr-4 font-medium">{pt ? 'Uso' : 'Use'}</th>
-                      <th scope="col" className="pb-1.5 pr-4 font-medium"><span className="block">{pt ? 'Pontos' : 'Points'}</span><Ruler min={0} max={100} minor={5} major={25} labels={[0, 25, 50, 75, 100]} className="mt-1" /></th>
-                      <th scope="col" className="w-[28%] pb-1.5 font-medium">{pt ? 'Propriedade' : 'Prop'}</th>
+                    <tr className="border-b border-ink text-left text-xs text-graphite">
+                      <th scope="col" className="w-[38%] pb-1.5 pr-4 font-semibold">{pt ? 'Uso' : 'Use'}</th>
+                      <th scope="col" className="pb-1.5 pr-4 font-semibold"><span className="block">{pt ? 'Pontos' : 'Points'}</span><Ruler min={0} max={100} minor={5} major={25} labels={[0, 25, 50, 75, 100]} className="mt-1" /></th>
+                      <th scope="col" className="w-[28%] pb-1.5 font-semibold">{pt ? 'Propriedade' : 'Prop'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -237,7 +237,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                       <tr key={code} className="border-b border-grid">
                         <th scope="row" className="py-2 pr-4 text-left font-normal">{tr(pt, label)}</th>
                         <td className="py-2 pr-4"><IntervalBand min={0} max={100} {...props} /></td>
-                        <td className="py-2 font-mono text-[12px] text-graphite">{code}</td>
+                        <td className="py-2 font-mono text-xs text-graphite">{code}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -246,13 +246,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             </Part>
             <Part title={pt ? 'Regras' : 'Rules'}>
               <Rules items={pt ? [
-                <>O amarelo (<code className="font-mono text-[13px]">--color-signal</code>, #ffd400) marca a margem do modelo e nada mais. Nunca se usa como destaque, botão, aviso ou cor de clube. Fora do site, é também o fundo dos perfis de X e LinkedIn. A versão atenuada (<code className="font-mono text-[13px]">--color-signal-low</code>) é a mesma banda com menos peso.</>,
+                <>O amarelo (<code className="font-mono text-sm">--color-signal</code>, #ffd400) marca a margem do modelo e nada mais. Nunca se usa como destaque, botão, aviso ou cor de clube. Fora do site, é também o fundo dos perfis de X e LinkedIn. A versão atenuada (<code className="font-mono text-sm">--color-signal-low</code>) é a mesma banda com menos peso.</>,
                 'A leitura nunca depende só do amarelo (contraste 1,4:1 sobre branco). As tampas a tinta, a mediana e o intervalo impresso ao lado transmitem o mesmo. Em cores forçadas, a banda desenha-se em CanvasText.',
                 'Uma banda traz sempre o intervalo escrito ao lado ou na tabela gémea («82, 72–91»). Sem números, a banda seria apenas decoração.',
                 'Não se desenham bandas quando a dispersão não representa incerteza do modelo. Os gráficos de título e despromoção da Liga não as levam, porque a variação entre blocos de 500 simulações não é uma margem de erro.',
                 'A população sintética nunca leva banda, porque resulta de uma só execução. Traz o traço só e a nota de que as pessoas são inventadas antes do primeiro número.',
               ] : [
-                <>The yellow (<code className="font-mono text-[13px]">--color-signal</code>, #ffd400) marks the model’s margin and nothing else. It is never used for highlights, buttons, warnings or club colours. Outside the site, it is also the background of the X and LinkedIn profiles. The low version (<code className="font-mono text-[13px]">--color-signal-low</code>) is the same band with less weight.</>,
+                <>The yellow (<code className="font-mono text-sm">--color-signal</code>, #ffd400) marks the model’s margin and nothing else. It is never used for highlights, buttons, warnings or club colours. Outside the site, it is also the background of the X and LinkedIn profiles. The low version (<code className="font-mono text-sm">--color-signal-low</code>) is the same band with less weight.</>,
                 'Meaning never relies on yellow alone (1.4:1 contrast on white). The ink caps, the median tick and the printed range convey the same information. In forced colours, the band is drawn in CanvasText.',
                 'A band always has its range written beside it or in the table twin (“82, 72–91”). Without numbers, a band is mere decoration.',
                 'No bands are drawn when the spread does not measure model uncertainty. The Liga title and relegation charts have none, because variation across 500-simulation blocks is not a margin of error.',
@@ -355,33 +355,33 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             <Part title={pt ? 'Cor dos dados' : 'Data colours'} note={pt ? 'Clubes e partidos têm paletas próprias. As séries genéricas são quatro, por ordem fixa, nunca repetidas nem usadas em texto. Quando a cor de um clube não atinge 3:1 sobre branco, a função teamColorOnPaper escurece-a até chegar lá. Assim, os amarelos do Estoril e do Arouca nunca se confundem com a banda do modelo.' : 'Clubs and parties keep their own colour maps. Generic series use four colours in a fixed order, never cycled and never used for text. When a club colour falls below 3:1 on white, teamColorOnPaper darkens it until it passes. That way, the yellows of Estoril and Arouca are never mistaken for the model’s band.'}>
               <div className="grid gap-x-10 gap-y-6 md:grid-cols-3">
                 <div>
-                  <p className="mb-2 text-[13px] font-semibold">{pt ? 'Séries (SERIES)' : 'Series (SERIES)'}</p>
+                  <p className="mb-2 text-sm font-semibold">{pt ? 'Séries (SERIES)' : 'Series (SERIES)'}</p>
                   <ul className="grid gap-1.5">
                     {SERIES.map((hex, i) => (
-                      <li key={hex} className="flex items-center gap-3 text-[13px]"><span className="inline-block h-3 w-10" style={{ backgroundColor: hex }} aria-hidden="true" /><span className="font-mono text-[12px] text-graphite">{i + 1}, {hex}</span></li>
+                      <li key={hex} className="flex items-center gap-3 text-sm"><span className="inline-block h-3 w-10" style={{ backgroundColor: hex }} aria-hidden="true" /><span className="font-mono text-xs text-graphite">{i + 1}, {hex}</span></li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <p className="mb-2 text-[13px] font-semibold">{pt ? 'Clubes sobre branco' : 'Clubs on white'}</p>
+                  <p className="mb-2 text-sm font-semibold">{pt ? 'Clubes sobre branco' : 'Clubs on white'}</p>
                   <ul className="grid gap-1.5">
                     {['Porto', 'Sporting CP', 'Benfica', 'SC Braga', 'Estoril', 'Arouca'].map(team => (
-                      <li key={team} className="flex items-center gap-3 text-[13px]"><span className="inline-block size-3" style={{ backgroundColor: teamColorOnPaper(team) }} aria-hidden="true" />{teamDisplayName(team)} <span className="font-mono text-[12px] text-graphite">{teamColorOnPaper(team)}</span></li>
+                      <li key={team} className="flex items-center gap-3 text-sm"><span className="inline-block size-3" style={{ backgroundColor: teamColorOnPaper(team) }} aria-hidden="true" />{teamDisplayName(team)} <span className="font-mono text-xs text-graphite">{teamColorOnPaper(team)}</span></li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <p className="mb-2 text-[13px] font-semibold">{pt ? 'Partidos (arquivo)' : 'Parties (archive)'}</p>
+                  <p className="mb-2 text-sm font-semibold">{pt ? 'Partidos (arquivo)' : 'Parties (archive)'}</p>
                   <ul className="grid gap-1.5">
                     {(['AD', 'PS', 'CH', 'IL', 'L', 'CDU', 'BE', 'PAN'] as const).map(party => (
-                      <li key={party} className="flex items-center gap-3 text-[13px]"><span className="inline-block size-3" style={{ backgroundColor: partyColors[party] }} aria-hidden="true" />{party} <span className="font-mono text-[12px] text-graphite">{partyColors[party]}</span></li>
+                      <li key={party} className="flex items-center gap-3 text-sm"><span className="inline-block size-3" style={{ backgroundColor: partyColors[party] }} aria-hidden="true" />{party} <span className="font-mono text-xs text-graphite">{partyColors[party]}</span></li>
                     ))}
                   </ul>
                 </div>
               </div>
-              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-graphite">
+              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-graphite">
                 {(Object.entries(STATUS) as Array<[string, string]>).map(([k, hex]) => (
-                  <span key={k} className="inline-flex items-center gap-2"><span className="inline-block size-3" style={{ backgroundColor: hex }} aria-hidden="true" />STATUS.{k} <span className="font-mono text-[12px]">{hex}</span></span>
+                  <span key={k} className="inline-flex items-center gap-2"><span className="inline-block size-3" style={{ backgroundColor: hex }} aria-hidden="true" />STATUS.{k} <span className="font-mono text-xs">{hex}</span></span>
                 ))}
               </p>
             </Part>
@@ -393,36 +393,36 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               ? 'O site usa IBM Plex Sans em todo o texto, títulos, números e tabelas, servida diretamente pelo estimador.pt. A fonte Newsreader entra apenas no corpo dos artigos longos. A hierarquia faz-se pelo peso: 700 nos títulos e números em destaque, 600 nos nomes e 400 no texto corrido.'
               : 'The site uses IBM Plex Sans for all text, headlines, numbers and tables, served directly from estimador.pt. Newsreader appears only in the body of long articles. Hierarchy comes from weight: 700 for headlines and display figures, 600 for names and 400 for body text.'}>
             <div className="border-t border-ink pt-4">
-              <p className="text-[44px] font-bold leading-none tracking-[-0.01em] sm:text-[64px] md:text-[96px]">Aa 0123456789</p>
-              <p className="mt-3 text-[15px] text-graphite">IBM Plex Sans, 400 500 600 700, <span className="tnum">1 234 567,89 −12,5% 72–91</span></p>
+              <p className="text-2xl font-bold tracking-[-0.01em]">Aa 0123456789</p>
+              <p className="mt-3 text-base text-graphite">IBM Plex Sans, 400 500 600 700, <span className="tnum">1 234 567,89 −12,5% 72–91</span></p>
             </div>
             <Part title={pt ? 'Escala' : 'Scale'} note={pt ? 'As etiquetas usam minúsculas de frase a 12 px em grafite, sem maiúsculas espaçadas. Nenhum texto desce abaixo de 11 px, nem em SVG. Todas as tabelas e elementos com .tnum usam algarismos tabulares.' : 'Labels use sentence case at 12px in graphite, with no letter-spaced uppercase. No text goes below 11px, not even in SVG. All tables and .tnum elements use tabular figures.'}>
               <div tabIndex={0} role="region" aria-label={pt ? 'Escala tipográfica' : 'Type scale'} className="scroll-cue overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse">
                   <thead>
-                    <tr className="border-b border-ink text-left text-[12.5px] text-graphite">
-                      <th scope="col" className="w-[22%] pb-1.5 pr-4 font-medium">{pt ? 'Papel' : 'Role'}</th>
-                      <th scope="col" className="pb-1.5 pr-4 font-medium">{pt ? 'Amostra' : 'Sample'}</th>
-                      <th scope="col" className="w-[26%] pb-1.5 font-medium">{pt ? 'Tamanho, peso, classe' : 'Size, weight, class'}</th>
+                    <tr className="border-b border-ink text-left text-xs text-graphite">
+                      <th scope="col" className="w-[22%] pb-1.5 pr-4 font-semibold">{pt ? 'Papel' : 'Role'}</th>
+                      <th scope="col" className="pb-1.5 pr-4 font-semibold">{pt ? 'Amostra' : 'Sample'}</th>
+                      <th scope="col" className="w-[26%] pb-1.5 font-semibold">{pt ? 'Tamanho, peso, classe' : 'Size, weight, class'}</th>
                     </tr>
                   </thead>
                   <tbody className="align-baseline">
                     {([
-                      [['Título de página', 'Page title'], <span key="s" className="block text-[36px] font-bold leading-[1.05] md:text-[48px]">{pt ? 'As 3 092 freguesias dos Censos 2021' : 'All 3,092 parishes of the 2021 Census'}</span>, 'h1, 36/48, 700'],
-                      [['Conclusão', 'Finding'], <span key="s" className="disp block text-[34px] leading-[0.98] md:text-[46px]">{pt ? 'O Porto é campeão em metade das simulações' : 'Porto win the title in half the simulations'}</span>, '.disp, 34/46, 700'],
-                      [['Cabeça de instrumento', 'Instrument head'], <span key="s" className="block text-[27px] font-bold leading-7">Liga Portugal <span className="disp text-[15px]">J8</span></span>, 'ChannelHead h2, 26/27, 700'],
-                      [['Subtítulo', 'Subheading'], <span key="s" className="block text-[19px] font-semibold leading-6">{pt ? 'Despromoção direta (17.º e 18.º)' : 'Direct relegation (17th and 18th)'}</span>, 'h3, 19, 600'],
-                      [['Número em destaque', 'Display figure'], <span key="s" className="fig block text-[36px] leading-none">51<span className="text-[18px]">%</span></span>, '.fig, 18–36, 700'],
-                      [['Nome em tabela', 'Name in a table'], <span key="s" className="name-cut block text-[15px]">Sporting</span>, '.name-cut, 14–15, 600'],
-                      [['Texto', 'Body text'], <span key="s" className="block max-w-[52ch] text-[16px] leading-[25px]">{pt ? 'O Porto vence em 25 335 das 50 000 simulações, numa previsão feita após 5 dos 9 jogos da jornada 8.' : 'Porto win in 25,335 of 50,000 simulations, in a forecast made after 5 of matchday 8’s 9 games.'}</span>, '15.5–16, 400'],
-                      [['Etiqueta', 'Label'], <span key="s" className="block text-[12px] text-graphite">{pt ? 'Jogo, hora de Lisboa' : 'Match, Lisbon time'}</span>, '12–13, 400–500, graphite'],
-                      [['Texto de gráfico', 'Chart text'], <span key="s" className="block text-[11.5px] text-graphite">0 25 50 75 100</span>, 'FURNITURE, 11–12'],
-                      [['Artigo longo', 'Long article'], <span key="s" className="block font-serif text-[18px] leading-[28px]">{pt ? 'As pessoas e os agregados foram inventados por um modelo.' : 'The people and households were invented by a model.'}</span>, '.article-body, Newsreader'],
+                      [['Título de página', 'Page title'], <span key="s" className="block text-2xl font-bold">{pt ? 'As 3 092 freguesias dos Censos 2021' : 'All 3,092 parishes of the 2021 Census'}</span>, 'h1, 36/48, 700'],
+                      [['Conclusão', 'Finding'], <span key="s" className="disp block text-2xl">{pt ? 'O Porto é campeão em metade das simulações' : 'Porto win the title in half the simulations'}</span>, '.disp, 34/46, 700'],
+                      [['Cabeça de instrumento', 'Instrument head'], <span key="s" className="block text-xl font-bold">Liga Portugal <span className="disp text-base">J8</span></span>, 'ChannelHead h2, 26/27, 700'],
+                      [['Subtítulo', 'Subheading'], <span key="s" className="block text-lg font-semibold leading-6">{pt ? 'Despromoção direta (17.º e 18.º)' : 'Direct relegation (17th and 18th)'}</span>, 'h3, 19, 600'],
+                      [['Número em destaque', 'Display figure'], <span key="s" className="fig block text-2xl">51<span className="text-lg">%</span></span>, '.fig, 18–36, 700'],
+                      [['Nome em tabela', 'Name in a table'], <span key="s" className="name-cut block text-base">Sporting</span>, '.name-cut, 14–15, 600'],
+                      [['Texto', 'Body text'], <span key="s" className="block max-w-[52ch] text-base leading-[25px]">{pt ? 'O Porto vence em 25 335 das 50 000 simulações, numa previsão feita após 5 dos 9 jogos da jornada 8.' : 'Porto win in 25,335 of 50,000 simulations, in a forecast made after 5 of matchday 8’s 9 games.'}</span>, '15.5–16, 400'],
+                      [['Etiqueta', 'Label'], <span key="s" className="block text-xs text-graphite">{pt ? 'Jogo, hora de Lisboa' : 'Match, Lisbon time'}</span>, '12–13, 400–500, graphite'],
+                      [['Texto de gráfico', 'Chart text'], <span key="s" className="block text-xs text-graphite">0 25 50 75 100</span>, 'FURNITURE, 11–12'],
+                      [['Artigo longo', 'Long article'], <span key="s" className="block font-serif text-lg leading-[28px]">{pt ? 'As pessoas e os agregados foram inventados por um modelo.' : 'The people and households were invented by a model.'}</span>, '.article-body, Newsreader'],
                     ] as const).map(([role, sample, spec], i) => (
                       <tr key={i} className="border-b border-grid">
-                        <th scope="row" className="py-3 pr-4 text-left text-[13px] font-normal text-graphite">{tr(pt, role)}</th>
+                        <th scope="row" className="py-3 pr-4 text-left text-sm font-normal text-graphite">{tr(pt, role)}</th>
                         <td className="py-3 pr-4">{sample}</td>
-                        <td className="py-3 font-mono text-[12px] text-graphite">{spec}</td>
+                        <td className="py-3 font-mono text-xs text-graphite">{spec}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -431,12 +431,12 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             </Part>
             <Part title={pt ? 'No código' : 'In code'}>
               <Rules items={pt ? [
-                <>No CSS, <code className="font-mono text-[13px]">--font-sans</code> aplica-se ao texto e <code className="font-mono text-[13px]">--font-display</code> aos títulos (atualmente a mesma família), com <code className="font-mono text-[13px]">--display-weight</code> a 700.</>,
-                <>SVG, Plot e canvas não leem variáveis CSS. Usam <code className="font-mono text-[13px]">FONT_STACK</code> e <code className="font-mono text-[13px]">DISPLAY_FONT_STACK</code> de src/lib/brand, que mudam em conjunto.</>,
+                <>No CSS, <code className="font-mono text-sm">--font-sans</code> aplica-se ao texto e <code className="font-mono text-sm">--font-display</code> aos títulos (atualmente a mesma família), com <code className="font-mono text-sm">--display-weight</code> a 700.</>,
+                <>SVG, Plot e canvas não leem variáveis CSS. Usam <code className="font-mono text-sm">FONT_STACK</code> e <code className="font-mono text-sm">DISPLAY_FONT_STACK</code> de src/lib/brand, que mudam em conjunto.</>,
                 'As fontes são servidas pelo próprio site (@fontsource). Nenhuma visita faz pedidos a servidores externos de tipografia.',
               ] : [
-                <>In CSS, <code className="font-mono text-[13px]">--font-sans</code> sets body text and <code className="font-mono text-[13px]">--font-display</code> sets headlines (currently the same family), with <code className="font-mono text-[13px]">--display-weight</code> at 700.</>,
-                <>SVG, Plot and canvas cannot read CSS variables. They use <code className="font-mono text-[13px]">FONT_STACK</code> and <code className="font-mono text-[13px]">DISPLAY_FONT_STACK</code> from src/lib/brand, which change together.</>,
+                <>In CSS, <code className="font-mono text-sm">--font-sans</code> sets body text and <code className="font-mono text-sm">--font-display</code> sets headlines (currently the same family), with <code className="font-mono text-sm">--display-weight</code> at 700.</>,
+                <>SVG, Plot and canvas cannot read CSS variables. They use <code className="font-mono text-sm">FONT_STACK</code> and <code className="font-mono text-sm">DISPLAY_FONT_STACK</code> from src/lib/brand, which change together.</>,
                 'Fonts are self-hosted via @fontsource. No page view contacts an external font server.',
               ]} />
             </Part>
@@ -448,13 +448,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               ? 'Todos os números passam pelas mesmas funções de formatação, em português e em inglês. A tabela abaixo é gerada por essas funções durante a compilação da página.'
               : 'Every number goes through the same formatting helpers in Portuguese and English. The table below is generated by those helpers when the page builds.'}>
             <div tabIndex={0} role="region" aria-label={pt ? 'Formatos' : 'Formats'} className="scroll-cue overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-[14px]">
+              <table className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-ink text-left text-[12.5px] text-graphite">
-                    <th scope="col" className="pb-1.5 pr-4 font-medium">{pt ? 'O quê' : 'What'}</th>
-                    <th scope="col" className="pb-1.5 pr-4 font-medium">{pt ? 'Função' : 'Function'}</th>
-                    <th scope="col" className="pb-1.5 pr-4 text-right font-medium">PT</th>
-                    <th scope="col" className="pb-1.5 text-right font-medium">EN</th>
+                  <tr className="border-b border-ink text-left text-xs text-graphite">
+                    <th scope="col" className="pb-1.5 pr-4 font-semibold">{pt ? 'O quê' : 'What'}</th>
+                    <th scope="col" className="pb-1.5 pr-4 font-semibold">{pt ? 'Função' : 'Function'}</th>
+                    <th scope="col" className="pb-1.5 pr-4 text-right font-semibold">PT</th>
+                    <th scope="col" className="pb-1.5 text-right font-semibold">EN</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -471,7 +471,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   ] as const).map(([what, fn, render]) => (
                     <tr key={fn} className="border-b border-grid">
                       <th scope="row" className="py-2 pr-4 text-left font-normal">{tr(pt, what)}</th>
-                      <td className="py-2 pr-4 font-mono text-[12px] text-graphite">{fn}</td>
+                      <td className="py-2 pr-4 font-mono text-xs text-graphite">{fn}</td>
                       <td className="py-2 pr-4 text-right tnum">{render('pt')}</td>
                       <td className="py-2 text-right tnum">{render('en')}</td>
                     </tr>
@@ -502,14 +502,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               ? 'Um único contentor alinha o cabeçalho, a navegação da secção, o topo da página e o corpo. Os filetes separam as secções em vez de caixas. Não há fundos de cartão, sombras nem cantos arredondados: todos os tokens --radius-* valem 0.'
               : 'A single container aligns the header, section tabs, hero and body. Rules separate sections instead of boxed cards. There are no card backgrounds, shadows or rounded corners: every --radius-* token is 0.'}>
             <Rules items={pt ? [
-              <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) enquadra toda a página. Quando uma coluna é mais estreita, alinha-se à esquerda dentro desse contentor e nunca numa segunda caixa centrada.</>,
+              <><code className="font-mono text-sm">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) enquadra toda a página. Quando uma coluna é mais estreita, alinha-se à esquerda dentro desse contentor e nunca numa segunda caixa centrada.</>,
               'Os filetes têm 1 px: border-rule separa secções, border-grid separa linhas de tabela e border-ink fecha a cabeça de uma secção ou tabela. Por cima do rodapé há um filete de 2 px a tinta.',
               'Os pontos de quebra são sm (640), md (768), lg (1024) e xl (1280). O contentor para nos 1280 px. Em ecrãs mais largos a página ganha margens laterais e mantém as mesmas colunas.',
               'A página inicial abre a toda a largura com a estimativa das próximas legislativas (conclusão, cem resultados possíveis e deputados ao lado a partir dos 900 px). Abaixo seguem a freguesia, a Liga e o jogo do dia, em três colunas a partir dos 1200 px, duas a partir dos 900 e uma abaixo disso. Os blocos lado a lado terminam na mesma linha, e cada modelo usa uma forma própria.',
               'Os alvos de toque têm pelo menos 44 px de altura (min-h-11). Os campos de formulário têm entre 44 e 48 px, etiqueta visível e corpo de 16 px abaixo dos 640 px.',
               'O elemento html tem scroll-padding-top de 5rem, para que as ligações internas não fiquem tapadas pelo cabeçalho.',
             ] : [
-              <><code className="font-mono text-[13px]">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) frames the whole page. Narrower text columns align left inside it, never in a second centred box.</>,
+              <><code className="font-mono text-sm">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) frames the whole page. Narrower text columns align left inside it, never in a second centred box.</>,
               'Rules are 1px: border-rule separates sections, border-grid separates table rows and border-ink sits under a section or table head. A 2px ink rule sits above the footer.',
               'Breakpoints are sm (640), md (768), lg (1024) and xl (1280). The container stops at 1280px. On wider screens the page gains side margins rather than extra columns.',
               'The homepage opens at full width with the estimate for the next parliamentary election (finding, hundred possible outcomes and seats beside them from 900px). Below it sit the parish lookup, the Liga and the daily game: three columns from 1200px, two from 900px and one below that. Side-by-side blocks finish on one baseline, and each model has its own form.',
@@ -519,11 +519,11 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             <Part title={pt ? 'Anatomia de um instrumento' : 'Anatomy of an instrument'} note={pt ? 'A ordem mantém-se em todas as secções: cabeça (nome, série e data), conclusão, contagens, figura, legenda das marcas usadas e fonte. Quando há uma ação, entra no fim.' : 'Every section follows the same order: head (name, serial and date), finding, counts, figure, key to the marks used and source. If there is an action, it comes last.'}>
               <div className="max-w-[760px] border-t border-rule pt-5">
                 <ChannelHead id="ds-anatomy" title="Liga Portugal" serial="J8" aside={pt ? <>previsão de <b className="font-semibold text-ink">11 out. 2026, 00:11</b></> : <>forecast of <b className="font-semibold text-ink">11 Oct 2026, 00:11</b></>} />
-                <p className="disp mt-4 text-[30px] leading-[1]">{pt ? 'O Clube A é campeão em metade das simulações' : 'Club A win the title in half the simulations'}</p>
-                <p className="mt-2 text-[15px] leading-[22px]">{pt ? <>O Clube A vence em <b>24 000</b> das 50 000 simulações.</> : <>Club A win in <b>24,000</b> of 50,000 simulations.</>}</p>
+                <p className="disp mt-4 text-xl">{pt ? 'O Clube A é campeão em metade das simulações' : 'Club A win the title in half the simulations'}</p>
+                <p className="mt-2 text-base leading-[22px]">{pt ? <>O Clube A vence em <b>24 000</b> das 50 000 simulações.</> : <>Club A win in <b>24,000</b> of 50,000 simulations.</>}</p>
                 <div className="mt-4"><IntervalBand lo={72} md={81} hi={90} min={0} max={100} now={24} /></div>
-                <p className="mt-3 text-[12.5px] text-graphite"><ReadingRule locale={locale} variant="short" marks={['now', 'band']} /></p>
-                <p className="mt-1 text-[12.5px] text-graphite">{pt ? 'Modelo estimador.pt, 50 000 simulações.' : 'estimador.pt model, 50,000 simulations.'} <span className="ml-1">{ex}</span></p>
+                <p className="mt-3 text-xs text-graphite"><ReadingRule locale={locale} variant="short" marks={['now', 'band']} /></p>
+                <p className="mt-1 text-xs text-graphite">{pt ? 'Modelo estimador.pt, 50 000 simulações.' : 'estimador.pt model, 50,000 simulations.'} <span className="ml-1">{ex}</span></p>
               </div>
             </Part>
             <Part title={pt ? 'A aresta da régua' : 'The ruler edge'} note={pt
@@ -562,20 +562,20 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               </Specimen>
               <Specimen name="Ruler, IntervalBand, PosHist" code={'<Ruler /> <IntervalBand /> <PosHist />'} note={pt ? 'A régua no cabeçalho da coluna usa os mesmos limites min e max das bandas por baixo. PosHist mostra as posições finais possíveis de um clube, do 1.º ao 18.º lugar.' : 'The ruler in the column head shares the same min and max as the bands below. PosHist shows where a club can finish, from 1st to 18th.'} example={ex}>
                 <div tabIndex={0} role="region" aria-label="IntervalBand" className="scroll-cue overflow-x-auto">
-                  <table className="w-full min-w-[480px] border-collapse text-[14px]">
+                  <table className="w-full min-w-[480px] border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-ink text-left align-bottom text-[12px] text-graphite">
-                        <th scope="col" className="pb-1 pr-3 font-medium">{pt ? 'Clube' : 'Club'}</th>
-                        <th scope="col" className="pb-1 pr-3 text-right font-medium">{pt ? 'Título' : 'Title'}</th>
-                        <th scope="col" className="w-[44%] pb-1 pr-3 font-medium"><Ruler min={0} max={100} minor={5} major={25} labels={[0, 50, 100]} /><span className="sr-only">{pt ? 'Pontos' : 'Points'}</span></th>
-                        <th scope="col" className="pb-1 font-medium">{pt ? 'Posição' : 'Place'}</th>
+                      <tr className="border-b border-ink text-left align-bottom text-xs text-graphite">
+                        <th scope="col" className="pb-1 pr-3 font-semibold">{pt ? 'Clube' : 'Club'}</th>
+                        <th scope="col" className="pb-1 pr-3 text-right font-semibold">{pt ? 'Título' : 'Title'}</th>
+                        <th scope="col" className="w-[44%] pb-1 pr-3 font-semibold"><Ruler min={0} max={100} minor={5} major={25} labels={[0, 50, 100]} /><span className="sr-only">{pt ? 'Pontos' : 'Points'}</span></th>
+                        <th scope="col" className="pb-1 font-semibold">{pt ? 'Posição' : 'Place'}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {bands.map(b => (
                         <tr key={b.name} className="border-b border-grid">
                           <th scope="row" className="name-cut py-2 pr-3 text-left">{b.name}</th>
-                          <td className="py-2 pr-3 text-right"><span className="fig text-[18px]">{formatPercent(b.share, locale)}</span></td>
+                          <td className="py-2 pr-3 text-right"><span className="fig text-lg">{formatPercent(b.share, locale)}</span></td>
                           <td className="py-2 pr-3"><IntervalBand lo={b.lo} md={b.md} hi={b.hi} min={0} max={100} now={b.now} /></td>
                           <td className="py-2"><PosHist probs={[...b.hist, ...Array(12).fill(0)]} /></td>
                         </tr>
@@ -585,9 +585,9 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 </div>
               </Specimen>
               <Specimen name="ProbBar" code={'<ProbBar p />'} note={pt ? 'Barra a tinta sobre uma régua de 0 a 100, sem fundo cinzento. Usa-se na despromoção e noutras probabilidades isoladas.' : 'An ink bar on a 0–100 ruler, with no grey track. Used for relegation and standalone probabilities.'} example={ex}>
-                <ul className="grid gap-2 text-[14px]">
+                <ul className="grid gap-2 text-sm">
                   {[[clubs[0], 0.53], [clubs[1], 0.36], [clubs[2], 0.08]].map(([name, p]) => (
-                    <li key={name as string} className="grid grid-cols-[110px_160px_auto] items-center gap-3"><span className="name-cut">{name}</span><ProbBar p={p as number} width={150} /><span className="fig text-[16px]">{formatPercent(p as number, locale)}</span></li>
+                    <li key={name as string} className="grid grid-cols-[110px_160px_auto] items-center gap-3"><span className="name-cut">{name}</span><ProbBar p={p as number} width={150} /><span className="fig text-base">{formatPercent(p as number, locale)}</span></li>
                   ))}
                 </ul>
               </Specimen>
@@ -599,7 +599,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   id="ds-tabs"
                   locale={locale}
                   title={pt ? 'Despromoção direta (17.º e 18.º)' : 'Direct relegation (17th and 18th)'}
-                  chart={<ul className="grid gap-2 py-2 text-[14px]">{[[clubs[0], 0.53], [clubs[1], 0.36]].map(([n, p]) => <li key={n as string} className="grid grid-cols-[110px_160px_auto] items-center gap-3"><span className="name-cut">{n}</span><ProbBar p={p as number} width={150} /><span className="fig text-[16px]">{formatPercent(p as number, locale)}</span></li>)}</ul>}
+                  chart={<ul className="grid gap-2 py-2 text-sm">{[[clubs[0], 0.53], [clubs[1], 0.36]].map(([n, p]) => <li key={n as string} className="grid grid-cols-[110px_160px_auto] items-center gap-3"><span className="name-cut">{n}</span><ProbBar p={p as number} width={150} /><span className="fig text-base">{formatPercent(p as number, locale)}</span></li>)}</ul>}
                   table={<ChartTable caption={pt ? 'Exemplo de despromoção' : 'Relegation example'} columns={[pt ? 'Clube' : 'Club', pt ? 'Despromoção' : 'Relegation']} rows={[[clubs[0], formatPercent(0.53, locale)], [clubs[1], formatPercent(0.36, locale)]]} align={['left', 'right']} />}
                   note={pt ? 'Exemplo ilustrativo.' : 'Illustrative example.'}
                 />
@@ -628,22 +628,22 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               </Specimen>
               <Specimen name="Disclosure" code={'<Disclosure summary />'} note={pt ? 'Abrir e fechar conteúdo adicional com um <details> nativo. O resumo tem 44 px, seta à esquerda e texto em minúsculas de frase.' : 'Show and hide extra content with a native <details> element. The summary is 44px tall, with a left chevron and sentence-case text.'}>
                 <Disclosure summary={pt ? 'Como se calcula a margem' : 'How the margin is computed'}>
-                  <p className="text-[14px] leading-[21px]">{pt ? 'A margem é o intervalo central de 90% das épocas simuladas: 5% das épocas acabam abaixo dela e 5% acima.' : 'The margin is the central 90% interval of the simulated seasons: 5% of seasons end below it and 5% above.'}</p>
+                  <p className="text-sm leading-[21px]">{pt ? 'A margem é o intervalo central de 90% das épocas simuladas: 5% das épocas acabam abaixo dela e 5% acima.' : 'The margin is the central 90% interval of the simulated seasons: 5% of seasons end below it and 5% above.'}</p>
                 </Disclosure>
               </Specimen>
               <Specimen name="PageHero" code={'<PageHero back eyebrow title lede meta />'} note={pt ? 'Abre todas as páginas com o nome da secção, o título, a entrada e a linha de meta (data de revisão ou versão). A ligação de regresso mostra uma seta e o nome da secção acima («← Liga Portugal»), nunca «Voltar à…». Não leva ícones, fundos nem ilustrações.' : 'Opens every page with the section name, title, standfirst and meta line (revision date or release). The back link is an arrow and the parent name (“← Liga Portugal”), never “Back to…”. It carries no icon, background fill or illustration.'}>
-                <p className="text-[13px] text-graphite"><RevisedDate date={REVISED} locale={locale} /></p>
+                <p className="text-sm text-graphite"><RevisedDate date={REVISED} locale={locale} /></p>
               </Specimen>
               <Specimen name="EmptyStateMark" code={'<EmptyStateMark size="sm | lg" />'} note={pt ? 'Marca para estados sem leitura: mostra a régua com a banda em contorno tracejado. Usa-se em estados vazios, recusados ou de erro, e em tamanho maior na página 404. Nunca aparece ao lado de um número.' : 'Mark for states with no reading: the ruler with a dashed band outline. Used for empty, refused and error states, and larger on the 404 page. Never placed beside a number.'}>
                 <div className="flex items-center gap-4">
                   <EmptyStateMark />
-                  <p className="text-[14px]">{pt ? 'Ainda não há artigos publicados.' : 'No articles published yet.'}</p>
+                  <p className="text-sm">{pt ? 'Ainda não há artigos publicados.' : 'No articles published yet.'}</p>
                 </div>
               </Specimen>
               <Specimen name={pt ? 'Campo de procura' : 'Search field'} code="input, 48px, label" note={pt ? 'Etiqueta visível por cima, caixa quadrada com filete, 48 px de altura e corpo de 16 px no telemóvel.' : 'Visible label above, square ruled input, 48px tall and 16px text on phones.'}>
                 <label className="block max-w-[420px]">
-                  <span className="mb-1.5 block text-[13px] font-semibold">{pt ? 'Procura a tua freguesia' : 'Find your parish'}</span>
-                  <input type="search" placeholder={pt ? 'Freguesia ou concelho' : 'Parish or municipality'} className="h-11 w-full border border-ink bg-paper px-3 text-[16px] placeholder:text-graphite sm:text-[15px]" />
+                  <span className="mb-1.5 block text-sm font-semibold">{pt ? 'Procura a tua freguesia' : 'Find your parish'}</span>
+                  <input type="search" placeholder={pt ? 'Freguesia ou concelho' : 'Parish or municipality'} className="h-11 w-full border border-ink bg-paper px-3 text-base placeholder:text-graphite" />
                 </label>
               </Specimen>
             </div>
@@ -763,7 +763,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <figure key={card.file} className="border-t border-rule pt-3">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a static export with unoptimized images */}
                     <img src={`/${card.file}`} alt={card.alt} width={1200} height={630} loading="lazy" className="h-auto w-full border border-rule" />
-                    <figcaption className="mt-2 font-mono text-[12px] text-graphite">{card.route}, {card.file}</figcaption>
+                    <figcaption className="mt-2 font-mono text-xs text-graphite">{card.route}, {card.file}</figcaption>
                   </figure>
                 ))}
               </div>
@@ -771,9 +771,9 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             <Part title={pt ? 'Kit social' : 'Social kit'}>
               <ul className="grid gap-x-8 border-t border-ink sm:grid-cols-2">
                 {KIT.map(([file, size, label]) => (
-                  <li key={file} className="flex items-center justify-between gap-3 border-b border-grid py-2 text-[14px]">
+                  <li key={file} className="flex items-center justify-between gap-3 border-b border-grid py-2 text-sm">
                     <a href={`/${file}`} download className="min-h-11 content-center">{tr(pt, label)}</a>
-                    <span className="text-[12px] text-graphite tnum">{size}</span>
+                    <span className="text-xs text-graphite tnum">{size}</span>
                   </li>
                 ))}
               </ul>
@@ -808,13 +808,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               : 'The signature and mark are ready to download. The estimador.pt brand stays outside the data’s CC BY-NC licence. It may be used to refer to the site, not as the mark of another project.'}>
             <ul className="grid gap-x-8 border-t border-ink sm:grid-cols-2">
               {LOGO_FILES.map(([file, label]) => (
-                <li key={file} className="flex items-center justify-between gap-3 border-b border-grid py-2 text-[14px]">
+                <li key={file} className="flex items-center justify-between gap-3 border-b border-grid py-2 text-sm">
                   <a href={`/${file}`} download className="min-h-11 content-center">{tr(pt, label)}</a>
-                  <span className="font-mono text-[12px] text-graphite">{file.split('/').pop()}</span>
+                  <span className="font-mono text-xs text-graphite">{file.split('/').pop()}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-graphite">
+            <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-graphite">
               <span className="inline-flex items-center gap-2"><NowGlyph />{pt ? 'o que aconteceu' : 'what happened'}</span>
               <span className="inline-flex items-center gap-2"><BandGlyph />{pt ? 'a margem do modelo' : 'the model’s margin'}</span>
               <span className="inline-flex items-center gap-2"><TickGlyph />{pt ? 'uma execução, sem margem' : 'one run, no margin'}</span>

@@ -46,28 +46,28 @@ export async function HousingStory({
     >
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-stone-200 border border-rule">
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('housingRents')}
           </div>
-          <div className="text-2xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+          <div className="text-xl font-display font-bold tabular-nums mt-0.5 text-ink">
             {fmtNumLoc(rents?.median_eur_m2, locale, 2)}
             <span className="text-xs font-bold text-stone-400"> €/m²</span>
           </div>
-          <div className="text-[11px] text-graphite tabular-nums mt-0.5">
+          <div className="text-xs text-graphite tabular-nums mt-0.5">
             {fmtSignedPctLoc(rents?.yoy_pct, locale, 1)} {t('yoy')}
           </div>
-          <span className="mt-1 inline-block text-[12px] text-graphite">
+          <span className="mt-1 inline-block text-xs text-graphite">
             {fmtQuarterLoc(rents?.period, locale)}
           </span>
         </div>
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('housingHpi')}
           </div>
-          <div className="text-2xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+          <div className="text-xl font-display font-bold tabular-nums mt-0.5 text-ink">
             {fmtSignedPctLoc(hpi?.yoy_pct, locale, 1)}
           </div>
-          <div className="text-[11px] text-graphite mt-0.5">{t('yoy')}</div>
+          <div className="text-xs text-graphite mt-0.5">{t('yoy')}</div>
           <span
             className={`mt-1 inline-block text-[11px] px-1.5 py-0.5 ${
               hpi?.stale
@@ -81,13 +81,13 @@ export async function HousingStory({
           </span>
         </div>
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('housingSince2020')}
           </div>
-          <div className="text-2xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+          <div className="text-xl font-display font-bold tabular-nums mt-0.5 text-ink">
             {fmtSignedPctLoc(cmp?.new_lease_rents_pct, locale, 1)}
           </div>
-          <div className="text-[11px] text-graphite tabular-nums mt-0.5">
+          <div className="text-xs text-graphite tabular-nums mt-0.5">
             {t('housingVsHicp', {
               hicp: fmtSignedPctLoc(cmp?.hicp_pct, locale, 1),
             })}
@@ -98,7 +98,7 @@ export async function HousingStory({
       {/* 2015=100 chained index: house prices vs consumer prices */}
       {haveChart && (
         <div className="mt-4">
-          <h4 className="text-[12px] font-semibold text-graphite mb-1">
+          <h4 className="text-xs font-semibold text-graphite mb-1">
             {t('housingChartTitle')}
           </h4>
           <StoryLineChart

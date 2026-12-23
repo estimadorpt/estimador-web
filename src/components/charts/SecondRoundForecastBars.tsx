@@ -53,7 +53,7 @@ export function SecondRoundForecastBars({
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 flex-shrink-0" style={{ backgroundColor: candidate.color }} />
-                <span className="text-sm font-medium text-ink">{candidate.label}</span>
+                <span className="text-sm font-semibold text-ink">{candidate.label}</span>
                 {index === 0 && !candidate.isBlankNull && (
                   <span className="text-xs text-graphite">{translations.leading}</span>
                 )}

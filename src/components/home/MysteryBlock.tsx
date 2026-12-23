@@ -112,14 +112,14 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
   const lead = board
     ? pt ? 'A primeira pista são as idades de quem lá vive.' : 'The first clue is the ages of the people who live there.'
     : pt ? 'Quatro freguesias novas todos os dias.' : 'Four new parishes every day.';
-  const linkClass = 'inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink';
+  const linkClass = 'inline-flex min-h-11 items-center text-base font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink';
 
   return (
     <section ref={block} aria-labelledby="home-mystery" className={`${HOME_BLOCK} min-[900px]:max-[1199.98px]:row-span-1 min-[900px]:max-[1199.98px]:grid-rows-none`}>
       <div>
         <p className={HOME_LABEL}>{pt ? 'Jogo do dia' : 'Daily game'}{board && (pt ? `, n.º ${board.day + 1}` : `, No. ${board.day + 1}`)}</p>
-        <h2 id="home-mystery" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{pt ? 'Que freguesia é esta?' : 'Which parish is this?'}</h2>
-        <p className="mt-1 text-[14px] leading-[18px] text-graphite">{lead}</p>
+        <h2 id="home-mystery" className="text-balance text-xl">{pt ? 'Que freguesia é esta?' : 'Which parish is this?'}</h2>
+        <p className="mt-1 text-sm leading-[18px] text-graphite">{lead}</p>
       </div>
       <div className="flex min-h-0 flex-col min-[1200px]:row-span-3">
       {/* The board's own height, so nothing under it moves when the day's parishes arrive. */}
@@ -129,11 +129,11 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
             <div role="img" aria-label={ages.map(a => `${a.labels[0]}: ${a.display}`).join('; ')} className="mt-2 flex h-[52px] items-stretch gap-0.5 border-b border-ink min-[900px]:h-[110px] min-[1200px]:h-auto min-[1200px]:min-h-[110px] min-[1200px]:grow-[3]">
               {ages.map(a => <i key={a.values[0]} className="flex-1 self-end bg-ink [forced-color-adjust:none]" style={{ height: `${((a.share ?? 0) / tallest) * 100}%` }} />)}
             </div>
-            <p aria-hidden="true" className="mt-0.5 flex justify-between text-[13px] leading-[17px] text-graphite">
+            <p aria-hidden="true" className="mt-0.5 flex justify-between text-sm leading-[17px] text-graphite">
               <span>{pt ? '0 anos' : 'Age 0'}</span><span>45</span><span>90+</span>
             </p>
             {clues.map(recipe => (
-              <p key={recipe} className="mt-2 text-[15px] leading-[21px] text-ink"><b className="font-semibold">{RECIPE_COPY[recipe].short[locale]}:</b> {clueText(recipe)}.</p>
+              <p key={recipe} className="mt-2 text-base leading-[21px] text-ink"><b className="font-semibold">{RECIPE_COPY[recipe].short[locale]}:</b> {clueText(recipe)}.</p>
             ))}
             <ul className="mt-2.5 grid grow auto-rows-fr grid-cols-2 gap-1.5">
               {board.choices.map(parish => {
@@ -145,10 +145,10 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
                       type="button"
                       onClick={() => pick(parish)}
                       aria-disabled={out || !open || undefined}
-                      className={`min-h-[50px] border px-2.5 py-1.5 text-left text-[15px] font-semibold leading-[1.2] ${answer ? 'border-ink bg-ink text-paper' : out ? 'cursor-default border-rule bg-paper text-graphite' : open ? 'border-ink bg-paper text-ink hover:bg-field' : 'cursor-default border-rule bg-paper text-ink'}`}
+                      className={`min-h-[50px] border px-2.5 py-1.5 text-left text-base font-semibold leading-[1.2] ${answer ? 'border-ink bg-ink text-paper' : out ? 'cursor-default border-rule bg-paper text-graphite' : open ? 'border-ink bg-paper text-ink hover:bg-field' : 'cursor-default border-rule bg-paper text-ink'}`}
                     >
                       <span className={out ? 'line-through' : undefined}>{buttonName(parish)}</span>
-                      <span className={`block text-[13px] font-normal ${answer ? '' : 'text-graphite'}`}>{parish.municipalityName}{out ? (pt ? ', não é' : ', no') : answer ? (pt ? ', é esta' : ', this one') : ''}</span>
+                      <span className={`block text-sm font-normal ${answer ? '' : 'text-graphite'}`}>{parish.municipalityName}{out ? (pt ? ', não é' : ', no') : answer ? (pt ? ', é esta' : ', this one') : ''}</span>
                     </button>
                   </li>
                 );
@@ -158,12 +158,12 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
         )}
         {failed && !board && (
           <>
-            <p className="mt-3 text-[15px] leading-[21px] text-ink">{pt ? 'O jogo de hoje não carregou.' : 'Today’s game did not load.'}</p>
+            <p className="mt-3 text-base leading-[21px] text-ink">{pt ? 'O jogo de hoje não carregou.' : 'Today’s game did not load.'}</p>
             <button type="button" onClick={start} className={`${linkClass} self-start`}>{pt ? 'Tenta outra vez' : 'Try again'}</button>
           </>
         )}
       </div>
-      <p role="status" className={won || said ? 'mt-2.5 text-[15px] font-semibold leading-[21px] text-ink' : 'sr-only'}>
+      <p role="status" className={won || said ? 'mt-2.5 text-base font-semibold leading-[21px] text-ink' : 'sr-only'}>
         {won && record
           ? pt ? `Acertaste ${clueOrdinal(record.cluesOpened, 'pt')}, ${errorsPhrase(wrongPicks(record, won.code), 'pt')}. Amanhã há outra.` : `Got it ${clueOrdinal(record.cluesOpened, 'en')}, ${errorsPhrase(wrongPicks(record, won.code), 'en')}. Another tomorrow.`
           : said}

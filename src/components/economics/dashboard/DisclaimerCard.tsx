@@ -59,7 +59,7 @@ export async function DisclaimerCard({
         {t('disclaimerFull')}
       </ReadMore>
 
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-graphite">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-graphite">
         {fmtVintage && (
           <span>
             <span className="font-semibold text-graphite">{t('dataVintage')}:</span>{' '}

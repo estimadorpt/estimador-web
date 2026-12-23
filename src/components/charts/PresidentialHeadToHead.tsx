@@ -101,7 +101,7 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
           {[0, 0.25, 0.5, 0.75, 1].map(tick => (
             <g key={tick}>
               <line x1={margin.left} x2={width - margin.right} y1={y(tick)} y2={y(tick)} stroke={FURNITURE.grid} strokeDasharray={tick === 0.5 ? '4,4' : undefined} />
-              <text x={margin.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill={FURNITURE.textMuted}>
+              <text x={margin.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill={FURNITURE.textMuted}>
                 {`${Math.round(tick * 100)}%`}
               </text>
             </g>

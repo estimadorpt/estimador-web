@@ -15,7 +15,7 @@ import { HONESTY } from '@/lib/population/labels';
  */
 type Locale = 'pt' | 'en';
 
-const H2 = 'border-b border-ink pb-2 text-[26px] leading-7 text-ink md:text-[28px] md:leading-8';
+const H2 = 'section-head text-xl text-ink';
 
 /** A heading's hyphenated words ("lê-se") never break at the hyphen. */
 export function keepHyphens(text: string): ReactNode {
@@ -61,7 +61,7 @@ export function FitSection({ locale }: { locale: Locale }) {
   const far = distanceFromTarget(FIT.unfitted);
   const sum = (counts: readonly number[]) => counts.reduce((a, b) => a + b, 0);
   const people = (n: number) => (pt ? `${n} ${n === 1 ? 'pessoa' : 'pessoas'}` : `${n} ${n === 1 ? 'person' : 'people'}`);
-  const th = 'px-2 py-2 align-bottom text-[12px] font-semibold leading-4 text-graphite';
+  const th = 'px-2 py-2 align-bottom text-xs font-semibold leading-4 text-graphite';
   const td = 'border-b border-grid px-2 py-2 text-right';
   const rows = AGE_BANDS[locale].map((label, i) => ({ label, target: FIT.target[i], random: FIT.unfitted[i], fitted: fitted[i] }));
 
@@ -76,8 +76,8 @@ export function FitSection({ locale }: { locale: Locale }) {
             ? 'Na população publicada, o modelo escolhe os agregados de cada freguesia até se aproximar o mais possível das tabelas do INE. Aqui a tabela é inventada.'
             : 'In the published population, the model picks each parish’s households until it comes as close as possible to INE’s tables. Here the table is invented.'}
         </p>
-        <table className="mt-4 w-full max-w-xl border-collapse text-[15px] tabular-nums">
-          <caption className="mb-1 text-left text-[15px] font-semibold text-ink">{pt ? 'Pessoas por idade (dados inventados)' : 'People by age (invented data)'}</caption>
+        <table className="mt-4 w-full max-w-xl border-collapse text-base tabular-nums">
+          <caption className="mb-1 text-left text-base font-semibold text-ink">{pt ? 'Pessoas por idade (dados inventados)' : 'People by age (invented data)'}</caption>
           <thead>
             <tr className="border-b border-ink">
               <th scope="col" className={`${th} pl-0 text-left`}>{pt ? 'Idade' : 'Age'}</th>
@@ -89,27 +89,27 @@ export function FitSection({ locale }: { locale: Locale }) {
           <tbody>
             {rows.map(row => (
               <tr key={row.label}>
-                <th scope="row" className="whitespace-nowrap border-b border-grid py-2 pr-2 text-left font-medium text-ink">{row.label}</th>
+                <th scope="row" className="whitespace-nowrap border-b border-grid py-2 pr-2 text-left font-semibold text-ink">{row.label}</th>
                 <td className={td}>{row.target}</td>
                 <td className={td}>{row.random}</td>
                 <td className={`${td} pr-0 font-semibold`}>{row.fitted}</td>
               </tr>
             ))}
             <tr>
-              <th scope="row" className="border-b border-ink py-2 pr-2 text-left font-medium text-ink">Total</th>
+              <th scope="row" className="border-b border-ink py-2 pr-2 text-left font-semibold text-ink">Total</th>
               <td className="border-b border-ink px-2 py-2 text-right">{sum(FIT.target)}</td>
               <td className="border-b border-ink px-2 py-2 text-right">{sum(FIT.unfitted)}</td>
               <td className="border-b border-ink py-2 pl-2 text-right font-semibold">{sum(fitted)}</td>
             </tr>
             <tr>
-              <th scope="row" className="py-2 pr-2 text-left font-medium text-ink">{pt ? 'Diferença total' : 'Total gap'}</th>
+              <th scope="row" className="py-2 pr-2 text-left font-semibold text-ink">{pt ? 'Diferença total' : 'Total gap'}</th>
               <td className="px-2 py-2 text-right text-graphite">—</td>
               <td className="px-2 py-2 text-right">{far}</td>
               <td className="py-2 pl-2 text-right font-semibold">{near}</td>
             </tr>
           </tbody>
         </table>
-        <p className="mt-2 max-w-xl text-[13px] leading-snug text-graphite">
+        <p className="mt-2 max-w-xl text-sm leading-snug text-graphite">
           {pt
             ? 'A diferença total soma os desvios em cada faixa etária.'
             : 'The total gap adds up the differences across all age groups.'}
@@ -148,7 +148,7 @@ export function BuildSteps({ locale }: { locale: Locale }) {
       <ol className="max-w-3xl">
         {steps.map(([title, text], i) => (
           <li key={title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 border-b border-rule py-3">
-            <span aria-hidden="true" className="font-display text-[19px] font-bold leading-6 tabular-nums text-ink">{i + 1}</span>
+            <span aria-hidden="true" className="font-display text-lg font-bold leading-6 tabular-nums text-ink">{i + 1}</span>
             <p className="text-base leading-relaxed text-ink"><strong className="font-semibold">{title}</strong> {text}</p>
           </li>
         ))}

@@ -32,7 +32,7 @@ export function ArchivePicker({ epoch, today, current, store, locale, onPlay }: 
 
   return (
     <section aria-labelledby={`${id}-title`} className="border-t border-ink pt-3">
-      <h2 id={`${id}-title`} className="text-[19px] leading-6 text-ink">{t.archiveTitle}</h2>
+      <h2 id={`${id}-title`} className="text-lg leading-6 text-ink">{t.archiveTitle}</h2>
       {earlier.length === 0 ? (
         <div className="mt-3 flex items-center gap-4">
           <EmptyStateMark />
@@ -50,7 +50,7 @@ export function ArchivePicker({ epoch, today, current, store, locale, onPlay }: 
               value={current < today ? current : -1}
               aria-describedby={`${id}-hint`}
               onChange={event => { const day = Number(event.target.value); if (day >= 0) onPlay(day); }}
-              className="h-11 w-full border border-ink bg-paper px-3 text-[16px] text-ink sm:text-[15px]"
+              className="h-11 w-full border border-ink bg-paper px-3 text-base text-ink"
             >
               <option value={-1} disabled>{t.archivePlaceholder}</option>
               {earlier.map(day => (
@@ -59,7 +59,7 @@ export function ArchivePicker({ epoch, today, current, store, locale, onPlay }: 
                 </option>
               ))}
             </select>
-            <p id={`${id}-hint`} className="mt-1.5 text-[12px] text-graphite">{t.archiveHint}</p>
+            <p id={`${id}-hint`} className="mt-1.5 text-xs text-graphite">{t.archiveHint}</p>
           </div>
         </>
       )}

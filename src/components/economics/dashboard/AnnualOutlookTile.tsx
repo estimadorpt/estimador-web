@@ -151,7 +151,7 @@ export async function AnnualOutlookTile({
       {/* ---- headline: median annual growth ---------------------------------- */}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span
-          className="text-4xl md:text-5xl font-display font-extrabold tabular-nums leading-none"
+          className="text-2xl font-display font-bold tabular-nums"
           style={{ color: isNum(data?.median) && (data.median as number) < 0 ? COLORS.red : COLORS.teal }}
         >
           {fmtSignedPctValue(data?.median, 1)}
@@ -171,10 +171,10 @@ export async function AnnualOutlookTile({
       {haveStrip && (
         <div className="mt-5">
           <div className="flex items-baseline justify-between mb-1">
-            <span className="text-[12px] font-semibold text-graphite">
+            <span className="text-xs font-semibold text-graphite">
               {t('annualStripTitle')}
             </span>
-            <span className="text-[11px] text-stone-400">{t('annualStripUnits')}</span>
+            <span className="text-xs text-stone-400">{t('annualStripUnits')}</span>
           </div>
           <svg
             viewBox={`0 0 ${W} ${H}`}
@@ -209,7 +209,7 @@ export async function AnnualOutlookTile({
                     x={x}
                     y={rowY - 6}
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="12"
                     fontWeight="700"
                     fill={COLORS.stoneDark}
                   >
@@ -219,7 +219,7 @@ export async function AnnualOutlookTile({
                     x={x}
                     y={rowY + 4}
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="12"
                     fill={COLORS.stone}
                     className="tabular-nums"
                   >
@@ -274,7 +274,7 @@ export async function AnnualOutlookTile({
                   x={xAt(floorPct)}
                   y={stripY + stripH + 16}
                   textAnchor="middle"
-                  fontSize="11"
+                  fontSize="12"
                   fill={COLORS.amber}
                   className="tabular-nums"
                 >
@@ -308,7 +308,7 @@ export async function AnnualOutlookTile({
                     x={xAt(pct)}
                     y={stripY + stripH + 28}
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="12"
                     fill={COLORS.stone}
                     className="tabular-nums"
                   >
@@ -318,7 +318,7 @@ export async function AnnualOutlookTile({
                     x={xAt(pct)}
                     y={stripY + stripH + 38}
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="12"
                     fill={COLORS.stone}
                   >
                     p{pct}
@@ -332,13 +332,13 @@ export async function AnnualOutlookTile({
       {/* ---- consensus inline list (accessible, exact values + dates) --------- */}
       {dots.length > 0 && (
         <div className="mt-2">
-          <h3 className="text-[12px] font-semibold text-graphite mb-1.5">
+          <h3 className="text-xs font-semibold text-graphite mb-1.5">
             {t('annualConsensusTitle')}
           </h3>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-graphite">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-graphite">
             {dots.map((f: ConsensusForecast & { pct: number }, i) => (
               <li key={`c-${i}`} className="inline-flex items-baseline gap-1.5">
-                <span className="font-medium text-graphite">{f.institution ?? '—'}</span>
+                <span className="font-semibold text-graphite">{f.institution ?? '—'}</span>
                 <span className="font-semibold tabular-nums text-ink">
                   {fmtSignedPctValue(f.value_pct, 1)}
                 </span>
@@ -359,10 +359,10 @@ export async function AnnualOutlookTile({
       <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-px bg-stone-200 border border-rule">
         {ladderItems.map((item, i) => (
           <div key={`l-${i}`} className="bg-paper p-3">
-            <div className="text-[12px] font-semibold text-graphite">
+            <div className="text-xs font-semibold text-graphite">
               {item.label}
             </div>
-            <div className="text-2xl font-display font-extrabold tabular-nums text-ink mt-0.5">
+            <div className="text-xl font-display font-bold tabular-nums text-ink mt-0.5">
               {fmtProbPct(item.p, 0)}
             </div>
           </div>
@@ -371,7 +371,7 @@ export async function AnnualOutlookTile({
 
       {/* provenance footnote: what seeds the in-year part of the simulation */}
       {data?.nowcast_seed?.source && (
-        <p className="mt-3 text-[11px] text-stone-400">
+        <p className="mt-3 text-xs text-stone-400">
           {t('annualSeedNote')}: {data.nowcast_seed.source}
           {data?.nowcast_source ? ` (${data.nowcast_source})` : ''}
         </p>

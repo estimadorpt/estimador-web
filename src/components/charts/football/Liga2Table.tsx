@@ -162,7 +162,7 @@ function TeamBadge({ team }: { team: string }) {
     // Two ink letters in a square of the club's colour: the letters always
     // fit and never sit in white on a club fill (audit UXD-29, S-H6).
     <span
-      className="w-6 h-6 flex-shrink-0 flex items-center justify-center border-2 bg-paper text-[11px] font-bold leading-none text-ink"
+      className="w-6 h-6 flex-shrink-0 flex items-center justify-center border-2 bg-paper text-xs font-bold leading-none text-ink"
       style={{ borderColor: liga2TeamColor(team) }}
       aria-hidden
     >
@@ -176,12 +176,12 @@ function TeamCell({ team, muted = false }: { team: string; muted?: boolean }) {
     <span className="flex min-w-0 max-w-full items-center gap-2 overflow-hidden">
       <TeamBadge team={team} />
       <span
-        className={`truncate ${muted ? "text-stone-500" : "text-stone-900 font-medium"}`}
+        className={`truncate ${muted ? "text-stone-500" : "text-stone-900 font-semibold"}`}
       >
         {liga2DisplayName(team)}
       </span>
       {isReserveSide(team) && (
-        <span className="text-[12px] text-graphite font-bold flex-shrink-0">
+        <span className="text-xs text-graphite font-bold flex-shrink-0">
           B
         </span>
       )}
@@ -213,7 +213,7 @@ export function Liga2FinalTable({
     <div tabIndex={0} role="region" aria-label={label ?? (pt ? "Tabela" : "Table")} className="scroll-cue overflow-x-auto border-t border-ink">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-ink text-[12px] text-graphite">
+          <tr className="border-b border-ink text-xs text-graphite">
             <th className="sticky left-0 z-10 w-8 bg-paper py-2 pl-0 pr-1 text-left font-semibold">#</th>
             <th className="sticky left-8 z-10 bg-paper py-2 px-2 text-left font-semibold">
               {pt ? "Clube" : "Club"}
@@ -310,7 +310,7 @@ export function Liga2FinalTable({
           })}
         </tbody>
       </table>
-      <div className="flex flex-wrap gap-x-5 gap-y-1 py-2 border-t border-rule text-[12px] text-stone-500">
+      <div className="flex flex-wrap gap-x-5 gap-y-1 py-2 border-t border-rule text-xs text-stone-500">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2 h-2 bg-emerald-700" />
           {pt ? "Subiu à Primeira Liga" : "Promoted to Primeira Liga"}
@@ -349,7 +349,7 @@ export function Liga2ProbabilityTable({
     <div tabIndex={0} role="region" aria-label={label ?? (pt ? "Tabela" : "Table")} className="scroll-cue overflow-x-auto border-t border-ink">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-ink text-[12px] text-graphite">
+          <tr className="border-b border-ink text-xs text-graphite">
             <th className="sticky left-0 z-10 bg-paper py-2 pl-0 pr-2 text-left font-semibold">
               {pt ? "Clube" : "Club"}
             </th>
@@ -391,7 +391,7 @@ export function Liga2ProbabilityTable({
               </td>
               <td className="hidden py-2 px-2 text-right tabular-nums text-stone-900 sm:table-cell">
                 {num(row.mean_pts, 1, pt)}
-                <span className="text-stone-500 text-[11px]">
+                <span className="text-stone-500 text-xs">
                   {" "}
                   ±{num(row.std_pts, 0, pt)}
                 </span>
@@ -446,15 +446,15 @@ function ProbCell({
   const color =
     tone === "emerald"
       ? strong
-        ? "text-emerald-700 font-bold"
+        ? "text-ink font-bold"
         : faint
           ? "text-stone-500"
-          : "text-emerald-700"
+          : "text-ink"
       : strong
-        ? "text-red-700 font-bold"
+        ? "text-ink font-bold"
         : faint
           ? "text-stone-500"
-          : "text-red-700";
+          : "text-ink";
   return <span className={color}>{pct(value, pt)}</span>;
 }
 
@@ -584,14 +584,14 @@ export function Liga2PromotionRace({
           {[0, 0.25, 0.5, 0.75, 1].map(g => (
             <g key={g}>
               <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke={BRAND.line} strokeWidth={1} />
-              <text x={padL - 8} y={y(g) + 4} textAnchor="end" fill={BRAND.muted} fontSize={11}>
+              <text x={padL - 8} y={y(g) + 4} textAnchor="end" fill={BRAND.muted} fontSize={12}>
                 {Math.round(g * 100)}%
               </text>
             </g>
           ))}
 
           {checkpoints.map((cp, i) => (
-            <text key={cp.matchday} x={xs[i]} y={H - 10} textAnchor="middle" fill={BRAND.muted} fontSize={11}>
+            <text key={cp.matchday} x={xs[i]} y={H - 10} textAnchor="middle" fill={BRAND.muted} fontSize={12}>
               {pt ? `J${cp.matchday}` : `MD${cp.matchday}`}
             </text>
           ))}
@@ -624,7 +624,7 @@ export function Liga2PromotionRace({
               key={e.team}
               x={e.x + 8}
               y={e.y + 4}
-              fontSize={11}
+              fontSize={12}
               fill={wentUpOf(e.team) ? BRAND.ink : BRAND.muted}
               fontWeight={wentUpOf(e.team) ? 700 : 400}
             >
@@ -642,7 +642,7 @@ export function Liga2PromotionRace({
         const up = byValue.filter(e => wentUpOf(e.team));
         const rest = byValue.filter(e => !wentUpOf(e.team));
         return (
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stone-600">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
             {up.map(e => (
               <li key={e.team} className="inline-flex items-center gap-1.5">
                 <span aria-hidden="true" className="inline-block h-2 w-2" style={{ backgroundColor: colourOf(e.team) }} />
@@ -659,7 +659,7 @@ export function Liga2PromotionRace({
           </ul>
         );
       })()}
-      <p className="text-[11px] text-stone-600 mt-2 leading-relaxed">
+      <p className="text-xs text-stone-600 mt-2 leading-relaxed">
         {pt
           ? "As linhas a verde são os dois clubes que subiram e as linhas a cinzento são os restantes. Cada ponto resulta de um ajuste independente que só viu os jogos disputados até essa jornada."
           : "The green lines are the two clubs that went up and the grey lines are the rest. Each point is an independent refit using only matches played up to that matchday."}
@@ -698,7 +698,7 @@ export function Liga2Strengths({
 
   return (
     <div className="border-t border-ink">
-      <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 py-2 border-b border-ink text-[12px] text-graphite font-semibold">
+      <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 py-2 border-b border-ink text-xs text-graphite font-semibold">
         <span>{pt ? "Clube" : "Club"}</span>
         <span className="w-28 text-center">{pt ? "Ataque" : "Attack"}</span>
         <span className="w-28 text-center">{pt ? "Defesa" : "Defence"}</span>
@@ -727,7 +727,7 @@ export function Liga2Strengths({
           ))}
         </div>
       ))}
-      <p className="py-2 text-[12px] text-stone-500 border-t border-rule leading-relaxed">
+      <p className="py-2 text-xs text-stone-500 border-t border-rule leading-relaxed">
         {pt
           ? "Desvios face à média da liga, na escala logarítmica do modelo. Uma barra para a direita é melhor: mais golos marcados no ataque, menos sofridos na defesa."
           : "Offsets from the league average, on the model’s log scale. Bars to the right are better: more goals scored in attack, fewer conceded in defence."}
@@ -745,7 +745,7 @@ export function Liga2Caveats({ items }: { items: readonly string[] }) {
       {items.map(item => (
         <li
           key={item}
-          className="border-l-2 border-stone-300 pl-4 text-sm text-stone-600 leading-relaxed"
+          className="border-l border-ink pl-3 text-sm text-stone-600 leading-relaxed"
         >
           {item}
         </li>

@@ -25,7 +25,7 @@ const listStyle = 'space-y-1.5 md:space-y-0.5';
 function FooterColumn({ heading, items, locale }: { heading: string; items: FooterItem[]; locale: string }) {
   return (
     <div>
-      <h2 className="font-sans tracking-normal mb-2 text-[13px] font-bold not-italic leading-5">{heading}</h2>
+      <h2 className="font-sans tracking-normal mb-2 text-sm font-bold not-italic leading-5">{heading}</h2>
       <ul className={listStyle}>
         {items.map(item => (
           <li key={item.href}>
@@ -83,7 +83,7 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
             <p className="mt-3 text-sm font-semibold text-ink">{labels.line}</p>
             <p className="mt-1 text-sm leading-relaxed text-graphite">{labels.descriptor}</p>
             {/* The site's three marks, explained once for every page. */}
-            <p className="mt-4 text-[13px] leading-5 text-ink">
+            <p className="mt-4 text-sm leading-5 text-ink">
               <ReadingRule locale={locale} className="flex-col !items-start" />
             </p>
           </div>
@@ -91,7 +91,7 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
             <FooterColumn heading={labels.products} items={sections} locale={locale} />
             <FooterColumn heading={labels.project} items={project} locale={locale} />
             <div>
-              <h2 className="font-sans tracking-normal mb-2 text-[13px] font-bold leading-5">{labels.contact}</h2>
+              <h2 className="font-sans tracking-normal mb-2 text-sm font-bold leading-5">{labels.contact}</h2>
               <ul className={listStyle}>
                 <li>
                   <a href="mailto:info@estimador.pt" className={`${linkStyle} [overflow-wrap:anywhere]`}>info@estimador.pt</a>

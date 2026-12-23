@@ -91,7 +91,7 @@ export default async function JogoPrevisoesPage({
 
       <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-4 md:pt-6">
         <noscript>
-          <p className="mb-4 max-w-3xl border-l-2 border-ink pl-3 text-[15px] leading-relaxed text-ink">
+          <p className="mb-4 max-w-3xl border-l border-ink pl-3 text-base leading-relaxed text-ink">
             {pt
               ? "Ativa o JavaScript para jogar, porque as escolhas ficam guardadas no teu navegador. Sem ele, vês a jornada mas não podes escolher."
               : "Enable JavaScript to play, as your picks are saved in your browser. Without it you can see the fixtures, but not pick."}
@@ -110,7 +110,7 @@ export default async function JogoPrevisoesPage({
         ) : (
           <div className="flex max-w-3xl items-start gap-4 border-t border-rule pt-4">
             <EmptyStateMark className="mt-1" />
-            <p className="text-[15px] leading-relaxed text-ink">
+            <p className="text-base leading-relaxed text-ink">
               {pt
                 ? "Os jogos da jornada não estão disponíveis de momento."
                 : "The matchday fixtures are not available right now."}

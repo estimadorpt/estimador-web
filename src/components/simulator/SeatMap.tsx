@@ -198,8 +198,8 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
   );
   return (
     <div className="min-w-0">
-      <div className="flex flex-wrap items-baseline gap-x-2 border-b border-ink text-[15px]">
-        <span className="text-[12px] font-semibold text-graphite">{pt ? 'Círculo' : 'District'}</span>
+      <div className="flex flex-wrap items-baseline gap-x-2 border-b border-ink text-base">
+        <span className="text-xs font-semibold text-graphite">{pt ? 'Círculo' : 'District'}</span>
         <span className={styles.choice}>
           <span aria-hidden="true">{now ? circleName(now.name, locale) : choose}</span>
           <select
@@ -211,7 +211,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
             {names.map(n => <option key={n} value={n}>{circleName(n, locale)}</option>)}
           </select>
         </span>
-        {now && <span className="text-[14px] tabular-nums text-graphite">{pt ? `${num(now.seats)} deputados` : `${num(now.seats)} seats`}</span>}
+        {now && <span className="text-sm tabular-nums text-graphite">{pt ? `${num(now.seats)} deputados` : `${num(now.seats)} seats`}</span>}
       </div>
 
       <p aria-live="polite" className="sr-only">{settledSummary}</p>
@@ -219,7 +219,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
         {now && before ? (
           <CircleFigures now={now} before={before} locale={locale} />
         ) : (
-          <div className="pt-2 text-[14px]">
+          <div className="pt-2 text-sm">
             <p className="text-graphite">
               {changed.length === 0
                 ? (pt ? 'Escolhe um círculo no mapa ou acima para ver os votos e o último mandato.' : 'Pick a district on the map or above to see its votes and last seat.')
@@ -291,12 +291,12 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
 
   return (
     <div className="pt-1">
-      <table className="w-full border-collapse text-[14px] tabular-nums">
+      <table className="w-full border-collapse text-sm tabular-nums">
         <caption className="sr-only">
           {pt ? `${now.name}, votos e deputados neste cenário e em 2025` : `${circleName(now.name, locale)}, votes and seats in this scenario and in 2025`}
         </caption>
         <thead>
-          <tr className="border-b border-grid text-[12px] font-semibold text-graphite">
+          <tr className="border-b border-grid text-xs font-semibold text-graphite">
             <th scope="col" className="py-1 pr-2 text-left">{pt ? 'Lista' : 'List'}</th>
             <th scope="col" className="px-2 py-1 text-right">%</th>
             <th scope="col" className="px-2 py-1 text-right">2025</th>
@@ -309,7 +309,7 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
             const d = s - (before.won[list] ?? 0);
             return (
               <tr key={list} className="border-b border-grid">
-                <th scope="row" className="py-1 pr-2 text-left font-medium text-ink">
+                <th scope="row" className="py-1 pr-2 text-left font-semibold text-ink">
                   <span className="inline-flex items-center gap-2">
                     <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0" style={{ backgroundColor: listColor(list) }} />
                     {listName(list, locale)}
@@ -319,14 +319,14 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
                 <td className="px-2 py-1 text-right text-graphite">{pct((before.votes[list] ?? 0) / tBefore)}</td>
                 <td className="py-1 pl-2 text-right">
                   <span className="font-bold text-ink">{num(s)}</span>
-                  {d !== 0 && <span className="ml-1 text-[13px] font-semibold text-ink">{signed(d)}</span>}
+                  {d !== 0 && <span className="ml-1 text-sm font-semibold text-ink">{signed(d)}</span>}
                 </td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      <p className="mt-2 text-[14px] text-ink">
+      <p className="mt-2 text-sm text-ink">
         {now.fixed
           ? (pt ? 'Como em 2025. O simulador não muda a emigração.' : 'As in 2025. The simulator does not change emigration districts.')
           : (
@@ -345,7 +345,7 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
           )}
       </p>
       {!now.fixed && (
-        <p className="mt-1 text-[13px] text-graphite">
+        <p className="mt-1 text-sm text-graphite">
           {changes.length
             ? `${pt ? 'Face a 2025' : 'Against 2025'}, ${changes.map(x => `${listName(x.list, locale)} ${signed(x.d)}`).join(', ')}.`
             : (pt ? 'Os mesmos deputados que em 2025.' : 'The same seats as in 2025.')}

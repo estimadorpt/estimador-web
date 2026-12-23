@@ -8,7 +8,7 @@ import { NotFoundBody } from '@/components/NotFoundBody';
 import { NotFoundHeaderView } from '@/components/NotFoundHeaderView';
 import { NOT_FOUND_LANGUAGE_CSS, NotFoundByPath } from '@/components/NotFoundSwitch';
 import { SiteFooter } from '@/components/SiteFooter';
-import { fontVariables } from './fonts';
+import './fonts';
 import { LOCALE_REDIRECT_SCRIPT } from '@/lib/locale-redirect';
 
 // Sets <html lang> from the address before the first paint, so the English
@@ -64,7 +64,7 @@ function Page({ locale }: { locale: 'pt' | 'en' }) {
 export default async function NotFound() {
   const englishTitle = (await getTranslations({ locale: 'en', namespace: 'notFound' }))('title');
   return (
-    <html lang="pt-PT" className={fontVariables} suppressHydrationWarning>
+    <html lang="pt-PT" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LANG_FROM_PATH }} />
         <style dangerouslySetInnerHTML={{ __html: NOT_FOUND_LANGUAGE_CSS }} />

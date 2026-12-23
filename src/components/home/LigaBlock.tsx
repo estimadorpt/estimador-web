@@ -47,7 +47,7 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
           the parish search, once the blocks are side by side. */}
       <div>
         <p className={HOME_LABEL}>Liga Portugal</p>
-        <h2 id="home-liga" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{shown.title}</h2>
+        <h2 id="home-liga" className="text-balance text-xl">{shown.title}</h2>
       </div>
       <div className="min-[900px]:mt-3">
         <label htmlFor="home-club" className="mb-1.5 block text-sm font-semibold text-ink max-[899.98px]:sr-only">{pt ? 'Escolhe o teu clube' : 'Pick your club'}</label>
@@ -55,7 +55,7 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
           id="home-club"
           value={slug}
           onChange={event => { setSlug(event.target.value); writeStoredClub(event.target.value || null); }}
-          className="h-11 w-full border border-ink bg-paper px-2.5 text-[16px] text-ink min-[900px]:text-[15px]"
+          className="h-11 w-full border border-ink bg-paper px-2.5 text-base text-ink"
         >
           <option value="">{pt ? 'O teu clube' : 'Your club'}</option>
           {liga.clubs.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
@@ -69,11 +69,11 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
         printed={p => formatPercent(p, locale)}
       />
       <div>
-        <p className="mt-2 text-[14px] leading-[19px] text-graphite">{shown.note}</p>
+        <p className="mt-2 text-sm leading-[19px] text-graphite">{shown.note}</p>
         {game && <NextGame key={game.slug} game={game} locale={locale} />}
       </div>
       <p className="mt-1">
-        <TextLink href={club ? `${HUB}/${club.slug}` : HUB} locale={locale} className="text-[15px]">
+        <TextLink href={club ? `${HUB}/${club.slug}` : HUB} locale={locale} className="text-base">
           {club ? club.link : pt ? 'Todas as previsões da Liga' : 'All Liga forecasts'}
         </TextLink>
       </p>
@@ -86,7 +86,7 @@ function NextGame({ game, locale }: { game: HomeGame; locale: string }) {
   const started = pt ? 'Jogo em curso.' : 'Match under way.';
   const played = pt ? 'Jogo terminado. Entra na próxima previsão.' : 'Full time. Included in the next forecast.';
   return (
-    <p className="mt-2 border-t border-rule pt-2 text-[15px] leading-[21px] text-ink">
+    <p className="mt-2 border-t border-rule pt-2 text-base leading-[21px] text-ink">
       <Link href={`${HUB}/jogo/${game.slug}`} locale={locale} className="font-semibold underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{game.label}</Link>, {game.when}.{' '}
       <ClockSwitch initial={game.stake} steps={kickoffSteps(game.kickoff, game.confirmed, started, played)} />
     </p>

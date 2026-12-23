@@ -58,7 +58,7 @@ export function SecondRoundWinnerCards({
           <h3 className="text-lg text-ink mb-1">
             {candidateA.name}
           </h3>
-          <ProbabilityFigure probability={candidateA.win_probability} locale={locale} className="block text-4xl md:text-5xl text-ink tabular-nums font-display font-extrabold mb-2" />
+          <ProbabilityFigure probability={candidateA.win_probability} locale={locale} className="block text-2xl text-ink tabular-nums font-display font-bold mb-2" />
           <div className="text-xs text-graphite mb-4">
             {translations.winProbability}
           </div>
@@ -71,7 +71,7 @@ export function SecondRoundWinnerCards({
               <div className="text-xs text-graphite">
                 {translations.validVoteShare}
               </div>
-              <div className="text-[11px] text-graphite">
+              <div className="text-xs text-graphite">
                 {translations.intervalLabel}. {translations.validVotesNote}.
               </div>
             </div>
@@ -89,7 +89,7 @@ export function SecondRoundWinnerCards({
           <h3 className="text-lg text-ink mb-1">
             {candidateB.name}
           </h3>
-          <ProbabilityFigure probability={candidateB.win_probability} locale={locale} className="block text-4xl md:text-5xl text-ink tabular-nums font-display font-extrabold mb-2" />
+          <ProbabilityFigure probability={candidateB.win_probability} locale={locale} className="block text-2xl text-ink tabular-nums font-display font-bold mb-2" />
           <div className="text-xs text-graphite mb-4">
             {translations.winProbability}
           </div>
@@ -102,7 +102,7 @@ export function SecondRoundWinnerCards({
               <div className="text-xs text-graphite">
                 {translations.validVoteShare}
               </div>
-              <div className="text-[11px] text-graphite">
+              <div className="text-xs text-graphite">
                 {translations.intervalLabel}. {translations.validVotesNote}.
               </div>
             </div>

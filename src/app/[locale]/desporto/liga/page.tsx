@@ -342,7 +342,7 @@ export default async function LigaPage({
       {/* League Table */}
       <section className="border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 py-10">
-          <h2 className="mb-1 text-2xl">
+          <h2 className="section-head mb-1 text-xl">
             {t("football.predictedStandings")}
           </h2>
           <p className="text-sm text-stone-500 mb-6">
@@ -425,7 +425,7 @@ export default async function LigaPage({
       {fixtureCards.length > 0 && (
         <section className="border-b border-stone-200" aria-labelledby="liga-next-round">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <p className="text-[12px] font-semibold text-graphite mb-1">
+            <p className="text-xs font-semibold text-graphite mb-1">
               <ClockSwitch
                 initial={matchdayComplete && cardRounds.length === 1 ? t("football.nextMatchday") : (locale === "en" ? "Upcoming matches" : "Jogos por disputar")}
                 steps={nextRound != null ? [
@@ -434,7 +434,7 @@ export default async function LigaPage({
                 ] : []}
               />
             </p>
-            <h2 id="liga-next-round" className="mb-1 text-2xl">
+            <h2 id="liga-next-round" className="section-head mb-1 text-xl">
               {roundsHeading}
               {cardSpan ? `, ${cardSpan}` : ""}
               {postponedPhrase}
@@ -447,7 +447,7 @@ export default async function LigaPage({
               <Link
                 href={locale === "pt" ? "/desporto/liga/metodologia#jogos-decisivos" : "/desporto/liga/metodologia#decisive-matches"}
                 locale={locale}
-                className="font-medium text-ink underline underline-offset-4"
+                className="font-semibold text-ink underline underline-offset-4"
               >
                 {locale === "pt" ? "Como calculamos" : "How we measure stakes"}
               </Link>
@@ -462,7 +462,7 @@ export default async function LigaPage({
       {record.games > 0 && (
         <section className="border-b border-rule" aria-labelledby="liga-record">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 id="liga-record" className="text-2xl md:text-[28px] mb-5">
+            <h2 id="liga-record" className="section-head text-xl mb-5">
               {locale === "pt" ? "O que dissemos e o que aconteceu" : "What we said and what happened"}
             </h2>
             <SeasonRecord record={record} locale={locale} />
@@ -496,7 +496,7 @@ export default async function LigaPage({
                       ? "/desporto/liga/metodologia#quem-lidera-ganha-o-titulo-mais-vezes-do-que-o-modelo-diz"
                       : "/desporto/liga/metodologia#leaders-win-the-title-more-often-than-the-model-says"}
                     locale={locale}
-                    className="font-medium text-ink underline underline-offset-4"
+                    className="font-semibold text-ink underline underline-offset-4"
                   >
                     {locale === "pt" ? "Como fizemos este teste" : "How we tested this"}
                   </Link>
@@ -574,7 +574,7 @@ export default async function LigaPage({
           UXD2-15). The last section: the footer draws the rule (UXD-10). */}
       <section aria-labelledby="liga-mais">
         <div className="max-w-7xl mx-auto px-4 py-10">
-          <h2 id="liga-mais" className="text-2xl md:text-[28px] mb-3">
+          <h2 id="liga-mais" className="section-head text-xl mb-3">
             {locale === "en" ? "More on the Liga" : "Mais sobre a Liga"}
           </h2>
           <p className="text-sm text-graphite leading-relaxed max-w-3xl">
@@ -588,10 +588,10 @@ export default async function LigaPage({
                 <Link
                   href={teaser.href}
                   locale={locale}
-                  className="flex h-full flex-col border-t border-ink pt-3 pb-4 transition-colors duration-150 hover:bg-field"
+                  className="flex h-full flex-col border-t border-rule pt-3 pb-4 transition-colors duration-150 hover:bg-field"
                 >
                   <div className="min-w-0">
-                    <h3 className="text-[21px] leading-snug text-ink">{teaser.title}</h3>
+                    <h3 className="text-lg leading-snug text-ink">{teaser.title}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-graphite">{teaser.body}</p>
                   </div>
                   <span className="mt-3 inline-flex items-center gap-1 self-start text-sm font-semibold text-ink underline underline-offset-4 md:mt-auto md:pt-3">
@@ -607,7 +607,7 @@ export default async function LigaPage({
             <Link
               href="/desporto/liga/metodologia"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {t("football.methodology")}
               <ArrowRight aria-hidden="true" className="w-4 h-4" />
@@ -615,7 +615,7 @@ export default async function LigaPage({
             <Link
               href="/desporto/liga/dados"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {locale === "en" ? "Open data" : "Dados abertos"}
               <ArrowRight aria-hidden="true" className="w-4 h-4" />

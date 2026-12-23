@@ -276,7 +276,7 @@ export default async function AboutPage({
         <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:pb-12 md:pt-6"><div className="max-w-3xl">
         {/* Locale Notice (if fallback) */}
         {actualLocale !== locale && (
-          <p className="mb-6 border-t border-rule pt-3 text-sm text-amber-800">
+          <p className="mb-6 border-t border-rule pt-3 text-sm text-ink">
             <strong className="font-semibold">{locale === 'en' ? 'Note.' : 'Nota.'}</strong>{' '}
             {locale === 'en'
               ? `This page is only available in Portuguese. Showing the Portuguese version.`

@@ -93,7 +93,7 @@ export async function ContributionsTile({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-[11px] text-graphite">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-xs text-graphite">
         <span className="inline-flex items-center gap-1.5">
           <span
             className="inline-block w-3 h-3"
@@ -122,7 +122,7 @@ export async function ContributionsTile({
             return (
               <div key={`${g.group ?? 'group'}-${i}`}>
                 <div className="flex items-baseline justify-between gap-2 mb-1">
-                  <span className="text-xs font-medium text-ink truncate">
+                  <span className="text-xs font-semibold text-ink truncate">
                     {gname(g.group)}
                   </span>
                   <span
@@ -150,7 +150,7 @@ export async function ContributionsTile({
                   />
                 </div>
                 {driver && (
-                  <div className="text-[11px] text-stone-400 mt-0.5 truncate">
+                  <div className="text-xs text-stone-400 mt-0.5 truncate">
                     {t('contributionsTopDriver')}: {driver}
                   </div>
                 )}
@@ -163,7 +163,7 @@ export async function ContributionsTile({
       )}
 
       {/* Unit caption */}
-      <p className="text-[11px] text-stone-400 mt-3">{t('contributionsUnit')}</p>
+      <p className="text-xs text-stone-400 mt-3">{t('contributionsUnit')}</p>
     </TileCard>
   );
 }

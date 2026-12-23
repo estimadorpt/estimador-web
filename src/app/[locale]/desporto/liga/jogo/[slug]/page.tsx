@@ -388,7 +388,7 @@ export default async function MatchPage({
                   key={team}
                   href={`/desporto/liga/${ligaTeamSlugs[team]}`}
                   locale={locale}
-                  className="text-xs font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1"
+                  className="text-xs font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1"
                 >
                   {pt ? `Previsão ${teamWithArticle(team, "para")}` : `${teamDisplayName(team)} forecast`}
                   <ArrowRight aria-hidden="true" className="w-3 h-3" />
@@ -450,7 +450,7 @@ export default async function MatchPage({
             {/* Once the round is played the list is what the model gave for
                 it, dated; each game says when it started and was played
                 (audit FR3-03), and a leftover says so (FA3-08). */}
-            <h2 className="text-2xl md:text-[28px] mb-1">
+            <h2 className="section-head text-xl mb-1">
               <ClockSwitch
                 initial={isPlayed ? (pt ? "Próximos jogos" : "Upcoming matches") : L.otherMatches}
                 steps={roundPlayedAtIso && timing?.round != null
@@ -474,7 +474,7 @@ export default async function MatchPage({
                       locale={locale}
                       className="block h-full border-t border-rule py-2.5 transition-colors duration-150 hover:bg-field"
                     >
-                      <span className="block text-[11px] font-semibold tabular-nums text-stone-500">
+                      <span className="block text-xs font-semibold tabular-nums text-stone-500">
                         {f.postponed && !when ? (
                           pt ? `Jogo em atraso da jornada ${f.matchday}, sem data` : `Postponed from matchday ${f.matchday}, date TBC`
                         ) : (
@@ -489,11 +489,11 @@ export default async function MatchPage({
                           </>
                         )}
                       </span>
-                      <span className="block text-sm font-medium text-ink">
+                      <span className="block text-sm font-semibold text-ink">
                         {matchLabel(teamDisplayName(f.home), teamDisplayName(f.away))}
                       </span>
                       {f.p_home != null && f.p_draw != null && f.p_away != null && (
-                        <span className="block text-[11px] tabular-nums text-stone-600">
+                        <span className="block text-xs tabular-nums text-stone-600">
                           {teamDisplayName(f.home)} {formatPercent(f.p_home, locale)}, {pt ? "empate" : "draw"} {formatPercent(f.p_draw, locale)}, {teamDisplayName(f.away)} {formatPercent(f.p_away, locale)}
                         </span>
                       )}

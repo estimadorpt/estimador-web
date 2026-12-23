@@ -78,7 +78,7 @@ export function RivalGames({
           : `${chance}: ${pct(g.home_win)} if ${home} win, ${pct(g.draw)} if they draw, ${pct(g.away_win)} if ${away} win.`;
         return (
           <li key={g.index} className="border-b border-rule py-3">
-            <p className="text-[12px] font-semibold tabular-nums text-graphite">
+            <p className="text-xs font-semibold tabular-nums text-graphite">
               {when ? (
                 <>
                   <ClockSwitch
@@ -92,7 +92,7 @@ export function RivalGames({
               )}
               {g.postponed && (pt ? ', jogo em atraso' : ', postponed')}
             </p>
-            <p className="mt-0.5 text-[15px] font-semibold text-ink">
+            <p className="mt-0.5 text-base font-semibold text-ink">
               {g.href ? (
                 <Link href={g.href} locale={locale} className="underline underline-offset-4">
                   {matchLabel(home, away)}

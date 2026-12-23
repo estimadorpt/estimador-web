@@ -58,7 +58,7 @@ export function PresidentialRunoffPairs({
                     className="w-2 h-2 flex-shrink-0"
                     style={{ backgroundColor: pair.color_a }}
                   />
-                  <span className="font-medium text-ink">{pair.candidate_a}</span>
+                  <span className="font-semibold text-ink">{pair.candidate_a}</span>
                 </div>
                 <span className="text-graphite text-xs">{translations.vs}</span>
                 <div className="flex items-center gap-1">
@@ -67,7 +67,7 @@ export function PresidentialRunoffPairs({
                     className="w-2 h-2 flex-shrink-0"
                     style={{ backgroundColor: pair.color_b }}
                   />
-                  <span className="font-medium text-ink">{pair.candidate_b}</span>
+                  <span className="font-semibold text-ink">{pair.candidate_b}</span>
                 </div>
               </div>
               <span className="text-sm font-bold text-ink tabular-nums">
@@ -97,7 +97,7 @@ export function PresidentialRunoffPairs({
 
       {/* Scale markers */}
       <div className="relative h-3 mt-3" aria-hidden="true">
-        <div className="absolute inset-x-0 flex justify-between text-[11px] text-graphite">
+        <div className="absolute inset-x-0 flex justify-between text-xs text-graphite">
           <span>{formatElectionPercent(0, locale, 0)}</span>
           <span>{formatElectionPercent(0.5, locale, 0)}</span>
           <span>{formatElectionPercent(1, locale, 0)}</span>

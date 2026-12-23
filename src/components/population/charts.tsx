@@ -151,7 +151,7 @@ export function AgeColumns({ cells, locale, height = 200, hint = true }: {
           return (
             <g key={tick}>
               <line x1={left} x2={width} y1={y} y2={y} stroke={FURNITURE.grid} />
-              <text x={left - 6} y={y + 4} textAnchor="end" fontSize="11" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{pct(tick)}</text>
+              <text x={left - 6} y={y + 4} textAnchor="end" fontSize="12" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{pct(tick)}</text>
             </g>
           );
         })}
@@ -170,7 +170,7 @@ export function AgeColumns({ cells, locale, height = 200, hint = true }: {
                 // The last label ("90+") would overhang the right edge when centred: end-align it there.
                 const centre = x + bar / 2;
                 const end = centre + 14 > width;
-                return <text x={end ? width - 1 : centre} y={height - 8} textAnchor={end ? 'end' : 'middle'} fontSize="11" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{cell.labels[0].split('–')[0]}</text>;
+                return <text x={end ? width - 1 : centre} y={height - 8} textAnchor={end ? 'end' : 'middle'} fontSize="12" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{cell.labels[0].split('–')[0]}</text>;
               })()}
             </g>
           );

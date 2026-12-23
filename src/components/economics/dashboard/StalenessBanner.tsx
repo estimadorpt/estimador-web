@@ -143,7 +143,7 @@ export function StaleAwareNarrative({
   return (
     <section className={`border-l-2 pl-4 ${stale ? 'border-amber-300' : 'border-rule'}`}>
       {stale && (
-        <p className="mb-1 text-[12px] font-semibold text-amber-800">
+        <p className="mb-1 text-xs font-semibold text-amber-800">
           {t('staleNarrativeNote', { date: dateLabel })}
         </p>
       )}
@@ -155,7 +155,7 @@ export function StaleAwareNarrative({
         {text}
       </p>
       {generatedBy && (
-        <p className="mt-1.5 text-[11px] text-stone-400">
+        <p className="mt-1.5 text-xs text-stone-400">
           {byLabel}: {generatedBy}
         </p>
       )}

@@ -35,7 +35,7 @@ export function ChartTable({ caption, columns, rows, summaryLabel, align, classN
           <thead>
             <tr>
               {columns.map((c, j) => (
-                <th key={c} scope="col" className={`sticky top-0 border-b-2 border-ink bg-paper px-3 py-2 ${textAlign(j)} text-[12px] font-semibold text-graphite ${j === 0 ? `${labelCell} z-20` : 'z-10'}`}>{c}</th>
+                <th key={c} scope="col" className={`sticky top-0 border-b-2 border-ink bg-paper px-3 py-2 ${textAlign(j)} text-xs font-semibold text-graphite ${j === 0 ? `${labelCell} z-20` : 'z-10'}`}>{c}</th>
               ))}
             </tr>
           </thead>
@@ -43,7 +43,7 @@ export function ChartTable({ caption, columns, rows, summaryLabel, align, classN
             {rows.map((r, i) => (
               <tr key={i}>
                 {r.map((v, j) => j === 0 ? (
-                  <th key={j} scope="row" className={`${labelCell} z-[5] min-w-[5.5rem] max-w-[11rem] border-b px-3 py-2 text-left font-medium text-ink`}>{v}</th>
+                  <th key={j} scope="row" className={`${labelCell} z-[5] min-w-[5.5rem] max-w-[11rem] border-b px-3 py-2 text-left font-semibold text-ink`}>{v}</th>
                 ) : (
                   <td key={j} className={`whitespace-nowrap border-b border-line px-3 py-2 ${textAlign(j)} text-ink`}>{v}</td>
                 ))}

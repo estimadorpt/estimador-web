@@ -82,8 +82,8 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
     <section ref={block} aria-labelledby="home-parish" className={HOME_BLOCK}>
       <div>
         <p className={HOME_LABEL}>{pt ? 'População' : 'Population'}</p>
-        <h2 id="home-parish" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{name}</h2>
-        <p className="mt-1 text-[14px] leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, Censos 2021` : `${phrase}, 2021 Census`}</p>
+        <h2 id="home-parish" className="text-balance text-xl">{name}</h2>
+        <p className="mt-1 text-sm leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, Censos 2021` : `${phrase}, 2021 Census`}</p>
       </div>
       <ParishSearch locale={locale} label={pt ? 'Procura a tua freguesia' : 'Find your parish'} onChoose={choose} className="mt-3" />
       <div className="mt-3 grid grid-cols-[132px_minmax(0,1fr)] gap-3.5 min-[1200px]:grid-cols-[150px_minmax(0,1fr)]">
@@ -97,8 +97,8 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
         </div>
         {story.facts?.length === 0 ? (
           <div>
-            <p className="text-[15px] leading-[21px] text-graphite">{pt ? 'Não foi possível carregar esta freguesia.' : 'Could not load this parish.'}</p>
-            <button type="button" onClick={() => load(story.code, { ...story, facts: null })} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
+            <p className="text-base leading-[21px] text-graphite">{pt ? 'Não foi possível carregar esta freguesia.' : 'Could not load this parish.'}</p>
+            <button type="button" onClick={() => load(story.code, { ...story, facts: null })} className="inline-flex min-h-11 items-center text-base font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
               {pt ? 'Tenta outra vez' : 'Try again'}
             </button>
           </div>
@@ -106,8 +106,8 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
           <dl aria-busy={story.facts === null || undefined} className="grid content-between">
             {(story.facts ?? initial.facts ?? []).map(fact => (
               <div key={fact.text} className="flex items-center gap-2.5 border-b border-grid py-1.5">
-                <dt className="order-2 text-[15px] leading-[1.25] text-ink">{fact.text}</dt>
-                <dd className="fig min-w-[3.2em] text-[22px] leading-[1.1] text-ink">{story.facts ? fact.value : '…'}</dd>
+                <dt className="order-2 text-base leading-[1.25] text-ink">{fact.text}</dt>
+                <dd className="fig min-w-[3.2em] text-lg leading-[1.1] text-ink">{story.facts ? fact.value : '…'}</dd>
               </div>
             ))}
           </dl>
@@ -117,10 +117,10 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
         <p className="mt-2.5 leading-[17px]">
           <NoMargin locale={locale} className="[&>svg]:shrink-0">{pt ? 'Estimativa única, sem margem.' : 'Single estimate, no margin.'} {HONESTY.synthetic[locale]}</NoMargin>
         </p>
-        {districts[story.region] && <p className="mt-2.5 text-[15px] leading-[21px] text-ink">{districts[story.region]}</p>}
+        {districts[story.region] && <p className="mt-2.5 text-base leading-[21px] text-ink">{districts[story.region]}</p>}
       </div>
       <p className="mt-1">
-        <ParishLink code={story.code} locale={locale} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
+        <ParishLink code={story.code} locale={locale} className="inline-flex min-h-11 items-center text-base font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
           {pt ? `Tudo sobre ${name}` : `More on ${name}`}
         </ParishLink>
       </p>

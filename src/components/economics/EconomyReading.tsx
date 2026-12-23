@@ -92,26 +92,26 @@ export function EconomyReading({
     <section id="compreender" style={{ scrollMarginTop: 90 }} aria-label={lang === 0 ? 'Ler os indicadores económicos' : 'Reading economic indicators'} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_250px]">
       <Tabs.Root value={topicId} onValueChange={chooseTopic} activationMode="automatic" className="min-w-0">
         <Tabs.List aria-label={lang === 0 ? 'Tema' : 'Topic'} className="mb-5 flex gap-x-6 border-b border-rule">
-          {topics.map(topic => <Tabs.Trigger key={topic.id} value={topic.id} className="-mb-px min-h-12 min-w-0 border-b-2 border-transparent text-[15px] text-graphite hover:text-ink data-[state=active]:border-ink data-[state=active]:font-semibold data-[state=active]:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink forced-colors:data-[state=active]:outline-2 forced-colors:data-[state=active]:outline-solid">{topic.label[lang]}</Tabs.Trigger>)}
+          {topics.map(topic => <Tabs.Trigger key={topic.id} value={topic.id} className="-mb-px min-h-12 min-w-0 border-b-2 border-transparent text-base text-graphite hover:text-ink data-[state=active]:border-ink data-[state=active]:font-semibold data-[state=active]:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink forced-colors:data-[state=active]:outline-2 forced-colors:data-[state=active]:outline-solid">{topic.label[lang]}</Tabs.Trigger>)}
         </Tabs.List>
         {/* No id on the panels: Radix names them, and each tab's
             aria-controls points at that name. */}
         {topics.map(topic => (
           <Tabs.Content key={topic.id} value={topic.id} className="focus-visible:outline-2 focus-visible:outline-ink">
-            {status && <div className="text-[12px] text-graphite">{status}</div>}
+            {status && <div className="text-xs text-graphite">{status}</div>}
             <div className="mt-2 min-w-0">
-              <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-4"><h2 className="text-2xl leading-tight">{topic.title[lang]}</h2><button type="button" onClick={() => shareTopic(topic.id)} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"><Link2 aria-hidden="true" size={15}/>{lang === 0 ? 'Partilhar' : 'Share'}</button></div>
+              <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-4"><h2 className="text-xl">{topic.title[lang]}</h2><button type="button" onClick={() => shareTopic(topic.id)} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"><Link2 aria-hidden="true" size={15}/>{lang === 0 ? 'Partilhar' : 'Share'}</button></div>
               <p className="mt-3 max-w-[68ch] leading-relaxed text-ink-muted">{topic.body[lang]}</p>
             </div>
             {/* The point to keep: a ruled line in semibold ink, no tinted box. */}
-            <p className="mt-6 mb-4 max-w-[68ch] border-t border-rule pt-3 text-[15px] font-semibold leading-relaxed text-ink">{topic.insight[lang]}</p>
+            <p className="mt-6 mb-4 max-w-[68ch] border-t border-rule pt-3 text-base font-semibold leading-relaxed text-ink">{topic.insight[lang]}</p>
             <Disclosure className="border-t border-line pt-2" summary={topic.question[lang]}><p className="mt-2 text-sm leading-relaxed text-ink-muted">{topic.answer[lang]}</p></Disclosure>
           </Tabs.Content>
         ))}
       </Tabs.Root>
       {/* A checklist of three labels, each with its reason: ruled, no card. */}
       <div className="border-t border-ink pt-3">
-        <h2 className="text-xl">{lang === 0 ? 'Para comparar dois números' : 'Comparing two figures'}</h2>
+        <h2 className="text-lg">{lang === 0 ? 'Para comparar dois números' : 'Comparing two figures'}</h2>
         <ol className="mt-3 text-sm text-ink-muted">
           {(lang === 0 ? [
             ['Mesmo período', 'Não se compara a variação de um mês com a de um ano.'],
@@ -121,7 +121,7 @@ export function EconomyReading({
             ['Same period', 'Do not compare a monthly change with a yearly one.'],
             ['Same unit', 'Percentage points differ from per cent, just as euros differ from indices.'],
             ['Same release', 'Official figures are often revised after their first release.'],
-          ]).map(([title, body], i) => <li key={title} className="flex gap-3 border-b border-grid py-3"><span className="disp pt-px text-[13px] text-ink" aria-hidden="true">{i + 1}</span><div><h3 className="text-sm leading-snug font-semibold text-ink">{title}</h3><p className="mt-1 leading-relaxed">{body}</p></div></li>)}
+          ]).map(([title, body], i) => <li key={title} className="flex gap-3 border-b border-grid py-3"><span className="disp pt-px text-sm text-ink" aria-hidden="true">{i + 1}</span><div><h3 className="text-sm leading-snug font-semibold text-ink">{title}</h3><p className="mt-1 leading-relaxed">{body}</p></div></li>)}
         </ol>
       </div>
       <p className="sr-only" role="status">{notice}</p>

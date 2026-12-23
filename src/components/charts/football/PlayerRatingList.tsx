@@ -1,5 +1,6 @@
 "use client";
 
+import { ClubSquare } from '@/components/football/ClubSquare';
 import { formatInteger } from "@/lib/football-format";
 
 import { useState } from "react";
@@ -8,14 +9,11 @@ import { Disclosure } from "@/components/viz/Disclosure";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import {
-  ligaTeamColors,
   ligaTeamShortNames,
   teamDisplayName,
-  teamLogoSrc,
 } from "@/lib/config/football";
 import { positionCodeEn, positionCodePt } from "@/lib/i18n/football-labels";
 import { PLAYER_BAR_OPACITY, PLAYER_MARKS } from "@/components/charts/football/player-marks";
-import { BRAND } from "@/lib/brand";
 import {
   ratingDomain,
   ratingPct,
@@ -114,7 +112,6 @@ export function PlayerRatingList({
   const renderRow = (e: RatingEntry) => {
           const isOpen = openKey === e.key;
           const slug = playerSlugs?.[e.player];
-          const chip = (e.team && ligaTeamColors[e.team]) || BRAND.muted;
           const hasInterval = e.lo !== null && e.hi !== null;
           const move = showMovement ? rankMovement(e, goalsRankByPlayer) : null;
 
@@ -145,24 +142,9 @@ export function PlayerRatingList({
                       {e.player}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-1 mt-0.5">
-                      {e.team && teamLogoSrc(e.team) ? (
-                        <img
-                          src={teamLogoSrc(e.team)}
-                          alt=""
-                          width={12}
-                          height={12}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-3 h-3 object-contain flex-shrink-0"
-                        />
-                      ) : (
-                        <span
-                          className="w-1 h-3 flex-shrink-0"
-                          style={{ backgroundColor: chip }}
-                        />
-                      )}
+                      {e.team && <ClubSquare team={e.team} />}
                       {/* One run of text, so the commas sit against the words. */}
-                      <span className="min-w-0 break-words text-[11px] text-stone-500">
+                      <span className="min-w-0 break-words text-xs text-stone-500">
                         {e.team && (
                           <>
                             <span className="sm:hidden">{ligaTeamShortNames[e.team] || e.team}</span>
@@ -222,19 +204,19 @@ export function PlayerRatingList({
                   {showMovement && (
                     <div className="w-10 flex-shrink-0 text-right hidden sm:block">
                       {move === null ? (
-                        <span className="text-[11px] text-stone-500" title={labels.newEntry}>
+                        <span className="text-xs text-stone-500" title={labels.newEntry}>
                           <span aria-hidden="true">—</span>
                           <span className="sr-only">{labels.newEntry}</span>
                         </span>
                       ) : move === 0 ? (
-                        <span className="text-[11px] text-stone-500">
+                        <span className="text-xs text-stone-500">
                           <span aria-hidden="true">=</span>
                           <span className="sr-only">{labels.unmoved}</span>
                         </span>
                       ) : (
                         <span
                           className={`text-[11px] font-semibold tabular-nums ${
-                            move > 0 ? "text-emerald-700" : "text-stone-500"
+                            move > 0 ? "text-ink" : "text-stone-500"
                           }`}
                         >
                           <span aria-hidden="true">
@@ -256,7 +238,7 @@ export function PlayerRatingList({
                     <span aria-hidden="true" className="text-xs sm:text-sm font-bold tabular-nums text-stone-900">
                       {e.value === null ? "—" : signed(e.value)}
                     </span>
-                    <div aria-hidden="true" className="text-[11px] tabular-nums text-stone-500 leading-tight">
+                    <div aria-hidden="true" className="text-xs tabular-nums text-stone-500 leading-tight">
                       {hasInterval ? (
                         `${signed(e.lo!)} … ${signed(e.hi!)}`
                       ) : (
@@ -293,7 +275,7 @@ export function PlayerRatingList({
                 <div className="pl-8 pr-2 pb-3 pt-1">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-xs">
                     <div>
-                      <div className="text-[12px] text-graphite">
+                      <div className="text-xs text-graphite">
                         {labels.interval}
                       </div>
                       <div className="font-semibold tabular-nums text-stone-800">
@@ -308,7 +290,7 @@ export function PlayerRatingList({
                     </div>
                     {cells.map((cell) => (
                       <div key={cell.label}>
-                        <div className="text-[12px] text-graphite">
+                        <div className="text-xs text-graphite">
                           {cell.label}
                         </div>
                         <div className="font-semibold tabular-nums text-stone-800">
@@ -321,7 +303,7 @@ export function PlayerRatingList({
                     <Link
                       href={`/desporto/liga/jogador/${slug}`}
                       locale={locale}
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-ink hover:text-ink-dark"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-ink-dark"
                     >
                       {labels.playerPage}
                       <ChevronRight className="w-3 h-3" />
@@ -335,30 +317,30 @@ export function PlayerRatingList({
 
   return (
     <div>
-      <p className="sm:hidden mb-1 text-[12px] font-semibold text-graphite">
+      <p className="sm:hidden mb-1 text-xs font-semibold text-graphite">
         {metricHeader}
       </p>
       {/* Column header */}
       <div className="flex items-center gap-2 mb-2 pb-2 border-b border-stone-200">
         <div className="w-6 flex-shrink-0" />
-        <div className="w-24 sm:w-52 flex-shrink-0 text-[12px] font-semibold text-graphite">
+        <div className="w-24 sm:w-52 flex-shrink-0 text-xs font-semibold text-graphite">
           {labels.player}
         </div>
         {/* On a phone the bar column is too narrow for its name, which then
             sits above the list instead (audit UXM-03). */}
-        <div className="flex-1 min-w-0 text-[12px] font-semibold text-graphite">
+        <div className="flex-1 min-w-0 text-xs font-semibold text-graphite">
           <span className="hidden sm:inline">{metricHeader}</span>
         </div>
         {showMovement && (
-          <div className="w-10 flex-shrink-0 text-right text-[12px] font-semibold text-graphite hidden sm:block">
+          <div className="w-10 flex-shrink-0 text-right text-xs font-semibold text-graphite hidden sm:block">
             {labels.movement}
           </div>
         )}
         <div className="w-[4.5rem] sm:w-28 flex-shrink-0 text-right">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {valueHeader}
           </div>
-          <div className="text-[12px] text-graphite leading-tight">
+          <div className="text-xs text-graphite leading-tight">
             {labels.interval}
           </div>
         </div>
@@ -371,7 +353,7 @@ export function PlayerRatingList({
 
       {/* The marks' key, under the chart (the reading rule's short form). */}
       {entries.some(e => e.lo !== null && e.hi !== null) && (
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-graphite">
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-graphite">
           <BandGlyph />
           {pt
             ? `A faixa amarela é a margem do modelo (${labels.interval.toLowerCase()}), o traço preto é a estimativa e a linha tracejada marca o zero.`

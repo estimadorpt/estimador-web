@@ -73,8 +73,8 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
             <ol className="border-t border-ink">
               {labels.map(l => (
                 <li key={l.name} className="grid gap-x-8 gap-y-0.5 border-b border-rule py-3.5 md:grid-cols-[12rem_minmax(0,1fr)]">
-                  <span className="text-[17px] font-semibold leading-6 text-ink">{l.name}</span>
-                  <span className="text-[14px] leading-[21px] text-ink">{l.whose}.<span className="block text-graphite">{l.text}</span></span>
+                  <span className="text-base font-semibold leading-6 text-ink">{l.name}</span>
+                  <span className="text-sm leading-[21px] text-ink">{l.whose}.<span className="block text-graphite">{l.text}</span></span>
                 </li>
               ))}
             </ol>
@@ -117,7 +117,7 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
             <dl className="border-t border-ink">
               {months.map((m, i) => (
                 <div key={m.label} className="grid gap-x-8 gap-y-1 border-b border-rule py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-                  <dt className="text-[15px] leading-[22px] text-ink"><span className="font-semibold">{m.label}</span><span className="mt-0.5 block text-[13px] leading-[19px] text-graphite">{m.note}</span></dt>
+                  <dt className="text-base leading-[22px] text-ink"><span className="font-semibold">{m.label}</span><span className="mt-0.5 block text-sm leading-[19px] text-graphite">{m.note}</span></dt>
                   <dd className="min-w-0">
                     <span aria-hidden="true" className="relative block h-7">
                       <span className="absolute inset-x-0 top-1/2 border-t border-rule" />
@@ -125,9 +125,9 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
                       <span className="absolute top-1/2 border-t-2 border-ink" style={{ left: onScale(RELATIVE_ERROR[i], SCALE.lo, SCALE.hi), width: `calc(${onScale(1, SCALE.lo, SCALE.hi)} - ${onScale(RELATIVE_ERROR[i], SCALE.lo, SCALE.hi)})` }} />
                       <i className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 bg-ink" style={{ left: onScale(RELATIVE_ERROR[i], SCALE.lo, SCALE.hi) }} />
                     </span>
-                    <span className="relative flex text-[14px] leading-5 text-ink tnum">
+                    <span className="relative flex text-sm leading-5 text-ink tnum">
                       <b className="font-semibold">{num(RELATIVE_ERROR[i])}</b>
-                      <span className="absolute -translate-x-1/2 whitespace-nowrap text-[12px] text-graphite" style={{ left: onScale(1, SCALE.lo, SCALE.hi) }}>{pt ? '1, igual' : '1, equal'}</span>
+                      <span className="absolute -translate-x-1/2 whitespace-nowrap text-xs text-graphite" style={{ left: onScale(1, SCALE.lo, SCALE.hi) }}>{pt ? '1, igual' : '1, equal'}</span>
                     </span>
                   </dd>
                 </div>

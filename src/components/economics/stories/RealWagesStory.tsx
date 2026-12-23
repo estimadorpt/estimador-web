@@ -38,10 +38,10 @@ export async function RealWagesStory({
     >
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-stone-200 border border-rule">
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('wagesNominal')}
           </div>
-          <div className="text-2xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+          <div className="text-xl font-display font-bold tabular-nums mt-0.5 text-ink">
             {fmtSignedPctLoc(nominal?.value_pct, locale, 1)}
           </div>
           {nominal?.period && (
@@ -58,24 +58,24 @@ export async function RealWagesStory({
           )}
         </div>
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('wagesInflation')}
           </div>
-          <div className="text-2xl font-display font-extrabold tabular-nums mt-0.5 text-ink">
+          <div className="text-xl font-display font-bold tabular-nums mt-0.5 text-ink">
             {fmtPctLoc(data?.deflator?.hicp_yoy_pct, locale, 1)}
           </div>
           {data?.deflator?.period && (
-            <span className="mt-1 inline-block text-[12px] text-graphite">
+            <span className="mt-1 inline-block text-xs text-graphite">
               {fmtMonthLoc(data.deflator.period, locale)}
             </span>
           )}
         </div>
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('wagesReal')}
           </div>
           <div
-            className="text-2xl font-display font-extrabold tabular-nums mt-0.5"
+            className="text-xl font-display font-bold tabular-nums mt-0.5"
             style={{
               color: isNum(real) ? (real >= 0 ? COLORS.teal : COLORS.red) : COLORS.stoneDark,
             }}
@@ -87,7 +87,7 @@ export async function RealWagesStory({
 
       {/* purchasing-power block: published only when its input series exists */}
       {pp && pp.index_jan2021_100 == null && (
-        <p className="mt-3 text-[11px] leading-relaxed text-stone-400 max-w-prose">
+        <p className="mt-3 text-xs leading-relaxed text-stone-400 max-w-prose">
           {t('wagesPpUnavailable')}
         </p>
       )}

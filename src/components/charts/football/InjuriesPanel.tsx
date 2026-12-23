@@ -1,6 +1,7 @@
 "use client";
 
-import { teamDisplayName, teamLogoSrc } from "@/lib/config/football";
+import { ClubSquare } from '@/components/football/ClubSquare';
+import { teamDisplayName } from "@/lib/config/football";
 import { injuryReasonLabel, positionLabel } from "@/lib/i18n/football-labels";
 import { Stethoscope } from "lucide-react";
 import { BRAND } from "@/lib/brand";
@@ -117,11 +118,11 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
     <div>
       <div className="flex items-center gap-2 mb-1">
         <Stethoscope className="w-4 h-4 text-stone-500" />
-        <h2 className="text-2xl md:text-[28px]">{t.title}</h2>
+        <h2 className="section-head text-xl">{t.title}</h2>
       </div>
       <p className="text-sm text-stone-500 mb-1 max-w-3xl leading-relaxed">{t.intro}</p>
       {snapshot && (
-        <p className="text-[12px] text-graphite mb-6">
+        <p className="text-xs text-graphite mb-6">
           {t.snapshot(snapshot)}
         </p>
       )}
@@ -133,21 +134,11 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
           const barPct = ((team.share_of_squad ?? 0) / maxShare) * 100;
 
           return (
-            <div key={team.team} className="border-t border-ink pt-3">
+            <div key={team.team} className="border-t border-rule pt-3">
               <div className="flex items-baseline gap-2 mb-1">
-                {teamLogoSrc(team.team) && (
-                  <img
-                    src={teamLogoSrc(team.team)}
-                    alt=""
-                    width={16}
-                    height={16}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-4 h-4 object-contain self-center flex-shrink-0"
-                  />
-                )}
+                <ClubSquare team={team.team} />
                 <span className="text-sm font-bold text-stone-900 truncate">{teamDisplayName(team.team)}</span>
-                <span className="ml-auto text-lg font-display font-extrabold tabular-nums text-stone-900">
+                <span className="ml-auto text-base font-display font-bold tabular-nums text-stone-900">
                   {sharePct.toLocaleString(pt ? "pt-PT" : "en-GB", {
                     maximumFractionDigits: sharePct < 10 ? 1 : 0,
                   })}
@@ -161,7 +152,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
                   style={{ width: `${barPct}%`, backgroundColor: BRAND.terracotta }}
                 />
               </div>
-              <div className="text-[11px] text-stone-500 mb-2 tabular-nums">
+              <div className="text-xs text-stone-500 mb-2 tabular-nums">
                 {t.outOfSquad}, {formatValue(team.value_out_eur, pt)}
               </div>
 
@@ -180,7 +171,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
                           <div className="flex items-baseline gap-1.5 flex-wrap">
                             <span className="font-semibold text-stone-800">{p.player}</span>
                             {rank !== undefined && (
-                              <span className="text-[12px] font-semibold text-ink">
+                              <span className="text-xs font-semibold text-ink">
                                 {t.modelRank(rank)}
                               </span>
                             )}
@@ -195,12 +186,12 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
                             )}
                           </div>
                           {back && (
-                            <div className="text-[11px] text-stone-500">
+                            <div className="text-xs text-stone-500">
                               {t.back}: {back}
                             </div>
                           )}
                         </div>
-                        <span className="text-[11px] tabular-nums text-stone-500 flex-shrink-0">
+                        <span className="text-xs tabular-nums text-stone-500 flex-shrink-0">
                           {formatValue(p.market_value_eur, pt)}
                         </span>
                       </li>
@@ -212,7 +203,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
         })}
       </div>
 
-      <p className="text-[11px] text-stone-500 mt-6 max-w-3xl">
+      <p className="text-xs text-stone-500 mt-6 max-w-3xl">
         {t.valueNote}
         {data.n_suspensions === 0 && ` ${t.noSuspensions}`}
       </p>

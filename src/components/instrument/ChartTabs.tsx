@@ -23,7 +23,7 @@ export function ChartTabs({ id, title, chart, table, locale, headingLevel = 3, n
       <input type="radio" name={id} id={`${id}-chart`} defaultChecked aria-label={labels[0]} />
       <input type="radio" name={id} id={`${id}-table`} aria-label={labels[1]} />
       <div className="tabs-twin-head mb-1.5 mt-5 flex flex-wrap items-end gap-3">
-        <H className="mr-auto pb-2 text-[19px] leading-[22px]">{title}</H>
+        <H className="mr-auto pb-2 text-lg leading-[22px]">{title}</H>
         <span className="flex gap-4">
           <label htmlFor={`${id}-chart`}>{labels[0]}</label>
           <label htmlFor={`${id}-table`}>{labels[1]}</label>
@@ -31,7 +31,7 @@ export function ChartTabs({ id, title, chart, table, locale, headingLevel = 3, n
       </div>
       <div className="tabs-twin-pane1">{chart}</div>
       <div className="tabs-twin-pane2">{table}</div>
-      {note && <p className="mt-2 max-w-[84ch] text-[12.5px] leading-[17px] text-graphite">{note}</p>}
+      {note && <p className="mt-2 max-w-[84ch] text-xs leading-[17px] text-graphite">{note}</p>}
     </div>
   );
 }

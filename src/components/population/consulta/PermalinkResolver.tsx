@@ -156,7 +156,7 @@ export function PermalinkResolver({ locale }: { locale: 'pt' | 'en' }) {
     <div className="flex flex-col gap-6 border-t border-ink pt-4 md:flex-row md:items-start">
       <EmptyStateMark />
       <div className="min-w-0 flex-1">
-        <h2 className="text-xl text-ink md:text-2xl">
+        <h2 className="section-head text-xl text-ink">
           {otherRelease
             ? otherReleaseHeading(state.release, locale)
             : (pt ? 'Resultado não encontrado' : 'Result not found')}

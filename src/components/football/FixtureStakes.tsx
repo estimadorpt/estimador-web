@@ -58,21 +58,21 @@ export function FixtureStakes({
     return (
       <div className="space-y-3">
         {statusLine && (
-          <p className="text-[12px] font-semibold text-graphite">{statusLine}</p>
+          <p className="text-xs font-semibold text-graphite">{statusLine}</p>
         )}
         {entry.matchOutcome && (
           <dl className="grid grid-cols-3 gap-x-4 gap-y-3 sm:max-w-md">
             <div>
               <dt className="text-xs text-stone-500">{pt ? 'Ganhar' : 'Win'}</dt>
-              <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.matchOutcome.win, locale)}</dd>
+              <dd className="font-display text-xl font-bold tabular-nums text-ink">{formatClubPercent(entry.matchOutcome.win, locale)}</dd>
             </div>
             <div>
               <dt className="text-xs text-stone-500">{pt ? 'Empatar' : 'Draw'}</dt>
-              <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.matchOutcome.draw, locale)}</dd>
+              <dd className="font-display text-xl font-bold tabular-nums text-ink">{formatClubPercent(entry.matchOutcome.draw, locale)}</dd>
             </div>
             <div>
               <dt className="text-xs text-stone-500">{pt ? 'Perder' : 'Lose'}</dt>
-              <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.matchOutcome.loss, locale)}</dd>
+              <dd className="font-display text-xl font-bold tabular-nums text-ink">{formatClubPercent(entry.matchOutcome.loss, locale)}</dd>
             </div>
           </dl>
         )}
@@ -94,10 +94,10 @@ export function FixtureStakes({
 
   return (
     <div className="space-y-3">
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-graphite">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-graphite">
         <span>{pt ? `${entry.objectiveLabel} ${clubOf}` : `${entry.label}: ${entry.objectiveLabel?.toLowerCase()}`}</span>
         {statusLine && (
-          <span className="font-medium text-graphite">{statusLine}</span>
+          <span className="font-semibold text-graphite">{statusLine}</span>
         )}
       </p>
       {entry.postponedLabel && (
@@ -114,19 +114,19 @@ export function FixtureStakes({
                   steps={entry.fixtureKickoff ? [{ at: entry.fixtureKickoff, value: pt ? 'Antes do jogo' : 'Before kickoff' }] : []}
                 />
               </dt>
-              <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.baseline, locale)}</dd>
+              <dd className="font-display text-xl font-bold tabular-nums text-ink">{formatClubPercent(entry.baseline, locale)}</dd>
             </div>
             <div>
               <dt className="text-xs text-stone-500">{pt ? 'Se ganhar' : 'If they win'}</dt>
-              <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.win as number, locale)}</dd>
+              <dd className="font-display text-xl font-bold tabular-nums text-ink">{formatClubPercent(entry.win as number, locale)}</dd>
             </div>
             <div>
               <dt className="text-xs text-stone-500">{pt ? 'Se empatar' : 'If they draw'}</dt>
-              <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.draw as number, locale)}</dd>
+              <dd className="font-display text-xl font-bold tabular-nums text-ink">{formatClubPercent(entry.draw as number, locale)}</dd>
             </div>
             <div>
               <dt className="text-xs text-stone-500">{pt ? 'Se perder' : 'If they lose'}</dt>
-              <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.loss as number, locale)}</dd>
+              <dd className="font-display text-xl font-bold tabular-nums text-ink">{formatClubPercent(entry.loss as number, locale)}</dd>
             </div>
           </dl>
           <p className="text-xs leading-relaxed text-stone-500">

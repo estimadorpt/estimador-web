@@ -30,7 +30,7 @@ export function methodFigureBlocks({ locale, meta, release }: { locale: Locale; 
     h3: ({ children }: { children?: ReactNode }) => {
       const n = stepNumber(children);
       return (
-        <h3 id={n ? STEP_IDS[n - 1] : undefined} className="mb-2 mt-8 text-[21px] leading-7 text-ink">
+        <h3 id={n ? STEP_IDS[n - 1] : undefined} className="mb-2 mt-8 text-lg leading-7 text-ink">
           {children}
         </h3>
       );

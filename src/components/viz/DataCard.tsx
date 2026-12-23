@@ -31,18 +31,18 @@ interface DataCardProps {
 export function DataCard({ title, subtitle, badge, controls, children, source, updated, methodologyHref, methodologyLabel = 'Metodologia', locale, className = '', titleId, titleAs: Title = 'h3' }: DataCardProps) {
   const hasFooter = source || updated || methodologyHref;
   return (
-    <section className={`min-w-0 border-t border-ink pt-3 ${className}`}>
+    <section className={`min-w-0 border-t pt-3 ${Title === 'h2' ? 'border-ink' : 'border-rule'} ${className}`}>
       <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <Title id={titleId} tabIndex={titleId ? -1 : undefined} className={Title === 'h2' ? 'text-2xl leading-tight text-ink md:text-[28px]' : 'text-[19px] leading-6 text-ink'}>{title}</Title>
-          {subtitle && <p className="mt-1 max-w-[72ch] text-[14px] leading-[20px] text-graphite">{subtitle}</p>}
+          <Title id={titleId} tabIndex={titleId ? -1 : undefined} className={Title === 'h2' ? 'text-xl text-ink' : 'text-lg leading-6 text-ink'}>{title}</Title>
+          {subtitle && <p className="mt-1 max-w-[72ch] text-sm leading-[20px] text-graphite">{subtitle}</p>}
         </div>
-        {badge && <span className="text-[12px] text-graphite">{badge}</span>}
+        {badge && <span className="text-xs text-graphite">{badge}</span>}
       </header>
       {controls && <div className="mb-4 flex flex-wrap items-center gap-3">{controls}</div>}
       <div className="min-w-0">{children}</div>
       {hasFooter && (
-        <footer className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-grid pt-1.5 text-[12.5px] text-graphite">
+        <footer className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-grid pt-1.5 text-xs text-graphite">
           {source && <span>{source}</span>}
           {updated && <span>{updated}</span>}
           {/* A standalone link: a 44px target, the text's own size (UXM2-09). */}

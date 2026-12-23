@@ -98,9 +98,9 @@ function ErrorFallback({ kind, onRetry }: { kind: 'chart' | 'map'; onRetry?: () 
     <div role="status" className={`flex items-center gap-4 border-t border-rule py-6 ${kind === 'map' ? 'min-h-[400px]' : ''}`}>
       <EmptyStateMark />
       <div>
-        <p className="text-[15px] text-ink">{message}</p>
+        <p className="text-base text-ink">{message}</p>
         {onRetry && (
-          <button type="button" onClick={onRetry} className="mt-2 inline-flex min-h-11 items-center border border-ink px-4 text-[14px] font-semibold text-ink hover:bg-field">
+          <button type="button" onClick={onRetry} className="mt-2 inline-flex min-h-11 items-center border border-ink px-4 text-sm font-semibold text-ink hover:bg-field">
             {pt ? 'Tentar outra vez' : 'Try again'}
           </button>
         )}

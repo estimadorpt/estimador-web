@@ -47,16 +47,16 @@ export function Coupon({ fixtures, locale, forecastTimestamp, columns = 1 }: {
     ? [games.slice(0, Math.ceil(games.length / 2)), games.slice(Math.ceil(games.length / 2))]
     : [games];
   const table = (rows: CouponFixture[], i: number) => (
-    <table key={i} className="w-full border-collapse text-[14px]">
+    <table key={i} className="w-full border-collapse text-sm">
       <caption className="sr-only">
         {pt ? 'Probabilidades 1X2 e efeito na época' : 'Match probabilities and season stakes'}
       </caption>
       <thead>
-        <tr className="border-b border-ink text-[12.5px] text-graphite">
-          <th scope="col" className="pb-1 text-left font-medium">{pt ? 'Jogo, hora de Lisboa' : 'Match, Lisbon time'}</th>
-          <th scope="col" className="w-[52px] pb-1 text-right font-medium">{pt ? 'Casa' : 'Home'}</th>
-          <th scope="col" className="w-[58px] pb-1 text-right font-medium">{pt ? 'Empate' : 'Draw'}</th>
-          <th scope="col" className="w-[44px] pb-1 text-right font-medium">{pt ? 'Fora' : 'Away'}</th>
+        <tr className="border-b border-ink text-xs text-graphite">
+          <th scope="col" className="pb-1 text-left font-semibold">{pt ? 'Jogo, hora de Lisboa' : 'Match, Lisbon time'}</th>
+          <th scope="col" className="w-[52px] pb-1 text-right font-semibold">{pt ? 'Casa' : 'Home'}</th>
+          <th scope="col" className="w-[58px] pb-1 text-right font-semibold">{pt ? 'Empate' : 'Draw'}</th>
+          <th scope="col" className="w-[44px] pb-1 text-right font-semibold">{pt ? 'Fora' : 'Away'}</th>
         </tr>
       </thead>
       <tbody>
@@ -69,7 +69,7 @@ export function Coupon({ fixtures, locale, forecastTimestamp, columns = 1 }: {
           return [
             <tr key={`${key}-1x2`}>
               <th scope="row" className="pr-2 pt-2 text-left font-normal">
-                <span className="block text-[12px] leading-4 text-graphite">
+                <span className="block text-xs leading-4 text-graphite">
                   {/* A postponed game with no new date is dated by nothing:
                       it says only what it is. */}
                   {g.postponed && !when ? (
@@ -92,14 +92,14 @@ export function Coupon({ fixtures, locale, forecastTimestamp, columns = 1 }: {
                 ) : <span className="name-cut">{name}</span>}
               </th>
               {p.map((v, j) => (
-                <td key={j} className={`pt-2 text-right align-bottom ${j === top ? 'fig text-[18px]' : 'text-[14.5px]'}`}>
+                <td key={j} className={`pt-2 text-right align-bottom ${j === top ? 'fig text-lg' : 'text-sm'}`}>
                   {Math.round(v * 100)}
                   <span className="sr-only">%</span>
                 </td>
               ))}
             </tr>,
             <tr key={`${key}-stake`} className="border-b border-grid">
-              <td colSpan={4} className="pb-2 pt-0.5 text-[12.5px] leading-[17px] text-graphite">{stakeSentence(clubStake(g.scenario), locale)}</td>
+              <td colSpan={4} className="pb-2 pt-0.5 text-xs leading-[17px] text-graphite">{stakeSentence(clubStake(g.scenario), locale)}</td>
             </tr>,
           ];
         })}

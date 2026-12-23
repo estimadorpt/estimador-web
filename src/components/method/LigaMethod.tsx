@@ -48,7 +48,7 @@ function DecayFigure({ prediction, locale }: { prediction: LigaPrediction; local
         {seasons.map(s => {
           const own = months.filter(m => m.season === s);
           return (
-            <p key={s} className="whitespace-nowrap pt-1.5 last:justify-self-end last:text-right sm:last:justify-self-start sm:last:text-left text-[12.5px] leading-[17px] text-graphite">
+            <p key={s} className="whitespace-nowrap pt-1.5 last:justify-self-end last:text-right sm:last:justify-self-start sm:last:text-left text-xs leading-[17px] text-graphite">
               <span className="block font-semibold text-ink">{s}</span>
               <span className="tnum">{own.length > 1 ? `${pct(own[0].weight)} ${pt ? 'a' : 'to'} ${pct(own[own.length - 1].weight)}` : pct(own[0].weight)}</span>
             </p>
@@ -81,10 +81,10 @@ function StrengthFigure({ prediction, locale }: { prediction: LigaPrediction; lo
         ? `Estimativa central de ${formatReadingTime(prediction.timestamp, locale)}, contra o mesmo adversário e sem fator casa. A preto, acima da média; a cinzento, abaixo.`
         : `Central estimate from ${formatReadingTime(prediction.timestamp, locale)}, against the same opponent without home advantage. Black bars sit above average, grey bars below.`}
     >
-      <table className="w-full table-fixed border-collapse text-[14px]">
+      <table className="w-full table-fixed border-collapse text-sm">
         <colgroup><col className="w-[5.6rem] sm:w-[9rem]" /><col /><col /></colgroup>
         <thead>
-          <tr className="border-b border-ink text-left text-[12.5px] text-graphite">
+          <tr className="border-b border-ink text-left text-xs text-graphite">
             <th scope="col" className="pb-1 font-normal"><span className="sr-only">{pt ? 'Clube' : 'Club'}</span></th>
             <th scope="col" className="pb-1 font-normal">{pt ? 'Marca' : 'Scores'}</th>
             <th scope="col" className="pb-1 pl-4 font-normal">{pt ? 'Sofre' : 'Concedes'}</th>
@@ -126,9 +126,9 @@ function GameFigure({ match, matchday, locale }: { match: { home: string; away: 
         </div>
         <ul className="border-t border-ink">
           {names.map((n, i) => (
-            <li key={n.key} className="flex items-baseline gap-3 border-b border-rule py-2.5 text-[16px] text-ink">
+            <li key={n.key} className="flex items-baseline gap-3 border-b border-rule py-2.5 text-base text-ink">
               <i aria-hidden="true" className="h-3 w-3 shrink-0" style={{ background: n.color }} />
-              <span className="fig w-16 text-[24px] leading-7">{formatPercent(published[i], locale)}</span>
+              <span className="fig w-16 text-xl">{formatPercent(published[i], locale)}</span>
               <span>{n.text}</span>
             </li>
           ))}
@@ -172,7 +172,7 @@ function BandFigure({ samples, team, now, locale }: { samples: Samples; team: st
         label={pt ? `${name}: entre ${lo} e ${hi} pontos em 90% das simulações, mediana ${md}` : `${name}: ${lo} to ${hi} points in 90% of simulations, median ${md}`}
       />
       <Ruler min={min} max={max} minor={1} major={10} labels={labels} />
-      <p className="mt-3 text-[15px] leading-[22px] text-ink">
+      <p className="mt-3 text-base leading-[22px] text-ink">
         {pt ? <>Em 90% das simulações, fica entre <b className="tnum">{lo}</b> e <b className="tnum">{hi}</b> pontos, com <b className="tnum">{md}</b> como valor do meio.</> : <>In 90% of simulations the total lands between <b className="tnum">{lo}</b> and <b className="tnum">{hi}</b> points, with <b className="tnum">{md}</b> in the middle.</>}
       </p>
       <ChartTable
@@ -331,9 +331,9 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
               <CheckScale checks={checks} locale={locale} />
               {scorecard && (
                 <div className="border-b border-rule py-4">
-                  <p className="text-[15px] font-semibold leading-[22px] text-ink">{pt ? 'Contra as casas de apostas' : 'Against the bookmakers'}</p>
-                  <p className="mt-0.5 max-w-2xl text-[15px] leading-[22px] text-ink">{leadVerdictSentence(scorecard as unknown as ScorecardForCopy, locale)}</p>
-                  <TextLink href="/desporto/liga/modelo" locale={locale} className="text-[15px]">{pt ? 'Ver comparação com o mercado' : 'Compare with the market'}</TextLink>
+                  <p className="text-base font-semibold leading-[22px] text-ink">{pt ? 'Contra as casas de apostas' : 'Against the bookmakers'}</p>
+                  <p className="mt-0.5 max-w-2xl text-base leading-[22px] text-ink">{leadVerdictSentence(scorecard as unknown as ScorecardForCopy, locale)}</p>
+                  <TextLink href="/desporto/liga/modelo" locale={locale} className="text-base">{pt ? 'Ver comparação com o mercado' : 'Compare with the market'}</TextLink>
                 </div>
               )}
             </>

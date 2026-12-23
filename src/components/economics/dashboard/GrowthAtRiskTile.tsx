@@ -99,12 +99,12 @@ export async function GrowthAtRiskTile({
       {/* LEAD WITH THE DOWNSIDE: headline = q05, with an always-visible caveat */}
       <div className="mb-1 flex items-baseline gap-2 flex-wrap">
         <span
-          className="text-3xl md:text-4xl font-display font-extrabold tabular-nums leading-none"
+          className="text-2xl font-display font-bold tabular-nums"
           style={{ color: COLORS.red }}
         >
           {fmtSignedPct(q05)}
         </span>
-        <span className="text-[12px] font-semibold text-graphite">
+        <span className="text-xs font-semibold text-graphite">
           {t('garDownsideRange')}
         </span>
         <StatusBadge kind="risk" label={t('badgeRisk')} title={t('badgeRiskDef')} />
@@ -162,7 +162,7 @@ export async function GrowthAtRiskTile({
               x={xAt(base.q05 as number)}
               y={baselineY + bandH / 2 + 18}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fill={COLORS.stone}
             >
               {t('garBaseline')}
@@ -186,7 +186,7 @@ export async function GrowthAtRiskTile({
               x={xAt(q95 as number)}
               y={baselineY - bandH / 2 - 7}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fill={COLORS.stone}
             >
               {t('garUpside')}
@@ -195,7 +195,7 @@ export async function GrowthAtRiskTile({
               x={xAt(q95 as number)}
               y={baselineY - bandH / 2 - 19}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fontWeight="600"
               fill={COLORS.stoneDark}
               className="tabular-nums"
@@ -220,7 +220,7 @@ export async function GrowthAtRiskTile({
               x={xAt(q50 as number)}
               y={baselineY + bandH / 2 + 18}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fill={COLORS.stone}
             >
               {t('garMedian')} {fmtSignedPct(q50)}
@@ -254,7 +254,7 @@ export async function GrowthAtRiskTile({
               x={xAt(q05 as number)}
               y={baselineY - bandH / 2 - 19}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fontWeight="700"
               fill={COLORS.red}
             >
@@ -264,7 +264,7 @@ export async function GrowthAtRiskTile({
               x={xAt(q05 as number)}
               y={baselineY - bandH / 2 - 7}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fontWeight="700"
               fill={COLORS.red}
               className="tabular-nums"
@@ -297,7 +297,7 @@ export async function GrowthAtRiskTile({
               x={xAt(tv)}
               y={H - 2}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fill={COLORS.stone}
               className="tabular-nums"
             >
@@ -310,29 +310,29 @@ export async function GrowthAtRiskTile({
       {/* compact downside / median / upside read-out (tabular, null-safe) */}
       <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
         <div className="border border-rule p-3">
-          <div className="text-[12px] font-semibold text-graphite mb-1">
+          <div className="text-xs font-semibold text-graphite mb-1">
             {t('garDownsideRange')}
           </div>
           <div
-            className="text-lg font-display font-extrabold tabular-nums"
+            className="text-lg font-display font-bold tabular-nums"
             style={{ color: COLORS.red }}
           >
             {fmtSignedPct(q05)} {DASH} {fmtSignedPct(q10)}
           </div>
         </div>
         <div className="border border-rule p-3">
-          <div className="text-[12px] font-semibold text-graphite mb-1">
+          <div className="text-xs font-semibold text-graphite mb-1">
             {t('garMedian')}
           </div>
-          <div className="text-lg font-bold tabular-nums text-graphite">
+          <div className="text-base font-bold tabular-nums text-graphite">
             {fmtSignedPct(q50)}
           </div>
         </div>
         <div className="border border-rule p-3">
-          <div className="text-[12px] font-semibold text-graphite mb-1">
+          <div className="text-xs font-semibold text-graphite mb-1">
             {t('garUpsideRange')}
           </div>
-          <div className="text-lg font-bold tabular-nums text-graphite">
+          <div className="text-base font-bold tabular-nums text-graphite">
             {fmtSignedPct(q90)} {DASH} {fmtSignedPct(q95)}
           </div>
         </div>

@@ -39,7 +39,7 @@ export async function ArticleRow({
         locale={locale}
         className="group block py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-[12px] font-semibold text-graphite">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-xs font-semibold text-graphite">
           {article.kind === 'nota' && (
             <time dateTime={article.date}>{dateFormat.format(new Date(article.date))}</time>
           )}
@@ -52,7 +52,7 @@ export async function ArticleRow({
             </span>
           )}
         </div>
-        <Title className="mb-1.5 text-xl font-semibold text-ink">
+        <Title className="mb-1.5 text-lg font-semibold text-ink">
           {article.title}
         </Title>
         <p className="text-graphite leading-relaxed max-w-2xl">{article.excerpt}</p>

@@ -32,12 +32,12 @@ export function SecondRoundVoteSplit({ validVotes, translations }: SecondRoundVo
       <div className="flex flex-wrap justify-between gap-2 mb-2">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3" style={{ backgroundColor: candidateA.color }} />
-          <span className="text-sm font-medium text-ink">{candidateA.name}</span>
+          <span className="text-sm font-semibold text-ink">{candidateA.name}</span>
           <span className="text-lg font-bold text-ink tabular-nums">{formatElectionPercent(shareA, locale)}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-ink tabular-nums">{formatElectionPercent(shareB, locale)}</span>
-          <span className="text-sm font-medium text-ink">{candidateB.name}</span>
+          <span className="text-sm font-semibold text-ink">{candidateB.name}</span>
           <span className="w-3 h-3" style={{ backgroundColor: candidateB.color }} />
         </div>
       </div>

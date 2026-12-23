@@ -109,18 +109,18 @@ function ProbSparkline({
         <circle cx={xAt(n - 1)} cy={yAt(last.p)} r={3} fill={color} />
       )}
       {/* axis hints */}
-      <text x={padX} y={yAt(1) - 2} fontSize="11" fill={COLORS.stone}>
+      <text x={padX} y={yAt(1) - 2} fontSize="12" fill={COLORS.stone}>
         100%
       </text>
-      <text x={padX} y={H - 3} fontSize="11" fill={COLORS.stone}>
+      <text x={padX} y={H - 3} fontSize="12" fill={COLORS.stone}>
         {pts[0]?.quarter ?? ''}
       </text>
-      <text x={W - padX} y={H - 3} textAnchor="end" fontSize="11" fill={COLORS.stone}>
+      <text x={W - padX} y={H - 3} textAnchor="end" fontSize="12" fill={COLORS.stone}>
         {last?.quarter ?? ''}
       </text>
       {/* bands legend */}
       {bands.length > 0 && (
-        <text x={W - padX} y={yAt(1) - 2} textAnchor="end" fontSize="11" fill={COLORS.stone}>
+        <text x={W - padX} y={yAt(1) - 2} textAnchor="end" fontSize="12" fill={COLORS.stone}>
           {bandsLabel}
         </text>
       )}
@@ -132,7 +132,7 @@ function ProbSparkline({
 function ScoreChip({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-rule px-2 py-1.5">
-      <div className="text-[12px] font-semibold text-graphite leading-tight">
+      <div className="text-xs font-semibold text-graphite leading-tight">
         {label}
       </div>
       <div className="text-sm font-bold tabular-nums leading-tight mt-0.5 text-ink">
@@ -178,7 +178,7 @@ export async function RecessionTile({
             <h3 className="text-sm text-ink">{t('recessionCurrentTitle')}</h3>
             <StatusBadge kind="reading" label={t('badgeReading')} title={t('badgeReadingDef')} />
           </div>
-          <p className="text-[11px] text-graphite mt-0.5">
+          <p className="text-xs text-graphite mt-0.5">
             {t('recessionCurrentSub', { quarter: current?.as_of_quarter ?? '—' })}
           </p>
 
@@ -197,7 +197,7 @@ export async function RecessionTile({
           </div>
 
           {/* always-visible inline caveat next to the headline number */}
-          <p className="mt-2 text-[11px] leading-snug text-graphite">
+          <p className="mt-2 text-xs leading-snug text-graphite">
             {t('recessionCurrentCaveat')}
           </p>
 
@@ -214,12 +214,12 @@ export async function RecessionTile({
               columns={[t('tableQuarter'), t('tableProbability')]}
               rows={(current?.probability_history ?? []).filter((d) => d && typeof d.p === 'number' && Number.isFinite(d.p)).map((d) => [d.quarter, fmtProbPct(d.p)])}
             />
-            <p className="mt-1 text-[11px] text-stone-400">{t('recessionHistory')}</p>
+            <p className="mt-1 text-xs text-stone-400">{t('recessionHistory')}</p>
           </div>
 
           {/* track record — calibration & skill stats, shown plainly */}
           <div className="mt-4">
-            <h4 className="text-[12px] font-semibold text-graphite mb-2">
+            <h4 className="text-xs font-semibold text-graphite mb-2">
               {t('scTitle')}
             </h4>
             <div className="grid grid-cols-2 gap-2">
@@ -251,7 +251,7 @@ export async function RecessionTile({
             <h3 className="text-sm text-ink">{t('recessionLeadingTitle')}</h3>
             <LabelBadge tone="amber">{t('recessionOutlookBadge')}</LabelBadge>
           </div>
-          <p className="text-[11px] text-graphite mt-0.5">
+          <p className="text-xs text-graphite mt-0.5">
             {t('recessionLeadingSub', { quarter: leading?.as_of_quarter ?? '—' })}
           </p>
 
@@ -270,7 +270,7 @@ export async function RecessionTile({
           </div>
 
           {/* always-visible inline caveat next to the headline number */}
-          <p className="mt-2 text-[11px] leading-snug text-graphite">
+          <p className="mt-2 text-xs leading-snug text-graphite">
             {t('recessionLeadingCaveat')}
           </p>
 
@@ -299,7 +299,7 @@ export async function RecessionTile({
             {sahmTriggered ? t('sahmTriggered') : t('sahmNotTriggered')}
           </span>
         </div>
-        <p className="mt-1.5 text-[11px] leading-snug text-graphite tabular-nums">
+        <p className="mt-1.5 text-xs leading-snug text-graphite tabular-nums">
           {t('sahmDetail', {
             gap: fmtNum(sahm?.latest_gap_pp),
             threshold: fmtNum(sahm?.threshold_pp),

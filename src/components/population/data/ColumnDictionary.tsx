@@ -62,15 +62,15 @@ function Description({ table, name, column, locale }: { table: 'persons' | 'hous
   return (
     <>
       {text}
-      {edited && <span className="ml-1 text-[12px] text-graphite">{pt ? '(texto revisto pelo site)' : '(wording revised by the site)'}</span>}
-      {note && <span role="note" className="mt-1.5 block border-l-2 border-ink pl-2.5 text-[12.5px] leading-relaxed text-ink"><b className="font-semibold">{pt ? 'Nota do site. ' : 'Site note. '}</b>{note[locale]}</span>}
+      {edited && <span className="ml-1 text-xs text-graphite">{pt ? '(texto revisto pelo site)' : '(wording revised by the site)'}</span>}
+      {note && <span role="note" className="mt-1.5 block border-l border-ink pl-3 text-xs leading-relaxed text-ink"><b className="font-semibold">{pt ? 'Nota do site. ' : 'Site note. '}</b>{note[locale]}</span>}
       {column.label_map && (
-        <span className="mt-1 block text-[12px] text-graphite">
+        <span className="mt-1 block text-xs text-graphite">
           {pt ? 'Etiquetas: ' : 'Labels: '}<code className="font-mono">label_maps.{column.label_map}</code>
         </span>
       )}
       {siteMap && (
-        <span className="mt-1 block text-[12px] leading-relaxed text-graphite">
+        <span className="mt-1 block text-xs leading-relaxed text-graphite">
           <span className="font-semibold text-ink">{pt ? 'Etiquetas do site (ainda ausentes do ficheiro): ' : 'Site labels (not yet in the file): '}</span>
           {siteMap.map((entry, i) => (
             <span key={entry.code}>{i > 0 && ', '}<code className="font-mono">{entry.code}</code> {entry.label[locale]}</span>
@@ -90,7 +90,7 @@ function Table({ table, title, columns, locale }: { table: 'persons' | 'househol
       <dl className="divide-y divide-grid sm:hidden">
         {entries.map(([name, column]) => (
           <div key={name} className="py-3">
-            <dt className="flex flex-wrap items-baseline gap-x-2 font-mono text-[13px] text-ink">
+            <dt className="flex flex-wrap items-baseline gap-x-2 font-mono text-sm text-ink">
               <span className="font-semibold [overflow-wrap:anywhere]">{name}</span>
               <span className="text-graphite">{pt ? 'origem' : 'provenance'} {column.provenance}</span>
             </dt>
@@ -106,15 +106,15 @@ function Table({ table, title, columns, locale }: { table: 'persons' | 'househol
           <thead>
             <tr>
               {[pt ? 'Coluna' : 'Column', pt ? 'Origem' : 'Provenance', pt ? 'Descrição (em inglês)' : 'Description'].map(header => (
-                <th key={header} scope="col" className="sticky top-0 border-b border-ink bg-paper px-3 py-2 text-left text-[12px] font-normal text-graphite first:pl-0">{header}</th>
+                <th key={header} scope="col" className="sticky top-0 border-b border-ink bg-paper px-3 py-2 text-left text-xs font-normal text-graphite first:pl-0">{header}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {entries.map(([name, column]) => (
               <tr key={name} className="align-top">
-                <th scope="row" className="whitespace-nowrap border-b border-grid py-2 pl-0 pr-3 text-left font-mono text-[13px] font-normal text-ink">{name}</th>
-                <td className="whitespace-nowrap border-b border-grid px-3 py-2 font-mono text-[13px] text-ink">{column.provenance}</td>
+                <th scope="row" className="whitespace-nowrap border-b border-grid py-2 pl-0 pr-3 text-left font-mono text-sm font-normal text-ink">{name}</th>
+                <td className="whitespace-nowrap border-b border-grid px-3 py-2 font-mono text-sm text-ink">{column.provenance}</td>
                 <td className="min-w-[18rem] border-b border-grid px-3 py-2 leading-relaxed text-ink">
                   <Description table={table} name={name} column={column} locale={locale} />
                 </td>

@@ -51,7 +51,7 @@ export function LastSeatsTable({ rows, locale, shown = 8, caption, votesHeading,
   const sorted = byMargin(rows);
   const head = (
     <thead>
-      <tr className="border-b-2 border-ink text-[12px] font-semibold text-graphite">
+      <tr className="border-b-2 border-ink text-xs font-semibold text-graphite">
         <th scope="col" className="py-2 pr-3 text-left">{pt ? 'Círculo' : 'District'}</th>
         <th scope="col" className="px-3 py-2 text-right">{pt ? 'Mandatos' : 'Seats'}</th>
         <th scope="col" className="px-3 py-2 text-left">{pt ? 'Último mandato' : 'Last seat'}</th>
@@ -64,14 +64,14 @@ export function LastSeatsTable({ rows, locale, shown = 8, caption, votesHeading,
     <tbody>
       {list.map(r => (
         <tr key={r.circle} className="border-b border-grid">
-          <th scope="row" className="py-2 pr-3 text-left font-medium text-ink">
+          <th scope="row" className="py-2 pr-3 text-left font-semibold text-ink">
             {circleName(r.circle, locale)}
-            {r.fixed && fixedNote && <span className="block text-[12px] font-normal text-graphite">{fixedNote}</span>}
+            {r.fixed && fixedNote && <span className="block text-xs font-normal text-graphite">{fixedNote}</span>}
           </th>
           <td className="px-3 py-2 text-right">{formatElectionNumber(r.seats, locale)}</td>
           <td className="px-3 py-2">
             <Party list={r.list} locale={locale} />
-            {r.changed && <span className="ml-2 text-[12px] font-semibold text-ink">{pt ? 'mudou' : 'changed'}</span>}
+            {r.changed && <span className="ml-2 text-xs font-semibold text-ink">{pt ? 'mudou' : 'changed'}</span>}
           </td>
           <td className="px-3 py-2">{r.runnerUp ? <Party list={r.runnerUp.list} locale={locale} /> : '—'}</td>
           <td className="py-2 pl-3 text-right font-semibold">{r.runnerUp ? formatElectionNumber(r.runnerUp.votes, locale) : '—'}</td>

@@ -113,7 +113,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
     ? { polls: 'sondagens', lean: 'desvio', line: 'semana-a-semana', error: 'erro-comum', seats: 'deputados', count: 'parlamentos' }
     : { polls: 'polls', lean: 'lean', line: 'week-by-week', error: 'shared-error', seats: 'seats', count: 'parliaments' };
   const key = (
-    <p className="mb-2 flex flex-wrap gap-x-4 text-[13px] text-ink">
+    <p className="mb-2 flex flex-wrap gap-x-4 text-sm text-ink">
       {parties.map(p => <span key={p} className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5" style={{ background: colour(p) }} />{partyName(p)}</span>)}
     </p>
   );
@@ -240,7 +240,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
               <div className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-x-4 border-t border-ink sm:grid-cols-[13rem_minmax(0,1fr)]">
                 {firms.map(f => (
                   <div key={f.pollster} className="col-span-2 grid grid-cols-subgrid items-center border-b border-grid py-1.5">
-                    <p className="text-[14px] leading-[18px] text-ink"><span className="font-semibold">{pollsterDisplayName(f.pollster)}</span> <span className="block text-[12.5px] text-graphite">{formatElectionShortDate(f.end, locale)}</span></p>
+                    <p className="text-sm leading-[18px] text-ink"><span className="font-semibold">{pollsterDisplayName(f.pollster)}</span> <span className="block text-xs text-graphite">{formatElectionShortDate(f.end, locale)}</span></p>
                     <DotRow values={parties.map(p => ({ party: p, value: f.shares[p] * 100 }))} min={pollMin} max={pollMax} />
                   </div>
                 ))}
@@ -259,10 +259,10 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
                 title={pt ? 'Desvio médio de cada empresa face à estimativa, em pontos' : 'Each pollster’s average gap to the estimate, in points'}
                 source={pt ? 'Apenas empresas com pelo menos três sondagens, comparando cada estudo com a estimativa dessa semana.' : 'Firms with at least three polls, comparing each survey with the estimate for that week.'}
               >
-                <table className="w-full table-fixed border-collapse text-[14px]">
+                <table className="w-full table-fixed border-collapse text-sm">
                   <colgroup><col className="w-[34%] sm:w-[30%]" />{leanParties.map(p => <col key={p} />)}</colgroup>
                   <thead>
-                    <tr className="border-b border-ink text-[12.5px] text-graphite">
+                    <tr className="border-b border-ink text-xs text-graphite">
                       <th scope="col" className="pb-1 text-left font-normal">{pt ? 'Empresa' : 'Pollster'}</th>
                       {leanParties.map(p => <th key={p} scope="col" className="pb-1 text-center font-normal"><span className="inline-flex items-center gap-1.5"><Swatch party={p} />{partyName(p)}</span></th>)}
                     </tr>
@@ -272,7 +272,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
                       <tr key={`${g.pollster}|${g.tracking}`} className="border-b border-grid">
                         <th scope="row" className="py-2 pr-2 text-left font-semibold leading-[18px] text-ink">
                           {pollsterDisplayName(g.pollster)}
-                          <span className="block text-[12.5px] font-normal text-graphite">{g.tracking ? (pt ? `tracking, ${count(g.polls)} vagas` : `tracker, ${count(g.polls)} waves`) : (pt ? `${count(g.polls)} sondagens` : `${count(g.polls)} polls`)}</span>
+                          <span className="block text-xs font-normal text-graphite">{g.tracking ? (pt ? `tracking, ${count(g.polls)} vagas` : `tracker, ${count(g.polls)} waves`) : (pt ? `${count(g.polls)} sondagens` : `${count(g.polls)} polls`)}</span>
                         </th>
                         {leanParties.map(p => {
                           const v = g.gap[p];
@@ -300,7 +300,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
               <div className="relative ml-8 h-[240px] md:h-[300px]" aria-hidden="true">
                 {grid.map(g => (
                   <span key={g} className="absolute inset-x-0 border-t border-grid" style={{ top: `${Y(g)}%` }}>
-                    <span className="absolute -left-8 -top-[9px] text-[12px] leading-[18px] text-graphite tnum">{g}%</span>
+                    <span className="absolute -left-8 -top-[9px] text-xs leading-[18px] text-graphite tnum">{g}%</span>
                   </span>
                 ))}
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
@@ -309,7 +309,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
                 </svg>
                 {dots.map((d, i) => <i key={i} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 border border-ink bg-paper" style={{ left: `${X(d.t)}%`, top: `${Y(d.v)}%` }} />)}
               </div>
-              <p className="ml-8 mt-2 flex justify-between text-[12.5px] text-graphite"><span>{formatElectionShortDate(trend.dates[0], locale)}</span><span>{formatElectionShortDate(trend.dates[end], locale)}</span></p>
+              <p className="ml-8 mt-2 flex justify-between text-xs text-graphite"><span>{formatElectionShortDate(trend.dates[0], locale)}</span><span>{formatElectionShortDate(trend.dates[end], locale)}</span></p>
               <ChartTable
                 caption={pt ? `Estimativa semanal ${deArt(lead.party)}` : `Weekly estimate for ${partyName(lead.party)}`}
                 columns={pt ? ['Semana', 'Estimativa', 'Mínimo', 'Máximo'] : ['Week', 'Estimate', 'Low', 'High']}
@@ -324,12 +324,12 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
               <div className="border-t border-ink">
                 {bands.map(b => (
                   <div key={b.party} className="border-b border-rule py-3">
-                    <p className="mb-1 flex items-center gap-1.5 text-[15px] font-semibold text-ink"><Swatch party={b.party} />{partyName(b.party)}</p>
+                    <p className="mb-1 flex items-center gap-1.5 text-base font-semibold text-ink"><Swatch party={b.party} />{partyName(b.party)}</p>
                     {([[b.polls, true, pt ? 'só as sondagens' : 'polls alone'], [b.full, false, pt ? 'com o erro comum' : 'with the shared error']] as const).map(([v, low, label]) => (
                       <div key={label} className="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-x-3 gap-y-0 sm:grid-cols-[9rem_minmax(0,1fr)_5.5rem]">
-                        <span className="col-span-2 text-[13px] text-graphite sm:col-span-1">{label}</span>
+                        <span className="col-span-2 text-sm text-graphite sm:col-span-1">{label}</span>
                         <IntervalBand lo={v[0] * 100} md={v[1] * 100} hi={v[2] * 100} min={bandMin} max={bandMax} low={low} />
-                        <span className="whitespace-nowrap text-right text-[14px] text-ink tnum">{range(v[0], v[2])}</span>
+                        <span className="whitespace-nowrap text-right text-sm text-ink tnum">{range(v[0], v[2])}</span>
                       </div>
                     ))}
                   </div>
@@ -341,9 +341,9 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
                 title={pt ? `Os ${district.seats} deputados de ${district.name}, dividindo os votos em cada 100 por 1, 2, 3…` : `${district.name}’s ${district.seats} seats, dividing votes per 100 by 1, 2, 3…`}
                 source={pt ? 'Estimativa central para o círculo, entre os oito maiores partidos. A preto, os números que elegem deputado e a respetiva ordem.' : 'Central estimate for the district among the eight largest parties. Numbers in black win a seat, in the order shown.'}
               >
-                <table className="w-full max-w-2xl table-fixed border-collapse text-[15px]">
+                <table className="w-full max-w-2xl table-fixed border-collapse text-base">
                   <thead>
-                    <tr className="border-b border-ink text-[12.5px] text-graphite">
+                    <tr className="border-b border-ink text-xs text-graphite">
                       <th scope="col" className="w-[5.5rem] pb-1 text-left font-normal">{pt ? 'Partido' : 'Party'}</th>
                       {Array.from({ length: table.columns }, (_, i) => <th key={i} scope="col" className="pb-1 text-center font-normal">{i === 0 ? (pt ? 'votos' : 'votes') : `÷ ${i + 1}`}</th>)}
                     </tr>
@@ -356,7 +356,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
                           <td key={i} className="p-0.5">
                             <span className={`flex h-11 items-center justify-center gap-2 tnum ${r.seat[i] ? 'bg-ink font-semibold text-paper' : 'bg-field text-graphite'}`}>
                               {dec(q)}
-                              {r.seat[i] && <span className="hidden text-[12.5px] font-normal sm:inline">{pt ? `${r.seat[i]}.º` : `no. ${r.seat[i]}`}</span>}
+                              {r.seat[i] && <span className="hidden text-xs font-normal sm:inline">{pt ? `${r.seat[i]}.º` : `no. ${r.seat[i]}`}</span>}
                             </span>
                           </td>
                         ))}

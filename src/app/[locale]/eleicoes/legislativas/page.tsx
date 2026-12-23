@@ -56,7 +56,7 @@ const linkClass = 'text-ink underline underline-offset-4 hover:text-ink-muted';
  */
 const standaloneLinkClass = `inline-flex min-h-11 items-center gap-1 ${linkClass}`;
 /** A section's heading over its chart frame, as on the Liga hub. */
-const sectionTitleClass = 'text-2xl text-ink mb-3';
+const sectionTitleClass = 'section-head text-xl text-ink mb-3';
 /** The last seats under this many votes make the section's finding. */
 const CLOSE_LAST_SEAT = 2500;
 
@@ -175,7 +175,7 @@ export default async function ParliamentaryArchivePage({
           <div key={party} className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 pt-0.5">
               <div aria-hidden="true" className="w-3 h-3 shrink-0" style={{ backgroundColor: partyColors[party as keyof typeof partyColors] }} />
-              <span className="text-sm font-medium text-ink">{t(`parties.${party}`)}</span>
+              <span className="text-sm font-semibold text-ink">{t(`parties.${party}`)}</span>
             </div>
             <span className="text-right text-sm text-ink tabular-nums">{projection(party)}</span>
           </div>
@@ -312,8 +312,8 @@ export default async function ParliamentaryArchivePage({
 
           <div id="district-analysis">
             <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3">
-              <h2 className="text-2xl text-ink">{t('forecast.districtAnalysis')}</h2>
-              <Link href="/eleicoes/legislativas/mapa" locale={locale} className={`text-sm font-medium ${standaloneLinkClass}`}>
+              <h2 className="section-head text-xl text-ink">{t('forecast.districtAnalysis')}</h2>
+              <Link href="/eleicoes/legislativas/mapa" locale={locale} className={`text-sm font-semibold ${standaloneLinkClass}`}>
                 {t('map.title')}{arrow}
               </Link>
             </div>
@@ -404,7 +404,7 @@ export default async function ParliamentaryArchivePage({
               <h2 className={sectionTitleClass}>
                 {pt ? 'Simular outros resultados a partir de 2025' : 'Simulate different votes from 2025'}
               </h2>
-              <p className="text-[15.5px] leading-6 text-ink">
+              <p className="text-base leading-6 text-ink">
                 {pt
                   ? 'Altera a percentagem de cada partido ou o voto de um grupo de eleitores e vê a distribuição de deputados.'
                   : 'Adjust party vote shares or voter groups and see the resulting parliament.'}
@@ -420,7 +420,7 @@ export default async function ParliamentaryArchivePage({
       <section className="pb-8">
         <div className="max-w-7xl mx-auto px-4 space-y-8">
           <div id="evidence">
-            <h2 className="border-b border-ink pb-2 text-2xl text-ink mb-4">{t('forecast.aboutModel')}</h2>
+            <h2 className="section-head text-xl text-ink mb-4">{t('forecast.aboutModel')}</h2>
             <div className="grid md:grid-cols-3 gap-6 text-sm text-graphite">
               <div>
                 <h3 className="mb-2 text-base font-semibold text-ink">{t('forecast.dataSources')}</h3>
