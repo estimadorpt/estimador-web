@@ -154,8 +154,8 @@ export function MatchOutcomeImpact({
 
     return (
       <div>
-        <div className="flex flex-wrap items-baseline justify-between gap-3 mb-1">
-          <h2 className="section-head text-xl">{L.title}</h2>
+        <div className="section-head flex flex-wrap items-baseline justify-between gap-3 mb-1">
+          <h2 className="text-xl">{L.title}</h2>
           <ChoiceGroup<"home" | "away">
             label={L.switchLabel}
             value={chosen}

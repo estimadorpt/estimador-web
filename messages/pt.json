@@ -150,7 +150,6 @@
     "PAN": "Pessoas-Animais-Natureza"
   },
   "secondRound": {
-    "title": "Previsão arquivada da 2.ª volta",
     "firstRoundTab": "1.ª volta",
     "secondRoundTab": "2.ª volta",
     "winProbability": "Probabilidade de vitória",
@@ -221,7 +220,6 @@
     "navUncertainty": "Onde havia incerteza",
     "navEvidence": "Dados e método",
     "officialResults": "Resultados oficiais (SGMAI)",
-    "firstRoundKicker": "Previsão arquivada da 1.ª volta",
     "firstRoundTitle": "O modelo dava {probability} de probabilidade de haver segunda volta",
     "firstRoundLede": "Previsão de {date}, feita com {polls} sondagens. Para vencer à primeira volta, um candidato precisava de mais de metade dos votos válidos.",
     "officialResultRound1": "Resultado oficial da 1.ª volta (SGMAI)",

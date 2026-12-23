@@ -234,7 +234,7 @@ export default async function ParliamentaryArchivePage({
         </section>
       ) : (
       <>
-      <section id="overview" className="border-b border-line">
+      <section id="overview">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <ElectionSummaryStats
             probAdMostSeats={probabilities.adMostSeats}
@@ -311,8 +311,8 @@ export default async function ParliamentaryArchivePage({
           </div>
 
           <div id="district-analysis">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3">
-              <h2 className="section-head text-xl text-ink">{t('forecast.districtAnalysis')}</h2>
+            <div className="section-head flex flex-wrap items-center justify-between gap-x-3 mb-3">
+              <h2 className="text-xl text-ink">{t('forecast.districtAnalysis')}</h2>
               <Link href="/eleicoes/legislativas/mapa" locale={locale} className={`text-sm font-semibold ${standaloneLinkClass}`}>
                 {t('map.title')}{arrow}
               </Link>

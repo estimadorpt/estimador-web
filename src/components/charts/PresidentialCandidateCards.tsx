@@ -82,7 +82,7 @@ export function PresidentialCandidateCards({
           <div className="flex items-start gap-2 mb-3">
             <div
               aria-hidden="true"
-              className="w-1 h-12 flex-shrink-0"
+              className="mt-1 h-2.5 w-2.5 flex-shrink-0"
               style={{ backgroundColor: candidate.color }}
             />
             <div className="min-w-0">

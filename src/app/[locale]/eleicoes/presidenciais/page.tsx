@@ -126,7 +126,7 @@ export default async function PresidentialArchivePage({
   );
 
   const firstRound = !first.available ? (
-    <section id="forecast" className="border-b border-line">
+    <section id="forecast">
       <div className="max-w-7xl mx-auto px-4 py-10">
         <p className="max-w-2xl text-graphite">{t('presidential.unavailable')}</p>
       </div>
@@ -135,9 +135,8 @@ export default async function PresidentialArchivePage({
     <>
       <section id="forecast">
         <div className="max-w-7xl mx-auto px-4 pt-7 pb-5">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-graphite mb-2">{t('presidential.firstRoundKicker')}</p>
-            <h2 className="section-head text-xl text-ink mb-3">{t('presidential.firstRoundTitle', { probability: probability(winProbabilities.second_round_probability) })}</h2>
+          <div className="section-head"><div className="max-w-3xl">
+            <h2 className="text-xl text-ink mb-3">{t('presidential.firstRoundTitle', { probability: probability(winProbabilities.second_round_probability) })}</h2>
             <p className="text-base text-graphite leading-relaxed">
               {t('presidential.firstRoundLede', { date: firstForecast ?? firstElection, polls: formatElectionNumber(polls.polls.length, locale) })}
             </p>
@@ -146,11 +145,11 @@ export default async function PresidentialArchivePage({
                 {t('presidential.officialResultRound1')}<span aria-hidden="true">&nbsp;↗</span>
               </TextLink>
             )}
-          </div>
+          </div></div>
         </div>
       </section>
 
-      <section className="border-b border-line">
+      <section>
         <div className="max-w-7xl mx-auto px-4 pb-7">
           <SecondRoundIndicator
             probability={winProbabilities.second_round_probability}
@@ -163,7 +162,7 @@ export default async function PresidentialArchivePage({
         </div>
       </section>
 
-      <section className="py-8 bg-paper border-b border-rule">
+      <section className="py-8 bg-paper">
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="section-head text-xl text-ink mb-1">{t('presidential.winProbabilitiesToday')}</h2>
           <p className="text-sm text-graphite mb-6">{firstRoundDateLine}</p>
@@ -183,7 +182,7 @@ export default async function PresidentialArchivePage({
         </div>
       </section>
 
-      <section id="trajectory" className="py-10 border-b border-rule">
+      <section id="trajectory" className="py-6">
         <div className="max-w-7xl mx-auto px-4">
           {/* One chart per section: the question, then the frame, whose
               subtitle carries the explanation (no second grey line, UXD3-11). */}
@@ -210,7 +209,7 @@ export default async function PresidentialArchivePage({
       </section>
 
       {headToHead.dates.length > 0 && (
-        <section className="py-10 border-b border-rule">
+        <section className="py-6">
           <div className="max-w-7xl mx-auto px-4">
             <DataCard
               titleAs="h2"
@@ -238,7 +237,7 @@ export default async function PresidentialArchivePage({
         </section>
       )}
 
-      <section className="py-10 border-b border-rule">
+      <section className="py-6">
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="section-head text-xl text-ink mb-1">
             {topPair
@@ -261,7 +260,7 @@ export default async function PresidentialArchivePage({
         </div>
       </section>
 
-      <section className="py-10 border-b border-rule">
+      <section className="py-6">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
             <div className="lg:col-span-3">
@@ -352,11 +351,11 @@ export default async function PresidentialArchivePage({
         <SectionNotes
           section="elections"
           locale={locale}
-          className="py-8 border-b border-rule"
+          className="py-8"
           containerClassName="max-w-7xl mx-auto px-4"
         />
 
-        <section className="py-8 border-b border-rule">
+        <section className="py-8">
           <div className="max-w-7xl mx-auto px-4">
             {/* A kicker, not a heading: the links below are navigation, not a section. */}
             <p className="text-xs text-graphite mb-2">{t('nav.moreFrom')}</p>

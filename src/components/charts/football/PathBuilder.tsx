@@ -85,7 +85,6 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
   // A survival path read in the page's frame: relegation is 1 − survival.
   const flip = target === "survival" && frame === "relegation";
   const shown = (p: number) => (flip ? 1 - p : p);
-  const upIsGood = frame === "title";
   const frameWord = frame === "title" ? (pt ? "título" : "title") : (pt ? "despromoção" : "relegation");
   const FrameWord = frameWord.charAt(0).toUpperCase() + frameWord.slice(1);
 

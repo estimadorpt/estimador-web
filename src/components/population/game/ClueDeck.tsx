@@ -117,8 +117,8 @@ export function ClueDeck({ entry, meta, locale, open, revealed }: ClueDeckProps)
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="section-head text-xl text-ink">{t.cluesTitle}</h2>
+      <div className="section-head mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-xl text-ink">{t.cluesTitle}</h2>
         {/* Said once for the deck: every published clue is the parish's own figures. A município fallback says so on its own clue. */}
         <p className="text-xs text-graphite sm:text-right">
           {revealed ? t.answerFigures(revealed.name) : t.mysteryFigures} {HONESTY.synthetic[locale]}

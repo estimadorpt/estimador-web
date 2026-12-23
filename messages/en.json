@@ -150,7 +150,6 @@
     "PAN": "People-Animals-Nature"
   },
   "secondRound": {
-    "title": "Archived runoff forecast",
     "firstRoundTab": "1st round",
     "secondRoundTab": "2nd round",
     "winProbability": "Win probability",
@@ -221,7 +220,6 @@
     "navUncertainty": "Where the uncertainty was",
     "navEvidence": "Data and method",
     "officialResults": "Official results (SGMAI)",
-    "firstRoundKicker": "Archived first-round forecast",
     "firstRoundTitle": "The chance of a runoff stood at {probability}",
     "firstRoundLede": "Forecast of {date}, based on {polls} polls. Winning in the first round required more than half of the valid vote.",
     "officialResultRound1": "Official 1st-round result (SGMAI)",
