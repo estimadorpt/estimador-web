@@ -63,6 +63,12 @@ export function rewriteBudget(post: SocialPost): number {
  * club, party and pollster the data know: a rewrite may name only those the
  * template names.
  */
+/** Whether lower-cased text names `name` as a whole word. */
+function mentions(lower: string, name: string): boolean {
+  const escaped = name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^\\p{L}])${escaped}($|[^\\p{L}])`, 'u').test(lower);
+}
+
 export function checkRewrite(post: SocialPost, paragraphs: string[], entities: Iterable<string> = []): string[] {
   const problems: string[] = [];
   if (!Array.isArray(paragraphs) || paragraphs.length === 0 || paragraphs.length > 4 || paragraphs.some(p => typeof p !== 'string' || !p.trim())) {
@@ -84,14 +90,17 @@ export function checkRewrite(post: SocialPost, paragraphs: string[], entities: I
   // capitalised word inside a sentence (a name the data do not know).
   const lower = text.toLowerCase();
   const sourceLower = source.toLowerCase();
-  const names = [...new Set([...entities])].filter(name => name && new RegExp(`(^|[^\\p{L}])${name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'u').test(lower));
-  const newNames = names.filter(name => !sourceLower.includes(name.toLowerCase()));
+  const names = [...new Set([...entities])].filter(name => name && mentions(lower, name));
+  // The same whole-word test on both sides: "BE" is not in "Benfica", nor "AD" in "cidade".
+  const newNames = names.filter(name => !mentions(sourceLower, name));
   if (newNames.length) problems.push(`names the template does not give: ${newNames.join(', ')}`);
   const sourceTokens = new Set(words(source));
   const inside = text.split(/(?<=[.:;])\s+|\n+/).flatMap(sentence => words(sentence).slice(1)).filter(w => CAPITAL.test(w) && !sourceTokens.has(w));
   if (inside.length) problems.push(`capitalised words the template does not have: ${[...new Set(inside)].join(', ')}`);
 
   if (/[—·!?#]/.test(text) || PICTOGRAPH.test(text)) problems.push('a dash, middle dot, exclamation mark, question, hashtag or emoji');
+  // The issue prints the words inside code fences; a backtick would break them.
+  if (text.includes('`')) problems.push('a backtick');
   if (post.kind === 'nowcast' && /simula[cç][oõ]es/i.test(text)) problems.push('"simulações" in a nowcast post');
   if (/m[ée]dia das sondagens/i.test(text)) problems.push('"média das sondagens"');
   if (/\bvocê/i.test(text)) problems.push('"você"');

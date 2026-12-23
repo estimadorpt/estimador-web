@@ -16,11 +16,12 @@ export const rewriteConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
 const effort = () => (['low', 'medium', 'high', 'xhigh', 'max'] as const).find(e => e === process.env.SOCIAL_LLM_EFFORT) ?? 'medium';
 
 let client: Anthropic | null = null;
+const DEADLINE_MS = 180_000;
 
 /** One structured call; null when the model refused, stopped short or returned no valid JSON. */
-async function ask(request: { system: string; user: string }, schema: Record<string, unknown>): Promise<unknown> {
+async function ask(request: { system: string; user: string }, schema: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
   // A slow or failing call ends here and the template goes out; an hourly job must not hang.
-  client ??= new Anthropic({ timeout: 120_000, maxRetries: 2 });
+  client ??= new Anthropic({ timeout: 90_000, maxRetries: 1 });
   const response = await client.beta.messages.create({
     model: rewriteModel(),
     max_tokens: 8000,
@@ -30,7 +31,7 @@ async function ask(request: { system: string; user: string }, schema: Record<str
     output_config: { effort: effort(), format: { type: 'json_schema', schema } },
     system: request.system,
     messages: [{ role: 'user', content: request.user }],
-  });
+  }, { signal });
   if (response.stop_reason !== 'end_turn') return null;
   const text = response.content.flatMap(block => (block.type === 'text' ? [block.text] : [])).join('');
   try {
@@ -48,14 +49,16 @@ export async function rewritePost(post: SocialPost, { recent, entities }: { rece
   if (!rewriteConfigured()) return { paragraphs: null, note: 'no ANTHROPIC_API_KEY' };
   const names = [...entities];
   let problems: string[] = [];
+  // One deadline for the whole rewrite, so a slow API day cannot hold the hourly job past its time.
+  const signal = AbortSignal.timeout(DEADLINE_MS);
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const answer = await ask(rewriteRequest(post, recent, problems), REWRITE_SCHEMA) as { paragraphs?: unknown } | null;
+      const answer = await ask(rewriteRequest(post, recent, problems), REWRITE_SCHEMA, signal) as { paragraphs?: unknown } | null;
       const paragraphs = Array.isArray(answer?.paragraphs) ? (answer!.paragraphs as unknown[]).map(String) : null;
       if (!paragraphs) { problems = ['no answer in the requested form']; continue; }
       problems = checkRewrite(post, paragraphs, names);
       if (problems.length) continue;
-      const verdict = await ask(verifyRequest(post, paragraphs), VERIFY_SCHEMA) as { faithful?: boolean; problem?: string } | null;
+      const verdict = await ask(verifyRequest(post, paragraphs), VERIFY_SCHEMA, signal) as { faithful?: boolean; problem?: string } | null;
       if (verdict?.faithful === true) return { paragraphs, note: `rewritten by ${rewriteModel()}` };
       problems = [`the check found: ${verdict?.problem || 'no verdict'}`];
     }

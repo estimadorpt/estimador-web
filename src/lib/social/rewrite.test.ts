@@ -74,3 +74,19 @@ describe('ledger marker', () => {
     expect(readMarker('<!-- social-post: {nope} -->')).toBeNull();
   });
 });
+
+const base = post;
+
+describe('names as whole words', () => {
+  it('does not take a party for part of a club', () => {
+    const post: SocialPost = { ...base, paragraphs: [{ text: 'O Benfica recebe o Porto na cidade.', drop: null }] };
+    const problems = checkRewrite(post, ['O BE recebe o Porto na cidade.'], ['Benfica', 'Porto', 'BE', 'AD']);
+    expect(problems.join(' ')).toMatch(/names the template does not give: BE/);
+    expect(checkRewrite(post, ['Na cidade, o Benfica recebe o Porto.'], ['Benfica', 'Porto', 'BE', 'AD'])).toEqual([]);
+  });
+
+  it('refuses a backtick', () => {
+    const post: SocialPost = { ...base, paragraphs: [{ text: 'O Benfica recebe o Porto.', drop: null }] };
+    expect(checkRewrite(post, ['O Benfica recebe o `Porto`.'], ['Benfica', 'Porto']).join(' ')).toMatch(/backtick/);
+  });
+});

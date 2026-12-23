@@ -302,7 +302,8 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
   }
   // The words the draft showed, when they still pass every check against the template (same hash, same facts).
   if (entry.words) {
-    const problems = checkRewrite(post, entry.words, entities);
+    // Without the names (a loader that did not load), the name check could not see a swapped club or party.
+    const problems = entities.size ? checkRewrite(post, entry.words, entities) : ['no club, party or pollster names were loaded'];
     if (problems.length === 0) post = withWords(post, entry.words);
     else console.log(`#${entry.number}: its rewrite fails a check (${problems.join('; ')}); the template goes out.`);
   }
