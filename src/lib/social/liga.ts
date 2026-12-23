@@ -16,7 +16,7 @@
 import { teamDisplayName, teamWithArticle } from '@/lib/config/football';
 import { titleFinding } from '@/lib/football-finding';
 import { formatPercent } from '@/lib/football-format';
-import { clubStake } from '@/lib/football-stakes';
+import { clubStake, type ClubStake } from '@/lib/football-stakes';
 import { forecastStatusInput, nextRoundTiming } from '@/lib/football-status';
 import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
 import type { LigaPrediction } from '@/types/football';
@@ -54,7 +54,7 @@ const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
  * "O Benfica tem 39% de hipóteses de título se ganhar, 27% se empatar e 21% se perder."
  * The second club's sentence leaves out what the share is of, said once in the first.
  */
-function duelStakeSentence(stake: { team: string; metric: 'p_champion' | 'p_relegation'; win: number; draw: number; lose: number }, first: boolean): string {
+function duelStakeSentence(stake: Pick<ClubStake, 'team' | 'metric' | 'win' | 'draw' | 'lose'>, first: boolean): string {
   const what = !first ? '' : stake.metric === 'p_champion' ? ' de hipóteses de título' : ' de risco de despromoção';
   return `${capitalise(teamWithArticle(stake.team))} tem ${pct(stake.win)}${what} se ganhar, ${pct(stake.draw)} se empatar e ${pct(stake.lose)} se perder.`;
 }

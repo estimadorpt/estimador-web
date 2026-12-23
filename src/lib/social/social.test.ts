@@ -258,12 +258,15 @@ describe('the nowcast post', async () => {
   });
 
   it('names three or more new polls together and gives the seats with their articles', () => {
+    // Three polls in the estimate's last week, whatever the live feed holds.
+    const [base] = nowcast.file.polls;
+    const day = nowcast.file.run.as_of.slice(0, 10);
+    const polls = ['Pitagórica', 'Intercampus', 'CESOP'].map(pollster => ({ ...base, pollster, fieldwork_end: day }));
+    const file = { ...nowcast.file, polls };
     const handled = new Set(['nothing posted yet|1900-01-01']);
-    const fresh = newPolls(nowcast.file, handled);
-    const p = nowcastPost({ file: nowcast.file, overview, handled, outletOf })!;
+    const p = nowcastPost({ file, overview, handled, outletOf })!;
     const texts = p.paragraphs.map(q => q.text);
-    expect(fresh.length).toBeGreaterThanOrEqual(3);
-    expect(texts[1]).toMatch(new RegExp(`^Entraram na estimativa ${fresh.length} novas sondagens, (da|do) `));
+    expect(texts[1]).toBe('Entraram na estimativa 3 novas sondagens, do CESOP, da Intercampus e da Pitagórica.');
     const seats = texts.find(t => t.startsWith('A estimativa dá '))!;
     const [a, b, c] = overview.rows;
     const to = (party: string) => `${['AD', 'IL', 'CDU'].includes(party) ? 'à' : 'ao'} ${partyName(party)}`;
