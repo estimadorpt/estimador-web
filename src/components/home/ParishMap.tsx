@@ -19,6 +19,7 @@ export function ParishMap({ parishes, chosen, label, onChoose }: { parishes: rea
   const canvas = useRef<HTMLCanvasElement>(null);
   const points = useRef<Point[]>([]);
   const size = useRef({ width: 0, height: 0 });
+  const latest = useRef(chosen);
 
   const paint = useCallback(() => {
     const element = canvas.current;
@@ -29,7 +30,7 @@ export function ParishMap({ parishes, chosen, label, onChoose }: { parishes: rea
     element.width = Math.round(width * ratio);
     element.height = Math.round(height * ratio);
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const here = parishes.findIndex(p => p.code === chosen);
+    const here = parishes.findIndex(p => p.code === latest.current);
     const region = parishes[here]?.region;
     const dot = width < 200 ? 1.7 : 2.3;
     parishes.forEach((parish, i) => {
@@ -42,7 +43,7 @@ export function ParishMap({ parishes, chosen, label, onChoose }: { parishes: rea
     disc(7.25, BRAND.ink);
     disc(4.75, '#fff');
     disc(2, BRAND.ink);
-  }, [parishes, chosen]);
+  }, [parishes]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -59,6 +60,12 @@ export function ParishMap({ parishes, chosen, label, onChoose }: { parishes: rea
     observer.observe(element);
     return () => observer.disconnect();
   }, [parishes, paint]);
+
+  // Another parish chosen: the dots stay where they are, only their colours change.
+  useEffect(() => {
+    latest.current = chosen;
+    paint();
+  }, [chosen, paint]);
 
   return (
     <canvas

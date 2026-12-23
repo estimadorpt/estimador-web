@@ -52,10 +52,14 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
   const block = useRef<HTMLElement>(null);
   const near = useNear(block);
 
+  // Only the newest request may put its parishes on the page.
+  const asked = useRef(0);
   const start = useCallback(() => {
+    const request = ++asked.current;
+    const settle = (next: Board | null) => { if (request === asked.current) { setBoard(next); setFailed(next === null); } };
     setStore(readStore());
     // A new day that does not load takes yesterday's four parishes away with it.
-    loadBoard().then(next => { setBoard(next); setFailed(false); }).catch(() => { setBoard(null); setFailed(true); });
+    loadBoard().then(settle, () => settle(null));
   }, []);
   useEffect(() => { if (near) start(); }, [near, start]);
 
