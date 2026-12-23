@@ -152,7 +152,12 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
             </ul>
           </>
         )}
-        {failed && !board && <p className="mt-3 text-[15px] leading-[21px] text-ink">{pt ? 'O jogo de hoje não carregou.' : 'Today’s game did not load.'}</p>}
+        {failed && !board && (
+          <>
+            <p className="mt-3 text-[15px] leading-[21px] text-ink">{pt ? 'O jogo de hoje não carregou.' : 'Today’s game did not load.'}</p>
+            <button type="button" onClick={start} className={`${linkClass} self-start`}>{pt ? 'Tenta outra vez' : 'Try again'}</button>
+          </>
+        )}
       </div>
       <p role="status" className={won || said ? 'mt-2.5 text-[15px] font-semibold leading-[21px] text-ink' : 'sr-only'}>
         {won && record
