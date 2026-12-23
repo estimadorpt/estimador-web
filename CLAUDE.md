@@ -226,7 +226,7 @@ the system changes.
     count that occurred);
   - a **yellow band between thin ink caps, with an ink median tick** (`<IntervalBand>`): the
     model's margin, a 90% interval unless the label says otherwise. `--color-signal`
-    (`#ffd400`, `BRAND.signal`) means this and nothing else on the site; `--color-signal-low`
+    (`#ffd400`, `BRAND.signal`) means this and nothing else on the site (outside it, it is also the background of the X and LinkedIn profiles); `--color-signal-low`
     (`#fff1b3`) is a de-emphasised band (mid-table rows);
   - a **lone tick on a short ruler** (`<NoMargin>`): one model run, no margin. Every figure from
     the synthetic population carries it (with `HONESTY.synthetic`) before the first number.

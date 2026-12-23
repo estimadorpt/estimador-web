@@ -12,7 +12,7 @@ Tudo aqui é gerado por `npm run brand` a partir de `src/lib/brand/geometry.json
 | `profile-header-1500x600.png` | 1500 × 600 | Cabeçalho do X e do Bluesky: cem quadrados, um fora da fila. O X mostra-o inteiro (2,5:1); a 3:1, como no Bluesky, perdem-se 50 px em cima e em baixo e o desenho fica inteiro |
 | `linkedin-cover-2256x420.png` | 2256 × 420 | Capa do LinkedIn: o mesmo desenho, à direita do logótipo da página |
 
-São os ficheiros que estão nos perfis de X (@estimadorpt) e LinkedIn desde 23 de dezembro de 2026, escolhidos pelo dono. Não levam palavras. O amarelo como fundo existe só aqui: no site continua a marcar apenas a margem do modelo. O X estica e desfoca as margens de um cabeçalho 3:1, por isso envia-se o de 1500 × 600.
+São os ficheiros que estão nos perfis de X (@estimadorpt) e LinkedIn desde 23 de dezembro de 2026, escolhidos pelo dono. Não levam palavras. Há uma só versão de cada um: as variantes branca e preta saíram de propósito, com o desenho antigo. O amarelo como fundo existe só aqui: no site continua a marcar apenas a margem do modelo. O X estica e desfoca as margens de um cabeçalho 3:1, por isso envia-se o de 1500 × 600.
 
 ## Publicações
 
