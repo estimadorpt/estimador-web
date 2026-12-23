@@ -83,7 +83,8 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
     if (i === chosen) i = (i + 1) % outcomes.length;
     setChosen(i);
     const { first: lead, majority } = words(i);
-    setSpoken(`${lead}. ${majority}`);
+    // The same sentence twice in a row would not be read out again: a trailing space makes it a new one.
+    setSpoken(said => (said === `${lead}. ${majority}` ? `${said}\u00a0` : `${lead}. ${majority}`));
   };
 
   return (
