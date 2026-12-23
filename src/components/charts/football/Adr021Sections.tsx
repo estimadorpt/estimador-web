@@ -44,12 +44,12 @@ function makeLabels(pt: boolean, intervalPct: number): Labels {
     interval: pt ? `Intervalo ${intervalPct}%` : `${intervalPct}% interval`,
     noInterval: pt ? "sem intervalo" : "no interval",
     showAll: (n: number) =>
-      pt ? `Ver a lista completa (${n})` : `Show the full list (${n})`,
+      pt ? `Ver todos (${n})` : `Show all (${n})`,
     movement: pt ? "vs golos" : "vs goals",
     newEntry: pt ? "novo" : "new",
-    playerPage: pt ? "Página do jogador" : "Player page",
+    playerPage: pt ? "Ficha do jogador" : "Player profile",
     openPlayer: (name: string) =>
-      pt ? `Abrir a página de ${name}` : `Open ${name}'s page`,
+      pt ? `Abrir ficha de ${name}` : `Open ${name}’s profile`,
     // These lists show no movement column; the words are here for the type.
     movedUp: (n: number) => (pt ? `sobe ${n}` : `up ${n}`),
     movedDown: (n: number) => (pt ? `desce ${n}` : `down ${n}`),
@@ -114,13 +114,14 @@ export function ContestedSection({
     Math.round(v).toLocaleString(pt ? "pt-PT" : "en-GB");
 
   const cellTitle = (c: ContestedCell) => {
-    const ch = c.channel === "aerial"
-      ? pt ? "Duelos aéreos" : "Aerial duels"
-      : pt ? "Duelos no chão" : "Ground duels";
-    const pos = c.position === "D"
-      ? pt ? "defesas" : "defenders"
-      : pt ? "médios" : "midfielders";
-    return `${ch}, ${pos}`;
+    if (pt) {
+      const ch = c.channel === "aerial" ? "Duelos aéreos" : "Duelos no chão";
+      const pos = c.position === "D" ? "dos defesas" : "dos médios";
+      return `${ch} ${pos}`;
+    }
+    const pos = c.position === "D" ? "Defenders" : "Midfielders";
+    const ch = c.channel === "aerial" ? "in aerial duels" : "in ground duels";
+    return `${pos} ${ch}`;
   };
 
   const shipped = data.cells.filter((c) => c.ships && c.ranking?.length);
@@ -132,19 +133,18 @@ export function ContestedSection({
       </h2>
       <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
         {pt
-          ? `A probabilidade de ganhar um duelo, aéreo ou no chão, estimada com as ${data.seasons.length} épocas do ficheiro. Aqui os defesas e os médios distinguem-se uns dos outros, porque cada duelo conta para quem o disputou e não para a equipa.`
-          : `The probability of winning a duel, in the air or on the ground, estimated over the file’s ${data.seasons.length} seasons. Here defenders and midfielders can be told apart, because each duel counts for the player who contested it and not for the team.`}
+          ? `Mede a probabilidade de ganhar um duelo aéreo ou no chão, estimada com ${data.seasons.length} épocas. Cada duelo conta para o jogador e não para a equipa, o que permite separar defesas e médios.`
+          : `Measures the probability of winning an aerial or ground duel, estimated across ${data.seasons.length} seasons. Each duel belongs to the player rather than the team, allowing defenders and midfielders to be separated.`}
       </p>
       <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-2 max-w-3xl">
-        <strong className="font-semibold">{pt ? "Ressalva:" : "Caveat:"}</strong>{" "}
         {pt
-          ? "os duelos são só uma parte de defender. Com os dados desta liga não se consegue medir quanto cada defesa pesa nos golos sofridos."
-          : "duels are only one part of defending. With this league’s data it is not possible to measure how much each defender weighs on the goals conceded."}
+          ? "Os duelos são só uma parte de defender. Os dados da Liga não permitem medir quanto cada defesa reduz os golos sofridos."
+          : "Duels are only one part of defending. League data cannot measure how much each defender cuts goals conceded."}
       </p>
       <p className="text-xs text-stone-500 mb-5 max-w-3xl leading-relaxed">
         {pt
-          ? "Juntamos todas as épocas porque uma sozinha não chega para distinguir jogadores, e um reforço demora cerca de duas a poder ser avaliado. Nos duelos aéreos dos defesas, a etiqueta de perfil (muita ou pouca solicitação aérea) separa centrais de laterais: compara dentro do mesmo perfil. As listas mostram só quem está na Liga esta época. Para saber quantos se distinguiriam só por acaso, baralhamos os duelos entre colegas do mesmo clube, época e posição e refazemos as contas."
-          : "We pool every season because one is not enough to tell players apart, and a new signing takes about two before he can be rated. In defenders’ aerial duels, the profile tag (high or low aerial involvement) separates centre-backs from full-backs: compare within the same profile. The lists show only players in the league this season. To know how many would stand apart by chance, we shuffle the duels among team-mates of the same club, season and position and run the numbers again."}
+          ? "Uma época não basta para distinguir jogadores, e um reforço precisa de cerca de duas. Nos duelos aéreos dos defesas, compara dentro do mesmo perfil (central ou lateral). As listas incluem só quem joga na Liga esta época; o acaso calcula-se baralhando duelos entre colegas do mesmo clube, época e posição."
+          : "One season is not enough to tell players apart, and a new signing needs about two. In defenders’ aerial duels, compare within the same profile (centre-back or full-back). Lists include only players in the league this season; the chance baseline comes from shuffling duels among team-mates of the same club, season and position."}
       </p>
 
       {shipped.map((cell) => (
@@ -154,8 +154,8 @@ export function ContestedSection({
           </h3>
           <p className="text-[11px] text-stone-500 mb-3">
             {pt
-              ? `${cell.separable} de ${int(cell.n_players)} jogadores distinguem-se da média da posição. Só por acaso seriam ${cell.permutation_null.toLocaleString("pt-PT", { maximumFractionDigits: 2 })}.`
-              : `${cell.separable} of ${int(cell.n_players)} players stand apart from the average for their position. Chance alone would give ${cell.permutation_null.toLocaleString("en-GB", { maximumFractionDigits: 2 })}.`}
+              ? `${cell.separable} de ${int(cell.n_players)} jogadores distinguem-se da média da posição; só por acaso seriam ${cell.permutation_null.toLocaleString("pt-PT", { maximumFractionDigits: 2 })}.`
+              : `${cell.separable} of ${int(cell.n_players)} players stand apart from the positional average; chance alone would give ${cell.permutation_null.toLocaleString("en-GB", { maximumFractionDigits: 2 })}.`}
           </p>
           <PlayerRatingList
             entries={contestedEntries(cell).slice(0, 8)}
@@ -192,8 +192,8 @@ export function ContestedSection({
                   ? [{
                       label: pt ? "Perfil" : "Profile",
                       value: row.role_cluster === "high_aerial"
-                        ? pt ? "muita solicitação aérea (central)" : "high aerial involvement (CB-like)"
-                        : pt ? "pouca solicitação aérea (lateral)" : "low aerial involvement (FB-like)",
+                        ? pt ? "muita solicitação aérea (central)" : "high aerial load (centre-back)"
+                        : pt ? "pouca solicitação aérea (lateral)" : "low aerial load (full-back)",
                     }]
                   : [];
               })(),
@@ -213,8 +213,8 @@ export function ContestedSection({
 
       <p className="text-[11px] text-stone-500 mt-2 leading-relaxed max-w-3xl">
         {pt
-          ? `Épocas ${data.seasons[0]} a ${data.seasons[data.seasons.length - 1]}. Só publicamos uma lista que passe três critérios fixados antes: distinguir pelo menos três vezes mais jogadores do que o acaso, depender pouco da qualidade do clube (correlação abaixo de 0,3) e manter-se nos jogadores que mudaram de clube. A média da liga é 50%, porque cada duelo ganho é um duelo perdido por outro jogador.`
-          : `Seasons ${data.seasons[0]} to ${data.seasons[data.seasons.length - 1]}. We only publish a list that meets three criteria set in advance: it tells apart at least three times as many players as chance would, it depends little on the club’s quality (correlation under 0.3), and it holds for players who changed clubs. The league average is 50%, because every duel won is one another player lost.`}
+          ? `Épocas ${data.seasons[0]} a ${data.seasons[data.seasons.length - 1]}. Só publicamos listas que separem pelo menos três vezes mais jogadores do que o acaso, tenham correlação abaixo de 0,3 com a qualidade do clube e se mantenham em quem mudou de clube. A média da Liga é 50%, porque cada duelo ganho é perdido por outro jogador.`
+          : `Seasons ${data.seasons[0]} to ${data.seasons[data.seasons.length - 1]}. A list is published only if it separates at least three times as many players as chance, correlates below 0.3 with club quality and holds for players who changed clubs. The league average is 50%, as every duel won is lost by someone else.`}
       </p>
     </section>
   );
@@ -283,13 +283,13 @@ export function GkChannelsSection({
     <section className="mb-12 border-t border-rule pt-8">
       <h2 className="text-2xl md:text-[28px] mb-1">
         {pt
-          ? "Guarda-redes, em três métricas"
-          : "Goalkeepers, on three metrics"}
+          ? "Guarda-redes"
+          : "Goalkeepers"}
       </h2>
       <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
         {pt
-          ? "Não damos uma nota única aos guarda-redes. De uma época para a outra, estas três métricas repetem-se de forma muito diferente (correlações entre 0,72 e abaixo de zero), e a média das três pareceria mais certa do que é."
-          : "We do not give goalkeepers a single score. From one season to the next these three metrics repeat very differently (correlations from 0.72 to below zero), and an average of the three would look more certain than it is."}
+          ? "Os guarda-redes têm três métricas separadas, sem nota única. De época para época repetem-se de forma muito desigual, com correlações entre 0,72 e valores negativos, pelo que juntá-las daria uma falsa certeza."
+          : "Goalkeepers have three separate metrics, with no single score. Season-to-season repeatability varies widely, with correlations from 0.72 down to below zero, so combining them would look more certain than it is."}
       </p>
 
       {/* Axis 1: cross intervention — the separable one */}
@@ -298,24 +298,18 @@ export function GkChannelsSection({
           <h3 className="text-sm text-stone-800 mb-1">
             {pt ? "Intervenção em cruzamentos" : "Cross intervention"}
           </h3>
-          <p className="text-xs text-stone-500 mb-1 max-w-3xl leading-relaxed">
+          <p className="text-xs text-stone-500 mb-2 max-w-3xl leading-relaxed">
             {pt
-              ? `A percentagem de cruzamentos em que o guarda-redes sai para agarrar a bola ou afastá-la a punhos. Aqui distinguem-se da média ${cross.separable} de ${int(cross.n_fitted ?? cross.ranking.length)}; só por acaso seriam ${formatDecimal(cross.expected_false_positives, "pt", 1)}, porque num intervalo de 90% um em cada dez fica de fora. E a diferença é do guarda-redes, não do clube: dois da mesma equipa não se parecem um com o outro (correlação ${withMinus(formatDecimal(cross.teammate_r, "pt", 2))}). A lista mostra só quem está na Liga esta época.`
-              : `The share of crosses where the keeper comes out to punch or catch the ball. Here ${cross.separable} of ${int(cross.n_fitted ?? cross.ranking.length)} stand apart from the average; chance alone would give ${formatDecimal(cross.expected_false_positives, "en", 1)}, because one in ten falls outside a 90% interval. And the difference belongs to the keeper, not the club: two keepers at the same club do not resemble each other (correlation ${withMinus(formatDecimal(cross.teammate_r, "en", 2))}). The list shows only keepers in the league this season.`}
-          </p>
-          <p className="text-[11px] text-stone-500 mb-2 max-w-3xl">
-            {pt
-              ? "A métrica não distingue um guarda-redes que agarra a bola de um que a afasta a punhos."
-              : "The metric cannot tell a keeper who catches the ball from one who punches it away."}
+              ? `Mede a percentagem de cruzamentos em que o guarda-redes sai para agarrar ou afastar a bola a punhos, sem distinguir as duas ações. Distinguem-se da média ${cross.separable} de ${int(cross.n_fitted ?? cross.ranking.length)}, quando só por acaso seriam ${formatDecimal(cross.expected_false_positives, "pt", 1)} num intervalo de 90%. A diferença vem do guarda-redes e não do clube, já que colegas de equipa não se parecem (correlação ${withMinus(formatDecimal(cross.teammate_r, "pt", 2))}). A lista mostra só quem joga na Liga esta época.`
+              : `Measures the share of crosses where the keeper comes out to catch or punch the ball, without distinguishing between the two. ${cross.separable} of ${int(cross.n_fitted ?? cross.ranking.length)} stand apart from the average, against ${formatDecimal(cross.expected_false_positives, "en", 1)} expected by chance outside a 90% interval. The difference belongs to the keeper rather than the club, as club-mates do not resemble each other (correlation ${withMinus(formatDecimal(cross.teammate_r, "en", 2))}). Only keepers in the league this season are listed.`}
           </p>
           {/* The ranked axis's own reliability, beside its list (audit
               VFA-M6): it separates within the sample but does not repeat
               from one season to the next. */}
           <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-3 max-w-3xl">
-            <strong className="font-semibold">{pt ? "Ressalva:" : "Caveat:"}</strong>{" "}
             {pt
-              ? `a ordem repete-se entre uma metade dos jogos e a outra (correlação ${withMinus(formatDecimal(cross.split_half, "pt", 2))}), mas não de uma época para a seguinte (correlação ${withMinus(formatDecimal(cross.season_to_season, "pt", 2))}). A lista diz o que aconteceu nestas épocas e não garante que se repita.`
-              : `the order holds from one half of the matches to the other (correlation ${withMinus(formatDecimal(cross.split_half, "en", 2))}), but not from one season to the next (correlation ${withMinus(formatDecimal(cross.season_to_season, "en", 2))}). The list says what happened in these seasons and does not promise it will happen again.`}
+              ? `A ordem mantém-se entre metades dos jogos (correlação ${withMinus(formatDecimal(cross.split_half, "pt", 2))}), mas não de uma época para a seguinte (correlação ${withMinus(formatDecimal(cross.season_to_season, "pt", 2))}). Descreve o que aconteceu nestas épocas e não garante repetição.`
+              : `The order holds between halves of the matches (correlation ${withMinus(formatDecimal(cross.split_half, "en", 2))}), but not from one season to the next (correlation ${withMinus(formatDecimal(cross.season_to_season, "en", 2))}). It describes these seasons without promising the same order next year.`}
           </p>
           <PlayerRatingList
             entries={gkEntries(
@@ -356,8 +350,8 @@ export function GkChannelsSection({
           />
           <p className="text-[11px] text-stone-500 mt-2 max-w-3xl leading-relaxed">
             {pt
-              ? "Nenhum guarda-redes mudou de clube entre épocas seguidas com jogos suficientes, por isso não sabemos se leva isto consigo."
-              : "No keeper changed clubs between consecutive seasons with enough matches, so we do not know whether he takes this with him."}
+              ? "Nenhum guarda-redes mudou de clube entre épocas seguidas com jogos suficientes para testar se mantém este padrão noutro plantel."
+              : "No keeper changed clubs between consecutive seasons with enough matches to test whether this carries over."}
           </p>
         </div>
       )}
@@ -366,12 +360,12 @@ export function GkChannelsSection({
       {sweep.ranking && (
         <div className="mb-8">
           <h3 className="text-sm text-stone-800 mb-1">
-            {pt ? "Saídas da área (estilo)" : "Sweeping (a style)"}
+            {pt ? "Saídas da área" : "Sweeping"}
           </h3>
           <p className="text-xs text-stone-500 mb-3 max-w-3xl leading-relaxed">
             {pt
-              ? "Quantas vezes por 90 minutos o guarda-redes sai da área para cortar bolas nas costas da defesa. Mostra como joga, não se joga bem: cerca de um terço do que se repete de época para época vem da altura da linha defensiva do clube."
-              : "How often per 90 minutes the keeper leaves the box to cut out balls behind the defence. It shows how he plays, not how well: about a third of what repeats from season to season comes from the height of the club’s defensive line."}
+              ? "Mede estilo de jogo, não qualidade. Conta quantas vezes por 90 minutos o guarda-redes sai da área para cortar bolas nas costas da defesa; cerca de um terço do que se repete de época para época depende da altura da linha defensiva do clube."
+              : "A measure of style, not quality. It counts how often per 90 minutes a keeper leaves the box to clear balls behind the defence; about a third of what repeats across seasons comes from the height of the club’s defensive line."}
           </p>
           <PlayerRatingList
             entries={gkEntries(
@@ -424,8 +418,8 @@ export function GkChannelsSection({
               {/* Counts come from the feed — the fitted panel grows as
                   seasons accumulate, and a hardcoded 47 would silently rot. */}
               {pt
-                ? `${int(stop.separable)} de ${int(stop.n_fitted ?? 0)} guarda-redes se distinguem da média em ${data.seasons.length} épocas de remates (cerca de ${int(stop.mean_sot_faced ?? 0)} por guarda-redes). As diferenças na defesa de remates existem, mas são pequenas demais para os ordenar com confiança, por isso não publicamos a lista.`
-                : `${int(stop.separable)} of ${int(stop.n_fitted ?? 0)} keepers stand apart from the average over ${data.seasons.length} seasons of shots (about ${int(stop.mean_sot_faced ?? 0)} per keeper). Differences in shot-stopping exist, but they are too small to rank keepers with confidence, so we do not publish the list.`}
+                ? `${int(stop.separable)} de ${int(stop.n_fitted ?? 0)} guarda-redes ${stop.separable === 1 ? "distingue-se" : "distinguem-se"} da média em ${data.seasons.length} épocas de remates (cerca de ${int(stop.mean_sot_faced ?? 0)} por guarda-redes). As diferenças existem, mas são demasiado pequenas para os ordenar com confiança, pelo que não publicamos lista.`
+                : `${int(stop.separable)} of ${int(stop.n_fitted ?? 0)} keepers ${stop.separable === 1 ? "stands" : "stand"} apart from the average across ${data.seasons.length} seasons of shots (about ${int(stop.mean_sot_faced ?? 0)} per keeper). Differences exist, but they are too small to rank reliably, so no list is published.`}
             </p>
           </div>
         )}

@@ -28,10 +28,10 @@ export async function generateMetadata({
     path: `/desporto/liga/jogo-previsoes`,
     // One name for the game everywhere, from nav.game (audit pub-PP-15);
     // a colon, not a second separator before the site suffix (SP2-11).
-    title: `${t("nav.game")}: Liga Portugal`,
+    title: pt ? `${t("nav.game")} na Liga Portugal` : `${t("nav.game")} for Liga Portugal`,
     description: pt
-      ? "Escolhe o resultado de cada jogo da próxima jornada da Liga Portugal e vê, depois dos jogos, em quantos ficaste mais perto do que o modelo. Sem conta."
-      : "Pick the result of each game of the next Liga Portugal matchday and see, once they are played, in how many you came closer than the model. No account.",
+      ? "Escolhe o resultado de cada jogo da próxima jornada da Liga Portugal e vê depois em quantos ficaste mais perto do que o modelo, sem registo."
+      : "Pick each match of the next Liga Portugal matchday and see afterwards in how many you came closer than the model, with no account needed.",
   });
 }
 
@@ -84,8 +84,8 @@ export default async function JogoPrevisoesPage({
         eyebrow="Liga Portugal"
         title={t("nav.game")}
         lede={pt
-          ? "Escolhe o resultado de cada jogo da jornada. Depois dos jogos, vês em quantos ficaste mais perto do que o modelo."
-          : "Pick the result of each game of the matchday. Once they are played, you see in how many you came closer than the model."}
+          ? "Escolhe o resultado de cada jogo da jornada e vê depois em quantos ficaste mais perto do que o modelo."
+          : "Pick the result of each match of the matchday and see afterwards in how many you came closer than the model."}
         meta={deadline ?? undefined}
       />
 
@@ -93,8 +93,8 @@ export default async function JogoPrevisoesPage({
         <noscript>
           <p className="mb-4 max-w-3xl border-l-2 border-ink pl-3 text-[15px] leading-relaxed text-ink">
             {pt
-              ? "O jogo precisa de JavaScript: as tuas escolhas ficam guardadas no teu navegador. Sem ele, vês os jogos da jornada mas não podes escolher."
-              : "The game needs JavaScript: your picks are kept in your browser. Without it you can see the matchday's games but not pick."}
+              ? "Ativa o JavaScript para jogar, porque as escolhas ficam guardadas no teu navegador. Sem ele, vês a jornada mas não podes escolher."
+              : "Enable JavaScript to play, as your picks are saved in your browser. Without it you can see the fixtures, but not pick."}
           </p>
         </noscript>
         <div className="mb-6 max-w-3xl">
@@ -113,7 +113,7 @@ export default async function JogoPrevisoesPage({
             <p className="text-[15px] leading-relaxed text-ink">
               {pt
                 ? "Os jogos da jornada não estão disponíveis de momento."
-                : "The matchday's games are not available right now."}
+                : "The matchday fixtures are not available right now."}
             </p>
           </div>
         )}

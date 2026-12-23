@@ -28,13 +28,13 @@ describe('the /jogadores inventory (audit CL3-12, UXD2-29)', () => {
     const f = await feeds();
     const pt = playerInventorySentence(playerInventory(f, 'pt'), 'pt');
     expect(pt).toBe(
-      'Há listas ordenadas para finalização, contribuição ofensiva, posse disputada e intervenção em cruzamentos. ' +
-        'Não há para guarda-redes (defesa de remates, 4 épocas) e defesas, porque o modelo não consegue distinguir os jogadores.',
+      'Publicamos listas para finalização, contribuição ofensiva, posse disputada e intervenção em cruzamentos. ' +
+        'Não há lista para guarda-redes (defesa de remates, 4 épocas) e defesas, porque o modelo não distingue os jogadores.',
     );
     const en = playerInventorySentence(playerInventory(f, 'en'), 'en');
     expect(en).toBe(
-      'There are ranked lists for finishing, attacking contribution, contested possession and cross intervention. ' +
-        'There are none for goalkeepers (shot-stopping, 4 seasons) and defenders, because the model cannot tell the players apart.',
+      'Lists cover finishing, attacking contribution, contested possession and cross intervention. ' +
+        'No list is published for goalkeepers (shot-stopping, 4 seasons) and defenders, because the model cannot tell players apart.',
     );
   });
 
@@ -42,7 +42,7 @@ describe('the /jogadores inventory (audit CL3-12, UXD2-29)', () => {
     const inv = playerInventory({ finishers: false, contrib: null, gk: null, def: null }, 'pt');
     expect(inv.ranked).toEqual([]);
     expect(inv.missing).toEqual(['finalização', 'contribuição ofensiva', 'guarda-redes (xGOT)', 'defesas']);
-    expect(playerInventorySentence(inv, 'pt')).toMatch(/^Ainda não há nenhuma lista ordenada\. Ainda sem métrica: /);
+    expect(playerInventorySentence(inv, 'pt')).toMatch(/^Ainda não há listas publicadas\. Ainda sem métrica para /);
   });
 
   it('states the data cut-off once, for the two fits it applies to', async () => {

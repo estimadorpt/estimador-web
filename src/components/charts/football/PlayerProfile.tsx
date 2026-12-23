@@ -257,14 +257,14 @@ export function PlayerProfile({
     gk: {
       title: pt ? "Golos evitados" : "Goals prevented",
       unit: pt
-        ? "golos evitados por 90 minutos, face ao esperado"
-        : "goals prevented per 90 minutes, against expectation",
+        ? "golos evitados por 90 minutos face ao esperado"
+        : "goals prevented per 90 minutes against expectation",
       meaning: pt
-        ? `Cada remate à baliza que ${player.player} enfrentou tem um xGOT: a probabilidade de acabar em golo, dado o sítio exato onde foi colocado. Somando os xGOT sofridos e subtraindo os golos sofridos fica o que ele poupou à equipa. Positivo é melhor do que o esperado; negativo é pior.`
-        : `Every shot on target ${player.player} faced carries an xGOT: the probability it ends in a goal, given exactly where it was placed. Adding up the xGOT faced and subtracting the goals conceded leaves what he saved his team. Positive is better than expected; negative is worse.`,
+        ? `Cada remate à baliza que ${player.player} enfrentou tem um xGOT, a probabilidade de dar golo consoante a colocação. A soma do xGOT menos os golos sofridos mede o que evitou; valores positivos ficam acima do esperado.`
+        : `Every shot on target ${player.player} faced has an xGOT, the probability of a goal given its placement. Total xGOT minus goals conceded gives what he prevented; positive values are above expectation.`,
       caveat: pt
-        ? "Uma época são poucas centenas de remates, e a soma simples varia muito por acaso; por isso o modelo aproxima cada guarda-redes da média. Se o intervalo atravessa o zero, não sabemos se está acima ou abaixo dela."
-        : "A season is a few hundred shots, and the simple sum varies a lot by chance, so the model moves each keeper towards the average. If the interval crosses zero, we do not know whether he is above or below it.",
+        ? "Numa época há poucas centenas de remates, pelo que o modelo aproxima cada guarda-redes da média. Quando o intervalo atravessa o zero, não dá para dizer se está acima ou abaixo dela."
+        : "A season brings a few hundred shots, so the model pulls each keeper towards the average. When the interval crosses zero, there is no telling whether he is above or below it.",
     },
     def: {
       title: pt ? "Golos evitados pela equipa" : "Goals prevented by the team",
@@ -272,11 +272,11 @@ export function PlayerProfile({
         ? "golos sofridos a menos por 90 minutos em campo"
         : "fewer goals conceded per 90 minutes on the pitch",
       meaning: pt
-        ? `Quanto mudam os golos que a equipa sofre quando ${player.player} está em campo. Os desarmes não contam.`
-        : `How much the goals the team concedes change when ${player.player} is on the pitch. Tackles do not count.`,
+        ? `Mede a diferença nos golos sofridos pela equipa com ${player.player} em campo, sem contar desarmes.`
+        : `Measures the change in goals conceded by the team with ${player.player} on the pitch, excluding tackles.`,
       caveat: pt
-        ? "Colegas que jogam sempre juntos são difíceis de separar, e o campeonato tem 34 jornadas. Lê o intervalo antes do valor: as diferenças pequenas entre defesas não querem dizer nada."
-        : "Team-mates who always play together are hard to tell apart, and the league is 34 matches long. Read the interval before the value: small differences between defenders mean nothing.",
+        ? "Colegas que jogam sempre juntos são difíceis de separar em 34 jornadas. Olha primeiro para o intervalo, porque diferenças pequenas não têm significado."
+        : "Team-mates who always play together are hard to separate over 34 matchdays. Read the interval first, as small differences mean nothing.",
     },
     contrib: {
       title: pt ? "Contribuição ofensiva" : "Attacking contribution",
@@ -284,39 +284,43 @@ export function PlayerProfile({
         ? "golos e assistências por 90 minutos acima do substituto"
         : "goals and assists per 90 minutes above replacement",
       meaning: pt
-        ? "A mesma conta da finalização, com golos e assistências juntos: conta também quem cria."
-        : "The same sum as for finishing, with goals and assists together: it also counts those who create.",
+        ? "Faz o mesmo cálculo da finalização, mas junta golos e assistências."
+        : "Uses the same calculation as finishing, counting goals and assists together.",
       caveat: pt
-        ? "Poucos minutos puxam a estimativa para o nível de substituição e alargam o intervalo."
-        : "Few minutes pull the estimate toward replacement level and widen the interval.",
+        ? "Com poucos minutos, o modelo puxa o valor para o nível de substituição e alarga o intervalo."
+        : "With few minutes, the model pulls the estimate towards replacement level and widens the interval.",
     },
   };
 
   const t = {
     // The /jogadores framing: a finishing rank among the players published,
     // never a league-wide rank (ADR-019).
-    rank: pt ? `#${player.rank} em finalização` : `#${player.rank} for finishing`,
+    rank: pt ? `#${player.rank} em finalização` : `#${player.rank} in finishing`,
     ofN: pt
-      ? `entre os ${int(data.n_players)} publicados`
-      : `of the ${int(data.n_players)} published`,
+      ? `de ${int(data.n_players)} publicados`
+      : `of ${int(data.n_players)} published`,
     out: pt ? "Indisponível" : "Unavailable",
-    metricTitle: pt ? "Talento a marcar" : "Scoring skill",
+    metricTitle: pt ? "Finalização" : "Finishing",
     metricName: pt
       ? "Golos por 90 minutos acima do substituto"
       : "Goals per 90 minutes above replacement",
     meaning: pt
-      ? `Se ${player.player} jogar 90 minutos em campo neutro contra uma defesa média da Liga, o modelo espera mais ${nf(sarValue)} golos do que com um jogador de nível de substituição no lugar dele, o tipo de reforço que qualquer clube arranja sem custo. Os golos de cada jogo contam até um limite, para que uma tarde de quatro golos não pese demais.`
-      : `If ${player.player} plays 90 minutes at a neutral venue against an average Liga defence, the model expects ${nf(sarValue)} more goals than with a replacement-level player in his place, the kind of signing any club can make for free. Each match’s goals count up to a limit, so that one four-goal afternoon does not weigh too much.`,
+      ? `Em 90 minutos em campo neutro contra uma defesa média da Liga, o modelo espera ${
+          sarValue < 0 ? `menos ${nf(Math.abs(sarValue))}` : `mais ${nf(sarValue)}`
+        } golos de ${player.player} do que de um jogador de substituição, o tipo de reforço sem custo ao alcance de qualquer clube. Os golos por jogo têm um limite, para que um jogo de quatro golos não pese demais.`
+      : `Over 90 minutes at a neutral venue against an average Liga defence, the model expects ${
+          sarValue < 0 ? `${nf(Math.abs(sarValue))} fewer` : `${nf(sarValue)} more`
+        } goals from ${player.player} than from a replacement-level player, the kind of free signing any club can make. Goals in a single match are capped so one four-goal game does not weigh too much.`,
     interval: pt
-      ? `Intervalo de credibilidade ${goalsIvPct}%`
+      ? `intervalo de credibilidade de ${goalsIvPct}%`
       : `${goalsIvPct}% credible interval`,
     intervalMeaning: pt
-      ? `O modelo dá ${goalsIvPct}% de probabilidade a que o valor verdadeiro esteja entre ${nf(
-          lo,
-        )} e ${nf(hi)}. Quantos menos minutos, mais largo o intervalo.`
-      : `The model puts ${goalsIvPct}% probability on the true value lying between ${nf(
-          lo,
-        )} and ${nf(hi)}. Fewer minutes, wider interval.`,
+      ? `O modelo coloca o valor real entre ${nf(lo)} e ${nf(
+          hi,
+        )} com ${goalsIvPct}% de probabilidade. Quanto menos minutos tiver jogado, mais largo é o intervalo.`
+      : `The model puts the true value between ${nf(lo)} and ${nf(
+          hi,
+        )} with ${goalsIvPct}% probability. The fewer minutes he has played, the wider the interval.`,
     // One caption for both strips, with the count (audit VUXD-06).
     others: (n: number) =>
       pt
@@ -332,16 +336,16 @@ export function PlayerProfile({
     trajTitle: pt ? "Época a época" : "Season by season",
     trajBody: !showGoalsSar
       ? pt
-        ? "Minutos e golos, época a época. A coluna de talento a marcar não aparece aqui: para esta posição não mede nada."
-        : "Minutes and goals, season by season. The scoring-skill column is absent here: for this position it measures nothing."
+        ? "Minutos e golos em cada época. A finalização não aparece porque não mede esta posição."
+        : "Minutes and goals by season. Finishing is left out because it does not measure this position."
       : nSeasons > 1
         ? pt
-          ? `Os golos sobem e descem; a estimativa de talento quase não mexe. O modelo só a muda quando os dados o obrigam, e nas ${seasonCount} épocas deste jogador na Liga Portugal nunca obrigaram.`
-          : `Goals go up and down; the skill estimate barely moves. The model only changes it when the data force it to, and across this player’s ${seasonCount} Liga Portugal seasons they never have.`
+          ? `Os golos oscilam muito de época para época, mas a estimativa do modelo quase não mexe nas ${seasonCount} épocas de ${player.player} na Liga Portugal.`
+          : `Goals swing from season to season, while the model’s estimate barely moves across ${player.player}’s ${seasonCount} Liga Portugal seasons.`
         : pt
-          ? "Minutos, golos e a estimativa de talento na única época deste jogador nos dados."
-          : "Minutes, goals and the skill estimate for this player’s only season in the data.",
-    nullTitle: pt ? "Não dá para dizer se melhorou" : "There is no telling whether he improved",
+          ? "Mostra os minutos, os golos e a estimativa de finalização na única época deste jogador nos dados."
+          : "Shows minutes, goals and the finishing estimate for this player’s only season in the data.",
+    nullTitle: pt ? "Não dá para dizer se mudou de nível" : "No telling whether his level changed",
     nullBody: (c: PlayerSkillChange) => {
       // Ratio of noise to signal. It can be enormous when the delta is ~0,
       // so past 20x the sentence stops quoting a number.
@@ -354,55 +358,55 @@ export function PlayerProfile({
           ? "many times larger"
           : `${nf(ratio, ratio < 10 ? 1 : 0)} times larger`;
       return pt
-        ? `Entre ${c.from_season} e ${c.to_season} a estimativa mudou ${
+        ? `Entre ${c.from_season} e ${c.to_season}, a estimativa mudou ${
             c.delta > 0 ? "+" : c.delta < 0 ? "−" : ""
           }${nf(Math.abs(c.delta), 3)}, com uma margem de erro de ±${nf(
             c.delta_ref_sd,
             3,
-          )}, ${size} do que a própria mudança: não se distingue de zero. Uma boa época de golos costuma ser variação normal.`
-        : `Between ${c.from_season} and ${c.to_season} the estimate moved ${
+          )}, ${size} do que a própria variação. Não se distingue de zero, e uma época com muitos golos costuma ser variação normal.`
+        : `Between ${c.from_season} and ${c.to_season}, the estimate shifted by ${
             c.delta > 0 ? "+" : c.delta < 0 ? "−" : ""
           }${nf(Math.abs(c.delta), 3)}, with a margin of error of ±${nf(
             c.delta_ref_sd,
             3,
-          )}, ${size} than the change itself: it cannot be told from zero. A big goal season is usually normal variation.`;
+          )}, ${size} than the change itself. It cannot be told from zero, and a high-scoring season is usually normal variation.`;
     },
     nullSingle: pt
-      ? "Só há uma época deste jogador no modelo, por isso não há mudança a medir."
-      : "There is only one season of this player in the model, so there is no change to measure.",
+      ? "O jogador só tem uma época nos dados, pelo que não há evolução a medir."
+      : "This player has only one season in the data, so there is no change to measure.",
     season: pt ? "Época" : "Season",
     club: pt ? "Clube" : "Club",
-    skillCol: pt ? "Talento (com margem)" : "Skill (with margin)",
-    recentTitle: pt ? "Últimas partidas registadas" : "Latest recorded appearances",
+    skillCol: pt ? "Finalização (com margem)" : "Finishing (with margin)",
+    recentTitle: pt ? "Últimos jogos registados" : "Latest recorded matches",
     recentNote: pt
-      ? "Dados de jogo a jogo da SofaScore. A nota é dela e o modelo não a usa: só entram golos, minutos e adversário."
-      : "Match-by-match data from SofaScore. The rating is theirs and the model does not use it: only goals, minutes and opponent go in.",
+      ? "Dados da SofaScore. O modelo usa apenas golos, minutos e adversário, sem a nota da fonte."
+      : "Match data from SofaScore. The model uses only goals, minutes and opponent, not the source rating.",
     home: pt ? "casa" : "home",
     away: pt ? "fora" : "away",
     rating: pt ? "nota" : "rating",
     assists: pt ? "assist." : "assists",
     starter: pt ? "titular" : "started",
     sub: pt ? "suplente" : "sub",
-    ranking: pt ? "Ranking completo" : "Full ranking",
+    ranking: pt ? "Lista completa" : "Full list",
     hub: pt ? "Todas as métricas de jogadores" : "All player metrics",
-    teamPage: pt ? "Página do clube" : "Club page",
+    teamPage: pt ? "Clube" : "Club",
     suppressedTitle: pt
-      ? "Aqui não há número de finalização"
-      : "There is no finishing number here",
+      ? "Sem métrica de finalização"
+      : "No finishing metric",
     suppressedBody: isKeeper
       ? pt
-        ? "O ranking de finalização mede golos por 90 minutos acima de um substituto. A todos os guarda-redes daria o mesmo valor, o mínimo da escala, por isso não o mostramos."
-        : "The finishing ranking measures goals per 90 minutes above a replacement player. It would give every goalkeeper the same value, the bottom of the scale, so we do not show it."
+        ? "A lista de finalização mede golos por 90 minutos acima de um substituto e colocaria todos os guarda-redes no mínimo da escala, pelo que não aparece aqui."
+        : "The finishing list measures goals per 90 minutes above replacement and would place every goalkeeper at the bottom of the scale, so it is left out."
       : pt
-        ? "O ranking de finalização mede golos por 90 minutos acima de um substituto. Um defesa fica no fundo da escala só por ser defesa, por isso não o mostramos."
-        : "The finishing ranking measures goals per 90 minutes above a replacement player. A defender sits at the bottom of the scale just for being a defender, so we do not show it.",
+        ? "A lista de finalização mede golos por 90 minutos acima de um substituto e coloca os defesas no fundo da escala pela posição, pelo que não aparece aqui."
+        : "The finishing list measures goals per 90 minutes above replacement and places defenders at the bottom of the scale by position, so it is left out.",
     suppressedNoMetric: isKeeper
       ? pt
-        ? "A métrica de guarda-redes (golos evitados face ao xGOT dos remates sofridos) ainda não está publicada para este jogador."
-        : "The goalkeeper metric (goals prevented against the xGOT of the shots faced) is not published for this player yet."
+        ? "A métrica de golos evitados para guarda-redes não está publicada para este jogador."
+        : "The goalkeeper goals-prevented metric is not published for this player."
       : pt
-        ? "Não publicamos métrica para os defesas: com 34 jornadas, estes dados não chegam para distinguir um central do parceiro habitual."
-        : "We do not publish a metric for defenders: over 34 matchdays, these data are not enough to tell a centre-back from his usual partner.",
+        ? "Não publicamos ranking de defesas, porque 34 jornadas não chegam para distinguir um central do seu parceiro habitual."
+        : "No defender ranking is published, because 34 matchdays are not enough to tell a centre-back from his usual partner.",
     // Read from the feed: the position models publish a 90% interval where
     // the goals model publishes 94%.
     posInterval:
@@ -411,35 +415,35 @@ export function PlayerProfile({
           ? "Intervalo de credibilidade"
           : "Credible interval"
         : pt
-          ? `Intervalo de credibilidade ${nf(pr.meta.intervalPct, 0)}%`
+          ? `Intervalo de credibilidade de ${nf(pr.meta.intervalPct, 0)}%`
           : `${nf(pr.meta.intervalPct, 0)}% credible interval`,
     posNoInterval: pt
-      ? "Este valor não tem intervalo de credibilidade, por isso não sabemos quão firme é."
-      : "This value has no credible interval, so we do not know how firm it is.",
+      ? "Este valor não tem intervalo de credibilidade, pelo que a sua precisão é desconhecida."
+      : "This value has no credible interval, so its precision is unknown.",
     posRank: (r: number, n: number) =>
       pt ? `#${r} de ${int(n)} publicados` : `#${r} of ${int(n)} published`,
-    posRaw: pt ? "Soma bruta, sem modelo" : "Raw sum, unmodelled",
+    posRaw: pt ? "Valor bruto, sem modelo" : "Raw total, unmodelled",
     posShots: pt ? "Remates enfrentados" : "Shots faced",
     posSample: pt ? "Amostra" : "Sample",
     prev: pt ? "Anterior" : "Previous",
     next: pt ? "Seguinte" : "Next",
     footnote: pt
-      ? `Modelo bayesiano de jogadores ajustado a ${int(
+      ? `Modelo bayesiano ajustado a ${int(
           data.generated_from.n_observations ?? 0,
-        )} atuações individuais${
+        )} atuações${
           firstSeason ? ` desde ${firstSeason}` : ""
-        }, com um mínimo de ${int(
+        }, com mínimo de ${int(
           data.generated_from.min_minutes ?? 600,
-        )} minutos para entrar no ranking. Clube = plantel atual (${data.season}); a tabela época a época mostra onde jogou em cada época.${
+        )} minutos para entrar na lista. O clube indicado é o da época ${data.season}; a tabela época a época mostra onde jogou em cada uma.${
           cutoffSentence ? ` ${cutoffSentence}` : ""
         }`
-      : `Bayesian player model fitted on ${int(
+      : `Bayesian model fitted on ${int(
           data.generated_from.n_observations ?? 0,
-        )} individual appearances${
+        )} appearances${
           firstSeason ? ` since ${firstSeason}` : ""
         }, with a ${int(
           data.generated_from.min_minutes ?? 600,
-        )}-minute minimum to qualify. Club = current squad (${data.season}); the season-by-season table shows where he played each season.${
+        )}-minute minimum to qualify. Club shows the ${data.season} squad; the season-by-season table shows where he played each season.${
           cutoffSentence ? ` ${cutoffSentence}` : ""
         }`,
   };
@@ -520,7 +524,7 @@ export function PlayerProfile({
               <span>{sar(prDomain.min)}</span>
               <span>
                 {prEntry.lo !== null && prEntry.hi !== null
-                  ? `${sar(prEntry.lo)} ${pt ? "a" : "to"} ${sar(prEntry.hi)}, ${t.posInterval}`
+                  ? `${sar(prEntry.lo)} ${pt ? "a" : "to"} ${sar(prEntry.hi)}, ${pt ? t.posInterval.toLowerCase() : t.posInterval}`
                   : t.posInterval}
               </span>
               <span>{sar(prDomain.max)}</span>
@@ -733,8 +737,8 @@ export function PlayerProfile({
       {cutoffLabel && (
         <p className="mb-3 text-[11px] text-stone-500">
           {pt
-            ? `Minutos, jogos e golos${firstSeason && lastSeason ? ` de ${firstSeason} a ${lastSeason}` : ""}, ${cutoffLabel}`
-            : `Minutes, matches and goals${firstSeason && lastSeason ? ` from ${firstSeason} to ${lastSeason}` : ""}, ${cutoffLabel}`}
+            ? `Minutos, jogos e golos${firstSeason && lastSeason ? ` de ${firstSeason} a ${lastSeason}` : ""}. ${cutoffLabel}.`
+            : `Minutes, matches and goals${firstSeason && lastSeason ? ` from ${firstSeason} to ${lastSeason}` : ""}. ${cutoffLabel}.`}
         </p>
       )}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-4">
@@ -880,8 +884,8 @@ export function PlayerProfile({
               <p className="text-sm text-stone-600 leading-relaxed">
                 {thinSeason
                   ? pt
-                    ? `Minutos insuficientes para comparar épocas: em ${thinSeason.season} jogou ${int(thinSeason.minutes)} ${thinSeason.minutes === 1 ? "minuto" : "minutos"} (o mínimo para comparar é ${int(MIN_SEASON_MINUTES)}), e a estimativa dessa época é quase só o ponto de partida do modelo.`
-                    : `Not enough minutes to compare seasons: in ${thinSeason.season} he played ${int(thinSeason.minutes)} ${thinSeason.minutes === 1 ? "minute" : "minutes"} (the minimum to compare is ${int(MIN_SEASON_MINUTES)}), so that season's estimate is almost all the model's starting point.`
+                    ? `Faltam minutos para comparar épocas. Em ${thinSeason.season} jogou ${int(thinSeason.minutes)} ${thinSeason.minutes === 1 ? "minuto" : "minutos"}, abaixo do mínimo de ${int(MIN_SEASON_MINUTES)}, pelo que a estimativa dessa época reflete quase só o ponto de partida do modelo.`
+                    : `Too few minutes to compare seasons. In ${thinSeason.season} he played ${int(thinSeason.minutes)} ${thinSeason.minutes === 1 ? "minute" : "minutes"}, below the ${int(MIN_SEASON_MINUTES)}-minute minimum, so that season’s estimate is mostly the model’s starting point.`
                   : change && withSkill.length > 1 ? t.nullBody(change) : t.nullSingle}
               </p>
             </div>

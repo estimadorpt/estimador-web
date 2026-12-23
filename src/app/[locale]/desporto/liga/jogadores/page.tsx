@@ -34,14 +34,14 @@ export async function generateMetadata({
   const pt = locale !== "en";
 
   const title = pt
-    ? "Jogadores da Liga Portugal: uma métrica por dimensão"
-    : "Liga Portugal players: one metric per dimension";
+    ? "Jogadores da Liga Portugal"
+    : "Liga Portugal players";
   // Finishing, contribution, contested possession and goalkeepers, each
   // with its own scale and interval; the description no longer opens on the
   // argument against a single ranking (audit CL-M2).
   const description = pt
-    ? "Os jogadores da Liga Portugal em métricas separadas (finalização, contribuição ofensiva, posse disputada, guarda-redes), com intervalo de credibilidade e data."
-    : "Liga Portugal players on separate metrics (finishing, attacking contribution, contested possession, goalkeeping), each with a credible interval and a data date.";
+    ? "Avaliação de jogadores da Liga Portugal em finalização, contribuição ofensiva, posse disputada e guarda-redes, cada uma com a sua margem."
+    : "Liga Portugal player ratings for finishing, attacking contribution, contested possession and goalkeeping, each with its own margin.";
 
   return createPageMetadata({
     locale,
@@ -110,8 +110,8 @@ export default async function PlayerRatingsPage({
         lede={
           <>
             {pt
-              ? "Medimos cada dimensão do jogo em separado, com a sua margem de erro. Não há uma nota global, porque não faria sentido comparar um guarda-redes com um ponta de lança."
-              : "We measure each dimension of the game separately, with its own margin of error. There is no overall score, because comparing a goalkeeper with a centre-forward would make no sense."}
+              ? "Cada dimensão do jogo tem a sua métrica e a sua margem, sem nota global."
+              : "Each part of the game has its own metric and margin, with no overall score."}
             <span className="hidden sm:inline"> {inventory}</span>
           </>
         }

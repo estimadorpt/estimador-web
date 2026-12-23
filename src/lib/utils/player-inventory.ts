@@ -80,24 +80,24 @@ export function playerInventorySentence(inv: PlayerInventory, locale: string): s
   parts.push(
     inv.ranked.length
       ? pt
-        ? `Há listas ordenadas para ${listPhrase(inv.ranked, locale)}.`
-        : `There are ranked lists for ${listPhrase(inv.ranked, locale)}.`
+        ? `Publicamos listas para ${listPhrase(inv.ranked, locale)}.`
+        : `Lists cover ${listPhrase(inv.ranked, locale)}.`
       : pt
-        ? 'Ainda não há nenhuma lista ordenada.'
-        : 'There is no ranked list yet.',
+        ? 'Ainda não há listas publicadas.'
+        : 'No ranked list is published yet.',
   );
   if (inv.unranked.length) {
     parts.push(
       pt
-        ? `Não há para ${listPhrase(inv.unranked, locale)}, porque o modelo não consegue distinguir os jogadores.`
-        : `There are none for ${listPhrase(inv.unranked, locale)}, because the model cannot tell the players apart.`,
+        ? `Não há lista para ${listPhrase(inv.unranked, locale)}, porque o modelo não distingue os jogadores.`
+        : `No list is published for ${listPhrase(inv.unranked, locale)}, because the model cannot tell players apart.`,
     );
   }
   if (inv.missing.length) {
     parts.push(
       pt
-        ? `Ainda sem métrica: ${listPhrase(inv.missing, locale)}.`
-        : `No metric yet: ${listPhrase(inv.missing, locale)}.`,
+        ? `Ainda sem métrica para ${listPhrase(inv.missing, locale)}.`
+        : `No metric yet for ${listPhrase(inv.missing, locale)}.`,
     );
   }
   return parts.join(' ');

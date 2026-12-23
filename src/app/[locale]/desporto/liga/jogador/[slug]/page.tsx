@@ -88,24 +88,22 @@ export async function generateMetadata({
 
   const { player, data } = found;
   const sar = player.sar ?? 0;
-  const title = pt
-    ? `${player.player}: o que o modelo sabe`
-    : `${player.player}: what the model knows`;
+  const title = `${player.player} (${teamDisplayName(player.team)})`;
   // The goals-only claim is only made where it means something: a keeper or a
   // defender sits at the floor of that scale by construction (ADR-019).
   // Under 160 characters, the metric first (SP-17).
   const description = !goalsSarIsMeaningful(player.position)
     ? pt
-      ? `${player.player} (${teamDisplayName(player.team)}): minutos, jogos e cada época, com a métrica da posição; o ranking de finalização não se aplica.`
-      : `${player.player} (${teamDisplayName(player.team)}): minutes, matches and every season, with the metric for the position; the finishing ranking does not apply.`
+      ? `${player.player} (${teamDisplayName(player.team)}): minutos, golos e épocas na Liga Portugal, com a métrica da sua posição.`
+      : `${player.player} (${teamDisplayName(player.team)}): minutes, goals and seasons in Liga Portugal, with the metric for his position.`
     // The snippet carries the data cut-off the page shows beside every SAR
     // figure (audit FA3-12).
     : (() => {
         const day = formatShortDate(data.appearances_through, locale);
         const through = day ? `${day} ${String(data.appearances_through).slice(0, 4)}` : "";
         return pt
-          ? `${player.player} (${teamDisplayName(player.team)}): ${formatDecimal(sar, locale, 2)} golos/90 acima do substituto, n.º ${player.rank} de ${data.n_players} em finalização${through ? ` (dados até ${through})` : ""}. Intervalo, minutos e épocas.`
-          : `${player.player} (${teamDisplayName(player.team)}): ${formatDecimal(sar, locale, 2)} goals/90 above replacement, number ${player.rank} of ${data.n_players} for finishing${through ? ` (data to ${through})` : ""}. Interval, minutes and seasons.`;
+          ? `${player.player} (${teamDisplayName(player.team)}): ${formatDecimal(sar, locale, 2)} golos/90 acima do substituto, #${player.rank} de ${data.n_players} em finalização${through ? ` até ${through}` : ""}.`
+          : `${player.player} (${teamDisplayName(player.team)}): ${formatDecimal(sar, locale, 2)} goals/90 above replacement, #${player.rank} of ${data.n_players} in finishing${through ? ` to ${through}` : ""}.`;
       })();
 
   return createPageMetadata({
@@ -150,8 +148,8 @@ export default async function PlayerPage({
             eyebrow="Liga Portugal"
             title={pt ? "Sem jogadores publicados" : "No players published"}
             lede={pt
-              ? "Não há jogadores publicados de momento."
-              : "There are no published players right now."}
+              ? "Não há fichas de jogadores disponíveis de momento."
+              : "No player profiles are available right now."}
           />
         </main>
         <SiteFooter locale={locale} />

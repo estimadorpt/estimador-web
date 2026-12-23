@@ -374,8 +374,8 @@ export function PlayerRatingList({
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-graphite">
           <BandGlyph />
           {pt
-            ? `${labels.interval}: a margem do modelo; o traço preto é a estimativa e o tracejado, o zero.`
-            : `${labels.interval}: the model’s margin; the black tick is the estimate and the dashed line, zero.`}
+            ? `A faixa amarela é a margem do modelo (${labels.interval.toLowerCase()}), o traço preto é a estimativa e a linha tracejada marca o zero.`
+            : `The yellow band is the model’s margin (${labels.interval.toLowerCase()}), the black tick is the estimate and the dashed line marks zero.`}
         </p>
       )}
 

@@ -117,60 +117,60 @@ export function PlayerSkillRanking({
 
   const t = {
     title: pt
-      ? "Os melhores finalizadores da Liga, segundo o modelo"
-      : "The league's best finishers, according to the model",
+      ? "Melhores finalizadores segundo o modelo"
+      : "Top finishers in the model",
     intro: pt
-      ? `Um modelo bayesiano de jogadores estimado sobre ${int(
+      ? `Modelo bayesiano ajustado a ${int(
           data.generated_from.n_observations
-        )} atuações individuais desde ${data.generated_from.seasons[0]}. Para cada jogador mede o talento a marcar depois de descontar os minutos jogados, o adversário, o fator casa e a posição — golos a mais por 90 minutos face a um jogador de nível de substituição. Mede apenas finalização: guarda-redes e defesas ficam todos no mesmo mínimo, por isso esta é na prática uma lista de avançados.`
-      : `A Bayesian player model fitted on ${int(
+        )} atuações desde ${data.generated_from.seasons[0]}. Mede golos por 90 minutos acima de um jogador de substituição, ajustados a minutos, adversário, fator casa e posição. Como avalia apenas finalização, guarda-redes e defesas ficam no mínimo da escala, pelo que esta é na prática uma lista de avançados.`
+      : `Bayesian model fitted on ${int(
           data.generated_from.n_observations
-        )} individual appearances since ${data.generated_from.seasons[0]}. For each player it estimates scoring skill after adjusting for minutes played, opponent, home advantage and position — extra goals per 90 minutes over a replacement-level player. It measures finishing only: goalkeepers and defenders all sit at the same floor, so this is in practice a list of forwards.`,
-    metric: pt ? "Golos por 90' acima do substituto" : "Goals per 90 above replacement",
+        )} appearances since ${data.generated_from.seasons[0]}. It estimates goals per 90 minutes above a replacement-level player, adjusted for minutes, opponent, home advantage and position. Because it measures finishing only, goalkeepers and defenders sit at the floor, making this a list of forwards in practice.`,
+    metric: pt ? "Golos/90 acima do substituto" : "Goals/90 above replacement",
     rangeHint: pt
-      ? `A barra é a estimativa central; a linha fina é o intervalo de ${ivPct}% de credibilidade. Quantos menos minutos, mais larga é a linha.`
-      : `The bar is the central estimate; the thin line is the ${ivPct}% credible interval. Fewer minutes, wider line.`,
+      ? `A barra mostra a estimativa central e a linha fina marca o intervalo de credibilidade de ${ivPct}%, que alarga quando há poucos minutos.`
+      : `The bar shows the central estimate and the thin line marks the ${ivPct}% credible interval, which widens with fewer minutes.`,
     showAll: pt
-      ? `Ver a lista completa (${players.length})`
-      : `Show the full list (${players.length})`,
-    showLess: pt ? "Mostrar apenas o top 15" : "Show only the top 15",
+      ? `Ver todos (${players.length})`
+      : `Show all (${players.length})`,
+    showLess: pt ? "Mostrar top 15" : "Show top 15",
     minutes: pt ? "minutos" : "minutes",
     goals: pt ? "golos" : "goals",
     matches: pt ? "jogos" : "matches",
     perNinety: pt ? "golos/90 reais" : "actual goals/90",
     interval: pt ? `intervalo ${ivPct}%` : `${ivPct}% interval`,
-    playerPage: pt ? "Página do jogador" : "Player page",
+    playerPage: pt ? "Ficha do jogador" : "Player profile",
     legendPage: pt
-      ? "Seta à direita: página do jogador, com o intervalo e o histórico época a época"
-      : "Arrow on the right: the player's page, with the interval and season-by-season history",
+      ? "A seta à direita abre a ficha do jogador, com o intervalo e o histórico por época."
+      : "The arrow on the right opens the player’s profile, with his interval and season history.",
     openPlayer: (name: string) =>
-      pt ? `Abrir a página de ${name}` : `Open ${name}'s page`,
-    notInLeague: pt ? "fora da Liga 26/27" : "not in Liga 26/27",
-    out: pt ? "lesionado" : "injured",
+      pt ? `Abrir ficha de ${name}` : `Open ${name}’s profile`,
+    notInLeague: pt ? `fora da Liga ${data.season}` : `not in Liga ${data.season}`,
+    out: pt ? "indisponível" : "unavailable",
     legendOut: pt
-      ? "Indisponível neste momento — toque no jogador para saber porquê"
-      : "Currently unavailable — tap the player to see why",
+      ? "Indisponível de momento. Toca no jogador para ver o motivo."
+      : "Currently unavailable. Tap the player to see why.",
     footnote: pt
-      ? `Clube = plantel atual (${data.season}); os números vêm das épocas ${data.generated_from.seasons[0]} a ${
+      ? `O clube indicado é o da época ${data.season}; os dados cobrem as épocas ${data.generated_from.seasons[0]} a ${
           data.generated_from.seasons[data.generated_from.seasons.length - 1]
-        }. Mínimo ${int(
+        }. Mínimo de ${int(
           data.generated_from.min_minutes
-        )} minutos para entrar no ranking (${int(data.generated_from.n_players)} jogadores elegíveis).`
-      : `Club = current squad (${data.season}); the numbers come from the ${data.generated_from.seasons[0]} to ${
+        )} minutos para entrar na lista (${int(data.generated_from.n_players)} jogadores elegíveis).`
+      : `Club shows the ${data.season} squad; data covers the ${data.generated_from.seasons[0]} to ${
           data.generated_from.seasons[data.generated_from.seasons.length - 1]
         } seasons. Minimum ${int(
           data.generated_from.min_minutes
         )} minutes to qualify (${int(data.generated_from.n_players)} eligible players).`,
     hubLink: pt
-      ? "Guarda-redes, defesas e criadores: as outras métricas"
-      : "Goalkeepers, defenders and creators: the other metrics",
+      ? "Ver todas as métricas de jogadores"
+      : "See all player metrics",
     hubHint: pt
-      ? "Esta lista mede finalização e mais nada. Cada posição tem a sua própria métrica, na sua própria escala."
-      : "This list measures finishing and nothing else. Each position has its own metric, on its own scale.",
-    moversTitle: pt ? "Ninguém melhorou (nem piorou)" : "Nobody improved (or got worse)",
+      ? "Esta lista mede apenas finalização. Cada posição tem a sua métrica e a sua escala."
+      : "This list measures finishing only. Each position has its own metric and scale.",
+    moversTitle: pt ? "Os dados não mostram evolução entre épocas" : "The data show no change between seasons",
     moversBody: pt
-      ? "O modelo também mediu quanto o talento de cada jogador mudou de época para época. A maior variação encontrada é cerca de cinco vezes menor do que a própria margem de erro: em três épocas de Liga Portugal não há sinal de que alguém tenha mesmo melhorado a finalizar. As boas fases existem — mas são sobretudo sorte na quantidade de golos, não talento novo."
-      : "The model also measured how much each player's skill moved season to season. The largest change found is about five times smaller than its own margin of error: across three Liga Portugal seasons there is no evidence that anyone genuinely got better at finishing. Hot streaks are real — but they are mostly goal-count noise, not new skill.",
+      ? `O modelo também estimou a variação do talento de época para época ao longo de ${data.generated_from.seasons.length} épocas. Mesmo a maior variação medida fica muito abaixo da margem de erro, pelo que não há sinal de que alguém tenha melhorado a finalizar. As boas fases costumam ser variação normal nos golos.`
+      : `The model also estimated how much each player’s skill shifted across ${data.generated_from.seasons.length} seasons. Even the largest measured change sits well inside its margin of error, leaving no evidence that anyone genuinely improved at finishing. Hot streaks are usually normal goal variation.`,
     biggest: pt ? "Maior variação medida" : "Largest measured change",
     vsError: pt ? "margem de erro" : "margin of error",
   };

@@ -119,12 +119,12 @@ export function PlayerRatingsHub({
     interval: intervalLabel(pct),
     noInterval: pt ? "sem intervalo" : "no interval",
     showAll: (n: number) =>
-      pt ? `Ver a lista completa (${n})` : `Show the full list (${n})`,
+      pt ? `Ver todos (${n})` : `Show all (${n})`,
     movement: pt ? "vs golos" : "vs goals",
     newEntry: pt ? "fora da lista de finalização" : "not in the finishing list",
-    playerPage: pt ? "Página do jogador" : "Player page",
+    playerPage: pt ? "Ficha do jogador" : "Player profile",
     openPlayer: (name: string) =>
-      pt ? `Abrir a página de ${name}` : `Open ${name}'s page`,
+      pt ? `Abrir ficha de ${name}` : `Open ${name}’s profile`,
     movedUp: (n: number) =>
       pt
         ? `sobe ${n} ${n === 1 ? "lugar" : "lugares"} face à finalização`
@@ -153,15 +153,14 @@ export function PlayerRatingsHub({
   }, {});
   // "37 avançados, 3 médios" — plural only when it changes the word
   // ("guarda-redes" is already invariant in Portuguese).
-  const posBreakdown = Object.entries(posCounts)
+  const posBreakdown = new Intl.ListFormat(pt ? "pt-PT" : "en-GB", { type: "conjunction" }).format(Object.entries(posCounts)
     .sort((a, b) => b[1] - a[1])
     .map(([code, n]) => {
       const word = ((pt ? positionCodePt[code] : positionCodeEn[code]) ?? code)
         .toLowerCase();
       const plural = n === 1 || word.endsWith("s") ? word : `${word}s`;
       return `${n} ${plural}`;
-    })
-    .join(", ");
+    }));
 
   const goalsRankByPlayer = Object.fromEntries(
     finisherRows.map((p) => [p.player, p.rank]),
@@ -217,7 +216,7 @@ export function PlayerRatingsHub({
     "N train players": ["Jogadores no treino", "Training players"],
     "N unseen players": ["Jogadores não vistos", "Unseen players"],
     "Mean unseen slot share": ["Quota média de posições não vistas", "Mean unseen slot share"],
-    "Logscore team only": ["Log-score só com equipas", "Log-score, teams only"],
+    "Logscore team only": ["Log-score só com equipas", "Teams-only log-score"],
     "Logscore with players": ["Log-score com jogadores", "Log-score with players"],
     "Full": ["Completo", "Full"],
     "Team only": ["Só equipas", "Teams only"],
@@ -265,8 +264,8 @@ export function PlayerRatingsHub({
   const nDef = diagValue("N players");
   const ciPair = ciExcl != null && falsePos != null
     ? pt
-      ? `${tidyValue(ciExcl)}${nDef != null ? ` dos ${int(Number(nDef))}` : ""} intervalos de 90% excluem o zero. A taxa nominal de um intervalo de 90% (um em cada dez fica de fora só por acaso) daria ${int(Math.round(Number(falsePos)))}; com o encolhimento forte deste modelo, essa referência exagera o que o acaso daria, e os ${tidyValue(ciExcl)} também não indicam defesas que se separem dos colegas.`
-      : `${tidyValue(ciExcl)}${nDef != null ? ` of the ${int(Number(nDef))}` : ""} 90% intervals exclude zero. The nominal rate of a 90% interval (one in ten falls outside by chance alone) would give ${int(Math.round(Number(falsePos)))}; with this model's heavy shrinkage that benchmark overstates what chance would give, and the ${tidyValue(ciExcl)} do not point to defenders who separate from their team-mates either.`
+      ? `${tidyValue(ciExcl)}${nDef != null ? ` dos ${int(Number(nDef))}` : ""} intervalos de 90% excluem o zero. Só pela taxa nominal de 10% seriam ${int(Math.round(Number(falsePos)))}, mas o encolhimento forte deste modelo torna essa referência alta demais, e esses ${tidyValue(ciExcl)} continuam sem separar defesas dos colegas.`
+      : `${tidyValue(ciExcl)}${nDef != null ? ` of the ${int(Number(nDef))}` : ""} 90% intervals exclude zero. The nominal 10% rate would give ${int(Math.round(Number(falsePos)))}, though heavy shrinkage makes that benchmark too high, and those ${tidyValue(ciExcl)} still do not separate defenders from their team-mates.`
     : null;
 
   /* ------------------------------------------------------ shared meta block */
@@ -277,8 +276,8 @@ export function PlayerRatingsHub({
     if (m.seasons.length)
       bits.push(
         pt
-          ? `épocas ${m.seasons[0]}–${m.seasons[m.seasons.length - 1]}`
-          : `seasons ${m.seasons[0]}–${m.seasons[m.seasons.length - 1]}`,
+          ? `épocas ${m.seasons[0]} a ${m.seasons[m.seasons.length - 1]}`
+          : `seasons ${m.seasons[0]} to ${m.seasons[m.seasons.length - 1]}`,
       );
     if (m.nObservations !== null)
       bits.push(
@@ -320,13 +319,13 @@ export function PlayerRatingsHub({
     return (
       <Disclosure
         className="mt-2 max-w-3xl"
-        summary={pt ? "Verificações técnicas do ajuste" : "Technical checks on the fit"}
+        summary={pt ? "Verificações do ajuste" : "Fit checks"}
       >
         <p className="text-[11px] leading-relaxed text-stone-500">
           {bits.join(", ")}.{" "}
           {pt
-            ? "Com um r̂ perto de 1 e poucas ou nenhumas divergências, o algoritmo convergiu. Isso não garante que o modelo esteja certo."
-            : "With an r̂ close to 1 and few or no divergences, the algorithm has converged. That does not guarantee the model is right."}
+            ? "Com r̂ perto de 1 e poucas ou nenhumas divergências, o algoritmo convergiu, mas isso não garante que o modelo esteja certo."
+            : "With r̂ close to 1 and few or no divergences, the algorithm converged, though that does not guarantee the model is right."}
         </p>
       </Disclosure>
     );
@@ -370,8 +369,8 @@ export function PlayerRatingsHub({
             className="mt-2"
             summary={
               pt
-                ? "Limites técnicos desta métrica (em inglês)"
-                : "This metric’s technical limits"
+                ? "Notas técnicas (em inglês)"
+                : "Technical notes"
             }
           >
             <ul className="mt-2 space-y-1.5 border-l border-stone-200 pl-3">
@@ -401,14 +400,14 @@ export function PlayerRatingsHub({
     return (
       <div className="mt-6 border-t border-rule pt-4 max-w-3xl">
         <h3 className="text-[13px] font-semibold text-ink mb-1">
-          {pt ? "A distribuição por posição" : "The distribution by position"}
+          {pt ? "Distribuição por posição" : "Distribution by position"}
         </h3>
         <p className="text-[11px] text-stone-500 mb-3 leading-relaxed">
           {pt
-            ? "Se uma posição inteira fica praticamente com o mesmo valor, a métrica não a mede. A tabela inclui todos os jogadores do modelo, também os que não estão na lista acima."
-            : "If a whole position ends up on practically the same value, the metric does not measure it. The table covers every player in the model, including those not listed above."}
+            ? "Quando uma posição inteira cai quase no mesmo valor, a métrica não a mede. Inclui todos os jogadores do modelo, mesmo fora da lista acima."
+            : "When a whole position lands on almost the same value, the metric does not measure it. Covers every player in the model, including those outside the list above."}
         </p>
-        <div className="overflow-x-auto" role="region" tabIndex={0} aria-label={pt ? "A distribuição por posição" : "The distribution by position"}>
+        <div className="overflow-x-auto" role="region" tabIndex={0} aria-label={pt ? "Distribuição por posição" : "Distribution by position"}>
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-stone-300 text-left">
@@ -507,8 +506,8 @@ export function PlayerRatingsHub({
             </p>
             <h1 className="text-3xl sm:text-4xl text-ink mb-4">
               {pt
-                ? "Uma métrica por dimensão"
-                : "One metric per dimension"}
+                ? "Jogadores da Liga Portugal"
+                : "Liga Portugal players"}
             </h1>
           </>
         )}
@@ -517,15 +516,15 @@ export function PlayerRatingsHub({
         {showHeading && (
           <p className="text-base text-stone-600 leading-relaxed mb-4">
             {pt
-              ? "Um guarda-redes e um ponta de lança têm trabalhos diferentes, medidos com dados diferentes. Um número único para os dois diria sobretudo em que posição joga cada um."
-              : "A goalkeeper and a centre-forward do different jobs, measured with different data. A single number for both would mostly tell you what position each one plays."}
+              ? "Cada dimensão do jogo tem a sua métrica e a sua margem, sem nota global."
+              : "Each part of the game has its own metric and margin, with no overall score."}
           </p>
         )}
         {cutoff && (
           <p className="text-sm text-stone-600 leading-relaxed">
             {pt
-              ? `${cutoff}: finalização e contribuição ainda não incluem os jogos de 2026-27. A posse disputada e os guarda-redes dizem as épocas que cobrem em cada secção.`
-              : `${cutoff}: finishing and contribution do not include 2026-27 matches yet. Contested possession and the goalkeeper axes state the seasons they cover in their own sections.`}
+              ? `${cutoff} em finalização e contribuição. Posse disputada e guarda-redes indicam as épocas em cada secção.`
+              : `${cutoff} for finishing and contribution. Contested possession and goalkeepers give their seasons in each section.`}
           </p>
         )}
         <p className="mt-6 border-l-2 border-stone-300 pl-4 py-1 text-xs text-stone-500 leading-relaxed">
@@ -543,18 +542,17 @@ export function PlayerRatingsHub({
           </h2>
           <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
             {pt
-              ? "Golos por 90 minutos acima de um jogador de nível de substituição (SAR, do inglês skill above replacement), depois de descontar minutos, adversário e fator casa. Os golos de cada jogo contam até um limite, para que uma tarde de quatro golos não pese demais."
-              : "Goals per 90 minutes above a replacement-level player (SAR, skill above replacement), after adjusting for minutes, opponent and home advantage. Each match’s goals count up to a limit, so that one four-goal afternoon does not weigh too much."}
+              ? "Mede os golos por 90 minutos acima de um jogador de substituição (SAR), descontando minutos, adversário e fator casa. Os golos em cada jogo têm um limite, para que um jogo de quatro golos não pese demais."
+              : "Measures goals per 90 minutes above a replacement-level player (SAR), adjusted for minutes, opponent and home advantage. Goals in a single match are capped so one four-goal game does not weigh too much."}
           </p>
           <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-5 max-w-3xl">
-            <strong className="font-semibold">{pt ? "Ressalva:" : "Caveat:"}</strong>{" "}
             {pt
-              ? `esta é, na prática, uma lista de avançados. Os ${int(
+              ? `Na prática, esta é uma lista de avançados. Os ${int(
                   finisherRows.length,
-                )} nomes publicados são ${posBreakdown}.`
-              : `in practice this is a list of forwards. The ${int(
+                )} jogadores publicados são ${posBreakdown}.`
+              : `In practice this is a list of forwards. The ${int(
                   finisherRows.length,
-                )} published names are ${posBreakdown}.`}
+                )} published players are ${posBreakdown}.`}
           </p>
 
           {/* Every published name, ten in view and the rest behind "Ver a
@@ -594,16 +592,16 @@ export function PlayerRatingsHub({
 
           <p className="text-[11px] text-stone-500 mt-3 leading-relaxed max-w-3xl">
             {pt
-              ? `${int(finisherRows.length)} jogadores publicados, os 10 primeiros à vista. Mínimo de ${int(
+              ? `Estão publicados ${int(finisherRows.length)} jogadores, com um mínimo de ${int(
                   finishers.generated_from.min_minutes,
-                )} minutos; ajustado a ${int(
+                )} minutos. O modelo foi ajustado a ${int(
                   finishers.generated_from.n_observations,
-                )} atuações individuais desde ${finishers.generated_from.seasons[0]}.${cutoff ? ` ${cutoff}.` : ""}`
-              : `${int(finisherRows.length)} players published, the first 10 in view. ${int(
+                )} atuações desde ${finishers.generated_from.seasons[0]}.${cutoff ? ` ${cutoff}.` : ""}`
+              : `${int(finisherRows.length)} players published, with a ${int(
                   finishers.generated_from.min_minutes,
-                )}-minute minimum; fitted on ${int(
+                )}-minute minimum. Fitted on ${int(
                   finishers.generated_from.n_observations,
-                )} individual appearances since ${finishers.generated_from.seasons[0]}.${cutoff ? ` ${cutoff}.` : ""}`}
+                )} appearances since ${finishers.generated_from.seasons[0]}.${cutoff ? ` ${cutoff}.` : ""}`}
           </p>
           <Diagnostics
             maxRhat={finishers.generated_from.max_rhat}
@@ -620,13 +618,13 @@ export function PlayerRatingsHub({
           </h2>
           <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
             {pt
-              ? "A mesma conta da finalização, com golos e assistências juntos. Inclui os médios e os extremos que marcam pouco e criam muito."
-              : "The same sum as for finishing, with goals and assists together. It includes the midfielders and wingers who score little and create a lot."}
+              ? "Faz o mesmo cálculo da finalização, mas junta golos e assistências. Traz para a lista os médios e extremos que criam jogo."
+              : "Uses the same calculation as finishing, counting goals and assists together. It brings in midfielders and wingers who create more than they score."}
           </p>
           <p className="text-xs text-stone-500 mb-5 max-w-3xl leading-relaxed">
             {pt
-              ? `A coluna «vs golos» (em ecrãs largos) mostra quantas posições cada jogador sobe ou desce face à lista de finalização acima; «—» quer dizer que não está nessa lista.`
-              : `The “vs goals” column (on wide screens) shows how many places each player moves against the finishing list above; “—” means he is not on it.`}
+              ? "Em ecrãs largos, a coluna «vs golos» mostra quantos lugares cada jogador sobe ou desce face à finalização; um traço indica quem não entrou nessa lista."
+              : "On wide screens, “vs goals” shows how many places each player moves against finishing; a dash means they are not on that list."}
           </p>
           <PlayerRatingList
             entries={withPublishedGoalsRanks(contrib.players, goalsRankByPlayer)}
@@ -670,8 +668,8 @@ export function PlayerRatingsHub({
             through={cutoff}
             caveat={
               pt
-                ? "Estimativa bayesiana com encolhimento: poucos minutos puxam o valor para o nível de substituição e alargam o intervalo."
-                : "Bayesian estimate with shrinkage: few minutes pull the value toward replacement level and widen the interval."
+                ? "Com poucos minutos, o encolhimento bayesiano puxa a estimativa para o nível de substituição e alarga a margem."
+                : "With few minutes, Bayesian shrinkage pulls the estimate towards replacement level and widens the margin."
             }
           />
 
@@ -680,8 +678,8 @@ export function PlayerRatingsHub({
           {contrib.positional.length > 0 && (
             <p className="text-[11px] text-stone-500 mt-3 max-w-3xl leading-relaxed">
               {pt
-                ? "Com as assistências, os médios passam a distinguir-se uns dos outros. Os defesas distinguem-se pouco e os guarda-redes ficam quase todos no mesmo valor, porque não marcam nem assistem. Por isso têm secções próprias."
-                : "With assists, midfielders can be told apart from one another. Defenders hardly can, and goalkeepers sit almost all on the same value, because they neither score nor assist. That is why they have sections of their own."}
+                ? "As assistências permitem distinguir os médios. Os defesas separam-se pouco e os guarda-redes ficam quase todos no mesmo valor, porque não marcam nem assistem."
+                : "Assists separate midfielders. Defenders barely separate, and goalkeepers sit on almost the same value because they neither score nor assist."}
             </p>
           )}
         </section>
@@ -709,13 +707,13 @@ export function PlayerRatingsHub({
           </h2>
           <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
             {pt
-              ? "Golos evitados face ao esperado. Cada remate à baliza tem um xGOT: a probabilidade de acabar em golo, dado o sítio exato para onde foi. A soma dos xGOT menos os golos sofridos dá os golos que o guarda-redes evitou."
-              : "Goals prevented against expectation. Every shot on target has an xGOT: the probability that it ends in a goal, given exactly where it was placed. The sum of the xGOT minus the goals conceded gives the goals the keeper prevented."}
+              ? "Mede os golos evitados face ao esperado. Cada remate à baliza tem um xGOT, a probabilidade de dar golo consoante a colocação. A soma do xGOT menos os golos sofridos mostra o que o guarda-redes evitou."
+              : "Measures goals prevented against expectation. Every shot on target carries an xGOT, the probability of a goal given its placement. Total xGOT minus goals conceded gives what the keeper prevented."}
           </p>
           <p className="text-xs text-stone-500 mb-4 max-w-3xl leading-relaxed">
             {pt
-              ? "Uma época são poucas centenas de remates, e a soma simples varia muito por acaso. Por isso o modelo aproxima cada guarda-redes da média, sobretudo quem enfrentou poucos remates, e publica o intervalo."
-              : "A season is a few hundred shots, and the simple sum varies a lot by chance. So the model moves each keeper towards the average, above all those who faced few shots, and publishes the interval."}
+              ? "Numa época há poucas centenas de remates e a soma bruta oscila muito por acaso. O modelo aproxima cada guarda-redes da média, sobretudo quem enfrentou menos remates."
+              : "A season brings a few hundred shots and the raw total swings with luck, so the model pulls each keeper towards the average, especially those who faced fewer shots."}
           </p>
 
           {/* The null result, as the headline rather than a footnote: when no
@@ -730,8 +728,8 @@ export function PlayerRatingsHub({
               </h3>
               <p className="text-xs text-amber-800 leading-relaxed">
                 {pt
-                  ? `Nos ${int(gk.players.length)} guarda-redes analisados, o intervalo inclui sempre a média da Liga: com pouco mais de uma época de remates, não podemos dizer que algum seja melhor ou pior. A ordem abaixo mostra quem parou mais do que era esperado.`
-                  : `For all ${int(gk.players.length)} goalkeepers analysed, the interval includes the league average: with little more than one season of shots, we cannot say that any of them is better or worse. The order below shows who stopped more than expected.`}
+                  ? `Em todos os ${int(gk.players.length)} guarda-redes analisados, o intervalo inclui a média da Liga. Com pouco mais de uma época de remates não dá para dizer quem está acima ou abaixo; a ordem mostra apenas quem defendeu mais do que o esperado.`
+                  : `For all ${int(gk.players.length)} goalkeepers analysed, the interval includes the league average. With just over one season of shots we cannot tell who is better or worse; the order only shows who stopped more than expected.`}
               </p>
             </div>
           )}
@@ -784,8 +782,8 @@ export function PlayerRatingsHub({
             block={gk}
             caveat={
               pt
-                ? "Os mapas de remates só existem desde 2025-26. Com pouco mais de uma época de dados, os intervalos são largos."
-                : "Shot maps only exist since 2025-26. With little more than one season of data, the intervals are wide."
+                ? "Os mapas de remates só existem desde 2025-26, pelo que os intervalos continuam largos."
+                : "Shot maps only start in 2025-26, so the intervals remain wide."
             }
           />
           <PositionalTable rows={gk.positional} />
@@ -803,14 +801,13 @@ export function PlayerRatingsHub({
             <>
               <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
                 {pt
-                  ? "Golos sofridos pela equipa com e sem cada jogador em campo. Os desarmes não contam: um defesa com muitos cortes pode só estar sob pressão constante."
-                  : "Goals conceded by the team with and without each player on the pitch. Tackles do not count: a defender making many clearances may just be under constant pressure."}
+                  ? "Mede os golos sofridos pela equipa com e sem cada jogador em campo. Os desarmes não entram, porque um defesa com muitos cortes pode estar apenas sob pressão constante."
+                  : "Measures goals conceded by the team with and without each player on the pitch. Tackles are left out, since a defender making many clearances may simply be under constant pressure."}
               </p>
               <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-5 max-w-3xl">
-                <strong className="font-semibold">{pt ? "Ressalva:" : "Caveat:"}</strong>{" "}
                 {pt
-                  ? "lê os intervalos antes dos valores. Colegas que jogam sempre juntos são difíceis de separar e, em 34 jornadas, os intervalos são largos. As diferenças pequenas não querem dizer nada."
-                  : "read the intervals before the values. Team-mates who always play together are hard to tell apart and, over 34 matches, the intervals are wide. Small differences mean nothing."}
+                  ? "Olha primeiro para o intervalo. Colegas que jogam sempre juntos são difíceis de separar em 34 jornadas, pelo que diferenças pequenas não têm significado."
+                  : "Read the interval first. Team-mates who always play together are hard to separate over 34 matchdays, so small differences mean nothing."}
               </p>
 
               <PlayerRatingList
@@ -846,22 +843,17 @@ export function PlayerRatingsHub({
             <>
               <p className="text-sm text-stone-600 mb-3 max-w-3xl leading-relaxed">
                 {pt
-                  ? "Não publicamos um ranking de defesas, porque os dados da Liga não chegam para o fazer."
-                  : "We do not publish a ranking of defenders, because the league’s data are not enough to make one."}
+                  ? "Não há ranking de defesas. O modelo tentou medir quanto cada jogador reduz os golos sofridos pela equipa, comparando jogos com e sem ele em campo, mas os centrais jogam quase sempre com o mesmo parceiro e 34 jornadas não chegam para os separar."
+                  : "No defender ranking is published. The model tried to estimate how much each player cuts the goals his team concedes by comparing matches with and without him on the pitch, but centre-backs almost always play with the same partner and 34 matchdays are not enough to tell them apart."}
               </p>
               <p className="text-sm text-stone-500 mb-3 max-w-3xl leading-relaxed">
                 {pt
-                  ? "O modelo tentou estimar quanto cada defesa reduz os golos sofridos pela equipa, comparando os jogos com e sem ele em campo. Mas os centrais jogam quase sempre com o mesmo parceiro, e em 34 jornadas não há jogos que cheguem para distinguir um do outro."
-                  : "The model tried to estimate how much each defender reduces the goals his team concedes, comparing matches with and without him on the pitch. But centre-backs almost always play with the same partner, and 34 matchdays are not enough to tell one from the other."}
-              </p>
-              <p className="text-sm text-stone-500 mb-3 max-w-3xl leading-relaxed">
-                {pt
-                  ? `O modelo acaba por medir a defesa do clube, repartida por quem estava em campo. Dos ${
-                      def.meta.nPlayers !== null ? int(def.meta.nPlayers) : "milhares de"
-                    } jogadores estimados, nenhum passou o critério que fixámos antes de ver os resultados.`
-                  : `The model ends up measuring the club’s defence, shared out among whoever was on the pitch. Of the ${
-                      def.meta.nPlayers !== null ? int(def.meta.nPlayers) : "thousands of"
-                    } players estimated, none passed the criterion we set before seeing the results.`}
+                  ? `O resultado acaba por refletir a defesa do clube, repartida por quem esteve em campo. Dos ${
+                      def.meta.nPlayers !== null ? int(def.meta.nPlayers) : "vários"
+                    } jogadores estimados, nenhum passou o critério fixado antes de ver os resultados.`
+                  : `The model ends up measuring the club’s defence, shared across whoever was on the pitch. Of the ${
+                      def.meta.nPlayers !== null ? int(def.meta.nPlayers) : "many"
+                    } players estimated, none passed the criterion set before seeing the results.`}
               </p>
 
               {defNumbers.length > 0 && (
@@ -896,7 +888,7 @@ export function PlayerRatingsHub({
               {defTechnical.length > 0 && (
                 <Disclosure
                   className="mt-2 max-w-3xl"
-                  summary={pt ? "Verificações técnicas do ajuste" : "Technical checks on the fit"}
+                  summary={pt ? "Verificações do ajuste" : "Fit checks"}
                 >
                   {/* The fit's convergence, here rather than in a second
                       disclosure of the same name under the footnote. */}
@@ -939,30 +931,32 @@ export function PlayerRatingsHub({
       <section className="border-t border-rule pt-6 max-w-3xl">
         <p className="text-xs text-stone-500 leading-relaxed">
           {pt
-            ? "Cada métrica tem a sua escala: um 0,20 de finalização e um 0,20 de guarda-redes não são a mesma coisa. Não somes nem compares valores de secções diferentes."
-            : "Each metric has its own scale: a 0.20 in finishing and a 0.20 in goalkeeping are not the same thing. Do not add or compare values from different sections."}
+            ? "Cada secção tem a sua escala. Um +0,20 em finalização e um +0,20 num guarda-redes não são comparáveis, e os valores não se somam."
+            : "Each section uses its own scale. A +0.20 in finishing and a +0.20 for a goalkeeper are not comparable, and values cannot be added together."}
         </p>
-        <Link
-          href={methodologyHref}
-          locale={locale}
-          className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-stone-600 hover:text-stone-900 underline underline-offset-2"
-        >
-          {pt ? "Como medimos os jogadores" : "How we measure players"}
-          <ArrowRight aria-hidden="true" className="w-3 h-3" />
-        </Link>
+        {showHeading && (
+          <Link
+            href={methodologyHref}
+            locale={locale}
+            className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-stone-600 hover:text-stone-900 underline underline-offset-2"
+          >
+            {pt ? "Como medimos os jogadores" : "How we measure players"}
+            <ArrowRight aria-hidden="true" className="w-3 h-3" />
+          </Link>
+        )}
 
         {/* The correction history, dated and out of the way (audit CL-M2):
             a reader who chose "Jogadores" came for players, not for the
             story of a past mistake. */}
         <Disclosure
           className="mt-6 border-t border-rule text-sm"
-          summary={pt ? "O que mudou nesta página (12 de agosto de 2026)" : "What changed on this page (12 August 2026)"}
+          summary={pt ? "O que mudou em 12 de agosto de 2026" : "What changed on 12 August 2026"}
         >
           <div className="space-y-3 pb-4 text-stone-600 leading-relaxed">
             <p>
               {pt
-                ? "Até 12 de agosto de 2026 publicávamos um só ranking de jogadores, com os golos por 90 minutos acima de um substituto, como se valesse para a Liga inteira. Só media finalização: todos os guarda-redes tinham exatamente o mesmo valor. Desde então cada dimensão tem a sua métrica, com a sua escala, o seu intervalo e a sua amostra."
-                : "Until 12 August 2026 we published a single player ranking, goals per 90 minutes above a replacement player, as if it held for the whole league. It only measured finishing: every goalkeeper had exactly the same value. Since then each dimension has its own metric, with its own scale, interval and sample."}
+                ? "Até 12 de agosto de 2026 havia um só ranking de jogadores, baseado em golos por 90 minutos acima de um substituto, que colocava todos os guarda-redes exatamente no mesmo valor. Desde essa data, cada dimensão tem a sua métrica, escala, intervalo e amostra."
+                : "Until 12 August 2026 there was a single player ranking based on goals per 90 minutes above replacement, which put every goalkeeper on the exact same value. Since then, each dimension has its own metric, scale, interval and sample."}
             </p>
           </div>
         </Disclosure>
