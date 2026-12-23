@@ -4,7 +4,7 @@
  * waits, closed once it went out or was dropped) and the clock, what to draft,
  * redraft, drop and post. scripts/social.mts does the reading and the writing.
  */
-import { inWindow, lisbonClock, nextSlot, PER_DAY, SETTLE_MS, SPACING_MS } from './schedule';
+import { canPublishAt, lisbonClock, nextSlot, PER_DAY, SETTLE_MS, SPACING_MS } from './schedule';
 import type { SocialPost } from './post';
 
 /**
@@ -128,7 +128,7 @@ export function plan({ candidates, ledger, now, mode, evaluated }: {
     const postedToday = posted.filter(t => lisbonClock(t).day === today).length;
     const reason = !allowed ? (entry.hold ? 'on hold' : 'waiting for approval')
       : publishing ? 'one post per run'
-        : !inWindow(now) ? 'outside posting hours'
+        : !canPublishAt(now, entry.postAt!) ? 'outside posting hours'
           : posted.some(t => now - t < SPACING_MS) ? 'too soon after the last post'
             : postedToday >= PER_DAY ? 'daily limit reached'
               : null;

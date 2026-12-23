@@ -94,8 +94,11 @@ describe('the scheduler', () => {
     const a = candidate(post('a'));
     const b = candidate(post('b'));
     const due = (id: string, hash: string, n: number) => entry(id, { number: n, hash, postAt: at('2026-12-24T09:00:00Z'), expiresAt: at('2026-12-27T15:30:00Z') });
-    const late = plan({ candidates: [a], ledger: [due('a', a.hash, 1)], now: at('2026-12-24T22:30:00Z'), mode: 'veto', evaluated: everything });
+    const late = plan({ candidates: [a], ledger: [due('a', a.hash, 1)], now: at('2026-12-24T23:30:00Z'), mode: 'veto', evaluated: everything });
     expect(late[0]).toMatchObject({ type: 'wait', reason: 'outside posting hours' });
+    // A 21:30 slot is first seen by the 22:17 run, and still goes out.
+    const evening = entry('a', { hash: a.hash, postAt: at('2026-12-24T21:30:00Z'), expiresAt: at('2026-12-27T15:30:00Z') });
+    expect(plan({ candidates: [a], ledger: [evening], now: at('2026-12-24T22:17:00Z'), mode: 'veto', evaluated: everything })[0]).toMatchObject({ type: 'publish' });
     const posted = entry('z', { open: false, outcome: 'posted', postedAt: at('2026-12-24T08:00:00Z') });
     const soon = plan({ candidates: [a], ledger: [due('a', a.hash, 1), posted], now: at('2026-12-24T09:30:00Z'), mode: 'veto', evaluated: everything });
     expect(soon[0]).toMatchObject({ type: 'wait', reason: 'too soon after the last post' });

@@ -252,10 +252,11 @@ async function closeEntry(entry: LedgerEntry, why: string) {
  * went out to, and the ones a run started posting to without recording how it ended.
  */
 async function networkRecord(issueNumber: number): Promise<{ done: Set<string>; unknown: Set<string> }> {
-  const comments: Array<{ body?: string }> = [];
+  const comments: Array<{ body?: string; user?: { login: string } | null }> = [];
   for (let page = 1; page <= 10; page++) {
-    const batch = await github('GET', `/issues/${issueNumber}/comments?per_page=100&page=${page}`) as Array<{ body?: string }>;
-    comments.push(...batch);
+    const batch = await github('GET', `/issues/${issueNumber}/comments?per_page=100&page=${page}`) as typeof comments;
+    // Only this workflow's own comments count.
+    comments.push(...batch.filter(c => c.user?.login === BOT));
     if (batch.length < 100) break;
   }
   const done = new Set<string>();
@@ -325,7 +326,7 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
 
 const CLOSE_WHY: Record<string, string> = {
   expired: 'Dropped: the time when this post was news has passed.',
-  superseded: 'Dropped: the data no longer make this post (a newer forecast or estimate replaced it, or the live site changed). A newer draft follows if one is due.',
+  superseded: 'Dropped: the data no longer make this post (a newer forecast or estimate replaced it). Whatever the new data make is drafted as a new post, under its own name.',
   legacy: 'Dropped: drafts are now scheduled per round and per poll (scripts/social.mts), not per forecast file. This draft was made after the first game of its round, so its figures went out of date within the weekend.',
   'no-slot': 'Dropped: the figures changed and no posting slot was left before the post stopped being timely.',
 };

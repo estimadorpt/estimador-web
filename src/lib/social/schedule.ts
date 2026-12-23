@@ -53,6 +53,22 @@ export function inWindow(ms: number): boolean {
 }
 
 /**
+ * How late after the last slot of the day a due post may still go out: the
+ * runs are hourly (and GitHub starts them late), so a 21:30 slot is first
+ * seen at 22:17 or later.
+ */
+export const PUBLISH_GRACE_MS = HOUR;
+
+/** Whether a post due at `postAt` may go out at `now`: in posting hours, or within the grace after them on its own day. */
+export function canPublishAt(now: number, postAt: number): boolean {
+  if (inWindow(now)) return true;
+  const clock = lisbonClock(now);
+  return clock.day === lisbonClock(postAt).day
+    && clock.minutes > WINDOW.endMinutes
+    && clock.minutes <= WINDOW.endMinutes + PUBLISH_GRACE_MS / 60_000;
+}
+
+/**
  * The first slot at or after `earliest` that is inside the posting hours, at
  * least SPACING_MS from every taken slot (posts made and posts scheduled) and
  * on a day with fewer than PER_DAY of them. Null when none is free before
