@@ -185,6 +185,9 @@ describe('the Liga posts', () => {
     // ... unless what is left of it was postponed.
     const postponed = [{ home: 'A', away: 'B', matchday: latest.matchday, postponed: true, kickoff: null }] as unknown as UpcomingFixture[];
     expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: postponed })?.paragraphs[1].text).toContain('Foi adiado um jogo.');
+    const twoLeft = { ...latest, matches_remaining: [{ home: 'A', away: 'B', matchday: latest.matchday }, { home: 'C', away: 'D', matchday: latest.matchday }] } as unknown as LigaPrediction;
+    const bothPostponed = [...postponed, { home: 'C', away: 'D', matchday: latest.matchday, postponed: true, kickoff: null }] as unknown as UpcomingFixture[];
+    expect(afterRoundPost({ prediction: twoLeft, previous: null, upcoming: bothPostponed })?.paragraphs[1].text).toMatch(/ Foram adiados 2 jogos\.$/);
   });
 
   it('say how the race moved, in the shares the card prints', () => {
@@ -212,6 +215,8 @@ describe('a duel preview', () => {
       VOICE(fitTo('x', p));
       expect(p.paragraphs[0].text).toMatch(/^(O|A) .+ tem \d.* de (hipóteses de título|risco de despromoção) se ganhar, .* se empatar e .* se perder\./);
       expect(p.paragraphs[1].text).toMatch(/^(O|A) .+ recebe (o|a) .+ hoje às \d\d:\d\d\.$/);
+      if (p.paragraphs[2]) expect(p.paragraphs[2].text).toMatch(/^O modelo dá \S+ (ao|à) .+, \S+ ao empate e \S+ (ao|à) .+\.$/);
+      expect(p.alt).toMatch(/^O gráfico do estimador\.pt mostra (as hipóteses de título|o risco de despromoção) (do|da) .+ e (do|da) .+ para cada resultado do jogo\.$/);
     }
   });
 });
@@ -249,6 +254,19 @@ describe('the nowcast post', async () => {
       const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: poll.fieldwork_end } }, overview, handled, outletOf });
       if (one) expect(xLength(fitTo('x', one))).toBeLessThanOrEqual(280);
     }
+  });
+
+  it('names three or more new polls together and gives the seats with their articles', () => {
+    const handled = new Set(['nothing posted yet|1900-01-01']);
+    const fresh = newPolls(nowcast.file, handled);
+    const p = nowcastPost({ file: nowcast.file, overview, handled, outletOf })!;
+    const texts = p.paragraphs.map(q => q.text);
+    if (fresh.length >= 3) expect(texts[1]).toMatch(new RegExp(`^Entraram na estimativa ${fresh.length} novas sondagens, (da|do) `));
+    const seats = texts.find(t => t.startsWith('A estimativa dá '))!;
+    const [a, b, c] = overview.rows;
+    const to = (party: string) => `${['AD', 'IL', 'CDU'].includes(party) ? 'à' : 'ao'} ${party === 'CH' ? 'Chega' : party === 'L' ? 'Livre' : party}`;
+    expect(seats).toBe(`A estimativa dá ${a.seats} deputados ${to(a.party)}, ${b.seats} ${to(b.party)} e ${c.seats} ${to(c.party)}.`);
+    expect(p.alt.startsWith(`${overview.title}. O gráfico da estimativa de `)).toBe(true);
   });
 
   it('prints a poll as published', () => {

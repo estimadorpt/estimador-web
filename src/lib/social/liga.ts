@@ -165,6 +165,7 @@ export function duelPosts({ prediction, upcoming }: { prediction: LigaPrediction
     const time = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
     const [home, away] = [teamDisplayName(fixture.home), teamDisplayName(fixture.away)];
     const paragraphs: Paragraph[] = [
+      // Both stakes are of the race's metric (filtered above), so the second sentence can leave it out.
       { text: stakes.map(s => duelStakeSentence(s, s === stakes[0])).join(' '), drop: null },
       { text: `${capitalise(teamWithArticle(fixture.home))} recebe ${teamWithArticle(fixture.away)} hoje às ${time}.`, drop: 2 },
     ];
