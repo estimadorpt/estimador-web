@@ -424,8 +424,8 @@ export default async function SeasonReviewPage({
             </div>
             <ReportCard data={review} locale={locale} reconstructed={reconstructed} />
 
-            <div className="mt-8 border-l border-ink pl-3 max-w-3xl">
-              <h3 className="text-sm font-bold text-stone-500 mb-2">
+            <div className="mt-8 max-w-3xl">
+              <h3 className="text-lg text-ink mb-2">
                 {c.wrongTitle}
               </h3>
               <div className="text-sm text-stone-600 leading-relaxed space-y-3">
@@ -474,8 +474,8 @@ export default async function SeasonReviewPage({
         )}
 
         {/* Small print */}
-        <section className="pt-8 border-t border-stone-200">
-          <h2 className="text-sm font-bold text-stone-500 mb-3">
+        <section className="border-t border-ink pt-3">
+          <h2 className="text-xl text-ink mb-3">
             {c.creditsTitle}
           </h2>
           <p className="text-sm text-stone-500 leading-relaxed max-w-3xl">

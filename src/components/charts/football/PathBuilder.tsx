@@ -246,7 +246,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           <span className="text-right">{FrameWord}</span>
         </div>
 
-        <ol className="divide-y divide-line">
+        <ol className="divide-y divide-rule">
           {firstIdx.map((_, k) => row(ordered[k], k))}
         </ol>
 
@@ -257,7 +257,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
               ? `Mais ${restIdx.length} jogos até à jornada ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} ${nRestPicked === 1 ? "escolhido" : "escolhidos"})` : ""}`
               : `${restIdx.length} more games to matchday ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} picked)` : ""}`}
           >
-            <ol className="divide-y divide-line">
+            <ol className="divide-y divide-rule">
               {restIdx.map((_, k) => row(ordered[firstIdx.length + k], firstIdx.length + k))}
             </ol>
           </Disclosure>

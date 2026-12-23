@@ -456,7 +456,7 @@ export function PlayerProfile({
   const positionSection =
     pr && prEntry ? (
       <section className="mb-10">
-        <h2 className="text-xs font-bold text-stone-500 mb-1">
+        <h2 className="section-head text-xl text-ink mb-1">
           {posCopy[pr.kind].title}
         </h2>
         {pr.meta.seasons.length > 0 && (
@@ -578,7 +578,7 @@ export function PlayerProfile({
   /** Shown to keepers and defenders when no position metric is published. */
   const suppressedSection = (
     <section className="mb-10">
-      <h2 className="text-xs font-bold text-stone-500 mb-2">
+      <h2 className="section-head text-xl text-ink mb-2">
         {t.suppressedTitle}
       </h2>
       <p className="text-sm text-stone-600 leading-relaxed max-w-2xl">
@@ -593,7 +593,7 @@ export function PlayerProfile({
         className="mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-ink underline underline-offset-4 hover:text-ink-dark"
       >
         {t.hub}
-        <ArrowRight aria-hidden="true" className="w-3 h-3" />
+        <ArrowRight aria-hidden="true" className="w-4 h-4" />
       </Link>
     </section>
   );
@@ -657,7 +657,7 @@ export function PlayerProfile({
       {/* The goals-only metric — suppressed where it is degenerate */}
       {showGoalsSar && (
       <section className="mb-10">
-        <h2 className="text-xs font-bold text-stone-500 mb-1">
+        <h2 className="section-head text-xl text-ink mb-1">
           {t.metricTitle}
         </h2>
         {cutoffLabel && (
@@ -723,7 +723,7 @@ export function PlayerProfile({
 
       {/* Raw record. The two derived columns are goals-model outputs, so they
           go with it when it is suppressed. */}
-      <section className="mb-10 border-t border-stone-200 pt-5">
+      <section className="mb-10 border-t border-rule pt-5">
       {cutoffLabel && (
         <p className="mb-3 text-xs text-stone-500">
           {pt
@@ -773,7 +773,7 @@ export function PlayerProfile({
 
       {/* Trajectory — the flat skill line next to the noisy goal counts */}
       {seasons.length > 0 && (
-        <section className="mb-10 border-t border-stone-200 pt-5">
+        <section className="mb-10 border-t border-rule pt-5">
           <h2 className="text-xl mb-1">{t.trajTitle}</h2>
           <p className="text-sm text-stone-500 mb-4 max-w-2xl leading-relaxed">
             {t.trajBody}
@@ -782,7 +782,7 @@ export function PlayerProfile({
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t.trajTitle}>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-stone-300 text-left">
+                <tr className="border-b border-rule text-left">
                   <th className="py-2 pr-3 font-semibold text-xs text-graphite">
                     {t.season}
                   </th>
@@ -810,7 +810,7 @@ export function PlayerProfile({
                   const v = s.sar_season;
                   const sd = s.sar_season_sd ?? 0;
                   return (
-                    <tr key={s.season} className="border-b border-stone-100">
+                    <tr key={s.season} className="border-b border-grid">
                       <td className="whitespace-nowrap py-2 pr-3 tabular-nums font-semibold text-stone-800">
                         {s.season}
                       </td>
@@ -885,7 +885,7 @@ export function PlayerProfile({
 
       {/* Recent appearances */}
       {recent.length > 0 && (
-        <section className="mb-10 border-t border-stone-200 pt-5">
+        <section className="mb-10 border-t border-rule pt-5">
           <h2 className="text-xl mb-1">{t.recentTitle}</h2>
           {cutoffLabel && (
             <p className="text-xs text-stone-500 mb-3">{cutoffLabel}</p>
@@ -893,14 +893,14 @@ export function PlayerProfile({
           {/* Headed columns, the venue as a badge outside the name's
               truncation, minutes on one line (audit UXD2-18, UXM2V-03). */}
           <div className="max-w-3xl">
-            <div aria-hidden="true" className="flex items-center gap-3 border-b border-stone-200 pb-1 text-xs font-semibold text-graphite">
+            <div aria-hidden="true" className="flex items-center gap-3 border-b border-rule pb-1 text-xs font-semibold text-graphite">
               <span className="w-12 flex-shrink-0 sm:w-24">{pt ? "Data" : "Date"}</span>
               <span className="min-w-0 flex-1">{pt ? "Adversário" : "Opponent"}</span>
               <span className="w-[5.25rem] flex-shrink-0 text-right">{t.minutes}</span>
               <span className="w-10 flex-shrink-0 text-right">{t.goals}</span>
               <span className="hidden w-24 flex-shrink-0 text-right sm:inline">{pt ? "Nota (fonte)" : "Rating (source)"}</span>
             </div>
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-grid">
               {recent.map((m, i) => (
                 <Fragment key={`${m.season}-${m.matchday}-${i}`}>
                 {/* A season row whenever the list crosses into another season,
@@ -957,14 +957,14 @@ export function PlayerProfile({
       )}
 
       {/* Neighbours in the ranking + club page */}
-      <section className="border-t border-stone-200 pt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+      <section className="border-t border-rule pt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
         <Link
           href="/desporto/liga/jogadores"
           locale={locale}
           className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
         >
           {t.hub}
-          <ArrowRight className="w-3 h-3" />
+          <ArrowRight className="w-4 h-4" />
         </Link>
         {prev && (
           <Link
@@ -972,7 +972,7 @@ export function PlayerProfile({
             locale={locale}
             className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
           >
-            <ArrowLeft className="w-3 h-3" />
+            <ArrowLeft className="w-4 h-4" />
             {t.prev}: {prev.player} (#{prev.rank})
           </Link>
         )}
@@ -983,7 +983,7 @@ export function PlayerProfile({
             className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
           >
             {t.next}: {next.player} (#{next.rank})
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         )}
         {teamSlug && clubInLeague && (
@@ -993,7 +993,7 @@ export function PlayerProfile({
             className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
           >
             {t.teamPage}: {teamDisplayName(player.team)}
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         )}
       </section>

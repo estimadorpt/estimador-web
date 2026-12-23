@@ -30,7 +30,7 @@ export function HowToPlay({ locale }: { locale: Locale }) {
       className="group border-y border-rule"
     >
       {/* The site's disclosure look (UXD2-26): a left chevron that turns, a 44px row; its own element because the page closes it after a guess. */}
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
         <span className="min-w-0">
           <span className="text-base font-semibold text-ink">{t.howTitle}</span>{' '}

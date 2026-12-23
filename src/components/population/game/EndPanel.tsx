@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, RotateCcw, Share2 } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { BRAND } from '@/lib/brand';
@@ -86,7 +86,7 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Action onClick={onShare}>
-              {shareState === 'copied' ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />}
+              {shareState === 'copied' && <Check aria-hidden="true" className="h-4 w-4" />}
               {shareState === 'copied' ? t.copied : t.share}
             </Action>
             <ParishLink code={answer.code} locale={locale} className={SECONDARY}>
@@ -95,7 +95,6 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
             </ParishLink>
             {onReplay && (
               <Action variant="text" onClick={onReplay}>
-                <RotateCcw aria-hidden="true" className="h-4 w-4" />
                 {t.replay}
               </Action>
             )}

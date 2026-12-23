@@ -373,7 +373,7 @@ export function PlayerRatingsHub({
                 : "Technical notes"
             }
           >
-            <ul className="mt-2 space-y-1.5 border-l border-stone-200 pl-3">
+            <ul className="mt-2 space-y-1.5 border-l border-rule pl-3">
               {block.meta.caveats.map((c, i) => (
                 <li key={i} className="text-xs text-stone-500 leading-relaxed">
                   {c}
@@ -410,7 +410,7 @@ export function PlayerRatingsHub({
         <div className="overflow-x-auto" role="region" tabIndex={0} aria-label={pt ? "Distribuição por posição" : "Distribution by position"}>
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-stone-300 text-left">
+            <tr className="border-b border-rule text-left">
               <th className="py-1.5 pr-2 sm:pr-3 font-semibold text-xs text-graphite">
                 {pt ? "Posição" : "Position"}
               </th>
@@ -433,7 +433,7 @@ export function PlayerRatingsHub({
             {rows.map((r) => {
               const flat = degenerate(r);
               return (
-                <tr key={r.position} className="border-b border-stone-100">
+                <tr key={r.position} className="border-b border-grid">
                   <td
                     className={`py-1.5 pr-2 sm:pr-3 font-semibold ${
                       flat ? "text-ink" : "text-stone-800"
@@ -536,7 +536,7 @@ export function PlayerRatingsHub({
       {/* ------------------------------------------------------- 1. finishers */}
       {finisherRows.length > 0 && finishers && (
         // The first section needs no rule of its own under the page's hero.
-        <section className="mb-12 border-t border-rule pt-8 first:border-t-0 first:pt-0">
+        <section className="mb-12">
           <h2 className="section-head text-xl mb-1">
             {pt ? "Finalização" : "Finishing"}
           </h2>
@@ -612,7 +612,7 @@ export function PlayerRatingsHub({
 
       {/* ----------------------------------------------------- 2. contribution */}
       {contrib && contrib.players.length > 0 && (
-        <section className="mb-12 border-t border-rule pt-8">
+        <section className="mb-12">
           <h2 className="section-head text-xl mb-1">
             {pt ? "Contribuição ofensiva" : "Attacking contribution"}
           </h2>
@@ -701,7 +701,7 @@ export function PlayerRatingsHub({
           Superseded by the three-axis section above when its feed exists —
           rendering both would present two shot-stopping verdicts. */}
       {!gkChannels && gk && gk.players.length > 0 && (
-        <section className="mb-12 border-t border-rule pt-8">
+        <section className="mb-12">
           <h2 className="section-head text-xl mb-1">
             {pt ? "Guarda-redes" : "Goalkeepers"}
           </h2>
@@ -792,7 +792,7 @@ export function PlayerRatingsHub({
 
       {/* -------------------------------------------------------- 4. defenders */}
       {def && (
-        <section className="mb-12 border-t border-rule pt-8">
+        <section className="mb-12">
           <h2 className="section-head text-xl mb-1">
             {pt ? "Defesas" : "Defenders"}
           </h2>
@@ -941,7 +941,7 @@ export function PlayerRatingsHub({
             className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-stone-600 hover:text-stone-900 underline underline-offset-2"
           >
             {pt ? "Como medimos os jogadores" : "How we measure players"}
-            <ArrowRight aria-hidden="true" className="w-3 h-3" />
+            <ArrowRight aria-hidden="true" className="w-4 h-4" />
           </Link>
         )}
 

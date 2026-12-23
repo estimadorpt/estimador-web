@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
-import { Rss } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 
 /**
@@ -82,7 +81,6 @@ export async function Subscribe({ variant = 'page', locale }: SubscribeProps) {
             href={`/${locale}/feed.xml`}
             className="inline-flex items-center gap-1.5 font-semibold text-ink underline underline-offset-4 hover:text-ink-dark"
           >
-            <Rss aria-hidden="true" className="h-3.5 w-3.5" />
             {t('rss')}
           </a>
           {ENDPOINT && (

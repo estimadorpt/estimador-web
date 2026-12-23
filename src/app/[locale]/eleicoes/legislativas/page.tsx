@@ -181,7 +181,7 @@ export default async function ParliamentaryArchivePage({
           </div>
         ))}
         {majority != null && (
-          <div className="border-t border-line pt-3 mt-3">
+          <div className="border-t border-rule pt-3 mt-3">
             <div className="flex items-center justify-between font-semibold">
               <span className="text-sm text-ink">{t('forecast.majorityChance')}</span>
               <ProbabilityFigure probability={majority} locale={locale} className="text-lg text-ink tabular-nums" />
@@ -213,7 +213,7 @@ export default async function ParliamentaryArchivePage({
         }
       />
 
-      <nav aria-label={t('presidential.inThisArchive')} className="border-b border-line">
+      <nav aria-label={t('presidential.inThisArchive')} className="border-b border-rule">
         <div className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-sm">
           <a href="#overview" className={`tap-target ${linkClass}`}>{t('presidential.navForecast')}</a>
           <a href="#polling" className={`tap-target ${linkClass}`}>{t('presidential.navUncertainty')}</a>

@@ -105,8 +105,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           </section>
 
           <section aria-labelledby="sondagens-titulo" className="max-w-3xl border-t border-ink pt-3">
-            <h2 id="sondagens-titulo" className="text-lg leading-[27px] text-ink">{trendTitle(changes, prevYear, loc)}</h2>
-            <p className="mt-1 text-sm text-graphite">{pt ? 'Cada ponto é uma sondagem e a linha é a estimativa, semana a semana.' : 'Each dot is a poll and the line is the weekly estimate.'}</p>
+            <h2 id="sondagens-titulo" className="text-xl text-ink">{trendTitle(changes, prevYear, loc)}</h2>
+            <p className="mt-1 text-sm text-graphite">{pt ? 'Cada quadrado é uma sondagem e a linha é a estimativa, semana a semana.' : 'Each square is a poll and the line is the weekly estimate.'}</p>
             <div className="mt-3">
               <PollingChart series={{ dates: file.trend.dates, parties: file.trend.parties }} voteShareLabel={pt ? '% dos votos' : '% of the vote'} band={{ percent: Math.round(file.trend.interval * 100), hdi: false }} showNote={false} polls={dots} endLabels="party" endValues={votes} />
             </div>
@@ -127,7 +127,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           </section>
 
           <section id="metodo" aria-labelledby="metodo-titulo" className="max-w-2xl border-t border-ink pt-3">
-            <h2 id="metodo-titulo" className="text-lg leading-[27px] text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>
+            <h2 id="metodo-titulo" className="text-xl text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>
             <p className="mt-2 text-base leading-[25px] text-ink">
               {pt
                 ? 'O modelo desconta o desvio habitual de cada empresa, inclui o erro comum às sondagens e reparte os 230 deputados pelos 22 círculos, milhares de vezes.'

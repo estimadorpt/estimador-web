@@ -6,7 +6,7 @@ import { formatInteger } from "@/lib/football-format";
 import { useState } from "react";
 import { BandGlyph, IntervalBand } from "@/components/instrument";
 import { Disclosure } from "@/components/viz/Disclosure";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import {
   ligaTeamShortNames,
@@ -215,7 +215,7 @@ export function PlayerRatingList({
                         </span>
                       ) : (
                         <span
-                          className={`text-[11px] font-semibold tabular-nums ${
+                          className={`text-xs font-semibold tabular-nums ${
                             move > 0 ? "text-ink" : "text-stone-500"
                           }`}
                         >
@@ -264,7 +264,7 @@ export function PlayerRatingList({
                     aria-label={labels.openPlayer(e.player)}
                     className="w-11 min-h-11 flex-shrink-0 flex items-center justify-center text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
                   >
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 ) : (
                   <span className="w-11 flex-shrink-0" />
@@ -306,7 +306,7 @@ export function PlayerRatingList({
                       className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-ink-dark"
                     >
                       {labels.playerPage}
-                      <ChevronRight className="w-3 h-3" />
+                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   )}
                 </div>
@@ -321,7 +321,7 @@ export function PlayerRatingList({
         {metricHeader}
       </p>
       {/* Column header */}
-      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-stone-200">
+      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-rule">
         <div className="w-6 flex-shrink-0" />
         <div className="w-24 sm:w-52 flex-shrink-0 text-xs font-semibold text-graphite">
           {labels.player}
@@ -347,7 +347,7 @@ export function PlayerRatingList({
         <div className="w-11 flex-shrink-0" />
       </div>
 
-      <div className="divide-y divide-stone-100">
+      <div className="divide-y divide-grid">
         {entries.slice(0, initialCount).map(renderRow)}
       </div>
 
@@ -364,7 +364,7 @@ export function PlayerRatingList({
       {/* The rest of the list folds into the one show/hide control. */}
       {entries.length > initialCount && (
         <Disclosure className="mt-1" summary={labels.showAll(entries.length)}>
-          <div className="divide-y divide-stone-100 border-t border-stone-100">
+          <div className="divide-y divide-grid border-t border-grid">
             {entries.slice(initialCount).map(renderRow)}
           </div>
         </Disclosure>

@@ -312,7 +312,7 @@ export default async function MatchPage({
       />
 
       {/* Probabilities */}
-      <section className="border-b border-rule">
+      <section>
         <div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-10"><div className="max-w-5xl">
           <MatchProbabilityHero
             home={home}
@@ -350,7 +350,7 @@ export default async function MatchPage({
 
       {/* What each result would do — only before the match */}
       {!isPlayed && (
-      <section className="border-b border-rule">
+      <section>
         <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
           <MatchOutcomeImpact
             home={home}
@@ -374,7 +374,7 @@ export default async function MatchPage({
 
       {/* Form, strength, xPts — today's, so only before the match */}
       {!isPlayed && (
-      <section className="border-b border-rule">
+      <section>
         <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
           <MatchTeamCompare
             home={panelFor(home, "H")}
@@ -391,7 +391,7 @@ export default async function MatchPage({
                   className="text-xs font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1"
                 >
                   {pt ? `Previsão ${teamWithArticle(team, "para")}` : `${teamDisplayName(team)} forecast`}
-                  <ArrowRight aria-hidden="true" className="w-3 h-3" />
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
               ) : null,
             )}
@@ -401,7 +401,7 @@ export default async function MatchPage({
       )}
 
       {isPlayed && (
-        <section className="border-b border-rule">
+        <section>
           <div className="mx-auto w-full max-w-7xl px-4 py-8"><div className="max-w-5xl flex flex-wrap gap-x-6 gap-y-2">
             {[home, away].map(team =>
               ligaTeamSlugs[team] ? (
@@ -412,7 +412,7 @@ export default async function MatchPage({
                   className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4"
                 >
                   {pt ? `O que falta ${teamWithArticle(team, "a")}` : `What ${teamDisplayName(team)} have left`}
-                  <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
               ) : null,
             )}
@@ -422,7 +422,7 @@ export default async function MatchPage({
 
       {/* Squads */}
       {!isPlayed && (injuries || players) && (
-        <section className="border-b border-rule">
+        <section>
           <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
             <MatchSquadNews
               home={squadSide(home, homeColor)}
@@ -445,7 +445,7 @@ export default async function MatchPage({
 
       {/* Other fixtures */}
       {otherFixtures.length > 0 && (
-        <section className="border-b border-rule">
+        <section>
           <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
             {/* Once the round is played the list is what the model gave for
                 it, dated; each game says when it started and was played

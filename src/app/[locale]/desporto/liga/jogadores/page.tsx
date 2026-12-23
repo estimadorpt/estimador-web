@@ -132,7 +132,7 @@ export default async function PlayerRatingsPage({
           locale={locale}
         />
 
-        <div className="mt-10 pt-3 border-t border-stone-200 text-xs flex flex-wrap items-center gap-x-6 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
+        <div className="mt-10 pt-3 border-t border-rule text-xs flex flex-wrap items-center gap-x-6 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
           <Link
             href="/desporto/liga/dados"
             locale={locale}

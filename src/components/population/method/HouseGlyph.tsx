@@ -9,7 +9,7 @@ import { ageBand } from '@/lib/population/method-example';
  * in the same order, as /populacao/miniatura). Children are shorter. The ages
  * are printed under the house, so the colour never carries the age alone.
  *
- * `masked`: ruled out before anything else (a terracotta cross, as the game's
+ * `masked`: ruled out before anything else (a black cross, as the game's
  * crossed-out parishes); `chosen`: kept in the final population (the roof
  * filled with ink, as a chosen box); `faded`: not chosen.
  */
@@ -42,14 +42,14 @@ export function HouseGlyph({ ages, state = 'plain', kind = 'home', scale = 1.2 }
         const top = foot - 20 * tall;
         return (
           <g key={i} opacity={faded ? 0.3 : 1}>
-            <circle cx={x} cy={top + 2.6 * tall} r={2.6 * tall} fill={BRAND.ink} />
+            <rect x={x - 2.3 * tall} y={top + 0.3 * tall} width={4.6 * tall} height={4.6 * tall} fill={BRAND.ink} />
             <rect x={x - 2.8} y={top + 5.6 * tall} width={5.6} height={8.4 * tall} fill={SERIES[band]} />
             <path d={`M${x - 1.4} ${top + 14 * tall} L${x - 2} ${foot} M${x + 1.4} ${top + 14 * tall} L${x + 2} ${foot}`} stroke={BRAND.ink} strokeWidth={1.2} fill="none" />
           </g>
         );
       })}
       {state === 'masked' && (
-        <path d={`M6 ${body - 4} L${w - 6} ${h - 2} M${w - 6} ${body - 4} L6 ${h - 2}`} stroke={BRAND.terracotta} strokeWidth={2} strokeLinecap="square" />
+        <path d={`M6 ${body - 4} L${w - 6} ${h - 2} M${w - 6} ${body - 4} L6 ${h - 2}`} stroke={BRAND.ink} strokeWidth={2} strokeLinecap="square" />
       )}
     </svg>
   );

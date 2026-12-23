@@ -84,7 +84,7 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
       lede={pt ? 'O que publicámos antes das presidenciais de 2026 e das legislativas de 2025, sem alterações.' : 'What we published before Portugal’s 2026 presidential and 2025 parliamentary votes, kept unchanged.'}
     />
     <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
-      <section aria-labelledby="archive-choice-title" className="border-b border-line pb-7">
+      <section aria-labelledby="archive-choice-title" className="border-b border-rule pb-7">
         <h2 id="archive-choice-title" className="section-head text-xl">{pt ? 'Previsões publicadas' : 'Published forecasts'}</h2>
         <div className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
           {entries.map(entry => (
@@ -127,7 +127,7 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
         </div>
       </section>
 
-      <section className="mt-8 max-w-3xl border-t border-line pt-6 text-sm leading-relaxed text-ink-muted">
+      <section className="mt-8 max-w-3xl border-t border-rule pt-6 text-sm leading-relaxed text-ink-muted">
         <p>{pt
           ? 'Não publicámos uma avaliação destas previsões face aos resultados oficiais. No site, só o modelo de futebol tem avaliação publicada.'
           : 'We have not published an evaluation of these forecasts against the official results. Only the football model has a published evaluation.'}</p>

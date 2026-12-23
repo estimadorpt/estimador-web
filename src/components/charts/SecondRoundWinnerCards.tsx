@@ -49,7 +49,7 @@ export function SecondRoundWinnerCards({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12" data-testid="winner-cards">
       {/* Candidate A Card */}
-      <div className="min-w-0 border-t border-line">
+      <div className="min-w-0 border-t border-rule">
         <div className="py-4">
           <h3 className="flex items-center gap-2 text-lg text-ink mb-1">
             <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: candidateA.color }} />
@@ -77,7 +77,7 @@ export function SecondRoundWinnerCards({
       </div>
 
       {/* Candidate B Card */}
-      <div className="min-w-0 border-t border-line">
+      <div className="min-w-0 border-t border-rule">
         <div className="py-4">
           <h3 className="flex items-center gap-2 text-lg text-ink mb-1">
             <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: candidateB.color }} />

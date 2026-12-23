@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowUp } from 'lucide-react';
 import { parishHref } from '@/components/population/ParishLink';
 import { Link } from '@/i18n/routing';
 import { POPULATION_ROUTES } from '@/lib/config/population';
@@ -102,7 +101,6 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
             </div>
             {m.rows.length > 8 && (
               <a href="#concelhos" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-4">
-                <ArrowUp aria-hidden="true" className="h-4 w-4" />
                 {pt ? 'Concelhos' : 'Municipalities'}
               </a>
             )}

@@ -325,7 +325,7 @@ export default async function PresidentialArchivePage({
           meta={<span><RoundSwitch firstRound={firstRoundDateLine} secondRound={secondRoundDateLine} /></span>}
         />
 
-        <nav aria-label={t('presidential.inThisArchive')} className="border-b border-line">
+        <nav aria-label={t('presidential.inThisArchive')} className="border-b border-rule">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
             <SecondRoundToggle
               translations={{
@@ -374,7 +374,7 @@ export default async function PresidentialArchivePage({
           </div>
         </section>
 
-        <section id="evidence" className="border-t border-line">
+        <section id="evidence" className="border-t border-rule">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <div className="max-w-2xl">
               <h2 className="section-head text-xl mb-3">{t('presidential.aboutForecast')}</h2>

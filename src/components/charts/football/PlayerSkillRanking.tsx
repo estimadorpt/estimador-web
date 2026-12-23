@@ -5,7 +5,7 @@ import { formatInteger } from "@/lib/football-format";
 import { PLAYER_MARKS } from "@/components/charts/football/player-marks";
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import {
   ligaTeamShortNames,
@@ -190,13 +190,13 @@ export function PlayerSkillRanking({
           className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-ink-dark"
         >
           {t.hubLink}
-          <ChevronRight className="w-3 h-3" />
+          <ArrowRight className="w-4 h-4" />
         </Link>
         <p className="text-xs text-stone-500 mt-1 leading-relaxed">{t.hubHint}</p>
       </div>
 
       {/* Column header */}
-      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-stone-200">
+      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-rule">
         <div className="w-6 flex-shrink-0" />
         <div className="w-32 sm:w-52 flex-shrink-0 text-xs font-semibold text-graphite">
           {pt ? "Jogador" : "Player"}
@@ -219,12 +219,12 @@ export function PlayerSkillRanking({
 
       {hasPages && (
         <div className="flex items-center gap-1.5 mb-1 mt-1">
-          <ChevronRight className="w-3 h-3 text-stone-500 flex-shrink-0" />
+          <ArrowRight className="w-4 h-4 text-stone-500 flex-shrink-0" />
           <span className="text-xs text-stone-500">{t.legendPage}</span>
         </div>
       )}
 
-      <div className="divide-y divide-stone-100">
+      <div className="divide-y divide-grid">
         {visible.map((p) => {
           const barPct = (p.sar / maxHi) * 100;
           const loPct = (p.skill_lo / maxHi) * 100;
@@ -347,7 +347,7 @@ export function PlayerSkillRanking({
                     aria-label={t.openPlayer(p.player)}
                     className="w-11 min-h-11 flex-shrink-0 flex items-center justify-center text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
                   >
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 ) : (
                   <span className="w-11 flex-shrink-0" />
@@ -400,7 +400,7 @@ export function PlayerSkillRanking({
                       className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-ink-dark"
                     >
                       {t.playerPage}
-                      <ChevronRight className="w-3 h-3" />
+                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   )}
                 </div>

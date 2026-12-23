@@ -182,7 +182,7 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
           x: "date",
           y: "mean",
           // Plot's own tip text is 10px; nothing on the site goes below 11.
-          fontSize: mobile ? 11 : 12,
+          fontSize: 12,
           title: (d: Point) => {
             const band = d.low != null && d.high != null ? `(${fmtPct(d.low)}–${fmtPct(d.high)})` : "";
             const date = formatElectionShortDate(d.date, locale);
@@ -204,7 +204,7 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
             : `${d.party} ${fmtPct(d.mean)}`),
           fill: FURNITURE.text,
           dx: mobile ? 6 : 8,
-          fontSize: mobile ? 11 : 12,
+          fontSize: 12,
           fontWeight: "600",
           textAnchor: "start",
         }),

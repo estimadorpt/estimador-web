@@ -30,7 +30,7 @@ export async function KeepReading({
 
   return (
     <section className="mt-12 border-t border-ink pt-3">
-      <h2 className="text-xs font-semibold text-graphite">
+      <h2 className="text-lg text-ink">
         {t('articles.keepReading')}
       </h2>
       <ul className="mt-1">

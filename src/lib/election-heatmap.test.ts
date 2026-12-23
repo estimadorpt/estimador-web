@@ -21,17 +21,18 @@ function contrast(a: string, b: string): number {
 }
 
 describe('house-effects heatmap', () => {
-  it('keeps forest text at 4.5:1 or more on every fill the ramp can produce', () => {
+  it('keeps black text at 4.5:1 or more on every fill the ramp can produce', () => {
     for (let effect = -0.6; effect <= 0.6; effect += 0.005) {
       expect(contrast(getHeatmapColor(effect), BRAND.forest), `effect ${effect.toFixed(3)}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('colours above zero red and below zero blue, and near zero as the panel', () => {
-    const [r1, , b1] = channels(getHeatmapColor(0.2));
-    const [r2, , b2] = channels(getHeatmapColor(-0.2));
-    expect(r1).toBeGreaterThan(b1);
-    expect(b2).toBeGreaterThan(r2);
-    expect(getHeatmapColor(0.01)).toBe(BRAND.cream);
+  it('draws the size of a deviation in grey, the same above and below zero, and nothing near zero', () => {
+    const [r, g, b] = channels(getHeatmapColor(0.2));
+    expect(r).toBe(g);
+    expect(g).toBe(b);
+    expect(getHeatmapColor(-0.2)).toBe(getHeatmapColor(0.2));
+    expect(luminance(getHeatmapColor(0.4))).toBeLessThan(luminance(getHeatmapColor(0.1)));
+    expect(getHeatmapColor(0.01)).toBe(BRAND.paper);
   });
 });

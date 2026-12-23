@@ -39,7 +39,7 @@ const GRAPHITE = BRAND.muted;
 const RULE = BRAND.line;
 const PAPER = BRAND.paper;
 const FIELD = BRAND.parchment;
-const CROSS = BRAND.terracotta;
+const CROSS = BRAND.ink;
 
 const LINE = { stroke: INK, strokeWidth: 1, vectorEffect: 'non-scaling-stroke' as const, strokeLinejoin: 'round' as const };
 
@@ -118,7 +118,7 @@ function Figure({ age }: { age: number }) {
   const top = -20 * t;
   return (
     <>
-      <circle cx={0} cy={top + 2.6 * t} r={2.6 * t} fill={INK} />
+      <rect x={-2.3 * t} y={top + 0.3 * t} width={4.6 * t} height={4.6 * t} fill={INK} />
       <rect x={-2.8} y={top + 5.6 * t} width={5.6} height={8.4 * t} fill={SERIES[band]} />
       <path d={`M-1.4 ${top + 14 * t} L-2 -0.5 M1.4 ${top + 14 * t} L2 -0.5`} stroke={INK} strokeWidth={1.2} fill="none" vectorEffect="non-scaling-stroke" />
     </>
@@ -581,18 +581,18 @@ function Head({ f, locale, beat, alone, shown }: { f: Frame; locale: Locale; bea
   const line = lines[beat];
   if (!line || !shown) return null;
   return (
-    <text key={beat} className="ms-head" x={0} y={f.field.y + (wide ? 16 : 14)} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>
+    <text key={beat} className="ms-head" x={0} y={f.field.y + (wide ? 16 : 14)} fontSize={wide ? 14 : 12} fontWeight={600} fill={INK}>
       {line[wide ? 0 : 1]}
       {beat === 'ambiguity' && <tspan className="tnum" fontWeight={700}>{alone}</tspan>}
     </text>
   );
 }
 
-/** An ink ring round a figure (feet at the spot): someone of 65 or over who lives alone. */
+/** An ink square round a figure (feet at the spot): someone of 65 or over who lives alone. */
 function Ring({ at, s, show, delay = 0 }: { at: Point; s: number; show: boolean; delay?: number }) {
   return (
     <g className="ms-t" style={spotStyle({ x: at.x, y: at.y, s, o: show ? 1 : 0 }, delay)}>
-      <circle cx={0} cy={-11} r={11.5} fill="none" stroke={INK} strokeWidth={1.75} vectorEffect="non-scaling-stroke" />
+      <rect x={-7} y={-23} width={14} height={25} fill="none" stroke={INK} strokeWidth={1.75} vectorEffect="non-scaling-stroke" />
     </g>
   );
 }
@@ -615,7 +615,7 @@ function TallyFrame({ f, locale, counts, focus, note }: {
         const x0 = T.x0(ti);
         return (
           <g key={ti}>
-            <text x={x0} y={T.top + 18} fontSize={wide ? 13 : 12} fontWeight={600} fill={INK}>{t.title}</text>
+            <text x={x0} y={T.top + 18} fontSize={12} fontWeight={600} fill={INK}>{t.title}</text>
             {t.labels.map((label, i) => {
               const y = T.rowY(i);
               const on = !focus || focus.some(c => c.table === ti && c.row === i);
@@ -624,7 +624,7 @@ function TallyFrame({ f, locale, counts, focus, note }: {
                 <g key={i} className="ms-dim" style={{ opacity: on ? 1 : 0.3 }}>
                   {ti === 1 && <rect x={x0} y={y + 0.5} width={5.6} height={9} fill={SERIES[i]} />}
                   <text x={x0 + (ti === 1 ? 9 : 0)} y={y + 9} fontSize={12} fontWeight={strong ? 600 : 400} fill={INK}>{label}</text>
-                  <text x={x0 + T.colW} y={y + 9} fontSize={strong ? 13 : 11.5} fontWeight={strong ? 700 : 400} fill={INK} textAnchor="end" className="tnum">{t.values[i]}</text>
+                  <text x={x0 + T.colW} y={y + 9} fontSize={12} fontWeight={strong ? 700 : 400} fill={INK} textAnchor="end" className="tnum">{t.values[i]}</text>
                 </g>
               );
             })}
@@ -670,10 +670,10 @@ function Question({ f, locale }: { f: Frame; locale: Locale }) {
     { label: 'Total', cells: [elders, people - elders, people] },
   ];
   const cx = (c: number) => labelW + colW * c + colW / 2;
-  const fs = wide ? 13 : 12;
+  const fs = 12;
   return (
     <g>
-      {heads.map((h, c) => <text key={c} x={cx(c)} y={top + headH - 8} fontSize={wide ? 12 : 11} fill={GRAPHITE} textAnchor="middle">{h}</text>)}
+      {heads.map((h, c) => <text key={c} x={cx(c)} y={top + headH - 8} fontSize={12} fill={GRAPHITE} textAnchor="middle">{h}</text>)}
       <line x1={0} x2={labelW + colW * 3} y1={top + headH} y2={top + headH} stroke={INK} strokeWidth={1} />
       {rows.map((r, i) => {
         const y = top + headH + rowH * i;
@@ -697,7 +697,7 @@ function Question({ f, locale }: { f: Frame; locale: Locale }) {
         y={top + tableH + (wide ? 22 : 17)}
         lines={note}
         step={15}
-        fontSize={wide ? 12.5 : 11.5}
+        fontSize={12}
         fill={GRAPHITE}
       />}
     </g>
@@ -726,7 +726,7 @@ function Answer({ f, locale, generated, real }: { f: Frame; locale: Locale; gene
   return (
     <g>
       <line x1={0} x2={f.width} y1={top} y2={top} stroke={INK} strokeWidth={1} />
-      <text x={0} y={top + 18} fontSize={wide ? 13 : 12} fontWeight={600} fill={INK}>{pt ? 'Pessoas com 65 ou mais anos a viver sozinhas' : 'People aged 65 or over living alone'}</text>
+      <text x={0} y={top + 18} fontSize={12} fontWeight={600} fill={INK}>{pt ? 'Pessoas com 65 ou mais anos a viver sozinhas' : 'People aged 65 or over living alone'}</text>
       <text x={0} y={top + (wide ? 36 : 33)} fontSize={12} fill={GRAPHITE}>{pt ? `As duas tabelas permitem de ${lo} a ${hi}` : `The two tables allow ${lo} to ${hi}`}</text>
       <line x1={0} x2={w} y1={ry} y2={ry} stroke={INK} strokeWidth={1} />
       {ticks.map(v => (
@@ -777,7 +777,7 @@ function Learn({ f, locale, written, arrow }: { f: Frame; locale: Locale; writte
     const col = FIELDS.indexOf(tok.field);
     return { x: L.xs[col], y: L.rows[tok.member] - L.boxH + 7, w: L.widths[col], h: L.boxH };
   };
-  const qSize = wide ? 14 : 13;
+  const qSize = wide ? 14 : 12;
   const given = showing && token.given ? wrap(token.given[locale], panel.w, 12) : [];
   const labelW = wide ? 92 : 88;
   const barMax = Math.max(40, Math.min(220, panel.w - labelW - 40));
@@ -836,7 +836,7 @@ function Learn({ f, locale, written, arrow }: { f: Frame; locale: Locale; writte
         return (
           <g key={i}>
             <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={now ? FIELD : PAPER} stroke={done ? INK : RULE} strokeWidth={now ? 2 : source ? 1.5 : 1} strokeDasharray={done ? undefined : '3 3'} vectorEffect="non-scaling-stroke" />
-            <text className="ms-token" x={b.x + 6} y={b.y + b.h - (wide ? 8 : 6)} fontSize={wide ? 13 : 12} fontWeight={now ? 600 : 400} fill={INK} style={{ opacity: done ? 1 : 0 }}>
+            <text className="ms-token" x={b.x + 6} y={b.y + b.h - (wide ? 8 : 6)} fontSize={12} fontWeight={now ? 600 : 400} fill={INK} style={{ opacity: done ? 1 : 0 }}>
               {t.value[locale]}
             </text>
           </g>
@@ -946,7 +946,7 @@ function Tables({ f, locale, counts, beat, gap, scale }: { f: Frame; locale: Loc
         if (ti === 1) rows.push({ label: pt ? 'Coletivos' : 'Collective', v: collective ? CARE_HOME.length : 0, target: CARE_HOME.length, strong: collective });
         return (
           <g key={ti}>
-            <text x={x0} y={top + 18} fontSize={wide ? 13 : 12} fontWeight={600} fill={INK}>{t.title}</text>
+            <text x={x0} y={top + 18} fontSize={12} fontWeight={600} fill={INK}>{t.title}</text>
             {rows.map((r, i) => {
               const extra = ti === 1 && i === 4;
               const y = top + 28 + i * rowH + (extra ? 6 : 0);
@@ -995,13 +995,13 @@ function Rows({ f, locale, rows, table, data, householdNumber, householdSize }: 
     { name: pt ? 'Sexo' : 'Sex', p: data.provenance.sex },
     { name: pt ? 'Coletivo' : 'Collective', p: data.provenance.is_institutional },
   ];
-  const fs = wide ? 12 : 11.5;
+  const fs = 12;
   const legend = wrap(pt
     ? 'G gerada, D derivada de outra coluna, C tornada coerente após geração'
     : 'G generated, D derived from another column, C made consistent after generation', f.width, 11.5);
   return (
     <g>
-      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? `${rows.length} registos, uma pessoa por linha` : `${rows.length} person records, one per row`}</text>
+      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 12} fontWeight={600} fill={INK}>{pt ? `${rows.length} registos, uma pessoa por linha` : `${rows.length} person records, one per row`}</text>
       {heads.map((h, i) => (
         <g key={i}>
           <text x={table.cols[i]} y={table.top - 16} fontSize={fs} fontWeight={600} fill={INK}>{h.name}</text>
@@ -1055,7 +1055,7 @@ function Bands({ f, locale, data, hatch, residents }: { f: Frame; locale: Locale
   let y = top + cellH + 22;
   return (
     <g>
-      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? 'Dimensão da freguesia e erro típico' : 'Parish size and typical error'}</text>
+      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 12} fontWeight={600} fill={INK}>{pt ? 'Dimensão da freguesia e erro típico' : 'Parish size and typical error'}</text>
       {b.rows.map((row, i) => {
         const x = cellW * i;
         const fill = row.key === 'gt_10k' ? PAPER : hatch[row.key];
@@ -1064,11 +1064,11 @@ function Bands({ f, locale, data, hatch, residents }: { f: Frame; locale: Locale
           <g key={row.key}>
             <rect x={x} y={top} width={cellW} height={cellH} fill={fill} stroke={RULE} strokeWidth={1} />
             <rect x={x + 4} y={top + 4} width={cellW - 8} height={16 * lines.length + 48} fill={PAPER} />
-            <Lines x={x + 8} y={top + 18} lines={lines} step={16} fontSize={wide ? 12 : 11} fontWeight={600} fill={INK} className="tnum" />
-            <text x={x + 8} y={top + 18 + 16 * lines.length + 4} fontSize={wide ? 12 : 11} fill={GRAPHITE} className="tnum">
+            <Lines x={x + 8} y={top + 18} lines={lines} step={16} fontSize={12} fontWeight={600} fill={INK} className="tnum" />
+            <text x={x + 8} y={top + 18 + 16 * lines.length + 4} fontSize={12} fill={GRAPHITE} className="tnum">
               {pt ? `${formatCount(row.parishes, locale)} freguesias` : `${formatCount(row.parishes, locale)} parishes`}
             </text>
-            <text x={x + 8} y={top + 18 + 16 * lines.length + 24} fontSize={wide ? 15 : 13} fontWeight={700} fill={INK} className="tnum">{row.error}</text>
+            <text x={x + 8} y={top + 18 + 16 * lines.length + 24} fontSize={wide ? 14 : 12} fontWeight={700} fill={INK} className="tnum">{row.error}</text>
           </g>
         );
       })}

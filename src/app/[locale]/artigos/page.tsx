@@ -5,7 +5,6 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { Subscribe } from "@/components/Subscribe";
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
-import { Rss } from 'lucide-react';
 import type { Metadata } from 'next';
 import {
   getArticlesByKind,
@@ -90,7 +89,6 @@ export default async function ArticlesPage({
             href={`/${locale}/feed.xml`}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-graphite hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <Rss aria-hidden="true" className="w-3.5 h-3.5" />
             {t('articles.feedLink')}
           </a>
         ) : undefined}

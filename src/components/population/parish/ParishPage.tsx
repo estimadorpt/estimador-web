@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { lisbonDate } from '@/lib/population/game';
 import { siteTitle } from '@/lib/site-title';
-import { ChevronDown, MapPinned } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { PageHero } from '@/components/PageHero';
 import { Action } from '@/components/brand/Action';
@@ -701,8 +701,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                   {/* "distrito de Braga" mid-sentence, but "Região Autónoma dos Açores" keeps its capitals (POP3-ACC-V01). */}
                   {pt ? `Ver ${place.region === 'azores' || place.region === 'madeira' ? 'a' : 'o'} ${regionInline}` : `Parishes in the ${regionHeading}`}
                 </Action>
-                <Link href={POPULATION_ROUTES.hub} locale={locale} className="inline-flex min-h-12 items-center gap-1.5 text-base font-semibold text-ink underline-offset-4 hover:underline">
-                  <MapPinned aria-hidden="true" className="h-4 w-4" />
+                <Link href={POPULATION_ROUTES.hub} locale={locale} className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-ink underline-offset-4 hover:underline">
                   {pt ? 'Abrir o mapa' : 'Open the map'}
                 </Link>
               </div>
@@ -727,7 +726,7 @@ function HowToRead(props: HowToReadInput & { union: boolean }) {
   const items = howToReadItems(props);
   return (
     <details className="group border-y border-rule">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
         <h2 id="ler-title" className="text-base font-semibold text-ink">{pt ? 'Como ler estes números' : 'How to read these figures'}</h2>
       </summary>

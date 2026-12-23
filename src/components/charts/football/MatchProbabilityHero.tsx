@@ -245,7 +245,7 @@ export function MatchProbabilityHero({
                   </div>
                   {isHappened ? (
                     <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-ink">
-                      <Check aria-hidden="true" className="h-3 w-3" />
+                      <Check aria-hidden="true" className="h-4 w-4" />
                       {pt ? "Aconteceu" : "Happened"}
                     </div>
                   ) : (

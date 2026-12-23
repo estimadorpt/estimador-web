@@ -424,7 +424,7 @@ export default async function Liga2Page({
         </section>
 
         {/* Small print */}
-        <section className="border-t border-stone-200 pt-6">
+        <section className="border-t border-rule pt-6">
           <h2 className="text-xs font-bold text-stone-500 mb-3">
             {c.footnote}
           </h2>

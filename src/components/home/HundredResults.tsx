@@ -126,7 +126,7 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
                 {first.map(f => <Count key={f.party} n={f.count} name={partyName(f.party)} colour={colours[f.party]} />)}
                 {tie > 0 && <Count n={tie} name={pt ? (tie === 1 ? 'empate' : 'empates') : tie === 1 ? 'tie' : 'ties'} colour={TIE_COLOUR} />}
               </p>
-              <p className="mt-0.5 text-sm leading-[18px] text-graphite">{pt ? 'Quem tem mais deputados. Escolhe um ponto.' : 'Most seats in each. Pick a dot.'}</p>
+              <p className="mt-0.5 text-sm leading-[18px] text-graphite">{pt ? 'Quem tem mais deputados. Escolhe um quadrado.' : 'Most seats in each. Pick a square.'}</p>
             </div>
           )}
           <button type="button" onClick={draw} className="min-h-11 shrink-0 border border-ink bg-ink px-3.5 text-base font-semibold leading-none text-paper hover:bg-ink-dark">

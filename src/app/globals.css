@@ -57,7 +57,7 @@
   --color-grid: #ececec;        /* table row hairlines, chart grid */
   --color-moss: #ececec;
   --color-ink: #111111;         /* text, marks and primary actions */
-  --color-ink-dark: #000000;
+  --color-ink-dark: #111111;
   --color-graphite: #5e5e5e;    /* secondary text, axis text; 6.5:1 on white */
   --color-ink-muted: #5e5e5e;   /* legacy name for graphite */
   --color-scale: #8a8a8a;       /* minor ticks and strokes only, never text */
@@ -105,14 +105,14 @@
   --color-stone-50: #fafafa;
   --color-stone-100: #f4f4f4;
   --color-stone-200: #d9d9d9;
-  --color-stone-300: #bdbdbd;
-  --color-stone-400: #6b6b6b;   /* 4.6:1 on paper; supporting text must read as live */
+  --color-stone-300: #d9d9d9;
+  --color-stone-400: #5e5e5e;   /* one grey for text */
   --color-stone-500: #5e5e5e;
-  --color-stone-600: #4a4a4a;
-  --color-stone-700: #383838;
-  --color-stone-800: #222222;
+  --color-stone-600: #5e5e5e;
+  --color-stone-700: #111111;
+  --color-stone-800: #111111;
   --color-stone-900: #111111;
-  --color-stone-950: #000000;
+  --color-stone-950: #111111;
 
   /* Warnings and provisional flags: gold instead of stock amber. */
   --color-amber-50: #fffbeb;

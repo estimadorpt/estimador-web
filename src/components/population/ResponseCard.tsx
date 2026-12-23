@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Link2 } from 'lucide-react';
 import { DataCard } from '@/components/viz/DataCard';
 import { ChartTable } from '@/components/viz/ChartTable';
 import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
@@ -261,7 +260,6 @@ function CopyPermalink({ id, title, locale }: { id: string; title: string; local
           }
         }}
       >
-        <Link2 aria-hidden="true" className="h-4 w-4" />
         {pt ? 'Copiar link' : 'Copy link'}
         <span className="sr-only">{pt ? ` para «${title}»` : ` to “${title}”`}</span>
       </Action>

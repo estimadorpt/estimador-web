@@ -62,7 +62,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
       // break-word, not anywhere: a table cell keeps its code whole and the
       // table scrolls in its own region instead of splitting every key.
       return (
-        <code className="bg-field px-1 font-mono text-[0.85em] text-ink break-words">
+        <code className="bg-field px-1 font-mono text-sm text-ink break-words">
           {children}
         </code>
       );

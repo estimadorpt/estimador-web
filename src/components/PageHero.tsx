@@ -48,7 +48,7 @@ export function PageHero({ eyebrow: givenEyebrow, title, lede, back, meta, actio
             // 44px tall for a thumb; the negative margin keeps the visual rhythm.
             className="-mt-3 mb-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline decoration-scale underline-offset-4 hover:decoration-ink"
           >
-            <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             {back.label}
           </Link>
         )}

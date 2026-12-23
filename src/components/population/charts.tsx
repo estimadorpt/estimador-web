@@ -253,8 +253,8 @@ export function HundredPeople({ cells, locale, unit = 'people', guess, ink = fal
   const dots = counts.flatMap((count, i) => Array.from({ length: count }, () => i));
   const colour = (series: number) => (ink ? (series === 0 ? BRAND.ink : DEEMPHASIS) : SERIES[series] ?? DEEMPHASIS);
   const each = unit === 'people'
-    ? (locale === 'pt' ? 'Cada ponto representa cerca de 1 pessoa em cada 100.' : 'Each dot represents about 1 person in 100.')
-    : (locale === 'pt' ? 'Cada ponto representa cerca de 1 agregado em cada 100.' : 'Each dot represents about 1 household in 100.');
+    ? (locale === 'pt' ? 'Cada quadrado representa cerca de 1 pessoa em cada 100.' : 'Each square represents about 1 person in 100.')
+    : (locale === 'pt' ? 'Cada quadrado representa cerca de 1 agregado em cada 100.' : 'Each square represents about 1 household in 100.');
   const yours = guess === undefined ? null : Math.min(100, Math.max(0, Math.round(guess)));
   const guessWords = yours === null ? '' : locale === 'pt' ? `O teu palpite é ${yours} em 100` : `Your guess is ${yours} in 100`;
   return (

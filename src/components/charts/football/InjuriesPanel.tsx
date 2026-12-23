@@ -3,7 +3,6 @@
 import { ClubSquare } from '@/components/football/ClubSquare';
 import { teamDisplayName } from "@/lib/config/football";
 import { injuryReasonLabel, positionLabel } from "@/lib/i18n/football-labels";
-import { Stethoscope } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 
 export interface InjuryPlayer {
@@ -117,7 +116,6 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
   return (
     <div>
       <div className="flex items-center gap-2 mb-1">
-        <Stethoscope className="w-4 h-4 text-stone-500" />
         <h2 className="section-head text-xl">{t.title}</h2>
       </div>
       <p className="text-sm text-stone-500 mb-1 max-w-3xl leading-relaxed">{t.intro}</p>
@@ -149,7 +147,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
               <div className="relative mb-1 h-2 border-b border-scale">
                 <div
                   className="absolute top-0 bottom-px left-0"
-                  style={{ width: `${barPct}%`, backgroundColor: BRAND.terracotta }}
+                  style={{ width: `${barPct}%`, backgroundColor: BRAND.ink }}
                 />
               </div>
               <div className="text-xs text-stone-500 mb-2 tabular-nums">

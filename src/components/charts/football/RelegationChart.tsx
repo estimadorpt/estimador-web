@@ -167,7 +167,7 @@ export function RelegationChart({ historical, yAxisLabel = "Relegation (%)", def
               textAnchor: "start",
               dx: 6,
               fill: BRAND.ink,
-              fontSize: width < 500 ? 11 : 12,
+              fontSize: 12,
               fontWeight: "bold",
             }
           ),

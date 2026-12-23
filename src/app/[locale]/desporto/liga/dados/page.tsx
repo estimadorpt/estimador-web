@@ -567,7 +567,7 @@ export default async function LigaDataPage({
                   <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${c.filesTitle}, ${season.season}`}>
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-stone-300">
+                        <tr className="border-b border-rule">
                           <th
                             scope="col"
                             className="text-xs font-semibold text-graphite py-2 text-left w-28 sm:w-52"
@@ -592,7 +592,7 @@ export default async function LigaDataPage({
                         {groups.map(g => {
                           const sample = g.names[g.names.length - 1];
                           return (
-                            <tr key={g.label} className="border-b border-stone-100 align-top">
+                            <tr key={g.label} className="border-b border-grid align-top">
                               <td className="py-3 pr-3">
                                 <a
                                   href={`${season.basePath}/${sample}`}
@@ -638,7 +638,7 @@ export default async function LigaDataPage({
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={c.schemaTitle}>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-stone-300">
+                <tr className="border-b border-rule">
                   <th
                     scope="col"
                     className="text-xs font-semibold text-graphite py-2 text-left w-64"
@@ -655,7 +655,7 @@ export default async function LigaDataPage({
               </thead>
               <tbody>
                 {MD_FIELDS.map(f => (
-                  <tr key={f.name} className="border-b border-stone-100 align-top">
+                  <tr key={f.name} className="border-b border-grid align-top">
                     <td className="py-3 pr-3 font-mono text-xs text-stone-800 break-all">
                       {f.name}
                     </td>
@@ -707,8 +707,8 @@ curl -s ${SITE}/data/football/liga-2025-26/review.json | jq '.luck[:3]'`}</code>
         </section>
 
         {/* Licence + provenance */}
-        <section className="pt-8 border-t border-stone-200">
-          <h2 className="text-sm font-bold text-stone-500 mb-3">
+        <section className="border-t border-ink pt-3">
+          <h2 className="text-xl text-ink mb-3">
             {c.licenceTitle}
           </h2>
           <div className="space-y-3 text-sm text-stone-500 leading-relaxed max-w-3xl">
@@ -723,7 +723,7 @@ curl -s ${SITE}/data/football/liga-2025-26/review.json | jq '.luck[:3]'`}</code>
             <p>{c.licenceWarranty}</p>
           </div>
 
-          <h2 className="text-sm font-bold text-stone-500 mb-3 mt-8">
+          <h2 className="section-head text-xl text-ink mb-3 mt-10">
             {c.provenanceTitle}
           </h2>
           <p className="text-sm text-stone-500 leading-relaxed max-w-3xl">

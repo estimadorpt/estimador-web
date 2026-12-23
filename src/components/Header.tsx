@@ -212,7 +212,7 @@ export function Header() {
                     }
                   }}
                   className={`relative inline-flex h-full items-center gap-1 px-3 text-base hover:bg-field ${SUMMARY_RESET} ${isActive(item) ? 'font-bold text-ink after:absolute after:inset-x-3 after:-bottom-px after:border-b-[3px] after:border-ink forced-colors:after:border-[Highlight]' : 'font-semibold text-ink'}`}>
-                  {item.label}<ChevronDown aria-hidden="true" className="h-3 w-3 text-graphite group-open/menu:rotate-180" />
+                  {item.label}<ChevronDown aria-hidden="true" className="h-4 w-4 text-graphite group-open/menu:rotate-180" />
                 </summary>
                 <ul id={`desktop-${item.id}`} className="absolute right-0 top-full z-50 min-w-[16rem] border border-ink bg-paper py-1">
                   {item.dropdown.map(sub => <li key={sub.href}>
@@ -243,8 +243,8 @@ export function Header() {
             }}>
             <summary ref={mobileToggleRef}
               className={`inline-flex min-h-11 items-center gap-2 self-center border-l border-rule pl-4 text-base font-semibold text-ink ${SUMMARY_RESET}`}>
-              <Menu aria-hidden="true" className="h-5 w-5 group-open/mobile:hidden" />
-              <X aria-hidden="true" className="hidden h-5 w-5 group-open/mobile:block" />
+              <Menu aria-hidden="true" className="h-4 w-4 group-open/mobile:hidden" />
+              <X aria-hidden="true" className="hidden h-4 w-4 group-open/mobile:block" />
               {/* The name is what it shows; the summary's own expanded state says whether it is open. */}
               Menu
             </summary>

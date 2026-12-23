@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { LocateFixed, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { POPULATION_ROUTES } from '@/lib/config/population';
 import { fetchPlaces } from '@/lib/population/client';
 import { formatCount } from '@/lib/population/format';
@@ -370,7 +370,6 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
             aria-disabled={locating === 'busy' || undefined}
             className="inline-flex min-h-11 items-center gap-2 border border-ink bg-paper px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-field disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50"
           >
-            <LocateFixed aria-hidden="true" className="h-4 w-4" />
             {locating === 'busy' ? t.locating : t.locate}
           </button>
         )}

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Download, Link2, Share2 } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { drawShareCard, SHARE_CARD, SHARE_CARD_FONTS, type ShareCardModel } from '@/lib/population/share-card';
@@ -98,11 +97,9 @@ export function ShareTools({ model, url, title, locale }: { model: ShareCardMode
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Action variant="secondary" onClick={() => void share()}>
-            {canShare ? <Share2 aria-hidden="true" className="h-4 w-4" /> : <Link2 aria-hidden="true" className="h-4 w-4" />}
             {canShare ? (pt ? 'Partilhar' : 'Share') : (pt ? 'Copiar link' : 'Copy link')}
           </Action>
           <Action variant="secondary" onClick={() => { if (status !== 'busy') void download(); }}>
-            <Download aria-hidden="true" className="h-4 w-4" />
             {pt ? 'Descarregar cartão' : 'Download card'}
           </Action>
         </div>

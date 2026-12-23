@@ -36,7 +36,7 @@ export function Hemicycle({ seats, majority = 116, caption }: { seats: Record<st
         />
       ))}
       <line x1={CX} x2={CX} y1={CY - R_OUT - 12} y2={CY - R_IN + 10} stroke={BRAND.ink} strokeWidth={1.5} />
-      <text x={CX} y={CY - 30} textAnchor="middle" fontFamily={FONT_STACK} fontSize={26} fontWeight={700} fill={BRAND.ink}>
+      <text x={CX} y={CY - 30} textAnchor="middle" fontFamily={FONT_STACK} fontSize={28} fontWeight={700} fill={BRAND.ink}>
         {majority}
       </text>
       <text x={CX} y={CY - 10} textAnchor="middle" fontFamily={FONT_STACK} fontSize={12} fill={BRAND.muted}>

@@ -26,7 +26,7 @@ export function locate(point: { lat: number; lon: number }): { x: number; y: num
 /**
  * The four parishes of the day on a light outline of Portugal, numbered 1–4 in
  * the order of the list. A parish ruled out by a wrong pick keeps its numeral
- * in full ink inside a quiet dashed ring, with a terracotta X beside it (the list
+ * in full ink inside a quiet dashed ring, with a black X beside it (the list
  * says it in a word); at the end the answer is ringed. Drawn at its real pixel size so
  * the numbers stay at 11px. Markers that would overlap move out on a short
  * leader line from a dot at their true point (PUB3-07). The figure's label,
@@ -84,7 +84,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
               </>
             )}
             {s === 'answer' && <Square cx={spot.x} cy={spot.y} side={2 * r + 7} fill="none" stroke={BRAND.ink} strokeWidth={2} />}
-            {/* Ruled out: the outline goes quiet (dashed) and a terracotta X sits off the numeral, which stays in full ink. */}
+            {/* Ruled out: the outline goes quiet (dashed) and a black X sits off the numeral, which stays in full ink. */}
             <Square
               cx={spot.x}
               cy={spot.y}
@@ -98,7 +98,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
             {s === 'out' && (
               <g transform={`translate(${spot.x + r - 1} ${spot.y - r + 1})`}>
                 <Square cx={0} cy={0} side={9} fill={BRAND.paper} />
-                <path d="M -2.5 -2.5 L 2.5 2.5 M 2.5 -2.5 L -2.5 2.5" stroke={BRAND.terracotta} strokeWidth={1.8} strokeLinecap="square" />
+                <path d="M -2.5 -2.5 L 2.5 2.5 M 2.5 -2.5 L -2.5 2.5" stroke={BRAND.ink} strokeWidth={1.8} strokeLinecap="square" />
               </g>
             )}
           </g>
@@ -125,7 +125,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
                     <span className="block text-xs text-graphite">{parish.municipalityName}</span>
                     {s !== 'open' && (
                       <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-ink">
-                        {s === 'answer' ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <X aria-hidden="true" className="h-3.5 w-3.5 text-ink" strokeWidth={2.5} />}
+                        {s === 'answer' ? <Check aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4 text-ink" strokeWidth={2.5} />}
                         {s === 'answer' ? t.locatorAnswer : t.locatorRuledOut}
                       </span>
                     )}

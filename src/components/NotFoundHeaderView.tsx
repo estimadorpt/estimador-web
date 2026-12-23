@@ -49,7 +49,7 @@ export function NotFoundHeaderView({ locale, items }: { locale: 'pt' | 'en'; ite
             {items.map(item => item.dropdown ? (
               <details key={item.id} name="site-menu" className="group/menu relative flex">
                 <summary className="inline-flex h-full cursor-pointer list-none items-center gap-1 px-3 text-base font-semibold text-ink hover:bg-field [&::-webkit-details-marker]:hidden">
-                  {item.label}<ChevronDown aria-hidden="true" className="h-3 w-3 text-graphite group-open/menu:rotate-180" />
+                  {item.label}<ChevronDown aria-hidden="true" className="h-4 w-4 text-graphite group-open/menu:rotate-180" />
                 </summary>
                 <ul className="absolute right-0 top-full z-50 min-w-[16rem] border border-ink bg-paper py-1">
                   {item.dropdown.map(link => (
@@ -67,8 +67,8 @@ export function NotFoundHeaderView({ locale, items }: { locale: 'pt' | 'en'; ite
           {/* Below 1024px: the same hamburger as the site header, as a native disclosure. */}
           <details className="group/mobile flex lg:hidden">
             <summary aria-label={pt ? 'Menu' : 'Menu'} className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 self-center border-l border-rule pl-4 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
-              <Menu aria-hidden="true" className="h-5 w-5 group-open/mobile:hidden" />
-              <X aria-hidden="true" className="hidden h-5 w-5 group-open/mobile:block" />
+              <Menu aria-hidden="true" className="h-4 w-4 group-open/mobile:hidden" />
+              <X aria-hidden="true" className="hidden h-4 w-4 group-open/mobile:block" />
               <span aria-hidden="true">Menu</span>
             </summary>
             {/* A full-height sheet, as the site header's (UXM3-08). */}

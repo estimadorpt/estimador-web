@@ -117,7 +117,7 @@ export default async function EconomiaPage({
           <EconomyReading locale={locale} />
           {/* Why there are no numbers is in the lede above; what remains here
               is where the method is explained. */}
-          <div className="mt-8 border-t border-line pt-4">
+          <div className="mt-8 border-t border-rule pt-4">
             <Action href="/economia/metodologia" locale={locale} variant="text" arrow>{t("methodologyTitle")}</Action>
           </div>
           {notes}
@@ -190,7 +190,7 @@ export default async function EconomiaPage({
               </span>
             }
           />
-          <Disclosure className="mt-8 border-t border-line pt-3 text-sm text-ink-muted" summary={t("pausedQuestion")}>
+          <Disclosure className="mt-8 border-t border-rule pt-3 text-sm text-ink-muted" summary={t("pausedQuestion")}>
             <p className="my-3 leading-relaxed">{t("pausedBody", { date: updatedDate })}</p>
             <Action href="/economia/metodologia" locale={locale} variant="text" arrow>{t("methodologyLink")}</Action>
           </Disclosure>

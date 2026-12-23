@@ -21,7 +21,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Disclosure } from '@/components/viz/Disclosure';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, FocusEvent as ReactFocusEvent } from 'react';
 import { interpolateZoom } from 'd3';
-import { ArrowRight, ChevronLeft, ChevronRight, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { CHOICE_GROUP_CLASS, ChoiceCheck, choiceClass } from '@/components/brand/Choice';
 import { MarkLoading } from '@/components/brand/MarkLoading';
 import { BandPatterns, BandSwatch, bandFill, hatchTransform } from './band-hatch';
@@ -775,14 +775,14 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-rule px-3 py-1.5 sm:px-4">
           <nav aria-label={t.breadcrumb} className="flex min-w-0 items-center gap-1">
             <button type="button" onClick={up} disabled={view.level === 'country'} aria-label={t.up} className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink hover:bg-field disabled:hidden">
-              <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             </button>
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm">
               {crumbs.map((crumb, index) => {
                 const last = index === crumbs.length - 1;
                 return (
                   <li key={crumb.label + index} className="flex min-w-0 items-center gap-1">
-                    {index > 0 && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-graphite" />}
+                    {index > 0 && <span aria-hidden="true" className="shrink-0 text-graphite">/</span>}
                     {last
                       ? <span aria-current="location" className="truncate font-bold text-ink">{crumb.label}</span>
                       : <button type="button" onClick={() => goTo(crumb.view)} className="inline-flex min-h-11 items-center truncate text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">{crumb.label}</button>}
@@ -792,7 +792,6 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
             </ol>
           </nav>
           <button type="button" onClick={() => { void random(); }} className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-ink hover:bg-field">
-            <Shuffle aria-hidden="true" className="h-4 w-4" />
             {t.random}
           </button>
         </div>
@@ -926,14 +925,14 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
             {/* Zoom controls */}
             <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden border border-ink bg-paper" role="group" aria-label={t.controls}>
               <button type="button" onClick={() => zoomBy(1.6)} disabled={!canZoomIn} aria-label={t.zoomIn} className="inline-flex h-11 w-11 items-center justify-center text-ink hover:bg-field disabled:opacity-30">
-                <Plus aria-hidden="true" className="h-5 w-5" />
+                <span aria-hidden="true" className="text-xl leading-none">+</span>
               </button>
               <button type="button" onClick={zoomOut} disabled={!canZoomOut} aria-label={t.zoomOut} className="inline-flex h-11 w-11 items-center justify-center border-t border-ink text-ink hover:bg-field disabled:opacity-30">
-                <Minus aria-hidden="true" className="h-5 w-5" />
+                <span aria-hidden="true" className="text-xl leading-none">−</span>
               </button>
               {manual && (
                 <button type="button" onClick={() => setManual(null)} aria-label={t.reset} className="inline-flex h-11 w-11 items-center justify-center border-t border-ink text-ink hover:bg-field">
-                  <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                  <span aria-hidden="true" className="tnum text-sm font-semibold">1×</span>
                 </button>
               )}
             </div>

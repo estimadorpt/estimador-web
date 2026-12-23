@@ -295,7 +295,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
 )}
             <StepFigure
               title={pt ? `${partyName(lead.party)} desde ${formatElectionLongDate(previous.date, locale)}, em % dos votos` : `${partyName(lead.party)} since ${formatElectionLongDate(previous.date, locale)}, % of the vote`}
-              source={pt ? 'Cada ponto marca uma sondagem, a linha segue a estimativa e a faixa mostra a margem de 90% antes do erro comum.' : 'Each dot is a poll, the line tracks the estimate and the band shows the 90% margin before the shared error.'}
+              source={pt ? 'Cada quadrado marca uma sondagem, a linha segue a estimativa e a faixa mostra a margem de 90% antes do erro comum.' : 'Each square is a poll, the line tracks the estimate and the band shows the 90% margin before the shared error.'}
             >
               <div className="relative ml-8 h-[240px] md:h-[300px]" aria-hidden="true">
                 {grid.map(g => (

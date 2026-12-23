@@ -26,7 +26,7 @@ export function ChartTable({ caption, columns, rows, summaryLabel, align, classN
   const textAlign = (j: number) => (aligns[j] === 'right' ? 'text-right' : 'text-left');
   // The label column: sticky, opaque, a hairline on its right, and allowed to
   // wrap so a long name does not take the whole phone width.
-  const labelCell = 'sticky left-0 border-r border-line bg-paper';
+  const labelCell = 'sticky left-0 border-r border-rule bg-paper';
   return (
     <Disclosure summary={label} srSuffix={caption} className={`mt-3 ${className}`}>
       <div className="scroll-cue mt-2 max-h-[32rem] overflow-auto" tabIndex={0} role="region" aria-label={caption}>
@@ -45,7 +45,7 @@ export function ChartTable({ caption, columns, rows, summaryLabel, align, classN
                 {r.map((v, j) => j === 0 ? (
                   <th key={j} scope="row" className={`${labelCell} z-[5] min-w-[5.5rem] max-w-[11rem] border-b px-3 py-2 text-left font-semibold text-ink`}>{v}</th>
                 ) : (
-                  <td key={j} className={`whitespace-nowrap border-b border-line px-3 py-2 ${textAlign(j)} text-ink`}>{v}</td>
+                  <td key={j} className={`whitespace-nowrap border-b border-rule px-3 py-2 ${textAlign(j)} text-ink`}>{v}</td>
                 ))}
               </tr>
             ))}

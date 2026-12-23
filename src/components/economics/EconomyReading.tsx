@@ -1,7 +1,6 @@
 'use client';
 
 import * as Tabs from '@radix-ui/react-tabs';
-import { Link2 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Disclosure } from '@/components/viz/Disclosure';
 
@@ -100,7 +99,7 @@ export function EconomyReading({
           <Tabs.Content key={topic.id} value={topic.id} className="focus-visible:outline-2 focus-visible:outline-ink">
             {status && <div className="text-xs text-graphite">{status}</div>}
             <div className="mt-2 min-w-0">
-              <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-4"><h2 className="text-xl">{topic.title[lang]}</h2><button type="button" onClick={() => shareTopic(topic.id)} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"><Link2 aria-hidden="true" size={15}/>{lang === 0 ? 'Partilhar' : 'Share'}</button></div>
+              <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-4"><h2 className="text-xl">{topic.title[lang]}</h2><button type="button" onClick={() => shareTopic(topic.id)} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{lang === 0 ? 'Partilhar' : 'Share'}</button></div>
               <p className="mt-3 max-w-[68ch] leading-relaxed text-ink-muted">{topic.body[lang]}</p>
             </div>
             {/* The point to keep: a ruled line in semibold ink, no tinted box. */}

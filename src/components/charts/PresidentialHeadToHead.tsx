@@ -122,7 +122,7 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
           )}
         </svg>
         {hover != null && (
-          <div aria-hidden="true" className="pointer-events-none absolute top-2 z-10 border border-line bg-paper px-3 py-2 text-xs text-ink"
+          <div aria-hidden="true" className="pointer-events-none absolute top-2 z-10 border border-rule bg-paper px-3 py-2 text-xs text-ink"
             style={tipX > width / 2 ? { right: width - tipX + 8 } : { left: tipX + 8 }}>
             <div className="font-bold">{formatElectionShortDate(filteredDates[hover], locale)}</div>
             <div className="tabular-nums">{candidate_a} {translations.probability}, <strong>{formatElectionProbability(filteredProbs[hover], locale)}</strong></div>

@@ -1,6 +1,5 @@
 'use client';
 
-import { Rss } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { LogoHorizontal } from './Logo';
 import { RulerEdge } from '@/components/instrument/RulerEdge';
@@ -108,7 +107,6 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
                 {hasArticles && (
                   <li>
                     <a href={`/${locale}/feed.xml`} className={`inline-flex items-center gap-1.5 ${linkStyle}`}>
-                      <Rss aria-hidden="true" className="h-3.5 w-3.5" />
                       RSS
                     </a>
                   </li>

@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/routing';
 import { useEffect, useRef, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { formatElectionNumber } from '@/lib/election-display';
 import { ABSTENTION } from '@/lib/simulator/engine';
 import {
@@ -224,7 +224,6 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
           disabled={!groups}
           className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-sm font-semibold text-ink hover:bg-field disabled:border-rule disabled:text-graphite"
         >
-          <Plus aria-hidden="true" className="h-4 w-4" />
           {pt ? 'Adicionar mudança' : 'Add move'}
         </button>
       )}

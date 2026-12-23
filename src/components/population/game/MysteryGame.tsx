@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { History } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 import { MarkLoading } from '@/components/brand/MarkLoading';
 import { BRAND } from '@/lib/brand';
@@ -324,7 +323,6 @@ export function MysteryGame({ locale, meta }: { locale: Locale; meta: Population
       {practice && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-y border-rule py-2">
           <p className="flex items-center gap-2 text-sm text-ink">
-            <History aria-hidden="true" className="h-4 w-4 shrink-0 text-ink" />
             {replay ? t.replayBanner : t.practiceBanner}
           </p>
           {day !== today ? (

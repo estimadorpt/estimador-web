@@ -141,7 +141,7 @@ export function FinalTable({
             : `Final Liga Portugal ${data.season} standings, with expected points from xG`}
         </caption>
         <thead>
-          <tr className="border-b border-stone-300">
+          <tr className="border-b border-rule">
             <th scope="col" className={`${th} text-left w-8`}>
               #
             </th>

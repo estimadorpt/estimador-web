@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 import type { Locale } from '@/lib/population/labels';
 import type { Parish } from '@/lib/population/places';
@@ -56,7 +56,6 @@ export function Choices({ choices, ruledOut, locale, canOpenMore, onPick, onNext
                 </span>
                 {out && (
                   <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-ink">
-                    {/* The ruled-out cross: the game's one mark in the terracotta red. */}
                     <X aria-hidden="true" className="h-4 w-4 text-ink" strokeWidth={2.5} />
                     {t.ruledOut}
                   </span>
@@ -68,7 +67,6 @@ export function Choices({ choices, ruledOut, locale, canOpenMore, onPick, onNext
       </ol>
       {canOpenMore ? (
         <Action variant="secondary" onClick={onNextClue} className="mt-3 w-full sm:w-auto">
-          <Eye aria-hidden="true" className="h-4 w-4" />
           {t.nextClue}
         </Action>
       ) : (

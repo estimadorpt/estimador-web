@@ -183,7 +183,7 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
                 {Object.entries(INSETS).map(([name, { frame: [x, y, w, h] }]) => (
                   <g key={name}>
                     <rect x={x} y={y} width={w} height={h} fill="none" stroke={BRAND.line} strokeWidth={1} />
-                    <text x={x + 8} y={y + 20} fontSize={17} fontWeight={700} fill={BRAND.ink}>{name}</text>
+                    <text x={x + 8} y={y + 20} fontSize={16} fontWeight={700} fill={BRAND.ink}>{name}</text>
                   </g>
                 ))}
               </g>

@@ -12,7 +12,6 @@ import type {
   InjuryTeam,
 } from "@/components/charts/football/InjuriesPanel";
 import type { PlayerSkillEntry } from "@/components/charts/football/PlayerSkillRanking";
-import { Stethoscope } from "lucide-react";
 import type { AbsencesStatus } from "@/lib/football-injuries";
 import { formatDecimal, formatLongDate } from "@/lib/football-format";
 
@@ -95,7 +94,6 @@ function SideColumn({
       {/* Unavailable */}
       <div className="py-3 border-b border-grid">
         <div className="flex items-center gap-1.5 mb-2">
-          <Stethoscope className="w-3.5 h-3.5 text-stone-500" />
           <span className="text-xs font-semibold text-graphite">
             {pt ? "Indisponíveis" : "Unavailable"}
           </span>

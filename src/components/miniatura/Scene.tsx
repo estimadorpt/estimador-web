@@ -48,7 +48,7 @@ function Glyphs({ id }: { id: string }) {
       <g id={`${id}-figure`}>
         <path d="M-1.6 -5.5 L-2.6 0 M1.6 -5.5 L2.6 0" stroke={INK} strokeWidth={1.4} strokeLinecap="square" fill="none" />
         <rect x={-3.5} y={-15.5} width={7} height={10} fill="currentColor" />
-        <circle cy={-19.5} r={3.3} fill={INK} />
+        <rect x={-2.9} y={-22.4} width={5.8} height={5.8} fill={INK} />
       </g>
     </defs>
   );

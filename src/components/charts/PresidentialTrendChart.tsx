@@ -202,7 +202,7 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
           const top = labelCentres[i] - label.height / 2;
           return <g key={`label-${label.name}`}>
             <path d={`M ${xEnd + 3} ${label.lineY} L ${xEnd + 9} ${labelCentres[i]} L ${xEnd + 12} ${labelCentres[i]}`} fill="none" stroke={label.color} strokeWidth="1.5" />
-            <text x={xEnd + 16} y={top} fontSize={phone ? 11 : 12} fill={FURNITURE.text}>
+            <text x={xEnd + 16} y={top} fontSize={12} fill={FURNITURE.text}>
               {label.nameLines.map((line, j) => <tspan key={`n${j}`} x={xEnd + 16} dy={j === 0 ? LABEL_LINE - 3 : LABEL_LINE} fontWeight={700}>{line}</tspan>)}
               {label.figures.map((line, j) => <tspan key={`f${j}`} x={xEnd + 16} dy={LABEL_LINE} fill={j === 0 ? FURNITURE.text : FURNITURE.textMuted} className="tabular-nums">{line}</tspan>)}
             </text>
@@ -218,7 +218,7 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
         </div>
       )}
     </div>
-    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted"><span>{pt ? 'A linha mostra a média.' : 'The line shows the mean.'}</span><span>{pt ? `${bothBands ? 'A faixa escura mostra o' : 'A faixa mostra o'} ${band50.charAt(0).toLowerCase()}${band50.slice(1)}.` : `${bothBands ? 'The darker band shows the' : 'The band shows the'} ${band50}.`}</span>{bothBands && <span>{pt ? `A faixa clara mostra o ${band90.charAt(0).toLowerCase()}${band90.slice(1)}.` : `The lighter band shows the ${band90}.`}</span>}{showPolls && <span>{pt ? 'Cada ponto é uma sondagem.' : 'Each dot is a poll.'}</span>}</div>
+    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted"><span>{pt ? 'A linha mostra a média.' : 'The line shows the mean.'}</span><span>{pt ? `${bothBands ? 'A faixa escura mostra o' : 'A faixa mostra o'} ${band50.charAt(0).toLowerCase()}${band50.slice(1)}.` : `${bothBands ? 'The darker band shows the' : 'The band shows the'} ${band50}.`}</span>{bothBands && <span>{pt ? `A faixa clara mostra o ${band90.charAt(0).toLowerCase()}${band90.slice(1)}.` : `The lighter band shows the ${band90}.`}</span>}{showPolls && <span>{pt ? 'Cada quadrado é uma sondagem.' : 'Each square is a poll.'}</span>}</div>
     <ChartTable caption={pt ? 'Apoio estimado por candidato e data' : 'Estimated support by candidate and date'} summaryLabel={seriesSummary} columns={[pt ? 'Data' : 'Date', pt ? 'Candidato' : 'Candidate', pt ? 'Média' : 'Mean', 'P25', 'P75', 'P5', 'P95']} rows={rows} />
     {showPolls && visiblePolls.length > 0 && (
       <ChartTable caption={pt ? 'Sondagens no gráfico' : 'Polls plotted'} summaryLabel={pt ? `Ver as ${formatElectionNumber(visiblePolls.length, locale)} sondagens` : `View all ${formatElectionNumber(visiblePolls.length, locale)} polls`} columns={[pt ? 'Data' : 'Date', pt ? 'Empresa' : 'Pollster', pt ? 'Amostra' : 'Sample', ...pollColumns]} rows={visiblePolls.map(poll => [formatElectionDate(poll.date, locale), pollsterDisplayName(poll.pollster), typeof poll.sample_size === 'number' ? formatElectionNumber(poll.sample_size, locale) : '—', ...pollColumns.map(name => typeof poll[name] === 'number' ? fmt(poll[name] as number) : '—')])} />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 
 /**
@@ -33,7 +33,7 @@ export function CopyButton({ text, label, locale }: { text: string; label: strin
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Action variant="secondary" onClick={copy}>
-        {state === 'copied' ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}
+        {state === 'copied' && <Check aria-hidden="true" className="h-4 w-4" />}
         {label}
       </Action>
       <span role="status" aria-live="polite" className="text-sm text-graphite">

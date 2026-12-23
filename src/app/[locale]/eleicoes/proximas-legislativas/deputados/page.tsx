@@ -37,11 +37,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-function Block({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
+function Block({ note, title, children }: { note: string; title: string; children: React.ReactNode }) {
   return (
     <section className="max-w-2xl border-t border-ink pt-3">
-      <p className="text-xs text-graphite">{kicker}</p>
-      <h2 className="mt-0.5 text-lg leading-[27px] text-ink">{title}</h2>
+      <h2 className="text-xl text-ink">{title}</h2>
+      <p className="mt-1 text-sm text-graphite">{note}</p>
       {children}
     </section>
   );
@@ -88,10 +88,10 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
           meta={<span>{pt ? `Estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}. Sem eleições marcadas.` : `Model estimate of ${shortDate(run.as_of)}, with polls to ${shortDate(run.last_poll)}. No election called.`}</span>}
         />
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
-          <section aria-labelledby="primeiro-titulo" className="max-w-3xl">
+          <section aria-labelledby="primeiro-titulo" className="max-w-3xl border-t border-ink pt-3">
             {leadHist ? (
               <>
-                <h2 id="primeiro-titulo" className="text-lg leading-[27px] text-ink">{leadTitle(leadHist, loc)}</h2>
+                <h2 id="primeiro-titulo" className="text-xl text-ink">{leadTitle(leadHist, loc)}</h2>
                 <div className="mt-3">
                   <LeadHistogram h={leadHist} first={seats.first} tie={seats.tie} locale={locale} />
                 </div>
@@ -117,7 +117,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
             )}
           </section>
 
-          <Block kicker={pt ? 'Maioria absoluta (116 deputados)' : 'Absolute majority (116 seats)'} title={majoritiesTitle(majorities, loc)}>
+          <Block note={pt ? 'Maioria absoluta (116 deputados)' : 'Absolute majority (116 seats)'} title={majoritiesTitle(majorities, loc)}>
             <table className="mt-3 w-full border-collapse border-t border-ink">
               <caption className="sr-only">{pt ? 'Hipóteses de cada soma chegar aos 116 deputados.' : 'Chance of each group reaching 116 seats.'}</caption>
               <tbody>
@@ -143,7 +143,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
             </Disclosure>
           </Block>
 
-          <Block kicker={pt ? 'Emigração (4 deputados)' : 'Emigration (4 seats)'} title={emigrationTitle(leaderChange, patternYears, loc)}>
+          <Block note={pt ? 'Emigração (4 deputados)' : 'Emigration (4 seats)'} title={emigrationTitle(leaderChange, patternYears, loc)}>
             <table className="mt-3 w-full border-collapse border-t border-ink text-sm">
               <caption className="sr-only">{firstB
                 ? (pt ? 'Hipóteses de os dois partidos mais vezes à frente ficarem em primeiro, conforme a repartição da emigração.' : 'Chances of the top two parties finishing first, by how emigration seats are shared out.')
@@ -170,7 +170,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
             <p className="mt-2 text-sm leading-5 text-graphite">{pt ? `A estimativa usa ${patternYears.join(' e ')}, as eleições mais recentes.` : `The estimate uses ${patternYears.join(' and ')}, the most recent elections.`}</p>
           </Block>
 
-          <Block kicker={pt ? 'Votos e deputados' : 'Votes and seats'} title={pt ? `IL, Livre, CDU, BE e PAN elegeriam ${smallSeats} deputados, mas seriam ${proportional} em proporção aos votos` : `IL, Livre, CDU, BE and PAN would win ${smallSeats} seats, against ${proportional} in proportion to their votes`}>
+          <Block note={pt ? 'Votos e deputados' : 'Votes and seats'} title={pt ? `IL, Livre, CDU, BE e PAN elegeriam ${smallSeats} deputados, mas seriam ${proportional} em proporção aos votos` : `IL, Livre, CDU, BE and PAN would win ${smallSeats} seats, against ${proportional} in proportion to their votes`}>
             <p className="mt-2 text-base leading-6 text-ink">{pt ? `Os cinco somam ${dec(smallVotes)}% dos votos entre os oito maiores partidos.` : `Together they hold ${dec(smallVotes)}% of the vote among the eight largest parties.`}</p>
             <NowcastSource {...source} note={emigrationNote} />
           </Block>

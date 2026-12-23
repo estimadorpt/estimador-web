@@ -555,7 +555,7 @@ function CheckpointChart({
             <span className="text-stone-500">{pt ? "Mercado" : "Market"}</span>
             <span className="font-semibold text-stone-800">{num(h.market_rps, 4)}</span>
           </div>
-          <div className="flex justify-between tabular-nums border-t border-stone-100 mt-1 pt-1">
+          <div className="flex justify-between tabular-nums border-t border-grid mt-1 pt-1">
             <span className="text-stone-500">{pt ? "Diferença" : "Difference"}</span>
             <span className="font-semibold text-stone-800">{signed(h.delta, 4)}</span>
           </div>
@@ -567,8 +567,8 @@ function CheckpointChart({
 
       <p className="mt-2 text-xs leading-relaxed text-stone-500">
         {pt
-          ? `O eixo vertical começa em ${num(yLo, 2)} para tornar as diferenças visíveis. Cada ponto junta uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos)` : ""}. Em baixo, uma barra cuja margem de ±${K} erros padrão cruza o zero indica empate técnico. Em ${cps.length} jornadas, uma ou outra passa esse limite por acaso. Vale mais o resultado agregado acima.`
-          : `The vertical axis starts at ${num(yLo, 2)} so the gaps are visible. Each point pools one matchday across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches)` : ""}. Below, a bar whose ±${K} standard-error whisker crosses zero is a statistical tie. Over ${cps.length} matchdays, one or two cross that line by chance. The pooled cards above carry more weight.`}
+          ? `O eixo vertical começa em ${num(yLo, 2)} para tornar as diferenças visíveis. Cada quadrado junta uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos)` : ""}. Em baixo, uma barra cuja margem de ±${K} erros padrão cruza o zero indica empate técnico. Em ${cps.length} jornadas, uma ou outra passa esse limite por acaso. Vale mais o resultado agregado acima.`
+          : `The vertical axis starts at ${num(yLo, 2)} so the gaps are visible. Each square pools one matchday across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches)` : ""}. Below, a bar whose ±${K} standard-error whisker crosses zero is a statistical tie. Over ${cps.length} matchdays, one or two cross that line by chance. The pooled cards above carry more weight.`}
       </p>
 
       {/* Table view twin: the shared ChartTable (audit A11Y2-06), a named,
@@ -841,7 +841,7 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
 
       {/* Explainer */}
       <section className="border-t border-ink pt-3">
-        <h2 className="text-base mb-3">
+        <h2 className="text-xl mb-3">
           {pt ? "Como ler os números" : "How to read the figures"}
         </h2>
         <dl className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">

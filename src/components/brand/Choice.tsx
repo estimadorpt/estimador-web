@@ -30,7 +30,7 @@ export function choiceClass(selected: boolean, extra = ''): string {
 
 /** The check drawn in the chosen box, so the choice never rests on fill alone. */
 export function ChoiceCheck() {
-  return <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />;
+  return <Check aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2.5} />;
 }
 
 export interface ChoiceOption<T extends string> {
