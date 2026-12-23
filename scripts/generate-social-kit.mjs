@@ -10,12 +10,16 @@
  * The instrument's grammar: ink on white (or white on ink for the dark
  * versions), the logo, the line, the descriptor, and the reading rule, the
  * three marks the whole site is read by. No mosaic, no one's name.
+ *
+ * The profiles (picture, header, cover) are the exception, chosen by the owner
+ * on 23 December 2026: ink on the signal yellow, no words, a hundred squares
+ * with one out of line. They are what the X and LinkedIn pages show.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { h, svg, renderCard, ROOT_DIR, FONT_FAMILY } from './lib/og-render.mjs';
-import { logo, readingKey, tones, MARK_SMALL_D } from './lib/og-cards.mjs';
+import { h, svg, renderCard, ROOT_DIR, FONT_FAMILY, COLOR } from './lib/og-render.mjs';
+import { logo, readingKey, tones, MARK_D } from './lib/og-cards.mjs';
 
 // The line and the descriptor are written once, in src/lib/brand/descriptor.json,
 // and read here the same way the app imports them (descriptor.test.ts holds it).
@@ -34,31 +38,6 @@ function ground(width, height, dark, children, style = {}) {
 const line = (size, dark, style = {}) => h('div', { fontSize: size, fontWeight: 700, color: tones(dark).ink, letterSpacing: -size * 0.025, lineHeight: 1.04, ...style }, COPY.tagline);
 const descriptor = (size, dark, style = {}) => h('div', { fontSize: size, color: tones(dark).muted, lineHeight: 1.38, ...style }, COPY.descriptor);
 const key = (size, dark, direction = 'column') => readingKey(['now', 'band', 'tick'], 'pt', { fontSize: size, dark, direction, gap: Math.round(size * (direction === 'column' ? 0.9 : 1.4)) });
-
-/** X and Bluesky header. The avatar overlaps the bottom-left, so the copy sits high and starts past it. */
-function banner(width, height, dark) {
-  return ground(width, height, dark, [
-    h('div', { display: 'flex', flexDirection: 'column', justifyContent: 'center', flexGrow: 1, padding: `0 0 ${Math.round(height * 0.14)}px ${Math.round(width * 0.06)}px` },
-      logo(Math.round(height * 0.085), { dark }),
-      line(Math.round(height * 0.12), dark, { marginTop: Math.round(height * 0.07), maxWidth: width * 0.56 }),
-      descriptor(Math.round(height * 0.05), dark, { marginTop: Math.round(height * 0.04), maxWidth: width * 0.5 })),
-    h('div', { display: 'flex', alignItems: 'center', paddingRight: Math.round(width * 0.06), paddingBottom: Math.round(height * 0.08) }, key(Math.round(height * 0.05), dark)),
-  ]);
-}
-
-/**
- * LinkedIn cover: the profile photo covers the bottom-left corner, so nothing
- * lives there; too shallow for the reading rule beside the line, so the cover
- * carries the line and the descriptor only.
- */
-function cover(width, height, dark) {
-  return ground(width, height, dark, [
-    h('div', { display: 'flex', flexDirection: 'column', justifyContent: 'center', flexGrow: 1, padding: `0 ${Math.round(width * 0.06)}px ${Math.round(height * 0.1)}px ${Math.round(width * 0.27)}px` },
-      logo(Math.round(height * 0.09), { dark }),
-      line(Math.round(height * 0.13), dark, { marginTop: Math.round(height * 0.07) }),
-      descriptor(Math.round(height * 0.05), dark, { marginTop: Math.round(height * 0.035), maxWidth: width * 0.5 })),
-  ]);
-}
 
 /** Square post: the announcement template. Headline copy is the line unless a headline is passed. */
 function post(size, dark, headline = COPY.tagline, standfirst = COPY.descriptor) {
@@ -104,26 +83,44 @@ function story(width, height, dark) {
   ]);
 }
 
-/** Avatar: the compact mark on a square tile, the same drawing as the app icon. */
-function avatar(size, dark) {
-  const t = tones(dark);
-  return h('div', { width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: t.ground },
-    svg('svg', { width: size * 0.78, height: size * 0.78, viewBox: '0 0 32 32' }, svg('path', { d: MARK_SMALL_D, fill: t.ink })));
+/** The profile picture: the whole mark in ink on yellow, at three quarters of the tile so a round crop clears it. */
+function profilePicture(size) {
+  const width = Math.round(size * 0.746);
+  return h('div', { width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: COLOR.signal },
+    svg('svg', { width, height: width / 2, viewBox: '0 0 48 24' },
+      svg('path', { d: MARK_D, fill: COLOR.ink, fillRule: 'evenodd' })));
+}
+
+/**
+ * The profile header: a hundred squares in five rows of twenty, and one that
+ * has jumped out of the top row, leaving its place empty. `left` and `top` are
+ * the block's corner (its first full row). The network's picture covers the
+ * bottom-left corner, so the block starts to the right of it.
+ */
+function hundredSquares(width, height, left, top) {
+  const SIDE = 36, STEP = 44, COLUMNS = 20, ROWS = 5, OUT_COLUMN = 14, JUMP = 54;
+  const squares = [];
+  for (let row = 0; row < ROWS; row += 1) {
+    for (let column = 0; column < COLUMNS; column += 1) {
+      const out = row === 0 && column === OUT_COLUMN;
+      squares.push(`M${left + column * STEP} ${top + row * STEP - (out ? JUMP : 0)}h${SIDE}v${SIDE}h-${SIDE}Z`);
+    }
+  }
+  return h('div', { width, height, display: 'flex', backgroundColor: COLOR.signal },
+    svg('svg', { width, height, viewBox: `0 0 ${width} ${height}` }, svg('path', { d: squares.join(''), fill: COLOR.ink })));
 }
 
 const OUT = [
-  ['public/images/brand/banner-1500x500.png', () => banner(1500, 500, false), 1500, 500],
-  ['public/branding/banner-1500x500-dark.png', () => banner(1500, 500, true), 1500, 500],
-  ['public/branding/linkedin-cover-dark.png', () => cover(1584, 396, true), 1584, 396],
-  ['public/branding/linkedin-cover-light.png', () => cover(1584, 396, false), 1584, 396],
+  // X shows its header at 2.5:1 (a 3:1 image gets blurred edges); a 3:1 crop, as on Bluesky, takes 50px off the top and the bottom.
+  ['public/branding/profile-header-1500x600.png', () => hundredSquares(1500, 600, 406, 176), 1500, 600],
+  // LinkedIn shows about 5.9:1; the frame in its editor is a little taller, so the image is too.
+  ['public/branding/linkedin-cover-2256x420.png', () => hundredSquares(2256, 420, 872, 131), 2256, 420],
+  ['public/branding/profile-picture-1024.png', () => profilePicture(1024), 1024, 1024],
   ['public/branding/linkedin-post-light.png', () => post(1200, false), 1200, 1200],
   ['public/branding/linkedin-post-dark.png', () => post(1200, true), 1200, 1200],
   ['public/branding/post-1600x900-light.png', () => widePost(1600, 900, false), 1600, 900],
   ['public/branding/story-1080x1920-light.png', () => story(1080, 1920, false), 1080, 1920],
   ['public/branding/story-1080x1920-dark.png', () => story(1080, 1920, true), 1080, 1920],
-  ['public/branding/avatar-1024-forest.png', () => avatar(1024, true), 1024, 1024],
-  ['public/branding/avatar-1024-paper.png', () => avatar(1024, false), 1024, 1024],
-  ['public/images/brand/profile-400.png', () => avatar(400, true), 400, 400],
 ];
 
 for (const [file, node, width, height] of OUT) {

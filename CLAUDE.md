@@ -226,7 +226,7 @@ the system changes.
     count that occurred);
   - a **yellow band between thin ink caps, with an ink median tick** (`<IntervalBand>`): the
     model's margin, a 90% interval unless the label says otherwise. `--color-signal`
-    (`#ffd400`, `BRAND.signal`) means this and nothing else on the site; `--color-signal-low`
+    (`#ffd400`, `BRAND.signal`) means this and nothing else on the site (outside it, it is also the background of the X and LinkedIn profiles); `--color-signal-low`
     (`#fff1b3`) is a de-emphasised band (mid-table rows);
   - a **lone tick on a short ruler** (`<NoMargin>`): one model run, no margin. Every figure from
     the synthetic population carries it (with `HONESTY.synthetic`) before the first number.
@@ -365,7 +365,11 @@ the system changes.
   the finding, the figures with their marks and the reading rule as the key; no owner name, no
   byline, no economy column while it is unpublished. The social kit
   (`scripts/generate-social-kit.mjs`) and the matchday post (`generate-social-images.mjs`) use the
-  same pieces. `.github/workflows/social.yml` runs the social scheduler hourly and after each deploy
+  same pieces. The profile picture, header and cover (`public/branding/profile-picture-1024.png`,
+  `profile-header-1500x600.png`, `linkedin-cover-2256x420.png`) are the ones on the X and LinkedIn
+  pages since 23 December 2026, the owner's pick: ink on yellow, no words, a hundred squares with
+  one out of line. Yellow as a background exists only there.
+  `.github/workflows/social.yml` runs the social scheduler hourly and after each deploy
   (`scripts/social.mts`, rules in `src/lib/social/`, text from templates over the pages' own loaders,
   never an LLM): one Liga post per round after its last game, a preview on the day of a game between two
   clubs in the same race, a nowcast post per new poll; 09:00 to 22:00 Lisbon, three hours apart, two a

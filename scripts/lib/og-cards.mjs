@@ -21,7 +21,6 @@ const PAD_X = 64;
 const geometry = JSON.parse(readFileSync(new URL('../../src/lib/brand/geometry.json', import.meta.url), 'utf8'));
 const wordmark = JSON.parse(readFileSync(new URL('../../src/lib/brand/wordmark-paths.json', import.meta.url), 'utf8'));
 export const MARK_D = [geometry.MARK_LEFT, geometry.MARK_BAND, geometry.MARK_RIGHT].join(' ');
-export const MARK_SMALL_D = geometry.MARK_SMALL;
 
 /** Ink and secondary colours for a ground: white by default, ink for the dark social kit. */
 export function tones(dark = false) {
