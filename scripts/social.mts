@@ -36,7 +36,7 @@ import { configuredNetworks, postToBluesky, postToX } from './lib/social-network
 const DEFAULT_MODE: SocialMode = 'veto';
 const SITE = 'https://estimador.pt';
 const LABEL = 'social';
-const MARKER = /<!-- social-post: (\{.*?\}) -->/;
+const MARKER = /<!-- social-post: (\{.*\}) -->\s*$/;
 const BOT = 'github-actions[bot]';
 /** The freshness check's issue (.github/workflows/site-freshness.yml): while it is open, nothing is drafted or posted. */
 const STALE_ALERT_TITLE = 'estimador.pt has stopped updating';
@@ -94,9 +94,11 @@ async function socialIssues(): Promise<Issue[]> {
 function readLedger(issues: Issue[]): LedgerEntry[] {
   const entries: LedgerEntry[] = [];
   for (const issue of issues) {
-    const match = MARKER.exec(issue.body ?? '');
+    // The marker is the body's last line, written here; a hand-edited one that no longer parses is skipped.
+    const match = MARKER.exec((issue.body ?? '').trimEnd());
     if (!match || issue.user?.login !== BOT) continue;
-    const marker = JSON.parse(match[1]);
+    let marker;
+    try { marker = JSON.parse(match[1]); } catch { console.log(`#${issue.number}: its marker does not parse; skipped.`); continue; }
     if (issue.title !== `Social post: ${marker.id}`) continue;
     const labels = new Set(issue.labels.map(l => l.name));
     const scheduled = marker.v === 2;
@@ -121,7 +123,13 @@ function readLedger(issues: Issue[]): LedgerEntry[] {
 
 /** Whether the `approved` label on an issue was last added by the approver. */
 async function approvedByApprover(issueNumber: number): Promise<boolean> {
-  const events = await github('GET', `/issues/${issueNumber}/events?per_page=100`) as Array<{ event: string; label?: { name: string }; actor?: { login: string } }>;
+  type Event = { event: string; label?: { name: string }; actor?: { login: string } };
+  const events: Event[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const batch = await github('GET', `/issues/${issueNumber}/events?per_page=100&page=${page}`) as Event[];
+    events.push(...batch);
+    if (batch.length < 100) break;
+  }
   const last = events.filter(e => e.event === 'labeled' && e.label?.name === 'approved').at(-1);
   return last?.actor?.login === approver;
 }
@@ -239,18 +247,46 @@ async function closeEntry(entry: LedgerEntry, why: string) {
   await github('PATCH', `/issues/${entry.number}`, { state: 'closed', state_reason: 'not_planned' });
 }
 
-/** Networks an earlier run already posted this issue to, read from its own comments. */
-async function alreadyPosted(issueNumber: number): Promise<Set<string>> {
-  const comments = await github('GET', `/issues/${issueNumber}/comments?per_page=100`) as Array<{ body?: string }>;
+/**
+ * What earlier runs did on this issue, from its own comments: the networks it
+ * went out to, and the ones a run started posting to without recording how it ended.
+ */
+async function networkRecord(issueNumber: number): Promise<{ done: Set<string>; unknown: Set<string> }> {
+  const comments: Array<{ body?: string }> = [];
+  for (let page = 1; page <= 10; page++) {
+    const batch = await github('GET', `/issues/${issueNumber}/comments?per_page=100&page=${page}`) as Array<{ body?: string }>;
+    comments.push(...batch);
+    if (batch.length < 100) break;
+  }
   const done = new Set<string>();
-  for (const comment of comments) for (const match of (comment.body ?? '').matchAll(/^- (Bluesky|X): https:\/\//gm)) done.add(match[1]);
-  return done;
+  const tried = new Set<string>();
+  const failed = new Set<string>();
+  for (const comment of comments) {
+    const body = comment.body ?? '';
+    for (const m of body.matchAll(/^- (Bluesky|X): https:\/\//gm)) done.add(m[1]);
+    for (const m of body.matchAll(/^Posting to (Bluesky|X)\.\.\./gm)) tried.add(m[1]);
+    for (const m of body.matchAll(/^- (Bluesky|X): failed/gm)) failed.add(m[1]);
+  }
+  return { done, unknown: new Set([...tried].filter(n => !done.has(n) && !failed.has(n))) };
 }
 
 async function publish(entry: LedgerEntry, post: SocialPost) {
+  // Read the issue again: a `hold` or a close in the last hour may not have had a run of its own
+  // (GitHub keeps one pending run per concurrency group).
+  const fresh = await github('GET', `/issues/${entry.number}`) as Issue;
+  if (fresh.state !== 'open' || fresh.labels.some(l => l.name === 'hold') || (mode === 'approve' && !fresh.labels.some(l => l.name === 'approved'))) {
+    console.log(`#${entry.number} changed since the ledger was read (closed, on hold or not approved); not posted.`);
+    return;
+  }
+  const { done, unknown } = await networkRecord(entry.number);
+  if (unknown.size > 0) {
+    // A run died between a network call and its record: posting again could post twice.
+    await github('POST', `/issues/${entry.number}/comments`, { body: `An earlier run started posting to ${[...unknown].join(' and ')} and did not record the result. Check the account${unknown.size > 1 ? 's' : ''}; if the post is not there, delete the line "Posting to …" above and remove \`hold\` to try again.` });
+    await github('POST', `/issues/${entry.number}/labels`, { labels: ['hold'] });
+    return;
+  }
   const card = await renderPostCard(post);
   const small = card && card.png.length > BLUESKY_MAX_BYTES ? await renderPostCard(post, 1) : card;
-  const done = await alreadyPosted(entry.number);
   const networks: Array<[string, () => Promise<{ url?: string; skipped?: string }>]> = [
     ['Bluesky', () => postToBluesky({ text: fitTo('bluesky', post), png: small?.png ?? null, alt: post.alt, aspect: small?.aspect, link: post.link })],
     ['X', () => postToX({ text: fitTo('x', post), png: card?.png ?? null, alt: post.alt })],
@@ -260,6 +296,9 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
   for (const [network, send] of networks) {
     if (done.has(network)) { lines.push(`- ${network}: already posted, see above`); continue; }
     try {
+      const configured = network === 'X' ? configuredNetworks().x : configuredNetworks().bluesky;
+      // Recorded before the call, so a run that dies half-way never leads to a second post.
+      if (configured) await github('POST', `/issues/${entry.number}/comments`, { body: `Posting to ${network}...` });
       const result = await send();
       const line = result.url ? `- ${network}: ${result.url}` : `- ${network}: skipped, ${result.skipped}`;
       lines.push(line);
@@ -345,7 +384,15 @@ async function main() {
   const { posts, evaluated, notes } = await candidates(handled);
   for (const note of notes) console.log(note);
 
-  const list: Candidate[] = posts.map(post => ({ post, hash: postHash(post) }));
+  // A post that cannot fit a network is left out (and logged), never allowed to stop the others.
+  const list: Candidate[] = posts.flatMap(post => {
+    try {
+      return [{ post, hash: postHash(post) }];
+    } catch (error) {
+      console.log(`${post.id}: left out, ${(error as Error).message}`);
+      return [];
+    }
+  });
   const outDir = arg('--out');
   for (const { post } of list) {
     console.log(`\n=== ${post.id} (${post.kind}), from ${lisbon(Date.parse(post.notBefore))} to ${lisbon(Date.parse(post.expiresAt))}\n${post.why}`);

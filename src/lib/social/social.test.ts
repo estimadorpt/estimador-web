@@ -86,6 +86,8 @@ describe('the scheduler', () => {
     expect(plan({ candidates: [c], ledger: [{ ...due, hold: true }], now: t, mode: 'veto', evaluated: everything })[0]).toMatchObject({ type: 'wait', reason: 'on hold' });
     expect(plan({ candidates: [c], ledger: [due], now: t, mode: 'approve', evaluated: everything })[0]).toMatchObject({ type: 'wait', reason: 'waiting for approval' });
     expect(plan({ candidates: [c], ledger: [{ ...due, approved: true }], now: t, mode: 'approve', evaluated: everything })[0]).toMatchObject({ type: 'publish' });
+    // A failed publish sets `hold`: no hourly retries, whatever the mode.
+    expect(plan({ candidates: [c], ledger: [{ ...due, approved: true, hold: true }], now: t, mode: 'approve', evaluated: everything })[0]).toMatchObject({ type: 'wait', reason: 'on hold' });
   });
 
   it('waits outside posting hours, too close to the last post, and posts one a run', () => {

@@ -122,10 +122,11 @@ export function plan({ candidates, ledger, now, mode, evaluated }: {
     }
     const due = entry.postAt !== undefined && entry.postAt <= now;
     if (!due) continue;
-    const allowed = mode === 'approve' ? entry.approved : !entry.hold;
+    // `hold` stops a post in every mode (a failed publish sets it, so no network is retried hourly).
+    const allowed = !entry.hold && (mode !== 'approve' || entry.approved);
     const today = lisbonClock(now).day;
     const postedToday = posted.filter(t => lisbonClock(t).day === today).length;
-    const reason = !allowed ? (mode === 'approve' ? 'waiting for approval' : 'on hold')
+    const reason = !allowed ? (entry.hold ? 'on hold' : 'waiting for approval')
       : publishing ? 'one post per run'
         : !inWindow(now) ? 'outside posting hours'
           : posted.some(t => now - t < SPACING_MS) ? 'too soon after the last post'

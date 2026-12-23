@@ -30,14 +30,17 @@ export function configuredNetworks(env = process.env) {
 function linkFacets(text) {
   const encoder = new TextEncoder();
   return [...text.matchAll(/https?:\/\/\S+/g)].map(match => {
+    const uri = match[0].replace(/[.,;:)]+$/, '');
     const byteStart = encoder.encode(text.slice(0, match.index)).length;
-    return { index: { byteStart, byteEnd: byteStart + encoder.encode(match[0]).length }, features: [{ $type: 'app.bsky.richtext.facet#link', uri: match[0] }] };
+    return { index: { byteStart, byteEnd: byteStart + encoder.encode(uri).length }, features: [{ $type: 'app.bsky.richtext.facet#link', uri }] };
   });
 }
 
 /** The page's own preview (og:title, og:description, og:image), read from its HTML. */
 export async function pagePreview(url) {
-  const html = await (await fetch(url, { signal: AbortSignal.timeout(20_000) })).text();
+  const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  if (!response.ok) return { title: url, description: '', image: null };
+  const html = (await response.text()).slice(0, 500_000);
   const meta = (property) => {
     const tag = html.match(new RegExp(`<meta[^>]+(?:property|name)="${property}"[^>]*>`, 'i'))?.[0];
     const content = tag?.match(/content="([^"]*)"/i)?.[1];
