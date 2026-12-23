@@ -100,10 +100,10 @@ export default async function LigaPage({
     : locale === "pt"
       ? previousModelRounds.length === 1 && previousModelRounds[0] === 0
         ? " O ponto da pré-época (J0) vem do modelo anterior."
-        : ` Os pontos ${previousModelRounds.map(m => `J${m}`).join(", ")} vêm do modelo anterior.`
+        : ` Os pontos de ${previousModelRounds.map(m => `J${m}`).join(", ")} vêm do modelo anterior.`
       : previousModelRounds.length === 1 && previousModelRounds[0] === 0
         ? " The pre-season point (MD0) comes from the previous model."
-        : ` Points ${previousModelRounds.map(m => `MD${m}`).join(", ")} come from the previous model.`;
+        : ` The points for ${previousModelRounds.map(m => `MD${m}`).join(", ")} come from the previous model.`;
 
   // Every fixture still to play that carries a published 1X2, with its own
   // kickoff (game_fixtures.json), conditionals and match page: the round in
@@ -135,8 +135,8 @@ export default async function LigaPage({
             eyebrow={t("football.title")}
             title={t("football.subtitle")}
             lede={locale === "pt"
-              ? "A previsão da Liga não está disponível de momento."
-              : "The Liga forecast is not available right now."}
+              ? "Previsão indisponível de momento."
+              : "Forecast unavailable right now."}
           />
         </main>
         <SiteFooter locale={locale} />
@@ -188,8 +188,8 @@ export default async function LigaPage({
     ? `${named.slice(0, -1).join(", ")} ${locale === "pt" ? "e" : "and"} ${named[named.length - 1]}`
     : named[0] ?? "";
   const standfirst = locale === "pt"
-    ? `Em ${seasonsOf(favourite)} de ${simsLabel} épocas simuladas.${namedList ? ` ${namedList}.` : ""}`
-    : `In ${seasonsOf(favourite)} of ${simsLabel} simulated seasons.${namedList ? ` ${namedList}.` : ""}`;
+    ? `${seasonsOf(favourite)} em ${simsLabel} simulações.${namedList ? ` ${namedList}.` : ""}`
+    : `${seasonsOf(favourite)} of ${simsLabel} simulations.${namedList ? ` ${namedList}.` : ""}`;
 
   // A concise factual change beside the forecast date (diagnosis §5 "League
   // page" — "a concise factual change"): the club whose title probability
@@ -206,8 +206,8 @@ export default async function LigaPage({
   const factualChange =
     biggestMover && Math.abs(biggestMover.p_champion_delta) >= 1
       ? locale === "pt"
-        ? `${teamWithArticle(biggestMover.team).replace(/^./, c => c.toUpperCase())} ${describePp(biggestMover.p_champion_delta / 100, locale)} nas hipóteses de título desde a previsão da jornada ${prediction.matchday - 1}.`
-        : `${teamDisplayName(biggestMover.team)}’s title chances are ${describePp(biggestMover.p_champion_delta / 100, locale)} since the matchday ${prediction.matchday - 1} forecast.`
+        ? `${teamWithArticle(biggestMover.team).replace(/^./, c => c.toUpperCase())} ${describePp(biggestMover.p_champion_delta / 100, locale)} nas hipóteses de título face à previsão da jornada ${prediction.matchday - 1}.`
+        : `${teamDisplayName(biggestMover.team)}’s title chance is ${describePp(biggestMover.p_champion_delta / 100, locale)} since the matchday ${prediction.matchday - 1} forecast.`
       : null;
 
   // "Previsão de 11 out., com 7 dos 9 jogos da jornada 8 disputados.
@@ -242,9 +242,9 @@ export default async function LigaPage({
         ? `Matchdays ${cardRounds.slice(0, -1).join(", ")} and ${cardRounds[cardRounds.length - 1]}`
         : `Jornadas ${cardRounds.slice(0, -1).join(", ")} e ${cardRounds[cardRounds.length - 1]}`;
   const sourceLine = locale === "pt"
-    ? `Fonte: modelo estimador.pt, ${simsLabel} simulações do resto da época`
-    : `Source: estimador.pt model, ${simsLabel} simulations of the rest of the season`;
-  const updatedLine = locale === "pt" ? `Atualizado a ${updatedDate}` : `Updated ${updatedDate}`;
+    ? `Modelo estimador.pt, ${simsLabel} simulações`
+    : `estimador.pt model, ${simsLabel} simulations`;
+  const updatedLine = updatedDate;
   const methodLabel = locale === "pt" ? "Como funciona o modelo" : "How the model works";
 
   const allTeams = prediction.table.map(t => t.team);
@@ -254,14 +254,14 @@ export default async function LigaPage({
   const scorecardCard = scorecard
     ? evaluatesCurrentModel(scorecard.model, prediction.model)
       ? locale === "pt"
-        ? `Testámos o modelo destas previsões contra a linha de fecho do mercado em ${formatInteger(scorecard.n, locale)} jogos e ${scorecard.n_seasons} épocas.`
-        : `We tested the model behind these forecasts against the market's closing line over ${formatInteger(scorecard.n, locale)} matches and ${scorecard.n_seasons} seasons.`
+        ? `Testámos o modelo contra a linha de fecho do mercado em ${formatInteger(scorecard.n, locale)} jogos e ${scorecard.n_seasons} épocas.`
+        : `We tested this model against the market’s closing line over ${formatInteger(scorecard.n, locale)} matches and ${scorecard.n_seasons} seasons.`
       : locale === "pt"
-        ? `Testámos o modelo anterior (${scorecard.model}) contra a linha de fecho do mercado em ${formatInteger(scorecard.n, locale)} jogos e ${scorecard.n_seasons} épocas. O modelo atual (${prediction.model}) ainda não foi avaliado contra o mercado.`
-        : `We tested the previous model (${scorecard.model}) against the market's closing line over ${formatInteger(scorecard.n, locale)} matches and ${scorecard.n_seasons} seasons. The current model (${prediction.model}) has not been evaluated against the market yet.`
+        ? `O modelo anterior (${scorecard.model}) foi testado contra a linha de fecho em ${formatInteger(scorecard.n, locale)} jogos e ${scorecard.n_seasons} épocas. O atual (${prediction.model}) ainda não foi avaliado.`
+        : `The previous model (${scorecard.model}) was tested against the closing line over ${formatInteger(scorecard.n, locale)} matches and ${scorecard.n_seasons} seasons. The current model (${prediction.model}) has not been evaluated yet.`
     : locale === "pt"
-      ? "O modelo comparado com a linha de fecho do mercado."
-      : "The model compared with the market's closing line.";
+      ? "Avaliação do modelo contra a linha de fecho do mercado."
+      : "Evaluation of the model against the market’s closing line.";
 
   const pt = locale !== "en";
   // Once the round is played, the game stops offering it: its next round
@@ -275,11 +275,11 @@ export default async function LigaPage({
       body: (
         <ClockSwitch
           initial={pt
-            ? "Prevê os jogos da jornada antes de começarem e vê em quantos ficas mais perto do que o modelo. Não precisas de conta."
-            : "Predict a matchday’s games before they kick off and see in how many you come closer than the model. You do not need an account."}
+            ? "Prevê os jogos da jornada antes do início e compara com o modelo. Não precisas de conta."
+            : "Call each matchday before kickoff and score against the model. You do not need an account."}
           steps={playedSteps(pt
-            ? "A próxima jornada abre com a nova previsão; até lá, vê em quantos jogos ficaste mais perto do que o modelo."
-            : "The next matchday opens with the new forecast; until then, see in how many games you came closer than the model.")}
+            ? "A próxima jornada abre com a nova previsão. Até lá, vê em quantos jogos ficaste à frente do modelo."
+            : "The next matchday opens with the new forecast. Until then, see how many matches you beat the model on.")}
         />
       ),
       action: pt ? "Jogar" : "Play",
@@ -288,24 +288,24 @@ export default async function LigaPage({
       href: "/desporto/liga/modelo",
       title: pt ? "Modelo vs mercado" : "Model vs market",
       body: scorecardCard,
-      action: pt ? "Ver a avaliação" : "See the scorecard",
+      action: pt ? "Ver avaliação" : "See scorecard",
     },
     {
       href: "/desporto/liga/2025-26",
-      title: pt ? "A época 2025-26 em revista" : "The 2025-26 season, reviewed",
+      title: pt ? "Época 2025-26" : "2025-26 season",
       body: pt
-        ? "O Porto foi campeão com 88 pontos, o Sporting marcou 89 golos e ficou em segundo, e o Benfica acabou em terceiro sem perder um jogo. Com o xG de cada equipa e as previsões que fizemos, certas e erradas."
-        : "Porto won with 88 points, Sporting scored 89 goals and finished second, and Benfica came third without losing a match. With each side’s xG and the forecasts we made, right and wrong.",
-      action: pt ? "Ver a revisão" : "Read the review",
+        ? "O Porto foi campeão com 88 pontos, o Sporting ficou em segundo com 89 golos e o Benfica terminou em terceiro sem perder. Inclui o xG e as previsões da época."
+        : "Porto won with 88 points, Sporting finished second with 89 goals and Benfica came third unbeaten. Includes each side’s xG and the season’s forecasts.",
+      action: pt ? "Ler balanço" : "Read review",
     },
     {
       href: "/desporto/liga/jogadores",
       // Neutral title, and the data cut-off on the way in (UXD2-15, CL2-02).
-      title: pt ? "Jogadores: uma métrica por dimensão" : "Players: one metric per dimension",
+      title: pt ? "Jogadores" : "Players",
       body: pt
-        ? `Finalização, contribuição ofensiva, posse disputada e guarda-redes, cada uma com a sua escala e a sua incerteza.${playerReach ? ` Finalização e contribuição ${playerReach}.` : ""}`
-        : `Finishing, attacking contribution, contested possession and goalkeeping, each with its own scale and its own uncertainty.${playerReach ? ` Finishing and contribution ${playerReach}.` : ""}`,
-      action: pt ? "Ver os jogadores" : "See the players",
+        ? `Medimos finalização, contribuição ofensiva, posse disputada e guarda-redes, cada uma com a sua escala e a sua margem.${playerReach ? ` Finalização e contribuição ${playerReach}.` : ""}`
+        : `Finishing, attacking contribution, contested possession and goalkeeping, each with its own scale and margin.${playerReach ? ` Finishing and contribution ${playerReach}.` : ""}`,
+      action: pt ? "Ver jogadores" : "See players",
     },
   ];
 
@@ -322,7 +322,7 @@ export default async function LigaPage({
         actions={
           <ClubChooser
             teams={allTeams}
-            label={locale === "pt" ? "A tua equipa" : "Your club"}
+            label={locale === "pt" ? "O teu clube" : "Your club"}
             placeholder={locale === "pt" ? "Escolhe um clube" : "Choose a club"}
           />
         }
@@ -394,7 +394,7 @@ export default async function LigaPage({
                 source={t("football.xgAttribution")}
                 updated={updatedLine}
                 methodologyHref={locale === "pt" ? "/desporto/liga/metodologia#pontos-esperados-xpts" : "/desporto/liga/metodologia#expected-points-xpts"}
-                methodologyLabel={locale === "pt" ? "Como se calculam os xPts" : "How xPts are computed"}
+                methodologyLabel={locale === "pt" ? "Como se calculam os xPts" : "How xPts work"}
                 locale={locale}
               >
                 <LuckIndex
@@ -422,9 +422,9 @@ export default async function LigaPage({
           <div className="max-w-7xl mx-auto px-4 py-10">
             <p className="text-[12px] font-semibold text-graphite mb-1">
               <ClockSwitch
-                initial={matchdayComplete && cardRounds.length === 1 ? t("football.nextMatchday") : (locale === "en" ? "Fixtures to come" : "Jogos por disputar")}
+                initial={matchdayComplete && cardRounds.length === 1 ? t("football.nextMatchday") : (locale === "en" ? "Upcoming matches" : "Jogos por disputar")}
                 steps={nextRound != null ? [
-                  { at: nextRoundStartsAt, value: locale === "en" ? `Matchday ${nextRound} under way` : `Jornada ${nextRound} a decorrer` },
+                  { at: nextRoundStartsAt, value: locale === "en" ? `Matchday ${nextRound} under way` : `Jornada ${nextRound} em curso` },
                   { at: nextRoundPlayedAt, value: roundPlayedLine(nextRound, locale) },
                 ] : []}
               />
@@ -436,15 +436,15 @@ export default async function LigaPage({
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
               {locale === "en"
-                ? "Lisbon time. Under each game is the club with most at stake, and what its title or relegation chance becomes if it wins, draws or loses. Little at stake means neither club’s chance moves by 5 percentage points."
-                : "Hora de Lisboa. Por baixo de cada jogo está o clube que mais tem em jogo, e como ficam as suas hipóteses de título ou de despromoção se ganhar, empatar ou perder. Pouco em jogo quer dizer que nenhum dos dois muda 5 pontos percentuais."}{" "}
+                ? "Lisbon time. Below each match is the swing in title or relegation chances for the club with most at stake. “Little at stake” means neither club’s chance moves by 5 pp."
+                : "Hora de Lisboa. Por baixo de cada jogo está o clube com mais em jogo e o efeito no título ou na despromoção. «Pouco em jogo» significa que nenhum dos dois muda 5 pp."}{" "}
               {/* The method behind these swings, not the generic page (audit METH3-17). */}
               <Link
                 href={locale === "pt" ? "/desporto/liga/metodologia#jogos-decisivos" : "/desporto/liga/metodologia#decisive-matches"}
                 locale={locale}
                 className="font-medium text-ink underline underline-offset-4"
               >
-                {locale === "pt" ? "Como medimos o peso de cada jogo" : "How we measure each match's weight"}
+                {locale === "pt" ? "Como calculamos" : "How we measure stakes"}
               </Link>
             </p>
             <Coupon fixtures={fixtureCards} locale={locale} forecastTimestamp={prediction.timestamp} columns={2} />
@@ -457,14 +457,9 @@ export default async function LigaPage({
       {record.games > 0 && (
         <section className="border-b border-rule" aria-labelledby="liga-record">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 id="liga-record" className="text-2xl md:text-[28px] mb-1">
+            <h2 id="liga-record" className="text-2xl md:text-[28px] mb-5">
               {locale === "pt" ? "O que dissemos e o que aconteceu" : "What we said and what happened"}
             </h2>
-            <p className="mb-5 max-w-3xl text-[15px] text-stone-600">
-              {locale === "pt"
-                ? "Cada contagem da época, com a margem que o modelo lhe dava antes dos jogos."
-                : "Each count of the season, with the range the model gave it before the games."}
-            </p>
             <SeasonRecord record={record} locale={locale} />
           </div>
         </section>
@@ -476,10 +471,10 @@ export default async function LigaPage({
           <div className="max-w-7xl mx-auto px-4 py-10">
             <DataCard
               titleAs="h2"
-              title={locale === "pt" ? "Probabilidade de ser campeão, jornada a jornada" : "Chance of the title, matchday by matchday"}
+              title={locale === "pt" ? "Evolução das hipóteses de título" : "Title chances over the season"}
               subtitle={`${locale === "pt"
-                ? "Uma linha por clube que já passou de 1%. Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma aparece ao passar o cursor e na tabela."
-                : "One line per club that has been above 1%. Each dot is a published forecast, with the matches played up to then; each one's date is in the table, or on the chart when you hover over it."}${preSeasonNote}`}
+                ? "Inclui todos os clubes que já passaram de 1%. Cada ponto é uma previsão publicada."
+                : "Includes every club that has been above 1%. Each dot is a published forecast."}${preSeasonNote}`}
               source={sourceLine}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"
@@ -498,7 +493,7 @@ export default async function LigaPage({
                     locale={locale}
                     className="font-medium text-ink underline underline-offset-4"
                   >
-                    {locale === "pt" ? "Como o verificámos" : "How we checked"}
+                    {locale === "pt" ? "Ver verificação" : "See the check"}
                   </Link>
                 </>}
               />
@@ -514,10 +509,10 @@ export default async function LigaPage({
           <div className="max-w-7xl mx-auto px-4 py-10">
             <DataCard
               titleAs="h2"
-              title={locale === "pt" ? "Probabilidade de despromoção, jornada a jornada" : "Chance of relegation, matchday by matchday"}
+              title={locale === "pt" ? "Evolução do risco de despromoção" : "Relegation risk over the season"}
               subtitle={`${locale === "pt"
-                ? "Despromoção é acabar em 17.º ou 18.º; o 16.º vai ao play-off e não conta aqui."
-                : "Relegation means finishing 17th or 18th; 16th goes to a play-off and is not counted here."}${preSeasonNote}`}
+                ? "Conta o 17.º e o 18.º lugares; o 16.º vai ao play-off e não entra aqui."
+                : "Counts 17th and 18th; 16th goes to the play-off and is not counted."}${preSeasonNote}`}
               source={sourceLine}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"
@@ -538,7 +533,7 @@ export default async function LigaPage({
             <DataCard
               titleAs="h2"
               titleId="forca-das-equipas"
-              title={locale === "pt" ? "Ataque e defesa de cada equipa" : "Each club’s attack and defence"}
+              title={locale === "pt" ? "Ataque e defesa" : "Attack and defence"}
               source={sourceLine}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"
@@ -617,7 +612,7 @@ export default async function LigaPage({
               locale={locale}
               className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
-              {locale === "en" ? "Open forecast data" : "Dados abertos das previsões"}
+              {locale === "en" ? "Open data" : "Dados abertos"}
               <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </Link>
           </div>

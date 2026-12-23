@@ -78,15 +78,15 @@ export function ClubFixtures({
               r.kickoff,
               r.kickoffConfirmed,
               <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogo começou" : "under way"}</span>,
-              <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogado, resultado na próxima previsão" : "played, result in the next forecast"}</span>,
+              <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogo disputado, na próxima previsão" : "played, in next forecast"}</span>,
             )
           : [];
         const body = (
           <>
             <span className="w-24 shrink-0 text-xs tabular-nums text-stone-500 sm:w-36">
-              {when || (pt ? "data por marcar" : "date to be set")}
+              {when || (pt ? "sem data" : "date TBC")}
               {r.kickoff && !r.kickoffConfirmed && (
-                <span className="block text-[11px]">{pt ? "data provisória" : "provisional date"}</span>
+                <span className="block text-[11px]">{pt ? "data provisória" : "provisional"}</span>
               )}
               {status.length > 0 && <ClockSwitch initial={null} steps={status} />}
             </span>
@@ -98,11 +98,11 @@ export function ClubFixtures({
               )}
               <span className="truncate text-sm font-medium text-ink">{teamDisplayName(r.opponent)}</span>
               <span className="shrink-0 text-[11px] text-stone-500">
-                {r.venue === "H" ? (pt ? "em casa" : "home") : (pt ? "fora" : "away")}, {pt ? "J" : "MD"}{r.matchday}
+                {r.venue === "H" ? (pt ? "casa" : "home") : (pt ? "fora" : "away")}, {pt ? "J" : "MD"}{r.matchday}
               </span>
               {r.postponed && (
                 <span className="shrink-0 text-[12px] font-semibold text-ink">
-                  {pt ? "jogo em atraso" : "postponed"}
+                  {pt ? "em atraso" : "postponed"}
                 </span>
               )}
             </span>

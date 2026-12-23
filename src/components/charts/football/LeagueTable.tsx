@@ -166,14 +166,14 @@ export function LeagueTable({
   const bandLabels = Array.from({ length: bandMax / 20 + 1 }, (_, k) => k * 20);
 
   const since = previousMatchday
-    ? pt ? `face à previsão depois da jornada ${previousMatchday}` : `since the forecast after matchday ${previousMatchday}`
+    ? pt ? `face à previsão da jornada ${previousMatchday}` : `since the matchday ${previousMatchday} forecast`
     : pt ? "face à previsão anterior" : "since the previous forecast";
-  const bandLabel = pt ? "Pontos finais" : "Final points";
+  const bandLabel = pt ? "Pontos" : "Points";
   const bandRange = (v: PointsInterval) => `${v.q05}–${v.q95}`;
   const bandTitle = (v: PointsInterval) =>
     pt
-      ? `90% das simulações entre ${v.q05} e ${v.q95} pontos; metade entre ${v.q25} e ${v.q75}; mediana ${v.q50}`
-      : `90% of simulations between ${v.q05} and ${v.q95} points; half between ${v.q25} and ${v.q75}; median ${v.q50}`;
+      ? `90% das simulações entre ${v.q05} e ${v.q95} pts, metade entre ${v.q25} e ${v.q75}, mediana de ${v.q50}`
+      : `90% of simulations between ${v.q05} and ${v.q95} pts, half between ${v.q25} and ${v.q75}, median ${v.q50}`;
 
   if (!data || data.length === 0) return null;
 
@@ -197,15 +197,15 @@ export function LeagueTable({
           caption says so before the first row (audit PUB2-01). */}
       <p className="mb-2 text-xs leading-relaxed text-stone-600 sm:hidden">
         {pt
-          ? "Ordenada pelos pontos previstos no fim da época (Prev.). Os pontos atuais estão por baixo do nome."
-          : "Ordered by predicted end-of-season points (Pred.). Current points are under each club’s name."}
+          ? "A tabela está ordenada pelos pontos previstos (Prev.). Os pontos atuais aparecem por baixo de cada clube."
+          : "Sorted by predicted points (Pred.). Each club’s current points appear below its name."}
       </p>
-      <div tabIndex={0} role="region" aria-label={pt ? "Classificação prevista" : "Predicted standings"} className="overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label={pt ? "Classificação prevista" : "Predicted table"} className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[12px] text-graphite sm:hidden">
               <th className="py-1 pr-2" colSpan={2}><span className="sr-only">{labels.team}</span></th>
-              <th className="px-2 py-1 text-center" colSpan={3}>{pt ? "Previsão do modelo" : "Model forecast"}</th>
+              <th className="px-2 py-1 text-center" colSpan={3}>{pt ? "Previsão" : "Forecast"}</th>
             </tr>
             {hasActual && (
               <tr className="hidden text-left text-[12px] text-graphite sm:table-row">
@@ -213,11 +213,11 @@ export function LeagueTable({
                 {/* True at any instant, also once the next round is played (FR3-07). */}
                 <th className="px-2 py-1 text-center" colSpan={2}>
                   {matchday != null
-                    ? pt ? `Depois da jornada ${matchday}` : `After matchday ${matchday}`
-                    : pt ? "Classificação" : "Standings"}
+                    ? pt ? `Jornada ${matchday}` : `Matchday ${matchday}`
+                    : pt ? "Classificação" : "Table"}
                 </th>
                 <th className="border-l border-rule px-3 py-1 text-center" colSpan={hasBands ? 5 : 4}>
-                  {pt ? "Previsão do modelo" : "Model forecast"}
+                  {pt ? "Previsão" : "Forecast"}
                 </th>
               </tr>
             )}
@@ -238,7 +238,7 @@ export function LeagueTable({
               </th>
               {hasBands && (
                 <th scope="col" className="hidden w-[26%] px-3 py-2 text-xs font-medium text-graphite md:table-cell">
-                  {bandLabel}, {pt ? "agora e no fim" : "now and at the end"}
+                  {pt ? `${bandLabel} atuais e finais` : "Current and final points"}
                   <Ruler min={0} max={bandMax} minor={5} major={20} labels={bandLabels} />
                 </th>
               )}
@@ -255,7 +255,9 @@ export function LeagueTable({
             {compact && skippedBefore > 0 && (
               <tr aria-hidden="true">
                 <td colSpan={99} className="py-1 text-center text-[11px] text-stone-500">
-                  {pt ? `${skippedBefore} equipa(s) acima` : `${skippedBefore} team(s) above`}
+                  {pt
+                    ? `${skippedBefore} ${skippedBefore === 1 ? "clube acima" : "clubes acima"}`
+                    : `${skippedBefore} ${skippedBefore === 1 ? "club above" : "clubs above"}`}
                 </td>
               </tr>
             )}
@@ -349,7 +351,9 @@ export function LeagueTable({
             {compact && skippedAfter > 0 && (
               <tr aria-hidden="true">
                 <td colSpan={99} className="py-1 text-center text-[11px] text-stone-500">
-                  {pt ? `${skippedAfter} equipa(s) abaixo` : `${skippedAfter} team(s) below`}
+                  {pt
+                    ? `${skippedAfter} ${skippedAfter === 1 ? "clube abaixo" : "clubes abaixo"}`
+                    : `${skippedAfter} ${skippedAfter === 1 ? "club below" : "clubs below"}`}
                 </td>
               </tr>
             )}
@@ -363,21 +367,15 @@ export function LeagueTable({
           onClick={() => setExpanded(e => !e)}
           className="mt-3 min-h-11 text-sm font-semibold text-ink underline underline-offset-4"
         >
-          {expanded ? (pt ? "Mostrar só a minha equipa" : "Show only my club") : (pt ? "Ver tabela completa" : "See the full table")}
+          {expanded ? (pt ? "Só o meu clube" : "Only my club") : (pt ? "Tabela completa" : "Full table")}
         </button>
       )}
 
-      <p className="mt-3 text-[11px] leading-relaxed text-stone-500 sm:hidden">
-        {pt
-          ? "Num ecrã maior, a tabela mostra também os jogos disputados, a diferença de golos e o top 3."
-          : "On a wider screen the table also shows games played, goal difference and top 3."}
-      </p>
-
       {/* What the relegation column counts (audit M-07): the play-off place is not in it. */}
-      <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
+      <p className="mt-3 text-[11px] leading-relaxed text-stone-500">
         {pt
-          ? "Despromoção = 17.º ou 18.º lugar; o 16.º joga o play-off e não conta."
-          : "Relegation = 17th or 18th; 16th plays off and is not counted."}
+          ? "A despromoção conta o 17.º e o 18.º lugares; o 16.º vai ao play-off e não entra aqui."
+          : "Relegation counts 17th and 18th; 16th goes to the play-off and is not counted."}
       </p>
 
       {/* Legend + the calibration claim, next to the thing it is a claim about. */}
@@ -385,15 +383,15 @@ export function LeagueTable({
         <div className="mt-3 hidden max-w-3xl md:block">
           <p className="text-[12px] text-graphite">
             <ReadingRule locale={locale} variant="short" marks={['now', 'band']} />
-            <span className="ml-[18px] whitespace-nowrap">{pt ? "traço a negro: a mediana" : "black tick: the median"}</span>
+            <span className="ml-[18px] whitespace-nowrap">{pt ? "traço a negro, a mediana" : "black tick, the median"}</span>
           </p>
         </div>
       )}
       {hasBands && (
         <p className="mt-1.5 hidden max-w-3xl text-[11px] leading-relaxed text-stone-500 sm:block">
           {pt
-            ? `O intervalo de pontos mostra onde caem 90% das ${formatInteger(nSims, locale)} épocas simuladas.`
-            : `The points range shows where 90% of the ${formatInteger(nSims, locale)} simulated seasons fall.`}{" "}
+            ? `O intervalo cobre 90% das ${formatInteger(nSims, locale)} simulações.`
+            : `The range covers 90% of the ${formatInteger(nSims, locale)} simulations.`}{" "}
           {calibrationSentence(calibration, model, locale)}
         </p>
       )}

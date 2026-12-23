@@ -46,8 +46,8 @@ export function LuckIndex({ entries, labels, locale = "pt" }: LuckIndexProps) {
   const top = entries[0];
   const bottom = entries[entries.length - 1];
   const summary = pt
-    ? `Pontos reais menos pontos esperados (xPts). Mais acima do esperado: ${teamDisplayName(top.team)} (${formatSigned(top.delta, locale, 1)}); mais abaixo: ${teamDisplayName(bottom.team)} (${formatSigned(bottom.delta, locale, 1)}). Os valores de todas as equipas estão na tabela abaixo.`
-    : `Actual points minus expected points (xPts). Furthest above: ${teamDisplayName(top.team)} (${formatSigned(top.delta, locale, 1)}); furthest below: ${teamDisplayName(bottom.team)} (${formatSigned(bottom.delta, locale, 1)}). Every club's values are in the table below.`;
+    ? `Compara os pontos reais com os pontos esperados (xPts). Mais acima do esperado: ${teamDisplayName(top.team)} (${formatSigned(top.delta, locale, 1)}); mais abaixo: ${teamDisplayName(bottom.team)} (${formatSigned(bottom.delta, locale, 1)}).`
+    : `Compares actual points with expected points (xPts). Furthest above expected is ${teamDisplayName(top.team)} (${formatSigned(top.delta, locale, 1)}); furthest below is ${teamDisplayName(bottom.team)} (${formatSigned(bottom.delta, locale, 1)}).`;
 
   const points = (entry: LuckEntry) => (
     <span className="text-right leading-tight">
@@ -126,8 +126,8 @@ export function LuckIndex({ entries, labels, locale = "pt" }: LuckIndexProps) {
         </div>
       </div>
       <ChartTable
-        caption={pt ? "Pontos reais e pontos esperados a partir do xG, por equipa" : "Actual points and expected points from xG, by team"}
-        columns={[pt ? "Equipa" : "Team", pt ? "Pontos" : "Points", pt ? "Esperados (xPts)" : "Expected (xPts)", pt ? "Diferença" : "Difference"]}
+        caption={pt ? "Pontos reais e esperados (xPts)" : "Actual and expected points (xPts)"}
+        columns={[pt ? "Equipa" : "Club", pt ? "Pontos" : "Points", "xPts", pt ? "Diferença" : "Difference"]}
         rows={entries.map(e => [
           teamDisplayName(e.team),
           e.actualPts,

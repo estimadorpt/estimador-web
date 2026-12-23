@@ -115,8 +115,8 @@ export default async function TeamDetailPage({
             eyebrow="Liga Portugal"
             title={teamDisplayName(teamName)}
             lede={locale === "pt"
-              ? "A previsão da Liga não está disponível de momento."
-              : "The Liga forecast is not available right now."}
+              ? "Previsão indisponível de momento."
+              : "Forecast unavailable right now."}
           />
         </main>
         <SiteFooter locale={locale} />
@@ -164,8 +164,8 @@ export default async function TeamDetailPage({
   const relegationFolded = foldedMetrics.some((m) => m.key === "relegation");
   // What "despromoção" counts, said once beside the club's own figure (M-07).
   const relegationDefinition = pt
-    ? "17.º ou 18.º lugar; o 16.º joga o play-off e não conta"
-    : "17th or 18th; 16th plays off and is not counted";
+    ? "17.º e 18.º lugares; o 16.º vai ao play-off e não conta"
+    : "17th and 18th; 16th goes to the play-off and is not counted";
 
   // This club's next game and what each result does to its frame.
   const clubOutlook = buildClubOutlooks(pt ? "pt" : "en", prediction, scenarios, gameFixtures)
@@ -193,9 +193,9 @@ export default async function TeamDetailPage({
       })
     : [];
   const timelineLabel = metric === "p_champion" ? t("football.championPercent") : t("football.relegationPercent");
-  const timelineTarget = metric === "p_champion"
-    ? (pt ? "ser campeão" : "winning the title")
-    : (pt ? "despromoção" : "relegation");
+  const timelineHeading = metric === "p_champion"
+    ? (pt ? "Evolução das hipóteses de título" : "Title chance over the season")
+    : (pt ? "Evolução do risco de despromoção" : "Relegation risk over the season");
 
   // The scenario builder, when the published paths count this page's race
   // (a title path for a title club, a survival path, read as relegation, for
@@ -347,9 +347,9 @@ export default async function TeamDetailPage({
   }
 
   const sourceLine = (perForecast = false) => pt
-    ? `Fonte: modelo estimador.pt, ${formatInteger(prediction.n_sims, locale)} simulações${perForecast ? " por previsão" : ""}`
-    : `Source: estimador.pt model, ${formatInteger(prediction.n_sims, locale)} simulations${perForecast ? " per forecast" : ""}`;
-  const updatedLine = pt ? `Atualizado a ${forecastDate}` : `Updated ${forecastDate}`;
+    ? `Modelo estimador.pt, ${formatInteger(prediction.n_sims, locale)} simulações${perForecast ? " por previsão" : ""}`
+    : `estimador.pt model, ${formatInteger(prediction.n_sims, locale)} simulations${perForecast ? " per forecast" : ""}`;
+  const updatedLine = forecastDate;
   const methodLabel = pt ? "Como funciona o modelo" : "How the model works";
 
   return (
@@ -374,10 +374,6 @@ export default async function TeamDetailPage({
             <span>{teamDisplayName(teamName)}</span>
           </span>
         }
-        lede={t("football.clubPageIntro", {
-          team: teamDisplayName(teamName),
-          teamFor: teamWithArticle(teamName, "para"),
-        })}
         // A link to this club's page, not the hub's card, for a group chat
         // (audit PRO3-15).
         actions={
@@ -419,24 +415,26 @@ export default async function TeamDetailPage({
                 {t("football.belowOnePercentFold", { labels: foldedList })}
                 {/* The definition goes with the figure when relegation is
                     folded here, so the word is not said twice (CL3-V03). */}
-                {relegationFolded && (
+                {relegationFolded ? (
                   <span className="text-stone-500">
-                    {" "}({foldedMetrics.length > 1 ? `${pt ? "despromoção" : "relegation"}: ` : ""}{relegationDefinition}).
+                    {" "}({foldedMetrics.length > 1 ? `${pt ? "despromoção conta " : "relegation counts "}` : ""}{relegationDefinition}).
                   </span>
-                )}
+                ) : "."}
               </p>
             )}
             {/* What "despromoção" counts, wherever the club's own figure is (M-07). */}
             {!relegationFolded && (
               <p className="mt-3 text-[11px] leading-relaxed text-stone-500">
-                {pt ? "Despromoção" : "Relegation"}: {relegationDefinition}.
+                {pt
+                  ? "A despromoção conta o 17.º e o 18.º lugares; o 16.º vai ao play-off e não conta."
+                  : "Relegation counts 17th and 18th; 16th goes to the play-off and is not counted."}
               </p>
             )}
             {/* Season projection summary */}
             <div className="mt-4 pt-4 border-t border-grid flex flex-wrap gap-x-6 gap-y-1 text-sm text-stone-500">
               {actualStanding && (
                 <span>
-                  {pt ? "Pontos agora" : "Points now"}:{" "}
+                  {pt ? "Pontos" : "Points"}:{" "}
                   <strong className="text-ink">{formatInteger(actualStanding.points, locale)}</strong>{" "}
                   {pt
                     ? `em ${actualStanding.played} ${actualStanding.played === 1 ? "jogo" : "jogos"}`
@@ -450,8 +448,8 @@ export default async function TeamDetailPage({
                   <>
                     {" "}
                     {pt
-                      ? `(90% das simulações entre ${formatInteger(pointsRange.lo, locale)} e ${formatInteger(pointsRange.hi, locale)})`
-                      : `(90% of simulations between ${formatInteger(pointsRange.lo, locale)} and ${formatInteger(pointsRange.hi, locale)})`}
+                      ? `(${formatInteger(pointsRange.lo, locale)}–${formatInteger(pointsRange.hi, locale)} em 90% das simulações)`
+                      : `(${formatInteger(pointsRange.lo, locale)}–${formatInteger(pointsRange.hi, locale)} in 90% of simulations)`}
                   </>
                 )}
               </span>
@@ -468,16 +466,14 @@ export default async function TeamDetailPage({
                   an unlabelled club-coloured bar (audit PUB3-12). */}
               {teamStrength && totalTeams > 0 && (
                 <span>
-                  {t("football.attack")}: <strong className="text-ink">{ordinal(attackRank, locale)}</strong>
+                  {t("football.attack")}:{" "}<strong className="text-ink">{ordinal(attackRank, locale)}</strong>
                   {", "}
-                  {t("football.defense")}: <strong className="text-ink">{ordinal(defenseRank, locale)}</strong>
+                  {t("football.defense").toLowerCase()}:{" "}<strong className="text-ink">{ordinal(defenseRank, locale)}</strong>
                   {" "}
                   <span className="text-stone-500">
-                    ({pt
-                      ? `força estimada pelo modelo entre os ${totalTeams} clubes, 1.º = melhor; `
-                      : `strength estimated by the model among the ${totalTeams} clubs, 1st = best; `}
+                    {pt ? `entre os ${totalTeams} clubes (` : `of ${totalTeams} clubs (`}
                     <Link href="/desporto/liga#forca-das-equipas" locale={locale} className="font-medium text-ink underline underline-offset-4">
-                      {pt ? "todos os clubes" : "every club"}
+                      {pt ? "ver todos" : "all clubs"}
                     </Link>)
                   </span>
                 </span>
@@ -533,7 +529,6 @@ export default async function TeamDetailPage({
             <DataCard
               titleAs="h2"
               title={pt ? `Onde ${teamWithArticle(teamName)} pode acabar` : `Where ${teamDisplayName(teamName)} can finish`}
-              subtitle={pt ? "Probabilidade de terminar em cada posição." : "Chance of finishing in each position."}
               source={sourceLine()}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"
@@ -580,8 +575,8 @@ export default async function TeamDetailPage({
                   ? [{
                       at: clubOutlook.fixtureKickoff,
                       value: pt
-                        ? `Jornada ${clubNextMatchday}: o que o modelo dava antes do jogo`
-                        : `Matchday ${clubNextMatchday}: what the model gave before the match`,
+                        ? `Antes do jogo da jornada ${clubNextMatchday}`
+                        : `Before matchday ${clubNextMatchday}`,
                     }]
                   : []}
               />
@@ -599,7 +594,7 @@ export default async function TeamDetailPage({
                     ? [{
                         at: clubOutlook.fixtureKickoff,
                         value: pt
-                          ? `O que estava em jogo ${teamWithArticle(teamName, "para")} ${teamWithArticle(clubOutlook.opponent, "contra")}`
+                          ? `O que mudava ${teamWithArticle(teamName, "para")} ${teamWithArticle(clubOutlook.opponent, "contra")}`
                           : `What was at stake for ${clubOutlook.label} against ${clubOutlook.opponentLabel}`,
                       }]
                     : []}
@@ -626,12 +621,16 @@ export default async function TeamDetailPage({
             {/* The card says what each point is, as on the hub (FA3-05, VFA-M4). */}
             <DataCard
               titleAs="h2"
-              title={pt ? `Probabilidade de ${timelineTarget}, jornada a jornada` : `Chance of ${timelineTarget}, matchday by matchday`}
+              title={timelineHeading}
               subtitle={`${pt
-                ? "Cada ponto é uma previsão publicada, com os jogos disputados até então; a data de cada uma aparece ao passar o cursor e na tabela."
-                : "Each dot is a published forecast, with the matches played up to then; each one's date is in the table, or on the chart when you hover over it."}${
+                ? "Cada ponto é uma previsão publicada."
+                : "Each dot is a published forecast."}${
                 previousModel.size > 0
-                  ? pt ? " O ponto da pré-época (J0) vem do modelo anterior." : " The pre-season point (MD0) comes from the previous model."
+                  ? previousModel.size === 1 && previousModel.has(0)
+                    ? pt ? " O ponto da pré-época (J0) vem do modelo anterior." : " The pre-season point (MD0) comes from the previous model."
+                    : pt
+                      ? ` Os pontos de ${Array.from(previousModel).map(m => `J${m}`).join(", ")} vêm do modelo anterior.`
+                      : ` The points for ${Array.from(previousModel).map(m => `MD${m}`).join(", ")} come from the previous model.`
                   : ""}`}
               source={sourceLine(true)}
               updated={updatedLine}
@@ -663,8 +662,8 @@ export default async function TeamDetailPage({
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
               {pt
-                ? `Escolhe resultados nos jogos que faltam ${teamWithArticle(teamName, "a")} e vê como muda a probabilidade de ${frame === "title" ? "ser campeão" : "despromoção"}, jogo a jogo.`
-                : `Pick results in ${teamDisplayName(teamName)}'s remaining games and see how the chance of ${frame === "title" ? "winning the title" : "relegation"} moves, game by game.`}{" "}
+                ? `Escolhe resultados nos jogos que faltam ${teamWithArticle(teamName, "a")} e vê como muda ${frame === "title" ? "a probabilidade de título" : "o risco de despromoção"}.`
+                : `Pick results in ${teamDisplayName(teamName)}’s remaining games to see how ${frame === "title" ? "the title chance moves" : "relegation risk moves"}.`}{" "}
               <Link
                 href={pt ? "/desporto/liga/metodologia#cria-o-teu-cenario" : "/desporto/liga/metodologia#build-your-own-scenario"}
                 locale={locale}
@@ -715,7 +714,7 @@ export default async function TeamDetailPage({
         <section className="border-b border-rule" aria-labelledby="duelo-final">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <h2 id="duelo-final" className="text-2xl md:text-[28px] mb-6">
-              {pt ? "Duelo final" : "Two-club race"}
+              {pt ? "Duelo final" : "Head to head"}
             </h2>
             <DueloFinal
               samples={samples}
@@ -736,12 +735,12 @@ export default async function TeamDetailPage({
         <section className="border-b border-rule" aria-labelledby="club-fixtures">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <h2 id="club-fixtures" className="text-2xl md:text-[28px] mb-1">
-              {pt ? `Os jogos que faltam ${teamWithArticle(teamName, "a")}` : `The games ${teamDisplayName(teamName)} has left`}
+              {pt ? `Jogos que faltam ${teamWithArticle(teamName, "a")}` : `${teamDisplayName(teamName)}’s remaining games`}
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
               {pt
-                ? "Por ordem de data, hora de Lisboa. O modelo dá probabilidades para a próxima jornada; as datas mais distantes ainda podem mudar."
-                : "In date order, Lisbon time. The model prices the next round; later dates can still change."}
+                ? "Hora de Lisboa. As datas mais distantes ainda podem mudar."
+                : "Lisbon time. Later dates may still change."}
             </p>
             <ClubFixtures rows={fixtureRows} locale={locale} forecastTimestamp={prediction.timestamp} />
           </div>
@@ -752,10 +751,10 @@ export default async function TeamDetailPage({
       <section>
         <div className="max-w-7xl mx-auto px-4 py-8 text-xs leading-relaxed text-stone-500">
           {pt
-            ? `Fonte: modelo bayesiano de Poisson bivariado do estimador.pt, ajustado aos golos e aos remates à baliza; ${formatInteger(prediction.n_sims, locale)} simulações do resto da época (previsão de ${forecastDate}). `
-            : `Source: estimador.pt's bivariate Poisson Bayesian model, fitted to goals and shots on target; ${formatInteger(prediction.n_sims, locale)} simulations of the rest of the season (forecast of ${forecastDate}). `}
+            ? `Modelo bayesiano de Poisson bivariado do estimador.pt, ajustado aos golos e aos remates à baliza, com ${formatInteger(prediction.n_sims, locale)} simulações (${forecastDate}). `
+            : `estimador.pt bivariate Poisson Bayesian model, fitted to goals and shots on target, with ${formatInteger(prediction.n_sims, locale)} simulations (${forecastDate}). `}
           <Link href="/desporto/liga/metodologia" locale={locale} className="font-semibold text-ink underline underline-offset-4">
-            {methodLabel}
+            {t("football.methodology")}
           </Link>
           <span aria-hidden="true">, </span>
           <Link href="/desporto/liga/dados" locale={locale} className="font-semibold text-ink underline underline-offset-4">

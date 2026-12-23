@@ -71,8 +71,8 @@ export function TeamStrengthRatings({ strengths, labels }: TeamStrengthRatingsPr
   const bestAttack = [...entries].sort((a, b) => b.attack - a.attack)[0];
   const bestDefence = [...entries].sort((a, b) => a.defense - b.defense)[0];
   const summary = pt
-    ? `${attackLabel} e ${defenseLabel.toLowerCase()} estimados de cada equipa face à média da Liga. Melhor ataque: ${teamDisplayName(bestAttack.team)}; melhor defesa: ${teamDisplayName(bestDefence.team)}. Os valores estão na tabela abaixo.`
-    : `Each club's estimated ${attackLabel.toLowerCase()} and ${defenseLabel.toLowerCase()} against the league average. Best attack: ${teamDisplayName(bestAttack.team)}; best defence: ${teamDisplayName(bestDefence.team)}. The values are in the table below.`;
+    ? `Compara o ${attackLabel.toLowerCase()} e a ${defenseLabel.toLowerCase()} de cada equipa com a média da Liga. Melhor ataque: ${teamDisplayName(bestAttack.team)}; melhor defesa: ${teamDisplayName(bestDefence.team)}.`
+    : `Compares each club’s ${attackLabel.toLowerCase()} and ${defenseLabel.toLowerCase()} with the league average. Best attack: ${teamDisplayName(bestAttack.team)}; best defence: ${teamDisplayName(bestDefence.team)}.`;
 
   const trackHead = (label: string) => (
     <div className="flex-1">
@@ -122,9 +122,9 @@ export function TeamStrengthRatings({ strengths, labels }: TeamStrengthRatingsPr
       </div>
       <ChartTable
         caption={pt
-          ? "Forças de ataque e de defesa por equipa, em escala logarítmica centrada na média da Liga; positivo é melhor nas duas colunas"
-          : "Attack and defence strengths by team, on a log scale centred on the league average; positive is better in both columns"}
-        columns={[pt ? "Equipa" : "Team", attackLabel, defenseLabel]}
+          ? "Ataque e defesa em escala logarítmica face à média da Liga (positivo é melhor)"
+          : "Attack and defence on a log scale against the league average (positive is better)"}
+        columns={[pt ? "Equipa" : "Club", attackLabel, defenseLabel]}
         rows={entries.map(e => [
           teamDisplayName(e.team),
           formatSigned(e.attack, locale, 2),

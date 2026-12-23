@@ -144,7 +144,7 @@ export function buildClubOutlooks(
         const venueWord = fixture.home === team
           ? (locale === 'pt' ? 'em casa' : 'at home')
           : (locale === 'pt' ? 'fora' : 'away');
-        fixtureStatusLabel = `${locale === 'pt' ? 'Próximo jogo' : 'Next match'}, ${formatKickoffShort(fixture.kickoff, locale)}, ${venueWord}`;
+        fixtureStatusLabel = `${formatKickoffShort(fixture.kickoff, locale)}, ${venueWord}`;
       }
       if (fixture.kickoff && fixture.kickoffConfirmed) fixtureKickoff = fixture.kickoff;
       matchHref = fixture.slug ? `/desporto/liga/jogo/${fixture.slug}` : null;

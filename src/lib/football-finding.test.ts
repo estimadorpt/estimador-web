@@ -3,27 +3,27 @@ import { seasonShareWords, titleFinding, titleSeasons } from './football-finding
 
 describe('seasonShareWords', () => {
   it('names a share by its tenth', () => {
-    expect(seasonShareWords(0.507, 'pt')).toBe('em metade das épocas simuladas');
-    expect(seasonShareWords(0.296, 'pt')).toBe('em três de cada dez épocas simuladas');
-    expect(seasonShareWords(0.196, 'pt')).toBe('em duas de cada dez épocas simuladas');
-    expect(seasonShareWords(0.507, 'en')).toBe('in half of the simulated seasons');
+    expect(seasonShareWords(0.507, 'pt')).toBe('em metade das simulações');
+    expect(seasonShareWords(0.296, 'pt')).toBe('3 em 10 vezes');
+    expect(seasonShareWords(0.196, 'pt')).toBe('2 em 10 vezes');
+    expect(seasonShareWords(0.507, 'en')).toBe('in half the simulations');
   });
   it('says "pouco mais/menos de" two points or more from the tenth', () => {
-    expect(seasonShareWords(0.53, 'pt')).toBe('em pouco mais de metade das épocas simuladas');
-    expect(seasonShareWords(0.37, 'pt')).toBe('em pouco menos de quatro de cada dez épocas simuladas');
-    expect(seasonShareWords(0.62, 'en')).toBe('in just over six in ten simulated seasons');
+    expect(seasonShareWords(0.53, 'pt')).toBe('em mais de metade das simulações');
+    expect(seasonShareWords(0.37, 'pt')).toBe('quase 4 em 10 vezes');
+    expect(seasonShareWords(0.62, 'en')).toBe('in just over 6 out of 10 simulations');
   });
   it('has its own words at the ends', () => {
-    expect(seasonShareWords(0.999, 'pt')).toBe('em quase todas as épocas simuladas');
-    expect(seasonShareWords(0.96, 'pt')).toBe('em mais de nove de cada dez épocas simuladas');
-    expect(seasonShareWords(0.01, 'pt')).toBe('em menos de uma de cada vinte épocas simuladas');
+    expect(seasonShareWords(0.999, 'pt')).toBe('em quase todas as simulações');
+    expect(seasonShareWords(0.96, 'pt')).toBe('mais de 9 em 10 vezes');
+    expect(seasonShareWords(0.01, 'pt')).toBe('menos de 1 em 20 vezes');
   });
 });
 
 describe('titleFinding', () => {
   it('reads as a sentence with the article in Portuguese', () => {
-    expect(titleFinding('Porto', 0.507, 'pt')).toBe('O Porto ganha a Liga em metade das épocas simuladas');
-    expect(titleFinding('Porto', 0.507, 'en')).toBe('Porto win the league in half of the simulated seasons');
+    expect(titleFinding('Porto', 0.507, 'pt')).toBe('O Porto é campeão em metade das simulações');
+    expect(titleFinding('Porto', 0.507, 'en')).toBe('Porto win the title in half the simulations');
   });
 });
 

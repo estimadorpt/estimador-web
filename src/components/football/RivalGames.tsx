@@ -41,21 +41,21 @@ export function RivalGames({
   const pct = (p: number) => formatPercent(p, locale);
   const chance = pt
     ? `${frame === 'title' ? 'Título' : 'Despromoção'} ${teamWithArticle(team, 'de')}`
-    : `${teamDisplayName(team)}'s ${frame === 'title' ? 'title' : 'relegation'} chance`;
+    : `${teamDisplayName(team)}’s ${frame === 'title' ? 'title' : 'relegation'} chance`;
 
   const inFrame = pt
-    ? `${frame === 'title' ? 'no título' : 'na despromoção'} ${teamWithArticle(team, 'de')} (agora ${pct(baseline)})`
-    : `${teamDisplayName(team)}'s ${frame === 'title' ? 'title' : 'relegation'} chance (now ${pct(baseline)})`;
+    ? `${frame === 'title' ? 'nas hipóteses de título' : 'no risco de despromoção'} ${teamWithArticle(team, 'de')} (${pct(baseline)})`
+    : `${teamDisplayName(team)}’s ${frame === 'title' ? 'title' : 'relegation'} chance (${pct(baseline)})`;
   const noise = pt
-    ? 'Abaixo de 3 pontos percentuais, a diferença pode ser só o acaso das simulações.'
-    : 'Below 3 percentage points, the difference may be nothing but simulation chance.';
+    ? 'Abaixo disso entra o ruído das simulações.'
+    : 'Smaller shifts are within simulation noise.';
 
   if (games.length === 0) {
     return (
       <p className="max-w-3xl text-sm leading-relaxed text-ink">
         {pt
-          ? `Nenhum jogo de outros clubes, da próxima jornada ou em atraso, muda pelo menos 3 pontos percentuais ${inFrame}. `
-          : `No other clubs' game, in the next matchday or postponed, changes ${inFrame} by at least 3 percentage points. `}
+          ? `Nenhum jogo de outros clubes da próxima jornada ou em atraso mexe pelo menos 3 pp ${inFrame}. `
+          : `No match between other clubs, in the next matchday or postponed, moves ${inFrame} by at least 3 pp. `}
         <span className="text-graphite">{noise}</span>
       </p>
     );
@@ -65,8 +65,8 @@ export function RivalGames({
     <>
     <p className="mb-6 max-w-3xl text-sm text-stone-500">
       {pt
-        ? `Jogos de outros clubes, da próxima jornada ou em atraso, que mudam pelo menos 3 pontos percentuais ${inFrame}. ${noise} Por ordem de início, hora de Lisboa.`
-        : `Other clubs' games, in the next matchday or postponed, that change ${inFrame} by at least 3 percentage points. ${noise} In kickoff order, Lisbon time.`}
+        ? `Jogos de outros clubes da próxima jornada ou em atraso que mexem pelo menos 3 pp ${inFrame}. ${noise} Hora de Lisboa.`
+        : `Matches between other clubs, in the next matchday or postponed, that move ${inFrame} by at least 3 pp. ${noise} Lisbon time.`}
     </p>
     <ol className="max-w-3xl border-t border-ink">
       {games.map(g => {
@@ -75,15 +75,21 @@ export function RivalGames({
         const when = formatKickoffShort(g.kickoff, locale, { confirmed: g.kickoffConfirmed });
         const sentence = pt
           ? `${chance}: ${pct(g.home_win)} se ${teamWithArticle(g.home, 'o')} ganhar, ${pct(g.draw)} se empatarem, ${pct(g.away_win)} se ${teamWithArticle(g.away, 'o')} ganhar.`
-          : `${chance}: ${pct(g.home_win)} if ${home} win, ${pct(g.draw)} with a draw, ${pct(g.away_win)} if ${away} win.`;
+          : `${chance}: ${pct(g.home_win)} if ${home} win, ${pct(g.draw)} if they draw, ${pct(g.away_win)} if ${away} win.`;
         return (
           <li key={g.index} className="border-b border-rule py-3">
             <p className="text-[12px] font-semibold tabular-nums text-graphite">
-              <ClockSwitch
-                initial={when || (pt ? `Jornada ${g.matchday}` : `Matchday ${g.matchday}`)}
-                steps={kickoffSteps(g.kickoff, g.kickoffConfirmed, matchStartedLine(forecastTimestamp, locale), matchPlayedLine(forecastTimestamp, locale))}
-              />
-              {`, ${pt ? 'jornada' : 'matchday'} ${g.matchday}`}
+              {when ? (
+                <>
+                  <ClockSwitch
+                    initial={when}
+                    steps={kickoffSteps(g.kickoff, g.kickoffConfirmed, matchStartedLine(forecastTimestamp, locale), matchPlayedLine(forecastTimestamp, locale))}
+                  />
+                  {`, ${pt ? 'jornada' : 'matchday'} ${g.matchday}`}
+                </>
+              ) : (
+                pt ? `Jornada ${g.matchday}` : `Matchday ${g.matchday}`
+              )}
               {g.postponed && (pt ? ', jogo em atraso' : ', postponed')}
             </p>
             <p className="mt-0.5 text-[15px] font-semibold text-ink">

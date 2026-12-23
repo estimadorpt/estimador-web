@@ -74,11 +74,11 @@ function row(key: string, label: string, ps: number[], happened: number): Record
 const LABELS = {
   pt: {
     home: 'Vitórias da casa', draw: 'Empates', away: 'Vitórias de fora',
-    bands: ['Favorito com 70% ou mais', 'Favorito com 55% a 70%', 'Favorito com 40% a 55%', 'Favorito com menos de 40%'],
+    bands: ['70% ou mais', '55% a 70%', '40% a 55%', 'Menos de 40%'],
   },
   en: {
     home: 'Home wins', draw: 'Draws', away: 'Away wins',
-    bands: ['Favourite at 70% or more', 'Favourite at 55% to 70%', 'Favourite at 40% to 55%', 'Favourite under 40%'],
+    bands: ['70% or more', '55% to 70%', '40% to 55%', 'Under 40%'],
   },
 } as const;
 

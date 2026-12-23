@@ -43,7 +43,7 @@ function kickoffLabel(iso: string | null, confirmed: boolean, locale: string): s
   if (!confirmed) {
     const day = formatLongDate(iso, locale, { year: false });
     if (!day) return null;
-    return locale === "en" ? `${day} (kickoff to be confirmed)` : `${day} (horário por confirmar)`;
+    return locale === "en" ? `${day}, time TBC` : `${day}, hora por confirmar`;
   }
   return formatKickoff(iso, locale) || null;
 }
@@ -80,19 +80,22 @@ export function MatchProbabilityHero({
     matchday: pt ? `Jornada ${matchday}` : `Matchday ${matchday}`,
     // "Vitória em casa" read as a club name beside Vitória SC; name the
     // winner instead.
-    homeWin: pt ? `Ganha o ${teamDisplayName(home)}` : `${teamDisplayName(home)} win`,
+    homeWin: pt ? `Ganha ${teamWithArticle(home)}` : `${teamDisplayName(home)} win`,
     draw: pt ? "Empate" : "Draw",
-    awayWin: pt ? `Ganha o ${teamDisplayName(away)}` : `${teamDisplayName(away)} win`,
+    awayWin: pt ? `Ganha ${teamWithArticle(away)}` : `${teamDisplayName(away)} win`,
     venueHome: pt ? "em casa" : "at home",
     venueAway: pt ? "fora" : "away",
     noProbs: pt
-      ? "Probabilidades ainda não publicadas para este jogo."
-      : "Probabilities not published for this fixture yet.",
-    favourite: pt ? "Resultado mais provável" : "Most likely outcome",
-    notMajority: (name: string, p: number) =>
-      pt
-        ? `É o resultado mais provável dos três, mas não chega a metade: ${name} ganha em ${formatPercent(p, locale)} dos cenários e não ganha em ${formatPercent(1 - p, locale)}.`
-        : `The likeliest of the three results, but under half: ${name} win in ${formatPercent(p, locale)} of scenarios and do not in ${formatPercent(1 - p, locale)}.`,
+      ? "Probabilidades ainda por publicar."
+      : "Probabilities not published yet.",
+    notMajority: (team: string | null, p: number) =>
+      team
+        ? pt
+          ? `A vitória ${teamWithArticle(team, "de")} é o resultado mais provável (${formatPercent(p, locale)}), mas a equipa não ganha em ${formatPercent(1 - p, locale)} das simulações.`
+          : `The most likely outcome is a win for ${teamDisplayName(team)} (${formatPercent(p, locale)}), but they do not win in ${formatPercent(1 - p, locale)} of simulations.`
+        : pt
+          ? `O empate é o resultado mais provável (${formatPercent(p, locale)}), mas há vencedor em ${formatPercent(1 - p, locale)} das simulações.`
+          : `The most likely outcome is a draw (${formatPercent(p, locale)}), but one side wins in ${formatPercent(1 - p, locale)} of simulations.`,
   };
 
   // Neutral home/draw/away tones in the split bar, as on the hub cards; the
@@ -117,14 +120,14 @@ export function MatchProbabilityHero({
   const happenedOutcome = happened ? outcomes.find(o => o.key === happened) ?? null : null;
   const happenedSentence = happenedOutcome
     ? pt
-      ? `${happenedOutcome.team ? `Ganhou ${teamWithArticle(happenedOutcome.team, "o")}` : "Empate"}. Antes do jogo, o modelo dava ${formatPercent(happenedOutcome.p, locale)} a este resultado.`
-      : `${happenedOutcome.team ? `${teamDisplayName(happenedOutcome.team)} won` : "A draw"}. Before the match, the model gave this outcome ${formatPercent(happenedOutcome.p, locale)}.`
+      ? `${happenedOutcome.team ? `Ganhou ${teamWithArticle(happenedOutcome.team, "o")}` : "Empate"}. O modelo dava ${formatPercent(happenedOutcome.p, locale)} antes do jogo.`
+      : `${happenedOutcome.team ? `${teamDisplayName(happenedOutcome.team)} won` : "Draw"}. The model gave this ${formatPercent(happenedOutcome.p, locale)} before kickoff.`
     : null;
 
   const publishedNote = probsPublishedAt
     ? pt
-      ? ` (publicadas a ${formatLongDate(probsPublishedAt, locale)}${probsFrozenDuringRound ? `, quando a jornada ${probsFrozenDuringRound} ainda decorria` : ""})`
-      : ` (published ${formatLongDate(probsPublishedAt, locale)}${probsFrozenDuringRound ? `, while matchday ${probsFrozenDuringRound} was still being played` : ""})`
+      ? `, publicadas a ${formatLongDate(probsPublishedAt, locale)}${probsFrozenDuringRound ? `, durante a jornada ${probsFrozenDuringRound}` : ""}`
+      : `, published ${formatLongDate(probsPublishedAt, locale)}${probsFrozenDuringRound ? `, during matchday ${probsFrozenDuringRound}` : ""}`
     : "";
 
   return (
@@ -204,8 +207,8 @@ export function MatchProbabilityHero({
       {played && hasProbs && (
         <p className="mb-4 text-sm text-stone-600">
           {pt
-            ? `Antes do jogo, o modelo dava estas probabilidades${publishedNote}:`
-            : `Before the match, the model gave these probabilities${publishedNote}:`}
+            ? `Probabilidades antes do jogo${publishedNote}.`
+            : `Pre-match probabilities${publishedNote}.`}
         </p>
       )}
 
@@ -215,11 +218,11 @@ export function MatchProbabilityHero({
         <p className="mb-4 max-w-2xl border-l-2 border-stone-200 pl-3 text-sm leading-relaxed text-stone-600">
           {probsLatePublishedAt
             ? pt
-              ? `O modelo só publicou as probabilidades da jornada ${matchday} a ${formatLongDate(probsLatePublishedAt, locale)}, depois do início deste jogo; por isso não as mostramos como previsão.`
-              : `The model only published matchday ${matchday}'s probabilities on ${formatLongDate(probsLatePublishedAt, locale)}, after this match had kicked off, so we do not show them as a forecast.`
+              ? `As probabilidades da jornada ${matchday} saíram a ${formatLongDate(probsLatePublishedAt, locale)}, já depois do início. Não contam como previsão.`
+              : `Matchday ${matchday} probabilities came out on ${formatLongDate(probsLatePublishedAt, locale)}, after kickoff, so they are not shown as a forecast.`
             : pt
-              ? "Não há probabilidades do modelo publicadas antes deste jogo."
-              : "No model probabilities were published before this match."}
+              ? "Sem probabilidades publicadas antes deste jogo."
+              : "No probabilities were published before this match."}
         </p>
       )}
 
@@ -281,32 +284,22 @@ export function MatchProbabilityHero({
             // One dated sentence on a played page, in place of the
             // favourite and its caveat (UXD3-03).
             <p className="mt-3 text-sm text-stone-700">{happenedSentence}</p>
-          ) : top && (
-            <div className="mt-3 text-sm text-stone-500">
-              {labels.favourite}:{" "}
-              <strong className="text-stone-800">
-                {top.team ? teamDisplayName(top.team) : labels.draw}
-              </strong>{" "}
-              ({formatPercent(top.p, locale)})
-            </div>
-          )}
-
-          {/* "Porto 42% is a favourite among three outcomes, not more likely
-              to win than not" (diagnosis §5/12 "Match page"). Only needed
-              when the top outcome is a plurality, not an outright majority. */}
-          {!happened && top && top.p < 0.5 && (
-            <p className="mt-1.5 text-xs text-stone-500 leading-relaxed max-w-xl">
-              {labels.notMajority(top.team ? teamDisplayName(top.team) : labels.draw, top.p)}
+          ) : top && top.p < 0.5 ? (
+            // "Porto 42% is a favourite among three outcomes, not more likely
+            // to win than not" (diagnosis §5/12 "Match page"). Only needed
+            // when the top outcome is a plurality, not an outright majority.
+            <p className="mt-3 text-sm text-stone-600 leading-relaxed max-w-xl">
+              {labels.notMajority(top.team, top.p)}
             </p>
-          )}
+          ) : null}
 
           {/* A postponed game is scored, in the game and in its record, on
               the odds frozen when its round opened (audit VFA-M2). */}
           {frozenProbs && !played && (
             <p className="mt-3 max-w-2xl border-l-2 border-line pl-3 text-xs leading-relaxed text-stone-600">
               {pt
-                ? `No Contra o Modelo e no registo do jogo contam as probabilidades congeladas a ${formatLongDate(frozenProbs.publishedAt, locale, { year: false })}, quando a jornada ${matchday} abriu: ${teamDisplayName(home)} ${formatPercent(frozenProbs.p_home, locale)}, empate ${formatPercent(frozenProbs.p_draw, locale)}, ${teamDisplayName(away)} ${formatPercent(frozenProbs.p_away, locale)}.`
-                : `Beat the Model and the match record use the probabilities frozen on ${formatLongDate(frozenProbs.publishedAt, locale, { year: false })}, when matchday ${matchday} opened: ${teamDisplayName(home)} ${formatPercent(frozenProbs.p_home, locale)}, draw ${formatPercent(frozenProbs.p_draw, locale)}, ${teamDisplayName(away)} ${formatPercent(frozenProbs.p_away, locale)}.`}
+                ? `No Contra o Modelo e no registo contam as probabilidades de ${formatLongDate(frozenProbs.publishedAt, locale, { year: false })}, na abertura da jornada ${matchday}: ${teamDisplayName(home)} ${formatPercent(frozenProbs.p_home, locale)}, empate ${formatPercent(frozenProbs.p_draw, locale)}, ${teamDisplayName(away)} ${formatPercent(frozenProbs.p_away, locale)}.`
+                : `Beat the Model and the record use the probabilities frozen on ${formatLongDate(frozenProbs.publishedAt, locale, { year: false })}, when matchday ${matchday} opened: ${teamDisplayName(home)} ${formatPercent(frozenProbs.p_home, locale)}, draw ${formatPercent(frozenProbs.p_draw, locale)}, ${teamDisplayName(away)} ${formatPercent(frozenProbs.p_away, locale)}.`}
             </p>
           )}
         </>

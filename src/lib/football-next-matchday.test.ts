@@ -32,9 +32,9 @@ describe('next_matchday against the game record (audit FA3-06)', () => {
     expect(rows[0].maxDiff).toBeCloseTo(0.0022, 6);
     expect(rows[1]).toMatchObject({ maxDiff: 0, listed: 1, total: 2 });
     expect(nextMatchdayDriftSentence(rows, 'pt')).toBe(
-      'O next_matchday de md01 difere do registo do jogo (game_fixtures.json) em até 0,2 pp; nos outros coincide. O registo do jogo é o que conta.',
+      'O next_matchday de md01 difere de game_fixtures.json em até 0,2 pp, mas nos outros coincide. O que conta é game_fixtures.json.',
     );
-    expect(nextMatchdayPartialSentence(rows, 'pt')).toBe('Nem sempre traz a jornada inteira: md02 traz 1 dos 2 jogos.');
+    expect(nextMatchdayPartialSentence(rows, 'pt')).toBe('md02 traz só 1 dos 2 jogos da jornada seguinte.');
   });
 
   it('says what the published 2026-27 files show, never "frozen at the first version"', () => {
@@ -51,6 +51,6 @@ describe('next_matchday against the game record (audit FA3-06)', () => {
       // The bound catches a mismatched game (a swapped home and away).
       expect(r.maxDiff).toBeLessThan(0.03);
     }
-    expect(nextMatchdayDriftSentence(rows, 'en')).toMatch(/^The next_matchday of /);
+    expect(nextMatchdayDriftSentence(rows, 'en')).toMatch(/^The next_matchday in /);
   });
 });

@@ -169,11 +169,11 @@ describe('the Liga clock (audit FRESH-01)', () => {
 
   it('writes the lines the brief asks for', () => {
     expect(matchStartedLine('2026-09-25T14:50:48+00:00', 'pt')).toBe('Jogo começou (previsão de 25 set.)');
-    expect(roundPlayedLine(8, 'pt')).toBe('Jornada 8 jogada, nova previsão em preparação');
+    expect(roundPlayedLine(8, 'pt')).toBe('Jornada 8 concluída, nova previsão em preparação');
     const input = { matchday: 7, timestamp: '2026-09-25T14:50:48+00:00', inProgress: false, nextRound: 8, nextRoundKickoffs: md8 };
-    expect(forecastStatusLine(input, 'pt')).toContain('A próxima sai depois da jornada 8');
+    expect(forecastStatusLine(input, 'pt')).toContain('A próxima sai após a jornada 8');
     expect(forecastStatusLinePlayed(input, 'pt')).toBe(
-      'Previsão de 25 set., depois da jornada 7. Jornada 8 jogada, nova previsão em preparação.',
+      'Previsão de 25 set., após a jornada 7. Jornada 8 concluída, nova previsão em preparação.',
     );
   });
 });

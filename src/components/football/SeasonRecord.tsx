@@ -20,13 +20,13 @@ export function SeasonRecord({ record, locale }: { record: Record; locale: strin
       <tr key={r.key} className="border-b border-grid">
         <th scope="row" className="py-2 pr-3 text-left font-normal">
           <span className="block font-semibold">{r.label}</span>
-          <span className="block text-[12.5px] text-graphite">{pt ? `${formatInteger(r.games, locale)} jogos` : `${formatInteger(r.games, locale)} games`}</span>
+          <span className="block text-[12.5px] text-graphite">{pt ? `${formatInteger(r.games, locale)} ${r.games === 1 ? 'jogo' : 'jogos'}` : `${formatInteger(r.games, locale)} ${r.games === 1 ? 'game' : 'games'}`}</span>
         </th>
         <td className="w-[38%] min-w-[88px] py-2 pr-3 sm:min-w-[140px]">
           <IntervalBand lo={r.q05} md={r.q50} hi={r.q95} min={0} max={scaleMax} now={r.happened} />
           <span className="mt-0.5 flex justify-between text-[11px] text-graphite" aria-hidden="true"><span>0</span><span>{scaleMax}</span></span>
         </td>
-        <td className="whitespace-nowrap py-2 pr-3 text-right text-[13.5px] text-graphite">{pt ? 'esperado' : 'expected'} {formatDecimal(r.expected, locale, 1)}<span className="block">{pt ? 'margem' : 'range'} {r.q05}–{r.q95}</span></td>
+        <td className="whitespace-nowrap py-2 pr-3 text-right text-[13.5px] text-graphite">{pt ? 'esperado' : 'expected'} {formatDecimal(r.expected, locale, 1)}<span className="block">{r.q05}–{r.q95}</span></td>
         <td className="py-2 text-right">
           <span className="fig text-[23px] leading-6">{formatInteger(r.happened, locale)}</span>
           <span className="block text-[12px] text-graphite">{inside ? (pt ? 'dentro' : 'inside') : (pt ? 'fora' : 'outside')}</span>
@@ -38,8 +38,8 @@ export function SeasonRecord({ record, locale }: { record: Record; locale: strin
     <thead>
       <tr className="border-b border-ink text-left align-bottom text-[12.5px] text-graphite">
         <th scope="col" className="pb-1.5 pr-3 font-medium">{pt ? 'Contagem' : 'Count'}</th>
-        <th scope="col" className="pb-1.5 pr-3 font-medium">{pt ? 'Margem do modelo (90%) e o que aconteceu' : 'The model’s range (90%) and what happened'}</th>
-        <th scope="col" className="pb-1.5 pr-3 text-right font-medium">{pt ? 'O modelo' : 'The model'}</th>
+        <th scope="col" className="pb-1.5 pr-3 font-medium">{pt ? 'Margem (90%)' : '90% range'}</th>
+        <th scope="col" className="pb-1.5 pr-3 text-right font-medium">{pt ? 'Previsto' : 'Model'}</th>
         <th scope="col" className="pb-1.5 text-right font-medium">{pt ? 'Aconteceu' : 'Happened'}</th>
       </tr>
     </thead>
@@ -53,7 +53,7 @@ export function SeasonRecord({ record, locale }: { record: Record; locale: strin
           <tbody>{record.outcomes.map(row)}</tbody>
         </table>
         <table className="w-full border-collapse text-[14px]">
-          <caption className="mb-1.5 text-left text-[15px] font-semibold">{pt ? 'Vitórias do favorito, pela confiança do modelo' : 'Favourite wins, by how sure the model was'}</caption>
+          <caption className="mb-1.5 text-left text-[15px] font-semibold">{pt ? 'Vitórias do favorito' : 'Favourite wins'}</caption>
           {head}
           <tbody>{record.favourites.map(row)}</tbody>
         </table>
@@ -63,8 +63,8 @@ export function SeasonRecord({ record, locale }: { record: Record; locale: strin
       </p>
       <p className="mt-2 max-w-[84ch] text-[12.5px] leading-[17px] text-graphite">
         {pt
-          ? `Conta os ${formatInteger(record.games, locale)} jogos desta época com probabilidades publicadas antes do início. Se essas probabilidades estiverem certas, cada contagem cai dentro da margem 90% das vezes. Com poucos jogos, as margens são largas.`
-          : `It counts this season’s ${formatInteger(record.games, locale)} games with probabilities published before kickoff. If those probabilities are right, each count falls inside the range 90% of the time. With few games, the ranges are wide.`}
+          ? `Conta ${record.games === 1 ? '1 jogo' : `os ${formatInteger(record.games, locale)} jogos`} desta época com probabilidades publicadas antes do início. Se estiverem certas, cada contagem cai na margem 9 em 10 vezes. Com poucos jogos, as margens são largas.`
+          : `Counts this season’s ${formatInteger(record.games, locale)} ${record.games === 1 ? 'game' : 'games'} with probabilities published before kickoff. If they are accurate, each count lands in the range 9 times in 10. With few games, the ranges are wide.`}
       </p>
     </div>
   );

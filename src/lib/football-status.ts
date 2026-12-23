@@ -35,17 +35,17 @@ export function forecastCoverage(
 ): string {
   const pt = locale !== 'en';
   const md = input.matchday;
-  if (!input.inProgress) return pt ? `depois da jornada ${md}` : `after matchday ${md}`;
+  if (!input.inProgress) return pt ? `após a jornada ${md}` : `after matchday ${md}`;
   const seen = input.roundSeen;
   if (seen && seen.total > 0) {
     // Games whose slot had passed without a result when the forecast was
     // made: the round is over but for them, and the line says so.
     const off = seen.postponed ?? 0;
-    const offPt = off === 0 ? '' : off === 1 ? ' e um adiado' : ` e ${off} adiados`;
-    const offEn = off === 0 ? '' : off === 1 ? ' and one postponed' : ` and ${off} postponed`;
+    const offPt = off === 0 ? '' : off === 1 ? ' e 1 adiado' : ` e ${off} adiados`;
+    const offEn = off === 0 ? '' : off === 1 ? ' and 1 postponed' : ` and ${off} postponed`;
     return pt
       ? `com ${seen.played} dos ${seen.total} jogos da jornada ${md} disputados${offPt}`
-      : `with ${seen.played} of matchday ${md}’s ${seen.total} games played${offEn}`;
+      : `with ${seen.played} of ${seen.total} matchday ${md} games played${offEn}`;
   }
   return pt ? `a meio da jornada ${md}` : `partway through matchday ${md}`;
 }
@@ -71,9 +71,10 @@ export function forecastStatusLine(input: ForecastStatusInput, locale: string): 
   const head = forecastHead(input, locale);
   if (input.nextRound == null) return `${head}. ${pt ? 'A época terminou.' : 'The season is over.'}`;
   const span = formatDateSpan(input.nextRoundKickoffs, locale, { short: true });
-  const next = pt
-    ? `A próxima sai depois da jornada ${input.nextRound}`
-    : `The next one comes after matchday ${input.nextRound}`;
+  const sameRound = input.inProgress && input.nextRound === input.matchday;
+  const next = sameRound
+    ? pt ? 'A próxima sai no fim da jornada' : 'The next one comes when the round finishes'
+    : pt ? `A próxima sai após a jornada ${input.nextRound}` : `The next one comes after matchday ${input.nextRound}`;
   return `${head}. ${next}${span ? ` (${span})` : ''}.`;
 }
 
@@ -128,7 +129,7 @@ export function roundStartsAt(kickoffs: Array<string | null | undefined>): strin
 export function matchStartedLine(forecastTimestamp: string, locale: string): string {
   const date = formatShortDate(forecastTimestamp, locale);
   return locale === 'en'
-    ? `Match under way (forecast of ${date})`
+    ? `Under way (${date} forecast)`
     : `Jogo começou (previsão de ${date})`;
 }
 
@@ -136,8 +137,8 @@ export function matchStartedLine(forecastTimestamp: string, locale: string): str
  * once the round is over, said on its own. */
 export function roundPlayedLine(matchday: number, locale: string): string {
   return locale === 'en'
-    ? `Matchday ${matchday} played, new forecast in preparation`
-    : `Jornada ${matchday} jogada, nova previsão em preparação`;
+    ? `Matchday ${matchday} finished, new forecast in preparation`
+    : `Jornada ${matchday} concluída, nova previsão em preparação`;
 }
 
 /**
@@ -165,7 +166,7 @@ export function matchPlayedAt(kickoff: string | null | undefined): string | null
 export function matchPlayedLine(forecastTimestamp: string, locale: string): string {
   const date = formatShortDate(forecastTimestamp, locale);
   return locale === 'en'
-    ? `Played (forecast of ${date})`
+    ? `Played (${date} forecast)`
     : `Jogo disputado (previsão de ${date})`;
 }
 
