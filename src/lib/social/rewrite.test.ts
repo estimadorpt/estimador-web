@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SocialPost } from './post';
 import { checkRewrite, rewriteBudget, rewriteRequest, withWords } from './rewrite';
+import { markerLine, readMarker } from './plan';
 
 const post: SocialPost = {
   id: 'liga-2026-27-j16-benfica-sporting',
@@ -55,5 +56,21 @@ describe('a rewrite', () => {
     expect(system).toContain(`${rewriteBudget(post)} caracteres`);
     expect(user).toContain('- Um post anterior.');
     expect(user).toContain('40%');
+  });
+});
+
+describe('ledger marker', () => {
+  it('keeps a model\'s words intact and the comment closed', () => {
+    const words = ['O Porto --> lidera <b> & "mais" isto', 'Segunda linha'];
+    const line = markerLine({ v: 2, id: 'x', words });
+    expect(line.indexOf('-->')).toBe(line.length - 3);
+    expect(line).not.toMatch(/<(?!!--)|&/);
+    const body = `Texto da issue\n\n${line}\n`;
+    expect(readMarker(body)).toEqual({ v: 2, id: 'x', words });
+  });
+
+  it('tells a missing marker from a broken one', () => {
+    expect(readMarker('sem marcador')).toBeUndefined();
+    expect(readMarker('<!-- social-post: {nope} -->')).toBeNull();
   });
 });

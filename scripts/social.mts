@@ -29,7 +29,7 @@ import { nowcastPost } from '@/lib/social/nowcast';
 import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
 import { readNetworkRecord, postingLine } from '@/lib/social/record';
 import { checkRewrite, recentText, RECENT_POSTS, withWords } from '@/lib/social/rewrite';
-import { parseMode, plan, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
+import { markerLine, parseMode, plan, readMarker, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
 import type { LigaPrediction } from '@/types/football';
 import { loadForecast, renderMatchdayCard, CARD_HEIGHT as LIGA_CARD_HEIGHT } from './lib/liga-social-card.mjs';
 import { renderNowcastCard, NOWCAST_CARD_HEIGHT } from './lib/nowcast-social-card.mjs';
@@ -44,7 +44,6 @@ import { partyName } from '@/lib/nowcast-copy';
 const DEFAULT_MODE: SocialMode = 'approve';
 const SITE = 'https://estimador.pt';
 const LABEL = 'social';
-const MARKER = /<!-- social-post: (\{.*\}) -->\s*$/;
 const BOT = 'github-actions[bot]';
 /** The freshness check's issue (.github/workflows/site-freshness.yml): while it is open, nothing is drafted or posted. */
 const STALE_ALERT_TITLE = 'estimador.pt has stopped updating';
@@ -104,10 +103,11 @@ function readLedger(issues: Issue[]): LedgerEntry[] {
   const entries: LedgerEntry[] = [];
   for (const issue of issues) {
     // The marker is the body's last line, written here; a hand-edited one that no longer parses is skipped.
-    const match = MARKER.exec((issue.body ?? '').trimEnd());
-    if (!match || issue.user?.login !== BOT) continue;
-    let marker;
-    try { marker = JSON.parse(match[1]); } catch { console.log(`#${issue.number}: its marker does not parse; skipped.`); continue; }
+    if (issue.user?.login !== BOT) continue;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const marker = readMarker(issue.body ?? '') as any;
+    if (marker === undefined) continue;
+    if (marker === null) { console.log(`#${issue.number}: its marker does not parse; skipped.`); continue; }
     if (issue.title !== `Social post: ${marker.id}`) continue;
     const labels = new Set(issue.labels.map(l => l.name));
     const scheduled = marker.v === 2;
@@ -234,7 +234,7 @@ async function renderPostCard(post: SocialPost, scale = 2): Promise<{ png: Buffe
 interface Rewrite { paragraphs: string[] | null; note: string }
 
 function marker(post: SocialPost, hash: string, postAt: number, words: string[] | null) {
-  return JSON.stringify({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys, ...(words ? { words } : {}) });
+  return markerLine({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys, ...(words ? { words } : {}) });
 }
 
 function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: Rewrite | null): string {
@@ -258,7 +258,7 @@ function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: 
       : rewrite ? [`Template text: ${rewrite.note}.`] : []),
     `${card} Alt text: ${post.alt}`,
     '',
-    `<!-- social-post: ${marker(template, hash, postAt, rewrite?.paragraphs ?? null)} -->`,
+    marker(template, hash, postAt, rewrite?.paragraphs ?? null),
   ].join('\n');
 }
 

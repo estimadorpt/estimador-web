@@ -19,10 +19,11 @@ let client: Anthropic | null = null;
 
 /** One structured call; null when the model refused, stopped short or returned no valid JSON. */
 async function ask(request: { system: string; user: string }, schema: Record<string, unknown>): Promise<unknown> {
-  client ??= new Anthropic();
+  // A slow or failing call ends here and the template goes out; an hourly job must not hang.
+  client ??= new Anthropic({ timeout: 120_000, maxRetries: 2 });
   const response = await client.beta.messages.create({
     model: rewriteModel(),
-    max_tokens: 16000,
+    max_tokens: 8000,
     // A refusal is re-run on another model inside the same call; the template is the last resort.
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
