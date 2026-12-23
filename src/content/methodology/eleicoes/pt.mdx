@@ -1,8 +1,8 @@
 ## Em resumo
 
-O arquivo tem três previsões: a das **legislativas de 18 de maio de 2025** (feita a 16 de maio, com sondagens até dia 15) e as das duas voltas das **presidenciais de 2026** (1.ª volta a 18 de janeiro, previsão de dia 16 com sondagens até dia 15; 2.ª volta a 8 de fevereiro, previsão de dia 6). Esta página descreve os modelos tal como foram usados nessas datas. A estimativa para as próximas legislativas usa outro modelo, explicado [na sua página](/eleicoes/proximas-legislativas/metodologia).
+O arquivo guarda três previsões, deixadas tal como foram publicadas antes de cada eleição. A das **legislativas de 18 de maio de 2025** saiu a 16 de maio, com sondagens até dia 15. Nas **presidenciais de 2026**, a previsão da 1.ª volta (18 de janeiro) saiu a 16 de janeiro, com sondagens até dia 15, e a da 2.ª volta (8 de fevereiro) saiu a 6 de fevereiro. Para as próximas legislativas corre outro modelo, explicado [na respetiva página](/eleicoes/proximas-legislativas/metodologia).
 
-Os três modelos são bayesianos e foram escritos em [PyMC](https://www.pymc.io/), uma biblioteca de programação probabilística. Cada um gera milhares de simulações de resultados possíveis, e as percentagens, os intervalos e as probabilidades publicadas são contas feitas sobre essas simulações.
+Os três modelos são bayesianos e foram escritos em [PyMC](https://www.pymc.io/), uma biblioteca de programação probabilística. Cada um gera milhares de simulações de resultados possíveis, de onde saem todas as percentagens, intervalos e probabilidades publicados.
 
 ---
 
@@ -10,207 +10,171 @@ Os três modelos são bayesianos e foram escritos em [PyMC](https://www.pymc.io/
 
 ### Estrutura do modelo
 
-O modelo combinava as sondagens com os resultados das eleições legislativas anteriores para estimar a evolução do apoio a cada partido ao longo do tempo. A tendência nacional era a soma de três **processos gaussianos** (curvas suaves cuja forma o modelo aprende com os dados), cada um com a sua escala de tempo:
+O modelo cruzava as sondagens com resultados de legislativas anteriores para seguir o apoio a cada partido ao longo do tempo. A tendência nacional resultava da soma de três **processos gaussianos**, curvas suaves cuja forma o modelo aprende diretamente com os dados, cada uma a mover-se numa escala de tempo própria.
 
-**1. Tendência de fundo**
-- Escala de tempo: cerca de 4 anos
-- Capta mudanças estruturais no sistema partidário
-- Núcleo (kernel) quadrático exponencial, o mais suave
+- **Tendência de fundo.** Escala de cerca de 4 anos, para mudanças estruturais no sistema partidário, com núcleo (kernel) quadrático exponencial, o mais suave dos três.
+- **Médio prazo.** Escala de cerca de 1 ano, para ciclos políticos e variações graduais de opinião, com núcleo Matérn 5/2.
+- **Curto prazo.** Escala de cerca de 14 dias, para a campanha e reações rápidas a acontecimentos, com núcleo Matérn 3/2, que permite curvas mais bruscas.
 
-**2. Médio prazo**
-- Escala de tempo: cerca de 1 ano
-- Capta ciclos políticos e mudanças graduais da opinião
-- Núcleo Matérn 5/2
-
-**3. Curto prazo**
-- Escala de tempo: cerca de 14 dias
-- Capta a dinâmica da campanha e reações a acontecimentos
-- Núcleo Matérn 3/2, que permite variações mais rápidas
-
-Somar as três curvas permite distinguir as mudanças duradouras das oscilações de poucos dias, sem perder os movimentos da campanha. As curvas eram calculadas na escala logit (log-odds) e convertidas em percentagens que somam 100% por uma transformação softmax.
+Somar as três curvas separava mudanças duradouras das oscilações de poucos dias sem apagar os movimentos da campanha. As curvas corriam na escala logit (log-odds) e passavam depois a percentagens que somam 100% através de uma transformação softmax.
 
 <details>
-<summary>**Detalhes técnicos: processos gaussianos**</summary>
+<summary>**Processos gaussianos, nota técnica**</summary>
 
-Um processo gaussiano define uma distribuição a priori sobre funções, em vez de parâmetros fixos, e deixa o modelo aprender a forma das tendências a partir dos dados.
+Um processo gaussiano coloca uma distribuição a priori sobre curvas inteiras e deixa os dados moldarem a tendência, sem fixar parâmetros rígidos. Para tornar a conta viável, usámos a aproximação **HSGP** (processo gaussiano em espaço de Hilbert), que decompõe cada curva numa série de funções de base, com um custo computacional muito menor e sem perda relevante de precisão.
 
-Para tornar o cálculo viável usámos a aproximação **HSGP** (processo gaussiano em espaço de Hilbert), que representa cada curva por uma série de funções de base, com um custo muito menor e sem perda significativa de precisão.
-
-A função de covariância da tendência de fundo era:
+A função de covariância da tendência de fundo era
 ```
 k(t, t') = σ² × exp(-|t-t'|² / (2ℓ²))
 ```
 
-**Distribuições a priori:**
-- Escala de tempo da tendência de fundo: LogNormal(μ=log(1460), σ=0,3), centrada em cerca de 4 anos
-- Escala de tempo do médio prazo: LogNormal(μ=log(365), σ=0,5), centrada em cerca de 1 ano
-- Escala de tempo do curto prazo: LogNormal(μ=log(14), σ=0,3), centrada em cerca de 14 dias
-- Amplitude de cada curva: HalfNormal(σ=0,2 a 0,3)
+**Distribuições a priori**
+- Escala de tempo da tendência de fundo, LogNormal(μ=log(1460), σ=0,3), centrada em cerca de 4 anos.
+- Escala de tempo do médio prazo, LogNormal(μ=log(365), σ=0,5), centrada em cerca de 1 ano.
+- Escala de tempo do curto prazo, LogNormal(μ=log(14), σ=0,3), centrada em cerca de 14 dias.
+- Amplitude de cada curva, HalfNormal(σ=0,2 a 0,3).
 
 </details>
 
 ### Efeitos das empresas de sondagens
 
-Cada empresa de sondagens tende a sobrestimar ou a subestimar certos partidos de forma sistemática. O modelo estimava esses desvios (em inglês, «house effects») a partir de todas as sondagens, e corrigia-os ao combinar sondagens de várias fontes.
+As empresas de sondagens tendem a sobrestimar ou a subestimar certos partidos de modo repetido. O modelo estimava esses desvios, conhecidos em inglês como «house effects», a partir de todo o histórico de sondagens e descontava-os ao juntar várias fontes.
 
-Cada desvio era o produto de duas partes: uma componente que soma zero entre os partidos de cada empresa (se uma empresa sobrestima um partido, subestima outros) e um desvio-padrão próprio de cada partido. Por causa desta multiplicação, os desvios publicados na tabela da página não somam exatamente zero em cada linha.
+Cada desvio resultava da multiplicação de duas peças, uma componente que soma zero entre os partidos de cada empresa (sobrestimar um partido implica subestimar outros) e um desvio-padrão próprio de cada partido. É essa multiplicação que faz com que cada linha da tabela publicada não some exatamente zero. Esse desvio-padrão tinha uma priori HalfNormal(σ=0,05) por partido, na escala logit. Num partido perto dos 30%, 0,05 na escala logit equivale a cerca de 1 ponto percentual, já que a inclinação da conversão é p × (1 − p), no máximo 0,25; nos partidos mais pequenos corresponde a menos.
 
-A distribuição a priori desse desvio-padrão era HalfNormal(σ=0,05) por partido, na escala logit. Para um partido com cerca de 30% dos votos, um desvio de 0,05 nessa escala corresponde a cerca de 1 ponto percentual (a inclinação da conversão é p × (1 − p), no máximo 0,25); para partidos mais pequenos, a menos.
-
-Além dos desvios de cada empresa, o modelo incluía um **desvio médio de todas as sondagens**, por partido: quanto as sondagens, em conjunto, tendiam a sobrestimar ou a subestimar cada partido face aos resultados, aprendido nas eleições anteriores para as quais havia sondagens e resultados. Também soma zero entre os partidos; a distribuição a priori da sua escala era HalfNormal(σ=0,1), na escala logit. A página não publica este desvio.
+Além dos desvios de cada empresa, o modelo estimava um **desvio médio de todas as sondagens**, por partido, aprendido nas eleições anteriores em que havia sondagens e resultados oficiais. Essa componente também somava zero entre partidos, tinha uma priori HalfNormal(σ=0,1) na escala logit e fica fora das tabelas publicadas.
 
 ### Diferenças entre distritos
 
-Os mandatos são atribuídos distrito a distrito. O modelo incluía uma **diferença fixa entre cada distrito e o país**, por partido, estimada a partir dos resultados das eleições anteriores. Cada diferença seguia uma Normal centrada em zero, com um desvio-padrão próprio de cada partido; a distribuição a priori desse desvio-padrão era HalfNormal(σ=0,1), também na escala logit. Para um partido com cerca de 30% dos votos, 0,1 nessa escala corresponde a cerca de 2 pontos percentuais.
+Como os deputados se elegem círculo a círculo, o modelo somava uma **diferença fixa entre cada distrito e a média nacional**, por partido, estimada com base em eleições anteriores. Cada diferença seguia uma Normal centrada em zero, com um desvio-padrão por partido cuja priori era HalfNormal(σ=0,1) na escala logit, o equivalente a cerca de 2 pontos percentuais para um partido perto dos 30%.
 
 ### Verosimilhança
 
-As sondagens entravam no modelo através de uma distribuição **Dirichlet-Multinomial**, adequada a percentagens que somam 100%.
+As sondagens entravam no modelo através de uma distribuição **Dirichlet-Multinomial**, própria para percentagens que somam 100%.
 
 <details>
-<summary>**Detalhes técnicos: Dirichlet-Multinomial**</summary>
+<summary>**Dirichlet-Multinomial, nota técnica**</summary>
 
-A Dirichlet-Multinomial tem dois parâmetros:
-- `n`: a dimensão da amostra da sondagem
-- `α`: um vetor de concentração, proporcional às percentagens esperadas de cada partido
+A distribuição usa dois parâmetros, `n` (a dimensão da amostra da sondagem) e `α` (um vetor de concentração proporcional às percentagens esperadas de cada partido). Combina o erro de amostragem, que depende de `n`, com uma dispersão adicional controlada pela concentração, aceitando que as sondagens variam mais do que amostras aleatórias simples.
 
-Tem duas fontes de variação: o erro de amostragem (que depende de n) e uma variação extra, controlada pela concentração. Isso permite tratar as sondagens como amostras que nem sempre se comportam como amostras aleatórias simples.
-
-**Distribuições a priori da concentração:**
-- Sondagens: Gamma(α=2, β=0,01), com média de cerca de 200, o que admite variação além do erro de amostragem
-- Resultados eleitorais: Gamma(α=100, β=0,1), com média de cerca de 1 000, um ajuste mais apertado aos resultados reais
+**Distribuições a priori da concentração**
+- Sondagens, Gamma(α=2, β=0,01), com média perto de 200, deixando espaço para variação acima do erro amostral.
+- Resultados eleitorais, Gamma(α=100, β=0,1), com média perto de 1 000, obrigando a um ajuste mais justo aos resultados reais.
 
 </details>
 
 ### Método de Hondt e atribuição de mandatos
 
-Para passar de votos a mandatos, simulámos o sistema eleitoral português:
+Para transformar votos em **230 mandatos**, cada simulação reproduzia as regras do escrutínio português. Nos 20 círculos do território nacional (os 18 distritos do continente, os Açores e a Madeira), os 226 mandatos eram repartidos pelo **método de Hondt**, dividindo os votos de cada partido por 1, 2, 3, … e atribuindo os lugares aos quocientes mais altos. Os 4 mandatos da emigração (Europa e Fora da Europa) vinham dos cenários observados em 2019, 2022 e 2024, com igual peso de um terço cada.
 
-1. **Território nacional**: os 226 mandatos dos 20 círculos do território nacional (18 distritos do continente, Açores e Madeira) atribuídos pelo **método de Hondt**, que divide os votos de cada partido por 1, 2, 3, … e entrega os mandatos aos maiores quocientes.
-2. **Emigração**: os 4 mandatos dos círculos da Europa e de Fora da Europa vinham dos cenários históricos de 2019, 2022 e 2024; cada amostra do modelo foi combinada com os três, por isso cada cenário pesa um terço.
-3. **Total**: cada simulação somava assim **230 mandatos**.
-
-A previsão arquivada tem **9 000 simulações**: **3 000 amostras** do modelo, cada uma combinada com os três cenários da emigração. Em cada amostra:
-1. tiram-se as percentagens nacionais estimadas para o dia da eleição;
-2. aplicam-se as diferenças de cada distrito;
-3. aplica-se o método de Hondt em cada círculo do território nacional;
-4. junta-se cada um dos três cenários da emigração e somam-se os mandatos de cada partido, o que dá três simulações.
-
-O resultado é uma distribuição de composições possíveis do parlamento. A incerteza nacional e distrital assenta nas 3 000 amostras; os cenários da emigração só mudam os 4 mandatos da emigração.
+A previsão arquivada reúne **9 000 simulações**, geradas a partir de **3 000 amostras** do modelo combinadas com os três cenários da emigração. Em cada amostra, o programa tirava as percentagens nacionais para o dia da eleição, aplicava as diferenças de cada distrito, corria o método de Hondt nos 20 círculos do território nacional e juntava-lhe cada um dos três cenários da emigração, produzindo três composições possíveis do parlamento. Toda a incerteza nacional e distrital vem das 3 000 amostras; os cenários históricos só fazem mexer os 4 deputados da emigração.
 
 ### O que a página mostra
 
-A partir das simulações, a página publica:
+Sobre essas 9 000 simulações, a página da previsão calcula quatro leituras principais.
 
-- **A probabilidade de cada partido ter mais mandatos** do que qualquer outro.
-- **A probabilidade de maioria (116 mandatos) de dois blocos**: AD + IL e PS + L + CDU + BE. São somas de mandatos, feitas sem saber se os partidos se entenderiam para governar. A página publica também a percentagem de simulações em que nenhum dos dois chega aos 116 (na previsão arquivada, mais de 99%) e, só como aritmética, a soma AD + CH (116 ou mais em mais de 99% das simulações, pela mesma regra de arredondamento das probabilidades; mediana de 138).
-- **Mandatos por partido**: a média e intervalos de credibilidade de 50% (P25–P75) e de 80% (P10–P90).
-- **Mandatos em disputa por distrito**, com o **ENSC** (número efetivo de mudanças de mandato). Para cada partido, conta-se em que percentagem das simulações o partido fica com um número de mandatos diferente do seu valor mais frequente nesse distrito; o ENSC soma essas percentagens sobre os partidos. Um ENSC de 0 diz que todas as simulações dão a mesma distribuição; acima de 0,8 (o limiar usado), pelo menos um mandato muda de partido numa parte grande das simulações, e o distrito conta como «em disputa». Os +1 e −1 dos cartões comparam cada partido com o seu próprio valor mais frequente e contam também os casos de dois mandatos ou mais, por isso os ganhos e as perdas de um distrito não têm de se compensar. Cada cartão mostra todos os partidos com mais de 5% de probabilidade de ganhar ou perder um mandato. Abaixo do limiar, um mandato ainda pode mudar de partido com frequência: a página nomeia os distritos com ENSC entre 0,4 e 0,8.
+- **Partido com mais mandatos.** A percentagem de simulações em que cada partido fica com mais deputados do que qualquer outro.
+- **Maiorias de 116 mandatos.** A frequência com que somam pelo menos 116 deputados dois blocos, AD + IL e PS + L + CDU + BE, tratados apenas como somas aritméticas, sem presumir acordos de governo. Mostra também em quantas simulações nenhum dos dois chega aos 116 (mais de 99% na previsão arquivada) e, pelo mesmo critério aritmético e pela mesma regra de arredondamento, a soma AD + CH (116 ou mais em mais de 99% das simulações, com mediana de 138).
+- **Mandatos por partido.** A média das simulações acompanhada pelos intervalos de credibilidade de 50% (P25–P75) e de 80% (P10–P90).
+- **Mandatos em disputa por distrito.** Medidos pelo **ENSC** (número efetivo de mudanças de mandato). Para cada partido, conta-se em que fração das simulações foge ao seu número mais frequente de deputados nesse distrito e soma-se esse valor por todos os partidos. Um ENSC de 0 significa que todas as simulações dão o mesmo resultado; acima de 0,8, o limiar escolhido, pelo menos um mandato muda de mãos com frequência e o distrito entra na lista «em disputa». Nos cartões, o +1 e o −1 comparam cada partido com o seu valor mais frequente e incluem também oscilações de dois ou mais mandatos, pelo que ganhos e perdas num distrito não têm de se anular. Só entram partidos com mais de 5% de probabilidade de ganhar ou perder um mandato. Abaixo do limiar ainda pode haver disputa frequente, razão pela qual os distritos com ENSC entre 0,4 e 0,8 aparecem nomeados à parte.
 
 ### O último mandato de cada círculo
 
-A tabela dos últimos mandatos, na página da previsão, e o [simulador de mandatos](/eleicoes/simulador) partem do resultado oficial de 18 de maio de 2025. A tabela aplica o método de Hondt aos votos oficiais de cada lista nos 22 círculos, com o mapa de mandatos de 2025 (Mapa Oficial n.º 1/2025: Setúbal com 19 mandatos e Viana do Castelo com 5), e reproduz os 230 mandatos oficiais. O último mandato de um círculo é o do último quociente a entrar. A lista seguinte é a que tem o maior quociente entre os que ficaram de fora, sem contar com a lista que ganhou esse mandato. Os votos que faltavam são os votos a mais de que ela precisava, sem mexer nos das outras, para o seu quociente passar o último ou igualá-lo com menos votos: em caso de empate, a lei dá o mandato à lista com menos votos (Lei n.º 14/79, artigo 16.º). Os votos do território nacional são os resultados por freguesia da SGMAI; os da Europa e de Fora da Europa são os do Mapa Oficial n.º 2-A/2025.
+A tabela dos últimos mandatos e o [simulador de mandatos](/eleicoes/simulador) partem ambos do resultado oficial de 18 de maio de 2025. A tabela aplica o método de Hondt aos votos oficiais de cada lista nos 22 círculos segundo o Mapa Oficial n.º 1/2025 (que deu 19 mandatos a Setúbal e 5 a Viana do Castelo), reproduzindo os 230 deputados oficiais.
+
+O último mandato de um círculo pertence ao menor quociente que entrou. A lista seguinte é a que teve o maior quociente fora da repartição, excluindo quem ganhou esse último lugar. Os votos que lhe faltavam são os votos adicionais necessários, mantendo todas as outras listas imóveis, para ultrapassar esse quociente ou empatá-lo com menos votos totais, já que em empate a lei entrega o mandato à lista menos votada (Lei n.º 14/79, artigo 16.º). Os votos no território nacional vêm dos resultados por freguesia da SGMAI; os dos círculos da Europa e de Fora da Europa vêm do Mapa Oficial n.º 2-A/2025.
 
 ### O simulador «Mover votos»
 
-No modo «Por partido», o simulador parte do voto nacional de 2025 nas listas do território nacional. Também pode partir das percentagens nacionais de 2024 ou de 2022 aplicadas à geografia de 2025, o que não reproduz essas eleições, porque o mapa e os eleitores mudaram. Mudas a percentagem de cada partido, ou das outras listas, com um cursor. Quando uma sobe, as outras descem na proporção do que têm, e as outras listas nunca passam de metade dos votos.
+No modo «Por partido», o simulador arranca do voto nacional de 2025 no território nacional. Podes também carregar as percentagens nacionais de 2024 ou de 2022 sobre a geografia de 2025, embora isso não reproduza essas eleições porque o mapa e o eleitorado mudaram entretanto. Se subires a votação de um partido ou das outras listas com o cursor, os restantes descem na proporção do que tinham; se a baixares, sobem na mesma proporção. As outras listas nunca ultrapassam metade dos votos.
 
-O novo voto nacional é distribuído pelos 20 círculos do território nacional pela regra com que testámos o modelo distrital. Metade da mudança é proporcional (cada partido cresce ou encolhe em cada círculo na proporção do peso que lá tinha em 2025) e metade é uniforme (os mesmos pontos em todos os círculos, sem descer abaixo de zero), e cada metade é ajustada para somar 100%. Depois aplica-se o método de Hondt em cada círculo. O JPP mantém a percentagem que teve em cada círculo em 2025, e só elege na Madeira. Os dois círculos da emigração também ficam como em 2025, porque a regra nunca lá foi testada. As outras listas contam para as percentagens mas nunca recebem mandatos: são muitas e nenhuma chegou perto de um em 2025.
+Para levar o novo voto nacional aos 20 círculos do território nacional, o simulador usa a mesma regra de referência com que testámos o modelo distrital. Metade da mudança é proporcional ao peso de cada partido nesse círculo em 2025 e a outra metade soma ou subtrai os mesmos pontos percentuais em todos os círculos, sem descer abaixo de zero, reajustando cada metade para fechar a 100%. Depois corre o método de Hondt em cada círculo. O JPP conserva a percentagem que teve em cada círculo em 2025 e só elege na Madeira, os dois círculos da emigração ficam congelados em 2025 por a regra nunca lá ter sido testada, e as outras listas contam para as percentagens mas nunca elegem, pois são muitas e nenhuma ficou perto de um deputado em 2025.
 
-O resultado é um cenário, sem margem de erro. Mesmo com o voto nacional certo, esta regra atribuiu a outro partido entre 3 e 8 dos 226 mandatos do território nacional em cada uma das quatro eleições de 2019 a 2025, aplicada ao resultado anterior e ao mapa de 2025. O sítio onde a mudança acontece também conta: a mesma transferência de 3 pontos pode valer 3 a 5 mandatos de diferença conforme os círculos, e a regra não capta isso. O endereço da página guarda o cenário, para o poderes partilhar.
+Cada simulação é um cenário sem margem de erro. Mesmo dando à regra o voto nacional exato, ela trocou de partido entre 3 e 8 dos 226 deputados do território nacional em cada uma das quatro eleições de 2019 a 2025, aplicada ao resultado anterior e ao mapa de 2025. O sítio onde o voto mexe também pesa. Consoante os círculos onde acontece, a mesma transferência de 3 pontos pode dar resultados com 3 a 5 mandatos de diferença entre si, algo que a regra não capta. O cenário fica gravado no endereço da página para o poderes partilhar.
 
 ### Mover votos por grupos
 
-No modo «Por grupo de eleitores», o simulador não usa essa regra. Parte de uma tabela que divide o resultado de 2025 em cada um dos 20 círculos do território nacional por 42 grupos (sexo, sete escalões de idade e três níveis de escolaridade) e pelo que cada grupo fez: votou num partido, no JPP, nas outras listas, em branco ou nulo, ou absteve-se. Escolhes um grupo, o que fez em 2025, o que passa a fazer e que parte dele muda. O simulador tira essa parte em cada círculo onde o grupo votou assim, soma a mudança ao resultado oficial e aplica o método de Hondt. As mudanças aplicam-se pela ordem em que as fizeres. Sem nenhuma, os mandatos são os de 2025.
+No modo «Por grupo de eleitores», o simulador abandona a regra de repartição anterior e usa uma tabela que decompõe o resultado de 2025 em cada um dos 20 círculos do território nacional por 42 grupos demográficos (sexo, sete escalões etários e três níveis de escolaridade) e pelo comportamento de cada grupo, entre voto num partido, no JPP, noutras listas, branco ou nulo e abstenção. Escolhes um grupo, o que fez em 2025, o que passa a fazer e que parcela muda. O simulador retira essa parcela nos círculos onde o grupo teve esse voto, soma a alteração ao resultado oficial e aplica o método de Hondt. As alterações acumulam-se pela ordem em que as fizeres e, sem nenhuma, o parlamento mantém os deputados de 2025.
 
-A tabela junta três fontes. Os grupos são os cidadãos portugueses com 18 ou mais anos residentes em cada distrito e região autónoma nos Censos 2021 (cerca de 8,2 milhões, sem os envelhecer até 2025). As diferenças no voto e na abstenção por idade, sexo e escolaridade vêm de um modelo multinomial aditivo ajustado ao Estudo Eleitoral Português de 2024 (ICS, Universidade de Lisboa), com 791 inquiridos do continente com voto ou abstenção conhecidos, ponderados para reproduzir o resultado de 2024. Os níveis vêm do resultado oficial: em cada círculo, as percentagens de todos os grupos sobem ou descem, partido a partido, até somarem exatamente os votos de 2025 em cada lista, os brancos e nulos e a abstenção (os residentes que não votaram).
+A tabela combina três fontes. A dimensão dos grupos vem dos cidadãos portugueses com 18 ou mais anos residentes em cada distrito e região autónoma nos Censos 2021, cerca de 8,2 milhões de pessoas, sem projeção etária até 2025. As diferenças de voto e de abstenção por idade, sexo e escolaridade saem de um modelo multinomial aditivo ajustado ao Estudo Eleitoral Português de 2024 (ICS, Universidade de Lisboa), com 791 inquiridos do continente com voto ou abstenção conhecidos, ponderados para bater certo com 2024. Os níveis finais vêm do escrutínio oficial de 2025, ajustando as percentagens de todos os grupos em cada círculo, partido a partido, até reproduzirem exatamente os votos em cada lista, os brancos e nulos e a abstenção medida pelos residentes que não votaram.
 
-Com um inquérito de cerca de 800 pessoas, as diferenças entre grupos são razoáveis para os partidos maiores e para a abstenção, e imprecisas para os mais pequenos: entre 10 e 19 inquiridos votaram em cada um de IL, Livre, CDU, BE e PAN. As outras listas e o JPP têm a mesma percentagem em todos os grupos. A Madeira e os Açores usam as diferenças do continente. A abstenção conta os residentes que não votaram, e não os inscritos: os cadernos do território nacional tinham em 2025 cerca de um milhão de nomes a mais do que os residentes adultos portugueses. Os dois círculos da emigração ficam como em 2025. Também este cenário não tem margem de erro.
+Num inquérito com cerca de 800 respostas, as diferenças entre grupos aguentam-se bem nos partidos maiores e na abstenção, mas ficam incertas nos partidos mais pequenos, já que IL, Livre, CDU, BE e PAN tiveram entre 10 e 19 inquiridos cada um. As outras listas e o JPP recebem a mesma percentagem em todos os grupos, a Madeira e os Açores herdam os padrões do continente, e os dois círculos da emigração ficam como em 2025. A abstenção conta residentes adultos que não votaram, enquanto os cadernos do território nacional tinham em 2025 cerca de um milhão de nomes a mais do que os cidadãos portugueses adultos que residem no país. Também este modo devolve cenários sem margem de erro.
 
-Os dados do Estudo Eleitoral Português 2024 são do ICS (Instituto de Ciências Sociais da Universidade de Lisboa) e são usados nos termos da sua licença, só para fins não comerciais, tal como as diferenças entre grupos que deles calculámos. Os números dos Censos 2021 são do INE (CC BY 4.0) e os resultados oficiais da SGMAI.
+Os dados do Estudo Eleitoral Português 2024 pertencem ao ICS (Instituto de Ciências Sociais da Universidade de Lisboa) e entram aqui ao abrigo da sua licença para fins exclusivamente não comerciais, o mesmo valendo para as diferenças entre grupos calculadas a partir deles. Os Censos 2021 são do INE (CC BY 4.0) e os resultados oficiais da SGMAI.
 
 ---
 
-## Presidenciais 2026: primeira volta
+## Presidenciais 2026, primeira volta
 
-### O que diferia no modelo presidencial
+### Como funcionava o modelo presidencial
 
-O modelo presidencial era diferente do legislativo porque:
-- os candidatos são pessoas, não partidos com um longo histórico;
-- o sistema tem duas voltas (é precisa maioria absoluta dos votos válidos);
-- a campanha pesa mais.
+Uma eleição presidencial pedia outro desenho. Os candidatos são nomes próprios sem décadas de histórico eleitoral, vencer à primeira exige maioria absoluta dos votos válidos, e a campanha pesa mais no resultado.
 
-O apoio a cada candidato seguia um **passeio aleatório** diário na escala logit: em cada dia, o apoio de véspera mais uma pequena variação.
+Por isso, o apoio a cada candidato seguia um **passeio aleatório** diário na escala logit, onde o valor de cada dia parte do dia anterior somado a uma pequena variação.
 
 <details>
-<summary>**Detalhes técnicos: passeio aleatório**</summary>
+<summary>**Passeio aleatório, nota técnica**</summary>
 
-O passeio aleatório é:
+A evolução diária obedecia a
 ```
 latente[t] = latente[t-1] + inovação[t]
 ```
-onde `inovação[t] ~ ZeroSumNormal(σ)` faz com que os ganhos de um candidato correspondam a perdas de outros.
+em que `inovação[t] ~ ZeroSumNormal(σ)` garantia que os ganhos de um candidato correspondiam a perdas dos outros.
 
-O desvio-padrão diário das inovações (σ ≈ 0,05 em log-odds) foi fixado, não estimado, de modo a permitir movimentos de cerca de 5 pontos percentuais ao longo de 50 dias de campanha, como no modelo da revista The Economist: com poucas sondagens, a volatilidade não se estima de forma fiável.
+O desvio-padrão diário das inovações foi fixado em σ ≈ 0,05 em log-odds, sem ser estimado a partir dos dados, porque com poucas sondagens a volatilidade não se estima com segurança. Esse valor permite deslocações de cerca de 5 pontos percentuais em 50 dias de campanha, tal como no modelo da revista The Economist.
 
-**Distribuições a priori dos candidatos:**
-- Ponto de partida: Normal centrada no apoio histórico do partido de cada candidato (em logit)
-- Concentração da verosimilhança: fixa em 60 para as sondagens presidenciais
+**Distribuições a priori dos candidatos**
+- Ponto de partida, Normal centrada no apoio histórico do partido de cada candidato, em logit.
+- Concentração da verosimilhança, fixa em 60 para as sondagens presidenciais.
 
 </details>
 
-Para os candidatos com partido conhecido, o ponto de partida vinha do apoio histórico desse partido, o que estabilizava as estimativas quando havia poucas sondagens. Os efeitos das empresas de sondagens estimados no modelo legislativo serviam de distribuição a priori para os do modelo presidencial. As estimativas presidenciais desses efeitos ficaram muito perto de zero (todas abaixo de 0,013 em valor absoluto na escala do modelo), por isso a página não as mostra; o modelo tratou como duas empresas a ICS e a ICS/ISCTE, que são a mesma.
+Nos candidatos com partido conhecido, ancorar o ponto de partida ao histórico partidário evitava saltos bruscos quando ainda havia poucas sondagens. Os efeitos das empresas de sondagens estimados nas legislativas entraram como distribuição a priori no modelo presidencial. Como as estimativas finais ficaram quase nulas, todas abaixo de 0,013 em valor absoluto na escala do modelo, a página arquivada não as publica; nesse processo, o modelo tratou ICS e ICS/ISCTE como duas empresas separadas, embora sejam a mesma.
 
 ### Dados e datas
 
-- **Sondagens**: 20 sondagens de 8 de outubro de 2025 a 15 de janeiro de 2026, de Aximage, CESOP–Católica, Consulmark2, ICS/ISCTE, Intercampus e Pitagórica.
-- **Previsão arquivada**: calculada a 16 de janeiro de 2026, para a eleição de 18 de janeiro. Prevê apenas a intenção de voto declarada, cerca de 65% dos inquiridos. Os cerca de 35% de indecisos ficam fora dos intervalos.
+O modelo usou 20 sondagens de Aximage, CESOP-Católica, Consulmark2, ICS/ISCTE, Intercampus e Pitagórica, datadas de 8 de outubro de 2025 a 15 de janeiro de 2026. A previsão arquivada foi calculada a 16 de janeiro de 2026 para a votação de dia 18 e cobria apenas a intenção de voto declarada, cerca de 65% dos inquiridos, deixando de fora os cerca de 35% de indecisos.
 
-### Quem chega à segunda volta
+### Passagem à segunda volta
 
-Em cada simulação da previsão para o dia da eleição:
-1. verifica-se se algum candidato passa os 50% dos votos válidos;
-2. se nenhum passa, registam-se os dois mais votados.
+Em cada simulação para o dia da eleição, o modelo verificava se algum candidato superava os 50% dos votos válidos e, não havendo vencedor à primeira, registava os dois mais votados. A probabilidade de um par disputar a segunda volta é a proporção de simulações em que ocupa os dois primeiros lugares; a probabilidade de cada candidato lá chegar soma todos os pares onde aparece. Os cartões, a lista de pares e as barras de intenção de voto refletem todos essa previsão para o dia da eleição.
 
-A probabilidade de cada par disputar a segunda volta é a percentagem de simulações em que esse par fica nos dois primeiros lugares; a probabilidade de cada candidato chegar à segunda volta é a soma dos pares em que aparece. Os cartões, a lista de pares e as barras de intenção de voto usam todos a previsão para o dia da eleição.
+## Presidenciais 2026, segunda volta
 
-## Presidenciais 2026: segunda volta
+Fechada a primeira volta a 18 de janeiro de 2026, o duelo entre António José Seguro e André Ventura correu num modelo próprio, o que aparece aberto por omissão na página arquivada.
 
-Depois da primeira volta, a 18 de janeiro de 2026, a segunda volta entre António José Seguro e André Ventura foi prevista com um modelo próprio. É esta a previsão que a página arquivada mostra por omissão.
+O ponto de partida combinava as sondagens da segunda volta publicadas até 6 de fevereiro de 2026 com uma estimativa prévia assente nos resultados da primeira volta e num inquérito de transferência de votos do ICS/ISCTE (janeiro de 2026), sobre o destino dos eleitores dos candidatos eliminados. A evolução seguia um passeio aleatório diário na escala logística sobre quatro respostas, Seguro, Ventura, brancos e nulos, e indecisos, com a abstenção retirada das sondagens antes do ajuste. No dia da eleição, os indecisos eram repartidos entre os dois candidatos na proporção dos seus votos válidos.
 
-- **Dados de entrada**: as sondagens da segunda volta disponíveis até ao dia da previsão, 6 de fevereiro de 2026, e uma estimativa prévia construída a partir das percentagens da primeira volta e de um inquérito de transferência de votos (ICS/ISCTE, janeiro de 2026), que estima para onde iam os votos de cada candidato eliminado.
-- **Modelo**: um passeio aleatório diário em escala logística sobre quatro respostas: Seguro, Ventura, brancos e nulos, e indecisos. A abstenção é retirada das sondagens antes do ajuste.
-- **Indecisos**: no dia da eleição, os indecisos são repartidos entre os dois candidatos na proporção dos seus votos válidos.
-- **Brancos e nulos**: entram no modelo como uma resposta própria. Por isso há duas bases na página: a percentagem de **todos os boletins** (brancos e nulos incluídos, nas barras e no gráfico de evolução) e a percentagem dos **votos válidos** (sem brancos e nulos), que é a base da maioria de 50% e da probabilidade de vitória.
-- **Simulações**: 8 000 trajetórias diárias, de 21 de janeiro a 8 de fevereiro. A probabilidade de vitória é a percentagem de simulações em que o candidato passa os 50% dos votos válidos no dia da eleição. Com 8 000 simulações, valores que arredondam a 0% ou a 100% aparecem como «menos de 1%» e «mais de 99%».
-- **Intervalos**: os cartões e as barras mostram intervalos de credibilidade de 95% (P2,5–P97,5) e a **média** das simulações; o gráfico de evolução mostra faixas de 50% (P25–P75) e de 90% (P5–P95). O gráfico de pontos desenha até 800 das 8 000 simulações, escolhidas a intervalos regulares, e marca a **mediana**; as medianas e a tabela usam todas.
+Como os brancos e nulos entravam como resposta própria, a página apresenta duas bases distintas. As barras e o gráfico de evolução usam a percentagem de **todos os boletins**, incluindo brancos e nulos, enquanto a maioria de 50% e a probabilidade de vitória se calculam sobre os **votos válidos**, sem brancos nem nulos.
+
+O modelo gerou 8 000 trajetórias diárias entre 21 de janeiro e 8 de fevereiro. A probabilidade de vitória conta em quantas dessas simulações o candidato ultrapassava 50% dos votos válidos no dia 8, mostrando os valores que arredondam a 0% ou a 100% como «menos de 1%» e «mais de 99%». Os cartões e as barras apresentam a **média** e intervalos de credibilidade de 95% (P2,5–P97,5), e o gráfico de evolução mostra faixas de 50% (P25–P75) e de 90% (P5–P95). O gráfico de pontos desenha até 800 das 8 000 simulações, tiradas a intervalos regulares, assinalando a **mediana**; todas as medianas e a tabela usam as 8 000 simulações.
 
 ---
 
 ## Incerteza
 
-Os modelos incorporavam várias fontes de incerteza:
+Quatro fontes de incerteza entravam nas simulações.
 
-- **Erro das sondagens**: a variação esperada entre as sondagens e o resultado real
-- **Efeitos das empresas de sondagens**: a incerteza nos desvios estimados de cada empresa e no desvio médio de todas
-- **Incerteza do modelo**: os parâmetros das curvas e das restantes componentes
-- **Efeitos de campanha**: mudanças tardias que as sondagens ainda não tinham captado
+- **Erro das sondagens.** A diferença habitual entre o que as sondagens medem e o resultado nas urnas.
+- **Efeitos das empresas.** A incerteza em torno dos desvios de cada empresa e do desvio médio de todo o setor.
+- **Incerteza do modelo.** Os parâmetros das curvas e das restantes componentes.
+- **Efeitos de campanha.** Mudanças de última hora que as sondagens ainda não tinham apanhado.
 
-### Como se lê a incerteza nas páginas
+### Os intervalos de cada gráfico
 
-Um intervalo de 80% contém o valor em 80% das simulações do modelo. Inclui mais do que a margem de erro de uma sondagem, que só conta o acaso da amostra. Cada gráfico indica o intervalo que desenha:
+Um intervalo de 80% contém o resultado em 80% das simulações. Inclui mais fontes de erro do que a margem de erro de uma sondagem, que conta apenas o acaso da amostra.
 
-- **Legislativas 2025**: a tendência estimada a partir das sondagens desenha a faixa de credibilidade de 94% (HDI) dos três maiores partidos, e a tabela tem-na para todos; o gráfico de mandatos por partido mostra intervalos de 50% (P25–P75) e de 80% (P10–P90); o gráfico dos blocos desenha simulações individuais (até 750 das 9 000: uma amostra do modelo em cada doze, com os seus três cenários da emigração) e a sua tabela dá os percentis P5 a P95, calculados sobre as 9 000.
-- **Presidenciais 2026, 1.ª volta**: o gráfico de evolução mostra faixas de 50% (P25–P75) e de 90% (P5–P95); os cartões e as barras da previsão para o dia da eleição mostram intervalos de 95% (P2,5–P97,5).
-- **Presidenciais 2026, 2.ª volta**: ver a [segunda volta](#segunda-volta-2026).
+- **Legislativas 2025.** A tendência nacional desenha a faixa de credibilidade de 94% (HDI) para os três maiores partidos, com a tabela a estendê-la a todos. O gráfico de mandatos por partido mostra intervalos de 50% (P25–P75) e de 80% (P10–P90). O gráfico dos blocos desenha até 750 simulações individuais das 9 000 (uma em cada doze amostras do modelo, com os seus três cenários da emigração), enquanto a respetiva tabela reporta os percentis P5 a P95 calculados sobre as 9 000.
+- **Presidenciais 2026, 1.ª volta.** O gráfico de evolução desenha faixas de 50% (P25–P75) e de 90% (P5–P95); os cartões e as barras do dia da eleição mostram intervalos de 95% (P2,5–P97,5).
+- **Presidenciais 2026, 2.ª volta.** Intervalos explicados na secção da [segunda volta](#segunda-volta-2026).
 
 ---
 
 ## Avaliação
 
-Não publicámos uma avaliação completa das previsões eleitorais e não há data marcada para a publicar. As previsões estão arquivadas tal como foram publicadas, com links para os resultados oficiais. Enquanto houver uma estimativa para as próximas legislativas, a página inicial diz quantos deputados prevíamos em 2025 para os três maiores partidos e quantos elegeram.
+Não existe uma avaliação completa publicada destas previsões eleitorais nem data marcada para a fazer. Todas continuam arquivadas tal como saíram, junto aos links para os resultados oficiais. Enquanto houver uma estimativa ativa para as próximas legislativas, a página inicial compara os deputados previstos em 2025 com os eleitos pelos três maiores partidos.
 
-Uma avaliação completa mediria o erro de cada estimativa, a frequência com que os intervalos de credibilidade continham o resultado e a pontuação das probabilidades (log-score). Uma só eleição não basta para saber se as probabilidades estão bem calibradas.
+Avaliar a sério estas previsões implicaria medir o erro de cada estimativa, a frequência com que os resultados caíram dentro dos intervalos de credibilidade e a qualidade das probabilidades através do log-score. Uma única eleição não chega para verificar se as probabilidades estão bem calibradas.
 
 O [modelo de futebol](/pt/desporto/liga/modelo/) tem uma avaliação publicada.
 
@@ -219,11 +183,13 @@ O [modelo de futebol](/pt/desporto/liga/modelo/) tem uma avaliação publicada.
 ## Fontes de dados
 
 ### Sondagens
-- Legislativas 2025: Aximage, CESOP–Católica, Consulmark2, ICS/ISCTE/GfK Metris, Intercampus, Metris e Pitagórica, até 15 de maio de 2025
-- Presidenciais 2026, 1.ª volta: Aximage, CESOP–Católica, Consulmark2, ICS/ISCTE, Intercampus e Pitagórica, até 15 de janeiro de 2026
-- Presidenciais 2026, 2.ª volta: as sondagens da segunda volta publicadas até 6 de fevereiro de 2026 e o inquérito de transferência de votos do ICS/ISCTE (janeiro de 2026)
+
+- **Legislativas 2025.** Aximage, CESOP-Católica, Consulmark2, ICS/ISCTE/GfK Metris, Intercampus, Metris e Pitagórica, até 15 de maio de 2025.
+- **Presidenciais 2026, 1.ª volta.** Aximage, CESOP-Católica, Consulmark2, ICS/ISCTE, Intercampus e Pitagórica, até 15 de janeiro de 2026.
+- **Presidenciais 2026, 2.ª volta.** Sondagens da segunda volta publicadas até 6 de fevereiro de 2026 e inquérito de transferência de votos do ICS/ISCTE (janeiro de 2026).
 
 ### Resultados eleitorais
+
 - Comissão Nacional de Eleições (CNE)
 - Secretaria-Geral do Ministério da Administração Interna (SGMAI)
 
@@ -231,15 +197,16 @@ O [modelo de futebol](/pt/desporto/liga/modelo/) tem uma avaliação publicada.
 
 ## Limitações
 
-- **Dependência das sondagens**: o modelo corrigia o desvio médio que as sondagens mostraram nas eleições anteriores; se esse desvio mudar, ou se as sondagens tiverem desvios sistemáticos que o histórico não revela, a previsão herda-os.
-- **Diferenças entre distritos fixas**: o modelo não tinha sondagens distritais e assumia que cada distrito se desviava do país como nas eleições anteriores; uma mudança regional fora desse padrão não era captada, e é essa hipótese que decide mandatos renhidos, como o de Castelo Branco.
-- **Indecisos**: na primeira volta das presidenciais, cerca de 35% dos inquiridos não diziam em quem iam votar, e a previsão não os incluía.
+- **Dependência das sondagens.** O modelo descontava o desvio médio observado nas eleições anteriores; se esse viés mudar ou se as sondagens partilharem erros ausentes do histórico, a previsão herda-os.
+- **Diferenças distritais fixas.** Sem sondagens por distrito, o modelo assumiu que cada círculo se afastava da média nacional como nas eleições anteriores. Essa hipótese deixava escapar mudanças regionais fora desse padrão e, na previsão, é o que decide mandatos renhidos como o de Castelo Branco.
+- **Indecisos na primeira volta presidencial.** Cerca de 35% dos inquiridos não declaravam intenção de voto e ficaram fora da previsão.
 
 ---
 
 ## Referências
 
-Trabalhos em que nos baseámos:
+Trabalhos que serviram de base aos modelos.
+
 - [The Economist Election Forecast](https://www.economist.com/interactive/us-2024-election/prediction-model/president)
 - [FiveThirtyEight](https://web.archive.org/web/20221231234624/https://fivethirtyeight.com/) (encerrado em março de 2025; cópia arquivada)
 - [Andrew Gelman, Bayesian Data Analysis](http://www.stat.columbia.edu/~gelman/book/)

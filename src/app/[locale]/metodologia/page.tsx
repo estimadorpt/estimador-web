@@ -15,8 +15,8 @@ import { ECONOMY_PUBLISHED } from '@/lib/config/economy-status';
 const HUB_REVISED = '2026-12-22';
 
 const DESCRIPTION = {
-  pt: 'Os dados que cada modelo usa, o que calcula e como é testado: população sintética, Liga Portugal, eleições e economia.',
-  en: 'The data each model uses, what it calculates and how it is tested: synthetic population, Liga Portugal, elections and the economy.',
+  pt: 'Como são feitos e testados os modelos de população sintética, Liga Portugal, eleições e economia no estimador.pt.',
+  en: 'How the synthetic population, Liga Portugal, election and economy models on estimador.pt are built and tested.',
 };
 
 export async function generateMetadata({
@@ -64,129 +64,129 @@ export default async function MethodologyPage({
   const rows: Row[] = pt ? [
     {
       name: 'População sintética',
-      title: 'Gera pessoas e casas a partir dos Censos',
+      title: 'Pessoas e casas inventadas a partir dos Censos',
       href: '/populacao/metodologia',
       facts: {
-        input: 'As tabelas dos Censos 2021 de cada freguesia e a amostra pública do INE.',
-        model: 'Gera casas com quem lá vive e escolhe, para cada freguesia, as que dão contagens mais próximas das do INE.',
-        output: `Um ficheiro de pessoas e casas, e uma página por freguesia (versão ${POPULATION_RELEASE}).`,
-        margin: { mark: 'tick', text: 'Não foi calculada, porque o modelo correu uma só vez.' },
-        check: 'A página de cada freguesia diz a que distância ficou das tabelas do INE.',
+        input: 'Tabelas dos Censos 2021 por freguesia e a amostra pública do INE.',
+        model: 'Monta casas com moradores e escolhe, em cada freguesia, o conjunto que mais se aproxima dos totais do INE.',
+        output: `Uma página por freguesia e o ficheiro de pessoas e casas (versão ${POPULATION_RELEASE}).`,
+        margin: { mark: 'tick', text: 'Sem margem, porque o modelo só foi executado uma vez.' },
+        check: 'A página de cada freguesia mostra a diferença face às tabelas do INE.',
       },
       extras: [{ href: '/populacao/qualidade', label: 'Qualidade' }, { href: '/populacao/dados', label: 'Dados' }],
     },
     {
       name: 'Liga Portugal',
-      title: 'Joga o resto da época milhares de vezes',
+      title: 'O modelo simula o resto do campeonato milhares de vezes',
       href: '/desporto/liga/metodologia',
       facts: {
-        input: 'Resultados, remates à baliza e valor dos plantéis.',
-        model: 'Estima a força do ataque e da defesa de cada clube e simula os jogos que faltam.',
-        output: 'As probabilidades de título, de descida e de cada jogo, e os pontos no fim da época.',
-        margin: { mark: 'band', text: 'Os pontos finais em 90% das simulações.' },
-        check: 'As previsões são comparadas com os resultados e com as casas de apostas.',
+        input: 'Resultados dos jogos, remates à baliza e valor dos plantéis.',
+        model: 'Mede a força ofensiva e defensiva de cada clube e simula os jogos por disputar.',
+        output: 'Pontos no fim da época e probabilidades de título, de descida e de cada jogo.',
+        margin: { mark: 'band', text: 'Faixa onde ficam os pontos finais em 90% das simulações.' },
+        check: 'Cada previsão mede-se com os resultados em campo e com as casas de apostas.',
       },
       extras: [{ href: '/desporto/liga/modelo', label: 'Avaliação' }, { href: '/desporto/liga/dados', label: 'Dados' }],
     },
     {
       name: 'Próximas legislativas',
-      title: 'Junta as sondagens e distribui os deputados',
+      title: 'Votos e deputados estimados a partir das sondagens',
       href: '/eleicoes/proximas-legislativas/metodologia',
       facts: {
-        input: 'As sondagens publicadas e os resultados das eleições passadas.',
-        model: 'Desconta o desvio habitual de cada empresa de sondagens, estima a tendência e aplica o método de Hondt em cada círculo.',
-        output: 'Os votos e os deputados de cada partido se a eleição fosse no dia da última sondagem.',
-        margin: { mark: 'band', text: 'Um intervalo de 90% para os votos e para os deputados.' },
-        check: 'Foi aplicado a seis eleições passadas, só com as sondagens de antes do voto.',
+        input: 'Sondagens publicadas e resultados de eleições anteriores.',
+        model: 'Corrige o desvio habitual de cada empresa de sondagens para estimar a tendência e reparte os deputados por círculo pelo método de Hondt.',
+        output: 'Votos e deputados por partido se as eleições fossem no dia da última sondagem.',
+        margin: { mark: 'band', text: 'Faixa de 90% para os votos e os deputados.' },
+        check: 'Passou por seis eleições passadas, usando apenas sondagens anteriores ao dia de voto.',
       },
     },
     {
       id: 'eleicoes',
-      name: 'Eleições, arquivo',
-      title: 'Três previsões, cada uma com o seu modelo',
+      name: 'Arquivo de eleições',
+      title: 'Legislativas de 2025 e presidenciais de 2026',
       href: '/eleicoes/metodologia',
       facts: {
-        input: 'Sondagens e resultados, até à véspera de cada eleição.',
-        model: 'Um modelo para as legislativas de 2025 e um para cada volta das presidenciais de 2026.',
-        output: 'As previsões publicadas antes de cada votação, sem alterações.',
-        margin: { mark: 'band', text: 'O intervalo publicado com cada previsão.' },
-        check: 'Não publicámos uma avaliação completa contra os resultados.',
+        input: 'Sondagens e resultados disponíveis até à véspera de cada votação.',
+        model: 'Três modelos distintos, um para as legislativas de 2025 e um para cada volta das presidenciais de 2026.',
+        output: 'As três previsões guardadas tal como saíram antes de cada votação.',
+        margin: { mark: 'band', text: 'O intervalo que acompanhou cada previsão.' },
+        check: 'Não foi publicada uma avaliação completa face aos resultados.',
       },
     },
     {
       name: ECONOMY_PUBLISHED ? 'Economia' : 'Economia, em preparação',
-      title: 'Resume os indicadores oficiais e estima os que faltam',
+      title: 'Protótipo para reunir indicadores oficiais e estimar o que falta',
       href: '/economia/metodologia',
       facts: {
-        input: 'Cerca de 210 séries públicas.',
-        model: 'Reúne os dados oficiais e estima os que ainda não saíram.',
-        output: 'Ainda nada está publicado.',
-        margin: { mark: 'none', text: 'Calculada a partir dos erros do protótipo no teste.' },
-        check: 'O protótipo foi comparado com um método simples e nem sempre foi melhor.',
+        input: 'Cerca de 210 séries estatísticas públicas.',
+        model: 'Juntaria os dados oficiais e estimaria os valores ainda por sair.',
+        output: 'Ainda não publica nada.',
+        margin: { mark: 'none', text: 'Baseada nos erros do protótipo no teste.' },
+        check: 'Frente a um método simples, o protótipo nem sempre foi melhor.',
       },
     },
   ] : [
     {
       name: 'Synthetic population',
-      title: 'Generates people and homes from the Census',
+      title: 'Invented people and homes from the Census',
       href: '/populacao/metodologia',
       facts: {
-        input: 'Each parish’s 2021 Census tables and INE’s public sample.',
-        model: 'Generates homes with the people in them and picks, for each parish, those whose counts come closest to INE’s.',
-        output: `A file of people and homes, and a page for each parish (release ${POPULATION_RELEASE}).`,
-        margin: { mark: 'tick', text: 'Not calculated, because the model ran only once.' },
-        check: 'Each parish’s page says how far it ended up from INE’s tables.',
+        input: '2021 Census tables for each parish and INE’s public sample.',
+        model: 'Builds homes and residents, then picks, parish by parish, the mix closest to INE’s totals.',
+        output: `A page for each parish and a file of people and homes (release ${POPULATION_RELEASE}).`,
+        margin: { mark: 'tick', text: 'None, because the model was only run once.' },
+        check: 'Each parish page shows how far its totals sit from INE’s tables.',
       },
       extras: [{ href: '/populacao/qualidade', label: 'Quality' }, { href: '/populacao/dados', label: 'Data' }],
     },
     {
       name: 'Liga Portugal',
-      title: 'Plays the rest of the season thousands of times',
+      title: 'The model simulates the rest of the season thousands of times',
       href: '/desporto/liga/metodologia',
       facts: {
-        input: 'Results, shots on target and squad values.',
-        model: 'Estimates how strong each club’s attack and defence are and simulates the games left.',
-        output: 'The chances of the title, of relegation and in each game, and points at the end of the season.',
-        margin: { mark: 'band', text: 'Final points in 90% of the simulations.' },
-        check: 'The forecasts are compared with the results and with the bookmakers.',
+        input: 'Match results, shots on target and squad values.',
+        model: 'Rates each club’s attack and defence, then simulates the fixtures left to play.',
+        output: 'Title, relegation and match probabilities, alongside end-of-season points.',
+        margin: { mark: 'band', text: 'Where a club’s final points land in 90% of simulations.' },
+        check: 'Each forecast is measured against match results and the bookmakers.',
       },
       extras: [{ href: '/desporto/liga/modelo', label: 'Evaluation' }, { href: '/desporto/liga/dados', label: 'Data' }],
     },
     {
       name: 'Next parliamentary election',
-      title: 'Combines the polls and allocates the seats',
+      title: 'Votes and seats estimated from the polls',
       href: '/eleicoes/proximas-legislativas/metodologia',
       facts: {
-        input: 'The published polls and past election results.',
-        model: 'Allows for each polling firm’s usual lean, estimates the trend and applies the D’Hondt method in each district.',
-        output: 'Each party’s votes and seats if the election were on the day of the latest poll.',
-        margin: { mark: 'band', text: 'A 90% range for votes and for seats.' },
-        check: 'It was run on six past elections, using only the polls from before the vote.',
+        input: 'Published polls and past election results.',
+        model: 'Adjusts for each pollster’s usual lean to estimate the trend, then turns district votes into seats under D’Hondt.',
+        output: 'Each party’s votes and seats if the election fell on the day of the latest poll.',
+        margin: { mark: 'band', text: 'A 90% range for both votes and seats.' },
+        check: 'Put through six past elections, using only polls published before voting day.',
       },
     },
     {
       id: 'eleicoes',
-      name: 'Elections, archive',
-      title: 'Three forecasts, each with its own model',
+      name: 'Election archive',
+      title: '2025 parliamentary and 2026 presidential forecasts',
       href: '/eleicoes/metodologia',
       facts: {
-        input: 'Polls and results, up to the eve of each election.',
-        model: 'One model for the 2025 parliamentary election and one for each round of the 2026 presidential.',
-        output: 'The forecasts published before each vote, unchanged.',
-        margin: { mark: 'band', text: 'The range published with each forecast.' },
-        check: 'We have not published a full evaluation against the results.',
+        input: 'Polls and past results up to the eve of each vote.',
+        model: 'Three separate models, one for the 2025 parliamentary election and one for each round of the 2026 presidential.',
+        output: 'The three forecasts as they stood before polling day, left untouched.',
+        margin: { mark: 'band', text: 'The range that went out with each forecast.' },
+        check: 'No full evaluation against the results has been published.',
       },
     },
     {
       name: ECONOMY_PUBLISHED ? 'Economy' : 'Economy, in preparation',
-      title: 'Summarises the official indicators and estimates the missing ones',
+      title: 'Prototype to combine official indicators and estimate what is missing',
       href: '/economia/metodologia',
       facts: {
-        input: 'About 210 public series.',
-        model: 'Brings official data together and estimates what is not out yet.',
-        output: 'Nothing is published yet.',
-        margin: { mark: 'none', text: 'Calculated from the prototype’s errors in the test.' },
-        check: 'The prototype was compared with a simple method and was not always better.',
+        input: 'About 210 public statistical series.',
+        model: 'Would bring official data together and estimate figures not yet released.',
+        output: 'Nothing yet.',
+        margin: { mark: 'none', text: 'Based on the prototype’s errors in the test.' },
+        check: 'The prototype went up against a simple method and did not always beat it.',
       },
     },
   ];
@@ -202,8 +202,8 @@ export default async function MethodologyPage({
         <PageHero
           measure="reading"
           compact
-          title={pt ? 'Como funciona cada modelo' : 'How each model works'}
-          lede={pt ? 'Cada modelo tem uma página que o explica passo a passo. Aqui ficam os dados que usa, o que calcula e como é testado.' : 'Each model has a page that explains it step by step. Here are the data it uses, what it calculates and how it is tested.'}
+          title={pt ? 'Os modelos' : 'The models'}
+          lede={pt ? 'Abre qualquer modelo para seguir o método passo a passo.' : 'Open any model to follow the method step by step.'}
           meta={<RevisedDate date={HUB_REVISED} locale={locale} />}
         />
         <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 md:pb-16">
@@ -246,7 +246,7 @@ export default async function MethodologyPage({
           </div>
           <div className="mt-10 max-w-3xl">
             <p className="text-sm text-graphite">
-              {pt ? 'Quem faz o site, o que está publicado hoje e como reutilizar e citar: ' : 'Who makes the site, what is published today and how to reuse and cite it: '}
+              {pt ? 'Para saber quem faz o site, o que está publicado hoje e como reutilizar e citar, consulta a página ' : 'For who makes the site, what is published today and how to reuse or cite it, see '}
               <Link href="/sobre" locale={locale} className="font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{pt ? 'sobre o estimador.pt' : 'about estimador.pt'}</Link>.
             </p>
           </div>

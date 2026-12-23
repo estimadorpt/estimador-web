@@ -1,106 +1,69 @@
-# A leitura que faríamos da economia
+# Como leríamos a economia
 
-O que a secção de economia publicaria, de onde viriam os dados e como o protótipo foi testado.
+Fontes, regras e teste interno do protótipo até julho de 2026.
 
 ---
 
 ## O que a secção publicaria
 
-Um resumo dos principais indicadores da economia portuguesa: atividade, mercado de trabalho,
-inflação e risco de recessão. As fontes oficiais continuam a ser o INE e o Banco de Portugal.
+A secção reuniria os principais indicadores da economia portuguesa, cobrindo atividade, mercado de trabalho, inflação e risco de recessão, mantendo o INE e o Banco de Portugal como fontes oficiais.
 
-Quando um modelo perdesse para um método simples, publicaríamos o método simples.
-
----
-
-## De onde vinham os dados
-
-O protótipo usou cerca de **210 séries públicas**, de fontes oficiais ou abertas:
-
-- **BPstat (Banco de Portugal)**: atividade coincidente, crédito, depósitos, taxas de juro,
-  stress financeiro e salários;
-- **Eurostat**: contas nacionais (o PIB), produção industrial, comércio a retalho, preços,
-  mercado de trabalho e os inquéritos de confiança da Comissão Europeia (consumidores,
-  indústria, serviços, construção e comércio, publicados no fim de cada mês);
-- **FRED / ALFRED**: incluindo as versões históricas do PIB português, que permitem comparar
-  uma estimativa com o valor tal como foi publicado pela primeira vez;
-- **Google Trends**: séries de pesquisa;
-- **BCE, REN, ENTSO-E, FMI e outros**: taxas de referência, consumo de eletricidade e
-  incerteza de política económica.
-
-As transformações (variações homólogas e em cadeia, ajustamentos) eram automáticas. Nenhum
-dado era editado à mão.
+Sempre que um modelo perdesse para um método simples, publicaríamos o método simples.
 
 ---
 
-## Como foi testado o protótipo
+## Fontes dos dados
 
-Repetimos a história do 1.º trimestre de 2005 ao 4.º de 2025. Em cada trimestre, o modelo só
-via o que já tinha sido publicado nessa data. Os quatro trimestres de 2020, os da pandemia,
-ficaram fora da avaliação e os de 2021 entraram.
+O protótipo recolhia cerca de **210 séries públicas**, todas de fontes oficiais ou abertas:
 
-- **Versões antigas dos dados.** A maioria das séries só existe com os valores revistos de
-  hoje, que cortámos pela data de publicação. Em tempo real, o modelo provavelmente erraria
-  mais do que neste teste. Os inquéritos de confiança, de que vem grande parte do sinal,
-  quase não são revistos.
-- **O PIB tal como saiu.** Onde há versões antigas, comparámos cada estimativa com a
-  primeira publicação do PIB, porque o valor de hoje ainda não existia.
-- **O método simples.** Comparámos o modelo com um AR(1), que estima o trimestre a partir do
-  anterior, com os dados disponíveis à mesma data.
-- **Os intervalos.** Os que a teoria do modelo dava eram duas a três vezes mais estreitos do
-  que os erros observados. Usámos por isso a distribuição dos erros que o protótipo cometeu
-  em cada mês do trimestre.
+- **BPstat (Banco de Portugal)**: atividade coincidente, crédito, depósitos, taxas de juro, stress financeiro e salários.
+- **Eurostat**: contas nacionais (o PIB), produção industrial, comércio a retalho, preços, mercado de trabalho e os inquéritos de confiança da Comissão Europeia a consumidores, indústria, serviços, construção e comércio, divulgados no fim de cada mês.
+- **FRED / ALFRED**: entre outras séries, as versões históricas do PIB português, que permitem comparar uma estimativa com o número tal como saiu pela primeira vez.
+- **Google Trends**: séries de pesquisa.
+- **BCE, REN, ENTSO-E, FMI e outros**: taxas de referência, consumo de eletricidade e incerteza de política económica.
+
+Todas as transformações, incluindo variações homólogas, variações em cadeia e ajustamentos, eram automáticas. Nenhum valor era alterado à mão.
 
 ---
 
-## Uma vantagem modesta no teste interno, que não se repetiu no 1.º trimestre de 2026
+## Como o protótipo foi testado
 
-Estes resultados são de um teste interno feito com os dados disponíveis até julho de 2026,
-sobre 80 trimestres (2005 a 2025, sem 2020). Teriam de ser refeitos antes de qualquer
-publicação. O erro relativo compara o erro do modelo com o do AR(1): 0,90 quer dizer um erro
-cerca de 10% menor.
+O teste percorreu o período do 1.º trimestre de 2005 ao 4.º de 2025, dando ao modelo, em cada trimestre, apenas os números já publicados nessa data. Os quatro trimestres da pandemia, em 2020, ficaram fora da avaliação, mas os de 2021 entraram.
 
-- **No primeiro mês do trimestre**, uma combinação de dois modelos teve um erro relativo de
-  cerca de 0,90.
-- **No segundo mês**, a mesma combinação com um indicador do sentimento económico teve cerca
-  de 0,81. Esse indicador foi escolhido entre 19 candidatos, com uma regra fixada antes de
-  vermos os resultados. O valor-p do teste de Diebold–Mariano foi 0,014. Corrigido por ter
-  sido o melhor de 19, fica entre 0,06 e 0,1, **acima do limiar habitual de 0,05**. Pela
-  mesma regra, o indicador sairia se a vantagem não se mantivesse nos trimestres seguintes.
-- **No terceiro mês**, o erro relativo foi de cerca de 0,78, uma vantagem que não é
-  significativa a 5% (valor-p de cerca de 0,23). Sem o ressalto de 2021, seria de cerca de
-  0,9.
-- Na última década, uma média móvel simples dos últimos 12 trimestres capta a maior parte do
-  ganho sobre o AR(1).
-- **No primeiro trimestre avaliado depois da escolha, o 1.º de 2026, todos os modelos
-  perderam para o AR(1).** O intervalo de 80% conteve o valor observado nos três meses do
-  trimestre; no segundo, por muito pouco.
+Sempre que existem versões históricas, comparámos cada estimativa com a primeira publicação do PIB, já que os valores revistos de hoje ainda não existiam na altura. Para a maioria das outras séries, porém, só estão disponíveis os números já revistos, que cortámos pela data de divulgação. Em tempo real, o modelo erraria provavelmente mais do que neste teste, embora os inquéritos de confiança, que fornecem grande parte do sinal, quase nunca sejam revistos.
+
+A referência para medir o desempenho foi um AR(1), um modelo simples que estima cada trimestre a partir do anterior com os dados disponíveis na mesma data. Quanto às margens de erro, os intervalos calculados pela teoria do modelo saíam duas a três vezes mais estreitos do que os erros que o protótipo cometeu. Passámos por isso a construí-los diretamente a partir da distribuição dos erros observados em cada mês do trimestre.
 
 ---
 
-## O PIB do trimestre não seria o número principal
+## A pequena vantagem no teste desapareceu no 1.º trimestre de 2026
 
-A primeira publicação do PIB é também uma estimativa. Entre a primeira publicação e os
-valores mais recentes, as revisões do PIB português têm um erro típico (a raiz do erro
-quadrático médio) de cerca de 0,3 pontos percentuais. Calculámo-lo com as versões históricas
-guardadas no ALFRED (Reserva Federal de St. Louis). Uma estimativa nossa não podia ser mais
-certa do que isso, e por isso a secção começaria pelos dados oficiais já publicados.
+Estes resultados vêm de um teste interno com os dados disponíveis até julho de 2026, sobre 80 trimestres (2005 a 2025, sem 2020), e teriam de ser refeitos antes de qualquer publicação. Medimos o desempenho pelo erro relativo face ao AR(1), onde 0,90 significa um erro cerca de 10% menor.
+
+No primeiro mês do trimestre, uma combinação de dois modelos obteve um erro relativo de cerca de 0,90. No segundo mês, juntar-lhe um indicador do sentimento económico baixou esse valor para cerca de 0,81. O indicador foi escolhido entre 19 candidatos segundo uma regra definida antes de ver os resultados, pela qual também sairia se a vantagem não se mantivesse nos trimestres seguintes. No teste de Diebold-Mariano, que verifica se a diferença de erros podia dever-se ao acaso, o valor-p foi de 0,014, mas corrigido por ser o melhor de 19 sobe para entre 0,06 e 0,1, **acima do limiar habitual de 0,05**.
+
+No terceiro mês do trimestre, o erro relativo desceu para cerca de 0,78, uma diferença que também não é significativa a 5% (valor-p perto de 0,23) e que, sem o ressalto de 2021, ficaria por volta de 0,9. Além disso, na última década, uma simples média móvel dos últimos 12 trimestres já capta a maior parte do ganho sobre o AR(1).
+
+**No primeiro trimestre avaliado depois dessa escolha, o 1.º de 2026, todos os modelos perderam para o AR(1).** O intervalo de 80% ainda apanhou o valor observado nos três meses do trimestre, embora no segundo por muito pouco.
+
+---
+
+## O PIB do trimestre não abriria a secção
+
+Mesmo a primeira divulgação oficial do PIB é ainda uma estimativa. Pelas versões históricas guardadas no ALFRED, da Reserva Federal de St. Louis, as revisões entre essa primeira saída e os valores mais recentes do PIB português têm um erro típico (a raiz do erro quadrático médio) de cerca de 0,3 pontos percentuais.
+
+Nenhuma estimativa nossa podia ser mais certa do que o próprio dado oficial quando sai. Por isso, a secção abriria com os números oficiais já publicados.
 
 ---
 
 ## Glossário
 
-- **AR(1)**: um modelo simples que estima o próximo trimestre a partir do anterior.
-- **Erro relativo**: a raiz do erro quadrático médio (RMSE) do modelo a dividir pela do
-  AR(1). Abaixo de 1, o modelo erra menos.
-- **Teste de Diebold–Mariano e valor-p**: um teste que diz se a diferença de erros entre dois
-  modelos podia ser acaso. Costuma pedir-se um valor-p abaixo de 0,05 para dizer que não é.
-- **Primeiro, segundo e terceiro mês**: o mês do trimestre em que a estimativa é feita.
-  Quanto mais tarde, mais dados oficiais já saíram.
-- **Indicador do sentimento económico**: o índice da Comissão Europeia que resume os
-  inquéritos de confiança.
-- **Intervalo de 80%**: a faixa onde, nos trimestres normais do passado, o valor oficial caiu
-  oito vezes em cada dez.
+- **AR(1)**: modelo simples que estima o trimestre seguinte apenas a partir do anterior.
+- **Erro relativo**: raiz do erro quadrático médio (RMSE) do modelo dividida pela do AR(1). Valores abaixo de 1 indicam que o modelo errou menos.
+- **Teste de Diebold-Mariano e valor-p**: teste estatístico que avalia se a diferença de erros entre dois modelos pode dever-se ao acaso. Costuma exigir-se um valor-p abaixo de 0,05 para afastar essa hipótese.
+- **Primeiro, segundo e terceiro mês**: o mês do trimestre em que a estimativa é calculada; quanto mais avançado o trimestre, mais dados oficiais já saíram.
+- **Indicador do sentimento económico**: índice da Comissão Europeia que agrega os inquéritos de confiança.
+- **Intervalo de 80%**: faixa em que, nos trimestres normais do passado, o valor oficial caiu oito vezes em cada dez.
 
 ---
 

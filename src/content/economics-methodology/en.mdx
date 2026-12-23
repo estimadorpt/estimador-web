@@ -1,107 +1,69 @@
 # How we would read the economy
 
-What the economy section would publish, where the data would come from and how the prototype
-was tested.
+Sources, rules and internal test of the prototype up to July 2026.
 
 ---
 
 ## What the section would publish
 
-A summary of the main indicators of the Portuguese economy: activity, the labour market,
-inflation and recession risk. INE and Banco de Portugal remain the official sources.
+The section would bring together the main indicators for the Portuguese economy, covering activity, the labour market, inflation and recession risk. INE and Banco de Portugal remain the official sources.
 
-Where a model lost to a simple method, we would publish the simple method.
+Whenever a model lost to a simple method, we would publish the simple method instead.
 
 ---
 
-## Where the data came from
+## Data sources
 
-The prototype used about **210 public series**, from official or open sources:
+The prototype drew on about **210 public series** from official or open sources:
 
-- **BPstat (Banco de Portugal)**: coincident activity, credit, deposits, interest rates,
-  financial stress and wages;
-- **Eurostat**: national accounts (GDP), industrial production, retail trade, prices, the
-  labour market and the European Commission's confidence surveys (consumers, industry,
-  services, construction and retail, published at the end of each month);
-- **FRED / ALFRED**: including the historical versions of Portuguese GDP, which let an
-  estimate be compared with the value as it was first published;
-- **Google Trends**: search series;
-- **ECB, REN, ENTSO-E, IMF and others**: policy rates, electricity consumption and economic
-  policy uncertainty.
+- **BPstat (Banco de Portugal)**: coincident activity, credit, deposits, interest rates, financial stress and wages.
+- **Eurostat**: national accounts (GDP), industrial production, retail trade, prices, the labour market and the European Commission's confidence surveys of consumers, industry, services, construction and retail, released at the end of each month.
+- **FRED / ALFRED**: including historical releases of Portuguese GDP, which make it possible to score an estimate against the figure as it first came out.
+- **Google Trends**: search series.
+- **ECB, REN, ENTSO-E, IMF and others**: policy rates, electricity consumption and economic policy uncertainty.
 
-The transformations (year-on-year and quarter-on-quarter changes, adjustments) were
-automatic. No data was edited by hand.
+All transformations, including year-on-year and quarter-on-quarter changes and adjustments, ran automatically. No figures were edited by hand.
 
 ---
 
 ## How the prototype was tested
 
-We replayed history from the first quarter of 2005 to the fourth of 2025. In each quarter,
-the model saw only what had been published by then. The four quarters of 2020, those of the
-pandemic, were left out of the evaluation and those of 2021 were kept.
+The test stepped through every quarter from Q1 2005 to Q4 2025, letting the model see only figures already published on each date. The four pandemic quarters of 2020 were left out of the scoring, while 2021 stayed in.
 
-- **Past versions of the data.** Most series exist only with today's revised values, which
-  we cut off by publication date. In real time the model would probably miss by more than it
-  did in this test. The confidence surveys, which carry much of the signal, are hardly ever
-  revised.
-- **GDP as first published.** Where past versions exist, we compared each estimate with the
-  first release of GDP, because today's value did not exist yet.
-- **The simple method.** We compared the model with an AR(1), which estimates the quarter
-  from the previous one, using the data available on the same date.
-- **The intervals.** Those the model's theory gave were two to three times narrower than the
-  errors we observed. We therefore used the distribution of the errors the prototype made in
-  each month of the quarter.
+Wherever historical releases exist, we compared each estimate with the first official figure for GDP, since today's revised numbers did not yet exist at the time. Most other series, however, are only available in their revised form, cut off by publication date. In real time the model would probably miss by more than it did in this test, though the confidence surveys that supply much of the signal are hardly ever revised.
+
+As a benchmark we used an AR(1), a simple model that estimates each quarter from the previous one using the data available on the same date. Because the theoretical prediction intervals from the model were two to three times narrower than the errors we actually saw, we built the intervals directly from the distribution of errors the prototype made in each month of the quarter.
 
 ---
 
-## A modest edge in the internal test, which did not hold in the first quarter of 2026
+## The small edge from the test disappeared in Q1 2026
 
-These results come from an internal test on the data available up to July 2026, over 80
-quarters (2005 to 2025, without 2020). They would have to be redone before any publication.
-The relative error compares the model's error with the AR(1)'s: 0.90 means an error about 10%
-smaller.
+These figures come from an internal test on the data available up to July 2026, spanning 80 quarters (2005 to 2025, without 2020), and would need to be rerun before any publication. Performance is measured by relative error against the AR(1), where 0.90 means an error about 10% smaller.
 
-- **In the first month of the quarter**, a combination of two models had a relative error of
-  about 0.90.
-- **In the second month**, the same combination with an economic sentiment indicator had
-  about 0.81. That indicator was chosen from 19 candidates, with a rule fixed before we saw
-  the results. The p-value of the Diebold–Mariano test was 0.014. Corrected for being the
-  best of 19, it is between 0.06 and 0.1, **above the usual threshold of 0.05**. Under the
-  same rule, the indicator would go if the advantage did not hold in later quarters.
-- **In the third month**, the relative error was about 0.78, an advantage that is not
-  significant at 5% (p-value about 0.23). Without the 2021 rebound it would be about 0.9.
-- Over the last decade, a simple moving average of the last 12 quarters captures most of the
-  gain over the AR(1).
-- **In the first quarter scored after the choice, 2026 Q1, every model lost to the AR(1).**
-  The 80% interval contained the observed value in all three months of the quarter; in the
-  second, only just.
+In the first month of the quarter, a combination of two models reached a relative error of about 0.90. In the second month, adding an economic sentiment indicator brought that down to about 0.81. That indicator was picked from 19 candidates under a rule set before we looked at the results, and the same rule would drop it if the edge failed to hold in later quarters. On a Diebold-Mariano test, which checks whether the gap in errors between two models could be down to chance, the p-value was 0.014; adjusted for being the best of 19, it moves to between 0.06 and 0.1, **above the usual 0.05 threshold**.
+
+In the third month, relative error fell to about 0.78, a difference that is also not significant at 5% (p-value around 0.23) and would sit near 0.9 without the 2021 rebound. Over the past decade, a plain 12-quarter moving average already captures most of the gain over the AR(1).
+
+**In the first quarter scored after that choice, Q1 2026, every model lost to the AR(1).** The 80% interval still caught the actual figure in all three months of the quarter, though in the second only just.
 
 ---
 
-## Quarterly GDP would not be the headline figure
+## Why quarterly GDP would not lead the section
 
-The first GDP release is also an estimate. Between the first release and the latest values,
-revisions to Portuguese GDP have a typical error (root mean squared error) of about 0.3
-percentage points. We computed it from the historical versions kept in ALFRED (Federal
-Reserve Bank of St. Louis). An estimate of ours could not be more certain than that, so the
-section would open with official data already published.
+Even the first official release of GDP is still an estimate. Using historical releases stored in ALFRED at the Federal Reserve Bank of St. Louis, revisions between that first figure and the latest numbers for Portuguese GDP have a typical error (root mean squared error) of about 0.3 percentage points.
+
+No estimate of ours could be more certain than the official release itself. That is why the section would open with official data already out.
 
 ---
 
 ## Glossary
 
-- **AR(1)**: a simple model that estimates the next quarter from the previous one.
-- **Relative error**: the model's root mean squared error (RMSE) divided by the AR(1)'s.
-  Below 1, the model errs less.
-- **Diebold–Mariano test and p-value**: a test of whether the difference in errors between
-  two models could be chance. A p-value below 0.05 is usually asked for before saying it is
-  not.
-- **First, second and third month**: the month of the quarter in which the estimate is made.
-  The later it is, the more official data is already out.
-- **Economic sentiment indicator**: the European Commission's index that summarises the
-  confidence surveys.
-- **80% interval**: the range in which, in the normal quarters of the past, the official
-  value fell eight times in ten.
+- **AR(1)**: a simple model that estimates the next quarter from the previous one alone.
+- **Relative error**: the model's root mean squared error (RMSE) divided by that of the AR(1). Anything below 1 means the model missed by less.
+- **Diebold-Mariano test and p-value**: a statistical test of whether the difference in errors between two models could be chance. A p-value below 0.05 is usually required to rule that out.
+- **First, second and third month**: the month of the quarter in which the estimate is made; the later the month, the more official data is already out.
+- **Economic sentiment indicator**: the European Commission's index summarising the confidence surveys.
+- **80% interval**: the range in which, in normal past quarters, the official figure landed eight times in ten.
 
 ---
 

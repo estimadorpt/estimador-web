@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: '/eleicoes/metodologia',
-    title: pt ? 'Como foram feitas as previsões eleitorais' : 'How the election forecasts were made',
+    title: pt ? 'Os modelos das eleições de 2025 e 2026' : 'The 2025 and 2026 election models',
     description: pt
-      ? 'Os modelos das previsões arquivadas das legislativas de 2025 e das presidenciais de 2026: sondagens usadas e até quando, simulações, intervalos e limites.'
-      : 'The models behind the archived forecasts of the 2025 parliamentary and 2026 presidential elections: which polls, up to when, simulations, intervals and limits.',
+      ? 'Como foram construídas as previsões de 2025 e 2026, das sondagens às simulações, mais a regra do simulador de mandatos e os seus limites.'
+      : 'How the archived 2025 parliamentary and 2026 presidential models worked, from polls to simulations, alongside the seat simulator and its limits.',
   });
 }
 
@@ -57,14 +57,14 @@ export default async function ElectionMethodologyPage({ params }: { params: Prom
           compact
           back={{ href: '/eleicoes/arquivo', label: pt ? 'Eleições' : 'Elections', locale }}
           eyebrow={pt ? 'Arquivo' : 'Archive'}
-          title={pt ? 'Três previsões, três modelos' : 'Three forecasts, three models'}
+          title={pt ? 'Os modelos das eleições de 2025 e 2026' : 'The 2025 and 2026 election models'}
           lede={pt
-            ? 'Cada eleição fazia uma pergunta diferente, e cada uma teve o seu modelo. Ficam aqui tal como correram.'
-            : 'Each election asked a different question, and each had its own model. Here they are as they ran.'}
+            ? 'As legislativas de 2025 e as duas voltas das presidenciais de 2026 correram em três modelos distintos, cada um montado para as regras dessa votação.'
+            : 'The 2025 parliamentary election and both rounds of the 2026 presidential race each ran on a separate model, built for the rules of that ballot.'}
           meta={
             <>
               <RevisedDate date={ELECTION_METHODOLOGY_REVISED} locale={locale} />
-              <TextLink href="/eleicoes/proximas-legislativas/metodologia" locale={locale}>{pt ? 'O modelo das próximas legislativas é outro' : 'The next parliamentary election has a different model'}</TextLink>
+              <TextLink href="/eleicoes/proximas-legislativas/metodologia" locale={locale}>{pt ? 'As próximas legislativas usam outro modelo' : 'The next parliamentary election uses a different model'}</TextLink>
             </>
           }
         />
@@ -73,8 +73,8 @@ export default async function ElectionMethodologyPage({ params }: { params: Prom
           <MethodDetails
             source={electionMethodologySource(locale)}
             components={headingsWithIds}
-            title={pt ? 'Em detalhe' : 'In detail'}
-            lede={pt ? 'Os modelos por inteiro, os intervalos de cada gráfico, as fontes e os limites.' : 'The models in full, the intervals behind each chart, the sources and the limits.'}
+            title={pt ? 'Os modelos em detalhe' : 'The models in full'}
+            lede={pt ? '' : ''}
           />
         </div>
       </main>

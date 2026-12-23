@@ -565,18 +565,18 @@ function Head({ f, locale, beat, alone, shown }: { f: Frame; locale: Locale; bea
   const people = RESIDENTS.length;
   const lines: Partial<Record<BeatId, [string, string]>> = pt
     ? {
-      census: [`Uma freguesia: ${homes} casas, ${people} pessoas`, `Uma freguesia: ${homes} casas, ${people} pessoas`],
-      count: ['O que sai do INE: contagens', 'O que sai do INE: contagens'],
+      census: [`Freguesia de ${homes} casas e ${people} pessoas`, `Freguesia de ${homes} casas e ${people} pessoas`],
+      count: ['O INE publica só contagens', 'O INE publica só contagens'],
       question: [`Quantas das ${TARGET.ages[3]} pessoas com 65 ou mais anos vivem sozinhas?`, `Quantas das ${TARGET.ages[3]} com 65+ vivem sozinhas?`],
-      ambiguity: ['Pessoas com 65 ou mais anos que vivem sozinhas: ', 'Com 65+ e a viver sozinhas: '],
-      sample: ['A amostra pública: agregados de todo o país, sem a freguesia', 'Amostra pública: todo o país, sem freguesia'],
+      ambiguity: ['Pessoas com 65 ou mais anos a viver sozinhas: ', '65+ a viver sozinhas: '],
+      sample: ['Amostra pública com agregados do país, sem freguesia', 'Amostra pública do país, sem freguesia'],
     }
     : {
-      census: [`A parish: ${homes} homes, ${people} people`, `A parish: ${homes} homes, ${people} people`],
-      count: ['What leaves INE: counts', 'What leaves INE: counts'],
+      census: [`Parish of ${homes} homes, ${people} people`, `Parish of ${homes} homes, ${people} people`],
+      count: ['INE publishes counts', 'INE publishes counts'],
       question: [`How many of the ${TARGET.ages[3]} people aged 65 or over live alone?`, `How many of the ${TARGET.ages[3]} aged 65+ live alone?`],
-      ambiguity: ['People aged 65 or over who live alone: ', 'Aged 65+ and living alone: '],
-      sample: ['The public sample: households from all over the country, with no parish', 'Public sample: whole country, no parish'],
+      ambiguity: ['People aged 65 or over living alone: ', 'Aged 65+ living alone: '],
+      sample: ['Public sample of households nationwide, with no parish', 'Public sample nationwide, no parish'],
     };
   const line = lines[beat];
   if (!line || !shown) return null;
@@ -633,10 +633,10 @@ function TallyFrame({ f, locale, counts, focus, note }: {
       })}
       <rect x={0} y={f.height - 12} width={8} height={8} fill={INK} />
       <text x={12} y={f.height - 4} fontSize={11.5} fill={GRAPHITE}>
-        {pt ? (wide ? 'cada quadrado: um agregado ou uma pessoa, contados pelo INE' : 'um agregado ou uma pessoa') : (wide ? 'each square: one household or one person, counted by INE' : 'one household or person')}
+        {pt ? (wide ? 'cada quadrado vale um agregado ou uma pessoa do INE' : 'um agregado ou uma pessoa') : (wide ? 'each square is one household or person counted by INE' : 'one household or person')}
       </text>
       <text className="ms-fade" data-show={note ? 'on' : 'off'} style={{ opacity: note ? 1 : 0 }} x={f.width} y={f.height - 4} fontSize={11.5} fontWeight={600} fill={INK} textAnchor="end">
-        {pt ? 'As tabelas não mudam' : 'The tables do not change'}
+        {pt ? 'As tabelas não mudam' : 'Tables stay fixed'}
       </text>
     </g>
   );
@@ -655,7 +655,7 @@ function Question({ f, locale }: { f: Frame; locale: Locale }) {
   const labelW = wide ? 168 : 116;
   const colW = Math.min(wide ? 118 : 80, (f.width - labelW) / 3);
   const headH = wide ? 26 : 22;
-  const note = wrap(pt ? 'Os totais vêm das duas tabelas; o que está dentro, não.' : 'The totals come from the two tables; what is inside does not.', f.width, wide ? 12.5 : 11.5);
+  const note = wrap(pt ? 'Só os totais vêm das duas tabelas.' : 'Only the totals come from the two tables.', f.width, wide ? 12.5 : 11.5);
   const noteH = (wide ? 26 : 21) + (note.length - 1) * 15;
   const room = f.field.h - HEAD_ROOM;
   // A short phone gives the field little height: the rows close up, down to 20px, before anything is dropped.
@@ -726,7 +726,7 @@ function Answer({ f, locale, generated, real }: { f: Frame; locale: Locale; gene
   return (
     <g>
       <line x1={0} x2={f.width} y1={top} y2={top} stroke={INK} strokeWidth={1} />
-      <text x={0} y={top + 18} fontSize={wide ? 13 : 12} fontWeight={600} fill={INK}>{pt ? 'Pessoas com 65 ou mais anos que vivem sozinhas' : 'People aged 65 or over who live alone'}</text>
+      <text x={0} y={top + 18} fontSize={wide ? 13 : 12} fontWeight={600} fill={INK}>{pt ? 'Pessoas com 65 ou mais anos a viver sozinhas' : 'People aged 65 or over living alone'}</text>
       <text x={0} y={top + (wide ? 36 : 33)} fontSize={11.5} fill={GRAPHITE}>{pt ? `As duas tabelas permitem de ${lo} a ${hi}` : `The two tables allow ${lo} to ${hi}`}</text>
       <line x1={0} x2={w} y1={ry} y2={ry} stroke={INK} strokeWidth={1} />
       {ticks.map(v => (
@@ -740,7 +740,7 @@ function Answer({ f, locale, generated, real }: { f: Frame; locale: Locale; gene
       <g>
         <rect x={8} y={legendY - 9} width={8} height={8} fill={INK} />
         <text x={30} y={legendY} fontSize={12} fill={INK}>
-          {pt ? 'A freguesia do início: ' : 'The parish we began with: '}<tspan fontWeight={700} className="tnum">{real}</tspan>
+          {pt ? 'Freguesia inicial: ' : 'Starting parish: '}<tspan fontWeight={700} className="tnum">{real}</tspan>
         </text>
         {/* The reading rule's lone tick on a short ruler. */}
         <rect x={0} y={legendY + step - 2} width={24} height={1} fill={INK} />
@@ -748,8 +748,8 @@ function Answer({ f, locale, generated, real }: { f: Frame; locale: Locale; gene
         <rect x={23} y={legendY + step - 5} width={1} height={4} fill={INK} />
         <rect x={11} y={legendY + step - 13} width={2} height={12} fill={INK} />
         <text x={30} y={legendY + step} fontSize={12} fill={INK}>
-          {pt ? 'A população sintética: ' : 'The synthetic population: '}<tspan fontWeight={700} className="tnum">{generated}</tspan>
-          <tspan fill={GRAPHITE}>{pt ? (wide ? ', uma execução do modelo' : '') : (wide ? ', one model run' : '')}</tspan>
+          {pt ? 'População sintética: ' : 'Synthetic population: '}<tspan fontWeight={700} className="tnum">{generated}</tspan>
+          <tspan fill={GRAPHITE}>{pt ? (wide ? ', uma execução' : '') : (wide ? ', one run' : '')}</tspan>
         </text>
       </g>
     </g>
@@ -810,11 +810,11 @@ function Learn({ f, locale, written, arrow }: { f: Frame; locale: Locale; writte
   return (
     <g>
       <text x={0} y={L.titleY} fontSize={wide ? 16 : 14} fontWeight={600} fill={INK}>
-        {pt ? 'Um agregado de 3 pessoas' : 'A household of 3 people'}
+        {pt ? 'Agregado de 3 pessoas' : 'Household of 3 people'}
       </text>
       {wide && (
         <text x={0} y={L.titleY + 19} fontSize={12} fill={GRAPHITE}>
-          {pt ? 'Quatro atributos por pessoa; o modelo escreve mais' : 'Four attributes a person; the model writes more'}
+          {pt ? 'Quatro atributos de vários que o modelo gera' : 'Four of the attributes the model generates'}
         </text>
       )}
       {/* The column heads. */}
@@ -899,7 +899,7 @@ function Sequence({ f, locale, written }: { f: Frame; locale: Locale; written: n
   return (
     <g>
       <text x={0} y={f.height - 46 - shift} fontSize={11.5} fill={GRAPHITE}>
-        {pt ? 'Como o gerador o lê: uma sequência, cada valor escrito depois dos anteriores' : 'As the generator reads it: one sequence, each value written after the ones before'}
+        {pt ? 'O gerador lê uma sequência, escrevendo cada valor após os anteriores' : 'The generator reads one sequence, writing each value after the rest'}
       </text>
       {chips.map(c => {
         const done = c.i < written;
@@ -970,7 +970,7 @@ function Tables({ f, locale, counts, beat, gap, scale }: { f: Frame; locale: Loc
         <rect x={0} y={f.height - 12} width={8} height={8} fill={INK} />
         <text x={12} y={f.height - 4} fontSize={11.5} fill={GRAPHITE}>{pt ? (wide ? 'contagem do INE' : 'INE') : (wide ? 'INE’s count' : 'INE')}</text>
         <rect x={wide ? 118 : 42} y={f.height - 11} width={16} height={6} fill={INK} />
-        <text x={(wide ? 118 : 42) + 20} y={f.height - 4} fontSize={11.5} fill={GRAPHITE}>{pt ? 'soma dos agregados' : 'sum of the households'}</text>
+        <text x={(wide ? 118 : 42) + 20} y={f.height - 4} fontSize={11.5} fill={GRAPHITE}>{pt ? 'soma dos agregados' : 'household sum'}</text>
       </g>
       <text x={f.width} y={f.height - 4} fontSize={11.5} fill={INK} textAnchor="end" fontWeight={600} className="tnum">
         {`${pt ? (wide ? 'Diferença para as tabelas' : 'Diferença') : (wide ? 'Gap to the tables' : 'Gap')}: ${one(gap, locale)}`}
@@ -997,11 +997,11 @@ function Rows({ f, locale, rows, table, data, householdNumber, householdSize }: 
   ];
   const fs = wide ? 12 : 11.5;
   const legend = wrap(pt
-    ? 'G gerada pelo modelo, D derivada de outra coluna, C tornada coerente depois de gerada'
-    : 'G generated by the model, D derived from another column, C made consistent after generation', f.width, 11.5);
+    ? 'G gerada, D derivada de outra coluna, C tornada coerente após geração'
+    : 'G generated, D derived from another column, C made consistent after generation', f.width, 11.5);
   return (
     <g>
-      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? `${rows.length} registos de pessoas, um por linha` : `${rows.length} person records, one per row`}</text>
+      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? `${rows.length} registos, uma pessoa por linha` : `${rows.length} person records, one per row`}</text>
       {heads.map((h, i) => (
         <g key={i}>
           <text x={table.cols[i]} y={table.top - 16} fontSize={fs} fontWeight={600} fill={INK}>{h.name}</text>
@@ -1045,17 +1045,17 @@ function Bands({ f, locale, data, hatch, residents }: { f: Frame; locale: Locale
   const gridW = Math.min(f.width, 640);
   const cellW = gridW / b.rows.length;
   const below = [
-    pt ? `A freguesia inventada: ${residents} residentes, na primeira coluna.` : `The invented parish: ${residents} residents, in the first column.`,
+    pt ? `Exemplo com ${residents} residentes, na primeira coluna.` : `Example of ${residents} residents, in the first column.`,
     pt
-      ? `Erro típico de cada dimensão na versão ${b.release}: quanto mais pequena a freguesia, maior o erro.`
-      : `Typical error of each size in release ${b.release}: the smaller the parish, the larger the error.`,
+      ? `Erro típico por escalão na versão ${b.release}, maior nas freguesias mais pequenas.`
+      : `Typical error by size in release ${b.release}, larger in smaller parishes.`,
   ].map(line => wrap(line, gridW, 12));
   const belowH = 14 + below.reduce((n, l) => n + l.length * 16 + 4, 0);
   const cellH = Math.max(90, Math.min(wide ? 170 : 130, f.height - top - belowH - 8));
   let y = top + cellH + 22;
   return (
     <g>
-      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? 'A dimensão da freguesia e o seu erro' : 'The parish’s size and its error'}</text>
+      <text x={0} y={wide ? 18 : 15} fontSize={wide ? 14 : 13} fontWeight={600} fill={INK}>{pt ? 'Dimensão da freguesia e erro típico' : 'Parish size and typical error'}</text>
       {b.rows.map((row, i) => {
         const x = cellW * i;
         const fill = row.key === 'gt_10k' ? PAPER : hatch[row.key];

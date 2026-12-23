@@ -152,8 +152,8 @@ describe('methodology headings (MR2-10, PRO2-11, PRO2-13, POP2-ACC-04)', () => {
       expect(text).toContain('1.0.3');
       expect(text).not.toMatch(/Cada versão estável|Every stable release/);
       // A corrected synthetic population, not a correction of INE's census (METH3-10).
-      expect(text).toMatch(locale === 'pt' ? /a 1\.0\.2 e a 1\.1 não chegaram a ser publicadas/ : /1\.0\.2 and 1\.1 were never published/);
-      expect(text).toMatch(locale === 'pt' ? /## O que há de novo na versão 1\.2/ : /## What is new in release 1\.2/);
+      expect(text).toMatch(locale === 'pt' ? /A 1\.0\.2 e a 1\.1 nunca saíram/ : /1\.0\.2 and 1\.1 were never published/);
+      expect(text).toMatch(locale === 'pt' ? /## Novidades da versão 1\.2/ : /## New in release 1\.2/);
       expect(text).not.toMatch(/corrige a população dos Censos|corrects the 2021 Census population/);
       expect(text).not.toMatch(/«exato»|o número exato de agregados|the exact number of households/);
       expect(text).toContain('<AllocationGap />');
