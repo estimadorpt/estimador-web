@@ -15,8 +15,8 @@
  */
 import { teamDisplayName, teamWithArticle } from '@/lib/config/football';
 import { titleFinding } from '@/lib/football-finding';
-import { formatPercent, matchLabel } from '@/lib/football-format';
-import { clubStake, stakeSentence } from '@/lib/football-stakes';
+import { formatPercent } from '@/lib/football-format';
+import { clubStake } from '@/lib/football-stakes';
 import { forecastStatusInput, nextRoundTiming } from '@/lib/football-status';
 import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
 import type { LigaPrediction } from '@/types/football';
@@ -46,6 +46,17 @@ function movesClause(moves: Array<{ team: string; before: number; now: number }>
   const head = `${teamWithArticle(first.team)} passou de ${pct(first.before)} para ${pct(first.now)}`;
   const tail = rest.map(m => `${teamWithArticle(m.team)} de ${pct(m.before)} para ${pct(m.now)}`);
   return [head, ...tail].reduce((text, part, i, all) => i === 0 ? part : `${text}${i === all.length - 1 ? ' e ' : ', '}${part}`, '');
+}
+
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/**
+ * "O Benfica tem 39% de hipóteses de título se ganhar, 27% se empatar e 21% se perder."
+ * The second club's sentence leaves out what the share is of, said once in the first.
+ */
+function duelStakeSentence(stake: { team: string; metric: 'p_champion' | 'p_relegation'; win: number; draw: number; lose: number }, first: boolean): string {
+  const what = !first ? '' : stake.metric === 'p_champion' ? ' de hipóteses de título' : ' de risco de despromoção';
+  return `${capitalise(teamWithArticle(stake.team))} tem ${pct(stake.win)}${what} se ganhar, ${pct(stake.draw)} se empatar e ${pct(stake.lose)} se perder.`;
 }
 
 /** "o Porto continua com 66%, o Benfica com 29% e o Sporting com 4,6%". */
@@ -95,14 +106,15 @@ export function afterRoundPost({ prediction, previous, upcoming }: {
 
   const md = prediction.matchday;
   const when = seen && left > 0
-    ? `Depois de ${seen.played} dos ${seen.total} jogos da jornada ${md} (${left === 1 ? 'o outro foi adiado' : `${left} foram adiados`})`
+    ? `Depois de ${seen.played} dos ${seen.total} jogos da jornada ${md}`
     : `Depois da jornada ${md}`;
+  const postponedNote = seen && left > 0 ? (left === 1 ? ' Foi adiado um jogo.' : ` Foram adiados ${left} jogos.`) : '';
   const { rows, moved } = titleMoves(prediction, previous);
   const race = moved.length > 0 ? movesClause(moved) : holdsClause(rows.slice(0, 3));
   const finding = `${titleFinding(leader.team, leader.p_champion, 'pt')}.`;
   const paragraphs: Paragraph[] = [
     { text: finding, drop: null },
-    { text: `${when}, ${race}.`, drop: 1 },
+    { text: `${when}, ${race}.${postponedNote}`, drop: 1 },
   ];
 
   const published = Date.parse(prediction.timestamp);
@@ -113,7 +125,7 @@ export function afterRoundPost({ prediction, previous, upcoming }: {
     kind: 'liga-round',
     paragraphs,
     link: LIGA_PAGE,
-    alt: `Cartão da Liga Portugal depois da jornada ${md}. ${finding} Mostra a probabilidade de título de cada candidato numa escala de 0 a 100% e a mudança desde a jornada anterior.`,
+    alt: `${finding} O gráfico da Liga Portugal depois da jornada ${md} mostra a probabilidade de título de cada candidato, de 0 a 100%, e a variação desde a jornada anterior.`,
     card: { kind: 'liga', data: { matchday: md } },
     notBefore: new Date(published).toISOString(),
     expiresAt: new Date(expires).toISOString(),
@@ -153,18 +165,18 @@ export function duelPosts({ prediction, upcoming }: { prediction: LigaPrediction
     const time = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
     const [home, away] = [teamDisplayName(fixture.home), teamDisplayName(fixture.away)];
     const paragraphs: Paragraph[] = [
-      { text: `${matchLabel(home, away)}, hoje às ${time}.`, drop: null },
-      { text: stakes.map(s => stakeSentence(s, 'pt')).join(' '), drop: null },
+      { text: stakes.map(s => duelStakeSentence(s, s === stakes[0])).join(' '), drop: null },
+      { text: `${capitalise(teamWithArticle(fixture.home))} recebe ${teamWithArticle(fixture.away)} hoje às ${time}.`, drop: 2 },
     ];
     if (fixture.p_home != null && fixture.p_draw != null && fixture.p_away != null) {
-      paragraphs.push({ text: `${home} ${pct(fixture.p_home)}, empate ${pct(fixture.p_draw)}, ${away} ${pct(fixture.p_away)}.`, drop: 1 });
+      paragraphs.push({ text: `O modelo dá ${pct(fixture.p_home)} ${teamWithArticle(fixture.home, 'a')}, ${pct(fixture.p_draw)} ao empate e ${pct(fixture.p_away)} ${teamWithArticle(fixture.away, 'a')}.`, drop: 1 });
     }
     posts.push({
       id: `liga-${prediction.season}-j${String(fixture.matchday).padStart(2, '0')}-${fixture.slug}`,
       kind: 'liga-duel',
       paragraphs,
       link: `${SITE}/pt/desporto/liga/jogo/${fixture.slug}/`,
-      alt: `${matchLabel(home, away)}: o que cada resultado faz ${race === 'title' ? 'às hipóteses de título' : 'às hipóteses de despromoção'}, na previsão do estimador.pt.`,
+      alt: `O gráfico do estimador.pt mostra ${race === 'title' ? 'as hipóteses de título' : 'o risco de despromoção'} ${teamWithArticle(fixture.home, 'de')} e ${teamWithArticle(fixture.away, 'de')} para cada resultado do jogo.`,
       card: null,
       notBefore: new Date(lisbonInstant(day, 9 * 60)).toISOString(),
       expiresAt: new Date(kickoff - DUEL_LAST_CALL_MS).toISOString(),
