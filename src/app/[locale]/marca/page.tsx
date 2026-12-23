@@ -34,7 +34,7 @@ import { formatSignedNumber, ordinal } from '@/lib/typography';
 import { setRequestLocale } from '@/i18n/request-locale';
 
 /** The guide's own revision date (RevisedDate in the hero). */
-const REVISED = '2026-10-11';
+const REVISED = '2026-12-23';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
