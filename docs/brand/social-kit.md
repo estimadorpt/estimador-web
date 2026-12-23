@@ -8,11 +8,11 @@ Tudo aqui é gerado por `npm run brand` a partir de `src/lib/brand/geometry.json
 
 | Ficheiro | Tamanho | Onde |
 | --- | --- | --- |
-| `avatar-1024-forest.png`, `public/images/brand/profile-400.png` | 1024 e 400 | Avatar em todas as redes: símbolo em papel sobre floresta |
-| `avatar-1024-paper.png` | 1024 | Avatar claro, para fundos escuros da própria rede |
-| `public/images/brand/banner-1500x500.png` | 1500 × 500 | Cabeçalho do X e do Bluesky, claro |
-| `banner-1500x500-dark.png` | 1500 × 500 | O mesmo, sobre floresta |
-| `linkedin-cover-light.png`, `linkedin-cover-dark.png` | 1584 × 396 | Capa do LinkedIn; o canto inferior esquerdo fica livre para a fotografia |
+| `profile-picture-1024.png` | 1024 × 1024 | Imagem de perfil em todas as redes: símbolo a tinta sobre amarelo |
+| `profile-header-1500x600.png` | 1500 × 600 | Cabeçalho do X e do Bluesky: cem quadrados, um fora da fila. O X mostra-o inteiro (2,5:1); a 3:1, como no Bluesky, perdem-se 50 px em cima e em baixo e o desenho fica inteiro |
+| `linkedin-cover-2256x420.png` | 2256 × 420 | Capa do LinkedIn: o mesmo desenho, à direita do logótipo da página |
+
+São os ficheiros que estão nos perfis de X (@estimadorpt) e LinkedIn desde 23 de dezembro de 2026, escolhidos pelo dono. Não levam palavras. O amarelo como fundo existe só aqui: no site continua a marcar apenas a margem do modelo. O X estica e desfoca as margens de um cabeçalho 3:1, por isso envia-se o de 1500 × 600.
 
 ## Publicações
 
