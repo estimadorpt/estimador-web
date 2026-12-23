@@ -117,8 +117,8 @@ export function PermalinkResolver({ locale }: { locale: 'pt' | 'en' }) {
   useEffect(() => {
     const title = state.kind === 'other-release'
       ? siteTitle(isReplacedRelease(state.release)
-        ? (pt ? 'Versão substituída da população' : 'Replaced release of the population')
-        : (pt ? 'Link de outra versão da população' : 'Link from another release of the population'))
+        ? (pt ? 'Versão substituída' : 'Replaced release')
+        : (pt ? 'Versão não publicada' : 'Unpublished release'))
       : state.kind === 'unknown' ? siteTitle(pt ? 'Resultado não encontrado' : 'Result not found') : null;
     if (!title) return undefined;
     const apply = () => {
@@ -138,11 +138,11 @@ export function PermalinkResolver({ locale }: { locale: 'pt' | 'en' }) {
       <div role="status" aria-live="polite" className="flex flex-col items-start gap-4 py-6">
         <MarkLoading height={36} color={BRAND.ink} />
         <p className="text-base text-graphite">
-          {pt ? 'A abrir o resultado deste link…' : 'Opening the result this link points to…'}
+          {pt ? 'A abrir o resultado…' : 'Opening the result…'}
         </p>
         {state.kind === 'redirecting' && (
           <a href={state.href} className="text-sm font-semibold text-ink underline underline-offset-4">
-            {pt ? 'Se a página não abrir, segue por aqui' : 'If the page does not open, follow this link'}
+            {pt ? 'Abrir a página diretamente' : 'Open the page directly'}
           </a>
         )}
       </div>
@@ -159,15 +159,15 @@ export function PermalinkResolver({ locale }: { locale: 'pt' | 'en' }) {
         <h2 className="text-xl text-ink md:text-2xl">
           {otherRelease
             ? otherReleaseHeading(state.release, locale)
-            : (pt ? 'Não encontrámos este resultado' : 'We could not find this result')}
+            : (pt ? 'Resultado não encontrado' : 'Result not found')}
         </h2>
         <p className="mt-3 max-w-xl leading-relaxed text-graphite">
           {/* A replaced release: what the link was, never its old answer (DECISIONS §28). */}
           {otherRelease
             ? otherReleaseText(state.release, locale, Boolean(state.equivalent))
             : (pt
-              ? 'O endereço não corresponde a nenhum resultado publicado nesta versão. Pode ter sido copiado incompleto: um identificador encurtado precisa de pelo menos 8 caracteres depois de «q1_». Procura a freguesia diretamente.'
-              : 'The address does not match any result published in this release. It may have been copied incompletely: a shortened id needs at least 8 characters after “q1_”. Look the parish up directly.')}
+              ? 'O endereço não corresponde a nenhum resultado publicado nesta versão. Pode ter sido cortado ao copiar, já que um código encurtado precisa de pelo menos 8 caracteres depois de «q1_». Procura a freguesia diretamente.'
+              : 'This address does not match any result published in this release. It may have been cut short when copied, since a shortened id needs at least 8 characters after “q1_”. Look the parish up directly.')}
         </p>
         {otherRelease && state.equivalent && (
           <p className="mt-3">
@@ -182,7 +182,7 @@ export function PermalinkResolver({ locale }: { locale: 'pt' | 'en' }) {
           </Action>
           {otherRelease && (
             <Action href={`${POPULATION_ROUTES.data}#versao`} locale={locale} variant="text" arrow>
-              {pt ? 'O que mudou entre as versões' : 'What changed between releases'}
+              {pt ? 'O que mudou entre versões' : 'What changed between releases'}
             </Action>
           )}
         </div>

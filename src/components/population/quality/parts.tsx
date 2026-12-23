@@ -52,10 +52,10 @@ export function PopulationUnavailable({ locale }: { locale: string }) {
         <h2 className="text-xl text-ink">{pt ? 'Os ficheiros desta versão não estão disponíveis' : 'This release’s files are not available'}</h2>
         <p className="mt-3 max-w-xl leading-relaxed text-graphite">
           {pt
-            ? 'Não mostramos números que não conseguimos ler da versão publicada. Tenta mais tarde, ou consulta a ficha do modelo no repositório público.'
-            : 'We do not show figures we could not read from the published release. Try again later, or read the model card in the public repository.'}
+            ? 'Não foi possível ler os ficheiros desta versão. Tenta mais tarde ou consulta a ficha do modelo no repositório público.'
+            : 'We could not read this release’s files. Try again later or read the model card in the public repository.'}
         </p>
-        <div className="mt-6"><Action href="/populacao" locale={locale} arrow>{pt ? 'Ver a população sintética' : 'See the synthetic population'}</Action></div>
+        <div className="mt-6"><Action href="/populacao" locale={locale} arrow>{pt ? 'Voltar à população sintética' : 'Back to synthetic population'}</Action></div>
       </div>
     </div>
   );

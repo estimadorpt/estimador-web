@@ -260,7 +260,7 @@ export function applyPick(record: GameRecord, code: string, answer: string, boar
   return { ...record, picks, cluesOpened: Math.min(CLUE_COUNT, record.cluesOpened + 1) };
 }
 
-/** "Ver a próxima pista": opens one more clue without a pick (it counts). */
+/** "Próxima pista": opens one more clue without a pick (it counts). */
 export function openNextClue(record: GameRecord): GameRecord {
   if (record.status !== 'playing' || record.cluesOpened >= CLUE_COUNT) return record;
   return { ...record, cluesOpened: record.cluesOpened + 1 };

@@ -34,8 +34,8 @@ export function HouseholdInspector({ household, person, locale, onPerson, onHous
       </div>
       <p className="text-[14px] leading-snug text-graphite">
         {pt
-          ? `${n} ${n === 1 ? 'pessoa inventada' : 'pessoas inventadas'}, numa casa de ${dwelling.rooms} divisões, ${dwelling.rented ? 'arrendada' : 'própria'}.`
-          : `${n} invented ${n === 1 ? 'person' : 'people'}, in a ${dwelling.rooms}-room home, ${dwelling.rented ? 'rented' : 'owned'}.`}
+          ? `${n} ${n === 1 ? 'pessoa inventada' : 'pessoas inventadas'}, numa casa ${dwelling.rented ? 'arrendada' : 'própria'} de ${dwelling.rooms} divisões.`
+          : `${n} invented ${n === 1 ? 'person' : 'people'} in ${dwelling.rented ? 'a rented' : 'an owned'} ${dwelling.rooms}-room home.`}
       </p>
 
       {n > 1 && (
@@ -55,13 +55,13 @@ export function HouseholdInspector({ household, person, locale, onPerson, onHous
           { label: pt ? 'Escolaridade' : 'Education', value: EDUCATION[locale][info.education] },
           { label: pt ? 'Atividade' : 'Activity', value: ACTIVITY[locale][info.activity] },
           { label: pt ? 'Estado civil' : 'Marital status', value: MARITAL[locale][info.marital] },
-          { label: pt ? 'Vai trabalhar' : 'Commute', value: COMMUTE[locale][info.commute] },
+          { label: pt ? 'Transporte' : 'Commute', value: COMMUTE[locale][info.commute] },
         ]}
       />
       <p className="mt-2 text-[13px] leading-snug text-graphite">
         {pt
-          ? 'Valores inventados para este exemplo. Na população publicada, cada pessoa e cada agregado têm colunas como estas.'
-          : 'Values invented for this example. In the published population, every person and every household has columns like these.'}
+          ? 'Estes valores são inventados para este exemplo. Na população publicada, cada pessoa e cada agregado têm colunas semelhantes.'
+          : 'These values are invented for this example. In the published population, every person and household has similar columns.'}
       </p>
 
       <div className="flex flex-wrap gap-x-6">

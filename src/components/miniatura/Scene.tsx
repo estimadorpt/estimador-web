@@ -91,9 +91,13 @@ export function Scene({ view, layout, locale, motion, selectedHouse, selectedPer
 
   const chosen = selectedHouse === null ? null : HOUSEHOLDS[selectedHouse];
   const description = homes
-    ? (pt ? '30 casas e 100 pessoas inventadas, cada pessoa junto da sua casa.' : '30 homes and 100 invented people, each beside their home.')
-    : `${view === 'age' ? (pt ? 'As 100 pessoas por idade: ' : 'The 100 people by age: ') : (pt ? 'As 100 pessoas por tamanho do agregado: ' : 'The 100 people by household size: ')}${names.map(n => `${n.name}, ${n.detail}`).join('; ')}.`;
-  const highlight = chosen ? (pt ? ` Em destaque, as pessoas do agregado ${chosen.id + 1}.` : ` Highlighted: the people of household ${chosen.id + 1}.`) : '';
+    ? (pt ? '30 casas e 100 pessoas inventadas, com cada pessoa junto da sua casa.' : '30 homes and 100 invented people, each beside their home.')
+    : `${view === 'age' ? (pt ? 'As 100 pessoas por idade (' : 'The 100 people by age (') : (pt ? 'As 100 pessoas por tamanho do agregado (' : 'The 100 people by household size (')}${names.map(n => `${n.name}, ${n.detail}`).join('; ')}).`;
+  const highlight = chosen
+    ? (pt
+      ? (chosen.people.length === 1 ? ` A pessoa do agregado ${chosen.id + 1} está em destaque.` : ` As pessoas do agregado ${chosen.id + 1} estão em destaque.`)
+      : (chosen.people.length === 1 ? ` The person from household ${chosen.id + 1} is highlighted.` : ` The people from household ${chosen.id + 1} are highlighted.`))
+    : '';
 
   function move(event: KeyboardEvent<SVGGElement>, from: number) {
     const cols = columns(layout);
@@ -143,7 +147,7 @@ export function Scene({ view, layout, locale, motion, selectedHouse, selectedPer
 
       <g className="mini-homes" aria-hidden={homes ? undefined : true}>
         {streets(layout).map(s => <line key={s.y} x1={s.x1} x2={s.x2} y1={s.y} y2={s.y} stroke={RULE} strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
-        <g role="group" aria-label={pt ? 'As 30 casas: setas para mudar de casa, Enter para a escolher' : 'The 30 homes: arrow keys to move, Enter to choose'}>
+        <g role="group" aria-label={pt ? 'As 30 casas. Usa as setas para mudar de casa e Enter para escolher.' : 'The 30 homes. Use the arrow keys to move and Enter to choose.'}>
           {HOUSEHOLDS.map(home => {
             const selected = selectedHouse === home.id;
             const cell = houseCell(home.id, layout);

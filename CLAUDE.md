@@ -630,7 +630,7 @@ quatro?").** Each day shows four parishes, named with their concelho, listed alp
 (Portuguese collation, then code) and numbered 1–4 on the small map (`Locator`); one is
 the day's answer. The clues are that parish's own published responses in `CLUE_ORDER`
 (ages first); a wrong pick crosses that parish out (aria-disabled, an icon and "não é
-esta") and opens the next clue, and "Ver a próxima pista" opens one without a pick. The
+esta") and opens the next clue, and "Próxima pista" opens one without a pick. The
 score is the clue the answer was picked on (1.ª–6.ª); there is no lost game. The other
 three come from `gameChoices(day, answerCode, places)` in `src/lib/population/game.ts`:
 mulberry32 seeded by the day and the answer's code, drawn from places.json in its own

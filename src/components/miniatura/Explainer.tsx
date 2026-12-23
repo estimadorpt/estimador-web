@@ -36,13 +36,13 @@ export function MiniatureTwins({ locale }: { locale: Locale }) {
       />
       <ChartTable
         summaryLabel={pt ? 'Ver as idades em tabela' : 'View the ages as a table'}
-        caption={pt ? 'As 100 pessoas inventadas, por idade' : 'The 100 invented people, by age'}
+        caption={pt ? 'As 100 pessoas inventadas por idade' : 'The 100 invented people by age'}
         columns={pt ? ['Idade', 'Pessoas'] : ['Age', 'People']}
         rows={byAge().map((group, i) => [AGE_BANDS[locale][i], group.length])}
       />
       <ChartTable
         summaryLabel={pt ? 'Ver os tamanhos em tabela' : 'View the sizes as a table'}
-        caption={pt ? 'As 100 pessoas inventadas, por tamanho do agregado' : 'The 100 invented people, by household size'}
+        caption={pt ? 'As 100 pessoas inventadas por tamanho do agregado' : 'The 100 invented people by household size'}
         columns={pt ? ['Pessoas no agregado', 'Agregados', 'Pessoas'] : ['People in the household', 'Households', 'People']}
         rows={bySize().map((group, i) => [SIZES[i], HOUSEHOLDS.filter(h => h.people.length === SIZES[i]).length, group.length])}
       />
@@ -68,22 +68,22 @@ export function FitSection({ locale }: { locale: Locale }) {
   return (
     <section aria-labelledby="mini-ajuste" className="mt-14">
       <h2 id="mini-ajuste" className={H2}>
-        {pt ? `Com o ajuste, o bairro fica a ${people(near)} da tabela` : `After the fit, the neighbourhood is ${people(near)} away from the table`}
+        {pt ? `Depois do ajuste, o bairro fica a ${people(near)} da tabela` : `After fitting, the neighbourhood is ${people(near)} from the table`}
       </h2>
       <div className="max-w-3xl">
         <p className="mt-3 text-base leading-relaxed text-ink">
           {pt
-            ? 'Na população publicada, o modelo escolhe os agregados de cada freguesia até as contagens ficarem o mais perto possível das tabelas do INE. Aqui a tabela é inventada.'
-            : 'In the published population, the model chooses each parish’s households until the counts come as close as possible to INE’s tables. Here the table is invented.'}
+            ? 'Na população publicada, o modelo escolhe os agregados de cada freguesia até se aproximar o mais possível das tabelas do INE. Aqui a tabela é inventada.'
+            : 'In the published population, the model picks each parish’s households until it comes as close as possible to INE’s tables. Here the table is invented.'}
         </p>
         <table className="mt-4 w-full max-w-xl border-collapse text-[15px] tabular-nums">
-          <caption className="mb-1 text-left text-[15px] font-semibold text-ink">{pt ? 'Pessoas por idade, dados inventados' : 'People by age, invented data'}</caption>
+          <caption className="mb-1 text-left text-[15px] font-semibold text-ink">{pt ? 'Pessoas por idade (dados inventados)' : 'People by age (invented data)'}</caption>
           <thead>
             <tr className="border-b border-ink">
               <th scope="col" className={`${th} pl-0 text-left`}>{pt ? 'Idade' : 'Age'}</th>
-              <th scope="col" className={`${th} text-right`}>{pt ? 'A tabela a acertar' : 'The table to match'}</th>
-              <th scope="col" className={`${th} text-right`}>{pt ? '30 agregados ao acaso' : '30 households at random'}</th>
-              <th scope="col" className={`${th} pr-0 text-right`}>{pt ? 'O bairro, com ajuste' : 'The neighbourhood, fitted'}</th>
+              <th scope="col" className={`${th} text-right`}>{pt ? 'Tabela a acertar' : 'Target table'}</th>
+              <th scope="col" className={`${th} text-right`}>{pt ? '30 agregados ao acaso' : '30 random households'}</th>
+              <th scope="col" className={`${th} pr-0 text-right`}>{pt ? 'Bairro ajustado' : 'Fitted neighbourhood'}</th>
             </tr>
           </thead>
           <tbody>
@@ -102,7 +102,7 @@ export function FitSection({ locale }: { locale: Locale }) {
               <td className="border-b border-ink py-2 pl-2 text-right font-semibold">{sum(fitted)}</td>
             </tr>
             <tr>
-              <th scope="row" className="py-2 pr-2 text-left font-medium text-ink">{pt ? 'Longe da tabela' : 'Away from the table'}</th>
+              <th scope="row" className="py-2 pr-2 text-left font-medium text-ink">{pt ? 'Diferença total' : 'Total gap'}</th>
               <td className="px-2 py-2 text-right text-graphite">—</td>
               <td className="px-2 py-2 text-right">{far}</td>
               <td className="py-2 pl-2 text-right font-semibold">{near}</td>
@@ -111,13 +111,13 @@ export function FitSection({ locale }: { locale: Locale }) {
         </table>
         <p className="mt-2 max-w-xl text-[13px] leading-snug text-graphite">
           {pt
-            ? `«Longe da tabela» é a soma das diferenças, grupo a grupo.`
-            : '“Away from the table” is the sum of the gaps, group by group.'}
+            ? 'A diferença total soma os desvios em cada faixa etária.'
+            : 'The total gap adds up the differences across all age groups.'}
         </p>
         <p className="mt-4 text-base leading-relaxed text-ink">
           {pt
-            ? `Trinta agregados tirados ao acaso ficavam a ${people(far)} da tabela. Os trinta escolhidos para ela ficam a ${near}. Na população publicada, o ajuste usa várias tabelas do INE ao mesmo tempo, freguesia a freguesia. O erro típico, na página de cada uma, diz quão perto ficou das suas.`
-            : `Thirty households drawn at random were ${people(far)} away from the table. The thirty chosen for it are ${near} away. In the published population the fit uses several of INE’s tables at once, parish by parish. The typical error, on each parish’s page, says how close it came to its own.`}
+            ? `Trinta agregados escolhidos ao acaso ficavam a ${people(far)} da tabela, enquanto os trinta ajustados ficam a ${near}. Na população publicada, o ajuste usa várias tabelas do INE em simultâneo em cada freguesia, e a página de cada uma mostra o seu erro típico.`
+            : `Thirty households drawn at random were ${people(far)} from the table, while the thirty fitted ones are ${near} away. In the published population, the fit matches several INE tables at once in each parish, and each parish page shows its typical error.`}
         </p>
       </div>
     </section>
@@ -129,18 +129,18 @@ export function BuildSteps({ locale }: { locale: Locale }) {
   const pt = locale === 'pt';
   const steps = pt
     ? [
-      ['Aprender as combinações.', 'Com a amostra pública dos Censos 2021, um modelo aprende que pessoas costumam viver juntas: idades, escolaridade, trabalho.'],
-      ['Gerar candidatos e ajustá-los às tabelas do INE.', 'O modelo gera milhares de agregados possíveis e dá mais peso aos que aproximam as contagens das tabelas que o INE publicou para a freguesia.'],
-      ['Escolher agregados inteiros.', 'Dos candidatos escolhem-se agregados inteiros, sem dividir ninguém.'],
-      ['Acrescentar quem vive em lares.', 'Quem vive em lares e noutros alojamentos coletivos entra a partir das contagens do INE.'],
-      ['Publicar com a dimensão e o erro.', 'Cada freguesia sai com a contagem de residentes do INE e com o seu erro típico.'],
+      ['Aprender as combinações.', 'A partir da amostra pública dos Censos 2021, um modelo aprende que perfis de idade, escolaridade e trabalho costumam viver juntos.'],
+      ['Gerar candidatos e ajustar às tabelas do INE.', 'O modelo cria milhares de agregados possíveis e dá mais peso aos que aproximam as contagens das tabelas publicadas pelo INE para a freguesia.'],
+      ['Escolher agregados inteiros.', 'Dos candidatos escolhem-se agregados completos, sem dividir ninguém.'],
+      ['Incluir quem vive em lares.', 'Quem vive em lares e noutros alojamentos coletivos é gerado pelo mesmo modelo, respeitando as contagens do INE.'],
+      ['Publicar com a dimensão e o erro.', 'Cada freguesia é publicada com o número de habitantes segundo o INE e o seu erro típico.'],
     ]
     : [
-      ['Learn the combinations.', 'From the 2021 Census public-use sample, a model learns which people tend to live together: ages, education, work.'],
-      ['Generate candidates and fit them to INE’s tables.', 'The model generates thousands of possible households and gives more weight to those that bring the counts closer to the tables INE published for the parish.'],
+      ['Learn the combinations.', 'From the 2021 Census public-use sample, a model learns which combinations of age, education and work tend to live together.'],
+      ['Generate candidates and fit to INE’s tables.', 'The model creates thousands of candidate households and gives more weight to those that bring the counts closer to INE’s parish tables.'],
       ['Draw whole households.', 'Whole households are drawn from the candidates, without splitting anyone.'],
-      ['Add the residents of care homes.', 'People in care homes and other collective quarters are added from INE’s counts.'],
-      ['Publish with the size and the error.', 'Each parish comes out with INE’s resident count and its typical error.'],
+      ['Include residents of collective quarters.', 'People living in care homes and other collective quarters are generated by the same model to match INE’s counts.'],
+      ['Publish with size and error.', 'Each parish is published with INE’s resident count and its typical error.'],
     ];
   return (
     <section aria-labelledby="mini-passos" className="mt-14">
@@ -154,7 +154,7 @@ export function BuildSteps({ locale }: { locale: Locale }) {
         ))}
       </ol>
       <TextLink href={POPULATION_ROUTES.methodology} locale={locale} className="mt-2">
-        {pt ? 'A explicação completa, na metodologia' : 'The full account, in the methodology'}
+        {pt ? 'Ler a metodologia completa' : 'Read the full methodology'}
       </TextLink>
     </section>
   );
@@ -165,7 +165,7 @@ export function RealParish({ locale }: { locale: Locale }) {
   const pt = locale === 'pt';
   return (
     <section aria-labelledby="mini-real" className="mt-14">
-      <h2 id="mini-real" className={H2}>{keepHyphens(pt ? 'Experimenta com uma freguesia real' : 'Try it with a real parish')}</h2>
+      <h2 id="mini-real" className={H2}>{keepHyphens(pt ? 'Experimenta numa freguesia real' : 'Try a real parish')}</h2>
       <div className="max-w-3xl">
         <p className="mt-3 flex flex-col gap-1">
           <NoMargin locale={locale} />
@@ -173,16 +173,16 @@ export function RealParish({ locale }: { locale: Locale }) {
         </p>
         <p className="mt-3 text-base leading-relaxed text-ink">
           {pt
-            ? 'As freguesias dos Censos 2021 têm todas a sua população gerada, ajustada às tabelas do INE.'
-            : 'Every 2021 Census parish has its own generated population, fitted to INE’s tables.'}
+            ? 'Todas as freguesias dos Censos 2021 têm a sua população gerada e ajustada às tabelas do INE.'
+            : 'Every 2021 Census parish has its own generated population fitted to INE’s tables.'}
         </p>
         <ParishSearch
           locale={locale}
-          label={pt ? 'Procura uma freguesia real' : 'Find a real parish'}
+          label={pt ? 'Procurar uma freguesia' : 'Find a parish'}
           className="mt-4 w-full max-w-xl"
         />
         <TextLink href={parishHref(REAL_PARISH.code, locale)} external className="mt-2">
-          {pt ? `Ver uma freguesia real: ${REAL_PARISH.name}, em ${REAL_PARISH.municipality}` : `See a real parish: ${REAL_PARISH.name}, in ${REAL_PARISH.municipality}`}
+          {pt ? `Abrir a página de ${REAL_PARISH.name}, em ${REAL_PARISH.municipality}` : `Open ${REAL_PARISH.name}, in ${REAL_PARISH.municipality}`}
         </TextLink>
       </div>
     </section>

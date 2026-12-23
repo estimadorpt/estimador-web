@@ -91,7 +91,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * server render is the same for everyone.
  *
  * The open clue comes first and the four choices directly under it (on a
- * phone too), then "Ver a próxima pista" and the map. A wrong pick or a new
+ * phone too), then "Próxima pista" and the map. A wrong pick or a new
  * clue moves focus to the new clue's heading (ClueDeck); a right pick brings
  * the result into view and gives its heading focus. One polite live region
  * reads each pick and each clue opened.

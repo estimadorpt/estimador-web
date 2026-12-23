@@ -121,7 +121,7 @@ export function ClueDeck({ entry, meta, locale, open, revealed }: ClueDeckProps)
         <h2 className="text-[22px] leading-7 text-ink md:text-[26px]">{t.cluesTitle}</h2>
         {/* Said once for the deck: every published clue is the parish's own figures. A município fallback says so on its own clue. */}
         <p className="text-[12px] text-graphite sm:text-right">
-          {revealed ? t.answerFigures(revealed.name) : t.mysteryFigures} {HONESTY.synthetic[locale]} {t.sourceStamp}
+          {revealed ? t.answerFigures(revealed.name) : t.mysteryFigures} {HONESTY.synthetic[locale]}
         </p>
       </div>
 
@@ -188,19 +188,19 @@ function ClueCard({ number, recipes, entry, meta, locale, revealed, fresh, title
   const t = GAME_COPY[locale];
   const single = recipes.length === 1;
   // "Pista 6: Pessoas com 65+ que vivem sozinhas e agregados com…": one sentence, so only its first label keeps the capital.
-  const title = `${t.clue(number)}: ${recipes.map((r, i) => {
+  const title = recipes.map((r, i) => {
     const label = RECIPE_COPY[r].short[locale];
     return i === 0 ? label : label.charAt(0).toLowerCase() + label.slice(1);
-  }).join(locale === 'pt' ? ' e ' : ' and ')}`;
+  }).join(locale === 'pt' ? ' e ' : ' and ');
   return (
     <DataCard
       title={title}
       titleId={titleId}
       subtitle={single ? RECIPE_COPY[recipes[0]].population[locale] : undefined}
-      badge={fresh ? t.newClue : undefined}
+      badge={fresh ? `${t.newClue} ${number}` : t.clue(number)}
       source={sourceLine(recipes[0], locale)}
       methodologyHref={POPULATION_ROUTES.methodology}
-      methodologyLabel={locale === 'pt' ? 'Como foi feito' : 'How it was made'}
+      methodologyLabel={locale === 'pt' ? 'Metodologia' : 'Methodology'}
       locale={locale}
     >
       <div className={single ? '' : 'grid gap-6 md:grid-cols-2'}>

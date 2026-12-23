@@ -24,14 +24,14 @@ const IN_FIVES = bySize()[4].length;
 /** What each view shows, stated, and how to read it. */
 const READOUT: Record<Locale, Record<View, { title: string; text: string }>> = {
   pt: {
-    homes: { title: 'Cada casa é um agregado', text: '30 agregados e 100 pessoas, todos inventados. Escolhe uma casa para ver quem lá vive.' },
-    age: { title: 'As mesmas 100 pessoas, por idade', text: 'Cada figura saiu de casa e juntou-se às da sua idade. São contagens como estas que se comparam com as tabelas do INE.' },
-    size: { title: 'As mesmas 100 pessoas, por tamanho do agregado', text: `As mesmas figuras, agora ao lado de quem vive em agregados do mesmo tamanho: ${ALONE} vivem sozinhas, ${IN_FIVES} em agregados de cinco pessoas.` },
+    homes: { title: 'Cada casa é um agregado', text: 'Há 30 agregados e 100 pessoas, todos inventados. Escolhe uma casa para ver quem lá vive.' },
+    age: { title: 'As 100 pessoas agrupadas por idade', text: 'Cada figura saiu de casa e juntou-se às da sua faixa etária. É com contagens assim que o modelo se compara com as tabelas do INE.' },
+    size: { title: 'As 100 pessoas por tamanho do agregado', text: `As mesmas figuras juntam-se agora pelo tamanho do agregado. Há ${ALONE} pessoas a viver sozinhas e ${IN_FIVES} em agregados de cinco.` },
   },
   en: {
-    homes: { title: 'Each home is a household', text: '30 households and 100 people, all invented. Choose a home to see who lives there.' },
-    age: { title: 'The same 100 people, by age', text: 'Each figure has left home and joined the people of its age. Counts like these are what gets compared with INE’s tables.' },
-    size: { title: 'The same 100 people, by household size', text: `The same figures, now beside the people in households of the same size: ${ALONE} live alone, ${IN_FIVES} in households of five.` },
+    homes: { title: 'Each home is a household', text: 'All 30 households and 100 people are invented. Pick a home to see who lives there.' },
+    age: { title: 'The 100 people grouped by age', text: 'Each figure has left home to stand with others of the same age. Counts like these are compared with INE’s tables.' },
+    size: { title: 'The 100 people by household size', text: `The same figures are now grouped by household size. ${ALONE} live alone and ${IN_FIVES} live in households of five.` },
   },
 };
 
@@ -81,8 +81,16 @@ export function Miniature({ locale, children }: { locale: Locale; children?: Rea
   const chosen = house === null ? null : HOUSEHOLDS[house];
   const members = chosen?.people.length ?? 0;
   const selection = chosen === null ? null : view === 'homes'
-    ? (pt ? `Em destaque, o agregado ${chosen.id + 1}: ${members} ${members === 1 ? 'pessoa' : 'pessoas'}.` : `Highlighted: household ${chosen.id + 1}, ${members} ${members === 1 ? 'person' : 'people'}.`)
-    : (pt ? `As ${members === 1 ? 'pessoa' : `${members} pessoas`} do agregado ${chosen.id + 1} continuam em destaque.` : `The ${members === 1 ? 'person' : `${members} people`} of household ${chosen.id + 1} stay highlighted.`);
+    ? (pt
+      ? `O agregado ${chosen.id + 1} está em destaque e tem ${members} ${members === 1 ? 'pessoa' : 'pessoas'}.`
+      : `Household ${chosen.id + 1} is highlighted and has ${members} ${members === 1 ? 'person' : 'people'}.`)
+    : (pt
+      ? (members === 1
+        ? `A pessoa do agregado ${chosen.id + 1} continua em destaque.`
+        : `As ${members} pessoas do agregado ${chosen.id + 1} continuam em destaque.`)
+      : (members === 1
+        ? `The person from household ${chosen.id + 1} stays highlighted.`
+        : `The ${members} people from household ${chosen.id + 1} stay highlighted.`));
 
   return (
     <section ref={root} aria-labelledby="mini-explorer-title" className="mini-explorer">
@@ -92,7 +100,7 @@ export function Miniature({ locale, children }: { locale: Locale; children?: Rea
         <noscript><style>{'.mini-scene{aspect-ratio:1000/540}'}</style></noscript>
         <Scene view={view} layout={layout} locale={locale} motion={motion} selectedHouse={house} selectedPerson={person} onHouseSelect={chooseHouse} />
         <figcaption className="mt-2 text-[13px] leading-snug text-graphite">
-          <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink" aria-label={pt ? 'Cor das figuras: a idade' : 'Figure colour: age'}>
+          <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink" aria-label={pt ? 'Cor das figuras por idade' : 'Figure colour by age'}>
             <li aria-hidden="true" className="text-graphite">{pt ? 'Idade' : 'Age'}</li>
             {AGE_SHORT.map((label, i) => (
               <li key={label} className="inline-flex items-center gap-1.5">
@@ -101,7 +109,7 @@ export function Miniature({ locale, children }: { locale: Locale; children?: Rea
               </li>
             ))}
           </ul>
-          <p className="mt-1">{pt ? 'Bairro inventado: nenhuma destas pessoas existe.' : 'An invented neighbourhood: none of these people exists.'}</p>
+          <p className="mt-1">{pt ? 'Este bairro é inventado e nenhuma destas pessoas existe.' : 'This neighbourhood is invented and none of these people exists.'}</p>
         </figcaption>
       </figure>
 

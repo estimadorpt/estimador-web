@@ -33,7 +33,7 @@ export function otherReleaseHeading(release: string, locale: Locale): string {
   if (isReplacedRelease(release)) {
     return locale === 'pt' ? `A versão ${release} foi substituída` : `Release ${release} has been replaced`;
   }
-  return locale === 'pt' ? 'Este link não é de nenhuma versão publicada' : 'This link is not from a published release';
+  return locale === 'pt' ? `A versão ${release} não está publicada` : `Release ${release} is not published`;
 }
 
 /**
@@ -44,14 +44,14 @@ export function otherReleaseText(release: string, locale: Locale, equivalent = f
   const pt = locale === 'pt';
   if (!isReplacedRelease(release)) {
     return pt
-      ? `O link aponta para a versão ${release}, que o site não publica; o site mostra a versão ${POPULATION_RELEASE}. Procura a freguesia diretamente.`
-      : `The link points to release ${release}, which the site does not publish; the site shows release ${POPULATION_RELEASE}. Look the parish up directly.`;
+      ? `Este endereço aponta para a versão ${release}, que não está publicada no site. A versão disponível é a ${POPULATION_RELEASE}. Procura a freguesia diretamente.`
+      : `This link points to release ${release}, which is not published on the site. The current release is ${POPULATION_RELEASE}. Look the parish up directly.`;
   }
   const replaced = pt
-    ? `Este link é de uma resposta da versão ${release}, que foi substituída pela versão ${POPULATION_RELEASE}. O site publica só a versão atual, por isso já não mostra a resposta antiga, e os números das duas versões podem não coincidir.`
-    : `This link is to an answer from release ${release}, which release ${POPULATION_RELEASE} has replaced. The site publishes only the current release, so it no longer shows the old answer, and the two releases’ figures may not agree.`;
+    ? `Este link aponta para uma resposta da versão ${release}, entretanto substituída pela versão ${POPULATION_RELEASE}. O site mantém apenas a versão atual, pelo que a resposta antiga já não está disponível e os números entre versões podem não coincidir.`
+    : `This link points to an answer from release ${release}, which has been replaced by release ${POPULATION_RELEASE}. The site only serves the current release, so the old answer is no longer available and figures may differ between releases.`;
   const next = equivalent
-    ? (pt ? 'A mesma pergunta, para o mesmo lugar, na versão atual:' : 'The same question, for the same place, in the current release:')
-    : (pt ? 'O link não diz de que freguesia era a resposta: procura-a na versão atual.' : 'The link does not say which parish the answer was for: look it up in the current release.');
+    ? (pt ? 'Podes abrir abaixo a mesma pergunta para o mesmo lugar na versão atual.' : 'You can open the same question for the same place in the current release below.')
+    : (pt ? 'Como o link não identifica a freguesia, procura-a diretamente na versão atual.' : 'Because the link does not identify the parish, look it up directly in the current release.');
   return `${replaced} ${next}`;
 }

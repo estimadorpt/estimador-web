@@ -35,7 +35,7 @@ export function methodologyBlocks({ locale, meta, release, ineResidents = null }
       <>
         {generatedGap(release.counts.persons, ineResidents, locale)}{' '}
         <Link href={`${POPULATION_ROUTES.data}#total-gerado`} locale={locale} className={link}>
-          {pt ? 'Freguesia a freguesia, no ficheiro de qualidade' : 'Parish by parish, in the quality file'}
+          {pt ? 'Ver freguesia a freguesia no ficheiro de qualidade' : 'See parish by parish in the quality file'}
         </Link>.
       </>
     )),
@@ -51,8 +51,8 @@ export function methodologyBlocks({ locale, meta, release, ineResidents = null }
     Superseded: () => (
       <Callout kind="context">
         {pt
-          ? <>{REPLACED.pt} <Link href={`${POPULATION_ROUTES.data}#versao`} locale={locale} className={link}>O que mudou entre elas</Link>.</>
-          : <>{REPLACED.en} <Link href={`${POPULATION_ROUTES.data}#versao`} locale={locale} className={link}>What changed between them</Link>.</>}
+          ? <>{REPLACED.pt} <Link href={`${POPULATION_ROUTES.data}#versao`} locale={locale} className={link}>O que mudou entre versões</Link>.</>
+          : <>{REPLACED.en} <Link href={`${POPULATION_ROUTES.data}#versao`} locale={locale} className={link}>What changed between releases</Link>.</>}
       </Callout>
     ),
     ProvenanceFields: () => {
@@ -69,7 +69,7 @@ export function methodologyBlocks({ locale, meta, release, ineResidents = null }
               <dd className="leading-relaxed text-ink">
                 {row.column
                   ? <code className="mr-1.5 text-xs text-ink">{row.column}</code>
-                  : <span className="mr-1.5 text-[12px] text-graphite">{pt ? 'Não é uma coluna:' : 'Not a column:'}</span>}
+                  : <span className="mr-1.5 text-[12px] text-graphite">{pt ? 'Sem coluna própria.' : 'No file column.'}</span>}
                 {row.rule[locale]}
                 {row.caveat && (
                   <span role="note" className="mt-2 block border-l-2 border-ink pl-3 text-[13px] text-ink">
@@ -91,29 +91,29 @@ export function methodologyBlocks({ locale, meta, release, ineResidents = null }
           show: true,
           title: pt ? 'Publicar.' : 'Publish.',
           body: pt
-            ? 'O resultado da freguesia passa as regras de qualidade e é mostrado com a sua dimensão e o seu erro típico.'
-            : 'The parish result passes the quality rules and is shown with its size and its typical error.',
+            ? 'O resultado da freguesia cumpre as regras de qualidade e aparece com a dimensão e o erro típico.'
+            : 'The parish result meets the quality rules and appears with its size band and typical error.',
         },
         {
           show: (decisions.fallback ?? 0) > 0,
           title: pt ? 'Usar o concelho.' : 'Use the municipality.',
           body: pt
-            ? 'Quando o resultado da freguesia é demasiado fraco, mostramos o do concelho, e dizemos sempre qual é. Nunca o apresentamos como sendo da freguesia.'
-            : 'When the parish result is too weak, we show the municipality’s, and always say which one. We never present it as the parish’s.',
+            ? 'Quando o resultado da freguesia é demasiado fraco, mostramos o do concelho e indicamos sempre qual é.'
+            : 'When the parish result is too weak, we show the municipality’s instead and state which one it is.',
         },
         {
           show: (decisions.refuse ?? 0) > 0,
           title: pt ? 'Recusar.' : 'Refuse.',
           body: pt
-            ? 'Quando nem um nem outro é suportado, não mostramos número nenhum, e a página explica porquê.'
-            : 'When neither is supported, we show no figure at all, and the page explains why.',
+            ? 'Quando nenhum dos dois tem suporte suficiente, não mostramos número e explicamos porquê.'
+            : 'When neither has enough support, we show no figure and explain why.',
         },
       ].filter(rule => rule.show);
       return (
         <>
           {rules.length > 1 ? (
             <>
-              <p className="mb-5">{pt ? 'Para cada pergunta, há uma de três decisões:' : 'For each question, one of these decisions is taken:'}</p>
+              <p className="mb-5">{pt ? 'Para cada pergunta aplica-se uma destas decisões.' : 'For each question, one of these decisions applies.'}</p>
               <ul className="mb-5 list-disc space-y-1.5 pl-6">
                 {rules.map(rule => <li key={rule.title}><strong className="font-bold">{rule.title}</strong> {rule.body}</li>)}
               </ul>
@@ -123,8 +123,8 @@ export function methodologyBlocks({ locale, meta, release, ineResidents = null }
           {suppressed > 0 && meta.minimum_cell > 0 ? (
             <p className="mb-5">
               {pt
-                ? `Dentro de um resultado publicado, uma categoria com menos de ${meta.minimum_cell} pessoas ou agregados gerados aparece como «Suprimido», nunca como zero.`
-                : `Within a published result, a category with fewer than ${meta.minimum_cell} generated people or households shows as “Suppressed”, never as zero.`}
+                ? `Num resultado publicado, qualquer categoria com menos de ${meta.minimum_cell} pessoas ou agregados gerados aparece como «Suprimido», nunca como zero.`
+                : `In a published result, any category with fewer than ${meta.minimum_cell} generated people or households appears as “Suppressed”, never as zero.`}
             </p>
           ) : null}
         </>
