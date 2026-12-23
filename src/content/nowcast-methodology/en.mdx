@@ -1,51 +1,53 @@
-## Each party's line
+## Weekly movement of each party
 
-Each party follows a weekly random walk: on the log-ratio scale, one week's value is the previous week's plus a step, and the usual size of that step is estimated for each party. The eight parties' shares always add up to 100%. A party enters only from the time it exists.
+Each party moves along a weekly random walk on the log-ratio scale, meaning one week's value starts from the previous week plus a step whose typical size is estimated separately for each party. Working on this scale keeps the eight parties summing to 100% at every point, and a party joins the series only from the date it came into existence.
 
-The line passes through the results of the parliamentary elections since 2009, which weigh far more than any poll.
+Along the way, the line passes through every parliamentary election result since 2009, which carries far more weight than any poll.
 
-## The polls that go in
+## Which polls are included
 
-We use the record of parliamentary polls since 2009 and, since the election of 18 May 2025, every poll with a known sample size and fieldwork dates. Exit polls are left out.
+The model draws on the record of parliamentary polls going back to 2009 and, since the election of 18 May 2025, includes every survey with a known sample size and fieldwork dates. Exit polls are excluded.
 
-Undecided and blank answers, and parties outside the eight, are taken out, and the rest is rescaled to add up to 100%. When a party is not reported separately, the poll counts only for those that are.
+Undecided voters, blank ballots and parties outside the eight largest are stripped out, and the remaining shares are rescaled to 100%. If a survey does not report one of the eight separately, it contributes only to the parties that are listed.
 
-Pitagórica's tracker pools four weeks of interviews in each release. We count only the new ones, so the same interview does not weigh four times.
+Pitagórica's rolling tracker pools four weeks of interviews in each release, so only the newly added interviews are counted, ensuring each interview enters once.
 
-## How much each poll weighs
+## How polls are weighted
 
-Answers are modelled with a Dirichlet-multinomial distribution. In practice a larger sample counts for more, but only up to a point: the model knows that polls vary more between themselves than sampling theory says, and learns by how much.
+Poll results are modelled with a Dirichlet-multinomial distribution. Larger samples carry more weight, though only up to a ceiling, because surveys differ from one another by more than sampling chance alone can explain; the model estimates how wide that extra spread is.
 
-## Each pollster's lean
+## Pollster leans
 
-Each firm has a lean for each party, estimated from all its polls since 2009. The leans add up to zero across firms and across parties: they measure the distance to the average firm, not to the truth.
+Each polling firm receives a lean for every party, estimated across all of its surveys since 2009. Because those leans are constrained to sum to zero across firms and across parties, they measure how far a pollster sits from the average firm.
 
-## The error they all share
+## Error shared across all polls
 
-Once the line is estimated, we add an error common to all polls, with a standard deviation of <PollingError /> on the log scale. For a party on 30% of the vote, that is about 3 points.
+Once the weekly line is estimated, the model adds a shared polling error with a standard deviation of <PollingError /> on the log scale, roughly 3 percentage points for a party on 30% of the vote.
 
-The value was chosen on the six parliamentary elections from 2011 to 2025, always leaving out the election being assessed. The line and margin on the polls page do not include it; the votes and the seats do.
+That figure was chosen on the six parliamentary elections from 2011 to 2025, each time holding out the election being tested. The line and margin shown on the polls page leave this error out, whereas the published vote and seat estimates include it.
 
-We tested ways of correcting the direction of the error too. None improved the elections that followed, so we correct for none.
+We also tested ways to correct the direction of polling misses, but none improved forecasts for the elections that followed, so none is used.
 
 ## From national votes to districts
 
-In each district we start from the last parliamentary result and average two rules. Under the proportional one, a party that grows by 10% in the country grows by 10% in each district. Under the uniform one, a party that gains 2 points in the country gains 2 points in each district.
+For each district, the model starts from the last parliamentary result and takes the average of two swing rules. Under the proportional rule, a party that grows by 10% nationwide grows by 10% in every district; under the uniform rule, a party that gains 2 points nationwide adds those 2 points in every district.
 
-We then add an error of each district and party's own, its size measured on earlier elections. Seats are given by the D'Hondt method, on the 2025 seat map.
+A district-and-party error, sized from past elections, is then added before seats are allocated under the D'Hondt method using the 2025 seat map.
 
 ## Emigration and Madeira
 
-The 4 seats for Europe and Outside Europe are not estimated from the polls. We share them out as in the 2024 election in half the scenarios, and as in 2025 in the other half. The seats page shows what changes with other elections.
+The 4 seats for Europe and Outside Europe are not drawn from the polls. Half the scenarios share them out as in the 2024 election and the other half as in 2025, and the seats page shows what changes under other elections.
 
-JPP won 1 seat in Madeira in 2025 and is not modelled. Its seat goes to one of the eight parties.
+In Madeira, JPP won 1 seat in 2025 but is left out of the model, so that seat is allocated to one of the eight parties.
 
-## How the calculation is done
+## Running and updating the model
 
-The model is Bayesian and is estimated with <Chains /> chains of <Draws /> samples each. We publish only if the sampling converges on every value: r-hat up to 1.01 and an effective sample of 400 or more. In the current estimate the highest r-hat was <MaxRhat />.
+The model is Bayesian and runs <Chains /> chains of <Draws /> samples each. An estimate is published only when every value converges, with an r-hat of at most 1.01 and an effective sample size of at least 400; in the current estimate, the highest r-hat was <MaxRhat />. The parliaments drawn in the animation come from a subset of these samples, each paired with both emigration seat splits.
 
-We look for new polls every hour. When there is one, the estimate is made again from the start and the page updates itself. The dates and figures on this page come from that latest estimate.
+We check for new polls every hour. When one comes out, the estimate is rerun from scratch and the page updates with the new dates and figures.
 
-## What differs from the 2025 forecast
+## How this differs from the 2025 forecast
 
-The [archived forecast of the 2025 parliamentary election](/eleicoes/legislativas) used a different national model, with slower trends. It corrected for the average miss the polls had shown in earlier elections, but did not allow for a new one in the election being forecast. We compared the two on the six elections from 2011 to 2025, at 7, 28 and 56 days before the vote, and kept the current one. The [method of the 2025 forecast](/eleicoes/metodologia#legislativas) is still described in the archive.
+The [archived 2025 parliamentary forecast](/eleicoes/legislativas) relied on a different national model with slower trends. It adjusted for the average miss polls had made in earlier elections, but left no room for a fresh miss in the election being forecast.
+
+After comparing both models across the six elections from 2011 to 2025, at 7, 28 and 56 days before polling day, we went with the current one. The [method behind the 2025 forecast](/eleicoes/metodologia#legislativas) remains in the archive.

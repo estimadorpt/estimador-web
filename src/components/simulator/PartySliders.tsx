@@ -34,7 +34,7 @@ export function PartySliders({ lists, others, shares, base, seats, seatsBase, on
         <span>{pt ? 'Lista' : 'List'}</span>
         <span>{pt ? 'Voto nacional' : 'National vote'}</span>
         <span className="text-right">%</span>
-        <span className="text-right">{pt ? 'Mandatos' : 'Seats'}</span>
+        <span className="text-right">{pt ? 'Deputados' : 'Seats'}</span>
       </div>
       <ul>
         {[...lists, others].map(list => {

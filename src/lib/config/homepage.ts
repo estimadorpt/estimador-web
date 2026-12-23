@@ -7,8 +7,8 @@ export type HomeSection = 'population' | 'football' | 'economy' | 'elections';
 export interface HomepageConfig {
   /**
    * 'nowcast' leads with the live legislative nowcast (/eleicoes/proximas-legislativas);
-   * 'election' leads with one configured election; 'standard' opens with the Liga and the
-   * population side by side.
+   * 'election' leads with one configured election; 'standard' opens with the three blocks
+   * (parish, Liga, daily game) and puts the elections after them.
    */
   mode: HomepageMode;
   /** The election that leads in election mode: an id from src/lib/config/elections.ts. */
@@ -69,8 +69,8 @@ export const STANDARD_LAYOUT: HomepageLayout = {
 };
 
 /**
- * The nowcast leads; the Liga and the population keep their shared first row
- * under it, and the election archive and the economy follow.
+ * The nowcast leads; the parish, Liga and daily game blocks follow, and the economy once
+ * it publishes. The election archive is reached from the menu and the footer.
  */
 export const NOWCAST_LAYOUT: HomepageLayout = {
   lead: 'elections',

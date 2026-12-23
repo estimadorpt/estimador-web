@@ -46,10 +46,9 @@ export async function SectionNotes({
   return (
     <section className={className}>
       <div className={containerClassName}>
-        <h2 className="text-2xl text-ink mb-1">
+        <h2 className="text-2xl text-ink mb-4">
           {t('articles.sectionHeading')}
         </h2>
-        <p className="text-sm text-graphite mb-4">{t('articles.sectionIntro')}</p>
 
         <ul className="border-t border-rule">
           {articles.map(article => (

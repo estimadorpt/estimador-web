@@ -93,7 +93,7 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
     <div className="w-full">
       <div ref={containerRef} className="relative w-full">
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block max-w-full" role="img"
-          aria-label={`${translations.title}: ${candidate_a} ${translations.probability}`}
+          aria-label={`${translations.title}, ${candidate_a} ${translations.probability}`}
           onPointerDown={onPointer} onPointerMove={onPointer} onPointerLeave={onLeave} style={{ touchAction: 'pan-y' }}>
           <path d={fill(p => Math.max(p, 0.5))} fill={color_a} opacity={0.2} />
           <path d={fill(p => Math.min(p, 0.5))} fill={color_b} opacity={0.2} />
@@ -124,19 +124,19 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
           <div aria-hidden="true" className="pointer-events-none absolute top-2 z-10 border border-line bg-paper px-3 py-2 text-xs text-ink"
             style={tipX > width / 2 ? { right: width - tipX + 8 } : { left: tipX + 8 }}>
             <div className="font-bold">{formatElectionShortDate(filteredDates[hover], locale)}</div>
-            <div className="tabular-nums">{candidate_a} {translations.probability}: <strong>{formatElectionProbability(filteredProbs[hover], locale)}</strong></div>
+            <div className="tabular-nums">{candidate_a} {translations.probability}, <strong>{formatElectionProbability(filteredProbs[hover], locale)}</strong></div>
           </div>
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-graphite">
         <span className="inline-flex items-center gap-2"><span className="size-3" style={{ background: color_a, opacity: 0.5 }} />{candidate_a} {translations.probability}</span>
         <span className="inline-flex items-center gap-2"><span className="size-3" style={{ background: color_b, opacity: 0.5 }} />{candidate_b} {translations.probability}</span>
-        <span className="text-ink">{translations.lastValue} ({formatElectionLongDate(filteredDates[filteredDates.length - 1], locale)}): <strong>{leaderLast} {formatElectionProbability(leaderProb, locale)}</strong></span>
+        <span className="text-ink">{translations.lastValue} ({formatElectionLongDate(filteredDates[filteredDates.length - 1], locale)}), <strong>{leaderLast} {formatElectionProbability(leaderProb, locale)}</strong></span>
       </div>
       {/* Newest first: the last poll's value, which the line above quotes, opens the table. */}
       <ChartTable
         caption={translations.title}
-        summaryLabel={pt ? 'Ver como tabela, mais recente primeiro' : 'View as table, latest first'}
+        summaryLabel={pt ? 'Ver a tabela (mais recente primeiro)' : 'View the table (latest first)'}
         columns={[pt ? 'Data' : 'Date', `${candidate_a} ${translations.probability}`, `${candidate_b} ${translations.probability}`]}
         rows={filteredDates.map((d, i) => [formatElectionDate(d, locale), formatElectionProbability(filteredProbs[i] ?? 0, locale), formatElectionProbability(1 - (filteredProbs[i] ?? 0), locale)]).reverse()}
       />

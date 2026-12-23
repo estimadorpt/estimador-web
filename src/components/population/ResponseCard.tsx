@@ -8,7 +8,7 @@ import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
 import { TextLink } from '@/components/brand/TextLink';
 import { Action } from '@/components/brand/Action';
 import { methodologyAnchorForRecipe } from '@/components/population/quality/anchors';
-import { POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
+import { POPULATION_ROUTES } from '@/lib/config/population';
 import { isWhole, readCells } from '@/lib/population/compact';
 import { DIMENSION_LABEL, RECIPE_CAVEAT, RECIPE_COPY, REASON_COPY, sourceLine, type Locale } from '@/lib/population/labels';
 import { responsePermalink } from '@/lib/population/permalink';
@@ -124,8 +124,8 @@ export function ResponseCard({ recipeName, recipe, record, locale, placeName, fa
  * length (UXD2-12): the source sentence on its own; then "Como foi feito",
  * which opens the methodology at the row of the field this card groups or
  * derives and names the card's title to a screen reader (MR2-10,
- * PRO2-11), on the left, and the release with the full result id (the one a
- * permalink resolves, PRO2-01) and "Copiar link" on the right.
+ * PRO2-11), on the left, and "Copiar link" on the right. The copied link
+ * carries the release and the result's id; the card does not print them.
  */
 export function CardFooter({ source, id, title, recipe, locale }: { source: string; id: string | null; title: string; recipe: string; locale: Locale }) {
   return (
@@ -134,13 +134,10 @@ export function CardFooter({ source, id, title, recipe, locale }: { source: stri
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
         <TextLink href={`${POPULATION_ROUTES.methodology}#${methodologyAnchorForRecipe(recipe, locale)}`} locale={locale}>
           {locale === 'pt' ? 'Como foi feito' : 'How it was made'}
-          <span className="sr-only">: {title}</span>
+          <span className="sr-only">, {title}</span>
         </TextLink>
         {id && (
-          <span className="inline-flex flex-wrap items-center justify-end gap-x-3">
-            <span className="font-mono text-[11px] text-graphite [overflow-wrap:anywhere]">v{POPULATION_RELEASE} · {id}</span>
-            <CopyPermalink id={id} title={title} locale={locale} />
-          </span>
+          <CopyPermalink id={id} title={title} locale={locale} />
         )}
       </div>
     </footer>
@@ -163,11 +160,11 @@ function statusLine(record: CompactResponse, locale: Locale, placeName: string, 
   if (record.decision === 'fallback') {
     const name = fallbackName ?? (locale === 'pt' ? 'concelho' : 'municipality');
     return {
-      badge: <QualityBadge kind="municipality" locale={locale} label={locale === 'pt' ? `Concelho de ${name}` : `${name} municipality`} />,
+      badge: <QualityBadge kind="municipality" locale={locale} label={locale === 'pt' ? `${name} (concelho)` : `${name} municipality`} />,
       text: locale === 'pt'
-        ? `Valores do concelho, que inclui ${placeName}. ${reasonText(record, locale)}`.trim()
-        : `Figures for the municipality, which includes ${placeName}. ${reasonText(record, locale)}`.trim(),
-      where: locale === 'pt' ? `(concelho de ${name})` : `(${name} municipality)`,
+        ? `Números do concelho (${name}), que inclui ${placeName}. ${reasonText(record, locale)}`.trim()
+        : `Figures for ${name} municipality, which includes ${placeName}. ${reasonText(record, locale)}`.trim(),
+      where: locale === 'pt' ? `(${name}, concelho)` : `(${name} municipality)`,
     };
   }
   // Every answer since v1.0.1 is the parish's own: the page states that and the size
@@ -230,8 +227,8 @@ function Refused({ locale }: { locale: Locale }) {
       <EmptyStateMark />
       <p className="text-sm text-graphite">
         {locale === 'pt'
-          ? 'Sem resposta publicada para esta freguesia na versão 1.0. Não mostramos um número que não passou o controlo de qualidade.'
-          : 'No published answer for this parish in release 1.0. We do not show a number that did not pass the quality check.'}
+          ? 'Não há valor publicado para esta freguesia nesta versão.'
+          : 'No value is published for this parish in this release.'}
       </p>
     </div>
   );

@@ -35,7 +35,7 @@ export function Part({ title, note, children, flush = false, className = '' }: {
 
 /** "Exemplo": every specimen with figures says its figures are illustrative. */
 export function ExampleTag({ pt }: { pt: boolean }) {
-  return <span className="text-[12px] text-graphite">{pt ? 'Exemplo, valores ilustrativos' : 'Example, illustrative values'}</span>;
+  return <span className="text-[12px] text-graphite">{pt ? 'Exemplo com valores ilustrativos' : 'Example with illustrative values'}</span>;
 }
 
 /** A specimen: the live component on the page's ground, with what it is and how it is called. */
@@ -67,11 +67,12 @@ export function Swatch({ name, token, hex, use, pt, textual = false }: { name: s
       <span className="block size-14 border border-rule" style={{ backgroundColor: hex }} aria-hidden="true" />
       <div className="min-w-0">
         <p className="text-[14px] font-semibold">{name}</p>
-        <p className="font-mono text-[12px] text-graphite">{token} · {hex}</p>
+        <p className="font-mono text-[12px] text-graphite">{token}, {hex}</p>
         <p className="mt-1 text-[13px] leading-[18px]">{use}</p>
         <p className="mt-0.5 text-[12px] text-graphite tnum">
-          {pt ? 'Contraste sobre branco' : 'Contrast on white'} {fmtRatio(ratio, pt)}
-          {textual ? (passes ? (pt ? ' · lê-se como texto (AA)' : ' · reads as text (AA)') : (pt ? ' · nunca como texto' : ' · never as text')) : ''}
+          {pt
+            ? `Contraste de ${fmtRatio(ratio, pt)} sobre branco${textual ? (passes ? ', serve para texto (AA)' : ', não serve para texto') : ''}.`
+            : `Contrast of ${fmtRatio(ratio, pt)} on white${textual ? (passes ? ', suitable for text (AA)' : ', not for text') : ''}.`}
         </p>
       </div>
     </div>
@@ -79,9 +80,9 @@ export function Swatch({ name, token, hex, use, pt, textual = false }: { name: s
 }
 
 /** A rule shown as a pair: what we write, and what we do not. */
-export function DoDont({ pt, rows }: { pt: boolean; rows: ReadonlyArray<readonly [doThis: ReactNode, notThis: ReactNode, why?: ReactNode]> }) {
+export function DoDont({ pt, of, rows }: { pt: boolean; of: string; rows: ReadonlyArray<readonly [doThis: ReactNode, notThis: ReactNode, why?: ReactNode]> }) {
   return (
-    <div tabIndex={0} role="region" aria-label={pt ? 'Sim e não' : 'Do and don’t'} className="scroll-cue overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label={`${of}: ${pt ? 'sim e não' : 'do and don’t'}`} className="scroll-cue overflow-x-auto">
       <table className="w-full min-w-[560px] border-collapse text-[14px]">
         <thead>
           <tr className="border-b border-ink text-left text-[12.5px] text-graphite">
@@ -136,7 +137,7 @@ export function MarkConstruction({ pt, left, band, right }: { pt: boolean; left:
   );
   return (
     <div tabIndex={0} role="region" aria-label={pt ? 'Construção do símbolo' : 'Construction of the mark'} className="scroll-cue overflow-x-auto">
-      <svg viewBox={`-20 -56 ${w + 40} ${h + 136}`} className="h-auto w-full min-w-[480px] max-w-[640px]" role="img" aria-label={pt ? 'O símbolo numa grelha de 48 por 24 unidades: tampas de 2 por 10, bigodes de 9 por 2, banda de 22 por 12 com a ranhura da mediana de 2 por 8 a começar na unidade 21.' : 'The mark on a 48 by 24 unit grid: caps 2 by 10, whiskers 9 by 2, a 22 by 12 band with a 2 by 8 median slot starting at unit 21.'}>
+      <svg viewBox={`-20 -56 ${w + 40} ${h + 136}`} className="h-auto w-full min-w-[480px] max-w-[640px]" role="img" aria-label={pt ? 'O símbolo numa grelha de 48 por 24 unidades. Tem tampas de 2 por 10, hastes de 9 por 2 e uma banda de 22 por 12 com a ranhura da mediana de 2 por 8 a começar na unidade 21.' : 'The mark on a 48 by 24 unit grid. It has 2 by 10 caps, 9 by 2 whiskers and a 22 by 12 band with a 2 by 8 median slot starting at unit 21.'}>
         {gridLines}
         <g transform={`scale(${s})`} fill="var(--color-ink)">
           <path d={left} />

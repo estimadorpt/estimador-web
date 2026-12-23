@@ -99,27 +99,28 @@ export function gamesOfMatchdays(matchdays: number[], locale: string): string {
 export function verdictLine(block: ScorecardBlock, locale: string): string {
   const t = tStat(block.t, locale);
   const p = pt(locale);
+  const limit = ruleWords(locale);
   switch (blockVerdict(block)) {
     case 'market_ahead':
       return p
-        ? `O mercado está à frente: a diferença passa de duas vezes o seu erro padrão (t = ${t}).`
-        : `The market is ahead: the gap is more than twice its standard error (t = ${t}).`;
+        ? `O mercado está à frente. A diferença é de pelo menos ${limit} o erro padrão (t = ${t}).`
+        : `The market is ahead. The gap is at least ${limit} its standard error (t = ${t}).`;
     case 'model_ahead':
       return p
-        ? `O modelo está à frente: a diferença passa de duas vezes o seu erro padrão (t = ${t}).`
-        : `The model is ahead: the gap is more than twice its standard error (t = ${t}).`;
+        ? `O modelo está à frente. A diferença é de pelo menos ${limit} o erro padrão (t = ${t}).`
+        : `The model is ahead. The gap is at least ${limit} its standard error (t = ${t}).`;
     case 'tie_market_sign':
       return p
-        ? `Empate técnico: o sinal favorece o mercado, mas a diferença fica abaixo de duas vezes o erro padrão (t = ${t}).`
-        : `A statistical tie: the sign favours the market, but the gap is under twice its standard error (t = ${t}).`;
+        ? `Empate técnico. O sinal favorece o mercado, mas a diferença fica abaixo de ${limit} o erro padrão (t = ${t}).`
+        : `Statistical tie. The sign favours the market, but the gap is under ${limit} its standard error (t = ${t}).`;
     case 'tie_model_sign':
       return p
-        ? `Empate técnico: o sinal favorece o modelo, mas a diferença fica abaixo de duas vezes o erro padrão (t = ${t}).`
-        : `A statistical tie: the sign favours the model, but the gap is under twice its standard error (t = ${t}).`;
+        ? `Empate técnico. O sinal favorece o modelo, mas a diferença fica abaixo de ${limit} o erro padrão (t = ${t}).`
+        : `Statistical tie. The sign favours the model, but the gap is under ${limit} its standard error (t = ${t}).`;
     default:
       return p
-        ? `Empate técnico: a diferença é menor do que o seu próprio erro padrão (t = ${t}).`
-        : `A statistical tie: the gap is smaller than its own standard error (t = ${t}).`;
+        ? `Empate técnico. A diferença é menor do que o erro padrão (t = ${t}).`
+        : `Statistical tie. The gap is smaller than its standard error (t = ${t}).`;
   }
 }
 
@@ -168,11 +169,11 @@ export function uncertaintyNote(sc: ScorecardForCopy, locale: string): string {
   const num = (v: number, d: number) => formatDecimal(v, locale, d);
   const sig = (v: number, d: number) => formatSigned(v, locale, d);
   const rule = p
-    ? `Uma nota sobre incerteza, porque aqui ela decide tudo. Lemos uma diferença como real só quando passa de ${ruleWords(locale)} o seu erro padrão.`
-    : `A note on uncertainty, because here it decides everything. We read a gap as real only when it is more than ${ruleWords(locale)} its standard error.`;
+    ? `Só contamos uma diferença quando chega a ${ruleWords(locale)} o erro padrão.`
+    : `We only count a gap when it reaches ${ruleWords(locale)} its standard error.`;
   const overall = p
-    ? `No conjunto, a diferença é ${sig(o.delta, 4)} com um erro padrão de ${num(o.se, 4)} (t = ${tStat(o.t, locale)}): ${verdictShort(o, locale)}.`
-    : `Overall, the gap is ${sig(o.delta, 4)} with a standard error of ${num(o.se, 4)} (t = ${tStat(o.t, locale)}): ${verdictShort(o, locale)}.`;
+    ? `No conjunto, a diferença é ${sig(o.delta, 4)}, com erro padrão ${num(o.se, 4)} (t = ${tStat(o.t, locale)}): ${verdictShort(o, locale)}.`
+    : `Overall, the gap is ${sig(o.delta, 4)}, with a standard error of ${num(o.se, 4)} (t = ${tStat(o.t, locale)}): ${verdictShort(o, locale)}.`;
   const phases = p
     ? `No início da época (${earlyGames}), t = ${tStat(early.t, locale)}: ${verdictShort(early, locale)}. No resto da época (${lateGames}), t = ${tStat(late.t, locale)}: ${verdictShort(late, locale)}.`
     : `Early in the season (${earlyGames}), t = ${tStat(early.t, locale)}: ${verdictShort(early, locale)}. In the rest of the season (${lateGames}), t = ${tStat(late.t, locale)}: ${verdictShort(late, locale)}.`;
@@ -192,14 +193,22 @@ export function openingLineSentence(sc: ScorecardForCopy, locale: string): strin
   const parts: string[] = [];
   if (cvo) {
     const sharper = cvo.delta < 0;
+    const sig = Math.abs(cvo.t) >= SIGNIFICANCE_T;
+    const meaning = p
+      ? sig
+        ? sharper ? 'o mercado acerta mais perto do apito inicial' : 'a linha de abertura acertou mais nesta amostra'
+        : 'a diferença pode ser acaso'
+      : sig
+        ? sharper ? 'the market improves as kick-off nears' : 'the opening line was closer in this sample'
+        : 'the gap may be chance';
     parts.push(p
-      ? `Na mesma amostra, a linha de fecho erra ${num(Math.abs(cvo.delta), 4)} ${sharper ? 'menos' : 'mais'} do que a de abertura (t = ${tStat(cvo.t, locale)}): ${Math.abs(cvo.t) >= SIGNIFICANCE_T ? 'o mercado afina-se até ao apito inicial' : 'uma diferença dentro do ruído'}.`
-      : `In the same sample, the closing line errs ${num(Math.abs(cvo.delta), 4)} ${sharper ? 'less' : 'more'} than the opening line (t = ${tStat(cvo.t, locale)}): ${Math.abs(cvo.t) >= SIGNIFICANCE_T ? 'the market sharpens up to kick-off' : 'a gap inside the noise'}.`);
+      ? `Na mesma amostra, a linha de fecho erra ${num(Math.abs(cvo.delta), 4)} ${sharper ? 'menos' : 'mais'} do que a de abertura (t = ${tStat(cvo.t, locale)}): ${meaning}.`
+      : `In the same sample, the closing line errs ${num(Math.abs(cvo.delta), 4)} ${sharper ? 'less' : 'more'} than the opening line (t = ${tStat(cvo.t, locale)}): ${meaning}.`);
   }
   if (mvo) {
     parts.push(p
-      ? `Contra a linha de abertura, o modelo fica a ${formatSigned(mvo.delta, locale, 4)} (t = ${tStat(mvo.t, locale)}): ${verdictShort(mvo, locale)}.`
-      : `Against the opening line, the model is at ${formatSigned(mvo.delta, locale, 4)} (t = ${tStat(mvo.t, locale)}): ${verdictShort(mvo, locale)}.`);
+      ? `Frente à linha de abertura, a diferença do modelo é ${formatSigned(mvo.delta, locale, 4)} (t = ${tStat(mvo.t, locale)}): ${verdictShort(mvo, locale)}.`
+      : `Against the opening line, the model’s gap is ${formatSigned(mvo.delta, locale, 4)} (t = ${tStat(mvo.t, locale)}): ${verdictShort(mvo, locale)}.`);
   }
   return parts.join(' ');
 }
@@ -270,15 +279,15 @@ export function pointsCalibrationSentence(c: PointsCalibrationBlock | null | und
   const moments = c.checkpoints?.length ?? 0;
   const forecasts = c.n_team_seasons ?? null;
   const teamSeasons = forecasts && moments ? Math.round(forecasts / moments) : null;
-  const range = `${p ? 'de' : 'from'} ${c.first_season} ${p ? 'a' : 'to'} ${c.last_season}`;
+  const range = `${c.first_season} ${p ? 'a' : 'to'} ${c.last_season}`;
   const sample = teamSeasons && moments && forecasts
     ? p
-      ? ` (${formatInteger(teamSeasons, locale)} equipa-épocas, avaliadas em ${moments} momentos da época: ${formatInteger(forecasts, locale)} previsões, que não são independentes entre si)`
-      : ` (${formatInteger(teamSeasons, locale)} team-seasons, each checked at ${moments} points in the season: ${formatInteger(forecasts, locale)} forecasts, which are not independent of one another)`
+      ? `, com ${formatInteger(teamSeasons, locale)} equipa-épocas avaliadas em ${moments} momentos (${formatInteger(forecasts, locale)} previsões não independentes)`
+      : `, covering ${formatInteger(teamSeasons, locale)} team-seasons checked at ${moments} points (${formatInteger(forecasts, locale)} non-independent forecasts)`
     : '';
   return p
-    ? `Em ${c.n_seasons} épocas passadas, ${range}${sample}, o intervalo de ${nominal}% para os pontos finais conteve o total real em ${observed}% dos casos.`
-    : `Over ${c.n_seasons} past seasons, ${range}${sample}, the ${nominal}% interval for final points contained the real total ${observed}% of the time.`;
+    ? `Em ${c.n_seasons} épocas (${range})${sample}, o intervalo de ${nominal}% para os pontos finais conteve o total real em ${observed}% dos casos.`
+    : `Across ${c.n_seasons} past seasons (${range})${sample}, the ${nominal}% interval for final points contained the real total ${observed}% of the time.`;
 }
 
 /**
@@ -321,14 +330,12 @@ export function titleCalibrationParagraphs(locale: string): string[] {
   const assessed = formatLongDate(c.assessedOn, locale);
   return pt
     ? [
-        `Verificámos o que acontece às equipas que lideram. Nas épocas de ${c.firstSeason} a ${c.lastSeason}, houve ${c.cells} momentos avaliados (em ${c.cellsSeasons} épocas) em que uma equipa liderava com ${c.leadPoints} ou mais pontos de vantagem. Dois são da primeira jornada e resultam de um erro nos dados (jornadas em que a mesma equipa aparece duas vezes), por isso deixamo-los de fora. Nos outros ${c.cellsClean}, o modelo deu a quem liderava, em média, ${pct(c.modelMeanClean)} de probabilidade de ser campeão; foi campeão em ${pct(c.leadersWonClean)} desses casos. Com os dois casos com erro, os números seriam ${pct(c.modelMean)} e ${pct(c.leadersWon)}.`,
-        `Ou seja: o modelo tende a subestimar quem lidera. A amostra é pequena: ${c.cellsClean} momentos, que não são independentes (a mesma época e o mesmo líder contam várias vezes), por isso a amostra efetiva é ainda menor e o tamanho exato da diferença é incerto, mas o sentido repete-se. Também não sabemos ainda corrigi-lo: nenhuma das alternativas testadas passou nos nossos testes, e por isso o modelo publicado não mudou. Algumas dessas alternativas, que os testes não conseguem distinguir do modelo atual, dariam ao Porto, na previsão da jornada 7 de 2026-27, entre ${pct(c.livePortoAltLow)} e ${pct(c.livePortoAltHigh)}, em vez de ${pct(c.livePorto)}.`,
-        `Lê as probabilidades de título como uma estimativa provavelmente conservadora para quem vai à frente. As probabilidades de despromoção não foram verificadas desta forma. (Avaliação interna de ${assessed}.)`,
+        `Entre ${c.firstSeason} e ${c.lastSeason}, avaliámos ${c.cells} momentos (em ${c.cellsSeasons} épocas) em que um clube liderava com ${c.leadPoints} ou mais pontos de vantagem. Ficam de fora dois casos da primeira jornada, causados por um erro nos dados em que a mesma equipa aparece duas vezes na ronda. Nos restantes ${c.cellsClean}, o modelo atribuía em média ${pct(c.modelMeanClean)} ao líder, que acabou campeão em ${pct(c.leadersWonClean)} dos casos. Com os dois casos errados, os números seriam ${pct(c.modelMean)} e ${pct(c.leadersWon)}.`,
+        `A amostra é pequena e repete épocas e líderes. Não sabemos o tamanho exato do desvio nem como corrigi-lo. Nenhuma variante alternativa passou nos testes e o modelo publicado manteve-se. Variantes que os testes não distinguem do atual dariam ao Porto entre ${pct(c.livePortoAltLow)} e ${pct(c.livePortoAltHigh)} na jornada 7 de 2026-27, em vez de ${pct(c.livePorto)}. Não fizemos esta verificação para a despromoção (avaliação interna de ${assessed}).`,
       ]
     : [
-        `We checked what happens to the teams in front. Across the ${c.firstSeason} to ${c.lastSeason} seasons there were ${c.cells} evaluated moments (in ${c.cellsSeasons} seasons) when a team led by ${c.leadPoints} or more points. Two are from matchday one and come from a data error (rounds in which the same team appears twice), so we leave them out. In the other ${c.cellsClean}, the model gave the leader, on average, a ${pct(c.modelMeanClean)} chance of winning the title; the leader won it ${pct(c.leadersWonClean)} of the time. With the two faulty cases, the figures would be ${pct(c.modelMean)} and ${pct(c.leadersWon)}.`,
-        `In other words: the model tends to underrate the leader. The sample is small: ${c.cellsClean} moments, which are not independent (the same season and the same leader count several times), so the effective sample is smaller still and the exact size of the gap is uncertain, but the direction holds. Nor do we know how to fix it yet: none of the alternatives tested passed our checks, so the published model has not changed. Some of those alternatives, which the checks cannot tell apart from the current model, would have given Porto between ${pct(c.livePortoAltLow)} and ${pct(c.livePortoAltHigh)} in the 2026-27 matchday 7 forecast, instead of ${pct(c.livePorto)}.`,
-        `Read the title probabilities as a probably conservative estimate for whoever is in front. Relegation probabilities have not been checked this way. (Internal assessment of ${assessed}.)`,
+        `Between ${c.firstSeason} and ${c.lastSeason}, we checked ${c.cells} moments (across ${c.cellsSeasons} seasons) when a club led by ${c.leadPoints} or more points. Two matchday-one cases are excluded because of a data error that listed the same team twice in the round. In the other ${c.cellsClean}, the model gave the leader ${pct(c.modelMeanClean)} on average and the leader won the title ${pct(c.leadersWonClean)} of the time. Including the two faulty cases, those figures are ${pct(c.modelMean)} and ${pct(c.leadersWon)}.`,
+        `The sample is small and counts the same seasons and leaders several times. We do not know the exact size of the bias or how to fix it. No alternative passed our checks and the published model stayed unchanged. Variants the checks cannot tell apart from the current one would have given Porto ${pct(c.livePortoAltLow)} to ${pct(c.livePortoAltHigh)} after matchday 7 of 2026-27, instead of ${pct(c.livePorto)}. We have not run this check on relegation chances (internal assessment of ${assessed}).`,
       ];
 }
 
@@ -359,15 +366,15 @@ export function disagreementSentence(s: DisagreementSummary, nMatches: number, l
   const num = (v: number, d: number) => formatDecimal(v, locale, d);
   const sig = (v: number, d: number) => formatSigned(v, locale, d);
   const opening = p
-    ? `Em ${formatInteger(s.n_disagree, locale)} dos ${formatInteger(nMatches, locale)} jogos (${num(s.pct_of_matches, 1)}%) o modelo e o mercado apontaram favoritos diferentes. Nesses jogos o favorito do mercado ganhou ${s.market_pick_won} vezes e o do modelo ${s.model_pick_won}, com ${s.neither_won} a acabar num terceiro resultado.`
-    : `In ${formatInteger(s.n_disagree, locale)} of the ${formatInteger(nMatches, locale)} matches (${num(s.pct_of_matches, 1)}%) model and market named different favourites. In those, the market's pick won ${s.market_pick_won} times and the model's ${s.model_pick_won}, with ${s.neither_won} landing on a third result.`;
+    ? `Em ${formatInteger(s.n_disagree, locale)} dos ${formatInteger(nMatches, locale)} jogos (${num(s.pct_of_matches, 1)}%), o modelo e o mercado deram favoritos diferentes. Ganhou o favorito do mercado ${s.market_pick_won} vezes, o do modelo ${s.model_pick_won} e saiu o terceiro resultado em ${s.neither_won}.`
+    : `In ${formatInteger(s.n_disagree, locale)} of the ${formatInteger(nMatches, locale)} matches (${num(s.pct_of_matches, 1)}%), model and market picked different favourites. The market’s pick won ${s.market_pick_won} times, the model’s ${s.model_pick_won}, and the third outcome landed in ${s.neither_won}.`;
   const gap = p
-    ? `A diferença de erro nesse subconjunto é ${sig(s.delta, 4)}, com erro padrão ${num(s.se, 4)} (t = ${tStat(t, locale)}):`
-    : `The error gap on that subset is ${sig(s.delta, 4)}, with a standard error of ${num(s.se, 4)} (t = ${tStat(t, locale)}):`;
+    ? `Nesse subconjunto a diferença é ${sig(s.delta, 4)}, com erro padrão ${num(s.se, 4)} (t = ${tStat(t, locale)}):`
+    : `On that subset the gap is ${sig(s.delta, 4)}, with a standard error of ${num(s.se, 4)} (t = ${tStat(t, locale)}):`;
   const verdict = verdictShort(block, locale);
   const scope = p
-    ? `É um subconjunto de ${formatInteger(s.n_disagree, locale)} jogos, escolhido pelas previsões e não pelos resultados; a resposta principal é a do conjunto, acima.`
-    : `It is a subset of ${formatInteger(s.n_disagree, locale)} matches, picked by the predictions rather than the results; the main answer is the whole sample's, above.`;
+    ? `São apenas ${formatInteger(s.n_disagree, locale)} jogos. A referência principal continua a ser a amostra completa acima.`
+    : `That is only ${formatInteger(s.n_disagree, locale)} matches. The full sample above remains the main result.`;
   return `${opening} ${gap} ${verdict}. ${scope}`;
 }
 
@@ -378,8 +385,8 @@ export function disagreementSentence(s: DisagreementSummary, nMatches: number, l
  */
 export function selectionCaveat(currentSeason: string, locale: string): string {
   return pt(locale)
-    ? `O modelo atual foi escolhido entre variantes testadas nestas mesmas épocas; por isso esta avaliação não é independente dessa escolha e tende a favorecê-lo (pesa sobretudo nos dois empates técnicos, não na diferença do conjunto). A primeira avaliação limpa será a da época ${currentSeason}, cujas previsões ainda não estão avaliadas aqui.`
-    : `The current model was picked among variants backtested on these same seasons, so this evaluation is not independent of that choice and tends to favour it (this matters mostly for the two statistical ties, not the overall gap). The first clean test will be the ${currentSeason} season, whose forecasts are not yet scored here.`;
+    ? `O modelo atual foi escolhido entre variantes testadas nestas mesmas épocas, o que tende a favorecê-lo, sobretudo onde fica empatado com o mercado. O primeiro teste em jogos novos será a época ${currentSeason}, ainda fora desta avaliação.`
+    : `The current model was chosen among variants tested on these same seasons, which tends to favour it, especially where it ties with the market. The first test on unseen matches will be ${currentSeason}, which is not scored here yet.`;
 }
 
 /**
@@ -402,13 +409,8 @@ export function leadVerdictSentence(sc: ScorecardForCopy, locale: string): strin
     else groups.push({ names: [part.name], verdict: part.verdict });
   }
   const and = p ? ' e ' : ' and ';
-  const text = groups.map(g => `${g.names.join(and)}, ${g.verdict}`).join('; ');
+  const joinNames = (names: string[]) =>
+    names.length <= 1 ? names[0] : `${names.slice(0, -1).join(', ')}${and}${names[names.length - 1]}`;
+  const text = groups.map(g => `${joinNames(g.names)}, ${g.verdict}`).join('; ');
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
-}
-
-/** The reading rule alone, for the explainer under the chart (MR2-18). */
-export function readingRule(locale: string): string {
-  return pt(locale)
-    ? `Uma nota sobre incerteza, porque aqui ela decide tudo: lemos uma diferença como real só quando passa de ${ruleWords(locale)} o seu erro padrão; abaixo disso, é um empate técnico.`
-    : `A note on uncertainty, because here it decides everything: we read a gap as real only when it is more than ${ruleWords(locale)} its standard error; below that, it is a statistical tie.`;
 }

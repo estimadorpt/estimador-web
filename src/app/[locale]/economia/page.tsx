@@ -44,15 +44,23 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale });
+  const pt = locale === 'pt';
   // While the section is in preparation (src/lib/config/economy-status.json)
   // the page stays online as an explainer but out of search, with a title and
   // description that promise only what it shows.
   return createPageMetadata({
     locale,
     path: '/economia',
-    title: t(ECONOMY_PUBLISHED ? "meta.economicsTitle" : "meta.economicsPreparingTitle"),
-    description: t(ECONOMY_PUBLISHED ? "meta.economicsDescription" : "meta.economicsPreparingDescription"),
+    title: ECONOMY_PUBLISHED
+      ? (pt ? 'Economia portuguesa' : 'Portuguese economy')
+      : (pt ? 'Economia em preparação' : 'Economy in preparation'),
+    description: ECONOMY_PUBLISHED
+      ? (pt
+        ? 'Leitura atual da economia portuguesa, com atividade, emprego, risco de recessão e estimativa preliminar do PIB.'
+        : 'Current reading of Portugal’s economy, with activity, jobs, recession risk and a preliminary GDP estimate.')
+      : (pt
+        ? 'Esta secção ainda não publica números. Ficam três notas curtas sobre como ler inflação, desemprego e PIB em Portugal.'
+        : 'This section does not publish figures yet. Here are three short notes on how to read inflation, unemployment and GDP in Portugal.'),
     index: ECONOMY_PUBLISHED,
   });
 }
@@ -284,7 +292,7 @@ export default async function EconomiaPage({
             conclusion and the question-led paths above. The health score is
             not visually promoted above the facts it summarises. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* 1 · health score */}
+          {/* 1, health score */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.health_score) ? (
               <HealthScoreTile data={tiles.health_score} locale={locale} />
@@ -297,7 +305,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 2 · pulse (anchored) */}
+          {/* 2, pulse (anchored) */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.pulse) ? (
               <PulseTile data={tiles.pulse} locale={locale} asOf={data.as_of ?? data.vintage_date} />
@@ -310,7 +318,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 3 · annual outlook — the editorial centerpiece */}
+          {/* 3, annual outlook — the editorial centerpiece */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.annual_outlook) ? (
               <AnnualOutlookTile data={tiles.annual_outlook} locale={locale} />
@@ -323,7 +331,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 4 · contributions */}
+          {/* 4, contributions */}
           <div>
             {isTileAvailable(tiles.contributions) ? (
               <ContributionsTile data={tiles.contributions} locale={locale} />
@@ -336,7 +344,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 5 · labour market */}
+          {/* 5, labour market */}
           <div>
             {isTileAvailable(tiles.labour) ? (
               <LabourTile data={tiles.labour} locale={locale} />
@@ -349,7 +357,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 5b · inflation (PR-1 gated official-data tracker) */}
+          {/* 5b, inflation (PR-1 gated official-data tracker) */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.inflation) ? (
               <InflationTile data={tiles.inflation} locale={locale} />
@@ -362,7 +370,7 @@ export default async function EconomiaPage({
             ) : null}
           </div>
 
-          {/* 6 · recession */}
+          {/* 6, recession */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.recession) ? (
               <RecessionTile data={tiles.recession} locale={locale} />
@@ -375,7 +383,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 7 · growth at risk */}
+          {/* 7, growth at risk */}
           <div className="lg:col-span-2">
             {isTileAvailable(tiles.growth_at_risk) ? (
               <GrowthAtRiskTile data={tiles.growth_at_risk} locale={locale} />
@@ -388,7 +396,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 8 · official quarterly (demoted) */}
+          {/* 8, official quarterly (demoted) */}
           <div>
             {isTileAvailable(tiles.official_quarterly) ? (
               <OfficialQuarterlyTile data={tiles.official_quarterly} locale={locale} />
@@ -401,7 +409,7 @@ export default async function EconomiaPage({
             )}
           </div>
 
-          {/* 9 · track record */}
+          {/* 9, track record */}
           <div>
             {isTileAvailable(tiles.track_record) ? (
               <TrackRecordTile data={tiles.track_record} locale={locale} />
@@ -421,11 +429,11 @@ export default async function EconomiaPage({
         {/* The way to the method comes after the useful data, never above it:
             a ruled block, a statement and one action (no tinted band). */}
         <section aria-labelledby="economy-method" className="mt-4 border-t border-ink pt-3">
-          <h2 id="economy-method" className="text-2xl">{locale === "pt" ? "O que estes números querem dizer" : "What these numbers mean"}</h2>
+          <h2 id="economy-method" className="text-2xl">{locale === "pt" ? "Fontes e metodologia" : "Sources and methodology"}</h2>
           <p className="mt-2 max-w-xl text-base leading-relaxed text-ink">
             {locale === "pt"
-              ? "De onde vêm os dados, o que é oficial e o que é estimativa nossa, e porque é que cada painel diz a data a que se refere."
-              : "Where the data comes from, what is official and what is our estimate, and why every panel says the date it refers to."}
+              ? "A metodologia indica as fontes oficiais, o que é estimativa nossa e a data a que cada painel se refere."
+              : "The methodology lists the official sources, what is our estimate and the date each panel refers to."}
           </p>
           <div className="mt-3"><Action href="/economia/metodologia" locale={locale} variant="text" arrow>{locale === "pt" ? "Ler a metodologia" : "Read the methodology"}</Action></div>
         </section>

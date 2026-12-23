@@ -23,8 +23,8 @@ const LAYER_RECIPE: Record<string, PortraitRecipe> = {
 };
 
 const fitted = (pt: string, en: string, tablePt: string, tableEn: string): Record<Locale, string> => ({
-  pt: `${pt} ${tablePt} entra no ajuste, freguesia a freguesia.`,
-  en: `${en} ${tableEn} is in the fit, parish by parish.`,
+  pt: `${pt} ${tablePt} entra no ajuste em cada freguesia.`,
+  en: `${en} ${tableEn} is included in the parish fit.`,
 });
 
 /**
@@ -38,7 +38,7 @@ const fitted = (pt: string, en: string, tablePt: string, tableEn: string): Recor
  */
 const FIELDS: FieldRow[] = [
   { field: 'age_5y', column: 'age_5y (D)', kind: 'grouped', rule: { pt: 'Grupo de 5 anos da idade gerada. A tabela do INE por sexo e grupo de 5 anos entra no ajuste.', en: 'Five-year band of the generated age. INE’s sex × five-year-age table is in the fit.' } },
-  { field: 'age_story_band', column: null, kind: 'grouped', rule: { pt: 'Menos de 45, 45 a 64, 65 ou mais, a partir da idade (age): cada faixa junta grupos de 5 anos inteiros, e a tabela por grupo de 5 anos entra no ajuste.', en: 'Under 45, 45 to 64, 65 or over, from age: each band joins whole five-year groups, and the five-year table is in the fit.' } },
+  { field: 'age_story_band', column: null, kind: 'grouped', rule: { pt: 'Menos de 45, 45 a 64 e 65 ou mais anos, calculado a partir de age. Cada faixa junta grupos de 5 anos inteiros, e a tabela por grupo de 5 anos entra no ajuste.', en: 'Under 45, 45 to 64 and 65 or over, computed from age. Each band joins whole five-year groups, and the five-year table is in the fit.' } },
   { field: 'education_level_coarse5', column: 'education_level_coarse5 (D)', kind: 'grouped', rule: { pt: 'Cinco níveis a partir do código de escolaridade gerado (11 níveis). A tabela de escolaridade entra no ajuste.', en: 'Five levels from the generated education code (11 levels). The education table is in the fit.' } },
   { field: 'employment_status_coarse3', column: 'employment_status_coarse3 (D)', kind: 'grouped', rule: { pt: 'Empregado, desempregado ou inativo, a partir do código gerado (7 categorias). A condição perante o trabalho entra no ajuste.', en: 'Employed, unemployed or inactive, from the generated code (7 categories). Labour-force status is in the fit.' } },
   { field: 'employment_status_code', column: 'employment_status_code (G)', kind: 'fitted', rule: { pt: 'A condição perante o trabalho gerada, em 7 categorias; as perguntas sobre o trabalho contam os empregados (código 11). A condição perante o trabalho entra no ajuste.', en: 'The generated labour-force status, in 7 categories; the questions on work count the employed (code 11). Labour-force status is in the fit.' } },
@@ -60,14 +60,14 @@ const FIELDS: FieldRow[] = [
   { field: 'living_alone', column: null, kind: 'derived', rule: { pt: '«Sim» quando o agregado da pessoa tem uma só pessoa (hh_size = 1). Nenhuma tabela do ajuste o verifica.', en: '“Yes” when the person’s household has one person (hh_size = 1). No table in the fit checks it.' } },
   { field: 'multigenerational', column: null, kind: 'derived', rule: { pt: '«Sim» quando o agregado tem pelo menos uma pessoa com menos de 15 anos (age < 15) e outra com 65 ou mais (age ≥ 65). Nenhuma tabela do ajuste o verifica.', en: '“Yes” when the household has at least one person under 15 (age < 15) and another aged 65 or over (age ≥ 65). No table in the fit checks it.' } },
   // Line B's income layer: its own file, its own filter (adults only).
-  { field: 'adult_18_plus', column: null, kind: 'derived', rule: { pt: '«Sim» para quem tem 18 ou mais anos (age ≥ 18): a pergunta sobre o rendimento conta só os adultos.', en: '“Yes” for people aged 18 or over (age ≥ 18): the income question counts adults only.' } },
+  { field: 'adult_18_plus', column: null, kind: 'derived', rule: { pt: '«Sim» para quem tem 18 ou mais anos (age ≥ 18). A pergunta sobre o rendimento conta apenas adultos.', en: '“Yes” for people aged 18 or over (age ≥ 18). The income question counts adults only.' } },
   { field: 'income_band', column: 'income_band', kind: 'modelled', rule: { pt: `Coluna do ficheiro do rendimento. Atribuído a cada pessoa por um modelo; ${MODELLED_ANCHOR.income?.pt}. A página mostra a média de cinco sorteios.`, en: `A column of the income file. Assigned to each person by a model; ${MODELLED_ANCHOR.income?.en}. The page shows the mean of five draws.` } },
   ...Object.entries(LAYER_RECIPE).map(([field, recipe]): FieldRow => {
     const tilted = RECIPE_PROVENANCE[recipe] === 'tilted';
     const file = { pt: 'Coluna do ficheiro dos factos dos Censos.', en: 'A column of the census facts file.' };
-    const draws = { pt: 'O ficheiro traz um sorteio por pessoa; a página mostra a média de cinco.', en: 'The file holds one draw per person; the page shows the mean of five.' };
+    const draws = { pt: 'O ficheiro traz um sorteio por pessoa e a página mostra a média de cinco.', en: 'The file holds one draw per person and the page shows the mean of five.' };
     const how = tilted
-      ? { pt: `Atribuído a cada pessoa por um modelo da amostra de microdados dos Censos 2021 e ajustado, freguesia a freguesia, ${RECIPE_TABLE[recipe]?.pt ?? 'ao quadro do INE'}.`, en: `Drawn for each person by a model of the 2021 Census public-use sample and tilted, parish by parish, to ${RECIPE_TABLE[recipe]?.en ?? 'INE’s table'}.` }
+      ? { pt: `Atribuído a cada pessoa por um modelo da amostra pública dos Censos 2021 e ajustado em cada freguesia ${RECIPE_TABLE[recipe]?.pt ?? 'ao quadro do INE'}.`, en: `Drawn for each person by a model of the 2021 Census public-use sample and tilted per parish to ${RECIPE_TABLE[recipe]?.en ?? 'INE’s table'}.` }
       : { pt: `Atribuído a cada pessoa por um modelo; ${MODELLED_ANCHOR[recipe]?.pt ?? 'nenhum quadro de freguesia o fixa'}.`, en: `Assigned to each person by a model; ${MODELLED_ANCHOR[recipe]?.en ?? 'no parish table fixes it'}.` };
     return { field, column: field, kind: tilted ? 'tilted' : 'modelled', rule: { pt: `${file.pt} ${how.pt} ${draws.pt}`, en: `${file.en} ${how.en} ${draws.en}` } };
   }),
@@ -94,11 +94,11 @@ export function fieldRows(meta: Pick<PopulationMeta, 'recipes' | 'recipe_order'>
 export const FIELD_ROWS_KNOWN = FIELDS.map(row => row.field);
 
 export const KIND_LABEL: Record<Kind, Record<Locale, string>> = {
-  fitted: { pt: 'Gerado, com a sua tabela no ajuste', en: 'Generated, its table in the fit' },
-  grouped: { pt: 'Agrupamento de um campo ajustado', en: 'Grouping of a fitted field' },
-  derived: { pt: 'Derivado, fora do ajuste', en: 'Derived, outside the fit' },
+  fitted: { pt: 'Gerado e ajustado a uma tabela do INE', en: 'Generated and fitted to an INE table' },
+  grouped: { pt: 'Agrupamento de coluna ajustada', en: 'Grouping of a fitted column' },
+  derived: { pt: 'Derivado fora do ajuste', en: 'Derived outside the fit' },
   flag: { pt: 'Indicador', en: 'Flag' },
-  tilted: { pt: 'Facto dos Censos, ajustado à freguesia', en: 'Census fact, tilted to the parish' },
+  tilted: { pt: 'Facto dos Censos ajustado à freguesia', en: 'Census fact adjusted to the parish' },
   modelled: { pt: 'Modelado', en: 'Modelled' },
 };
 

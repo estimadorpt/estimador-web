@@ -173,7 +173,7 @@ export function CoalitionDotPlot({
           .replaceAll("{count}", formatElectionNumber(simulations.total, locale))}
       </p>
       <ChartTable
-        caption={tableCaption ?? `${projectedSeatsLabel} · ${pt ? "por bloco" : "by bloc"}`}
+        caption={tableCaption ?? `${projectedSeatsLabel}, ${pt ? "por bloco" : "by bloc"}`}
         columns={[pt ? "Bloco" : "Bloc", "P5", "P25", pt ? "Mediana" : "Median", "P75", "P95", pt ? "Prob. de maioria" : "Majority odds"]}
         rows={simulations.blocs.map(b => [labels[b.key] ?? b.key, b.summary.p5, b.summary.p25, b.summary.median, b.summary.p75, b.summary.p95, formatElectionProbability(b.majority, locale)])}
       />

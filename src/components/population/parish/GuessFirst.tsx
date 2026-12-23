@@ -12,11 +12,11 @@ import { distanceSentence, publishedPoints, revealSentence } from './guess-revea
 const PROMPT: Record<'elders_alone' | 'multigenerational', { pt: (where: string) => string; en: (where: string) => string }> = {
   elders_alone: {
     pt: where => `Em cada 100 pessoas com 65 ou mais anos em agregados privados ${where}, quantas vivem sozinhas?`,
-    en: where => `Out of every 100 people aged 65 or over in private households ${where}, how many live alone?`,
+    en: where => `Out of 100 people aged 65 or over in private households ${where}, how many live alone?`,
   },
   multigenerational: {
     pt: where => `Em cada 100 agregados privados ${where}, quantos juntam uma criança e uma pessoa com 65 ou mais anos?`,
-    en: where => `Out of every 100 private households ${where}, how many bring together a child and someone aged 65 or over?`,
+    en: where => `Out of 100 private households ${where}, how many have both a child and someone aged 65 or over?`,
   },
 };
 
@@ -147,29 +147,29 @@ export function GuessFirstCard(props: ResponseCardProps & { where: string; initi
 function copy(locale: Locale) {
   return locale === 'pt'
     ? {
-      kicker: 'Adivinha antes de ver',
+      kicker: 'Adivinha primeiro',
       reveal: 'Ver o valor',
-      skip: 'Mostrar sem adivinhar',
+      skip: 'Ver sem adivinhar',
       yours: 'O teu palpite',
       published: 'Valor publicado',
       people: 'pessoas',
       households: 'agregados',
-      hint: 'Move o cursor para dares o teu palpite; depois, «Ver o valor».',
-      noGuessYet: 'Ainda sem palpite',
-      preview: (value: number, unit: string) => `O teu palpite: ${value} em cada 100 ${unit}.`,
+      hint: 'Move o cursor e carrega em «Ver o valor».',
+      noGuessYet: 'Sem palpite',
+      preview: (value: number, unit: string) => `${value} em cada 100 ${unit}.`,
       valueText: (value: number, unit: string) => `${value} em cada 100 ${unit}`,
     }
     : {
-      kicker: 'Guess before you look',
+      kicker: 'Guess first',
       reveal: 'Show the value',
       skip: 'Show without guessing',
       yours: 'Your guess',
       published: 'Published value',
       people: 'people',
       households: 'households',
-      hint: 'Move the slider to make your guess, then “Show the value”.',
+      hint: 'Move the slider, then choose “Show the value”.',
       noGuessYet: 'No guess yet',
-      preview: (value: number, unit: string) => `Your guess: ${value} in every 100 ${unit}.`,
-      valueText: (value: number, unit: string) => `${value} in every 100 ${unit}`,
+      preview: (value: number, unit: string) => `${value} in 100 ${unit}.`,
+      valueText: (value: number, unit: string) => `${value} in 100 ${unit}`,
     };
 }

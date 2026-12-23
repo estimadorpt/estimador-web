@@ -37,7 +37,7 @@ describe('nowcastOverview', () => {
     expect(o.prevMonth).toBe('maio de 2025');
     expect(o.emigrationNote).toContain('como em 2024 e 2025');
     expect(o.title.length).toBeGreaterThan(0);
-    expect(o.lede).toContain('o PS elegeria cerca de 80 deputados');
+    expect(o.lede).toContain('cerca de 80 deputados ao PS');
   });
 
   it('falls back to the last election when there are no polls', () => {
@@ -54,11 +54,11 @@ describe('governSums', () => {
   });
 
   it('names in the heading exactly the groups whose row reaches 116', () => {
-    expect(governSums(seats(60, 10), groups, 'pt').title).toBe('Sem o Chega, só um acordo entre PS e AD teria maioria');
+    expect(governSums(seats(60, 10), groups, 'pt').title).toBe('Sem o Chega, só PS e AD teriam maioria');
     // AD and IL at 116 on the printed seats: the row says "maioria", so the heading names them too.
     expect(governSums(seats(105, 11), groups, 'pt').title).toBe('Sem o Chega, haveria maioria com AD e IL ou com PS e AD');
     // One seat short: the row says "faltam 1", and the heading leaves them out.
-    expect(governSums(seats(104, 11), groups, 'en').title).toBe('Without Chega, only a deal between PS and AD would have a majority');
-    expect(governSums([{ party: 'PS', seats: 50 }, { party: 'AD', seats: 50 }], groups, 'pt').title).toBe('Sem o Chega, nenhuma combinação alcança os 116 deputados');
+    expect(governSums(seats(104, 11), groups, 'en').title).toBe('Without Chega, only PS and AD would have a majority');
+    expect(governSums([{ party: 'PS', seats: 50 }, { party: 'AD', seats: 50 }], groups, 'pt').title).toBe('Sem o Chega, nenhuma soma chega aos 116 deputados');
   });
 });

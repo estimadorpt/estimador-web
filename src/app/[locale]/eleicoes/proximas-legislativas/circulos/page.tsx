@@ -23,10 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: PATH,
-    title: pt ? 'Próximas legislativas: círculo a círculo' : 'Next parliamentary election: district by district',
+    title: pt ? 'Próximas legislativas por círculo' : 'Next parliamentary election by district',
     description: pt
-      ? 'Quem vai à frente em cada um dos 20 círculos do território, o que muda desde as últimas eleições e onde há deputados em aberto.'
-      : 'Who is ahead in each of the 20 home districts, what changes since the last election and where seats are open.',
+      ? 'Quem lidera nos votos em cada um dos 20 círculos do território, o que muda face a 2025 e onde há deputados em aberto.'
+      : 'Who leads in votes in each of the 20 home districts, what changes against 2025 and where seats remain open.',
   });
 }
 
@@ -53,11 +53,13 @@ export default async function NowcastDistrictsPage({ params }: { params: Promise
   const ranked = [...ahead.entries()].sort((a, b) => b[1] - a[1]);
   const list = (items: string[], and: string) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1)}`);
   const aheadLine = pt
-    ? `${list(ranked.map(([p, n], i) => (i === 0 ? `${Art(p)} vai à frente nos votos em ${n} ${n === 1 ? 'círculo' : 'círculos'}` : `${art(p)} em ${n}`)), 'e')}.`
-    : `${list(ranked.map(([p, n], i) => (i === 0 ? `${partyName(p)} is ahead in votes in ${n} ${n === 1 ? 'district' : 'districts'}` : `${partyName(p)} in ${n}`)), 'and')}.`;
-  const openLine = pt
-    ? `Em ${inPlay} dos ${rows.length} há pelo menos um deputado em aberto.`
-    : `In ${inPlay} of the ${rows.length} at least one seat is open.`;
+    ? `${list(ranked.map(([p, n], i) => (i === 0 ? `${Art(p)} lidera nos votos em ${n} ${n === 1 ? 'círculo' : 'círculos'}` : `${art(p)} em ${n}`)), 'e')}.`
+    : `${list(ranked.map(([p, n], i) => (i === 0 ? `${partyName(p)} leads in votes in ${n} ${n === 1 ? 'district' : 'districts'}` : `${partyName(p)} in ${n}`)), 'and')}.`;
+  const openLine = inPlay === 0
+    ? (pt ? 'Nenhum círculo tem deputados em aberto.' : 'No district has an open seat.')
+    : inPlay === 1
+      ? (pt ? `Em 1 dos ${rows.length} círculos há pelo menos um deputado em aberto.` : `One of the ${rows.length} districts has at least one open seat.`)
+      : (pt ? `Em ${inPlay} dos ${rows.length} círculos há pelo menos um deputado em aberto.` : `${inPlay} of the ${rows.length} districts have at least one open seat.`);
 
   return (
     <div className="min-h-screen bg-paper">
@@ -70,17 +72,17 @@ export default async function NowcastDistrictsPage({ params }: { params: Promise
           eyebrow={pt ? 'Próximas legislativas' : 'Next parliamentary election'}
           title={districtsTitle(rows, loc)}
           lede={`${aheadLine} ${openLine}`}
-          meta={<span>{pt ? `Estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}` : `Estimate of ${shortDate(run.as_of)}, with polls up to ${shortDate(run.last_poll)}`}</span>}
+          meta={<span>{pt ? `Estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}. Sem eleições marcadas.` : `Model estimate of ${shortDate(run.as_of)}, with polls to ${shortDate(run.last_poll)}. No election called.`}</span>}
         />
         <div className="mx-auto max-w-7xl px-4 py-6">
           <section aria-label={pt ? 'Círculo a círculo' : 'District by district'} className="max-w-5xl">
             <DistrictTable rows={rows} locale={locale} sinceYear={prevYear} />
             <p className="mt-3 max-w-[78ch] text-[13.5px] leading-5 text-graphite">
               {pt
-                ? `O mais provável é o resultado mais frequente em cada círculo, comparado com ${prevYear}; nos maiores há outros quase tão frequentes, por isso a soma dos círculos não dá a estimativa nacional. Em aberto: as hipóteses de cada partido eleger pelo menos mais um deputado, ou menos um, do que o seu número mais provável.`
-                : `Most likely is the most frequent result in each district, against ${prevYear}; in the largest ones others are almost as frequent, so the districts do not add up to the national estimate. Open: each party's chance of winning at least one seat more, or one fewer, than its own most likely number.`}
+                ? `O resultado mais provável é o mais frequente em cada círculo face a ${prevYear}. Nos maiores há outros quase tão frequentes, pelo que os círculos não somam o total nacional. Em aberto indica a probabilidade de cada partido eleger pelo menos mais um deputado, ou menos um, do que o seu valor mais provável.`
+                : `Most likely is each district’s most frequent outcome against ${prevYear}. In larger districts other outcomes are almost as frequent, so the rows do not add up to the national estimate. Open shows each party’s chance of winning at least one seat more or fewer than its own most likely count.`}
             </p>
-            <NowcastSource polls={file.polls.length} from={longDate(firstPoll?.fieldwork_end ?? previous.date)} to={longDate(run.last_poll)} locale={locale} note={pt ? 'Sem os 4 deputados da emigração.' : 'Without the 4 emigration seats.'} />
+            <NowcastSource polls={file.polls.length} from={longDate(firstPoll?.fieldwork_end ?? previous.date)} to={longDate(run.last_poll)} locale={locale} note={pt ? 'Sem os 4 deputados da emigração.' : 'Excludes the 4 emigration seats.'} />
           </section>
         </div>
       </main>

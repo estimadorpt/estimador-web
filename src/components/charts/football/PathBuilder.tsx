@@ -141,14 +141,14 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
   };
   const marked = decisive.swings.filter((_, i) => decisive.indices.has(i));
   const others = decisive.swings.filter((_, i) => !decisive.indices.has(i));
-  const inFrame = pt ? `${frame === "title" ? "no título" : "na despromoção"} ${teamWithArticle(team, "de")}` : `${teamDisplayName(team)}'s ${frameWord} chance`;
+  const inFrame = pt ? `${frame === "title" ? "nas hipóteses de título" : "no risco de despromoção"} ${teamWithArticle(team, "de")}` : `${teamDisplayName(team)}’s ${frameWord} chance`;
   const decisiveSentence = marked.length > 0
     ? pt
-      ? `Marcados como decisivos: ${marked.length === 1 ? "o jogo" : `os ${marked.length} jogos`} em que ganhar ou perder mexe mais ${inFrame}, ${span(marked)} pontos percentuais entre um resultado e o outro; cada um dos outros mexe ${span(others)}.`
-      : `Marked as decisive: the ${marked.length === 1 ? "game" : `${marked.length} games`} where winning or losing moves ${inFrame} most, ${span(marked)} percentage points between one result and the other; each of the others moves it ${span(others)}.`
+      ? `${marked.length === 1 ? "O jogo decisivo mexe" : `Os ${marked.length} jogos decisivos mexem`} ${span(marked)} pp ${inFrame} entre ganhar e perder. Os outros mexem ${span(others)} pp.`
+      : `${marked.length === 1 ? "The decisive match swings" : `The ${marked.length} decisive matches swing`} ${inFrame} by ${span(marked)} pp between win and loss. The rest move it ${span(others)} pp.`
     : pt
-      ? `Nenhum jogo se destaca: entre ganhar e perder, cada jogo que falta mexe ${span(decisive.swings)} pontos percentuais ${inFrame}.`
-      : `No game stands out: between winning and losing, each game left moves ${inFrame} by ${span(decisive.swings)} percentage points.`;
+      ? `Nenhum jogo se destaca. Cada um mexe ${span(decisive.swings)} pp ${inFrame} entre ganhar e perder.`
+      : `No single game stands out. Each moves ${inFrame} by ${span(decisive.swings)} pp between win and loss.`;
 
   const row = (m: CriticalPathMatch, pos: number) => {
     const sel = selections[pos];
@@ -235,8 +235,8 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
         <p className="mb-2 max-w-3xl text-sm leading-relaxed text-ink">{decisiveSentence}</p>
         <p className="mb-4 max-w-3xl text-xs leading-relaxed text-stone-500">
           {pt
-            ? `Com uma escolha, o número é a probabilidade condicional tirada das ${formatInteger(nSims, locale)} simulações. Com várias, as escolhas combinam-se como se fossem independentes entre si, uma aproximação: o ficheiro publicado não guarda a combinação de vários resultados.`
-            : `With one pick, the number is the conditional probability read from the ${formatInteger(nSims, locale)} simulations. With several, the picks are combined as if independent of one another, an approximation: the published file does not hold combinations of results.`}
+            ? `Com uma escolha, o número vem das ${formatInteger(nSims, locale)} simulações. Com várias é aproximado, porque o efeito de cada jogo é somado como se os outros não contassem.`
+            : `With one pick, the figure comes straight from the ${formatInteger(nSims, locale)} simulations. With several it is approximate, as each match’s effect is added as if the others did not matter.`}
         </p>
 
         {/* Column heads, wide screens only (on phones each row names its own parts). */}
@@ -244,7 +244,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           <span className="text-center">{pt ? "Jorn." : "MD"}</span>
           <span>{pt ? "Adversário" : "Opponent"}</span>
           <span className="w-[11.25rem] text-center">{pt ? "Resultado" : "Result"}</span>
-          <span className="text-right">{pt ? `${FrameWord}, se escolheres` : `${FrameWord}, if picked`}</span>
+          <span className="text-right">{FrameWord}</span>
         </div>
 
         <ol className="divide-y divide-line">
@@ -255,8 +255,8 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           <Disclosure
             className="mt-1 border-t border-rule"
             summary={pt
-              ? `Os outros ${restIdx.length} jogos, até à jornada ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} ${nRestPicked === 1 ? "escolhido" : "escolhidos"})` : ""}`
-              : `The other ${restIdx.length} games, to matchday ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} picked)` : ""}`}
+              ? `Mais ${restIdx.length} jogos até à jornada ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} ${nRestPicked === 1 ? "escolhido" : "escolhidos"})` : ""}`
+              : `${restIdx.length} more games to matchday ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} picked)` : ""}`}
           >
             <ol className="divide-y divide-line">
               {restIdx.map((_, k) => row(ordered[firstIdx.length + k], firstIdx.length + k))}
@@ -270,7 +270,9 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
       <div data-scenario-bar className="mt-4 border-t border-ink bg-paper pt-3 pb-4 lg:sticky lg:top-24 lg:mt-0">
         <div aria-live="polite">
           <p className="text-[12px] font-semibold text-graphite">
-            {hasSelections ? `${pt ? "O teu cenário" : "Your scenario"} · ${frameWord}` : `${FrameWord} · ${nowWord}`}
+            {hasSelections
+              ? pt ? `${FrameWord} no teu cenário` : `${FrameWord} in your scenario`
+              : `${FrameWord} ${nowWord}`}
           </p>
           <p className="flex items-baseline gap-1.5">
             <span className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatPercent(finalShown, locale)}</span>
@@ -284,11 +286,11 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           <p className="text-xs text-stone-600">
             {hasSelections
               ? pt
-                ? `${formatInteger(pickedPoints(selections), locale)} pontos das tuas escolhas (${nPicked} de ${ordered.length} jogos) · pontos esperados nesses jogos: ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)}`
-                : `${formatInteger(pickedPoints(selections), locale)} points from your picks (${nPicked} of ${ordered.length} games) · expected points in those games: ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)}`
+                ? `${formatInteger(pickedPoints(selections), locale)} pts em ${nPicked} de ${ordered.length} jogos (o modelo espera ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)} pts).`
+                : `${formatInteger(pickedPoints(selections), locale)} pts from ${nPicked} of ${ordered.length} games (the model expects ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)} pts).`
               : pt
-                ? "Escolhe ganhar (V), empatar (E) ou perder (D) num jogo para ver o que muda."
-                : "Pick win (W), draw (D) or lose (L) in a game to see what changes."}
+                ? "Escolhe V (vitória), E (empate) ou D (derrota) num jogo."
+                : "Pick W (win), D (draw) or L (loss) in any match."}
           </p>
         </div>
         <button

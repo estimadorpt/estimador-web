@@ -18,58 +18,58 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
   const num = (v: number, digits = 2) => v.toLocaleString(pt ? 'pt-PT' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const months = pt
     ? [
-      { label: '1.º mês', note: 'Dois modelos combinados.' },
-      { label: '2.º mês', note: 'Os mesmos, com o sentimento económico. Foi o melhor de 19 candidatos, e isso conta: não é significativo a 5%.' },
-      { label: '3.º mês', note: 'Não é significativo a 5%. Sem o ressalto de 2021, fica por 0,9.' },
+      { label: '1.º mês', note: 'Combinação de dois modelos.' },
+      { label: '2.º mês', note: 'Os mesmos dois mais um indicador do sentimento económico escolhido entre 19. Corrigido para essa escolha, o ganho não é significativo a 5%.' },
+      { label: '3.º mês', note: 'O ganho não é significativo a 5%. Sem o ressalto de 2021, ficaria perto de 0,9.' },
     ]
     : [
       { label: 'Month 1', note: 'Two models combined.' },
-      { label: 'Month 2', note: 'The same two, with economic sentiment. It was the best of 19 candidates, and that counts: it is not significant at 5%.' },
-      { label: 'Month 3', note: 'Not significant at 5%. Without the 2021 rebound, it is about 0.9.' },
+      { label: 'Month 2', note: 'The same two models plus an economic sentiment indicator picked from 19. Adjusted for that choice, the gain is not significant at 5%.' },
+      { label: 'Month 3', note: 'Not significant at 5%. Without the 2021 rebound, it would sit near 0.9.' },
     ];
   const labels = pt
     ? [
-      { name: 'Dado oficial', whose: 'Do INE, do Eurostat, do Banco de Portugal ou do IEFP', text: 'Copiado tal e qual, com a sua data.' },
-      { name: 'Leitura', whose: 'Nossa, sobre dados já publicados', text: 'Um resumo do presente. Não prevê nada.' },
-      { name: 'Estimativa indicativa', whose: 'De um modelo', text: 'Um valor que ainda não saiu. O que conta é o do INE.' },
-      { name: 'Previsão', whose: 'De um modelo, sobre o futuro', text: 'Sempre com o intervalo à vista, nunca só um número.' },
+      { name: 'Dado oficial', whose: 'Do INE, Eurostat, Banco de Portugal ou IEFP', text: 'O número divulgado, com a data a que se refere.' },
+      { name: 'Leitura', whose: 'Nossa, com base em dados oficiais já publicados', text: 'Um retrato do momento, como o risco atual de recessão.' },
+      { name: 'Estimativa indicativa', whose: 'De um modelo', text: 'Um número que ainda não saiu, como o PIB do trimestre em curso.' },
+      { name: 'Previsão', whose: 'De um modelo, sobre o futuro', text: 'Publicada com o seu intervalo.' },
     ]
     : [
-      { name: 'Official figure', whose: 'INE’s, Eurostat’s, Banco de Portugal’s or IEFP’s', text: 'Copied as it stands, with its date.' },
-      { name: 'Reading', whose: 'Ours, from figures already published', text: 'A summary of the present. It forecasts nothing.' },
-      { name: 'Indicative estimate', whose: 'A model’s', text: 'A value not out yet. The one that counts is INE’s.' },
-      { name: 'Forecast', whose: 'A model’s, about the future', text: 'Always with its range in view, never a number alone.' },
+      { name: 'Official data', whose: 'From INE, Eurostat, Banco de Portugal or IEFP', text: 'The published figure, with its reference date.' },
+      { name: 'Reading', whose: 'Ours, built from published official figures', text: 'A snapshot of the present, such as current recession risk.' },
+      { name: 'Indicative estimate', whose: 'From a model', text: 'A figure not yet out, such as this quarter’s GDP.' },
+      { name: 'Forecast', whose: 'From a model, looking ahead', text: 'Published with its range.' },
     ];
 
   return (
     <>
       <EconomyStory errors={RELATIVE_ERROR.map(e => Math.round(e * 100))} locale={locale}>
-        <Beat id={pt ? 'as-series' : 'the-series'} title={pt ? 'Muitos sinais, cada um a seu tempo' : 'Many signals, each on its own clock'}>
+        <Beat id={pt ? 'as-series' : 'the-series'} title={pt ? 'O que já se sabe antes do PIB' : 'What comes out before GDP'}>
           <p>{pt
-            ? 'O PIB de um trimestre só sai um mês depois de ele acabar. Até lá, há sinais: uns saem todos os dias, outros todos os meses. O protótipo juntava cerca de 210.'
-            : 'A quarter’s GDP comes out only a month after it ends. Until then there are signals: some come daily, others monthly. The prototype brought about 210 together.'}</p>
+            ? 'O PIB de um trimestre só sai um mês depois de esse trimestre acabar. Até lá, a economia já deixou rasto noutras estatísticas públicas que saem todos os dias ou todos os meses. O protótipo reunia cerca de 210 dessas séries para estimar o trimestre ainda em curso.'
+            : 'Official GDP for a quarter arrives only a month after it closes. Before then, daily and monthly public series are already coming out, and the prototype gathered about 210 of them to estimate a quarter while it was still under way.'}</p>
         </Beat>
-        <Beat id={pt ? 'voltar-atras' : 'going-back'} long title={pt ? 'Voltar atrás, sem ver o futuro' : 'Going back, without seeing the future'}>
+        <Beat id={pt ? 'voltar-atras' : 'going-back'} long title={pt ? '80 trimestres sem ver o futuro' : '80 quarters without hindsight'}>
           <p>{pt
-            ? 'Para o pôr à prova, repetimos 80 trimestres um a um. Em cada um, o modelo só via o que já tinha saído nessa altura.'
-            : 'To put it to the test, we replayed 80 quarters one by one. In each, the model saw only what was already out at the time.'}</p>
-          <p>{pt ? 'Depois comparámos a estimativa com a primeira publicação do PIB, onde ela existe.' : 'Then we compared the estimate with GDP as first published, where that exists.'}</p>
+            ? 'Para testar o protótipo, fizemo-lo percorrer 80 trimestres do passado, um a um. Em cada trimestre, o modelo só podia ver os dados já publicados naquela data.'
+            : 'To test the prototype, we ran it through 80 past quarters in turn. At each point, the model could only see figures that had already been published.'}</p>
+          <p>{pt ? 'Depois comparámos cada estimativa com a primeira publicação do PIB, sempre que esse registo antigo está disponível, porque as revisões posteriores ainda não existiam na altura.' : 'We then checked each estimate against the first official release of GDP wherever those past records exist, since later revisions were not yet known at the time.'}</p>
         </Beat>
-        <Beat id="contra-a-referencia" long title={pt ? 'Tinha de bater uma conta simples' : 'It had to beat a simple sum'}>
+        <Beat id="contra-a-referencia" long title={pt ? 'Pouco melhor do que um método simples' : 'Barely ahead of a simple method'}>
           <p>{pt
-            ? 'A conta simples estima um trimestre só a partir do anterior. O modelo errava um pouco menos, e menos ainda com o trimestre a chegar ao fim.'
-            : 'The simple sum estimates a quarter from the one before and nothing else. The model missed by a little less, and by less still as the quarter neared its end.'}</p>
+            ? 'A fasquia era um método simples que estima cada trimestre apenas a partir do anterior. Ao longo desses 80 trimestres, o protótipo errou um pouco menos, sobretudo perto do fim do trimestre, quando já há mais indicadores disponíveis.'
+            : 'The benchmark was a simple method that projects each quarter from the previous one alone. Over those 80 quarters the prototype missed by slightly less, mainly late in the quarter once more official figures were out.'}</p>
           <p>{pt
-            ? <>O ganho foi modesto. E no primeiro trimestre avaliado depois disso, o 1.º de 2026, <b>todos os modelos perderam para a conta simples</b>.</>
-            : <>The gain was modest. And in the first quarter scored afterwards, 2026 Q1, <b>every model lost to the simple sum</b>.</>}</p>
+            ? <>Mas no primeiro trimestre avaliado a seguir, o 1.º de 2026, <b>todos os modelos erraram mais do que o método simples</b>.</>
+            : <>Yet in the first quarter scored afterwards, Q1 2026, <b>every model missed by more than the simple method</b>.</>}</p>
         </Beat>
       </EconomyStory>
       <div className="mt-14" />
       <MethodStep
         id="quatro-selos"
-        title={pt ? 'Cada número diria de quem é' : 'Each number would say whose it is'}
+        title={pt ? 'Quatro selos para distinguir cada número' : 'Four labels to tell numbers apart'}
         figure={
-          <StepFigure title={pt ? 'Os quatro selos, do mais certo ao menos certo' : 'The four labels, from the most certain to the least'}>
+          <StepFigure title={pt ? 'Do mais certo ao menos certo' : 'From most certain to least'}>
             <ol className="border-t border-ink">
               {labels.map(l => (
                 <li key={l.name} className="grid gap-x-8 gap-y-0.5 border-b border-rule py-3.5 md:grid-cols-[12rem_minmax(0,1fr)]">
@@ -82,37 +82,37 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
         }
       >
         <p>{pt
-          ? 'Numa página de economia, um valor do INE e um palpite de um modelo parecem iguais. Aqui não poderiam parecer.'
-          : 'On an economy page, a figure from INE and a model’s guess look the same. Here they could not.'}</p>
+          ? 'Uma estatística oficial e uma estimativa de modelo têm graus de certeza muito diferentes. Cada número na secção levaria por isso um selo a indicar se é um dado oficial ou uma estimativa.'
+          : 'An official release and a model estimate carry very different weight. Every figure in the section would have a label showing whether it is official data or an estimate.'}</p>
       </MethodStep>
       <MethodStep
         id="limites-da-economia"
-        title={pt ? 'O PIB do trimestre ficaria para o fim' : 'Quarterly GDP would come last'}
+        title={pt ? 'O PIB estimado ficaria para o fim' : 'The GDP estimate would sit at the bottom'}
         figure={
           <LeftOut items={pt ? [
-            { title: 'O próprio valor oficial muda', text: 'Entre a primeira publicação e a mais recente, o PIB trimestral muda tipicamente cerca de 0,3 pontos percentuais.' },
-            { title: 'Oitenta trimestres são poucos', text: 'Muitos resultados honestos ficam em «modesto, não significativo».' },
-            { title: 'Faltam as versões antigas', text: 'A maioria das séries só existe com os valores revistos, o que favorece o modelo no teste.' },
-            { title: 'O que não aguenta sai', text: 'Modelos que pareciam bons foram retirados quando os números não se repetiram.' },
+            { title: 'O próprio PIB é revisto', text: 'Entre a primeira divulgação e os números mais recentes, o valor oficial costuma mexer cerca de 0,3 pontos percentuais.' },
+            { title: 'Só há 80 trimestres no teste', text: 'Numa amostra tão curta, uma vantagem pequena confunde-se facilmente com o acaso.' },
+            { title: 'Faltam as versões antigas', text: 'A maioria das séries só existe já revista, o que dá uma ajuda ao modelo no teste.' },
+            { title: 'Alguns modelos ficaram de fora', text: 'Pareciam promissores, mas os resultados não se repetiram.' },
           ] : [
-            { title: 'The official figure itself moves', text: 'Between its first release and the latest, quarterly GDP typically changes by about 0.3 percentage points.' },
-            { title: 'Eighty quarters are few', text: 'Many honest results end up as “modest, not significant”.' },
-            { title: 'Past versions are missing', text: 'Most series exist only with revised values, which favours the model in the test.' },
-            { title: 'What does not hold goes', text: 'Models that looked good were dropped when their numbers did not repeat.' },
+            { title: 'Official GDP gets revised', text: 'Between its first release and the latest figures, official GDP typically shifts by about 0.3 percentage points.' },
+            { title: 'Only 80 quarters in the test', text: 'With a sample that short, a small edge is hard to separate from luck.' },
+            { title: 'Past versions are missing', text: 'Most series exist only in revised form, which flatters the model in the test.' },
+            { title: 'Some models were dropped', text: 'They looked promising, then failed to repeat those results.' },
           ]} />
         }
       >
         <p>{pt
-          ? 'A secção começaria pelas leituras de dados oficiais. A estimativa do PIB seria o número com menos autoridade da página.'
-          : 'The section would open with readings of official data. The GDP estimate would be the least authoritative number on the page.'}</p>
+          ? 'A secção abriria com os dados oficiais já publicados. Por ser o número menos seguro, a estimativa do PIB ficaria para o fim.'
+          : 'The section would open with official figures already out. Because the quarterly GDP estimate is the least certain number, it would come last.'}</p>
       </MethodStep>
-      <Disclosure className="mb-14" summary={pt ? 'Os números da animação' : 'The animation’s figures'}>
+      <Disclosure className="mb-14" summary={pt ? 'Os números do teste' : 'The test figures'}>
         <div className="py-6">
           <StepFigure
-            title={pt ? 'Erro do modelo por cada 1 de erro da conta simples' : 'The model’s error for each 1 of the simple sum’s'}
+            title={pt ? 'Erro do modelo por cada 1 do método simples' : 'Model error relative to the simple method'}
             source={pt
-              ? 'Teste interno com os dados disponíveis até julho de 2026, sobre os trimestres de 2005 a 2025, sem 2020. A conta simples (um AR(1)) estima o trimestre a partir do anterior.'
-              : 'Internal test on the data available up to July 2026, over the quarters from 2005 to 2025, without 2020. The simple sum (an AR(1)) estimates the quarter from the previous one.'}
+              ? 'Teste interno com os dados disponíveis até julho de 2026, nos trimestres de 2005 a 2025, sem 2020. O método simples é um AR(1), que estima cada trimestre a partir do anterior.'
+              : 'Internal test on data available up to July 2026, covering 2005 to 2025 without 2020. The simple method is an AR(1), which estimates each quarter from the previous one.'}
           >
             <dl className="border-t border-ink">
               {months.map((m, i) => (
@@ -127,7 +127,7 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
                     </span>
                     <span className="relative flex text-[14px] leading-5 text-ink tnum">
                       <b className="font-semibold">{num(RELATIVE_ERROR[i])}</b>
-                      <span className="absolute -translate-x-1/2 whitespace-nowrap text-[12px] text-graphite" style={{ left: onScale(1, SCALE.lo, SCALE.hi) }}>{pt ? '1, igual' : '1, the same'}</span>
+                      <span className="absolute -translate-x-1/2 whitespace-nowrap text-[12px] text-graphite" style={{ left: onScale(1, SCALE.lo, SCALE.hi) }}>{pt ? '1, igual' : '1, equal'}</span>
                     </span>
                   </dd>
                 </div>
@@ -141,7 +141,7 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
         components={components}
         options={options}
         title={pt ? 'Em detalhe' : 'In detail'}
-        lede={pt ? 'As fontes, o teste por inteiro, os limites e um glossário.' : 'The sources, the test in full, the limits and a glossary.'}
+        lede={pt ? '' : ''}
       />
     </>
   );

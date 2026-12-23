@@ -49,11 +49,11 @@ export function Coupon({ fixtures, locale, forecastTimestamp, columns = 1 }: {
   const table = (rows: CouponFixture[], i: number) => (
     <table key={i} className="w-full border-collapse text-[14px]">
       <caption className="sr-only">
-        {pt ? 'Probabilidades de vitória da casa, empate e vitória de fora, e o que cada jogo põe em jogo' : 'Chances of a home win, a draw and an away win, and what each game puts at stake'}
+        {pt ? 'Probabilidades 1X2 e efeito na época' : 'Match probabilities and season stakes'}
       </caption>
       <thead>
         <tr className="border-b border-ink text-[12.5px] text-graphite">
-          <th scope="col" className="pb-1 text-left font-medium">{pt ? 'Jogo, hora de Lisboa' : 'Game, Lisbon time'}</th>
+          <th scope="col" className="pb-1 text-left font-medium">{pt ? 'Jogo, hora de Lisboa' : 'Match, Lisbon time'}</th>
           <th scope="col" className="w-[52px] pb-1 text-right font-medium">{pt ? 'Casa' : 'Home'}</th>
           <th scope="col" className="w-[58px] pb-1 text-right font-medium">{pt ? 'Empate' : 'Draw'}</th>
           <th scope="col" className="w-[44px] pb-1 text-right font-medium">{pt ? 'Fora' : 'Away'}</th>
@@ -73,17 +73,17 @@ export function Coupon({ fixtures, locale, forecastTimestamp, columns = 1 }: {
                   {/* A postponed game with no new date is dated by nothing:
                       it says only what it is. */}
                   {g.postponed && !when ? (
-                    pt ? `Jogo em atraso da jornada ${g.matchday}, data por marcar` : `Postponed from matchday ${g.matchday}, date to be set`
+                    pt ? `Jogo em atraso da jornada ${g.matchday}, sem data` : `Postponed from matchday ${g.matchday}, date TBC`
                   ) : (
                     <>
                       <ClockSwitch
                         initial={<>
                           {when || (pt ? `Jornada ${g.matchday}` : `Matchday ${g.matchday}`)}
-                          {when && !g.kickoffConfirmed && (pt ? ' · horário por confirmar' : ' · kickoff to be confirmed')}
+                          {when && !g.kickoffConfirmed && (pt ? ', hora por confirmar' : ', time TBC')}
                         </>}
                         steps={kickoffSteps(g.kickoff, g.kickoffConfirmed, matchStartedLine(forecastTimestamp, locale), matchPlayedLine(forecastTimestamp, locale))}
                       />
-                      {g.postponed ? (pt ? ` · jogo em atraso, jornada ${g.matchday}` : ` · postponed, matchday ${g.matchday}`) : ''}
+                      {g.postponed ? (pt ? `, em atraso (jornada ${g.matchday})` : `, postponed (matchday ${g.matchday})`) : ''}
                     </>
                   )}
                 </span>

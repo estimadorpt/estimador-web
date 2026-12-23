@@ -7,7 +7,7 @@ const SERIES = 210;
 const YEARS = Array.from({ length: 21 }, (_, i) => 2005 + i);
 const QUARTERS = YEARS.filter(y => y !== 2020).flatMap(y => [0, 1, 2, 3].map(q => ({ y, q })));
 
-/** The internal test as a drawing. `errors`: the model's error for every 100 of the simple sum's, by month of the quarter. */
+/** The internal test as a drawing. `errors`: the model's error for every 100 of the simple method's, by month of the quarter. */
 export function economyScenes(errors: readonly number[], locale: string): Scene[] {
   const pt = locale !== 'en';
   const title = (pen: Pen, b: Box, s: string) => pen.text(s, 0, b.phone ? 14 : 26, { size: b.phone ? 18 : 28, bold: true });
@@ -40,7 +40,7 @@ export function economyScenes(errors: readonly number[], locale: string): Scene[
         return Array.from({ length: SERIES }, (_, i) => ({ x: ((i % across) + 0.5) * cell, y: top + (Math.floor(i / across) + 0.5) * cell, w: cell * 0.82, h: cell * 0.82, c: BRAND.ink, a: clamp01((n - i) / 12 + (i === 0 ? 1 : 0)) }));
       },
       under: (pen, b) => title(pen, b, pt ? 'Cerca de 210 séries' : 'About 210 series'),
-      note: pt ? 'Cada quadrado é uma série pública: emprego, preços, eletricidade, crédito, confiança…' : 'Each square is one public series: jobs, prices, electricity, credit, confidence…',
+      note: pt ? 'Cada quadrado é uma série: emprego, preços, eletricidade, crédito, confiança…' : 'One square per series: jobs, prices, electricity, credit, confidence…',
     },
     {
       marks: (b, q) => {
@@ -52,7 +52,7 @@ export function economyScenes(errors: readonly number[], locale: string): Scene[
         const g = table(b);
         const { y, q: k } = QUARTERS[reached(q)];
         const small = b.phone ? 11 : 14;
-        title(pen, b, pt ? `Estimar o ${k + 1}.º trimestre de ${y}` : `Estimate Q${k + 1} of ${y}`);
+        title(pen, b, pt ? `Estimar o ${k + 1}.º trimestre de ${y}` : `Estimating Q${k + 1} ${y}`);
         for (let i = 0; i < 4; i++) pen.text(pt ? `${i + 1}.º` : `Q${i + 1}`, 0, g.Y(i), { size: small, color: BRAND.muted });
         for (const year of [2005, 2010, 2015, 2020, 2025]) pen.text(String(year), g.X(year), g.top + 4 * g.h + 14, { size: small, color: BRAND.muted, align: year === 2005 ? 'left' : year === 2025 ? 'right' : 'center' });
       },
@@ -62,7 +62,7 @@ export function economyScenes(errors: readonly number[], locale: string): Scene[
         const [cx, cy, w, h] = [g.X(y), g.Y(k), g.w * 0.82 + 5, g.h * 0.86 + 5];
         if (within(q, 0.92, 1) < 1) pen.line([[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2], [cx - w / 2, cy - h / 2]], BRAND.ink, 2);
       },
-      note: pt ? 'A preto, o que o modelo já podia ver. A cinzento, o futuro. 2020 ficou de fora.' : 'In black, what the model could already see. In grey, the future. 2020 was left out.',
+      note: pt ? 'A preto, o que o modelo já via. A cinzento, os trimestres seguintes. Sem 2020.' : 'In black, what the model could already see. In grey, later quarters. 2020 excluded.',
     },
     {
       marks: (b, q) => {
@@ -79,15 +79,15 @@ export function economyScenes(errors: readonly number[], locale: string): Scene[
       },
       under: (pen, b, q) => {
         const s = blocks(b);
-        title(pen, b, pt ? 'O erro, por cada 100' : 'The error, for every 100');
-        const names = pt ? ['Conta simples', '1.º mês', '2.º mês', '3.º mês'] : ['Simple sum', 'Month 1', 'Month 2', 'Month 3'];
+        title(pen, b, pt ? 'Erro com o método simples a 100' : 'Error with the simple method at 100');
+        const names = pt ? ['Método simples', '1.º mês', '2.º mês', '3.º mês'] : ['Simple method', 'Month 1', 'Month 2', 'Month 3'];
         [100, ...errors].forEach((e, r) => {
           const y = s.top + r * s.h;
           pen.text(names[r], 0, y + (b.phone ? 9 : 14), { size: b.phone ? 13 : 18, bold: r === 0 });
           pen.text(String(Math.round(lerp(100, e, ease(within(q, 0.1 + r * 0.12, 0.45 + r * 0.12))))), 0, y + (b.phone ? 32 : 48), { size: b.phone ? 22 : 36, bold: true });
         });
       },
-      note: pt ? 'Teste interno, com os dados disponíveis até julho de 2026. Quanto mais quadrados, maior o erro.' : 'Internal test, on the data available up to July 2026. The more squares, the larger the error.',
+      note: pt ? 'Teste interno com dados até julho de 2026. Mais quadrados, mais erro.' : 'Internal test on data up to July 2026. More squares mean more error.',
     },
   ];
 }

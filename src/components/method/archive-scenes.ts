@@ -84,12 +84,12 @@ export function archiveScenes(d: ArchiveStoryData, locale: string): Scene[] {
   });
 
   const scenes: Scene[] = [
-    trendScene(0, false, pt ? 'Dezasseis anos' : 'Sixteen years', pt ? 'cerca de 4 anos' : 'about 4 years',
-      pt ? 'Estimativa central da previsão de 16 de maio de 2025. A barra mede o ritmo no mesmo eixo.' : 'Central estimate of the 16 May 2025 forecast. The bar measures the rhythm on the same axis.'),
-    trendScene(1, true, pt ? 'Três anos' : 'Three years', pt ? 'cerca de 1 ano' : 'about 1 year',
-      pt ? 'A mesma linha, vista de mais perto.' : 'The same line, seen closer.'),
-    trendScene(2, true, pt ? 'Dez semanas' : 'Ten weeks', pt ? 'cerca de 14 dias' : 'about 14 days',
-      pt ? `A mesma linha, até ${formatElectionLongDate(d.dates[d.dates.length - 1], locale)}.` : `The same line, up to ${formatElectionLongDate(d.dates[d.dates.length - 1], locale)}.`),
+    trendScene(0, false, pt ? '16 anos' : '16 years', pt ? 'cerca de 4 anos' : 'about 4 years',
+      pt ? 'Estimativa central de 16 de maio de 2025. A barra mostra a escala no mesmo eixo.' : 'Central estimate, 16 May 2025. The bar shows the time scale on the same axis.'),
+    trendScene(1, true, pt ? '3 anos' : '3 years', pt ? 'cerca de 1 ano' : 'about 1 year',
+      pt ? 'A mesma curva, vista de perto.' : 'The same curve, closer up.'),
+    trendScene(2, true, pt ? '10 semanas' : '10 weeks', pt ? 'cerca de 14 dias' : 'about 14 days',
+      pt ? `A mesma curva, até ${formatElectionLongDate(d.dates[d.dates.length - 1], locale)}.` : `The same curve, to ${formatElectionLongDate(d.dates[d.dates.length - 1], locale)}.`),
   ];
 
   // The first round: 100 squares, each half a candidate.
@@ -117,7 +117,7 @@ export function archiveScenes(d: ArchiveStoryData, locale: string): Scene[] {
     },
     under: (pen, b, q) => {
       const r = rows(b);
-      title(pen, b, pt ? 'Quem passava à 2.ª volta' : 'Who went through to the runoff');
+      title(pen, b, pt ? 'Quem passava à 2.ª volta' : 'Who reached the second round');
       d.pairs.forEach((p, k) => {
         const y = r.top + k * r.h + r.text / 2 + 1;
         const size = b.phone ? 13 : 18;
@@ -125,7 +125,7 @@ export function archiveScenes(d: ArchiveStoryData, locale: string): Scene[] {
         pen.text(p.published, b.w, y, { size, bold: true, align: 'right', a: within(q, 0.9, 1) });
       });
     },
-    note: pt ? 'Previsão de 16 de janeiro de 2026. Cada quadrado é 1 em cada 100 simulações, nas cores dos dois que passavam.' : 'Forecast of 16 January 2026. Each square is 1 in every 100 simulations, in the colours of the two who went through.',
+    note: pt ? 'Previsão de 16 de janeiro de 2026. Cada quadrado vale 1 em 100 simulações, nas cores dos dois finalistas.' : '16 January 2026 forecast. Each square is 1 in 100 simulations, coloured for the top two candidates.',
   });
 
   if (d.runoff) {
@@ -164,15 +164,15 @@ export function archiveScenes(d: ArchiveStoryData, locale: string): Scene[] {
         const s = layout(b);
         const small = b.phone ? 11 : 13;
         title(pen, b, pt ? `Os votos de ${name}` : `${name}’s vote`);
-        pen.text(pt ? `mais de 50% em ${published} das simulações` : `over 50% in ${published} of the simulations`, 0, b.phone ? 38 : 64, { size: b.phone ? 14 : 20, a: within(q, 0.85, 1) });
+        pen.text(pt ? `mais de 50% em ${published} das simulações` : `over 50% in ${published} of simulations`, 0, b.phone ? 38 : 64, { size: b.phone ? 14 : 20, a: within(q, 0.85, 1) });
         pen.line([[s.X(50), s.top - 18], [s.X(50), s.bottom]], BRAND.ink, 1.5, 1, [5, 4]);
         pen.text(pt ? 'mais de 50% ganha' : 'over 50% wins', s.X(50) + 6, s.top - 14, { size: b.phone ? 12 : 15, bold: true });
         pen.line([[0, s.bottom + 0.5], [b.w, s.bottom + 0.5]]);
         for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) pen.text(`${v}%`, s.X(v), s.bottom + 14, { size: small, color: BRAND.muted, align: v === lo ? 'left' : v === hi ? 'right' : 'center' });
       },
       note: pt
-        ? `Cada quadrado é uma de ${formatElectionNumber(values.length, locale)} das ${formatElectionNumber(total, locale)} simulações de 6 de fevereiro de 2026. Percentagem dos votos válidos.`
-        : `Each square is one of ${formatElectionNumber(values.length, locale)} of the ${formatElectionNumber(total, locale)} simulations of 6 February 2026. Share of the valid vote.`,
+        ? `${formatElectionNumber(values.length, locale)} das ${formatElectionNumber(total, locale)} simulações de 6 de fevereiro de 2026. Cada quadrado mostra os votos válidos.`
+        : `${formatElectionNumber(values.length, locale)} of ${formatElectionNumber(total, locale)} simulations from 6 February 2026. Each square shows valid vote share.`,
     });
   }
   return scenes;

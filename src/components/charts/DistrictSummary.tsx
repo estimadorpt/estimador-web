@@ -136,7 +136,7 @@ export function DistrictSummary({ districtData, contestedData, closeLeadNote, he
                           {gainProb > SEAT_CHANGE_SHOWN && (
                             <span className="text-green-700">{t("seatGain", { pct: formatElectionNumber(gainProb * 100, locale) })}</span>
                           )}
-                          {gainProb > SEAT_CHANGE_SHOWN && loseProb > SEAT_CHANGE_SHOWN && <span className="mx-1">•</span>}
+                          {gainProb > SEAT_CHANGE_SHOWN && loseProb > SEAT_CHANGE_SHOWN && <span>, </span>}
                           {loseProb > SEAT_CHANGE_SHOWN && (
                             <span className="text-red-700">{t("seatLoss", { pct: formatElectionNumber(loseProb * 100, locale) })}</span>
                           )}

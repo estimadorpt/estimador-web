@@ -11,12 +11,12 @@ import type { ReadCell } from '@/lib/population/compact';
 /**
  * The national age response: nineteen five-year columns with their table
  * twin. Only the producer's own cells and display strings, in age order. Its
- * footer carries the result id and "Copiar link", as parish cards do; a
+ * footer carries "Copiar link", as parish cards do; a
  * permalink to it (/populacao/#idade) puts focus on the section heading.
  */
 export function NationalAgeCard({ cells, locale, id, headingId }: { cells: ReadCell[]; locale: Locale; id: string | null; headingId: string }) {
   const pt = locale === 'pt';
-  const title = pt ? 'Idade das pessoas geradas, em Portugal' : 'Age of the generated people, Portugal';
+  const title = pt ? 'Idades em Portugal' : 'Ages in Portugal';
   useEffect(() => {
     if (window.location.hash !== '#idade') return;
     const frame = window.requestAnimationFrame(() => document.getElementById(headingId)?.focus({ preventScroll: true }));
@@ -24,10 +24,12 @@ export function NationalAgeCard({ cells, locale, id, headingId }: { cells: ReadC
   }, [headingId]);
   return (
     <DataCard
+      titleAs="h2"
+      titleId={headingId}
       title={title}
       subtitle={pt
-        ? 'Todas as pessoas da população sintética, por grupo de cinco anos de idade. Censos 2021.'
-        : 'Everyone in the synthetic population, in five-year age groups. 2021 Census.'}
+        ? 'Todas as pessoas da população sintética, em grupos de cinco anos (Censos 2021).'
+        : 'Everyone in the synthetic population, in five-year age groups (2021 Census).'}
       locale={locale}
     >
       <AgeColumns cells={cells} locale={locale} height={220} />

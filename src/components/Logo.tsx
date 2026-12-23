@@ -75,7 +75,7 @@ interface LogoHorizontalProps {
 export function LogoHorizontal({ size = 24, tone = 'ink', className = '' }: LogoHorizontalProps) {
   const color = tone === 'paper' ? BRAND.paper : BRAND.ink;
   // The ".pt" steps back from the name but stays readable (BRAND.muted is
-  // 6.4:1 on white; the paper tone is 4.9:1 or better on ink).
+  // 6.5:1 on white; the paper tone is 4.9:1 or better on ink).
   const muted = tone === 'paper' ? 'rgba(255,255,255,0.62)' : BRAND.muted;
   return (
     <svg

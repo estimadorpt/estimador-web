@@ -1,52 +1,35 @@
-## Our mission
+estimador.pt publishes statistical models on elections, football and demography in Portugal. Published data releases are kept on GitHub at [github.com/estimadorpt](https://github.com/estimadorpt).
 
-Each section answers a question about Portugal with data and an explained model; [the list below](#o-que-esta-publicado) says what is published today and in what state.
-
-We believe that understanding the country takes more than commentary: it takes numbers with a date, a source and a stated uncertainty, and models explained well enough to be checked.
+For questions or media enquiries, write to [info@estimador.pt](mailto:info@estimador.pt). What the site records is in the [privacy policy](/en/privacidade/).
 
 ---
 
-## Who makes estimador.pt
-
-estimador.pt is made by **Bernardo Caldas**. The published data releases are kept in the project's GitHub organisation, [github.com/estimadorpt](https://github.com/estimadorpt).
-
-For questions, suggestions or media enquiries, write to [info@estimador.pt](mailto:info@estimador.pt). The [privacy policy](/en/privacidade/) describes what the site records about its visitors.
-
----
-
-## What is published today
+## What is published
 
 <EstadoAtual />
 
 ---
 
-## Our approach
+## Models and reading the figures
 
-Each section uses the method its question calls for: Bayesian statistical models for Liga Portugal and the elections, and a synthetic population fitted to the 2021 Census tables for the population. In all of them, the numbers state their date, their source and how uncertain they are, or say that no margin of error was calculated.
+The league and election pages use Bayesian models. For the population, a model generates people and households to match the 2021 Census tables as a single estimate, with no margin of error. The details are in [Methodology](/en/metodologia/).
 
-**Principles:**
+The league model is checked against results and bookmakers’ closing odds in [Model vs market](/en/desporto/liga/modelo/). Synthetic population error is published on [Quality](/en/populacao/qualidade/) and on each parish page. A full check of the election forecasts against results has not been published yet.
 
-- **Transparency:** open methodology, with documentation of the models, the data and the assumptions.
-- **Independence:** no external funding and no editorial pressure.
-- **Accuracy:** we say how each result is evaluated and claim only what is published. The Liga Portugal model is checked against actual results and bookmakers' closing odds in [Model vs market](/en/desporto/liga/modelo/); how we measure the synthetic population's quality is on [Quality](/en/populacao/qualidade/), and each parish's size and typical error are on the parish's own page. An evaluation of the election forecasts against the results is not published.
-- **Accessibility:** numbers and probabilities presented so that any reader can follow them.
-
----
-
-## Limitations and caveats
-
-Probabilistic forecasting is uncertain by nature, which is why we present probabilities, not certainties. A forecast of 70% also means a 30% chance of the opposite. The models account for several sources of uncertainty, but there are always unpredictable factors.
-
-The synthetic population is not a forecast: it is people and households generated to reproduce the Census tables, in a single run with no margin of error calculated. Read its numbers as an estimate of the 2021 picture, not as a count of real people.
+A 70% probability means missing three times in ten. Models cannot foresee an election-eve scandal or an injury in the warm-up.
 
 ---
 
 <span id="reutilizar" />
 
-## Reusing the figures and charts
+## Reusing and citing
 
-The figures, tables and charts that estimador.pt's models produce (the Liga Portugal forecasts, the archived election forecasts and the synthetic population) may be reused for non-commercial purposes and with attribution, under the [Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/): name estimador.pt as the source and link to the page they come from. For commercial use, write to us.
+Figures, tables and charts produced by estimador.pt’s models (Liga Portugal forecasts, election forecasts and estimates, and the synthetic population) may be reused for non-commercial purposes under the [Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). Credit estimador.pt with a link to the source page. For commercial use, write to [info@estimador.pt](mailto:info@estimador.pt).
 
-The licence does not cover the third-party data the site shows beside those figures: polls, surveys (such as the Portuguese Election Study, from which the “Move votes” simulator draws its groups of voters, for non-commercial use), official results, bookmakers' odds, players' market values and match statistics stay under the terms of their sources, which each page names. Nor does it cover the estimador.pt name, logo and mark.
+The licence does not cover the estimador.pt name, logo or mark, nor third-party data shown alongside them. Those follow the terms of their sources, named on each page:
 
-To cite a page: estimador.pt, "page title", page address, accessed (date). The synthetic population has its own citation, with the release number, under [Open data](/en/populacao/dados/#citar), and every parish page ends with a "How to cite" block; the Liga Portugal files and their terms are on [Liga Portugal data](/en/desporto/liga/dados/).
+- polls and official election results;
+- surveys such as the Portuguese Election Study, used for voter groups in the “Move votes” simulator for non-commercial use only;
+- bookmakers’ odds, players’ market values and match statistics.
+
+To cite a page, use estimador.pt, “page title”, page address, accessed (date). The synthetic population citation, with its release number, is under [Open data](/en/populacao/dados/#citar) and at the foot of every parish page. Liga Portugal files and their terms are on [Liga Portugal data](/en/desporto/liga/dados/).

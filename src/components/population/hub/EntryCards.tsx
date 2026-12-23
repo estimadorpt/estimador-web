@@ -21,40 +21,40 @@ function entries(locale: Locale): Entry[] {
       kicker: pt ? 'Freguesia misteriosa' : 'Mystery parish',
       title: pt ? 'Qual destas quatro é a freguesia de hoje?' : 'Which of these four is today’s parish?',
       text: pt
-        ? 'Quatro freguesias por dia e as pistas de uma delas: as idades, os agregados, a escolaridade e o trabalho da sua população. Descobre qual é com o menor número de pistas. Amanhã há outras quatro.'
-        : 'Four parishes a day and the clues to one of them: the ages, households, education and work of its population. Work out which it is with as few clues as you can. Tomorrow brings four more.',
-      action: pt ? 'Joga a de hoje' : 'Play today’s',
+        ? 'Todos os dias há quatro freguesias e pistas sobre as idades, os agregados, a escolaridade e o trabalho. Descobre qual delas é.'
+        : 'Every day there are four parishes and clues on ages, households, education and work. Work out which one it is.',
+      action: pt ? 'Jogar a de hoje' : 'Play today’s',
       href: POPULATION_ROUTES.game,
       wide: true,
     },
     {
       key: 'quality',
       kicker: pt ? 'Qualidade' : 'Quality',
-      title: pt ? 'A população gerada, medida contra o INE' : 'The generated population, measured against INE',
+      title: pt ? 'Comparação com o INE' : 'Compared with INE',
       text: pt
-        ? 'A população gerada comparada com as tabelas que o INE publica, e o que dizem a dimensão e o erro de cada freguesia.'
-        : 'The generated population set against the tables INE publishes, and what each parish’s size and error say.',
+        ? 'Vê a que distância a população gerada ficou das tabelas do INE, a auditoria de privacidade e as limitações.'
+        : 'See how close the generated population came to INE’s tables, plus the privacy audit and limitations.',
       action: pt ? 'Ver a qualidade' : 'See the quality',
       href: POPULATION_ROUTES.quality,
     },
     {
       key: 'data',
       kicker: pt ? 'Dados' : 'Data',
-      title: pt ? 'Faz download da população' : 'Download the population',
+      title: pt ? 'Descarregar os microdados' : 'Download the microdata',
       text: pt
-        ? 'Os ficheiros de pessoas e agregados, com o dicionário de variáveis e os checksums, publicados no GitHub com licença CC BY-NC 4.0 (uso não comercial).'
-        : 'The person and household files, with the variable dictionary and checksums, published on GitHub under a CC BY-NC 4.0 licence (non-commercial use).',
-      action: pt ? `Abrir a versão ${POPULATION_RELEASE}` : `Open release ${POPULATION_RELEASE}`,
+        ? 'Os ficheiros de pessoas e agregados e o dicionário de variáveis estão no GitHub, sob licença CC BY-NC 4.0 (uso não comercial).'
+        : 'The person and household files and the variable dictionary are on GitHub under a CC BY-NC 4.0 licence (non-commercial use).',
+      action: pt ? `Abrir v${POPULATION_RELEASE}` : `Open v${POPULATION_RELEASE}`,
       href: POPULATION_DOWNLOADS.release,
       external: true,
     },
     {
       key: 'methodology',
       kicker: pt ? 'Metodologia' : 'Methodology',
-      title: pt ? 'Como a população foi gerada' : 'How the population was generated',
+      title: pt ? 'Como a população foi gerada' : 'How the population was made',
       text: pt
-        ? 'O modelo, os dados dos Censos 2021 em que foi calibrado e o que esta versão ainda não permite dizer.'
-        : 'The model, the 2021 Census data it was calibrated to, and what this release cannot yet tell you.',
+        ? 'Explica o modelo passo a passo, os dados usados e o que a população gerada não consegue dizer.'
+        : 'Explains the model step by step, the data used and what the generated population cannot tell you.',
       action: pt ? 'Ler a metodologia' : 'Read the methodology',
       href: POPULATION_ROUTES.methodology,
     },

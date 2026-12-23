@@ -260,7 +260,7 @@ export function applyPick(record: GameRecord, code: string, answer: string, boar
   return { ...record, picks, cluesOpened: Math.min(CLUE_COUNT, record.cluesOpened + 1) };
 }
 
-/** "Ver a próxima pista": opens one more clue without a pick (it counts). */
+/** "Próxima pista": opens one more clue without a pick (it counts). */
 export function openNextClue(record: GameRecord): GameRecord {
   if (record.status !== 'playing' || record.cluesOpened >= CLUE_COUNT) return record;
   return { ...record, cluesOpened: record.cluesOpened + 1 };
@@ -332,10 +332,10 @@ export function shareMessage({ date, day, record, answer, locale, site }: {
 }): ShareMessage {
   const number = locale === 'pt' ? `n.º ${day + 1}` : `No. ${day + 1}`;
   const errors = errorsPhrase(wrongPicks(record, answer), locale);
-  const verb = locale === 'pt' ? 'acertei' : 'got it';
+  const verb = locale === 'pt' ? 'Acertei' : 'Got it';
   return {
     title: GAME_NAME[locale],
-    text: `${GAME_NAME[locale]} ${number} (${formatGameDate(date, locale)}): ${verb} ${clueOrdinal(record.cluesOpened, locale)}, ${errors}.`,
+    text: `${GAME_NAME[locale]} ${number} (${formatGameDate(date, locale)}). ${verb} ${clueOrdinal(record.cluesOpened, locale)}, ${errors}.`,
     url: gameUrl(locale, site),
   };
 }

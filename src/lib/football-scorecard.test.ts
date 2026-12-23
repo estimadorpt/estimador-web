@@ -18,7 +18,7 @@ describe('scorecard wording', () => {
     expect(blockVerdict({ n: 360, delta: -0.00247, se: 0.00223, t: -1.11 })).toBe('tie_model_sign');
     expect(blockVerdict({ n: 504, delta: 0.00103, se: 0.00207, t: 0.5 })).toBe('tie');
     expect(blockVerdict({ n: 504, delta: -0.01, se: 0.002, t: -5 })).toBe('model_ahead');
-    expect(verdictSentence({ n: 504, delta: 0.00103, se: 0.00207, t: 0.5 }, 'pt', '0,50')).toMatch(/indistinguível de zero/);
+    expect(verdictSentence({ n: 504, delta: 0.00103, se: 0.00207, t: 0.5 }, 'pt', '0,50')).toMatch(/^Empate técnico\. A diferença é menor do que o erro padrão/);
   });
 
   it('names the evaluated model and says when it is not the published one', () => {
@@ -53,8 +53,8 @@ describe('scorecard wording', () => {
       'Over 9 seasons (2017-18 to 2025-26), the 90% interval contained the final points total 89.3% of the time.',
     );
     expect(calibrationSentence(calibration, 'joint_sot', 'pt')).not.toMatch(/\d+%/);
-    expect(calibrationSentence(null, 'bivcross', 'en')).toMatch(/not been measured/);
-    expect(calibrationSentence(calibration, undefined, 'en')).toMatch(/not been measured/);
+    expect(calibrationSentence(null, 'bivcross', 'en')).toMatch(/not yet been checked/);
+    expect(calibrationSentence(calibration, undefined, 'en')).toMatch(/not yet been checked/);
   });
 
   it('names the market sources and the season span from the file', () => {

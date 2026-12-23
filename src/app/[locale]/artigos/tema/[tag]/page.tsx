@@ -46,11 +46,13 @@ export async function generateMetadata({ params }: TagPageProps): Promise<Metada
   const availableLocales = SITE_LOCALES.filter(candidate =>
     findTagGroup(getMDXArticlesByLocale(candidate), tag));
 
+  const pt = locale === 'pt';
+
   return createPageMetadata({
     locale,
     path: `/artigos/tema/${tag}`,
-    title: t('meta.topicTitle', { topic: group.label }),
-    description: t('meta.topicDescription', { topic: group.label }),
+    title: pt ? `Artigos sobre ${group.label}` : `Articles on ${group.label}`,
+    description: pt ? `Notas e explicadores sobre ${group.label}.` : `Notes and explainers on ${group.label}.`,
     keywords: group.label,
     availableLocales,
   });
@@ -83,7 +85,7 @@ export default async function TagPage({ params }: TagPageProps) {
         <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-12"><div className="max-w-4xl">
           <ul className="border-t border-ink">
             {group.articles.map(article => (
-              <ArticleRow key={article.slug} article={article} locale={locale} />
+              <ArticleRow key={article.slug} article={article} locale={locale} titleAs="h2" />
             ))}
           </ul>
 

@@ -67,19 +67,17 @@ describe('parish titles and descriptions (SPV-01)', () => {
     expect(parishTitle('Aguada de Cima', 'Águeda', 'pt')).toBe('Aguada de Cima, Águeda: população sintética' + SUFFIX);
     expect(parishTitle('Misericórdia', 'Lisboa', 'en')).toBe('Misericórdia, Lisboa: synthetic population' + SUFFIX);
     const aguada = parishDescription({ name: 'Aguada de Cima', municipalityName: 'Águeda', censusPopulation: 3893, municipalityFigures: false, locale: 'pt' });
-    expect(aguada).toBe('Idades, trabalho, escolaridade e agregados em Aguada de Cima (Águeda): população sintética dos Censos 2021. 3 893 residentes (INE).');
+    expect(aguada).toBe('Aguada de Cima, Águeda. Idades, trabalho, escolaridade e famílias na população sintética dos Censos 2021. 3 893 habitantes (INE).');
   });
 
-  it('keeps the article a union name carries in the description, and the bare name in the title (SEO3-04)', () => {
+  it('opens the description with the union’s full name, and the title with the bare one (SEO3-04)', () => {
     expect(parishTitle('União das freguesias do Vade', 'Vila Verde', 'pt')).toBe('Vade, Vila Verde: população sintética' + SUFFIX);
     expect(parishTitle('União de freguesias da cidade de Santarém', 'Santarém', 'en')).toBe('cidade de Santarém, Santarém: synthetic population' + SUFFIX);
     expect(parishDescription({ name: 'União das freguesias do Vade', municipalityName: 'Vila Verde', censusPopulation: 1000, municipalityFigures: false, locale: 'pt' }))
-      .toMatch(/^Idades, trabalho, escolaridade e agregados na União das freguesias do Vade \(Vila Verde\)/);
+      .toMatch(/^União das freguesias do Vade, Vila Verde\. /);
   });
 
-  it('writes one separator, no question, and an agreeing preposition in the description for every parish (SEO3-04)', () => {
-    // Written out here rather than imported, so the test does not share a mistake with the code.
-    const articleOf: Record<string, string> = { do: 'no', da: 'na', dos: 'nos', das: 'nas' };
+  it('writes one separator, no question, and the parish’s name first in every description (SEO3-04)', () => {
     let unionsWithArticle = 0;
     for (const parish of places.parishes) {
       for (const locale of ['pt', 'en'] as const) {
@@ -90,12 +88,11 @@ describe('parish titles and descriptions (SPV-01)', () => {
         const description = parishDescription({ name: parish.name, municipalityName: parish.municipalityName, censusPopulation: parish.censusPopulation, municipalityFigures: parish.level === 'municipality', locale });
         if (locale !== 'pt') continue;
         expect(description, description).not.toMatch(/ em União /);
-        const union = /^União (?:das|de) freguesias (do|da|dos|das) /i.exec(parish.name);
+        const union = /^União (?:das|de) freguesias (do|da|dos|das) (.+)$/i.exec(parish.name);
         if (union) {
           unionsWithArticle++;
-          // The full union name is feminine ("na União…"); its short name keeps the article it ends on ("no Vade").
-          const agrees = new RegExp(` agregados (?:na União|${articleOf[union[1].toLowerCase()]} )`);
-          expect(description, description).toMatch(agrees);
+          // The full name keeps its article; a name cut to fit starts at the place itself.
+          expect(description.startsWith(parish.name) || description.startsWith(union[2].slice(0, 12)), description).toBe(true);
         }
       }
     }

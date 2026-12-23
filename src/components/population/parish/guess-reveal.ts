@@ -46,8 +46,8 @@ export function revealSentence(recipe: GuessRecipe, points: number, where: strin
   }
   const lead = under ? 'Fewer than 1' : exact ? `${n}` : `About ${n}`;
   return recipe === 'elders_alone'
-    ? `${lead} in every 100 people aged 65 or over in private households ${where} ${one ? 'lives' : 'live'} alone.`
-    : `${lead} in every 100 private households ${where} ${one ? 'brings' : 'bring'} together a child and someone aged 65 or over.`;
+    ? `${lead} in 100 people aged 65 or over in private households ${where} ${one ? 'lives' : 'live'} alone.`
+    : `${lead} in 100 private households ${where} ${one ? 'has' : 'have'} both a child and someone aged 65 or over.`;
 }
 
 /**
@@ -62,12 +62,12 @@ export function distanceSentence(guess: number, points: number, locale: Locale):
   const { veryClose, close } = GUESS_BANDS;
   if (locale === 'pt') {
     const side = above ? 'acima' : 'abaixo';
-    if (verdict === 'very_close') return `O teu palpite, ${g}, ficou muito perto do valor publicado: a ${veryClose} pontos ou menos.`;
-    if (verdict === 'close') return `O teu palpite, ${g}, ficou perto, ${side} do valor publicado: a ${close} pontos ou menos.`;
-    return `O teu palpite, ${g}, ficou longe, ${side} do valor publicado: a mais de ${close} pontos.`;
+    if (verdict === 'very_close') return `O teu palpite (${g}) ficou a ${veryClose} pontos ou menos do valor.`;
+    if (verdict === 'close') return `O teu palpite (${g}) ficou perto, até ${close} pontos ${side} do valor.`;
+    return `O teu palpite (${g}) ficou longe, mais de ${close} pontos ${side} do valor.`;
   }
   const side = above ? 'above' : 'below';
-  if (verdict === 'very_close') return `Your guess, ${g}, was very close to the published value: within ${veryClose} points.`;
-  if (verdict === 'close') return `Your guess, ${g}, was close, ${side} the published value: within ${close} points.`;
-  return `Your guess, ${g}, was far off, ${side} the published value: more than ${close} points away.`;
+  if (verdict === 'very_close') return `Your guess (${g}) was within ${veryClose} points.`;
+  if (verdict === 'close') return `Your guess (${g}) was close, within ${close} points ${side}.`;
+  return `Your guess (${g}) was more than ${close} points ${side}.`;
 }

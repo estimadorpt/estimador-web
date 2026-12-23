@@ -36,7 +36,7 @@ export function PositionDistribution({ probs, teamColor, locale }: PositionDistr
           <div
             key={position}
             className="flex items-center gap-2"
-            title={pt ? `${ordinal(position, locale)} lugar: ${pctLabel(prob)} das simulações` : `${ordinal(position, locale)} place: ${pctLabel(prob)} of simulations`}
+            title={`${ordinal(position, locale)}: ${pctLabel(prob)}`}
           >
             {/* Position label */}
             <div className="w-10 text-right text-xs font-medium text-graphite tabular-nums">
@@ -76,8 +76,8 @@ export function PositionDistribution({ probs, teamColor, locale }: PositionDistr
     </div>
     {/* The twin lists every position, including those under 0,5% the bars leave out. */}
     <ChartTable
-      caption={pt ? "Probabilidade de terminar em cada posição" : "Probability of finishing in each position"}
-      columns={[pt ? "Posição" : "Position", pt ? "Probabilidade" : "Probability"]}
+      caption={pt ? "Posição final prevista" : "Predicted finishing position"}
+      columns={[pt ? "Posição" : "Position", pt ? "Probabilidade" : "Chance"]}
       rows={probs.map((p, i) => [
         ordinal(i + 1, locale),
         formatPercent(p, locale),

@@ -20,13 +20,15 @@ export interface ClubStake {
  * title or relegation chance of one of the two clubs playing, if it wins,
  * draws or loses. A rival's chance is never the stake: the reader follows
  * the club on the pitch. Null when the game moves neither club's title or
- * relegation chance by STAKE_MIN_SPREAD.
+ * relegation chance by STAKE_MIN_SPREAD. `only` keeps to one of the two
+ * clubs, for a reader who has said which one is theirs.
  */
-export function clubStake(match: NextMatchdayScenarioMatch | null | undefined): ClubStake | null {
+export function clubStake(match: NextMatchdayScenarioMatch | null | undefined, { only }: { only?: string } = {}): ClubStake | null {
   if (!match?.conditionals) return null;
   const outcome = (o: 'H' | 'D' | 'A') => match.conditionals[o]?.teams ?? {};
   let best: ClubStake | null = null;
   for (const [team, side] of [[match.home_team, 'home'], [match.away_team, 'away']] as const) {
+    if (only && team !== only) continue;
     for (const metric of ['p_champion', 'p_relegation'] as const) {
       const h = outcome('H')[team]?.[metric];
       const d = outcome('D')[team]?.[metric];
@@ -43,7 +45,7 @@ export function clubStake(match: NextMatchdayScenarioMatch | null | undefined): 
 /** "Título do Porto: 55% se ganhar, 43% se empatar, 39% se perder." */
 export function stakeSentence(stake: ClubStake | null, locale: string): string {
   const pt = locale !== 'en';
-  if (!stake) return pt ? 'Pouco em jogo: nenhum dos dois clubes muda 5 pontos percentuais no título ou na despromoção.' : 'Little at stake: neither club’s title or relegation chance moves by 5 percentage points.';
+  if (!stake) return pt ? 'Pouco em jogo.' : 'Little at stake.';
   const [w, d, l] = [stake.win, stake.draw, stake.lose].map(p => formatPercent(p, locale));
   if (pt) {
     const what = stake.metric === 'p_champion' ? 'Título' : 'Despromoção';

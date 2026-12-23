@@ -1,43 +1,51 @@
 {
-  "generatedAt": "2026-12-15T11:23:07.432Z",
+  "generatedAt": "2026-12-23T08:01:12.160Z",
   "files": {
-    "pt": "og-image-pt-493c1a8d.png",
-    "en": "og-image-en-fc618587.png"
+    "pt": "og-image-pt-9f43a279.png",
+    "en": "og-image-en-925af160.png"
   },
   "cards": {
     "pt": {
-      "/": "og-image-pt-493c1a8d.png",
-      "/desporto/liga": "og-image-liga-pt-273eb6b1.png",
-      "/populacao": "og-image-populacao-pt-4ec026fe.png",
-      "/eleicoes/simulador": "og-image-simulador-pt-6b791273.png",
-      "/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos": "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-pt-7a2c0dff.png"
+      "/": "og-image-pt-9f43a279.png",
+      "/desporto/liga": "og-image-liga-pt-d7ca5b0d.png",
+      "/populacao": "og-image-populacao-pt-dc0241b5.png",
+      "/eleicoes/simulador": "og-image-simulador-pt-70f0a099.png",
+      "/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos": "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-pt-9efafcce.png"
     },
     "en": {
-      "/": "og-image-en-fc618587.png",
-      "/desporto/liga": "og-image-liga-en-0ff9d7fc.png",
-      "/populacao": "og-image-populacao-en-1441726f.png",
-      "/eleicoes/simulador": "og-image-simulador-en-7e832606.png",
-      "/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos": "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-en-2f5e5d34.png"
+      "/": "og-image-en-925af160.png",
+      "/desporto/liga": "og-image-liga-en-591bafbd.png",
+      "/populacao": "og-image-populacao-en-95ea0ee3.png",
+      "/eleicoes/simulador": "og-image-simulador-en-c34e065f.png",
+      "/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos": "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-en-c77081bc.png"
     }
   },
   "alt": {
-    "og-image-pt-493c1a8d.png": "estimador.pt. Dados para compreender Portugal. Dados e modelos sobre Portugal, com a incerteza à vista: quem vive em cada freguesia, como pode acabar a Liga e o que diziam as previsões eleitorais.",
-    "og-image-liga-pt-273eb6b1.png": "Liga Portugal 2026-27, previsão de 14 dez. 2026, 23:14: o Porto ganha a Liga em pouco mais de seis de cada dez épocas simuladas. Probabilidade de título: Porto 63%, Benfica 31%, Sporting 5,9%.",
-    "og-image-populacao-pt-4ec026fe.png": "População sintética, versão 1.2.0 datada de 11 de dezembro de 2026: as 3 092 freguesias dos Censos 2021, uma a uma.",
-    "og-image-simulador-pt-6b791273.png": "Simulador de mandatos, sobre a eleição de 18 de maio de 2025: muda o voto de 2025 e vê o parlamento que daria.",
-    "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-pt-7a2c0dff.png": "As regras da habitação mudam a meio dos projetos (explicador, 24 de novembro de 2026).",
-    "og-image-en-fc618587.png": "estimador.pt. Data to understand Portugal. Data and models about Portugal, with the uncertainty in view: who lives in each parish, how the Liga could end, and what the election forecasts said.",
-    "og-image-liga-en-0ff9d7fc.png": "Liga Portugal 2026-27, forecast of 14 Dec 2026, 23:14: Porto win the league in just over six in ten simulated seasons. Title probability: Porto 63%, Benfica 31%, Sporting 5.9%.",
-    "og-image-populacao-en-1441726f.png": "Synthetic population, version 1.2.0 dated 11 December 2026: the 3,092 parishes of the 2021 Census, one by one.",
-    "og-image-simulador-en-7e832606.png": "Seat simulator, on the election of 18 May 2025: change the 2025 vote and see the parliament it would give.",
-    "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-en-2f5e5d34.png": "Portugal’s housing rules change mid-project (explainer, 24 November 2026)."
+    "og-image-pt-9f43a279.png": "estimador.pt. Dados e modelos sobre Portugal. Estimativa de legislativas a cada sondagem, previsões da Liga Portugal e população sintética das 3 092 freguesias.",
+    "og-image-liga-pt-d7ca5b0d.png": "Liga Portugal 2026-27, previsão de 22 dez. 2026, 23:04: o Porto é campeão em quase 7 de cada 10 simulações. Probabilidade de título: Porto 66%, Benfica 29%, Sporting 4,6%.",
+    "og-image-populacao-pt-dc0241b5.png": "População sintética, versão 1.2.0 de 11 de dezembro de 2026: as 3 092 freguesias de Portugal nos Censos 2021.",
+    "og-image-simulador-pt-70f0a099.png": "Simulador de mandatos, a partir da eleição de 18 de maio de 2025: muda o voto de 2025 e vê o parlamento que daria.",
+    "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-pt-9efafcce.png": "As regras da habitação mudam a meio dos projetos (explicador, 24 de novembro de 2026).",
+    "og-image-en-925af160.png": "estimador.pt. Data and models on Portugal. A live parliamentary election estimate, Liga Portugal forecasts after every matchday and a synthetic population for all 3,092 parishes.",
+    "og-image-liga-en-591bafbd.png": "Liga Portugal 2026-27, forecast of 22 Dec 2026, 23:04: Porto win the title in nearly 7 out of 10 simulations. Title probability: Porto 66%, Benfica 29%, Sporting 4.6%.",
+    "og-image-populacao-en-95ea0ee3.png": "Synthetic population, version 1.2.0, dated 11 December 2026: the 3,092 parishes of Portugal in the 2021 Census.",
+    "og-image-simulador-en-c34e065f.png": "Seat simulator based on the 18 May 2025 election: change the 2025 vote and see the parliament it would give.",
+    "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-en-c77081bc.png": "Portugal’s housing rules change mid-project (explainer, 24 November 2026)."
   },
   "size": {
     "width": 2400,
     "height": 1260
   },
   "retained": [
-    "og-image-populacao-pt-26890f84.png",
-    "og-image-populacao-en-e7cc2ff5.png"
+    "og-image-pt-493c1a8d.png",
+    "og-image-en-fc618587.png",
+    "og-image-liga-pt-3c6b1ad1.png",
+    "og-image-populacao-pt-4ec026fe.png",
+    "og-image-simulador-pt-6b791273.png",
+    "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-pt-7a2c0dff.png",
+    "og-image-liga-en-127c500f.png",
+    "og-image-populacao-en-1441726f.png",
+    "og-image-simulador-en-7e832606.png",
+    "og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-en-2f5e5d34.png"
   ]
 }

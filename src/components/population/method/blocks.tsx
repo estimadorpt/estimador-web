@@ -39,7 +39,7 @@ export function methodFigureBlocks({ locale, meta, release }: { locale: Locale; 
     Beat: ({ at, children }: { at: BeatId; children?: ReactNode }) => <Beat at={at}>{children}</Beat>,
     // The story's twin: the why and every step as fixed drawings, with the weights and sums as tables.
     MethodDrawings: () => (
-      <Disclosure summary={pt ? 'Ver a história em desenhos fixos, com as tabelas' : 'View the story as fixed drawings, with the tables'} className="not-prose my-8 border-y border-rule py-1 font-sans">
+      <Disclosure summary={pt ? 'Ver desenhos fixos e tabelas' : 'View static drawings and tables'} className="not-prose my-8 border-y border-rule py-1 font-sans">
         <div className="pb-4">
           <FigureWhy locale={locale} />
           <FigureSample locale={locale} />

@@ -198,7 +198,7 @@ export function RelegationChart({ historical, yAxisLabel = "Relegation (%)", def
           value={showAll ? "all" : "focus"}
           onChange={v => setShowAll(v === "all")}
           options={[
-            { value: "focus", label: pt ? `Os ${focusTeams.length} com mais risco` : `The ${focusTeams.length} most at risk` },
+            { value: "focus", label: pt ? `Os ${focusTeams.length} em maior risco` : `Top ${focusTeams.length} at risk` },
             { value: "all", label: pt ? `Todos os ${allRiskTeams.length}` : `All ${allRiskTeams.length}` },
           ]}
         />

@@ -19,9 +19,12 @@ import { SITE_LOCALES } from '@/lib/metadata';
 export async function ArticleRow({
   article,
   locale,
+  titleAs: Title = 'h3',
 }: {
   article: MDXArticleMetadata;
   locale: string;
+  /** The level under the list's own heading: h2 where the list follows the page's h1. */
+  titleAs?: 'h2' | 'h3';
 }) {
   const t = await getTranslations({ locale });
   const dateFormat = new Intl.DateTimeFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
@@ -49,13 +52,13 @@ export async function ArticleRow({
             </span>
           )}
         </div>
-        <h3 className="text-xl text-ink group-hover:text-ink mb-1.5">
+        <Title className="mb-1.5 text-xl font-semibold text-ink">
           {article.title}
-        </h3>
+        </Title>
         <p className="text-graphite leading-relaxed max-w-2xl">{article.excerpt}</p>
         <p className="mt-2 text-xs text-graphite">
-          {article.kind === 'explicador' && <>{dateFormat.format(new Date(article.date))} · </>}
-          {t('articles.by')} {article.author} · {article.readTime} {t('articles.readTimeSuffix')}
+          {article.kind === 'explicador' && <>{dateFormat.format(new Date(article.date))}, </>}
+          {article.author}, {article.readTime} {t('articles.readTimeSuffix')}
         </p>
       </Link>
     </li>

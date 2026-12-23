@@ -28,10 +28,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: PATH,
-    title: pt ? 'Próximas legislativas: deputados, votos e sondagens' : 'Next parliamentary election: seats, votes and polls',
+    title: pt ? 'Estimativa para as próximas legislativas' : 'Next parliamentary election estimate',
     description: pt
-      ? 'Quantos deputados elegeria cada partido, com a margem de erro, quem pode governar e o que dizem as últimas sondagens. Atualizado a cada sondagem nova.'
-      : 'How many seats each party would win, with the margin of error, who could govern and what the latest polls say. Updated with every new poll.',
+      ? 'Estimativa de deputados e votos para as próximas legislativas, quem pode governar e as sondagens desde 2025. Atualizado a cada nova sondagem.'
+      : 'Model estimate of seats and votes for Portugal’s next parliamentary election, who could govern and the polls since 2025. Updated with each poll.',
   });
 }
 
@@ -55,8 +55,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
             <EmptyStateMark />
             <p className="max-w-2xl text-graphite">
               {pt
-                ? 'A estimativa não está disponível nesta versão do site. Os arquivos das presidenciais de 2026 e das legislativas de 2025 continuam online.'
-                : 'The estimate is not available in this version of the site. The 2026 presidential and 2025 parliamentary archives are still online.'}
+                ? 'Esta estimativa não está disponível de momento. Os arquivos das presidenciais de 2026 e das legislativas de 2025 continuam disponíveis.'
+                : 'This estimate is not available at the moment. The 2026 presidential and 2025 parliamentary archives remain available.'}
             </p>
             <TextLink href="/eleicoes/arquivo" locale={locale}>{t('nav.elections')}</TextLink>
           </div>
@@ -94,7 +94,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           eyebrow={eyebrow}
           title={title}
           lede={lede}
-          meta={<span>{pt ? `Estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}` : `Estimate of ${shortDate(run.as_of)}, with polls up to ${shortDate(run.last_poll)}`}</span>}
+          meta={<span>{pt ? `Estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}. Sem eleições marcadas.` : `Model estimate of ${shortDate(run.as_of)}, with polls to ${shortDate(run.last_poll)}. No election called.`}</span>}
         />
 
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
@@ -106,11 +106,11 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
 
           <section aria-labelledby="sondagens-titulo" className="max-w-3xl border-t border-ink pt-3">
             <h2 id="sondagens-titulo" className="text-[21px] leading-[27px] text-ink">{trendTitle(changes, prevYear, loc)}</h2>
-            <p className="mt-1 text-[13.5px] text-graphite">{pt ? 'Cada ponto é uma sondagem; a linha é a estimativa, semana a semana.' : 'Each dot is a poll; the line is the estimate, week by week.'}</p>
+            <p className="mt-1 text-[13.5px] text-graphite">{pt ? 'Cada ponto é uma sondagem e a linha é a estimativa, semana a semana.' : 'Each dot is a poll and the line is the weekly estimate.'}</p>
             <div className="mt-3">
               <PollingChart series={{ dates: file.trend.dates, parties: file.trend.parties }} voteShareLabel={pt ? '% dos votos' : '% of the vote'} band={{ percent: Math.round(file.trend.interval * 100), hdi: false }} showNote={false} polls={dots} endLabels="party" endValues={votes} />
             </div>
-            <p className="mt-3"><TextLink href={`${PATH}/sondagens`} locale={locale}>{pt ? `As ${count(file.polls.length)} sondagens e como cada empresa se compara` : `All ${count(file.polls.length)} polls and how each pollster compares`}</TextLink></p>
+            <p className="mt-3"><TextLink href={`${PATH}/sondagens`} locale={locale}>{pt ? `Ver as ${count(file.polls.length)} sondagens e cada empresa` : `See all ${count(file.polls.length)} polls and pollsters`}</TextLink></p>
           </section>
 
           <section aria-labelledby="governar-titulo" className="max-w-2xl border-t border-ink pt-3">
@@ -130,12 +130,12 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
             <h2 id="metodo-titulo" className="text-[21px] leading-[27px] text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>
             <p className="mt-2 text-[16px] leading-[25px] text-ink">
               {pt
-                ? 'Descontamos o desvio habitual de cada empresa, juntamos o erro que todas as sondagens partilham e repartimos os deputados círculo a círculo, milhares de vezes.'
-                : 'We take off each pollster’s usual lean, add the error all polls share and give out the seats district by district, thousands of times.'}
+                ? 'O modelo desconta o desvio habitual de cada empresa, inclui o erro comum às sondagens e reparte os 230 deputados pelos 22 círculos, milhares de vezes.'
+                : 'The model strips out each pollster’s usual lean, adds the error all polls can share and shares out the 230 seats across the 22 districts, thousands of times.'}
             </p>
             <p className="mt-2 flex flex-wrap gap-x-6">
-              <TextLink href={`${PATH}/metodologia`} locale={locale}>{pt ? 'Ver como se faz, passo a passo' : 'See how it is done, step by step'}</TextLink>
-              <TextLink href="/eleicoes/legislativas" locale={locale}>{pt ? 'A previsão de 2025 (arquivo)' : 'The 2025 forecast (archive)'}</TextLink>
+              <TextLink href={`${PATH}/metodologia`} locale={locale}>{pt ? 'Ver a metodologia passo a passo' : 'Read the method step by step'}</TextLink>
+              <TextLink href="/eleicoes/legislativas" locale={locale}>{pt ? 'Previsão de 2025 (arquivo)' : '2025 forecast (archive)'}</TextLink>
             </p>
           </section>
         </div>

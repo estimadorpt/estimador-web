@@ -188,7 +188,7 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
             const date = formatElectionShortDate(d.date, locale);
             return mobile
               ? [`${d.party} ${fmtPct(d.mean)}`, band, date].filter(Boolean).join("\n")
-              : `${d.party} ${fmtPct(d.mean)}${band ? ` ${band}` : ""} · ${date}`;
+              : `${d.party} ${fmtPct(d.mean)}${band ? ` ${band}` : ""}, ${date}`;
           },
         })),
       ];
@@ -254,13 +254,13 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
     <div className="w-full">
       {showNote && <p className="mb-2 text-xs text-graphite">
         {pt
-          ? `Todos os partidos, cada um com o nome ao fim da sua linha. A faixa clara (${band.percent}%) só nos três maiores: a dos outros sobrepor-se-ia junto ao fundo.`
-          : `Every party, each named at the end of its line. The light band (${band.percent}%) on the three largest only: the others' would overlap near the floor.`}
+          ? `Só os três maiores partidos têm a faixa de ${band.percent}%, para as restantes não se sobreporem em baixo. A tabela inclui todos.`
+          : `Only the three largest parties show their ${band.percent}% band, so the smaller ones do not overlap at the bottom. The table lists all of them.`}
       </p>}
       <div ref={containerRef} />
       <ChartTable
-        caption={`${voteShareLabel} · ${pt ? `estimativa e banda de ${band.percent}%${band.hdi ? " (HDI)" : ""}, todos os partidos` : `estimate and ${band.percent}%${band.hdi ? " HDI" : ""} band, every party`}`}
-        summaryLabel={pt ? "Ver como tabela, mais recente primeiro" : "View as table, latest first"}
+        caption={`${voteShareLabel} ${pt ? `e margem de ${band.percent}%${band.hdi ? " (HDI)" : ""}` : `and ${band.percent}%${band.hdi ? " HDI" : ""} band`}`}
+        summaryLabel={pt ? "Ver a tabela (mais recente primeiro)" : "View the table (latest first)"}
         columns={table.columns}
         rows={table.rows}
       />

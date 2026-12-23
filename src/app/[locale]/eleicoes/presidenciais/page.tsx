@@ -16,7 +16,6 @@ import { SectionNotes } from "@/components/articles/SectionNotes";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TextLink } from "@/components/brand/TextLink";
 import { DataCard } from "@/components/viz/DataCard";
-import { ModelAssumptionsCard } from "@/components/ModelAssumptionsCard";
 import { UncertaintyExplainer } from "@/components/UncertaintyExplainer";
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
@@ -33,16 +32,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale });
+  const pt = locale === 'pt';
+  const date1 = formatElectionLongDate(PRESIDENTIAL_2026.date, locale);
+  const date2 = formatElectionLongDate(PRESIDENTIAL_2026_SECOND_ROUND_DATE, locale);
 
   return createPageMetadata({
     locale,
     path: `/eleicoes/presidenciais`,
-    title: t('meta.presidentialTitle'),
-    description: t('meta.presidentialDescription', {
-      date1: formatElectionLongDate(PRESIDENTIAL_2026.date, locale),
-      date2: formatElectionLongDate(PRESIDENTIAL_2026_SECOND_ROUND_DATE, locale),
-    }),
+    title: pt ? 'Arquivo das presidenciais de 2026' : '2026 presidential forecast archive',
+    description: pt
+      ? `Previsões publicadas antes da 1.ª volta (${date1}) e da 2.ª volta (${date2}) das presidenciais de 2026.`
+      : `Forecasts published before the first round (${date1}) and runoff (${date2}) of Portugal’s 2026 presidential election.`,
   });
 }
 
@@ -105,19 +105,19 @@ export default async function PresidentialArchivePage({
     methodologyLabel: t('common.methodology'),
     locale,
   };
-  const modelSource = pt ? 'Fonte: modelo estimador.pt' : 'Source: estimador.pt model';
+  const modelSource = pt ? 'Modelo estimador.pt' : 'estimador.pt model';
   const pollsSource = pt
-    ? `Fonte: modelo estimador.pt, ${formatElectionNumber(polls.polls.length, locale)} sondagens`
-    : `Source: estimador.pt model, ${formatElectionNumber(polls.polls.length, locale)} polls`;
+    ? `Modelo estimador.pt, ${formatElectionNumber(polls.polls.length, locale)} sondagens`
+    : `estimador.pt model, ${formatElectionNumber(polls.polls.length, locale)} polls`;
 
   const officialResults = (
     <span className="inline-flex flex-wrap items-center gap-x-3">
-      <span>{t('presidential.officialResults')}:</span>
+      <span>{t('presidential.officialResults')}</span>
       {/* The link names carry their context ("Resultados oficiais (SGMAI): 1.ª volta");
           the arrow is decoration. Each is a 44px target (UXM2-09). */}
       {results.map(r => (
         <a key={r.href} href={r.href} className={standaloneLinkClass} rel="noopener noreferrer">
-          <span className="sr-only">{t('presidential.officialResults')}: </span>
+          <span className="sr-only">{t('presidential.officialResults')}, </span>
           {r.round === 1 ? t('secondRound.firstRoundTab') : t('secondRound.secondRoundTab')}
           <span aria-hidden="true"> ↗</span>
         </a>
@@ -187,9 +187,9 @@ export default async function PresidentialArchivePage({
         <div className="max-w-7xl mx-auto px-4">
           {/* One chart per section: the question, then the frame, whose
               subtitle carries the explanation (no second grey line, UXD3-11). */}
-          <h2 className="text-2xl text-ink mb-3">{t('presidential.supportTrajectory')}</h2>
           <DataCard
-            title={pt ? 'Apoio estimado por candidato, dia a dia' : 'Estimated support by candidate, day by day'}
+            titleAs="h2"
+            title={t('presidential.supportTrajectory')}
             subtitle={t('presidential.trendDescription')}
             source={pollsSource}
             {...firstFrame}
@@ -212,13 +212,11 @@ export default async function PresidentialArchivePage({
       {headToHead.dates.length > 0 && (
         <section className="py-10 border-b border-rule">
           <div className="max-w-7xl mx-auto px-4">
-            <h2 className="text-2xl text-ink mb-3">
-              {headToHeadLead
+            <DataCard
+              titleAs="h2"
+              title={headToHeadLead
                 ? t('presidential.headToHeadFinding', { leader: headToHeadLead.leader, other: headToHeadLead.other, probability: probability(headToHeadLead.probability) })
                 : t('presidential.headToHeadTitle')}
-            </h2>
-            <DataCard
-              title={pt ? `${headToHead.candidate_a} contra ${headToHead.candidate_b}, dia a dia` : `${headToHead.candidate_a} against ${headToHead.candidate_b}, day by day`}
               subtitle={t('presidential.headToHeadDescription', { candidateA: headToHead.candidate_a, candidateB: headToHead.candidate_b })}
               source={pollsSource}
               {...firstFrame}
@@ -267,9 +265,9 @@ export default async function PresidentialArchivePage({
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
             <div className="lg:col-span-3">
-              <h2 className="text-2xl text-ink mb-3">{t('presidential.projectedVoteShare')}</h2>
               <DataCard
-                title={pt ? 'Percentagem de votos por candidato, com o intervalo de 95%' : 'Vote share by candidate, with the 95% interval'}
+                titleAs="h2"
+                title={t('presidential.projectedVoteShare')}
                 subtitle={t('presidential.forecastForElectionDay', { forecast: firstForecast ?? '', election: firstElection })}
                 source={modelSource}
                 {...firstFrame}
@@ -293,18 +291,7 @@ export default async function PresidentialArchivePage({
               <div className="space-y-4 text-sm text-graphite">
                 <p className="leading-relaxed">{t('presidential.modelDescription')}</p>
                 {/* A caveat: a bold lead word and amber text, no fill. */}
-                <p className="text-sm leading-relaxed text-amber-800"><strong className="font-semibold">{pt ? 'Ressalva' : 'Caveat'}:</strong> {t('presidential.undecidedWarning')}</p>
-                <div className="pt-2">
-                  <h4 className="text-[13px] font-semibold text-ink mb-2">{t('presidential.keyFactors')}</h4>
-                  <ul className="space-y-1 text-graphite text-sm">
-                    {[t('presidential.factor1'), t('presidential.factor2'), t('presidential.factor3')].map(factor => (
-                      <li key={factor}><span aria-hidden="true">→ </span>{factor}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-4">
-                  <ModelAssumptionsCard />
-                </div>
+                <p className="text-sm leading-relaxed text-amber-800"><strong className="font-semibold">{pt ? 'Indecisos.' : 'Undecided voters.'}</strong> {t('presidential.undecidedWarning')}</p>
                 <UncertaintyExplainer
                   numPolls={polls.polls.length}
                   intervals={[

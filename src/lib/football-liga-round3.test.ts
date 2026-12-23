@@ -148,7 +148,7 @@ describe('/modelo prose follows the 2 SE rule (audit MR2-01)', () => {
     expect(leadVerdictSentence(scorecard, 'pt')).toBe(
       'No conjunto e no início da época, o mercado está à frente; no resto da época, é um empate técnico.',
     );
-    expect(selectionCaveat('2026-27', 'pt')).toMatch(/não é independente/);
+    expect(selectionCaveat('2026-27', 'pt')).toMatch(/tende a favorecê-lo/);
   });
 });
 
@@ -168,12 +168,12 @@ describe('the Liga clock (audit FRESH-01)', () => {
   });
 
   it('writes the lines the brief asks for', () => {
-    expect(matchStartedLine('2026-09-25T14:50:48+00:00', 'pt')).toBe('Jogo começou · previsão de 25 set.');
-    expect(roundPlayedLine(8, 'pt')).toBe('Jornada 8 jogada, nova previsão em preparação');
+    expect(matchStartedLine('2026-09-25T14:50:48+00:00', 'pt')).toBe('Jogo começou (previsão de 25 set.)');
+    expect(roundPlayedLine(8, 'pt')).toBe('Jornada 8 concluída, nova previsão em preparação');
     const input = { matchday: 7, timestamp: '2026-09-25T14:50:48+00:00', inProgress: false, nextRound: 8, nextRoundKickoffs: md8 };
-    expect(forecastStatusLine(input, 'pt')).toContain('próxima previsão depois da jornada 8');
+    expect(forecastStatusLine(input, 'pt')).toContain('A próxima sai após a jornada 8');
     expect(forecastStatusLinePlayed(input, 'pt')).toBe(
-      'Previsão de 25 set., depois da jornada 7 · jornada 8 jogada, nova previsão em preparação',
+      'Previsão de 25 set., após a jornada 7. Jornada 8 concluída, nova previsão em preparação.',
     );
   });
 });

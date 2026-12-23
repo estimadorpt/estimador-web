@@ -443,7 +443,7 @@ export function fixtureStatus(
   if (fixture.kickoffConfirmed) {
     return {
       kind: 'next',
-      label: locale === 'pt' ? `Próximo jogo · ${kickoffDate}` : `Next match · ${kickoffDate}`,
+      label: locale === 'pt' ? `Próximo jogo, ${kickoffDate}` : `Next match, ${kickoffDate}`,
     };
   }
   return {

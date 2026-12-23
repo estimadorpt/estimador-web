@@ -28,10 +28,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const pt = locale === 'pt';
-  const title = siteTitle(pt ? 'Freguesia · População sintética' : 'Parish · Synthetic population');
+  const title = siteTitle(pt ? 'População sintética por freguesia' : 'Synthetic population by parish');
   const description = pt
-    ? 'Idades, trabalho, escolaridade e agregados de cada freguesia de Portugal, numa população sintética gerada a partir dos Censos 2021.'
-    : 'Ages, work, education and households for every parish in Portugal, in a synthetic population generated from the 2021 Census.';
+    ? 'População sintética por freguesia a partir dos Censos 2021, com idades, trabalho, escolaridade e agregados.'
+    : 'Synthetic population by parish from the 2021 Census, with ages, work, education and households.';
   const image = getOgImageUrl(locale, '/populacao');
   // The alt describes the card the preview shows (the population card), not the page (SPV-04).
   const imageAlt = getOgImageAlt(locale, '/populacao', title);

@@ -2,9 +2,9 @@
  * Prepositions for parish and município names in Portuguese. A "União das
  * freguesias" takes the feminine article ("na União…", "da União…"); a
  * município fallback is "o concelho de X", with the article the name takes
- * ("do Porto", "da Amadora"). Other names keep the bare preposition ("em
- * Aguada de Cima"), which is correct for most and never wrong-sounding for the
- * rest.
+ * ("do Porto", "da Amadora"). Parishes known by a name with an article take it
+ * too ("na Ajuda", "no Lumiar"); the rest keep the bare preposition ("em
+ * Aguada de Cima"), which is correct for most of them.
  */
 import type { Locale } from '@/lib/population/labels';
 
@@ -31,6 +31,24 @@ const MUNICIPALITY_ARTICLE: Record<string, 'o' | 'a'> = {
   Sertã: 'a', Vidigueira: 'a', 'Pampilhosa da Serra': 'a', Mêda: 'a',
 };
 
+/**
+ * Parish names used with an article ("vive na Ajuda", "no Lumiar"), only where
+ * the usage is settled and the same wherever the name occurs.
+ */
+const PARISH_ARTICLE: Record<string, 'o' | 'a' | 'os' | 'as'> = {
+  Lumiar: 'o', Areeiro: 'o', Beato: 'o', 'Parque das Nações': 'o', Bonfim: 'o', Caniço: 'o', 'Pinhal Novo': 'o', Redondo: 'o', Corvo: 'o',
+  Torrão: 'o', Nordeste: 'o', 'Porto Santo': 'o', 'Porto Moniz': 'o', 'Porto da Cruz': 'o', Seixal: 'o', Olivais: 'os',
+  Ajuda: 'a', Estrela: 'a', 'Penha de França': 'a', Misericórdia: 'a', Amora: 'a', 'Falagueira-Venda Nova': 'a', 'Mina de Água': 'a',
+  Venteira: 'a', 'Encosta do Sol': 'a', 'Quinta do Conde': 'a', 'Quinta do Anjo': 'a', 'Costa da Caparica': 'a', 'Gafanha da Nazaré': 'a',
+  'Gafanha da Encarnação': 'a', 'Gafanha do Carmo': 'a', Ericeira: 'a', Moita: 'a', 'Marinha Grande': 'a', Guarda: 'a', Nazaré: 'a',
+  Batalha: 'a', Benedita: 'a', Madalena: 'a', 'Foz do Arelho': 'a', Tocha: 'a', 'Praia de Mira': 'a', Azambuja: 'a', Golegã: 'a',
+  Maceira: 'a', 'Ponta do Sol': 'a', 'Ribeira Brava': 'a', Calheta: 'a', Camacha: 'a', 'Fajã da Ovelha': 'a', Sertã: 'a',
+  Vidigueira: 'a', Murtosa: 'a', Palhaça: 'a', 'Cidade da Maia': 'a', 'Avenidas Novas': 'as', 'Águas Livres': 'as',
+};
+
+/** A parish name's article, a union's included, or none. */
+const parishArticle = (name: string) => (isUnion(name) ? 'a' : PARISH_ARTICLE[name]);
+
 /** "do Porto", "da Amadora", "de Lisboa". */
 export function ofMunicipality(name: string): string {
   const article = MUNICIPALITY_ARTICLE[name];
@@ -45,20 +63,23 @@ export function municipalityPhrase(name: string, locale: Locale): string {
 export function inScope(scope: Scope, locale: Locale): string {
   if (locale === 'en') return scope.municipality ? `in ${scope.name} municipality` : `in ${scope.name}`;
   if (scope.municipality) return `no ${municipalityPhrase(scope.name, locale)}`;
-  return isUnion(scope.name) ? `na ${scope.name}` : `em ${scope.name}`;
+  const article = parishArticle(scope.name);
+  return article ? `n${article} ${scope.name}` : `em ${scope.name}`;
 }
 
 export function ofScope(scope: Scope, locale: Locale): string {
   if (locale === 'en') return scope.municipality ? `of ${scope.name} municipality` : `of ${scope.name}`;
   if (scope.municipality) return `do ${municipalityPhrase(scope.name, locale)}`;
-  return isUnion(scope.name) ? `da ${scope.name}` : `de ${scope.name}`;
+  const article = parishArticle(scope.name);
+  return article ? `d${article} ${scope.name}` : `de ${scope.name}`;
 }
 
 /** The subject of a sentence: "Aguada de Cima", "a União das freguesias de …", "o concelho de Águeda". */
 export function scopeSubject(scope: Scope, locale: Locale): string {
   if (locale === 'en') return scope.municipality ? `${scope.name} municipality` : scope.name;
   if (scope.municipality) return `o ${municipalityPhrase(scope.name, locale)}`;
-  return isUnion(scope.name) ? `a ${scope.name}` : scope.name;
+  const article = parishArticle(scope.name);
+  return article ? `${article} ${scope.name}` : scope.name;
 }
 
 /**

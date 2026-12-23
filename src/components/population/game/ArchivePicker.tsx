@@ -55,7 +55,7 @@ export function ArchivePicker({ epoch, today, current, store, locale, onPlay }: 
               <option value={-1} disabled>{t.archivePlaceholder}</option>
               {earlier.map(day => (
                 <option key={day} value={day}>
-                  {formatGameDate(dateOfDay(epoch, day), locale)} · {t.dayLabel(day + 1)} · {status(day)}
+                  {formatGameDate(dateOfDay(epoch, day), locale)}, {t.dayLabel(day + 1)}, {status(day)}
                 </option>
               ))}
             </select>

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: '/populacao/consulta',
-    title: pt ? 'A abrir um resultado da população sintética' : 'Opening a synthetic population result',
+    title: pt ? 'A abrir resultado da população sintética' : 'Opening synthetic population result',
     description: pt
       ? 'Link permanente para um resultado publicado da população sintética.'
       : 'Permanent link to a published result of the synthetic population.',
@@ -43,8 +43,8 @@ export default async function PopulationPermalink({ params }: { params: Promise<
         measure="wide"
         compact
         back={{ href: '/populacao', label: pt ? 'População sintética' : 'Synthetic population', locale }}
-        eyebrow={pt ? 'População sintética · link permanente' : 'Synthetic population · permanent link'}
-        title={pt ? 'Link para um resultado' : 'Link to a result'}
+        eyebrow={pt ? 'População sintética, link permanente' : 'Synthetic population, permanent link'}
+        title={pt ? 'Resultado da população sintética' : 'Synthetic population result'}
       />
       <div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12"><div className="max-w-4xl">
         <PermalinkResolver locale={pt ? 'pt' : 'en'} />

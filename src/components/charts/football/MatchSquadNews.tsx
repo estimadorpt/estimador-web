@@ -64,7 +64,6 @@ function SideColumn({
   locale,
   unavailable,
   absencesStatus,
-  sarCutoffLabel,
   publishedCount = 0,
   className = "",
 }: {
@@ -103,22 +102,21 @@ function SideColumn({
           </span>
           {absencesStatus === "current" && side.injurySummary?.share_of_squad != null && (
             <span className="text-[11px] text-stone-500">
-              ·{" "}
               {pt
-                ? `${Math.round(side.injurySummary.share_of_squad * 100)}% do valor do plantel`
-                : `${Math.round(side.injurySummary.share_of_squad * 100)}% of squad value`}
+                ? `(${Math.round(side.injurySummary.share_of_squad * 100)}% do valor do plantel)`
+                : `(${Math.round(side.injurySummary.share_of_squad * 100)}% of squad value)`}
             </span>
           )}
         </div>
         {absencesStatus !== "current" ? (
           <div className="text-xs text-stone-500">
-            {pt ? "Sem dados recentes de baixas." : "No recent absence data."}
+            {pt ? "Sem dados recentes." : "No recent data."}
           </div>
         ) : side.injuries.length === 0 ? (
           <div className="text-xs text-stone-500">
             {pt
-              ? "Sem baixas registadas. Isto não garante que o plantel esteja totalmente disponível."
-              : "No absences on record. This is not proof of a fully available squad."}
+              ? "Sem baixas registadas. Isto não garante que o plantel esteja completo."
+              : "No absences on record. This does not guarantee a full squad."}
           </div>
         ) : (
           <ul className="space-y-1.5">
@@ -154,24 +152,18 @@ function SideColumn({
         <div className="text-[12px] font-semibold text-graphite mb-2">
           {pt ? "Finalização (SAR)" : "Finishing (SAR)"}
         </div>
-        <p className="text-[11px] text-stone-500 mb-2 leading-relaxed">
-          {pt
-            ? "Só golos por 90 minutos acima do substituto — uma métrica de avançados, não uma classificação geral de qualidade."
-            : "Goals/90 above replacement only — a forwards metric, not a general quality ranking."}
-          {sarCutoffLabel ? ` ${sarCutoffLabel}.` : ""}
-        </p>
         {side.topPlayers.length === 0 ? (
           // The reason is the list, not the minutes (audit VFA-M1).
           <div className="text-xs text-stone-500">
             {publishedCount > 0
               ? pt
-                ? `Nenhum jogador deste clube está entre os ${publishedCount} publicados na lista de finalização. `
-                : `No player from this club is among the ${publishedCount} on the published finishing list. `
+                ? `Sem jogadores entre os ${publishedCount} publicados. `
+                : `No players among the ${publishedCount} published. `
               : pt
-                ? "Nenhum jogador deste clube está na lista de finalização publicada. "
-                : "No player from this club is on the published finishing list. "}
+                ? "Sem jogadores na lista publicada. "
+                : "No players on the published list. "}
             <Link href="/desporto/liga/jogadores" locale={pt ? "pt" : "en"} className="font-semibold text-ink underline underline-offset-4">
-              {pt ? "Ver a lista" : "See the list"}
+              {pt ? "Ver lista" : "See list"}
             </Link>
           </div>
         ) : (
@@ -241,17 +233,17 @@ export function MatchSquadNews({
         {/* The players are those of the published list, not a ranking within
             each club (audit VFA-M1). */}
         {pt
-          ? `Baixas conhecidas e os jogadores de cada equipa que entram na lista de finalização publicada${publishedCount ? `, de ${publishedCount} jogadores` : ""} (SAR, valor acima do substituto). Baixas e jogadores individuais não entram nesta previsão: o modelo usa golos, remates à baliza e o valor de cada plantel.`
-          : `Known absentees and each side's players on the published finishing list${publishedCount ? ` of ${publishedCount}` : ""} (SAR, skill above replacement). Neither absences nor individual players feed this forecast: the model uses goals, shots on target and each squad's value.`}
+          ? "As baixas e os jogadores individuais não entram nesta previsão."
+          : "Absences and individual players do not feed this forecast."}
         {current && snapshot && lastGame
-          ? ` ${pt ? `As baixas são as de cada equipa no seu último jogo, segundo a SofaScore (até ${snapshot}): quem se lesionou depois ainda não aparece.` : `Absences are each side's at its last game, from SofaScore (up to ${snapshot}): anyone hurt since then is not listed yet.`}`
+          ? ` ${pt ? `As baixas são as do último jogo de cada equipa segundo a SofaScore, até ${snapshot} (lesões posteriores ainda não aparecem).` : `Absences are each side’s from its last match on SofaScore, up to ${snapshot} (later injuries are not listed yet).`}`
           : current && snapshot
-          ? ` ${pt ? "Baixas registadas a" : "Absences recorded as of"} ${snapshot}.`
+          ? ` ${pt ? "As baixas são de" : "Absences are as of"} ${snapshot}.`
           : !current
             ? ` ${
                 pt
-                  ? `Não mostramos baixas: a lista publicada${snapshot ? `, de ${snapshot},` : ""} não é recente o suficiente para esta previsão.`
-                  : `Absences are not shown: the published list${snapshot ? `, from ${snapshot},` : ""} is not recent enough for this forecast.`
+                  ? `As baixas não aparecem porque a lista${snapshot ? ` de ${snapshot}` : ""} está desatualizada.`
+                  : `Absences are omitted because the list${snapshot ? ` from ${snapshot}` : ""} is out of date.`
               }`
             : ""}
       </p>
@@ -259,14 +251,15 @@ export function MatchSquadNews({
           ink rule: two columns split by a hairline (stacked below md, with
           the hairline between them), rows aligned across both. */}
       <div className="border-t border-ink md:grid md:grid-cols-2 md:grid-rows-[auto_auto_auto]">
-        <SideColumn side={home} locale={locale} unavailable={unavailable} absencesStatus={absencesStatus} sarCutoffLabel={sarCutoffLabel} publishedCount={publishedCount} className="md:pr-6" />
-        <SideColumn side={away} locale={locale} unavailable={unavailable} absencesStatus={absencesStatus} sarCutoffLabel={sarCutoffLabel} publishedCount={publishedCount} className="border-t border-rule md:border-t-0 md:border-l md:pl-6" />
+        <SideColumn side={home} locale={locale} unavailable={unavailable} absencesStatus={absencesStatus} publishedCount={publishedCount} className="md:pr-6" />
+        <SideColumn side={away} locale={locale} unavailable={unavailable} absencesStatus={absencesStatus} publishedCount={publishedCount} className="border-t border-rule md:border-t-0 md:border-l md:pl-6" />
       </div>
       {/* The feed's metric_label is English; the definition is ours to write. */}
       <p className="text-[11px] text-stone-500 mt-3">
         {pt
-          ? "SAR: golos por 90 minutos acima de um jogador de nível de substituição, com os valores extremos limitados."
-          : "SAR: goals per 90 minutes above a replacement-level player, with extreme values capped."}
+          ? `Finalização (SAR${publishedCount ? `, lista publicada de ${publishedCount} jogadores` : ""}): mede golos por 90 minutos acima de um jogador de nível de substituição, com valores extremos limitados, pelo que favorece os avançados.`
+          : `Finishing (SAR${publishedCount ? `, from the published list of ${publishedCount} players` : ""}): goals per 90 minutes above a replacement-level player, with extreme values capped, which favours forwards.`}
+        {sarCutoffLabel ? ` ${sarCutoffLabel}.` : ""}
       </p>
     </div>
   );

@@ -17,8 +17,8 @@ export function generateStaticParams() {
 }
 
 const FEED_TITLE: Record<string, string> = {
-  pt: 'estimador.pt — notas e explicadores',
-  en: 'estimador.pt — notes and explainers',
+  pt: 'estimador.pt, notas e explicadores',
+  en: 'estimador.pt, notes and explainers',
 };
 
 function escapeXml(value: string): string {

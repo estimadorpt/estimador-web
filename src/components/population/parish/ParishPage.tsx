@@ -21,7 +21,7 @@ import { fetchMeta, fetchParish, fetchPlaces } from '@/lib/population/client';
 import { parishCitation, SHORT_ATTRIBUTION } from '@/lib/population/cite';
 import { formatCount } from '@/lib/population/format';
 import { GUESS_RECIPES } from '@/lib/population/guess';
-import { bandNote, collectiveNote, formatErrorPercent, formatErrorPoints, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import { collectiveNote, formatErrorPercent, HONESTY, parishError, RECIPE_COPY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import { breadcrumbJsonLd, jsonLd } from '@/lib/structured-data';
 import { indexPlaces, NEARBY_KEY, normaliseParishCode, regionSlug, regionTitle, type Parish, type PlaceIndex } from '@/lib/population/places';
 import { shareCardModel } from '@/lib/population/share-card';
@@ -65,7 +65,7 @@ type State =
   | { kind: 'ready'; code: string; place: PagePlace; record: ParishRecord; meta: PopulationMeta; target: string | null; nearby: boolean };
 
 
-const EYEBROW: Record<Locale, string> = { pt: 'População sintética · Censos 2021', en: 'Synthetic population · 2021 Census' };
+const EYEBROW: Record<Locale, string> = { pt: 'População sintética dos Censos 2021', en: '2021 Census synthetic population' };
 
 
 /** The code from the address: in production the shell's params say "_", so the URL is the only source. */
@@ -189,10 +189,10 @@ export function ParishPage({ locale }: { locale: Locale }) {
           compact
           measure="wide"
           eyebrow={EYEBROW[locale]}
-          title={pt ? 'Não encontrámos esta freguesia' : 'We could not find this parish'}
+          title={pt ? 'Freguesia não encontrada' : 'Parish not found'}
           lede={state.code
-            ? (pt ? `O código ${state.code} não corresponde a nenhuma freguesia da carta administrativa de 2021. Procura-a pelo nome.` : `The code ${state.code} does not match any parish in the 2021 administrative map. Search for it by name.`)
-            : (pt ? 'Este endereço não tem um código de freguesia válido. Procura-a pelo nome.' : 'This address does not carry a valid parish code. Search for it by name.')}
+            ? (pt ? `O código ${state.code} não existe na carta administrativa de 2021. Procura pelo nome.` : `Code ${state.code} does not match any parish in the 2021 administrative map. Search by name.`)
+            : (pt ? 'Este endereço não tem um código de freguesia válido. Procura pelo nome.' : 'This address does not have a valid parish code. Search by name.')}
         />
         <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
@@ -200,10 +200,10 @@ export function ParishPage({ locale }: { locale: Locale }) {
             <div className="min-w-0 flex-1">
               <ParishSearch locale={locale} withLocation />
               <p className="mt-6 text-[15px] text-graphite">
-                {pt ? 'Ou explora as freguesias no mapa.' : 'Or explore the parishes on the map.'}
+                {pt ? 'Ou procura no mapa.' : 'Or look on the map.'}
               </p>
               <Action href={POPULATION_ROUTES.hub} locale={locale} variant="text" arrow>
-                {pt ? 'Ver o mapa das freguesias' : 'See the parish map'}
+                {pt ? 'Abrir o mapa' : 'Open the map'}
               </Action>
             </div>
           </div>
@@ -220,9 +220,9 @@ export function ParishPage({ locale }: { locale: Locale }) {
           compact
           measure="wide"
           eyebrow={EYEBROW[locale]}
-          title={pt ? 'Não foi possível carregar esta freguesia' : 'This parish could not be loaded'}
-          lede={pt ? 'Os dados não chegaram. Pode ser a ligação; tenta outra vez.' : 'The data did not arrive. It may be the connection; try again.'}
-          actions={<Action onClick={() => void load(state.code, null, false)}>{pt ? 'Tentar de novo' : 'Try again'}</Action>}
+          title={pt ? 'Não foi possível carregar esta freguesia' : 'Could not load this parish'}
+          lede={pt ? 'Os dados não chegaram. Tenta outra vez.' : 'The data did not arrive. Try again.'}
+          actions={<Action onClick={() => void load(state.code, null, false)}>{pt ? 'Tentar outra vez' : 'Try again'}</Action>}
         />
         <div className="min-h-[50vh]" />
       </main>
@@ -244,8 +244,8 @@ function Skeleton({ locale }: { locale: Locale }) {
     <main id="main-content" tabIndex={-1} aria-busy="true">
       <PopulationSectionNav current="parish" locale={locale} />
       <PageHero
-        back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
-        title={<span className="sr-only" role="status">{pt ? 'A carregar a freguesia…' : 'Loading the parish…'}</span>}
+        back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População' : 'Population', locale }}
+        title={<span className="sr-only" role="status">{pt ? 'A carregar a freguesia…' : 'Loading parish…'}</span>}
         lede={
           <span aria-hidden="true" className="block">
             <span className={`block h-10 w-3/5 md:h-14 ${bar}`} />
@@ -371,17 +371,14 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   const order = meta.recipe_order;
   const groups = parishGroups(order, record, meta.recipes);
 
-  // The band's note is the release's own (metadata quality_schema), shown verbatim; the
-  // error sits beside the band's median, with the run-to-run spread that keeps it from
-  // ranking parishes (one run, DECISIONS §26-§27).
-  const note = bandNote(meta.size_bands, place.sizeBand, locale);
+  // The error sits beside its band's median. The release's note for the band and the
+  // run-to-run spread are in "how to read" (one run, DECISIONS §26-§28).
   const error = parishError(place.error, place.sizeBand, meta.size_bands, locale);
-  const spread = meta.size_bands?.[place.sizeBand]?.run_to_run_spread;
   const publication = municipalityFigures
     ? (pt
-      ? `Os números desta página são valores do concelho de ${fallbackName ?? place.municipalityName}, que inclui esta freguesia: os da própria freguesia não atingem a qualidade necessária para publicar.`
-      : `The figures on this page are those of ${fallbackName ?? place.municipalityName} municipality, which includes this parish: the parish's own figures do not reach the quality needed to publish.`)
-    : (pt ? 'todas com os números da própria freguesia.' : 'all with the parish’s own figures.');
+      ? '(os da freguesia não atingiram qualidade para publicar).'
+      : '(the parish’s own did not meet publication quality).')
+    : (pt ? 'com os números da freguesia.' : 'with the parish’s own figures.');
 
   // The rail names each card by its own title, so the two read the same (UXD2-11).
   const toc = [
@@ -390,7 +387,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       ...group.recipes.map(recipe => ({ href: `#${RECIPE_COPY[recipe].anchor}`, label: RECIPE_COPY[recipe].short[locale] })),
     ]),
     { href: '#partilhar', label: pt ? 'Partilhar' : 'Share', after: true },
-    { href: '#citar', label: pt ? 'Como citar' : 'How to cite' },
+    { href: '#citar', label: pt ? 'Citar' : 'Cite' },
     { href: '#outras', label: pt ? 'Outras freguesias' : 'Other parishes' },
   ] as Array<{ href: string; label: string; group?: boolean; after?: boolean }>;
 
@@ -415,22 +412,22 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   );
 
   const where = (scope: Scope) => (long && !scope.municipality ? THIS_PARISH.in[locale] : inScope(scope, locale));
-  // Under 500 residents (the band, by INE's count), said once, under the band: a card's
+  // Under 500 residents (the band, by INE's count), said once, beside the band: a card's
   // percentages are of its own group (people aged 65+, those who live alone), not of the
   // parish's residents, and no release publishes that group's size (POP3-ACC-02, PRO3-01).
   const small = place.sizeBand === 'lt_500';
   const subsetNote = small
     ? (pt
-      ? 'Cada pergunta conta só o seu grupo (por exemplo, quem vive sozinho), que pode ser de poucas pessoas: uma percentagem pode assentar em uma ou duas.'
-      : 'Each question counts only its own group (for example, those who live alone), which can be a handful of people: a percentage can rest on one or two.')
+      ? 'Nos grupos pequenos, uma percentagem pode assentar em apenas uma ou duas pessoas.'
+      : 'In small groups, a percentage can rest on just one or two people.')
     : null;
   // Every card names its place, so a shared link or a screenshot of one card still says
   // where the figures are from (PRO3-V01); a small parish adds INE's count of residents.
   const placeLine = [
     `${place.name} (${code})`,
     municipalityPhrase(place.municipalityName, locale),
-    small ? (pt ? `${formatCount(place.censusPopulation, locale)} residentes (INE)` : `${formatCount(place.censusPopulation, locale)} residents (INE)`) : null,
-  ].filter(Boolean).join(' · ');
+    small ? (pt ? `${formatCount(place.censusPopulation, locale)} habitantes (INE)` : `${formatCount(place.censusPopulation, locale)} residents (INE)`) : null,
+  ].filter(Boolean).join(', ');
   // The page shows the current release, so a citation says when it was read (PRO2-10).
   const citation = parishCitation({ name: place.name, code, url, accessed: formatDay(lisbonDate(new Date()), locale), locale });
   // Population › region › parish (SP-10). The shell is one page for every
@@ -448,24 +445,21 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   const asked = groups.reduce((sum, group) => sum + group.recipes.length, 0);
   const facts = [
     {
-      label: pt ? 'Residentes' : 'Residents',
-      value: <><b className="fig text-[17px]">{formatCount(place.censusPopulation, locale)}</b> <span className="font-normal">{pt ? 'pelo INE, Censos 2021' : 'counted by INE, 2021 Census'}</span></>,
+      label: pt ? 'Habitantes' : 'Residents',
+      value: <><b className="fig text-[17px]">{formatCount(place.censusPopulation, locale)}</b> <span className="font-normal">{pt ? 'segundo o INE (Censos 2021)' : 'counted by INE (2021 Census)'}</span></>,
     },
     {
       label: pt ? 'Agregados' : 'Households',
-      value: <><b className="fig text-[17px]">{formatCount(place.generatedHouseholds, locale)}</b> <span className="font-normal">{pt ? 'privados, gerados' : 'private, generated'}{place.collectiveResidents > 0 ? (pt ? `, e ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'residente' : 'residentes'} em alojamentos coletivos` : `, and ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'resident' : 'residents'} of collective quarters`) : ''}</span></>,
+      value: <><b className="fig text-[17px]">{formatCount(place.generatedHouseholds, locale)}</b> <span className="font-normal">{pt ? 'privados gerados' : 'generated private households'}{place.collectiveResidents > 0 ? (pt ? `, mais ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'pessoa' : 'pessoas'} em alojamentos coletivos` : `, plus ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'person' : 'people'} in collective quarters`) : ''}</span></>,
     },
     {
       label: pt ? 'Dimensão' : 'Size',
       value: (
         <>
           <b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}
-          {/* What the band means, in the release's own words (metadata quality_schema, read
-              verbatim; from v1.1 the notes no longer repeat the band, DECISIONS §28), on screen
-              rather than in a tooltip (CL3-05). */}
-          <span className="font-normal">{note}{subsetNote && `${note ? ' ' : ''}${subsetNote}`}</span>{' '}
+          {subsetNote && <span className="font-normal">{subsetNote}{' '}</span>}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
-            {pt ? 'As quatro dimensões' : 'The four sizes'}
+            {pt ? 'Ver as quatro dimensões' : 'All four sizes'}
           </Link>
         </>
       ),
@@ -478,18 +472,15 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
           <b className="fig text-[17px]">{error.value}</b>{' '}
           <span className="font-normal">
             {pt
-              ? 'de uma célula média: a mediana dos erros nas 12 tabelas de pessoas do INE a que o modelo foi ajustado.'
-              : 'of an average cell: the median of the errors on the 12 INE person tables the model was fitted to.'}
+              ? 'nas 12 tabelas de pessoas do INE.'
+              : 'across the 12 INE person tables.'}
             {/* A median of 0,0% says at least half of the tables match, not all (launch item 27). */}
             {error.value.startsWith('0') && error.value.replace(/[^1-9]/g, '') === '' && place.worst != null && (place.worst > 0
               ? (pt
-                ? ` Pelo menos metade delas ficou igual ou quase igual à do INE, não todas. Na que ficou mais longe, o erro é de ${formatErrorPercent(place.worst, locale)}.`
-                : ` At least half of them came out equal or almost equal to INE’s, not all. On the one furthest off, the error is ${formatErrorPercent(place.worst, locale)}.`)
-              : (pt ? ' Aqui, as 12 ficaram iguais às do INE.' : ' Here all 12 came out equal to INE’s.'))}
-            {error.typical && (pt ? ` Mediana desta dimensão: ${error.typical}.` : ` Median for this size: ${error.typical}.`)}
-            {spread && (pt
-              ? ` Num teste com uma configuração anterior do modelo, treiná-lo de novo mudou o erro de uma freguesia desta dimensão em cerca de ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} freguesias de teste): não serve para ordenar freguesias.`
-              : ` In a test with an earlier configuration of the model, training it again moved the error of a parish of this size by about ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} test parishes): it cannot rank parishes.`)}
+                ? ` Pelo menos metade das tabelas coincide com o INE, ou fica muito perto. A tabela mais afastada tem um erro de ${formatErrorPercent(place.worst, locale)}.`
+                : ` At least half of the tables match INE, or come very close. The table furthest off has an error of ${formatErrorPercent(place.worst, locale)}.`)
+              : (pt ? ' As 12 tabelas coincidem com o INE.' : ' All 12 tables match INE.'))}
+            {error.typical && (pt ? ` A mediana nesta dimensão é ${error.typical}.` : ` The median for this size is ${error.typical}.`)}
           </span>
         </>
       ) : (
@@ -499,7 +490,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
     {
       label: pt ? 'Versão' : 'Release',
       // The release's own date; GitHub's upload day is on /dados (FR3-09).
-      value: <span className="font-normal">{pt ? `v${POPULATION_RELEASE}, datada de ${formatDay(POPULATION_PUBLISHED, locale)}` : `v${POPULATION_RELEASE}, dated ${formatDay(POPULATION_PUBLISHED, locale)}`}</span>,
+      value: <span className="font-normal">{`v${POPULATION_RELEASE}, ${formatDay(POPULATION_PUBLISHED, locale)}`}</span>,
     },
     {
       label: pt ? 'Respostas' : 'Answers',
@@ -507,10 +498,10 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
         <>
           <b className="fig text-[17px]">{answered === asked ? asked : `${answered}/${asked}`}</b>{municipalityFigures ? ' ' : ', '}
           {municipalityFigures && (
-            <><QualityBadge kind="municipality" locale={locale} label={pt ? `Valores do concelho de ${fallbackName ?? place.municipalityName}` : `${fallbackName ?? place.municipalityName} municipality figures`} />{' '}</>
+            <><QualityBadge kind="municipality" locale={locale} label={pt ? `Números do ${municipalityPhrase(fallbackName ?? place.municipalityName, locale)}` : `${fallbackName ?? place.municipalityName} municipality figures`} />{' '}</>
           )}
           <span className="font-normal">{publication}</span>{' '}
-          <a href="#citar" className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">{pt ? 'Como citar' : 'How to cite'}</a>
+          <a href="#citar" className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">{pt ? 'Citar' : 'Cite'}</a>
         </>
       ),
     },
@@ -527,8 +518,8 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
         back={{ href: regionHref, label: regionHeading, locale }}
         title={place.name}
         lede={pt
-          ? `Freguesia do ${municipalityPhrase(place.municipalityName, locale)}. Código ${code}.`
-          : `A parish in ${place.municipalityName} municipality. Code ${code}.`}
+          ? `${municipalityPhrase(place.municipalityName, locale).replace(/^c/, 'C')}, código ${code}.`
+          : `${place.municipalityName} municipality, code ${code}.`}
         meta={
           <div className="grid w-full gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
             {/* One model run, so no margin: the sign and the caveat come before the first figure. */}
@@ -537,11 +528,11 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
               <span>{HONESTY.synthetic[locale]}</span>
               {nearby && (
                 <span className="mt-2 font-semibold">
-                  {pt ? 'Freguesia mais próxima da tua localização (calculada no teu dispositivo).' : 'The parish nearest your location (worked out on your device).'}
+                  {pt ? 'É a freguesia mais próxima da tua localização.' : 'This is the nearest parish to your location.'}
                 </span>
               )}
             </p>
-            <Register title={pt ? 'Ficha desta freguesia' : 'This parish on file'} items={facts} className="text-ink" />
+            <Register title={pt ? 'Esta freguesia' : 'This parish'} items={facts} className="text-ink" />
           </div>
         }
       />
@@ -643,7 +634,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
 
             <section id="citar" data-rail aria-labelledby="citar-title">
               <h2 id="citar-title" className="text-[26px] leading-7 text-ink md:text-[28px] md:leading-8">
-                {pt ? 'Como citar' : 'How to cite'}
+                {pt ? 'Citar' : 'Cite'}
               </h2>
               <div className="mt-3">
                 <Register
@@ -655,15 +646,15 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                       label: pt ? 'Versão' : 'Release',
                       // The release's own date; GitHub's upload day is on /dados (FR3-09).
                       value: <span className="font-normal">{pt
-                        ? `População sintética v${POPULATION_RELEASE}, datada de ${formatDay(POPULATION_PUBLISHED, locale)}`
-                        : `Synthetic population v${POPULATION_RELEASE}, dated ${formatDay(POPULATION_PUBLISHED, locale)}`}</span>,
+                        ? `População sintética v${POPULATION_RELEASE}, ${formatDay(POPULATION_PUBLISHED, locale)}`
+                        : `Synthetic population v${POPULATION_RELEASE}, ${formatDay(POPULATION_PUBLISHED, locale)}`}</span>,
                     },
                     {
                       label: pt ? 'Licença' : 'Licence',
                       value: (
                         <span className="font-normal">
                           <a href={pt ? 'https://creativecommons.org/licenses/by-nc/4.0/deed.pt' : 'https://creativecommons.org/licenses/by-nc/4.0/'} className="tap-target font-semibold text-ink underline underline-offset-4">CC BY-NC 4.0</a>
-                          {pt ? ' (população sintética); dados do INE: CC BY 4.0' : ' (synthetic population); INE data: CC BY 4.0'}
+                          {pt ? ' (população sintética), dados do INE sob CC BY 4.0' : ' (synthetic population), INE data under CC BY 4.0'}
                         </span>
                       ),
                     },
@@ -678,8 +669,8 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                 </div>
                 <p className="mt-3 text-[12.5px] text-graphite">
                   {pt
-                    ? 'Cada resposta tem também o seu link permanente, com a versão: «Copiar link», no fundo de cada cartão.'
-                    : 'Each answer also has its own permanent link, with the release: “Copy link”, at the foot of each card.'}
+                    ? 'Cada cartão tem também um link permanente com a versão em «Copiar link».'
+                    : 'Each card also has a versioned permanent link under “Copy link”.'}
                 </p>
               </div>
             </section>
@@ -708,11 +699,11 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
                 <Action href={regionHref} locale={locale} variant="text" arrow>
                   {/* "distrito de Braga" mid-sentence, but "Região Autónoma dos Açores" keeps its capitals (POP3-ACC-V01). */}
-                  {pt ? `Freguesias: ${regionInline}` : `Parishes: ${regionHeading}`}
+                  {pt ? `Ver ${place.region === 'azores' || place.region === 'madeira' ? 'a' : 'o'} ${regionInline}` : `Parishes in the ${regionHeading}`}
                 </Action>
                 <Link href={POPULATION_ROUTES.hub} locale={locale} className="inline-flex min-h-12 items-center gap-1.5 text-[15px] font-semibold text-ink underline-offset-4 hover:underline">
                   <MapPinned aria-hidden="true" className="h-4 w-4" />
-                  {pt ? 'Ver no mapa' : 'See on the map'}
+                  {pt ? 'Abrir o mapa' : 'Open the map'}
                 </Link>
               </div>
             </section>
@@ -738,7 +729,7 @@ function HowToRead(props: HowToReadInput & { union: boolean }) {
     <details className="group border-y border-rule">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
-        <h2 id="ler-title" className="text-[17px] font-semibold text-ink">{pt ? 'Como ler esta página' : 'How to read this page'}</h2>
+        <h2 id="ler-title" className="text-[17px] font-semibold text-ink">{pt ? 'Como ler estes números' : 'How to read these figures'}</h2>
       </summary>
       <div className="border-t border-grid pb-5 pt-4">
         <dl className="grid gap-x-8 gap-y-3 md:grid-cols-2">
@@ -750,24 +741,24 @@ function HowToRead(props: HowToReadInput & { union: boolean }) {
           ))}
           {union && (
             <div>
-              <dt className="text-sm font-semibold text-ink">{pt ? 'Uma união de freguesias de 2021' : 'A 2021 union of parishes'}</dt>
+              <dt className="text-sm font-semibold text-ink">{pt ? 'União de freguesias (2021)' : '2021 parish union'}</dt>
               <dd className="mt-0.5 text-sm leading-relaxed text-graphite">
                 {pt
-                  ? 'Esta é a freguesia tal como existia nos Censos 2021 (CAOP 2021). A Lei n.º 25-A/2025 desagregou 135 uniões em 302 freguesias, com efeito a partir das eleições autárquicas de outubro de 2025; se esta foi uma delas, os números referem-se à união de 2021.'
-                  : 'This is the parish as it stood in the 2021 Census (CAOP 2021). Law 25-A/2025 split 135 unions into 302 parishes, effective from the October 2025 local elections; if this was one of them, the figures refer to the 2021 union.'}
+                  ? 'Os números seguem os limites dos Censos 2021 (CAOP 2021). A Lei n.º 25-A/2025 desagregou 135 uniões em 302 freguesias nas autárquicas de outubro de 2025. Se esta foi uma delas, os valores continuam a ser os da união.'
+                  : 'Figures follow the 2021 Census boundaries (CAOP 2021). Law 25-A/2025 split 135 unions into 302 parishes from the October 2025 local elections. If this was one of them, the figures still cover the 2021 union.'}
               </dd>
             </div>
           )}
         </dl>
         <p className="mt-4 flex flex-wrap gap-x-6 text-sm">
           <Link href={POPULATION_ROUTES.quality} locale={locale} className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">
-            {pt ? 'Como medimos a qualidade' : 'How quality is measured'}
+            {pt ? 'Qualidade' : 'Quality'}
           </Link>
           <Link href={`${POPULATION_ROUTES.quality}#glossario`} locale={locale} className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">
-            {pt ? 'O que quer dizer cada termo' : 'What each term means'}
+            {pt ? 'Glossário' : 'Glossary'}
           </Link>
           <Link href={POPULATION_ROUTES.explainer} locale={locale} className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">
-            {pt ? 'Um exemplo com 100 pessoas inventadas' : 'An example with 100 invented people'}
+            {pt ? 'Exemplo com 100 pessoas' : 'Example with 100 people'}
           </Link>
         </p>
       </div>

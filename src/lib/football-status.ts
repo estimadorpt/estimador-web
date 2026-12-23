@@ -1,5 +1,5 @@
 // The one line that dates a Liga forecast: which matchday it follows, when
-// it was published and when the next one comes. "Jornada 7 · 25 de setembro"
+// it was published and when the next one comes. "Jornada 7, 25 de setembro"
 // read like a match date (audit CL-M4); this says what the date is.
 
 import { formatDateSpan, formatShortDate } from '@/lib/football-format';
@@ -24,8 +24,8 @@ export interface ForecastStatusInput {
  * What the forecast had seen, in the one vocabulary every Liga page uses:
  * "depois da jornada 7" once a round is complete, "com 7 dos 9 jogos da
  * jornada 8 disputados" when it came out mid-round (the homepage's Liga
- * instrument says it the same way). "Durante a jornada 8" and "depois da
- * jornada 8" named one state on two pages, and "Durante a jornada 8 · …
+ * block says it the same way). "Durante a jornada 8" and "depois da
+ * jornada 8" named one state on two pages, and "Durante a jornada 8, …
  * jornada 8 jogada" contradicted itself once the round was over (review,
  * October 2026).
  */
@@ -35,17 +35,17 @@ export function forecastCoverage(
 ): string {
   const pt = locale !== 'en';
   const md = input.matchday;
-  if (!input.inProgress) return pt ? `depois da jornada ${md}` : `after matchday ${md}`;
+  if (!input.inProgress) return pt ? `após a jornada ${md}` : `after matchday ${md}`;
   const seen = input.roundSeen;
   if (seen && seen.total > 0) {
     // Games whose slot had passed without a result when the forecast was
     // made: the round is over but for them, and the line says so.
     const off = seen.postponed ?? 0;
-    const offPt = off === 0 ? '' : off === 1 ? ' e um adiado' : ` e ${off} adiados`;
-    const offEn = off === 0 ? '' : off === 1 ? ' and one postponed' : ` and ${off} postponed`;
+    const offPt = off === 0 ? '' : off === 1 ? ' e 1 adiado' : ` e ${off} adiados`;
+    const offEn = off === 0 ? '' : off === 1 ? ' and 1 postponed' : ` and ${off} postponed`;
     return pt
       ? `com ${seen.played} dos ${seen.total} jogos da jornada ${md} disputados${offPt}`
-      : `with ${seen.played} of matchday ${md}’s ${seen.total} games played${offEn}`;
+      : `with ${seen.played} of ${seen.total} matchday ${md} games played${offEn}`;
   }
   return pt ? `a meio da jornada ${md}` : `partway through matchday ${md}`;
 }
@@ -61,24 +61,21 @@ function forecastHead(input: ForecastStatusInput, locale: string): string {
 /**
  * The dated status of a Liga forecast, one line for every hero that shows
  * it (the hub, the club and the match pages): "Previsão de 25 set., depois
- * da jornada 7 · próxima previsão depois da jornada 8 (9–12 out.)" /
- * "Forecast of 25 Sept, after matchday 7 · next forecast after matchday 8
+ * da jornada 7, próxima previsão depois da jornada 8 (9–12 out.)" /
+ * "Forecast of 25 Sept, after matchday 7, next forecast after matchday 8
  * (9–12 Oct)". Every part comes from the data; the span is dropped when no
  * kickoff is known. `forecastStatus` adds the line it turns into.
  */
 export function forecastStatusLine(input: ForecastStatusInput, locale: string): string {
   const pt = locale !== 'en';
-  const parts = [forecastHead(input, locale)];
-  if (input.nextRound == null) {
-    parts.push(pt ? 'época terminada' : 'season over');
-  } else {
-    const span = formatDateSpan(input.nextRoundKickoffs, locale, { short: true });
-    const next = pt
-      ? `próxima previsão depois da jornada ${input.nextRound}`
-      : `next forecast after matchday ${input.nextRound}`;
-    parts.push(span ? `${next} (${span})` : next);
-  }
-  return parts.join(' · ');
+  const head = forecastHead(input, locale);
+  if (input.nextRound == null) return `${head}. ${pt ? 'A época terminou.' : 'The season is over.'}`;
+  const span = formatDateSpan(input.nextRoundKickoffs, locale, { short: true });
+  const sameRound = input.inProgress && input.nextRound === input.matchday;
+  const next = sameRound
+    ? pt ? 'A próxima sai no fim da jornada' : 'The next one comes when the round finishes'
+    : pt ? `A próxima sai após a jornada ${input.nextRound}` : `The next one comes after matchday ${input.nextRound}`;
+  return `${head}. ${next}${span ? ` (${span})` : ''}.`;
 }
 
 /* ---------------------------------------------------------- the clock --- */
@@ -128,33 +125,32 @@ export function roundStartsAt(kickoffs: Array<string | null | undefined>): strin
   return new Date(Math.min(...times)).toISOString();
 }
 
-/** "Jogo começou · previsão de 25 set." / "Match under way · forecast of 25 Sept". */
+/** "Jogo começou, previsão de 25 set." / "Match under way, forecast of 25 Sept". */
 export function matchStartedLine(forecastTimestamp: string, locale: string): string {
   const date = formatShortDate(forecastTimestamp, locale);
   return locale === 'en'
-    ? `Match under way · forecast of ${date}`
-    : `Jogo começou · previsão de ${date}`;
+    ? `Under way (${date} forecast)`
+    : `Jogo começou (previsão de ${date})`;
 }
 
-/** "Jornada 8 jogada, nova previsão em preparação": the status line's tail
+/** "Jornada 8 concluída, nova previsão em preparação": the status line's tail
  * once the round is over, said on its own. */
 export function roundPlayedLine(matchday: number, locale: string): string {
   return locale === 'en'
-    ? `Matchday ${matchday} played, new forecast in preparation`
-    : `Jornada ${matchday} jogada, nova previsão em preparação`;
+    ? `Matchday ${matchday} finished, new forecast in preparation`
+    : `Jornada ${matchday} concluída, nova previsão em preparação`;
 }
 
 /**
  * The status line once the next round is played: "Previsão de 11 out., com
- * 7 dos 9 jogos da jornada 8 disputados · jornada 8 jogada, nova previsão em
+ * 7 dos 9 jogos da jornada 8 disputados, jornada 8 jogada, nova previsão em
  * preparação".
  */
 export function forecastStatusLinePlayed(input: ForecastStatusInput, locale: string): string {
   const pt = locale !== 'en';
-  const parts = [forecastHead(input, locale)];
-  if (input.nextRound == null) parts.push(pt ? 'época terminada' : 'season over');
-  else parts.push(roundPlayedLine(input.nextRound, locale).replace(/^./, c => c.toLowerCase()));
-  return parts.join(' · ');
+  const head = forecastHead(input, locale);
+  if (input.nextRound == null) return `${head}. ${pt ? 'A época terminou.' : 'The season is over.'}`;
+  return `${head}. ${roundPlayedLine(input.nextRound, locale)}.`;
 }
 
 /* ------------------------------------------------- one game, one round --- */
@@ -165,13 +161,13 @@ export function matchPlayedAt(kickoff: string | null | undefined): string | null
   return roundPlayedAt([kickoff]);
 }
 
-/** "Jogo disputado · previsão de 25 set." / "Played · forecast of 25 Sept"
+/** "Jogo disputado, previsão de 25 set." / "Played, forecast of 25 Sept"
  * (audit FR3-04): "Jogo começou" read as live days after the final whistle. */
 export function matchPlayedLine(forecastTimestamp: string, locale: string): string {
   const date = formatShortDate(forecastTimestamp, locale);
   return locale === 'en'
-    ? `Played · forecast of ${date}`
-    : `Jogo disputado · previsão de ${date}`;
+    ? `Played (${date} forecast)`
+    : `Jogo disputado (previsão de ${date})`;
 }
 
 /**

@@ -329,16 +329,16 @@ describe('share text', () => {
 
   it('says the number, the date, the clue and the wrong picks, in Portuguese', () => {
     expect(shareText({ date, day: 0, record: won(['A'], 1), answer: 'A', locale: 'pt' }))
-      .toBe('Freguesia misteriosa n.º 1 (6 out. 2026): acertei à 1.ª pista, sem erros. https://estimador.pt/pt/populacao/misteriosa/');
+      .toBe('Freguesia misteriosa n.º 1 (6 out. 2026). Acertei à 1.ª pista, sem erros. https://estimador.pt/pt/populacao/misteriosa/');
     expect(shareText({ date, day: 4, record: won(['B', 'A'], 3), answer: 'A', locale: 'pt' }))
-      .toBe('Freguesia misteriosa n.º 5 (6 out. 2026): acertei à 3.ª pista, com 1 erro. https://estimador.pt/pt/populacao/misteriosa/');
+      .toBe('Freguesia misteriosa n.º 5 (6 out. 2026). Acertei à 3.ª pista, com 1 erro. https://estimador.pt/pt/populacao/misteriosa/');
     expect(shareMessage({ date, day: 0, record: won(['B', 'C', 'A'], 3), answer: 'A', locale: 'pt' }).text)
-      .toBe('Freguesia misteriosa n.º 1 (6 out. 2026): acertei à 3.ª pista, com 2 erros.');
+      .toBe('Freguesia misteriosa n.º 1 (6 out. 2026). Acertei à 3.ª pista, com 2 erros.');
   });
 
   it('says it in English', () => {
     expect(shareText({ date, day: 0, record: won(['A'], 2), answer: 'A', locale: 'en' }))
-      .toBe('Mystery parish No. 1 (6 Oct 2026): got it on clue 2, no wrong picks. https://estimador.pt/en/populacao/misteriosa/');
+      .toBe('Mystery parish No. 1 (6 Oct 2026). Got it on clue 2, no wrong picks. https://estimador.pt/en/populacao/misteriosa/');
     expect(shareMessage({ date, day: 0, record: won(['B', 'A'], 2), answer: 'A', locale: 'en' }).text).toContain('1 wrong pick.');
     expect(shareMessage({ date, day: 0, record: won(['B', 'C', 'D', 'A'], 6), answer: 'A', locale: 'en' }).text).toContain('on clue 6, 3 wrong picks.');
   });

@@ -87,7 +87,7 @@ export async function Subscribe({ variant = 'page', locale }: SubscribeProps) {
           </a>
           {ENDPOINT && (
             <>
-              {' · '}
+              {', '}
               <Link href="/privacidade" locale={locale} className="text-ink underline underline-offset-4 hover:text-ink-dark">
                 {t('privacy')}
               </Link>

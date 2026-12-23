@@ -20,12 +20,12 @@ import {
 
 describe('election display', () => {
   it('names intervals from the supplied quantiles', () => {
-    expect(credibleIntervalLabel(.25, .75, 'pt')).toBe('Intervalo de credibilidade de 50% (P25–P75)');
-    expect(credibleIntervalLabel(.05, .95, 'en')).toBe('90% credible interval (P5–P95)');
+    expect(credibleIntervalLabel(.25, .75, 'pt')).toBe('Intervalo de 50% (percentis 25 a 75)');
+    expect(credibleIntervalLabel(.05, .95, 'en')).toBe('90% interval (percentiles 5 to 95)');
   });
   it('names fractional quantiles (e.g. a 95% interval published as ci_lower/ci_upper)', () => {
-    expect(credibleIntervalLabel(.025, .975, 'pt')).toBe('Intervalo de credibilidade de 95% (P2,5–P97,5)');
-    expect(credibleIntervalLabel(.025, .975, 'en')).toBe('95% credible interval (P2.5–P97.5)');
+    expect(credibleIntervalLabel(.025, .975, 'pt')).toBe('Intervalo de 95% (percentis 2,5 a 97,5)');
+    expect(credibleIntervalLabel(.025, .975, 'en')).toBe('95% interval (percentiles 2.5 to 97.5)');
   });
   it('uses the visitor locale for election values', () => {
     expect(formatElectionPercent(.1234, 'pt')).toBe('12,3%');
@@ -64,7 +64,7 @@ describe('election display', () => {
     expect(voteShareScopeLabel('validVotes', 'pt')).toBe('dos votos válidos');
     expect(voteShareScopeLabel('allBallots', 'pt')).toBe('incluindo brancos e nulos');
     expect(voteShareScopeLabel('validVotes', 'en')).toBe('of valid votes');
-    expect(voteShareScopeLabel('allBallots', 'en')).toBe('including blank and void ballots');
+    expect(voteShareScopeLabel('allBallots', 'en')).toBe('including blank and spoilt ballots');
   });
   it('sets the bound of a headline probability in words, not as a chevron', () => {
     expect(electionProbabilityParts(1, 'pt')).toEqual({ bound: 'mais de', value: '99%' });

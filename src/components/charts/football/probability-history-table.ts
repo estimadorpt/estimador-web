@@ -19,7 +19,7 @@ export function previousModelMatchdays(history: readonly Publication[]): number[
 
 /**
  * One publication's label, the same in the table twin and in the tip:
- * "J7 · 25 set.", and "J0 · 10 ago. · modelo anterior" for a point the
+ * "J7, 25 set.", and "J0, 10 ago., modelo anterior" for a point the
  * previous model published (audit FA2-03, FA3-05, VFA-M4).
  */
 export function publicationLabel(md: Publication, locale: string, previousModel = false): string {
@@ -29,7 +29,7 @@ export function publicationLabel(md: Publication, locale: string, previousModel 
     `${pt ? 'J' : 'MD'}${md.matchday}`,
     date,
     previousModel ? (pt ? 'modelo anterior' : 'previous model') : '',
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
 }
 
 /**
@@ -49,9 +49,9 @@ export function trendTipTitle(
   const date = md.timestamp ? formatShortDate(md.timestamp, locale) : '';
   const when = [
     `${pt ? 'J' : 'MD'}${md.matchday}`,
-    date ? `${pt ? 'previsão de' : 'forecast of'} ${date}` : '',
+    date ? (pt ? `previsão de ${date}` : `${date} forecast`) : '',
     previousModel ? (pt ? 'modelo anterior' : 'previous model') : '',
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
   return `${team}\n${when}\n${formatPercent(value, locale)}`;
 }
 

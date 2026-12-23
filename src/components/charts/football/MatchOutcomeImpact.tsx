@@ -83,22 +83,24 @@ export function MatchOutcomeImpact({
       : pt ? "agora" : "now";
 
   const L = {
-    title: pt ? `O que este jogo muda ${teamWithArticle(chosenTeam, "para")}` : `What this match changes for ${teamDisplayName(chosenTeam)}`,
+    title: started
+      ? pt ? `O que mudava ${teamWithArticle(chosenTeam, "para")}` : `What was at stake for ${teamDisplayName(chosenTeam)}`
+      : pt ? `O que muda ${teamWithArticle(chosenTeam, "para")}` : `What changes for ${teamDisplayName(chosenTeam)}`,
     switchLabel: pt ? "Ver as contas de" : "Show the stakes for",
     withData: (objective: ClubObjective) =>
       pt
-        ? `Probabilidade de ${formatObjectiveLabel(objective, "pt")}, ${nowWord} e em cada um dos três resultados possíveis, na mesma escala.`
-        : `Probability of ${formatObjectiveLabel(objective, "en")}, ${nowWord} and under each of the three possible results, on the same scale.`,
+        ? `Probabilidade de ${formatObjectiveLabel(objective, "pt")}, ${nowWord} e após cada resultado.`
+        : `Chance of ${formatObjectiveLabel(objective, "en")}, ${nowWord} and after each result.`,
     noData: pt
-      ? "Os cenários por resultado só são publicados para a jornada em curso. Para já, o retrato é a projeção de época de cada equipa."
-      : "Per-outcome scenarios are only published for the matchday in progress. For now, here is each team's season projection.",
+      ? "Os cenários por resultado só são publicados para a jornada em curso. Abaixo está a projeção da época."
+      : "Outcome scenarios are only published for the current matchday. Below is each club’s season forecast.",
     champion: pt ? "Título" : "Title",
     top3: pt ? "Top 3" : "Top 3",
     relegation: pt ? "Despromoção" : "Relegation",
     baselineNow: started
-      ? pt ? `Antes do jogo (previsão de ${forecastDate})` : `Before the match (forecast of ${forecastDate})`
+      ? pt ? `Antes do jogo (${forecastDate})` : `Before kickoff (${forecastDate})`
       : stale
-        ? pt ? `Na previsão de ${forecastDate}` : `In the ${forecastDate} forecast`
+        ? pt ? `Previsão de ${forecastDate}` : `${forecastDate} forecast`
         : pt ? "Agora" : "Now",
     win: (team: string) => (pt ? `Se ${teamWithArticle(team)} ganhar` : `If ${teamDisplayName(team)} win`),
     draw: pt ? "Se empatar" : "If they draw",
@@ -107,21 +109,21 @@ export function MatchOutcomeImpact({
     comparison: (team: string, label: string, value: string) =>
       pt
         ? started
-          ? `Para comparação: ${teamWithArticle(team)} tinha antes do jogo ${value} de ${label}.`
+          ? `Antes do jogo, ${teamWithArticle(team)} tinha ${value} de probabilidade de ${label}.`
           : stale
-            ? `Para comparação: ${teamWithArticle(team)} tinha ${value} de ${label} ${nowWord}.`
-            : `Para comparação: ${teamWithArticle(team)} tem agora ${value} de ${label}.`
+            ? `${teamWithArticle(team).replace(/^./, c => c.toUpperCase())} tinha ${value} de probabilidade de ${label} ${nowWord}.`
+            : `${teamWithArticle(team).replace(/^./, c => c.toUpperCase())} tem ${value} de probabilidade de ${label}.`
         : started
-          ? `For comparison: ${teamDisplayName(team)}'s ${label} chance was ${value} before the match.`
+          ? `Before kickoff, ${teamDisplayName(team)}’s ${label} chance was ${value}.`
           : stale
-            ? `For comparison: ${teamDisplayName(team)}'s ${label} chance was ${value} ${nowWord}.`
-            : `For comparison: ${teamDisplayName(team)}'s ${label} chance is currently ${value}.`,
+            ? `${teamDisplayName(team)}’s ${label} chance was ${value} ${nowWord}.`
+            : `${teamDisplayName(team)}’s ${label} chance is ${value}.`,
     noMaterial: pt
-      ? "Nenhum objetivo deste clube muda de forma material com este jogo."
-      : "No objective for this club changes materially with this match.",
-    expectedPts: pt ? "Pontos esperados" : "Expected points",
+      ? "Nenhum objetivo deste clube muda de forma relevante neste jogo."
+      : "No target for this club shifts meaningfully in this match.",
+    expectedPts: pt ? "Pontos previstos" : "Predicted points",
     swing: pt ? "Oscilação no título" : "Title swing",
-    swingWho: pt ? "equipa mais afetada" : "most affected team",
+    swingWho: pt ? "mais afetado" : "most affected",
   };
 
   const hasConditionals = !!scenario?.conditionals && !!baseline;
@@ -213,22 +215,22 @@ export function MatchOutcomeImpact({
         <p className="text-[11px] text-stone-500 mt-3">
           {started
             ? pt
-              ? `${finished ? "O jogo já foi disputado" : "O jogo já começou"}: a linha vertical marca a probabilidade antes do jogo, na previsão de ${forecastDate}; as barras vazadas mostram cada resultado possível, na mesma escala. Isto não é a probabilidade de o jogo terminar assim.`
-              : `${finished ? "The match has been played" : "The match has started"}: the vertical line marks the probability before it, in the forecast of ${forecastDate}; the hollow bars show each possible result, on the same scale. This is not the chance the match ends that way.`
+              ? `${finished ? "O jogo já foi disputado" : "O jogo já começou"}. O traço vertical marca a previsão de ${forecastDate} e as barras vazadas mostram cada resultado.`
+              : `${finished ? "Match played" : "Match under way"}. The vertical line marks the ${forecastDate} forecast, and the hollow bars show each outcome.`
             : stale
               ? pt
-                ? `A linha vertical marca a probabilidade ${nowWord}; as barras vazadas mostram cada resultado possível, na mesma escala. Isto não é a probabilidade de o jogo terminar assim.`
-                : `The vertical line marks the probability ${nowWord}; the hollow bars show each possible result, on the same scale. This is not the chance the match ends that way.`
+                ? `O traço vertical marca a probabilidade ${nowWord} e as barras vazadas mostram cada resultado.`
+                : `The vertical line marks the chance ${nowWord}, and the hollow bars show each outcome.`
               : pt
-                ? "A linha vertical marca a probabilidade atual (agora); as barras vazadas mostram cada resultado possível, na mesma escala. Isto não é a probabilidade de o jogo terminar assim — ver a secção de probabilidades do jogo acima."
-                : "The vertical line marks the current probability (now); the hollow bars show each possible result, on the same scale. This is not the chance the match ends that way — see the match-probabilities section above."}{" "}
+                ? "O traço vertical marca a probabilidade atual e as barras vazadas mostram como fica após cada resultado."
+                : "The vertical line marks the current chance, and the hollow bars show where it moves after each outcome."}{" "}
           {/* The method behind these numbers, not the generic page (METH3-17). */}
           <Link
             href={pt ? "/desporto/liga/metodologia#jogos-decisivos" : "/desporto/liga/metodologia#decisive-matches"}
             locale={pt ? "pt" : "en"}
             className="font-semibold text-ink underline underline-offset-4"
           >
-            {pt ? "Como se calcula" : "How it is computed"}
+            {pt ? "Como se calcula" : "How it’s calculated"}
           </Link>
         </p>
         {typeof otherBaseline === "number" && (

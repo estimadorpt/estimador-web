@@ -62,13 +62,13 @@ describe('districtsTitle', () => {
   });
 
   it('names the party that loses in most districts and the one that gains in most', () => {
-    expect(districtsTitle(rows, 'pt')).toBe('A AD perderia deputados em 3 dos 4 círculos; o Chega ganharia em 2');
-    expect(districtsTitle(rows, 'en')).toBe('AD would lose seats in 3 of the 4 districts; Chega would gain in 2');
+    expect(districtsTitle(rows, 'pt')).toBe('A AD perderia deputados em 3 dos 4 círculos e o Chega ganharia em 2');
+    expect(districtsTitle(rows, 'en')).toBe('AD would lose seats in 3 of the 4 districts and Chega would gain in 2');
   });
 
   it('falls back to the districts with a seat open when nothing moves', () => {
     const still = rows.map(r => ({ ...r, change: [] }));
     expect(districtsTitle(still, 'pt')).toBe('Há deputados em aberto em 3 dos 4 círculos');
-    expect(districtsTitle(still, 'en')).toBe('Seats are open in 3 of the 4 districts');
+    expect(districtsTitle(still, 'en')).toBe('3 of the 4 districts have seats open');
   });
 });

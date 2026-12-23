@@ -2,32 +2,29 @@ import { teamDisplayName, teamWithArticle } from '@/lib/config/football';
 
 /**
  * The finding as words people repeat: a title share stated as a share of the
- * simulated seasons ("em metade das épocas simuladas"), never as an adjective.
- * Tenths, with "pouco mais/menos de" when the share sits 2 points or more
+ * simulations ("em metade das simulações"), never as an adjective.
+ * Tenths, with "mais de" / "quase" when the share sits 2 points or more
  * from the tenth it is named after; the extremes have their own words.
  */
-const PT_TENTHS = ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
-const EN_TENTHS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-
 export function seasonShareWords(p: number, locale: string): string {
   const pt = locale !== 'en';
-  if (p >= 0.995) return pt ? 'em quase todas as épocas simuladas' : 'in almost every simulated season';
-  if (p >= 0.95) return pt ? 'em mais de nove de cada dez épocas simuladas' : 'in more than nine in ten simulated seasons';
-  if (p < 0.05) return pt ? 'em menos de uma de cada vinte épocas simuladas' : 'in fewer than one in twenty simulated seasons';
+  if (p >= 0.995) return pt ? 'em quase todas as simulações' : 'in almost every simulation';
+  if (p >= 0.95) return pt ? 'em mais de 9 de cada 10 simulações' : 'in over 9 out of 10 simulations';
+  if (p < 0.05) return pt ? 'em menos de 1 de cada 20 simulações' : 'in under 1 out of 20 simulations';
   const k = Math.min(9, Math.max(1, Math.round(p * 10)));
   const diff = p - k / 10;
-  const qualifier = Math.abs(diff) < 0.02 ? '' : diff > 0 ? (pt ? 'pouco mais de ' : 'just over ') : (pt ? 'pouco menos de ' : 'just under ');
-  if (k === 5) return pt ? `em ${qualifier}metade das épocas simuladas` : `in ${qualifier}half of the simulated seasons`;
+  const qualifier = Math.abs(diff) < 0.02 ? '' : diff > 0 ? (pt ? 'mais de ' : 'just over ') : (pt ? 'quase ' : 'nearly ');
+  if (k === 5) return pt ? `em ${qualifier}metade das simulações` : `in ${qualifier}half the simulations`;
   return pt
-    ? `em ${qualifier}${PT_TENTHS[k]} de cada dez épocas simuladas`
-    : `in ${qualifier}${EN_TENTHS[k]} in ten simulated seasons`;
+    ? `em ${qualifier}${k} de cada 10 simulações`
+    : `in ${qualifier}${k} out of 10 simulations`;
 }
 
-/** "O Porto ganha a Liga em metade das épocas simuladas." without the full stop. */
+/** "O Porto é campeão em metade das simulações", without the full stop. */
 export function titleFinding(team: string, pChampion: number, locale: string): string {
-  if (locale === 'en') return `${teamDisplayName(team)} win the league ${seasonShareWords(pChampion, locale)}`;
+  if (locale === 'en') return `${teamDisplayName(team)} win the title ${seasonShareWords(pChampion, locale)}`;
   const name = teamWithArticle(team);
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ganha a Liga ${seasonShareWords(pChampion, locale)}`;
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} é campeão ${seasonShareWords(pChampion, locale)}`;
 }
 
 /**

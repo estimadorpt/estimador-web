@@ -76,28 +76,28 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
   if (!data?.players?.length) return null;
 
   const t = {
-    title: pt ? "Quem está de fora" : "Who is unavailable",
+    title: pt ? "Quem está de fora" : "Unavailable players",
     intro: pt
-      ? `${data.n_out} jogadores indisponíveis em ${data.teams.length} clubes. A barra mostra a fatia do plantel — em valor de mercado — que cada treinador não pode utilizar. É isso, e não o número de lesionados, que diz o tamanho real do problema.`
-      : `${data.n_out} players unavailable across ${data.teams.length} clubs. The bar shows the share of the squad — by market value — that each coach cannot pick. That, not the headcount, is the size of the problem.`,
+      ? `Há ${data.n_out} ${data.n_out === 1 ? "jogador indisponível" : "jogadores indisponíveis"} em ${data.teams.length} ${data.teams.length === 1 ? "clube" : "clubes"}. A barra mostra a parte do valor de mercado do plantel que está indisponível.`
+      : `${data.n_out} ${data.n_out === 1 ? "player is" : "players are"} unavailable across ${data.teams.length} ${data.teams.length === 1 ? "club" : "clubs"}. The bar shows the unavailable players’ share of each squad’s market value.`,
     snapshot: (d: string) =>
       data.basis === "last_game"
         ? pt
-          ? `Baixas no último jogo de cada clube, até ${d} · SofaScore`
-          : `Absences at each club's last game, up to ${d} · SofaScore`
+          ? `Baixas no último jogo de cada clube, até ${d} (SofaScore).`
+          : `Absences at each club’s last match, to ${d} (SofaScore).`
         : pt
-          ? `Dados de ${d} · Transfermarkt`
-          : `As of ${d} · Transfermarkt`,
-    outOfSquad: pt ? "do plantel indisponível" : "of squad unavailable",
+          ? `Transfermarkt, ${d}.`
+          : `Transfermarkt, ${d}.`,
+    outOfSquad: pt ? "do valor do plantel" : "of squad value",
     back: pt ? "Regresso previsto" : "Expected back",
     noSuspensions: pt
-      ? "Sem suspensões por castigo em toda a Liga."
-      : "No suspensions anywhere in the league.",
+      ? "Sem castigados na Liga."
+      : "No suspensions in the league.",
     modelRank: (r: number) =>
-      pt ? `${r}.º no ranking do modelo` : `#${r} in the model's ranking`,
+      pt ? `${r}.º no modelo` : `#${r} in the model`,
     valueNote: pt
-      ? "Valores de mercado do Transfermarkt; a percentagem compara com o valor total do plantel."
-      : "Transfermarkt market values; the percentage is against total squad value.",
+      ? "Valores de mercado do Transfermarkt."
+      : "Market values from Transfermarkt.",
   };
 
   const byTeam = new Map<string, InjuryPlayer[]>();
@@ -162,7 +162,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
                 />
               </div>
               <div className="text-[11px] text-stone-500 mb-2 tabular-nums">
-                {t.outOfSquad} · {formatValue(team.value_out_eur, pt)}
+                {t.outOfSquad}, {formatValue(team.value_out_eur, pt)}
               </div>
 
               <ul className="space-y-1.5">
@@ -189,7 +189,7 @@ export function InjuriesPanel({ data, locale = "pt", skillRanks }: InjuriesPanel
                             {injuryReasonLabel(p.reason, locale, p.kind)}
                             {p.position && (
                               <span className="text-stone-500">
-                                {" · "}
+                                {", "}
                                 {positionLabel(p.position, locale)}
                               </span>
                             )}

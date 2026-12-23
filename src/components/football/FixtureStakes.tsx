@@ -79,11 +79,11 @@ export function FixtureStakes({
         <p className="text-sm leading-relaxed text-stone-600">
           {entry.matchOutcome
             ? pt
-              ? `Probabilidades deste jogo, do lado ${clubOf}. Nem o título nem a despromoção chegam a 1% ${clubFor} nesta previsão.`
-              : `This match's probabilities, from ${entry.label}'s side. Neither the title nor relegation reaches 1% for ${entry.label} in this forecast.`
+              ? `Probabilidades deste jogo ${clubFor}. O título e a despromoção estão ambos abaixo de 1%.`
+              : `Match probabilities for ${entry.label}. Title and relegation chances are both under 1%.`
             : pt
-              ? `Nem o título nem a despromoção chegam a 1% ${clubFor} nesta previsão.`
-              : `Neither the title nor relegation reaches 1% for ${entry.label} in this forecast.`}
+              ? `O título e a despromoção estão ambos abaixo de 1% ${clubFor}.`
+              : `Title and relegation chances are both under 1% for ${entry.label}.`}
         </p>
         {link}
       </div>
@@ -97,7 +97,7 @@ export function FixtureStakes({
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-graphite">
         <span>{pt ? `${entry.objectiveLabel} ${clubOf}` : `${entry.label}: ${entry.objectiveLabel?.toLowerCase()}`}</span>
         {statusLine && (
-          <span className="font-medium text-graphite">· {statusLine}</span>
+          <span className="font-medium text-graphite">{statusLine}</span>
         )}
       </p>
       {entry.postponedLabel && (
@@ -111,7 +111,7 @@ export function FixtureStakes({
               <dt className="text-xs text-stone-500">
                 <ClockSwitch
                   initial={pt ? 'Agora' : 'Now'}
-                  steps={entry.fixtureKickoff ? [{ at: entry.fixtureKickoff, value: pt ? 'Antes do jogo' : 'Before the match' }] : []}
+                  steps={entry.fixtureKickoff ? [{ at: entry.fixtureKickoff, value: pt ? 'Antes do jogo' : 'Before kickoff' }] : []}
                 />
               </dt>
               <dd className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatClubPercent(entry.baseline, locale)}</dd>
@@ -131,14 +131,14 @@ export function FixtureStakes({
           </dl>
           <p className="text-xs leading-relaxed text-stone-500">
             {pt
-              ? 'Hipóteses de fim de época condicionadas ao resultado deste jogo — não é a probabilidade desse resultado.'
-              : "End-of-season chances conditional on this match's result — not the chance of that result itself."}
+              ? `Probabilidade de ${entry.objectiveLabel?.toLowerCase()} no fim da época após cada resultado.`
+              : `End-of-season ${entry.objectiveLabel?.toLowerCase()} chance after each result.`}
             {entry.matchWinProbability != null && (
               <>
                 {' '}
                 {pt
                   ? `Probabilidade de vitória ${clubOf} neste jogo`
-                  : `Probability of ${entry.label} winning this match`}
+                  : `${entry.label} win chance for this match`}
                 : <strong className="font-semibold text-stone-600">{formatClubPercent(entry.matchWinProbability, locale)}</strong>.
               </>
             )}
@@ -147,14 +147,14 @@ export function FixtureStakes({
       ) : entry.hasFixture ? (
         <p className="text-sm leading-relaxed text-stone-600">
           {pt
-            ? `${entry.objectiveLabel} ${clubOf}: agora ${formatClubPercent(entry.baseline, locale)}. Esta previsão não publica o efeito deste jogo.`
-            : `${entry.label}'s ${entry.objectiveLabel?.toLowerCase()} chance: now ${formatClubPercent(entry.baseline, locale)}. This forecast does not publish this match's effect on it.`}
+            ? `${entry.objectiveLabel} ${clubOf}: ${formatClubPercent(entry.baseline, locale)}. O efeito deste jogo não foi publicado.`
+            : `${entry.label}’s ${entry.objectiveLabel?.toLowerCase()} chance is ${formatClubPercent(entry.baseline, locale)}. This match’s effect has not been published.`}
         </p>
       ) : (
         <p className="text-sm leading-relaxed text-stone-600">
           {pt
-            ? `${entry.objectiveLabel} ${clubOf}: agora ${formatClubPercent(entry.baseline, locale)}. A previsão publicada não inclui um jogo em aberto ${clubFor}.`
-            : `${entry.label}'s ${entry.objectiveLabel?.toLowerCase()} chance: now ${formatClubPercent(entry.baseline, locale)}. The published forecast includes no outstanding match for ${entry.label}.`}
+            ? `${entry.objectiveLabel} ${clubOf}: ${formatClubPercent(entry.baseline, locale)}. Não há próximo jogo nesta previsão.`
+            : `${entry.label}’s ${entry.objectiveLabel?.toLowerCase()} chance is ${formatClubPercent(entry.baseline, locale)}. There is no upcoming match in this forecast.`}
         </p>
       )}
       {link}

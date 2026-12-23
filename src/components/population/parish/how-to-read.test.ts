@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HONESTY, SIZE_BAND_COPY } from '@/lib/population/labels';
+import { bandNote, HONESTY, SIZE_BAND_COPY } from '@/lib/population/labels';
 import type { CompactResponse, ParishRecord, PopulationMeta } from '@/types/population';
 import { howToReadItems } from './how-to-read';
 
@@ -19,15 +19,16 @@ function items(record: ParishRecord, locale: 'pt' | 'en' = 'pt') {
 }
 
 describe('how to read a parish page', () => {
-  it('opens with what the typical error measures, beside the parish’s size, and never names a grade (030857, day 0 of the game)', () => {
+  it('opens with the size band and its note, then what the typical error measures, and never names a grade (030857, day 0 of the game)', () => {
     for (const locale of ['pt', 'en'] as const) {
       const record = parish('030857');
       expect(record.size_band).toBe('500_2k');
       const list = items(record, locale);
       const text = JSON.stringify(list);
-      expect(list[0].term).toBe(locale === 'pt' ? 'O erro típico' : 'The typical error');
-      expect(list[0].body).toContain(SIZE_BAND_COPY['500_2k'].label[locale].toLowerCase());
-      expect(list[0].body).toContain(locale === 'pt' ? '12 tabelas de pessoas' : '12 person tables');
+      expect(list[0].term).toBe(SIZE_BAND_COPY['500_2k'].label[locale]);
+      expect(list[0].body).toBe(bandNote(meta.size_bands, '500_2k', locale));
+      expect(list[1].term).toBe(locale === 'pt' ? 'Erro típico' : 'Typical error');
+      expect(list[1].body).toContain(locale === 'pt' ? '12 tabelas de pessoas' : '12 person tables');
       expect(text).not.toMatch(/n[íi]vel|tier|\bA, B\b/i);
       expect(text).not.toMatch(/concelho|municipality|Suprimido|Suppressed/i);
       expect(text).toContain(locale === 'pt' ? '«0,0%»' : '“0.0%”');
@@ -36,8 +37,8 @@ describe('how to read a parish page', () => {
 
   it('says an unscored parish has no published error, rather than inventing one', () => {
     const record = { ...parish('010103'), person_srmse_median: null };
-    expect(items(record)[0].body).toBe('Esta freguesia não foi avaliada nesta versão: não tem erro publicado.');
-    expect(items(record, 'en')[0].body).toBe('This parish was not scored in this release: it has no published error.');
+    expect(items(record)[1].body).toBe('Esta freguesia não tem erro medido nesta versão.');
+    expect(items(record, 'en')[1].body).toBe('This parish has no measured error in this release.');
   });
 
   it('prints «0,0%» once, as the term', () => {
@@ -49,16 +50,16 @@ describe('how to read a parish page', () => {
     }
   });
 
-  it('says one run cannot rank parishes, the typical error included', () => {
+  it('says one run cannot rank parishes', () => {
     const text = JSON.stringify(items(parish('0302FA')));
-    expect(text).toMatch(/não compara categorias nem freguesias, e o erro típico não serve para as ordenar/);
+    expect(text).toMatch(/correu uma única vez, sem margens de erro, por isso não serve para ordenar freguesias/);
   });
 
   it('holds for every size band', () => {
     for (const code of ['480107', '0302FA', '010103', '142106']) {
       const record = parish(code);
       const text = JSON.stringify(items(record));
-      expect(text, code).toContain(SIZE_BAND_COPY[record.size_band].label.pt.toLowerCase());
+      expect(text, code).toContain(SIZE_BAND_COPY[record.size_band].label.pt);
       expect(text, code).not.toMatch(/Valores do concelho|Suprimido/);
     }
   });
@@ -74,8 +75,8 @@ describe('how to read a parish page', () => {
       place: { sizeBand: record.size_band, municipalityName: 'Guimarães', error: record.person_srmse_median },
       record: withSuppressed, meta: { ...meta, minimum_cell: 10 }, locale: 'pt', fallbackName: null, municipalityFigures: false,
     });
-    expect(JSON.stringify(withMinimum)).toContain('Menos de 10 pessoas geradas');
+    expect(JSON.stringify(withMinimum)).toContain('menos de 10 pessoas geradas');
     const fallback: ParishRecord = { ...record, status: 'fallback', fallback: { code: '030800', name: 'Guimarães' } };
-    expect(JSON.stringify(items(fallback))).toContain('concelho de Guimarães');
+    expect(JSON.stringify(items(fallback))).toContain('números do concelho (Guimarães)');
   });
 });

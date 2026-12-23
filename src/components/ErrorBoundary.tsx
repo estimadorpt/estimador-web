@@ -92,7 +92,7 @@ export function MapErrorBoundary({ children }: { children: ReactNode }) {
 function ErrorFallback({ kind, onRetry }: { kind: 'chart' | 'map'; onRetry?: () => void }) {
   const pt = useLocale() !== 'en';
   const message = kind === 'map'
-    ? (pt ? 'O mapa não carregou. Atualiza a página ou experimenta outro browser.' : 'The map did not load. Refresh the page or try another browser.')
+    ? (pt ? 'O mapa não carregou. Atualiza a página ou tenta noutro navegador.' : 'The map did not load. Refresh the page or try another browser.')
     : (pt ? 'Este gráfico não carregou.' : 'This chart did not load.');
   return (
     <div role="status" className={`flex items-center gap-4 border-t border-rule py-6 ${kind === 'map' ? 'min-h-[400px]' : ''}`}>

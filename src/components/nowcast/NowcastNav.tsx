@@ -23,7 +23,7 @@ export const NOWCAST_TABS: ReadonlyArray<{ key: NowcastPage; href: string; pt: s
 export function NowcastNav({ current, locale }: { current: NowcastPage; locale: string }) {
   const pt = locale !== 'en';
   return (
-    <nav aria-label={pt ? 'Páginas das próximas legislativas' : 'Next parliamentary election pages'} className="border-b border-rule bg-paper">
+    <nav aria-label={pt ? 'Próximas legislativas' : 'Next parliamentary election'} className="border-b border-rule bg-paper">
       <div className="mx-auto w-full max-w-7xl">
         <ul className="flex flex-wrap gap-x-6 px-4">
           {NOWCAST_TABS.map(item => (

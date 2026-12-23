@@ -16,7 +16,7 @@ export function DistrictTable({ rows, locale, sinceYear }: { rows: readonly Dist
   const whole = (v: number) => `${Math.round(v * 100)}%`;
   const heads = {
     lead: pt ? 'À frente nos votos' : 'Ahead in votes',
-    change: pt ? `Desde ${sinceYear}, o mais provável` : `Since ${sinceYear}, most likely`,
+    change: pt ? `Mais provável face a ${sinceYear}` : `Most likely vs ${sinceYear}`,
     open: pt ? 'Em aberto' : 'Open',
   };
   const Label = ({ children }: { children: string }) => <span className="block text-[12px] leading-4 text-graphite md:hidden">{children}</span>;
@@ -25,8 +25,8 @@ export function DistrictTable({ rows, locale, sinceYear }: { rows: readonly Dist
     <table className="block w-full border-collapse text-[14.5px] md:table">
       <caption className="sr-only">
         {pt
-          ? `Os ${rows.length} círculos: os dois partidos à frente nos votos, a diferença entre o resultado mais provável e ${sinceYear}, e os partidos que podem eleger mais um deputado, ou menos um, do que o seu número mais provável.`
-          : `The ${rows.length} districts: the two parties ahead in votes, how the most likely result differs from ${sinceYear}, and the parties that could win one seat more, or one fewer, than their own most likely number.`}
+          ? `Os ${rows.length} círculos do território, com os dois partidos à frente nos votos, o resultado mais provável face a ${sinceYear} e os partidos que podem eleger mais um ou menos um deputado.`
+          : `The ${rows.length} home districts, with the top two parties in votes, the most likely change from ${sinceYear} and the parties that could win one seat more or fewer.`}
       </caption>
       <thead className="sr-only md:not-sr-only md:table-header-group">
         <tr className="border-b border-ink text-[12.5px] text-graphite">
@@ -71,7 +71,7 @@ export function DistrictTable({ rows, locale, sinceYear }: { rows: readonly Dist
                     </span>
                   ))}
                 </>
-              ) : <span className="text-graphite">{pt ? 'nenhum deputado' : 'no seat'}</span>}
+              ) : <span className="text-graphite">{pt ? 'nenhum' : 'none'}</span>}
             </td>
           </tr>
         ))}

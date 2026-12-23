@@ -13,17 +13,17 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
     {
       key: 'table', recipes: of('fitted', 'tilted'),
       title: pt ? 'Seguem uma tabela do INE' : 'Follow an INE table',
-      text: pt ? 'O INE publica a contagem de cada freguesia e a população é ajustada a ela.' : 'INE publishes the count for each parish and the population is fitted to it.',
+      text: pt ? 'O modelo ajusta a população às contagens que o INE publica para cada freguesia.' : 'The population is fitted to counts INE publishes for every parish.',
     },
     {
       key: 'derived', recipes: of('derived'),
       title: pt ? 'Contam-se na população' : 'Counted in the population',
-      text: pt ? 'Cruzam campos ajustados. O cruzamento vem do modelo e nenhuma tabela do ajuste o verifica.' : 'They cross fitted fields. The cross comes from the model, and no table in the fit checks it.',
+      text: pt ? 'Cruzam campos ajustados sem tabela local que confirme o resultado.' : 'They combine fitted fields with no parish table to verify the result.',
     },
     {
       key: 'modelled', recipes: of('modelled'),
-      title: pt ? 'São do modelo' : 'The model’s own',
-      text: pt ? 'Nenhuma tabela da freguesia as fixa por inteiro. No site aparecem à parte, com a palavra «Modelado».' : 'No parish table fixes them in full. On the site they appear apart, under “Modelled”.',
+      title: pt ? 'Vêm do modelo' : 'Come from the model',
+      text: pt ? 'Nenhuma tabela de freguesia as fixa por inteiro. No site surgem à parte com a etiqueta «Modelado».' : 'No parish table fixes them completely. On the site they appear separately under “Modelled”.',
     },
   ].filter(g => g.recipes.length > 0);
   const table = groups.find(g => g.key === 'table')?.recipes.length ?? 0;
@@ -35,11 +35,11 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
     <>
       <MethodStep
         id="respostas"
-        title={pt ? `Das ${recipes.length} perguntas de cada freguesia, ${table} seguem uma tabela do INE` : `Of each parish’s ${recipes.length} questions, ${table} follow an INE table`}
+        title={pt ? `${table} das ${recipes.length} perguntas seguem uma tabela do INE` : `${table} of ${recipes.length} parish questions follow an INE table`}
         figure={
           <StepFigure
-            title={pt ? 'De onde vem cada resposta' : 'Where each answer comes from'}
-            source={pt ? `Fonte: população sintética, versão ${POPULATION_RELEASE}. A tabela de cada campo está em detalhe, mais abaixo.` : `Source: synthetic population, release ${POPULATION_RELEASE}. The table behind each field is in the detail below.`}
+            title={pt ? 'Origem de cada resposta' : 'Origin of each answer'}
+            source={pt ? `População sintética, versão ${POPULATION_RELEASE}.` : `Synthetic population, release ${POPULATION_RELEASE}.`}
           >
             <dl className="border-t border-ink">
               {groups.map(g => (
@@ -60,21 +60,21 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
         }
       >
         <p>{pt
-          ? 'Uma população sintética responde a tudo o que lhe perguntares. Isso não quer dizer que todas as respostas valham o mesmo.'
-          : 'A synthetic population answers whatever you ask it. That does not make every answer worth the same.'}</p>
+          ? 'As respostas mais fiáveis são sobre o que o INE também conta em cada freguesia, porque a população foi ajustada para se aproximar dessas contagens.'
+          : 'The firmest figures closely match counts INE publishes for each parish, since the households were fitted directly to those tables.'}</p>
         <p>{pt
-          ? 'As mais seguras são as que o INE também conta em cada freguesia. As outras dizem o que é provável, dado o que se sabe.'
-          : 'The safest are those INE also counts in each parish. The others say what is likely, given what is known.'}</p>
+          ? 'As restantes apoiam-se no que o modelo aprendeu na amostra pública dos Censos e devem ser lidas como estimativas.'
+          : 'The others rely on what the model learnt from the Census public sample and should be read as estimates.'}</p>
       </MethodStep>
       <MethodStep
         id="erro-por-dimensao"
-        title={pt ? 'Quanto mais pequena a freguesia, maior o erro' : 'The smaller the parish, the larger the error'}
+        title={pt ? 'O erro sobe nas freguesias mais pequenas' : 'Errors run larger in smaller parishes'}
         figure={
           <StepFigure
-            title={pt ? 'Erro típico, em percentagem de uma célula média das tabelas do INE' : 'Typical error, as a share of an average cell of INE’s tables'}
+            title={pt ? 'Erro típico em percentagem de uma célula média do INE' : 'Typical error as a share of an average INE table cell'}
             source={pt
-              ? `Fonte: população sintética, versão ${POPULATION_RELEASE}. Mediana das freguesias de cada dimensão, nas 12 tabelas de pessoas do ajuste.`
-              : `Source: synthetic population, release ${POPULATION_RELEASE}. Median of the parishes of each size, over the 12 person tables of the fit.`}
+              ? `População sintética, versão ${POPULATION_RELEASE}. Mediana por escalão nas 12 tabelas de pessoas usadas no ajuste.`
+              : `Synthetic population, release ${POPULATION_RELEASE}. Median per size bracket across the 12 fitted person tables.`}
           >
             <table className="w-full border-t border-ink text-[14px] leading-5 text-ink">
               <thead>
@@ -103,14 +103,14 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
         }
       >
         <p>{pt
-          ? 'Numa aldeia de 200 pessoas, trocar uma casa muda as contas. Numa cidade, não se nota.'
-          : 'In a village of 200, swapping one home changes the sums. In a city, it does not show.'}</p>
+          ? 'Numa aldeia com 200 habitantes, um agregado a mais ou a menos mexe logo nas percentagens, ao contrário do que sucede numa cidade.'
+          : 'In a village of 200 people, one household more or less changes the percentages. In a city it barely registers.'}</p>
         <p>{pt
-          ? 'Cada freguesia traz o seu erro ao lado do das outras do mesmo tamanho. É uma só execução do modelo, por isso os números não têm margem, e o site não ordena freguesias por eles.'
-          : 'Each parish carries its own error beside that of others its size. This is one run of the model, so the figures have no margin, and the site does not rank parishes by them.'}</p>
+          ? 'Cada freguesia mostra o seu erro típico ao lado da mediana das freguesias do mesmo escalão.'
+          : 'Every parish page sets its typical error beside the median for parishes of the same size.'}</p>
         <p className="flex flex-wrap gap-x-6">
-          <a className={link} href={`/${locale}${POPULATION_ROUTES.quality}/`}>{pt ? 'Página de qualidade' : 'Quality page'}</a>
-          <a className={link} href={`/${locale}${POPULATION_ROUTES.hub}/`}>{pt ? 'Procurar uma freguesia' : 'Find a parish'}</a>
+          <a className={link} href={`/${locale}${POPULATION_ROUTES.quality}/`}>{pt ? 'Ver qualidade' : 'View quality'}</a>
+          <a className={link} href={`/${locale}${POPULATION_ROUTES.hub}/`}>{pt ? 'Procurar freguesia' : 'Find a parish'}</a>
         </p>
       </MethodStep>
     </>

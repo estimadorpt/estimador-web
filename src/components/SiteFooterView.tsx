@@ -75,7 +75,7 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-[33px]">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <Link href="/" locale={locale} className="brand-link inline-flex min-h-11 items-center" aria-label={pt ? 'estimador.pt — página inicial' : 'estimador.pt — home'}>
+            <Link href="/" locale={locale} className="brand-link inline-flex min-h-11 items-center" aria-label={pt ? 'estimador.pt, página inicial' : 'estimador.pt, home'}>
               <LogoHorizontal size={20} />
             </Link>
             {/* The line on its own, then the descriptor: set as one paragraph
@@ -102,7 +102,7 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
                     for (structured-data.ts sameAs). */}
                 <li>
                   <a href="https://github.com/estimadorpt" rel="me" className={linkStyle}>
-                    {pt ? 'GitHub (versões dos dados)' : 'GitHub (data releases)'}
+                    {pt ? 'GitHub (dados)' : 'GitHub (data)'}
                   </a>
                 </li>
                 {hasArticles && (

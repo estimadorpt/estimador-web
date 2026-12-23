@@ -37,13 +37,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale });
+  const pt = locale === 'pt';
 
   return createPageMetadata({
     locale,
     path: `/eleicoes/legislativas`,
-    title: t('meta.parliamentaryTitle'),
-    description: t('sections.parliamentary2025Description'),
+    title: pt ? 'Arquivo das legislativas de 2025' : '2025 parliamentary forecast archive',
+    description: pt
+      ? 'Previsão de 16 de maio de 2025 para as legislativas de 18 de maio, com votos, deputados por partido, blocos e último mandato de cada círculo.'
+      : 'Forecast of 16 May 2025 for Portugal’s 18 May parliamentary election, with vote shares, seat projections, blocs and each district’s last seat.',
   });
 }
 
@@ -84,16 +86,16 @@ export default async function ParliamentaryArchivePage({
     locale,
   };
   const simulationsSource = pt
-    ? `Fonte: modelo estimador.pt, ${formatElectionNumber(archive.simulations, locale)} simulações`
-    : `Source: estimador.pt model, ${formatElectionNumber(archive.simulations, locale)} simulations`;
-  const trendSource = pt ? 'Fonte: modelo estimador.pt, ajustado às sondagens' : 'Source: estimador.pt model, fitted to the polls';
+    ? `Modelo estimador.pt, ${formatElectionNumber(archive.simulations, locale)} simulações`
+    : `estimador.pt model, ${formatElectionNumber(archive.simulations, locale)} simulations`;
+  const trendSource = pt ? 'Modelo estimador.pt, ajustado às sondagens' : 'estimador.pt model, fitted to polls';
   // The house effects come from the polls the model read: the last of them is
   // the last trend date before election day (15 May 2025, a day before the run).
   const lastPollDate = trends.dates.filter(d => d < PARLIAMENTARY_2025.date).at(-1);
   const pollsSource = lastPollDate
     ? (pt
-      ? `Fonte: modelo estimador.pt, sondagens até ${formatElectionLongDate(lastPollDate, locale)}`
-      : `Source: estimador.pt model, polls up to ${formatElectionLongDate(lastPollDate, locale)}`)
+      ? `Modelo estimador.pt, sondagens até ${formatElectionLongDate(lastPollDate, locale)}`
+      : `estimador.pt model, polls to ${formatElectionLongDate(lastPollDate, locale)}`)
     : trendSource;
 
   // Election-day projection per party: mean and the 94% HDI band, read from
@@ -138,11 +140,21 @@ export default async function ParliamentaryArchivePage({
   const lastSeatStandfirst = closest && closestRunner && closeSeats
     ? (pt
       ? `Em ${closest.name}, ${withArticle(closestRunner.list)} precisava de mais ${num(closestRunner.votes)} votos para tirar ${toList(closest.lastSeat.list)} o último dos ${num(closest.seats)} mandatos. As margens destes ${num(closeSeats.count)} círculos somam ${num(closeSeats.votes)} votos.`
-      : `In ${circleName(closest.name, 'en')}, ${listName(closestRunner.list, 'en')} needed ${num(closestRunner.votes)} more votes to take the last of ${num(closest.seats)} seats from ${listName(closest.lastSeat.list, 'en')}. The margins of these ${num(closeSeats.count)} circles add up to ${num(closeSeats.votes)} votes.`)
+      : `In ${circleName(closest.name, 'en')}, ${listName(closestRunner.list, 'en')} needed ${num(closestRunner.votes)} more votes to take the last of ${num(closest.seats)} seats from ${listName(closest.lastSeat.list, 'en')}. These ${num(closeSeats.count)} margins total ${num(closeSeats.votes)} votes.`)
     : '';
+  const districtLeaders = districtForecast.reduce<Record<string, number>>((acc, d) => {
+    acc[d.winning_party] = (acc[d.winning_party] ?? 0) + 1;
+    return acc;
+  }, {});
+  const topDistrictLeader = Object.entries(districtLeaders).sort(([, a], [, b]) => b - a)[0];
+  const districtCardTitle = topDistrictLeader
+    ? (pt
+      ? `${withArticle(topDistrictLeader[0]).replace(/^./, c => c.toUpperCase())} liderava em ${num(topDistrictLeader[1])} dos ${num(districtForecast.length)} distritos e regiões`
+      : `${listName(topDistrictLeader[0], 'en')} led in ${num(topDistrictLeader[1])} of the ${num(districtForecast.length)} districts and regions`)
+    : (pt ? 'Continente e regiões autónomas' : 'Mainland and autonomous regions');
   const resultsSource = pt
-    ? 'Fonte: resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração), contas estimador.pt'
-    : 'Source: official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration circles), estimador.pt calculations';
+    ? 'Resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração), contas estimador.pt'
+    : 'Official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration districts), estimador.pt calculations';
   const resultsFrame = {
     updated: pt ? `Eleição de ${electionDate}, mapa de mandatos de 2025` : `Election of ${electionDate}, 2025 seat map`,
     methodologyLabel: t('common.methodology'),
@@ -252,11 +264,9 @@ export default async function ParliamentaryArchivePage({
           {/* Each chart under its heading and in the one chart frame
               (DataCard: title, plot, source, forecast date, method). */}
           <div id="polling">
-            <h2 className={sectionTitleClass}>{t('forecast.pollingTrends')}</h2>
-            {/* The section's one chart: its explanation is the frame's
-                subtitle, not a second grey line above it (UXD3-11). */}
             <DataCard
-              title={pt ? 'Percentagem de votos estimada, por partido' : 'Estimated vote share, by party'}
+              titleAs="h2"
+              title={t('forecast.pollingTrends')}
               subtitle={t('forecast.pollingTrendsDescription', { count: formatElectionNumber(trendDates, locale) })}
               source={trendSource}
               {...frame}
@@ -267,10 +277,10 @@ export default async function ParliamentaryArchivePage({
           </div>
 
           <div>
-            <h2 className={sectionTitleClass}>{t('forecast.coalitionSeats')}</h2>
             <DataCard
-              title={pt ? 'Mandatos de cada bloco, simulação a simulação' : 'Each bloc’s seats, simulation by simulation'}
-              subtitle={`${t('forecast.coalitionDescription')} ${t('forecast.coalitionArithmeticNote')}`}
+              titleAs="h2"
+              title={t('forecast.coalitionSeats')}
+              subtitle={t('forecast.coalitionDescription')}
               source={simulationsSource}
               {...frame}
               methodologyHref={electionMethodHref('pageShows', locale)}
@@ -288,9 +298,9 @@ export default async function ParliamentaryArchivePage({
           </div>
 
           <div>
-            <h2 className={sectionTitleClass}>{t('forecast.individualParties')}</h2>
             <DataCard
-              title={pt ? 'Mandatos por partido' : 'Seats by party'}
+              titleAs="h2"
+              title={t('forecast.individualParties')}
               subtitle={t('forecast.simulationDescription', { count: formatElectionNumber(archive.simulations, locale) })}
               source={simulationsSource}
               {...frame}
@@ -308,7 +318,7 @@ export default async function ParliamentaryArchivePage({
               </Link>
             </div>
             <DataCard
-              title={pt ? 'Mandatos em disputa e partido à frente, por distrito' : 'Seats in play and the party ahead, by district'}
+              title={districtCardTitle}
               source={simulationsSource}
               {...frame}
               methodologyHref={electionMethodHref('pageShows', locale)}
@@ -331,9 +341,9 @@ export default async function ParliamentaryArchivePage({
               main-path answer, so the matrix sits behind the one show/hide
               control inside its chart frame. The heading stays outside. */}
           <div>
-            <h2 className="text-2xl text-ink mb-3">{t('forecast.pollingHouseEffects')}</h2>
             <DataCard
-              title={pt ? 'Desvio de cada empresa de sondagens, por partido' : 'Each polling firm’s deviation, by party'}
+              titleAs="h2"
+              title={t('forecast.pollingHouseEffects')}
               source={pollsSource}
               {...frame}
               methodologyHref={electionMethodHref('houseEffects', locale)}
@@ -361,23 +371,15 @@ export default async function ParliamentaryArchivePage({
       {simulator && closeSeats && (
         <section className="pb-12">
           <div className="max-w-7xl mx-auto px-4 space-y-12">
-            <p className="max-w-3xl border-t border-rule pt-8 text-sm text-graphite">
-              {pt
-                ? `A secção seguinte parte do resultado oficial de ${electionDate}, não da previsão.`
-                : `The next section starts from the official result of ${electionDate}, not from the forecast.`}
-            </p>
-
-            <div id="ultimos-mandatos">
-              <h2 className={sectionTitleClass}>
-                {pt
-                  ? `Em ${num(closeSeats.count)} dos ${num(closeSeats.total)} círculos, o último mandato decidiu-se por menos de ${num(CLOSE_LAST_SEAT)} votos`
-                  : `In ${num(closeSeats.count)} of the ${num(closeSeats.total)} circles, the last seat came down to fewer than ${num(CLOSE_LAST_SEAT)} votes`}
-              </h2>
+            <div id="ultimos-mandatos" className="pt-4">
               <DataCard
-                title={pt ? 'O último mandato de cada círculo, em 2025' : 'Each circle’s last seat, in 2025'}
+                titleAs="h2"
+                title={pt
+                  ? `Em 2025, ${num(closeSeats.count)} dos ${num(closeSeats.total)} círculos decidiram o último mandato por menos de ${num(CLOSE_LAST_SEAT)} votos`
+                  : `In 2025, ${num(closeSeats.count)} of ${num(closeSeats.total)} districts decided their last seat by under ${num(CLOSE_LAST_SEAT)} votes`}
                 subtitle={`${pt
-                  ? 'A lista que ficou com o último mandato, a lista seguinte e quantos votos a mais esta precisava para o levar, com tudo o resto igual. Os mais renhidos primeiro.'
-                  : 'The list that took the last seat, the next list in line and how many more votes it needed to take it, everything else equal. The closest first.'} ${lastSeatStandfirst}`}
+                  ? 'Resultados oficiais, do círculo mais renhido para o menos renhido, mantendo iguais os votos das outras listas.'
+                  : 'Official count, closest first, holding every other list’s votes constant.'} ${lastSeatStandfirst}`}
                 source={resultsSource}
                 {...resultsFrame}
                 methodologyHref={electionMethodHref('lastSeats', locale)}
@@ -386,11 +388,11 @@ export default async function ParliamentaryArchivePage({
                   rows={simulator.circles.map(c => ({ circle: c.name, seats: c.seats, list: c.lastSeat.list, runnerUp: c.lastSeat.runnerUp }))}
                   locale={pt ? 'pt' : 'en'}
                   shown={Math.max(closeSeats.count, 1)}
-                  caption={pt ? 'O último mandato de cada círculo em 2025, e os votos que faltavam à lista seguinte' : 'Each circle’s last seat in 2025, and the votes the next list needed'}
-                  votesHeading={pt ? 'Votos que faltavam' : 'Votes it needed'}
+                  caption={pt ? 'Último mandato por círculo em 2025 e votos em falta para a lista seguinte' : 'Each district’s last seat in 2025 and the votes the runner-up needed'}
+                  votesHeading={pt ? 'Votos em falta' : 'Votes needed'}
                   restLabel={pt
                     ? `Ver os outros ${num(closeSeats.total - closeSeats.count)} círculos`
-                    : `Show the other ${num(closeSeats.total - closeSeats.count)} circles`}
+                    : `Show the other ${num(closeSeats.total - closeSeats.count)} districts`}
                 />
               </DataCard>
             </div>
@@ -400,12 +402,12 @@ export default async function ParliamentaryArchivePage({
             <div id="mover-votos" className="max-w-3xl border-t border-rule pt-6">
               <ScenarioForward href={`/${locale}/eleicoes/simulador/`} />
               <h2 className={sectionTitleClass}>
-                {pt ? 'Muda o voto de 2025 e vê o parlamento que daria' : 'Change the 2025 vote and see the parliament it would give'}
+                {pt ? 'Simular outros resultados a partir de 2025' : 'Simulate different votes from 2025'}
               </h2>
               <p className="text-[15.5px] leading-6 text-ink">
                 {pt
-                  ? 'O simulador de mandatos parte destes votos: muda a percentagem de cada partido, ou o voto de um grupo de eleitores, e vê os deputados que dariam.'
-                  : 'The seat simulator starts from these votes: change each party’s share, or the vote of a group of voters, and see the seats they would give.'}
+                  ? 'Altera a percentagem de cada partido ou o voto de um grupo de eleitores e vê a distribuição de deputados.'
+                  : 'Adjust party vote shares or voter groups and see the resulting parliament.'}
               </p>
               <TextLink href="/eleicoes/simulador" locale={locale}>
                 {pt ? 'Abrir o simulador de mandatos' : 'Open the seat simulator'}<span aria-hidden="true">&nbsp;→</span>

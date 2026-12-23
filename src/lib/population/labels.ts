@@ -34,8 +34,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   elders_alone: {
     short: { pt: 'Pessoas com 65+ que vivem sozinhas', en: 'People aged 65+ living alone' },
     population: {
-      pt: 'Pessoas com 65 ou mais anos em agregados privados. Quem vive num lar ou noutro alojamento coletivo não entra nesta pergunta.',
-      en: 'People aged 65 or over in private households. Residents of care homes and other collective living quarters are not part of this question.',
+      pt: 'Pessoas com 65 ou mais anos em agregados privados, fora de lares.',
+      en: 'People aged 65 or over in private households, excluding care homes.',
     },
     anchor: 'vivem-sozinhas',
     headline: { living_alone: 'yes' },
@@ -43,54 +43,54 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   who_lives_alone: {
     short: { pt: 'Quem vive sozinho e o trabalho', en: 'Living alone and work' },
     population: {
-      pt: 'Pessoas que vivem sozinhas num agregado privado. Em cada faixa etária, como se dividem entre empregadas, desempregadas e inativas; cada faixa etária soma 100% por si.',
-      en: 'People who live alone in a private household. Within each age band, how they split between employed, unemployed and inactive; each age band adds up to 100% on its own.',
+      pt: 'Pessoas que vivem sozinhas num agregado privado. Cada faixa etária soma 100%.',
+      en: 'People living alone in private households. Each age band adds up to 100%.',
     },
     anchor: 'quem-vive-sozinho',
   },
   multigenerational: {
     short: { pt: 'Agregados com criança e pessoa de 65+', en: 'Households with a child and someone 65+' },
     population: {
-      pt: 'Agregados privados com pelo menos uma pessoa com menos de 15 anos e outra com 65 ou mais. Não são necessariamente avós e netos.',
-      en: 'Private households with at least one person under 15 and another aged 65 or over. They are not necessarily grandparents and grandchildren.',
+      pt: 'Agregados privados com pelo menos uma criança com menos de 15 anos e alguém com 65 ou mais. Não são necessariamente avós e netos.',
+      en: 'Private households with at least one person under 15 and someone aged 65 or over. They are not necessarily grandparents and grandchildren.',
     },
     anchor: 'varias-geracoes',
     headline: { multigenerational: 'yes' },
   },
   age: {
     short: { pt: 'Idades', en: 'Ages' },
-    population: { pt: 'Todas as pessoas, por grupo de cinco anos de idade.', en: 'Everyone, in five-year age groups.' },
+    population: { pt: 'Todas as pessoas, em grupos de cinco anos.', en: 'All residents, in five-year age groups.' },
     anchor: 'idades',
   },
   employment: {
     short: { pt: 'Condição perante o trabalho', en: 'Employment status' },
     population: {
       pt: 'Todas as pessoas. Crianças, estudantes e reformados contam como inativos.',
-      en: 'Everyone. Children, students and retired people count as inactive.',
+      en: 'All residents. Children, students and retired people count as inactive.',
     },
     anchor: 'trabalho',
   },
   education: {
     short: { pt: 'Escolaridade', en: 'Education' },
     population: {
-      pt: 'Todas as pessoas, pelo nível mais alto que completaram. As crianças contam em «Nenhum» até completarem o 1.º ciclo.',
-      en: 'Everyone, by the highest level completed. Children count under "None" until they complete the first cycle of basic education.',
+      pt: 'Todas as pessoas, pelo nível mais alto que completaram. As crianças contam em «Nenhum» até terminarem o 1.º ciclo.',
+      en: 'All residents, by the highest level completed. Children count under “None” until they finish the first cycle of basic education.',
     },
     anchor: 'escolaridade',
   },
   household_size: {
     short: { pt: 'Pessoas por agregado', en: 'People per household' },
     population: {
-      pt: 'Agregados privados por número de pessoas. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households by number of people. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados, por número de pessoas.',
+      en: 'Private households, by number of people.',
     },
     anchor: 'pessoas-por-casa',
   },
   household_type: {
     short: { pt: 'Núcleos familiares por agregado', en: 'Family nuclei per household' },
     population: {
-      pt: 'Agregados privados pelo número de núcleos familiares: um casal, com ou sem filhos, ou um pai ou uma mãe com filhos. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households by number of family nuclei: a couple, with or without children, or a parent with children. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados. Um núcleo é um casal, com ou sem filhos, ou um pai ou uma mãe com filhos.',
+      en: 'Private households. A nucleus is a couple, with or without children, or a parent with children.',
     },
     anchor: 'familias',
   },
@@ -98,8 +98,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   nationality: {
     short: { pt: 'Nacionalidade', en: 'Nationality' },
     population: {
-      pt: 'Todas as pessoas, pela nacionalidade: portuguesa ou estrangeira. Quem não tem nacionalidade nenhuma conta como estrangeiro.',
-      en: 'Everyone, by nationality: Portuguese or foreign. Stateless people count as foreign.',
+      pt: 'Todas as pessoas. Quem não tem nacionalidade conta em «Estrangeira».',
+      en: 'All residents. Stateless people count as foreign.',
     },
     anchor: 'nacionalidade',
   },
@@ -114,88 +114,88 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   income_source: {
     short: { pt: 'Principal meio de vida', en: 'Main source of livelihood' },
     population: {
-      pt: 'Pessoas com 15 ou mais anos, pela principal fonte do dinheiro com que vivem. É a fonte, não o valor do rendimento.',
-      en: 'People aged 15 or over, by the main source of the money they live on. It is the source, not the amount of income.',
+      pt: 'Pessoas com 15 ou mais anos, pela principal fonte de rendimento.',
+      en: 'People aged 15 or over, by their main source of income.',
     },
     anchor: 'meio-de-vida',
   },
   sitprof: {
     short: { pt: 'Situação na profissão', en: 'Status in employment' },
     population: {
-      pt: 'Pessoas empregadas, com 15 ou mais anos: por conta de outrem, por conta própria ou como empregadoras.',
-      en: 'Employed people aged 15 or over: employees, self-employed or employers.',
+      pt: 'Pessoas empregadas com 15 ou mais anos.',
+      en: 'Employed people aged 15 or over.',
     },
     anchor: 'situacao-na-profissao',
   },
   occupation: {
     short: { pt: 'Profissões', en: 'Occupations' },
     population: {
-      pt: 'Pessoas empregadas, pelo grande grupo da profissão (Classificação Portuguesa das Profissões, 2010).',
-      en: 'Employed people, by major occupation group (Portuguese Classification of Occupations, 2010).',
+      pt: 'Pessoas empregadas, pelo grande grupo da Classificação Portuguesa das Profissões (2010).',
+      en: 'Employed people, by major group of the Portuguese Classification of Occupations (2010).',
     },
     anchor: 'profissoes',
   },
   industry: {
     short: { pt: 'Atividade económica', en: 'Industry' },
     population: {
-      pt: 'Pessoas empregadas, pela secção da atividade económica onde trabalham (CAE Rev. 3).',
-      en: 'Employed people, by the section of the industry they work in (CAE Rev. 3).',
+      pt: 'Pessoas empregadas, pela secção da CAE Rev. 3.',
+      en: 'Employed people, by CAE Rev. 3 industry section.',
     },
     anchor: 'atividade-economica',
   },
   work_place: {
     short: { pt: 'Onde trabalham ou estudam', en: 'Where people work or study' },
     population: {
-      pt: 'Pessoas empregadas e estudantes, pelo local onde trabalham ou estudam.',
-      en: 'Employed people and students, by where they work or study.',
+      pt: 'Pessoas empregadas e estudantes.',
+      en: 'Employed people and students.',
     },
     anchor: 'local-de-trabalho',
   },
   transport: {
     short: { pt: 'Como vão para o trabalho ou a escola', en: 'How people get to work or study' },
     population: {
-      pt: 'Pessoas empregadas e estudantes que se deslocam para trabalhar ou estudar, pelo principal meio de transporte. Quem trabalha ou estuda em casa, ou sem local fixo, não entra nesta pergunta.',
-      en: 'Employed people and students who travel to work or study, by their main means of transport. People who work or study at home, or have no fixed place, are not part of this question.',
+      pt: 'Pessoas empregadas e estudantes que se deslocam, pelo principal meio de transporte. Quem trabalha ou estuda em casa ou sem local fixo não entra na conta.',
+      en: 'Employed people and students who travel to work or study, by main means of transport. People who work or study at home or have no fixed place are not counted.',
     },
     anchor: 'transporte',
   },
   tenure: {
     short: { pt: 'Casa própria ou arrendada', en: 'Owned or rented homes' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pelo regime de ocupação da casa. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by tenure. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados num alojamento clássico de residência habitual.',
+      en: 'Private households in a conventional dwelling used as their usual residence.',
     },
     anchor: 'casa-propria-ou-arrendada',
   },
   rooms: {
     short: { pt: 'Divisões por casa', en: 'Rooms per home' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pelo número de divisões da casa. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by the number of rooms. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados num alojamento clássico de residência habitual.',
+      en: 'Private households in a conventional dwelling used as their usual residence.',
     },
     anchor: 'divisoes',
   },
   building_period: {
     short: { pt: 'Época de construção do edifício', en: 'When the building was built' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, pela época de construção do edifício. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by when the building was built. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados num alojamento clássico de residência habitual.',
+      en: 'Private households in a conventional dwelling used as their usual residence.',
     },
     anchor: 'epoca-de-construcao',
   },
   accessibility: {
     short: { pt: 'Casas acessíveis em cadeira de rodas', en: 'Homes a wheelchair user can reach' },
     population: {
-      pt: 'Agregados privados que vivem num alojamento clássico de residência habitual, por a casa ser ou não acessível a uma pessoa em cadeira de rodas. Os lares e outros alojamentos coletivos não entram nesta pergunta.',
-      en: 'Private households living in a conventional dwelling that is their usual residence, by whether the home is accessible to a wheelchair user. Care homes and other collective living quarters are not part of this question.',
+      pt: 'Agregados privados num alojamento clássico de residência habitual.',
+      en: 'Private households in a conventional dwelling used as their usual residence.',
     },
     anchor: 'acessibilidade',
   },
   lived_abroad: {
     short: { pt: 'Já viveram no estrangeiro', en: 'Have lived abroad' },
     population: {
-      pt: 'Todas as pessoas: as que já viveram no estrangeiro durante um ano ou mais e as que não.',
-      en: 'Everyone: people who have lived abroad for a year or more, and people who have not.',
+      pt: 'Todas as pessoas, consoante tenham ou não vivido no estrangeiro durante um ano ou mais.',
+      en: 'All residents, by whether they have lived abroad for a year or more.',
     },
     anchor: 'viveram-no-estrangeiro',
     headline: { lived_abroad: '1' },
@@ -203,8 +203,8 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   literate: {
     short: { pt: 'Ler e escrever', en: 'Reading and writing' },
     population: {
-      pt: 'Pessoas com 10 ou mais anos: as que sabem ler e escrever e as que não sabem.',
-      en: 'People aged 10 or over: those who can read and write, and those who cannot.',
+      pt: 'Pessoas com 10 ou mais anos.',
+      en: 'People aged 10 or over.',
     },
     anchor: 'ler-e-escrever',
   },
@@ -212,32 +212,32 @@ export const RECIPE_COPY: Record<PortraitRecipe, RecipeCopy> = {
   income: {
     short: { pt: 'Rendimento bruto declarado', en: 'Gross declared income' },
     population: {
-      pt: 'Pessoas com 18 ou mais anos em alojamentos familiares, pelo rendimento bruto que declararam no IRS de 2021 em nome próprio, em escalões. Quem não entregou declaração em nome próprio conta à parte: muitas dessas pessoas têm rendimento, só não declaram. Quem vive em alojamentos coletivos não entra.',
-      en: 'People aged 18 or over in private households, by the gross income they declared in their own name for 2021 income tax, in bands. Those who filed no return in their own name are counted apart: many of them have an income, they just do not file. Residents of collective quarters are not included.',
+      pt: 'Pessoas com 18 ou mais anos em agregados privados, pelo rendimento bruto declarado no IRS de 2021 em nome próprio. Quem não entregou declaração em nome próprio pode ter rendimento.',
+      en: 'People aged 18 or over in private households, by gross income declared in their own name for 2021 tax. People who filed no return in their own name may still have an income.',
     },
     anchor: 'rendimento',
   },
   birthplace: {
     short: { pt: 'Onde nasceram', en: 'Where people were born' },
     population: {
-      pt: 'Todas as pessoas, pelo lugar onde nasceram: nesta freguesia, noutra freguesia do concelho, noutro concelho ou no estrangeiro.',
-      en: 'Everyone, by where they were born: in this parish, in another parish of the municipality, in another municipality, or abroad.',
+      pt: 'Todas as pessoas.',
+      en: 'All residents.',
     },
     anchor: 'onde-nasceram',
   },
   residence_2019: {
     short: { pt: 'Onde viviam em 2019', en: 'Where people lived in 2019' },
     population: {
-      pt: 'Todas as pessoas, pelo lugar onde viviam a 31 de dezembro de 2019, pouco mais de um ano antes dos Censos. Quem nasceu depois conta à parte.',
-      en: 'Everyone, by where they lived on 31 December 2019, a little over a year before the Census. People born since then are counted apart.',
+      pt: 'Todas as pessoas, pela morada a 31 de dezembro de 2019.',
+      en: 'All residents, by where they lived on 31 December 2019.',
     },
     anchor: 'onde-viviam-em-2019',
   },
   school_attendance: {
     short: { pt: 'Frequência de ensino', en: 'School attendance' },
     population: {
-      pt: 'Todas as pessoas: as que estudavam em 2021, as que já estudaram e deixaram e as que nunca frequentaram a escola.',
-      en: 'Everyone: people studying in 2021, people who studied and stopped, and people who never attended school.',
+      pt: 'Todas as pessoas, pela situação escolar em 2021.',
+      en: 'All residents, by schooling status in 2021.',
     },
     anchor: 'frequencia-de-ensino',
   },
@@ -475,8 +475,8 @@ export const VALUES: Record<string, Array<{ value: string; label: Text }>> = {
     { value: '2', label: { pt: 'Não acessível', en: 'Not accessible' } },
   ],
   lived_abroad: [
-    { value: '1', label: { pt: 'Viveram no estrangeiro um ano ou mais', en: 'Lived abroad for a year or more' } },
-    { value: '2', label: { pt: 'Não', en: 'No' } },
+    { value: '1', label: { pt: 'Viveram no estrangeiro um ano ou mais', en: 'Have lived abroad for a year or more' } },
+    { value: '2', label: { pt: 'Não viveram no estrangeiro um ano ou mais', en: 'Have not lived abroad for a year or more' } },
   ],
   literate: [
     { value: '1', label: { pt: 'Sabem ler e escrever', en: 'Can read and write' } },
@@ -509,7 +509,7 @@ export const VALUES: Record<string, Array<{ value: string; label: Text }>> = {
   ],
   school_attendance: [
     { value: '1', label: { pt: 'Estudavam', en: 'Studying' } },
-    { value: '2', label: { pt: 'Já estudaram', en: 'Studied, no longer' } },
+    { value: '2', label: { pt: 'Já estudaram', en: 'No longer studying' } },
     { value: '3', label: { pt: 'Nunca frequentaram', en: 'Never attended' } },
   ],
 };
@@ -533,21 +533,40 @@ const NB = '\u00a0';
  * readout, the region tables).
  */
 export const SIZE_BAND_COPY: Record<SizeBand, { label: Text; short: Text }> = {
-  lt_500: { label: { pt: 'Menos de 500 residentes', en: 'Fewer than 500 residents' }, short: { pt: `<${NB}500`, en: `<${NB}500` } },
-  '500_2k': { label: { pt: `500 a 1${NB}999 residentes`, en: '500 to 1,999 residents' }, short: { pt: `500–1${NB}999`, en: '500–1,999' } },
-  '2k_10k': { label: { pt: `2${NB}000 a 10${NB}000 residentes`, en: '2,000 to 10,000 residents' }, short: { pt: `2${NB}000–10${NB}000`, en: '2,000–10,000' } },
-  gt_10k: { label: { pt: `Mais de 10${NB}000 residentes`, en: 'More than 10,000 residents' }, short: { pt: `>${NB}10${NB}000`, en: `>${NB}10,000` } },
+  lt_500: { label: { pt: 'Menos de 500 habitantes', en: 'Under 500 residents' }, short: { pt: `<${NB}500`, en: `<${NB}500` } },
+  '500_2k': { label: { pt: `500 a 1${NB}999 habitantes`, en: '500 to 1,999 residents' }, short: { pt: `500–1${NB}999`, en: '500–1,999' } },
+  '2k_10k': { label: { pt: `2${NB}000 a 10${NB}000 habitantes`, en: '2,000 to 10,000 residents' }, short: { pt: `2${NB}000–10${NB}000`, en: '2,000–10,000' } },
+  gt_10k: { label: { pt: `Mais de 10${NB}000 habitantes`, en: 'Over 10,000 residents' }, short: { pt: `>${NB}10${NB}000`, en: `>${NB}10,000` } },
 };
 
 export function isSizeBand(value: unknown): value is SizeBand {
   return typeof value === 'string' && (SIZE_BAND_ORDER as readonly string[]).includes(value);
 }
 
-/** The release's note for a band, in the reader's language (verbatim from metadata.json `quality_schema`). */
+/**
+ * What a band's error means for a reader, with the band's own median from the release. The
+ * sentences are the site's; without a measured median the note says so and gives no figure.
+ */
 export function bandNote(bands: Pick<PopulationMeta, 'size_bands'>['size_bands'] | null | undefined, band: SizeBand, locale: Locale): string | null {
   const entry = bands?.[band];
   if (!entry) return null;
-  return locale === 'pt' ? entry.note_pt : entry.note_en;
+  const median = entry.person_srmse_median?.median;
+  if (median == null || !Number.isFinite(median)) {
+    return locale === 'pt'
+      ? 'Esta dimensão não tem erro medido nesta versão. As categorias pequenas e os cruzamentos que o INE não publica continuam incertos.'
+      : 'This size band has no measured error in this release. Small categories and combinations INE does not publish remain uncertain.';
+  }
+  const err = formatErrorPercent(median, locale);
+  if (locale === 'pt') {
+    if (band === 'lt_500') return `As freguesias desta dimensão têm um erro típico de ${err} face às tabelas do INE. Com menos de 500 habitantes, cada pessoa pesa muito numa percentagem e os grupos pequenos são pouco fiáveis.`;
+    if (band === '500_2k') return `As freguesias desta dimensão têm um erro típico de ${err} face às tabelas do INE. Lê com cautela as categorias pequenas e os cruzamentos que o INE não publica.`;
+    if (band === '2k_10k') return `As freguesias desta dimensão têm um erro típico de ${err} face às tabelas do INE. As categorias com poucas pessoas e os cruzamentos que o INE não publica continuam incertos.`;
+    return `As freguesias desta dimensão têm um erro típico de ${err} face às tabelas do INE. Mesmo nas maiores freguesias, as categorias pequenas e os cruzamentos que o INE não publica continuam incertos.`;
+  }
+  if (band === 'lt_500') return `Parishes of this size have a typical error of ${err} against INE’s tables. With under 500 residents, each person shifts a percentage a lot and small groups are rough.`;
+  if (band === '500_2k') return `Parishes of this size have a typical error of ${err} against INE’s tables. Read small categories and combinations INE does not publish with care.`;
+  if (band === '2k_10k') return `Parishes of this size have a typical error of ${err} against INE’s tables. Small categories and combinations INE does not publish remain uncertain.`;
+  return `Parishes of this size have a typical error of ${err} against INE’s tables. Even in the largest parishes, small categories and combinations INE does not publish remain uncertain.`;
 }
 
 /** Every band's note in one language, for a client component that gets them as props (the map). */
@@ -685,28 +704,28 @@ export function formatFit(value: number, locale: Locale): string {
  */
 export const REASON_COPY: Record<ReasonCode, Text> = {
   population_below_500: {
-    pt: 'A freguesia tem menos de 500 residentes; mostramos o concelho.',
-    en: 'The parish has fewer than 500 residents; the municipality is shown instead.',
+    pt: 'Esta freguesia tem menos de 500 habitantes, pelo que se mostram os números do concelho.',
+    en: 'This parish has fewer than 500 residents, so municipality figures are shown.',
   },
   eval_incomplete: {
-    pt: 'A avaliação necessária para publicar este resultado ainda não está completa.',
-    en: 'The evaluation required to publish this result is not yet complete.',
+    pt: 'A avaliação ainda não foi concluída.',
+    en: 'The evaluation is not yet complete.',
   },
   joint_not_publication_grade: {
-    pt: 'Nesta freguesia, este resultado não atingiu a qualidade necessária para ser publicado.',
-    en: 'In this parish, this result did not reach the quality required for publication.',
+    pt: 'Nesta freguesia, o resultado não atingiu qualidade para publicar.',
+    en: 'In this parish, this result did not meet publication quality.',
   },
   cell_below_minimum: {
-    pt: 'Menos de 10 pessoas geradas nesta categoria: o valor não é publicado.',
-    en: 'Fewer than 10 generated people in this category: the value is not published.',
+    pt: 'O valor foi omitido por haver menos de 10 pessoas geradas nesta categoria.',
+    en: 'The value is withheld because there are fewer than 10 generated people in this category.',
   },
   field_unvalidated: {
-    pt: 'Uma das variáveis pedidas ainda não foi validada para utilização pública.',
-    en: 'One of the requested fields has not been validated for public use.',
+    pt: 'Esta variável ainda não foi validada para publicação.',
+    en: 'This variable has not yet been validated for publication.',
   },
   use_municipio_or_wait_for_v1_1: {
-    pt: 'Nesta versão, esta pergunta não é publicada para esta freguesia. Poderá chegar com uma versão futura.',
-    en: 'In this release, this question is not published for this parish. It may arrive with a future release.',
+    pt: 'Não foi publicado para esta freguesia nesta versão.',
+    en: 'Not published for this parish in this release.',
   },
 };
 
@@ -760,20 +779,20 @@ export const RECIPE_PROVENANCE: Record<PortraitRecipe, RecipeProvenance> = {
  */
 export const MODELLED_ANCHOR: Partial<Record<PortraitRecipe, Text>> = {
   income: {
-    pt: 'ancorado às declarações de IRS de 2021 por concelho (INE) e às pensões da Segurança Social; a repartição pela freguesia é do modelo',
-    en: 'anchored to the 2021 income tax returns by municipality (INE) and to Social Security pensions; the split by parish is the model’s',
+    pt: 'Está ancorado ao IRS de 2021 por concelho (INE) e às pensões da Segurança Social. Não há quadro por freguesia',
+    en: 'It is anchored to 2021 income tax returns by municipality (INE) and Social Security pensions. There is no parish table',
   },
   birthplace: {
-    pt: 'o quadro 12296 do INE fixa, por freguesia, os portugueses nascidos no estrangeiro; o resto da repartição é do modelo',
-    en: 'INE table 12296 fixes, per parish, Portuguese nationals born abroad; the rest of the split is the model’s',
+    pt: 'A única parte ajustada a um quadro do INE (12296) é o número de portugueses nascidos no estrangeiro',
+    en: 'The only part fitted to an INE table (12296) is the number of Portuguese people born abroad',
   },
   residence_2019: {
-    pt: 'nenhum quadro do INE a fixa, de freguesia ou de concelho; o quadro 12312 serve só de verificação',
-    en: 'no INE table fixes it, for the parish or the municipality; table 12312 serves only as a check',
+    pt: 'Não é ajustado a nenhum quadro do INE. Foi verificado apenas face ao quadro 12312',
+    en: 'It is not fitted to any INE table. It was checked only against table 12312',
   },
   school_attendance: {
-    pt: 'nenhum quadro do INE a fixa, de freguesia ou de concelho; segue a idade e a escolaridade de cada pessoa',
-    en: 'no INE table fixes it, for the parish or the municipality; it follows each person’s age and education',
+    pt: 'Não é ajustado a nenhum quadro do INE. É estimado a partir da idade e da escolaridade',
+    en: 'It is not fitted to any INE table. It is estimated from age and education',
   },
 };
 
@@ -828,12 +847,12 @@ export const COLLECTIVE_NOTE_SHARE = 0.03;
 
 export const COLLECTIVE_NOTE: Partial<Record<PortraitRecipe, (residents: string) => Text>> = {
   birthplace: n => ({
-    pt: `Estes números incluem os ${n} residentes em lares e noutros alojamentos coletivos desta freguesia. O modelo foi ajustado a quem vive em agregados privados e não foi validado para eles: no conjunto do país, diz que quem vive em lares nasceu na freguesia do lar mais vezes do que seria de esperar.`,
-    en: `These figures include this parish’s ${n} residents of care homes and other collective quarters. The model was fitted to people in private households and was not validated for them: across the country, it says care-home residents were born in the parish of the care home more often than one would expect.`,
+    pt: `Inclui ${n} pessoas em lares e outros alojamentos coletivos. O modelo só foi validado em agregados privados e tende a dar demasiados utentes como nascidos na freguesia do lar.`,
+    en: `Includes ${n} residents of care homes and other collective quarters. The model was validated only on private households and overstates how often care-home residents were born in the care home’s parish.`,
   }),
   residence_2019: n => ({
-    pt: `Estes números incluem os ${n} residentes em lares e noutros alojamentos coletivos desta freguesia. O modelo foi ajustado a quem vive em agregados privados e não foi validado para eles: no conjunto do país, diz que quem vive em lares já vivia na mesma casa em 2019 mais vezes do que seria de esperar, porque muitos terão entrado no lar depois.`,
-    en: `These figures include this parish’s ${n} residents of care homes and other collective quarters. The model was fitted to people in private households and was not validated for them: across the country, it says care-home residents lived in the same home in 2019 more often than one would expect, since many will have moved into the care home after that.`,
+    pt: `Inclui ${n} pessoas em lares e outros alojamentos coletivos. O modelo só foi validado em agregados privados e tende a dar demasiados utentes na mesma casa desde 2019, quando muitos entraram depois.`,
+    en: `Includes ${n} residents of care homes and other collective quarters. The model was validated only on private households and overstates how often care-home residents lived in the same home in 2019, when many moved in later.`,
   }),
 };
 
@@ -866,55 +885,62 @@ export function sourceLine(recipe: PortraitRecipe, locale: Locale, { withCaveat 
   const table = RECIPE_TABLE[recipe]?.[locale];
   const institutional = INSTITUTIONAL_AFTER_FIT.includes(recipe)
     ? (locale === 'pt'
-      ? '; quem vive em alojamentos coletivos entra com valores atribuídos depois do ajuste'
-      : '; residents of collective quarters carry values assigned after the fit')
+      ? '. Para quem vive em alojamentos coletivos, estes valores foram atribuídos depois do ajuste'
+      : '. For residents of collective quarters, these values were assigned after the fit')
     : '';
   const caveat = withCaveat && RECIPE_CAVEAT[recipe] ? `. ${RECIPE_CAVEAT[recipe]![locale]}` : '';
+  const release = locale === 'pt' ? `População sintética v${POPULATION_RELEASE}` : `Synthetic population v${POPULATION_RELEASE}`;
   if (locale === 'pt') {
-    if (provenance === 'derived') return `População sintética v${POPULATION_RELEASE} · derivada da população gerada a partir dos Censos 2021 (INE); não é uma das tabelas usadas no ajuste${caveat}`;
-    if (provenance === 'modelled') return `População sintética v${POPULATION_RELEASE} · modelado: atribuído a cada pessoa por um modelo${recipe === 'income' ? '' : ' da amostra de microdados dos Censos 2021'}; ${MODELLED_ANCHOR[recipe]?.pt ?? 'nenhum quadro de freguesia o fixa'}; média de cinco sorteios${caveat}`;
-    if (provenance === 'tilted') return `População sintética v${POPULATION_RELEASE}, factos dos Censos · atribuídos a cada pessoa por um modelo da amostra de microdados dos Censos 2021 e ajustados, freguesia a freguesia, ${table ?? 'ao quadro do INE'}; média de cinco sorteios${caveat}`;
+    if (provenance === 'derived') {
+      const unit = recipe === 'multigenerational' ? 'nos agregados gerados' : 'nas pessoas geradas';
+      return `${release}. Valor contado ${unit}, sem tabela do INE${caveat}`;
+    }
+    if (provenance === 'modelled') return `${release}. Valor modelado${recipe === 'income' ? '' : ' a partir da amostra dos Censos 2021'} (média de 5 sorteios). ${MODELLED_ANCHOR[recipe]?.pt ?? 'Não há quadro por freguesia'}${caveat}`;
+    if (provenance === 'tilted') return `${release}. Valor modelado a partir da amostra dos Censos 2021 e ajustado ${table ?? 'ao quadro do INE'} (média de 5 sorteios)${caveat}`;
     return table
-      ? `População sintética v${POPULATION_RELEASE} · grupos de um campo ajustado, freguesia a freguesia, ${table} (Censos 2021)${institutional}${caveat}`
-      : `População sintética v${POPULATION_RELEASE} · grupos de um campo ajustado às tabelas dos Censos 2021 (INE)${institutional}${caveat}`;
+      ? `${release}, ajustada ${table} (Censos 2021)${institutional}${caveat}`
+      : `${release}, ajustada às tabelas dos Censos 2021 (INE)${institutional}${caveat}`;
   }
-  if (provenance === 'derived') return `Synthetic population v${POPULATION_RELEASE} · derived from the population generated from the 2021 Census (INE); not one of the tables it was fitted to${caveat}`;
-  if (provenance === 'modelled') return `Synthetic population v${POPULATION_RELEASE} · modelled: assigned to each person by a model${recipe === 'income' ? '' : ' of the 2021 Census public-use sample'}; ${MODELLED_ANCHOR[recipe]?.en ?? 'no parish table fixes it'}; mean of five draws${caveat}`;
-  if (provenance === 'tilted') return `Synthetic population v${POPULATION_RELEASE}, census facts · drawn for each person by a model of the 2021 Census public-use sample and tilted, parish by parish, to ${table ?? 'INE’s table'}; mean of five draws${caveat}`;
+  if (provenance === 'derived') {
+    const unit = recipe === 'multigenerational' ? 'the generated households' : 'the generated people';
+    return `${release}. Counted from ${unit}, not from an INE table${caveat}`;
+  }
+  if (provenance === 'modelled') return `${release}. Modelled${recipe === 'income' ? '' : ' from the 2021 Census sample'} (mean of 5 draws). ${MODELLED_ANCHOR[recipe]?.en ?? 'There is no parish table'}${caveat}`;
+  if (provenance === 'tilted') return `${release}. Modelled from the 2021 Census sample and fitted to ${table ?? 'INE’s table'} (mean of 5 draws)${caveat}`;
   return table
-    ? `Synthetic population v${POPULATION_RELEASE} · groups of a field fitted, parish by parish, to ${table} (2021 Census)${institutional}${caveat}`
-    : `Synthetic population v${POPULATION_RELEASE} · groups of a field fitted to the 2021 Census tables (INE)${institutional}${caveat}`;
+    ? `${release}, fitted to ${table} (2021 Census)${institutional}${caveat}`
+    : `${release}, fitted to the 2021 Census tables (INE)${institutional}${caveat}`;
 }
 
-export const SUPPRESSED: Text ={ pt: 'Suprimido', en: 'Suppressed' };
+export const SUPPRESSED: Text = { pt: 'Suprimido', en: 'Suppressed' };
 export const NOT_PUBLISHED: Text = { pt: 'Sem valor publicado', en: 'No published value' };
 
 /** Lines that travel with every population number. */
 export const HONESTY = {
   synthetic: {
-    pt: 'Pessoas e agregados gerados, não pessoas, famílias ou moradas reais.',
-    en: 'Generated people and households, not real people, families, or addresses.',
+    pt: 'As pessoas e os agregados foram inventados por um modelo. Nenhum existe na realidade.',
+    en: 'The people and households were invented by a model. None of them is real.',
   },
   singleRun: {
-    pt: 'Esta versão publica uma única execução do modelo: não há amplitude entre execuções e nenhuma comparação direcional entre células é permitida.',
-    en: 'This version publishes a single model run: there is no across-run range, and no directional comparison between cells is permitted.',
+    pt: 'O modelo correu uma única vez, sem margem de erro. Não dá para ordenar freguesias nem comparar diferenças pequenas.',
+    en: 'The model ran once, with no margin of error. You cannot rank parishes or read much into small differences.',
   },
   positioning: {
-    pt: 'Tanto quanto nos foi possível apurar, a primeira população sintética de acesso aberto a cobrir todas as freguesias de Portugal, gerada a partir dos Censos 2021.',
-    en: 'To the best of our knowledge, the first open-access synthetic population to cover every parish in Portugal, generated from the 2021 Census.',
+    pt: 'Pelo que sabemos, é a primeira população sintética aberta para todas as freguesias do país.',
+    en: 'As far as we know, this is the first open synthetic population covering every parish in Portugal.',
   },
   /** The generic source line (a chart of several kinds of field, or a national figure). */
   source: {
-    pt: `População sintética v${POPULATION_RELEASE} · a partir dos Censos 2021 (INE)`,
-    en: `Synthetic population v${POPULATION_RELEASE} · from the 2021 Census (INE)`,
+    pt: `População sintética v${POPULATION_RELEASE}, gerada a partir dos Censos 2021 (INE)`,
+    en: `Synthetic population v${POPULATION_RELEASE}, generated from the 2021 Census (INE)`,
   },
   zero: {
-    pt: '«0,0%»: nenhuma pessoa ou agregado gerado nessa categoria, ou tão poucos que a percentagem arredonda para zero.',
-    en: '“0.0%”: no generated person or household in that category, or so few that the share rounds to zero.',
+    pt: 'Um 0,0% quer dizer que não há pessoas nem agregados gerados nessa categoria, ou há tão poucos que a percentagem arredonda para zero.',
+    en: '0.0% means there are no generated people or households in that category, or so few that the share rounds to zero.',
   },
   /** The same, for a list that already prints «0,0%» as its term. */
   zeroMeaning: {
-    pt: 'Nenhuma pessoa ou agregado gerado nessa categoria, ou tão poucos que a percentagem arredonda para zero.',
-    en: 'No generated person or household in that category, or so few that the share rounds to zero.',
+    pt: 'Não há pessoas nem agregados gerados nessa categoria, ou há tão poucos que a percentagem arredonda para zero.',
+    en: 'There are no generated people or households in that category, or so few that the share rounds to zero.',
   },
 } satisfies Record<string, Text>;

@@ -19,13 +19,21 @@ export const GROUPS: ParishGroup[] = [
   { id: 'pessoas', title: { pt: 'Pessoas', en: 'People' }, recipes: ['elders_alone', 'who_lives_alone', 'age', 'employment', 'education', 'literate', 'marital', 'income_source'] },
   { id: 'origem', title: { pt: 'Origem', en: 'Origin' }, recipes: ['nationality', 'lived_abroad'] },
   { id: 'trabalho-e-deslocacoes', title: { pt: 'Trabalho e deslocações', en: 'Work and commuting' }, recipes: ['sitprof', 'occupation', 'industry', 'work_place', 'transport'] },
-  { id: 'casas', title: { pt: 'Casas e famílias', en: 'Homes and families' }, recipes: ['multigenerational', 'household_size', 'household_type', 'tenure', 'rooms', 'building_period', 'accessibility'] },
+  {
+    id: 'casas',
+    title: { pt: 'Casas e famílias', en: 'Homes and families' },
+    lede: {
+      pt: 'Estes cartões contam só agregados privados. Quem vive em lares e noutros alojamentos coletivos fica de fora.',
+      en: 'These cards cover private households only. Residents of care homes and other collective quarters are excluded.',
+    },
+    recipes: ['multigenerational', 'household_size', 'household_type', 'tenure', 'rooms', 'building_period', 'accessibility'],
+  },
   {
     id: 'modelado',
     title: { pt: 'Modelado', en: 'Modelled' },
     lede: {
-      pt: 'Nenhum quadro do INE fixa estes números por inteiro, freguesia a freguesia. Cada pessoa gerada recebe um valor de um modelo; a fonte de cada cartão diz o que um quadro publicado fixa, se fixa alguma coisa, e o que é do modelo. As diferenças entre freguesias do mesmo concelho são, em boa parte, do modelo.',
-      en: 'No INE table fixes these figures in full, parish by parish. Each generated person is given a value by a model; each card’s source says what a published table fixes, if anything, and what is the model’s. Differences between parishes of the same municipality are largely the model’s.',
+      pt: 'Nenhuma tabela do INE dá estes números por inteiro para cada freguesia. A fonte de cada cartão indica que parte vem do INE, e as diferenças dentro do mesmo concelho vêm sobretudo do modelo.',
+      en: 'No INE table gives these figures in full for each parish. Each card’s source says which part comes from INE, and differences within the same municipality come mainly from the model.',
     },
     recipes: ['income', 'birthplace', 'residence_2019', 'school_attendance'],
   },

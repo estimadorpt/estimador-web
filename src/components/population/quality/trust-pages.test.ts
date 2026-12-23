@@ -46,8 +46,12 @@ describe('methodology content', () => {
   for (const locale of ['pt', 'en']) {
     it(`${locale}: renders the verbatim pieces from their sources and avoids the banned terms`, () => {
       const text = mdx(locale);
-      for (const block of ['<Positioning />', '<Attribution />', '<CiteAs />', '<SingleRun />', '<ProvenanceFields />', '<Limitations />', '<Uses />', '<Novelty />', '<Synthetic />', '<PublicationRules />']) {
+      for (const block of ['<ProvenanceFields />', '<PublicationRules />', '<AllocationGap />', '<NewQuestions />', '<Superseded />', '<ShortAttribution />']) {
         expect(text).toContain(block);
+      }
+      // Privacy, uses, limitations and the full attribution have one home each; the methodology links to it.
+      for (const anchor of ['qualidade/#privacidade', 'qualidade/#limitacoes', 'dados/#licenca', 'dados/#citar']) {
+        expect(text).toContain(`/${locale}/populacao/${anchor}`);
       }
       expect(text.toLowerCase()).not.toContain('foundation model');
       expect(text.toLowerCase()).not.toContain('modelo de fundação');
@@ -88,7 +92,7 @@ describe('the child-share release gate (POP2-ACC-01)', () => {
     const above = scorecard.headline.child_deficit.value > 0;
     expect(gate.pt).toContain(above ? '0,02% acima' : '0,02% abaixo');
     expect(gate.en).toContain(above ? '0.02% above' : '0.02% below');
-    expect(gate.pt).toContain('−10%');
+    expect(gate.pt).toContain('mais de 10% abaixo');
     expect((scorecard.headline.child_deficit.value * 100).toFixed(2)).toBe('0.02');
   });
 });
@@ -114,7 +118,7 @@ describe('one name per table (POP2-ACC-V03, MR2-09, PRO2-09)', () => {
     // v1.2: every coverage table is bound (metadata.json checkpoint.bound_keys).
     expect(SCORED_ONLY_TABLES).toHaveLength(0);
     expect(FITTED_TABLES.some(item => item.pt.includes('pessoas empregadas'))).toBe(true);
-    expect(FITTED_TABLES.some(item => item.pt.includes('Tipo de agregado, por sexo'))).toBe(true);
+    expect(FITTED_TABLES.some(item => item.pt.includes('Tipo de agregado por sexo'))).toBe(true);
     expect(FITTED_TABLES.some(item => item.pt.includes('meio de transporte'))).toBe(true);
   });
 });
@@ -122,7 +126,7 @@ describe('one name per table (POP2-ACC-V03, MR2-09, PRO2-09)', () => {
 describe('the glossary names the chart’s statistic and the tier’s apart (MR2-04)', () => {
   it('names the chart by size as the median of person_srmse_median (v1.2: the two are one number)', () => {
     const text = JSON.stringify(GLOSSARY);
-    expect(text).toContain('raiz do desvio quadrático médio');
+    expect(text).toContain('raiz do erro quadrático médio');
     expect(text).toContain('Erro típico da freguesia (erro do ajuste)');
     expect(text).not.toMatch(/não coincidem|do not coincide/);
     // The scorecard's band medians are the medians of quality.csv's person_srmse_median (checked on the v1.2.0 package).
@@ -148,8 +152,8 @@ describe('methodology headings (MR2-10, PRO2-11, PRO2-13, POP2-ACC-04)', () => {
       expect(text).toContain('1.0.3');
       expect(text).not.toMatch(/Cada versão estável|Every stable release/);
       // A corrected synthetic population, not a correction of INE's census (METH3-10).
-      expect(text).toMatch(locale === 'pt' ? /a 1\.0\.2 e a 1\.1 não chegaram a ser publicadas/ : /1\.0\.2 and 1\.1 were never published/);
-      expect(text).toMatch(locale === 'pt' ? /## O que há de novo na versão 1\.2/ : /## What is new in release 1\.2/);
+      expect(text).toMatch(locale === 'pt' ? /A 1\.0\.2 e a 1\.1 nunca saíram/ : /1\.0\.2 and 1\.1 were never published/);
+      expect(text).toMatch(locale === 'pt' ? /## Novidades da versão 1\.2/ : /## New in release 1\.2/);
       expect(text).not.toMatch(/corrige a população dos Censos|corrects the 2021 Census population/);
       expect(text).not.toMatch(/«exato»|o número exato de agregados|the exact number of households/);
       expect(text).toContain('<AllocationGap />');
@@ -192,7 +196,7 @@ describe('the generated total against INE’s (MR2-V02)', () => {
     const pt = generatedGap(release.counts.persons, ine, 'pt');
     expect(pt).toContain('3 889 pessoas a menos');
     expect(pt).toContain('722 freguesias');
-    expect(generatedGap(release.counts.persons, ine, 'en')).toContain('3,889 people fewer');
+    expect(generatedGap(release.counts.persons, ine, 'en')).toContain('3,889 fewer people');
     // Parishes whose publication count is below INE's: a subset of the 722 that differ.
     const below = places.parishes.filter(row => row[9] < row[5]).length;
     expect(below).toBeGreaterThan(0);

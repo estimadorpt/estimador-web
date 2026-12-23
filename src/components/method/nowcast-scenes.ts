@@ -130,7 +130,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
         title(pen, b, pt ? `${n} ${n === 1 ? 'sondagem' : 'sondagens'}` : `${n} ${n === 1 ? 'poll' : 'polls'}`);
         partyKey(pen, b, b.phone ? 40 : 66);
       },
-      note: pt ? 'Cada quadrado é o que uma sondagem dá a um partido, entre os oito maiores.' : 'Each square is what one poll gives a party, among the eight largest.',
+      note: pt ? 'Cada quadrado é um partido numa sondagem, entre os oito maiores.' : 'Each square is one party in one poll, among the eight largest.',
     },
   ];
 
@@ -145,7 +145,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
     },
     under: (pen, b) => {
       const f = firmRows(b);
-      title(pen, b, pt ? 'O desvio de cada empresa' : 'Each pollster’s lean');
+      title(pen, b, pt ? 'Desvio de cada empresa' : 'Each pollster’s lean');
       partyKey(pen, b, b.phone ? 40 : 66);
       pen.line([[f.X(0), f.top], [f.X(0), b.h - 26]], BRAND.ink, 1);
       d.firms.forEach((firm, i) => {
@@ -168,7 +168,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
         pen.rect(lerp(f.X(0), f.X(m), ease(show)) - 1.5, y - half, 3, half * 2, BRAND.ink, show);
       }));
     },
-    note: pt ? 'Cada quadrado é uma sondagem; o traço preto, a média da empresa. Só empresas com três ou mais.' : 'Each square is a poll; the black tick is the firm’s average. Only firms with three polls or more.',
+    note: pt ? 'Cada quadrado é uma sondagem e o traço preto a média da empresa. Só com 3 ou mais.' : 'Each square is a poll and the black tick its firm’s average. Firms with three or more.',
   });
 
   scenes.push({
@@ -195,7 +195,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
       partyKey(pen, b, b.phone ? 40 : 66);
       d.parties.forEach((party, k) => pen.line(upTo(d.trend.mean[k]), party.color, b.phone ? 3 : 4));
     },
-    note: pt ? 'A linha é a estimativa; a faixa, a sua margem de 90%, ainda sem o erro comum.' : 'The line is the estimate; the band, its 90% margin, before the shared error.',
+    note: pt ? 'A linha segue a estimativa e a faixa a margem de 90%, sem o erro comum.' : 'The line is the estimate, the band its 90% margin without shared error.',
   });
 
   scenes.push({
@@ -216,7 +216,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
     under: (pen, b, q) => {
       const l = lanes(b);
       const open = ease(within(q, 0.1, 0.8));
-      title(pen, b, pt ? (open < 0.5 ? 'O que as sondagens sabem' : 'O que não sabem') : (open < 0.5 ? 'What the polls know' : 'What they do not know'));
+      title(pen, b, pt ? (open < 0.5 ? 'Margem das sondagens' : 'Com erro comum') : (open < 0.5 ? 'Polls’ own margin' : 'With shared error'));
       for (let v = v0; v <= v1; v += 5) pen.text(`${v}%`, l.X(v), b.h - 9, { size: b.phone ? 11 : 13, color: BRAND.muted, align: v === v0 ? 'left' : v === v1 ? 'right' : 'center' });
       d.parties.forEach((party, k) => {
         const y = l.base(k) + (b.phone ? 11 : 18);
@@ -226,7 +226,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
         pen.text(pt ? `${n0(lo)} a ${n0(hi)}%` : `${n0(lo)} to ${n0(hi)}%`, b.w, l.base(k) - l.h + (b.phone ? 42 : 66), { size: b.phone ? 14 : 20, bold: true, align: 'right' });
       });
     },
-    note: pt ? `Cada quadrado é um de ${n0(d.votes?.length ?? 0)} cenários. A faixa abre da margem das sondagens para a que publicamos.` : `Each square is one of ${n0(d.votes?.length ?? 0)} scenarios. The band opens from the polls’ own margin to the one we publish.`,
+    note: pt ? `Cada quadrado é um de ${n0(d.votes?.length ?? 0)} cenários. A faixa alarga da margem das sondagens até à publicada.` : `Each square is one of ${n0(d.votes?.length ?? 0)} scenarios. The band widens from the polls’ margin to the published one.`,
   });
 
   if (d.district) {
@@ -261,7 +261,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
           if (won) pen.text(pt ? `${order}.º` : `no. ${order}`, c.X(k), c.Y(i) + c.h * 0.22, { size: b.phone ? 11 : 14, align: 'center', color: BRAND.paper });
         }));
       },
-      note: pt ? 'Valores centrais da estimativa para o círculo. Cada deputado vai para o maior número ainda livre.' : 'The estimate’s central values for the district. Each seat goes to the largest number still free.',
+      note: pt ? 'Estimativa central no círculo. Cada deputado cabe ao número mais alto ainda livre.' : 'Central estimate for the district. Each seat goes to the highest number still free.',
     });
   }
 
@@ -295,7 +295,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
       winners: d.winners,
       columns: d.outcomes,
       title: n => (pt ? `${n} ${n === 1 ? 'parlamento' : 'parlamentos'}` : `${n} ${n === 1 ? 'parliament' : 'parliaments'}`),
-      note: pt ? `Cada quadrado é um parlamento, na cor de quem tem mais deputados. O valor publicado conta os ${n0(d.draws)}.` : `Each square is a parliament, in the colour of whoever has most seats. The published figure counts all ${n0(d.draws)}.`,
+      note: pt ? `Cada quadrado é um parlamento, na cor de quem tem mais lugares. O valor publicado conta os ${n0(d.draws)}.` : `Each square is a parliament, coloured by the party with most seats. The published figure counts all ${n0(d.draws)}.`,
       locale,
     }),
   );

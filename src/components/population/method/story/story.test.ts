@@ -44,11 +44,37 @@ describe('the story’s beats in the methodology', () => {
       const story = text.slice(text.indexOf('## '), text.indexOf('</MethodStory>'));
       const rest = TARGET.sizes[4];
       expect(rest).toBe(0);
-      for (const phrase of pt
-        ? [`${TARGET_HOUSEHOLDS} casas e ${TARGET_PEOPLE} pessoas`, `${TARGET.sizes[0]} pessoas vivem sozinhas e ${TARGET.ages[3]} têm 65 ou mais anos`, `${CANDIDATES.length} agregados candidatos`, `${TARGET_HOUSEHOLDS} agregados`, `${TARGET_PEOPLE} pessoas`, `${CANDIDATES.length - KEPT.length} candidatos ficam de fora`, `${TARGET_HOUSEHOLDS} dos ${KEPT.length} candidatos`, `${generated} das ${TARGET.ages[3]} pessoas com 65 ou mais anos vivem sozinhas`, `entre ${lo} e ${hi}`, `eram ${real}`, `${CARE_HOME.length} pessoas num lar`, `${TARGET_PEOPLE + CARE_HOME.length} residentes`]
-        : [`${TARGET_HOUSEHOLDS} homes and ${TARGET_PEOPLE} people`, `${TARGET.sizes[0]} people live alone and ${TARGET.ages[3]} are aged 65 or over`, `${CANDIDATES.length} candidate households`, `${TARGET_HOUSEHOLDS} households`, `${TARGET_PEOPLE} people`, `${CANDIDATES.length - KEPT.length} candidates are left out`, `${TARGET_HOUSEHOLDS} of the ${KEPT.length} candidates`, `${generated} of the ${TARGET.ages[3]} people aged 65 or over live alone`, `between ${lo} and ${hi}`, `it was ${real}`, `${CARE_HOME.length} people in a care home`, `${TARGET_PEOPLE + CARE_HOME.length} residents`]) {
-        expect(story).toContain(phrase);
-      }
+      // The counts beside the words that name them, not the sentences: the prose may be rewritten.
+      const scene = (beat: string) => text.slice(text.indexOf(`<Beat at="${beat}">`)).split('</Beat>')[0];
+      const elders = TARGET.ages[3];
+      const counts: [string, RegExp][] = pt
+        ? [
+          ['census', new RegExp(`\\b${TARGET_HOUSEHOLDS} casas e ${TARGET_PEOPLE} pessoas`)],
+          ['count', new RegExp(`\\b${TARGET.sizes[0]} pessoas (a viver|vivem) sozinhas e ${elders} (com|têm) 65 ou mais anos`)],
+          ['candidates', new RegExp(`\\b${CANDIDATES.length} candidatos`)],
+          ['candidates', new RegExp(`\\b${TARGET_HOUSEHOLDS} agregados e ${TARGET_PEOPLE} pessoas`)],
+          ['mask', new RegExp(`\\b${CANDIDATES.length - KEPT.length} candidatos ficam`)],
+          ['choose', new RegExp(`\\b${TARGET_HOUSEHOLDS} dos ${KEPT.length} candidatos`)],
+          ['answer', new RegExp(`\\b${generated} das ${elders} pessoas com 65 ou mais anos`)],
+          ['answer', new RegExp(`entre ${lo} e ${hi}\\b`)],
+          ['answer', new RegExp(`eram ${real}\\.`)],
+          ['collective', new RegExp(`\\b${CARE_HOME.length} pessoas num lar`)],
+          ['size', new RegExp(`\\b${TARGET_PEOPLE + CARE_HOME.length} residentes`)],
+        ]
+        : [
+          ['census', new RegExp(`\\b${TARGET_HOUSEHOLDS} homes and ${TARGET_PEOPLE} (people|residents)`)],
+          ['count', new RegExp(`\\b${TARGET.sizes[0]} people live alone and ${elders} are aged 65 or over`)],
+          ['candidates', new RegExp(`\\b${CANDIDATES.length} candidates`)],
+          ['candidates', new RegExp(`\\b${TARGET_HOUSEHOLDS} households and ${TARGET_PEOPLE} people`)],
+          ['mask', new RegExp(`\\b${CANDIDATES.length - KEPT.length} candidates (drop|are left) out`)],
+          ['choose', new RegExp(`\\b${TARGET_HOUSEHOLDS} of the ${KEPT.length} candidates`)],
+          ['answer', new RegExp(`\\b${generated} of the ${elders} (people|residents) aged 65 or over live alone`)],
+          ['answer', new RegExp(`between ${lo} and ${hi}\\b`)],
+          ['answer', new RegExp(`was ${real}\\.`)],
+          ['collective', new RegExp(`\\b${CARE_HOME.length} (people|residents) in a care home`)],
+          ['size', new RegExp(`\\b${TARGET_PEOPLE + CARE_HOME.length} residents`)],
+        ];
+      for (const [beat, count] of counts) expect(scene(beat), beat).toMatch(count);
     });
   }
 
@@ -64,7 +90,7 @@ describe('the story’s beats in the methodology', () => {
       expect(r.question).toContain(`${TARGET.ages[3]} `);
       expect(r.ambiguity).toContain(`${eldersAlone(agesOf(ARRANGEMENTS.none))} ou ${eldersAlone(agesOf(ARRANGEMENTS.three))}`.replace(' ou ', locale === 'pt' ? ' ou ' : ' or '));
       expect(r.answer).toContain(`${generated} `);
-      expect(r.answer).toMatch(new RegExp(`${real}\\.$`));
+      expect(r.answer).toMatch(new RegExp(`\\b${real} (na|in) `));
       expect(r.collective).toContain(String(CARE_HOME.length));
       for (const line of Object.values(r)) expect(line.length).toBeLessThanOrEqual(96);
     }

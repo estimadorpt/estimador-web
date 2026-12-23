@@ -37,16 +37,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale });
-  
+  const pt = locale === 'pt';
+  const forecast = formatElectionLongDate(PARLIAMENTARY_2025_FORECAST_CUTOFF, locale);
+  const election = formatElectionLongDate(PARLIAMENTARY_2025.date, locale);
+
   return createPageMetadata({
     locale,
     path: `/eleicoes/legislativas/mapa`,
-    title: t('meta.parliamentaryMapTitle'),
-    description: t('forecast.mapLede', {
-      forecast: formatElectionLongDate(PARLIAMENTARY_2025_FORECAST_CUTOFF, locale),
-      election: formatElectionLongDate(PARLIAMENTARY_2025.date, locale),
-    }),
+    title: pt ? 'Mapa distrital das legislativas 2025' : '2025 parliamentary district map',
+    description: pt
+      ? `Votos previstos por distrito e região a ${forecast}, para as legislativas de ${election}.`
+      : `Predicted vote share by district and region on ${forecast}, for the ${election} parliamentary election.`,
   });
 }
 
@@ -92,18 +93,6 @@ export default async function MapPage({
 
             {/* Sidebar */}
             <div className="min-w-0 space-y-10">
-              <section aria-labelledby="map-reading">
-                <h2 id="map-reading" className="border-b border-ink pb-2 text-[19px] leading-6 text-ink">{t('map.howToInterpret')}</h2>
-                <dl className="mt-1 text-sm">
-                  {(['colors', 'interaction', 'islands'] as const).map(key => (
-                    <div key={key} className="border-b border-grid py-3">
-                      <dt className="font-semibold text-ink">{t(`map.${key}`)}</dt>
-                      <dd className="mt-1 text-graphite">{t(`map.${key}Description`)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-
               <section aria-labelledby="map-stats">
                 <h2 id="map-stats" className="border-b border-ink pb-2 text-[19px] leading-6 text-ink">{t('map.generalStats')}</h2>
                 <MapStats districtForecast={districtForecast} t={t} locale={locale} />
@@ -115,15 +104,15 @@ export default async function MapPage({
               <div className="border-t border-rule pt-3">
                 <p className="text-sm text-graphite mb-1">
                   {locale === 'pt'
-                    ? 'Esta cor mostra apenas a percentagem de votos prevista. Para saber onde os mandatos podiam realmente mudar de partido, vê a análise distrital com o índice ENSC.'
-                    : 'This colour only shows the predicted vote share. For where seats could actually change party, see the district analysis with the ENSC index.'}
+                    ? 'O mapa mostra quem liderava em votos. Os distritos onde um mandato podia mudar de partido estão na página da previsão.'
+                    : 'The map shows who led in votes. The districts where a seat could change party are on the forecast page.'}
                 </p>
                 <Link
                   href="/eleicoes/legislativas#district-analysis"
                   locale={locale}
                   className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4 hover:decoration-2"
                 >
-                  {locale === 'pt' ? 'Ver mandatos em disputa' : 'See seats in play'}<span aria-hidden="true"> →</span>
+                  {locale === 'pt' ? 'Ver os mandatos em disputa' : 'See seats in play'}<span aria-hidden="true"> →</span>
                 </Link>
               </div>
             </div>
@@ -151,8 +140,7 @@ function MapStats({ districtForecast, t, locale }: { districtForecast: DistrictF
           forecast page separately shows likely winners among only the
           "stable allocation" subset, which is a smaller, different count
           (product-audit-2026-09-17-elections-economy.md, "8/4/1 vs 14/5/1"). */}
-      <p className="mt-2 text-[13px] text-graphite">{t('map.districtsLed')}</p>
-      <ul className="mt-1">
+      <ul className="mt-2">
         {sortedParties.map(([party, count]) => (
           <li key={party} className="flex items-center justify-between border-b border-grid py-2">
             <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
@@ -164,13 +152,9 @@ function MapStats({ districtForecast, t, locale }: { districtForecast: DistrictF
         ))}
       </ul>
       <p className="mt-3 text-sm text-graphite">
-        {t('map.totalDistricts')} <span className="font-semibold text-ink tabular-nums">{districtForecast.length}</span>
+        <span className="font-semibold text-ink tabular-nums">{districtForecast.length}</span> {t('map.totalDistricts')}
       </p>
-      <p className="text-xs text-graphite mt-1">
-        {locale === 'pt'
-          ? `Os ${districtForecast.length} distritos e regiões autónomas, pelo partido com maior percentagem de votos prevista. Não é o número de mandatos prováveis.`
-          : `All ${districtForecast.length} districts and autonomous regions, by the party with the highest predicted vote share. It is not the count of likely seats.`}
-      </p>
+      <p className="mt-1 text-sm text-graphite">{t('map.islandsDescription')}</p>
     </div>
   );
 }

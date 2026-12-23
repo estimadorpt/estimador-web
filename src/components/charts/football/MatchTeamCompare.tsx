@@ -49,21 +49,21 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
     home: pt ? "Casa" : "Home",
     away: pt ? "Fora" : "Away",
     form: pt ? "Forma" : "Form",
-    noForm: pt ? "Sem jogos disputados esta época" : "No matches played this season",
+    noForm: pt ? "Sem jogos esta época" : "No matches played yet",
     played: pt ? "J" : "P",
     points: pt ? "Pts" : "Pts",
     gd: pt ? "DG" : "GD",
     attack: pt ? "Ataque" : "Attack",
     defense: pt ? "Defesa" : "Defence",
-    strengthNote: pt ? "posição na liga" : "rank in the league",
+    strengthNote: pt ? `entre os ${panel.totalTeams} clubes` : `of ${panel.totalTeams} clubs`,
     xpts: "xPts",
     xgf: "xGF",
     xga: "xGA",
     luck: "Pts − xPts",
     luckTitle: pt
-      ? "Diferença entre os pontos conquistados e os pontos que a qualidade dos remates (xG) sugeriria — não é uma medida de sorte."
-      : "The gap between points won and the points shot quality (xG) would suggest — not a measure of luck.",
-    noXpts: pt ? "Sem xG registado ainda" : "No xG recorded yet",
+      ? "Pontos reais menos pontos esperados pelo xG. A diferença mistura finalização, guarda-redes e sorte."
+      : "Actual points minus expected points from xG. The gap mixes finishing, goalkeeping and luck.",
+    noXpts: pt ? "Sem xG ainda" : "No xG yet",
     resultLetters: pt
       ? { W: "V", D: "E", L: "D" }
       : { W: "W", D: "D", L: "L" },
@@ -154,7 +154,7 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
         {(attackPct !== null || defensePct !== null) && (
           <div>
             <div className="text-[12px] font-semibold text-graphite mb-1.5">
-              {pt ? "Força do modelo" : "Model strength"}
+              {pt ? "Força" : "Strength"}
             </div>
             <div className="space-y-1.5">
               {attackPct !== null && (
@@ -193,7 +193,7 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
         {/* xPts */}
         <div>
           <div className="text-[12px] font-semibold text-graphite mb-1.5">
-            {pt ? "Desempenho esperado" : "Expected performance"}
+            {pt ? "xG e pontos esperados" : "xG and expected points"}
           </div>
           {!panel.xpts ? (
             <div className="text-xs text-stone-500">{L.noXpts}</div>
@@ -237,14 +237,9 @@ export function MatchTeamCompare({ home, away, locale }: MatchTeamCompareProps) 
   const pt = locale !== "en";
   return (
     <div>
-      <h2 className="text-2xl md:text-[28px] mb-1">
+      <h2 className="text-2xl md:text-[28px] mb-6">
         {pt ? "Como chegam" : "How they arrive"}
       </h2>
-      <p className="text-sm text-stone-500 mb-6">
-        {pt
-          ? "Forma recente, força estimada pelo modelo e pontos esperados (xPts) a partir do xG."
-          : "Recent form, model-estimated strength and expected points (xPts) from xG."}
-      </p>
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
         <TeamCard panel={home} locale={locale} />
         <TeamCard panel={away} locale={locale} />

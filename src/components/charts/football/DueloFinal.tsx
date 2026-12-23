@@ -117,31 +117,28 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
   };
 
   const hero = pt
-    ? `${capitalise(teamWithArticle(samples.teams[iA], "o"))} acaba com mais pontos do que ${teamWithArticle(samples.teams[iB], "o")} em ${formatPercent(shareA, "pt")} das épocas; ${teamWithArticle(samples.teams[iB], "o")}, em ${formatPercent(shareB, "pt")}; empatam em pontos em ${formatPercent(shareTie, "pt")}.`
-    : `${nameA} finish with more points than ${nameB} in ${formatPercent(shareA, "en")} of the seasons; ${nameB}, in ${formatPercent(shareB, "en")}; they finish level on points in ${formatPercent(shareTie, "en")}.`;
+    ? `${capitalise(teamWithArticle(samples.teams[iA], "o"))} acaba à frente em ${formatPercent(shareA, "pt")} das épocas e ${teamWithArticle(samples.teams[iB], "o")} em ${formatPercent(shareB, "pt")}; empatam em pontos em ${formatPercent(shareTie, "pt")}.`
+    : `${nameA} finish ahead in ${formatPercent(shareA, "en")} of seasons and ${nameB} in ${formatPercent(shareB, "en")}; they finish level on points in ${formatPercent(shareTie, "en")}.`;
   // The margin in one plain sentence.
   const marginNote = pt
-    ? `Contámos ${formatInteger(stats.n, "pt")} épocas completas tiradas à sorte das ${formatInteger(samples.n_sims, "pt")} simulações, por isso cada uma destas percentagens pode estar uns ${margin} pontos percentuais acima ou abaixo.`
-    : `We counted ${formatInteger(stats.n, "en")} complete seasons drawn at random from the ${formatInteger(samples.n_sims, "en")} simulations, so each of these percentages can be about ${margin} percentage points higher or lower.`;
+    ? `São ${formatInteger(stats.n, "pt")} épocas tiradas das simulações, pelo que cada percentagem tem uma margem de cerca de ${margin} pp.`
+    : `These are ${formatInteger(stats.n, "en")} seasons drawn from the simulations, so each percentage has a margin of about ${margin} pp.`;
   const axis = pt
-    ? `Diferença de pontos no fim da época: ${nameA} e ${nameB}`
-    : `Points gap at the end of the season: ${nameA} and ${nameB}`;
-  const summary = `${hero} ${pt ? "Os valores de cada barra estão na tabela abaixo." : "Each bar's value is in the table below."}`;
+    ? `Diferença de pontos entre ${teamWithArticle(samples.teams[iA], "o")} e ${teamWithArticle(samples.teams[iB], "o")}`
+    : `Points gap between ${nameA} and ${nameB}`;
+  const summary = hero;
 
   const figure = (idx: number) => (
     <span className="text-xs text-stone-600">
-      {frameLabel}: <span className="font-semibold tabular-nums text-ink">{formatPercent(frameValue(idx), locale)}</span>
-      <span aria-hidden="true" className="text-stone-500"> · </span>
-      {pt ? "Pontos (mediana)" : "Points (median)"}: <span className="font-semibold tabular-nums text-ink">{Math.round(samples.points_q50[idx])}</span>
+      {frameLabel} <span className="font-semibold tabular-nums text-ink">{formatPercent(frameValue(idx), locale)}</span>
+      <span aria-hidden="true" className="text-stone-500">, </span>
+      {pt ? "mediana" : "median"} <span className="font-semibold tabular-nums text-ink">{Math.round(samples.points_q50[idx])} pts</span>
     </span>
   );
 
   return (
     <DataCard
       title={axis}
-      subtitle={pt
-        ? `Quem acaba com mais pontos, ${teamWithArticle(samples.teams[iA], "o")} ou outro clube à tua escolha.`
-        : `Who finishes with more points, ${nameA} or another club of your choice.`}
       controls={
         <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:gap-6">
           <div className="min-w-0 flex-1">
@@ -151,7 +148,6 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
             </p>
             {figure(iA)}
           </div>
-          <span aria-hidden="true" className="hidden pb-6 text-lg font-bold text-stone-500 sm:block">–</span>
           <div className="min-w-0 flex-1">
             <label htmlFor={selectId} className="mb-1 block text-xs font-semibold text-stone-600">
               {pt ? "Contra" : "Against"}
@@ -174,10 +170,10 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
         </div>
       }
       source={pt
-        ? `Fonte: modelo estimador.pt, ${formatInteger(stats.n, "pt")} épocas tiradas das ${formatInteger(samples.n_sims, "pt")} simulações`
-        : `Source: estimador.pt model, ${formatInteger(stats.n, "en")} seasons drawn from ${formatInteger(samples.n_sims, "en")} simulations`}
+        ? `Modelo estimador.pt, ${formatInteger(stats.n, "pt")} de ${formatInteger(samples.n_sims, "pt")} simulações`
+        : `estimador.pt model, ${formatInteger(stats.n, "en")} of ${formatInteger(samples.n_sims, "en")} simulations`}
       updated={forecastTimestamp
-        ? pt ? `Previsão de ${formatShortDate(forecastTimestamp, "pt")}` : `Forecast of ${formatShortDate(forecastTimestamp, "en")}`
+        ? formatShortDate(forecastTimestamp, pt ? "pt" : "en")
         : undefined}
       methodologyHref="/desporto/liga/metodologia"
       methodologyLabel={pt ? "Como funciona o modelo" : "How the model works"}
@@ -222,7 +218,7 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
             <span className="inline-block h-2 w-2" style={{ backgroundColor: colorB }} />
           </span>
         </div>
-        <p aria-hidden="true" className="mt-2 text-center text-[11px] text-stone-600">{pt ? "Diferença de pontos no fim da época" : "Points gap at the end of the season"}</p>
+        <p aria-hidden="true" className="mt-2 text-center text-[11px] text-stone-600">{pt ? "Diferença de pontos" : "Points gap"}</p>
       </div>
 
       <ChartTable

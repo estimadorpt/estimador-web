@@ -84,7 +84,7 @@ export function groupMoveText(m: GroupMove, locale: Locale, share = m.share): st
 function exampleLabel(m: GroupMove, locale: Locale): string {
   const group = EXAMPLE_GROUP[m.age !== 'all' ? m.age : m.edu]?.[locale] ?? '';
   const name = (o: string) => (o === ABSTENTION ? (locale === 'pt' ? 'abstenção' : 'abstention') : listName(o, locale));
-  return `${group}: ${name(m.from)} → ${name(m.to)}`;
+  return `${group}, ${name(m.from)} → ${name(m.to)}`;
 }
 
 function InlineSelect<T extends string>({ label, value, options, words, onChange }: {
@@ -196,7 +196,7 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
                     type="button"
                     onClick={() => { onRemove(i); setFocusMove(Math.max(0, i - 1)); }}
                     className="inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-ink hover:bg-field"
-                    aria-label={pt ? `Retirar: ${groupMoveText(m, locale)}` : `Remove: ${groupMoveText(m, locale)}`}
+                    aria-label={pt ? `Retirar ${groupMoveText(m, locale)}` : `Remove ${groupMoveText(m, locale)}`}
                   >
                     <X aria-hidden="true" className="h-4 w-4" />
                     {pt ? 'Retirar' : 'Remove'}
@@ -205,12 +205,12 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
               </div>
               <p className="mt-1 text-[13px] tabular-nums text-graphite">
                 {m.from === m.to
-                  ? (pt ? 'Escolhe outra opção.' : 'Pick another option.')
+                  ? (pt ? 'Escolhe outra opção.' : 'Choose a different option.')
                   : size == null
-                    ? (pt ? 'A carregar os grupos…' : 'Loading the groups…')
+                    ? (pt ? 'A carregar grupos…' : 'Loading groups…')
                     : pt
-                      ? `Cerca de ${num(roundVotes(votes ?? 0))} votos mudam, de ${num(roundVotes(size))} pessoas neste grupo.`
-                      : `About ${num(roundVotes(votes ?? 0))} votes change, of ${num(roundVotes(size))} people in this group.`}
+                      ? `Cerca de ${num(roundVotes(votes ?? 0))} votos mudam, num grupo de ${num(roundVotes(size))} pessoas.`
+                      : `About ${num(roundVotes(votes ?? 0))} votes move, out of ${num(roundVotes(size))} people in this group.`}
               </p>
             </div>
           );
@@ -225,21 +225,21 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
           className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-[14px] font-semibold text-ink hover:bg-field disabled:border-rule disabled:text-graphite"
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
-          {pt ? 'Juntar outra mudança' : 'Add another move'}
+          {pt ? 'Adicionar mudança' : 'Add move'}
         </button>
       )}
 
-      <Disclosure summary={pt ? 'De onde vêm os grupos e o que não sabem' : 'Where the groups come from, and what they miss'}>
+      <Disclosure summary={pt ? 'Dados e limites dos grupos' : 'Group data and limits'}>
         <div className="mt-1 max-w-[68ch] space-y-2 text-[14px] text-graphite">
           <p>
             {pt
-              ? 'Os grupos são os cidadãos portugueses residentes com 18 ou mais anos (Censos 2021). Quanto votou cada grupo em cada lista vem do resultado de 2025 em cada círculo; as diferenças entre grupos vêm do Estudo Eleitoral Português 2024, um inquérito a cerca de 800 pessoas, por isso as dos partidos pequenos são pouco precisas, e a Madeira e os Açores usam as do continente.'
-              : 'The groups are Portuguese citizens aged 18 and over living in Portugal (2021 census). How much each group voted for each list comes from the 2025 result in each circle; the gaps between groups come from the 2024 Portuguese Election Study, a survey of about 800 people, so those of small parties are imprecise, and Madeira and the Azores use the mainland’s.'}
+              ? 'Os grupos representam cidadãos portugueses residentes com 18 ou mais anos (Censos 2021), ajustados ao resultado oficial de 2025 em cada círculo. As diferenças entre grupos vêm do Estudo Eleitoral Português 2024, um inquérito a cerca de 800 pessoas. São pouco precisas nos partidos pequenos, e a Madeira e os Açores usam o perfil do continente.'
+              : 'Groups cover resident Portuguese citizens aged 18 and over (2021 Census), scaled to the official 2025 result in each district. Differences between groups come from the 2024 Portuguese Election Study, a survey of about 800 people. They are imprecise for smaller parties, and Madeira and the Azores use the mainland profile.'}
           </p>
           <p>
             {pt
-              ? 'Os votos movidos ficam nos círculos onde esse grupo vive e votou assim. As mudanças aplicam-se pela ordem da lista, cada uma sobre o que as anteriores deixaram. Votos que passam à abstenção ou a brancos e nulos deixam de contar para os mandatos. Os círculos da emigração ficam como em 2025.'
-              : 'Votes moved stay in the circles where that group lives and voted that way. Moves apply in the order of the list, each to what the earlier ones left. Votes that go to abstention or to blank and spoilt no longer count towards seats. The emigration circles stay as in 2025.'}
+              ? 'Cada mudança aplica-se pela ordem da lista, nos círculos onde o grupo vive e votou assim. Os votos que passam a abstenção, brancos ou nulos deixam de contar para eleger deputados. A emigração fica como em 2025.'
+              : 'Moves apply in order, in the districts where each group lives and voted that way. Votes moved to abstention, blank or spoilt no longer count towards seats. Emigration districts stay as in 2025.'}
             {methodHref && (
               <>
                 {' '}

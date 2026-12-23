@@ -24,7 +24,7 @@ describe('player data cut-off (audit F-H6)', () => {
     expect(nextSeason('2025-26')).toBe('2026-27');
     expect(nextSeason('2099-00')).toBe('2100-01');
     const s = playerDataCutoffSentence('2026-05-16', ['2023-24', '2025-26'], 'pt')!;
-    expect(s).toContain('16 de maio de 2026, o fim da época 2025-26');
+    expect(s).toContain('16 de maio de 2026, no fim da época 2025-26');
     expect(s).toContain('jogos de 2026-27');
   });
 
@@ -35,7 +35,7 @@ describe('player data cut-off (audit F-H6)', () => {
     const s = playerDataCutoffSentence('2026-10-10', seasons, 'pt', '2026-27')!;
     expect(s).toContain('10 de outubro de 2026, com a época 2026-27 em curso');
     expect(s).not.toMatch(/fim da época|2027-28/);
-    expect(playerSeasonReach(seasons, 'pt', '2026-27')).toBe('incluem a época 2026-27, em curso');
+    expect(playerSeasonReach(seasons, 'pt', '2026-27')).toBe('incluem a época 2026-27 em curso');
     expect(playerSeasonReach(['2025-26'], 'pt', '2026-27')).toBe('vão até ao fim da época 2025-26');
   });
 

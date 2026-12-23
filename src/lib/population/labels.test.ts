@@ -14,23 +14,24 @@ describe('size band wording (contract 2.0: no A/B/C grade)', () => {
   it('names the four bands in the release ruler’s order, with its bounds', () => {
     expect([...SIZE_BAND_ORDER]).toEqual(['lt_500', '500_2k', '2k_10k', 'gt_10k']);
     expect(Object.keys(SIZE_BAND_COPY).sort()).toEqual([...SIZE_BAND_ORDER].sort());
-    expect(SIZE_BAND_COPY.lt_500.label.pt).toBe('Menos de 500 residentes');
-    expect(SIZE_BAND_COPY['500_2k'].label.pt).toBe('500 a 1\u00a0999 residentes');
+    expect(SIZE_BAND_COPY.lt_500.label.pt).toBe('Menos de 500 habitantes');
+    expect(SIZE_BAND_COPY['500_2k'].label.pt).toBe('500 a 1\u00a0999 habitantes');
     expect(SIZE_BAND_COPY['2k_10k'].label.en).toBe('2,000 to 10,000 residents');
     expect(SIZE_BAND_COPY.gt_10k.short.pt).toBe('>\u00a010\u00a0000');
     expect(isSizeBand('2k_10k')).toBe(true);
     expect(isSizeBand('A')).toBe(false);
   });
 
-  it('shows the release’s own note for a band, verbatim, in the reader’s language', () => {
+  it('gives each band a note with its own median error, in the reader’s language, and no figure without one', () => {
     for (const band of SIZE_BAND_ORDER) {
-      expect(bandNote(meta.size_bands, band, 'pt')).toBe(meta.size_bands[band].note_pt);
-      expect(bandNote(meta.size_bands, band, 'en')).toBe(meta.size_bands[band].note_en);
+      const { median } = meta.size_bands[band].person_srmse_median!;
+      expect(bandNote(meta.size_bands, band, 'pt'), band).toContain(`um erro típico de ${formatErrorPercent(median, 'pt')} `);
+      expect(bandNote(meta.size_bands, band, 'en'), band).toContain(`a typical error of ${formatErrorPercent(median, 'en')} `);
+      const unmeasured = { ...meta.size_bands, [band]: { ...meta.size_bands[band], person_srmse_median: null } } as unknown as PopulationMeta['size_bands'];
+      for (const locale of ['pt', 'en'] as const) expect(bandNote(unmeasured, band, locale), band).not.toMatch(/\d/);
     }
-    // The wording is the release's (rewritten in the model package for v1.1, DECISIONS §28):
-    // the site retypes none of it and tests none of it.
     expect(bandNote(null, 'lt_500', 'pt')).toBeNull();
-    expect(bandNotesFor(meta.size_bands, 'en')).toEqual(Object.fromEntries(SIZE_BAND_ORDER.map(band => [band, meta.size_bands[band].note_en])));
+    expect(bandNotesFor(meta.size_bands, 'en')).toEqual(Object.fromEntries(SIZE_BAND_ORDER.map(band => [band, bandNote(meta.size_bands, band, 'en')])));
   });
 
   it('writes an error as a share of an average cell, by the producer’s rule (DECISIONS §28)', () => {
@@ -78,8 +79,8 @@ describe('size band wording (contract 2.0: no A/B/C grade)', () => {
   });
 
   it('says each age band adds up to 100% in “who lives alone” (POP2-ACC-08)', () => {
-    expect(RECIPE_COPY.who_lives_alone.population.pt).toContain('cada faixa etária soma 100% por si');
-    expect(RECIPE_COPY.who_lives_alone.population.en).toContain('each age band adds up to 100% on its own');
+    expect(RECIPE_COPY.who_lives_alone.population.pt).toContain('Cada faixa etária soma 100%');
+    expect(RECIPE_COPY.who_lives_alone.population.en).toContain('Each age band adds up to 100%');
   });
 });
 
@@ -114,8 +115,8 @@ describe('source lines (round 4: POP3-ACC-01, POP3-ACC-V02)', () => {
 describe('collectiveNote (census facts on residents of collective quarters)', () => {
   it('shows on the birthplace and residence-in-2019 cards from 3% of the parish, with the count', async () => {
     const { collectiveNote } = await import('./labels');
-    expect(collectiveNote('birthplace', 495, 1518, 'pt')).toContain('os 495 residentes em lares');
-    expect(collectiveNote('residence_2019', 640, 2334, 'en')).toContain('this parish’s 640 residents of care homes');
+    expect(collectiveNote('birthplace', 495, 1518, 'pt')).toContain('Inclui 495 pessoas em lares');
+    expect(collectiveNote('residence_2019', 640, 2334, 'en')).toContain('Includes 640 residents of care homes');
     expect(collectiveNote('birthplace', 3, 100, 'pt')).not.toBeNull();
     expect(collectiveNote('birthplace', 29, 1000, 'pt')).toBeNull();
     expect(collectiveNote('residence_2019', 0, 1000, 'en')).toBeNull();

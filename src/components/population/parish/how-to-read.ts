@@ -1,5 +1,6 @@
 import { readCells } from '@/lib/population/compact';
-import { HONESTY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
+import { formatCount } from '@/lib/population/format';
+import { bandNote, formatErrorPoints, HONESTY, SIZE_BAND_COPY, type Locale } from '@/lib/population/labels';
 import type { ParishRecord, PopulationMeta, PortraitRecipe, SizeBand } from '@/types/population';
 
 /** The facts about a place this list needs (from the parish file). */
@@ -24,7 +25,7 @@ export interface HowToReadInput {
  * What a reader needs before the cards. It only describes what this parish's
  * record holds: município figures and «Suprimido» are explained when the
  * record has them (none do since v1.0.1), and «0,0%» always is. The hero's
- * register already gives the size band with the release's note and the error;
+ * register already gives the size band and the error;
  * this list says what the error measures and what it does not, and what one
  * run means.
  */
@@ -35,25 +36,27 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
     response && meta.recipes[recipe as PortraitRecipe] ? readCells(response, meta.recipes[recipe as PortraitRecipe], locale) : []);
   const suppressed = cells.some(cell => cell.state === 'suppressed');
   const absent = cells.some(cell => cell.state === 'absent');
-  const band = SIZE_BAND_COPY[place.sizeBand].label[locale].toLowerCase();
-  const items: Array<{ term: string; body: string }> = [
-    {
-      term: pt ? 'O erro típico' : 'The typical error',
-      body: place.error == null
-        ? (pt
-          ? 'Esta freguesia não foi avaliada nesta versão: não tem erro publicado.'
-          : 'This parish was not scored in this release: it has no published error.')
-        : (pt
-          ? `Mede quão perto a freguesia ficou das 12 tabelas de pessoas que o INE publicou para ela e a que o modelo foi ajustado: é a mediana dos erros nessas tabelas, em percentagem de uma célula média, por isso metade delas pode ficar mais longe. Mostra-se ao lado da mediana das freguesias com ${band}. Não mede as combinações que o INE não publica, como a maior parte das perguntas desta página, e não muda de onde vêm os números.`
-          : `It measures how close the parish came to the 12 person tables INE published for it and the model was fitted to: it is the median of the errors on those tables, as a share of an average cell, so half of them can be further off. It is shown beside the median for parishes of ${band}. It does not measure combinations INE does not publish, such as most of the questions on this page, and it does not change where the numbers come from.`),
-    },
-  ];
+  const band = SIZE_BAND_COPY[place.sizeBand].label[locale];
+  const note = bandNote(meta.size_bands, place.sizeBand, locale);
+  const spread = meta.size_bands?.[place.sizeBand]?.run_to_run_spread;
+  const items: Array<{ term: string; body: string }> = [];
+  if (note) items.push({ term: band, body: note });
+  items.push({
+    term: pt ? 'Erro típico' : 'Typical error',
+    body: place.error == null
+      ? (pt
+        ? 'Esta freguesia não tem erro medido nesta versão.'
+        : 'This parish has no measured error in this release.')
+      : (pt
+        ? 'Mede a diferença habitual entre um número gerado pelo modelo e o mesmo número na tabela do INE, face ao tamanho médio dos números dessa tabela. Calcula-se como mediana nas 12 tabelas de pessoas a que o modelo foi ajustado. Como é uma mediana, metade das tabelas pode ficar mais longe. Não mede cruzamentos que o INE não publica nem os cartões modelados.'
+        : 'Measures the typical gap between a number the model generated and the same number in INE’s table, compared with the average size of the numbers in that table. It is the median across the 12 person tables the model was fitted to. Because it is a median, half of the tables can be further off. It does not measure cross-tabulations INE does not publish or modelled cards.'),
+  });
   if (municipalityFigures) {
     items.push({
-      term: pt ? 'Valores do concelho' : 'Municipality figures',
+      term: pt ? 'Números do concelho' : 'Municipality figures',
       body: pt
-        ? `Aqui, os cartões mostram os valores do concelho de ${municipality}, que inclui esta freguesia. Cada cartão diz de onde vêm os seus números.`
-        : `Here the cards show the figures for ${municipality} municipality, which includes this parish. Every card says where its numbers come from.`,
+        ? `Os cartões mostram os números do concelho (${municipality}), que inclui esta freguesia.`
+        : `The cards show figures for ${municipality} municipality, which includes this parish.`,
     });
   }
   items.push({ term: pt ? '«0,0%»' : '“0.0%”', body: HONESTY.zeroMeaning[locale] });
@@ -62,22 +65,22 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
     items.push({
       term: pt ? '«Suprimido»' : '“Suppressed”',
       body: pt
-        ? `Menos de ${meta.minimum_cell} pessoas geradas nessa categoria, por isso o valor não é publicado. Não quer dizer zero.`
-        : `Fewer than ${meta.minimum_cell} generated people in that category, so the value is not published. It does not mean zero.`,
+        ? `O valor foi omitido por haver menos de ${meta.minimum_cell} pessoas geradas nesta categoria. Não significa zero.`
+        : `The value is withheld because there are fewer than ${meta.minimum_cell} generated people in this category. It does not mean zero.`,
     });
   }
   if (absent) {
     items.push({
       term: '«—»',
-      body: pt ? 'A resposta não traz essa categoria. Não quer dizer zero.' : 'The answer does not carry that category. It does not mean zero.',
+      body: pt ? 'Esta categoria não consta desta resposta. Não significa zero.' : 'This category is missing from this answer. It does not mean zero.',
     });
   }
   // HONESTY.singleRun in words a first-time reader can act on.
   items.push({
-    term: pt ? 'Uma só execução' : 'A single run',
+    term: pt ? 'Estimativa única, sem margem' : 'Single estimate, no margin',
     body: pt
-      ? 'Os números vêm de uma única execução do modelo e não têm margem de erro calculada; por isso esta página não compara categorias nem freguesias, e o erro típico não serve para as ordenar.'
-      : 'The figures come from a single run of the model and have no computed margin of error; that is why this page does not compare categories or parishes, and the typical error cannot rank them.',
+      ? `O modelo correu uma única vez, sem margens de erro, por isso não serve para ordenar freguesias nem comparar diferenças pequenas.${spread ? ` Numa versão anterior, repetir o treino mudou o erro em cerca de ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} freguesias desta dimensão).` : ''}`
+      : `The model ran once with no margins of error, so you cannot rank parishes or read much into small differences.${spread ? ` On an earlier version, retraining shifted the error by about ${formatErrorPoints(spread.median, locale)} (${formatCount(spread.parishes, locale)} parishes of this size).` : ''}`,
   });
   return items;
 }

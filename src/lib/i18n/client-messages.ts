@@ -29,7 +29,7 @@ export const CLIENT_MESSAGE_KEYS = [
   'nav.elections', 'nav.about', 'nav.game',
   'elections.navNowcast', 'elections.navSimulator', 'elections.navPresidential', 'elections.navParliamentary', 'elections.navArchiveGuide',
   'elections.navMethodology',
-  'articles.title', 'methodology.title',
+  'articles.title', 'nav.methodology',
 
   // Homepage economy panel and the economy page's banners (templates, no figures).
   'economics.updated', 'economics.staleBanner', 'economics.staleBannerDetail',
@@ -47,10 +47,9 @@ export const CLIENT_MESSAGE_KEYS = [
   'forecast.houseEffectsLoading', 'forecast.houseEffectsTerm', 'forecast.houseEffectsValuesNote',
   'forecast.pollsterHeader', 'forecast.voteShareLabel',
 
-  // Presidential archive: model assumptions and the uncertainty explainer.
-  'model.assumptions.title', 'model.assumptions.declared_voters', 'model.assumptions.house_effects',
-  'model.assumptions.random_walk', 'model.uncertainty.title', 'model.uncertainty.description',
-  'model.uncertainty.based_on_polls', 'model.uncertainty.ci_explanation', 'model.uncertainty.wider_bands',
+  // Presidential archive: the uncertainty explainer.
+  'model.uncertainty.title', 'model.uncertainty.description',
+  'model.uncertainty.based_on_polls', 'model.uncertainty.ci_explanation',
 
   // Legislativas district map.
   'map.topTwoGap', 'map.voteShareByParty',

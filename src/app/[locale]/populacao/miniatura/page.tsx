@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: MINIATURA_TITLE[locale === 'en' ? 'en' : 'pt'],
     description: locale === 'pt'
       ? '100 pessoas e 30 agregados inventados mostram como se lê uma população sintética e como se ajusta às tabelas do INE. Nenhum número é de Portugal.'
-      : '100 invented people in 30 households show how a synthetic population is read and how it is fitted to INE’s tables. No number is about Portugal.',
+      : '100 invented people in 30 households show how a synthetic population is read and fitted to INE’s tables. None of the figures is from Portugal.',
     index: false,
   });
 }
@@ -41,11 +41,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <PageHero
           compact
           back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
-          eyebrow={pt ? 'Explicador' : 'Explainer'}
+          eyebrow={pt ? 'Guia ilustrado' : 'Illustrated guide'}
           title={keepHyphens(MINIATURA_TITLE[locale])}
           lede={pt
-            ? 'Um bairro inventado, com 100 pessoas em 30 agregados, mostra como se lê e como se faz uma população sintética. Nenhum número desta página é de Portugal.'
-            : 'An invented neighbourhood of 100 people in 30 households shows how a synthetic population is read and how it is made. No number on this page is about Portugal.'}
+            ? 'Este bairro inventado tem 100 pessoas em 30 agregados e mostra como se lê e como se constrói uma população sintética.'
+            : 'This invented neighbourhood of 100 people in 30 households shows how a synthetic population is read and built.'}
         />
         <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-6 md:pt-8">
           <Miniature locale={locale}>

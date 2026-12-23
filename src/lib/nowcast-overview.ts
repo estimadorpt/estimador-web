@@ -1,8 +1,7 @@
 /**
- * The nowcast's overview, read once for the two places that print it: the Resumo page
- * (`/eleicoes/proximas-legislativas`) and the homepage hero. Both show the same headline,
- * standfirst, seat rows and source line, so the homepage can never say something the
- * page it links to does not.
+ * The nowcast's overview for the Resumo page (`/eleicoes/proximas-legislativas`): the
+ * headline, the standfirst, the seat rows and the source line. The homepage hero reads its
+ * seat rows from here too, so it never prints a seat the page it links to does not.
  */
 import { PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
 import { majorityThreshold } from '@/lib/config/blocs';
@@ -44,8 +43,8 @@ export function nowcastOverview(nowcast: AvailableNowcast, locale: string): Nowc
   const title = overviewTitle(rows.filter(r => r.before != null).map(r => ({ ...r, before: r.before! })), seats.first, loc);
   const lede = overviewLede(rows.slice(0, 3), seats.first, singleMajority, prevMonth, loc);
   const emigrationNote = pt
-    ? `Votos em percentagem dos oito maiores partidos. Os 4 deputados da emigração repartidos como em ${patternYears.join(' e ')}.`
-    : `Votes as a share of the eight largest parties. The 4 emigration seats shared out as in ${patternYears.join(' and ')}.`;
+    ? `Os votos contam apenas os oito maiores partidos, deixando de fora outros como o JPP. Os 4 deputados da emigração são repartidos como em ${patternYears.join(' e ')}.`
+    : `Vote shares count only the eight largest parties, leaving out others such as JPP. The 4 emigration seats are shared out as in ${patternYears.join(' and ')}.`;
 
   return { rows, title, lede, prevYear, prevMonth, firstPoll, emigrationNote };
 }

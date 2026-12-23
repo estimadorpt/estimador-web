@@ -48,7 +48,7 @@ export function ShareLink({ title, locale }: { title: string; locale: "pt" | "en
         {status === "copied"
           ? pt ? "Link copiado." : "Link copied."
           : status === "failed"
-            ? pt ? "Não foi possível copiar. Copia o endereço da barra." : "That did not work. Copy the address bar."
+            ? pt ? "Não deu para copiar. Copia o endereço da barra." : "Could not copy. Copy the address bar."
             : ""}
       </span>
     </div>

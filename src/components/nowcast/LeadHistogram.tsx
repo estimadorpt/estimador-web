@@ -38,8 +38,8 @@ export function LeadHistogram({ h, first, tie, locale }: { h: LeadHistogramData;
         <span>{pt ? `${partyName(h.a)} à frente` : `${partyName(h.a)} ahead`} →</span>
       </div>
       <div className="relative mt-1 h-[180px] border-b border-ink sm:h-[220px]" role="img" aria-label={pt
-        ? `Cenários conforme a vantagem ${deArt(h.a)} sobre ${art(h.b)} nos votos; a cor diz quem elege mais deputados. ${outcomes.map(o => `${name(o)}: ${pct(share(o))}`).join('; ')}.`
-        : `Scenarios by ${partyName(h.a)}'s lead over ${partyName(h.b)} in votes, coloured by who wins most seats. ${outcomes.map(o => `${name(o)}: ${pct(share(o))}`).join('; ')}.`}>
+        ? `Cenários pela vantagem ${deArt(h.a)} sobre ${art(h.b)} em votos, com a cor de quem elege mais deputados. ${outcomes.map(o => `${name(o)} ${pct(share(o))}`).join(', ')}.`
+        : `Scenarios by ${partyName(h.a)}’s vote lead over ${partyName(h.b)}, coloured by who wins the most seats. ${outcomes.map(o => `${name(o)} ${pct(share(o))}`).join(', ')}.`}>
         <div className="absolute inset-0 flex items-end gap-px" aria-hidden="true">
           {h.bins.map(b => (
             <div key={b.x} className="flex h-full flex-1 flex-col-reverse">
@@ -57,7 +57,7 @@ export function LeadHistogram({ h, first, tie, locale }: { h: LeadHistogramData;
       <figcaption className="mt-1 text-[12.5px] text-graphite">
         {pt
           ? `Vantagem ${deArt(h.a)} sobre ${art(h.b)} nos votos, em pontos. A cor mostra quem elege mais deputados.`
-          : `${partyName(h.a)}'s lead over ${partyName(h.b)} in votes, in points. The colour shows who wins most seats.`}
+          : `${partyName(h.a)}’s vote lead over ${partyName(h.b)}, in points. The colour shows who wins the most seats.`}
       </figcaption>
     </figure>
   );

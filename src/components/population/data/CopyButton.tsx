@@ -37,7 +37,7 @@ export function CopyButton({ text, label, locale }: { text: string; label: strin
         {label}
       </Action>
       <span role="status" aria-live="polite" className="text-sm text-graphite">
-        {state === 'copied' ? (pt ? 'Copiado.' : 'Copied.') : state === 'failed' ? (pt ? 'Não foi possível copiar: seleciona o texto acima.' : 'Could not copy: select the text above.') : ''}
+        {state === 'copied' ? (pt ? 'Copiado.' : 'Copied.') : state === 'failed' ? (pt ? 'Não foi possível copiar. Seleciona o texto acima.' : 'Could not copy. Select the text above.') : ''}
       </span>
     </div>
   );

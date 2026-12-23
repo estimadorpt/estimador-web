@@ -84,11 +84,11 @@ export async function generateMetadata({
   // show, so its title promises only the result (audit SP2-04, FRESH-03).
   const title = fixture.played
     ? pt
-      ? `${matchLabel(home, away)}, ${fixture.played.home_goals}–${fixture.played.away_goals}: resultado${hasProbs ? " e previsão" : ""}`
-      : `${matchLabel(home, away)}, ${fixture.played.home_goals}–${fixture.played.away_goals}: result${hasProbs ? " and forecast" : ""}`
+      ? `${matchLabel(home, away)} (${fixture.played.home_goals}–${fixture.played.away_goals}): resultado${hasProbs ? " e previsão" : ""}`
+      : `${matchLabel(home, away)} (${fixture.played.home_goals}–${fixture.played.away_goals}): result${hasProbs ? " and forecast" : ""}`
     : pt
-      ? `${matchLabel(home, away)}: probabilidades e cenários`
-      : `${matchLabel(home, away)}: probabilities and scenarios`;
+      ? `${matchLabel(home, away)}: probabilidades na Liga`
+      : `${matchLabel(home, away)}: Liga probabilities`;
 
   // The page's own percentage rule ("Marítimo 7,1%", not "7%"), audit FA2-09.
   const probLine = hasProbs
@@ -102,20 +102,20 @@ export async function generateMetadata({
   const playedDay = fixture.kickoff ? formatShortDate(fixture.kickoff, locale) : "";
   const lateNote = fixture.probsLatePublishedAt
     ? pt
-      ? " O modelo só publicou previsões depois deste jogo."
-      : " The model only published forecasts after this match."
+      ? " O modelo só publicou previsões depois do jogo."
+      : " Forecasts were only published after this match."
     : "";
   const description = fixture.played
     ? probLine
       ? pt
-        ? `${matchLabel(home, away)}, jornada ${fixture.matchday} da Liga Portugal: ${fixture.played.home_goals}–${fixture.played.away_goals}. Antes do jogo, o modelo dava: ${probLine}`
-        : `${matchLabel(home, away)}, matchday ${fixture.matchday} of Liga Portugal: ${fixture.played.home_goals}–${fixture.played.away_goals}. Before the match the model gave: ${probLine}`
+        ? `${matchLabel(home, away)}, ${fixture.played.home_goals}–${fixture.played.away_goals} (jornada ${fixture.matchday}). Antes do jogo, o modelo dava ${probLine}`
+        : `${matchLabel(home, away)}, ${fixture.played.home_goals}–${fixture.played.away_goals} (matchday ${fixture.matchday}). Pre-match model probabilities: ${probLine}`
       : pt
         ? `${matchLabel(home, away)}, ${fixture.played.home_goals}–${fixture.played.away_goals}, jornada ${fixture.matchday} da Liga Portugal ${CURRENT_LIGA_SEASON}${playedDay ? ` (${playedDay})` : ""}.${lateNote}`
         : `${matchLabel(home, away)}, ${fixture.played.home_goals}–${fixture.played.away_goals}, matchday ${fixture.matchday} of Liga Portugal ${CURRENT_LIGA_SEASON}${playedDay ? ` (${playedDay})` : ""}.${lateNote}`
     : pt
-      ? `${matchLabel(home, away)}, jornada ${fixture.matchday} da Liga Portugal. Modelo: ${probLine} E o que muda com cada resultado.`.trim()
-      : `${matchLabel(home, away)}, matchday ${fixture.matchday} of Liga Portugal. Model: ${probLine} And what each result changes.`.trim();
+      ? `${matchLabel(home, away)}, jornada ${fixture.matchday} da Liga Portugal. ${probLine} O que muda para cada clube.`.trim()
+      : `${matchLabel(home, away)}, matchday ${fixture.matchday} of Liga Portugal. ${probLine} What each result changes.`.trim();
 
   return createPageMetadata({
     locale,
@@ -163,8 +163,8 @@ export default async function MatchPage({
             eyebrow="Liga Portugal"
             title={pt ? "Sem jogos publicados" : "No fixtures published"}
             lede={pt
-              ? "Não há jogos publicados de momento. A previsão da época continua na página da Liga."
-              : "There are no published fixtures right now. The season forecast is on the Liga page."}
+              ? "Sem jogos publicados de momento."
+              : "No fixtures published right now."}
           />
         </main>
         <SiteFooter locale={locale} />
@@ -179,14 +179,12 @@ export default async function MatchPage({
   const isPlayed = !!fixture.played;
 
   const L = {
-    back: pt ? "Liga Portugal" : "Liga Portugal",
-    otherMatches: pt ? "Outros jogos" : "Other fixtures",
-    teamPage: pt ? "Página da equipa" : "Team page",
-    noData: pt ? "Dados indisponíveis." : "Data not available.",
+    back: "Liga Portugal",
+    otherMatches: pt ? "Outros jogos" : "Other matches",
     method: (sims: string) =>
       pt
-        ? `Probabilidades de um modelo bayesiano de Poisson bivariado, ajustado aos golos e aos remates à baliza das últimas quatro épocas da Primeira Liga e da Liga 2 (os jogos mais antigos pesam menos), com o valor de cada plantel como ponto de partida; ${sims} épocas simuladas.`
-        : `Probabilities from a bivariate Poisson Bayesian model, fitted to goals and shots on target from the last four seasons of the Primeira Liga and Liga 2 (older games count for less), with each squad's value as the starting point; ${sims} simulated seasons.`,
+        ? `Modelo bayesiano de Poisson bivariado ajustado aos golos e aos remates à baliza das últimas quatro épocas da Primeira Liga e da Liga 2 (os jogos mais antigos pesam menos), com o valor dos plantéis e ${sims} simulações.`
+        : `Bivariate Poisson Bayesian model fitted to goals and shots on target over the last four seasons of the Primeira Liga and Liga 2 (older matches count for less), starting from squad values, with ${sims} simulations.`,
     methodLink: pt ? "Como funciona o modelo" : "How the model works",
   };
 
@@ -303,50 +301,8 @@ export default async function MatchPage({
         // The round and the game's own state; what the forecast had seen is
         // the meta line's, in the hub's words (a static "Jornada em curso"
         // here named the state a third way, review October 2026).
-        eyebrow={`Liga Portugal · ${pt ? "Jornada" : "Matchday"} ${fixture.matchday}${fixture.postponed ? (pt ? " · jogo em atraso" : " · postponed") : ""}${isPlayed ? (pt ? " · jogo disputado" : " · played") : ""}`}
+        eyebrow={`Liga Portugal, ${pt ? "jornada" : "matchday"} ${fixture.matchday}${fixture.postponed ? (pt ? ", em atraso" : ", postponed") : ""}${isPlayed ? (pt ? ", jogado" : ", played") : ""}`}
         title={matchLabel(teamDisplayName(home), teamDisplayName(away))}
-        lede={isPlayed
-          ? fixture.p_home != null
-            ? pt
-              ? "O resultado e o que o modelo dava antes do jogo. A previsão da época continua na página da Liga."
-              : "The result and what the model gave before the match. The season forecast is on the Liga page."
-            : pt
-              ? "O resultado deste jogo. A previsão da época continua na página da Liga."
-              : "This match's result. The season forecast is on the Liga page."
-          : (() => {
-              // After kickoff the page stops previewing the game (audit
-              // FRESH-01). The game's state ("Jogo começou", "Jogo
-              // disputado") is said once, over the 1X2, and the forecast's
-              // in the meta line: the lede only says what the page holds
-              // (review, October 2026: "Jogo começou" twice in one hero). A
-              // postponed game's new forecast comes with the next update
-              // (FR3-02).
-              const ts = prediction?.timestamp;
-              const after = pt
-                ? "O que o modelo dava antes do jogo e o que cada resultado mudava."
-                : "What the model gave before the match and what each result would change.";
-              const steps = ts
-                ? [
-                    ...(staleAt && timing?.round != null
-                      ? [{
-                          at: staleAt,
-                          value: pt
-                            ? `Jogo em atraso: o que o modelo dava na previsão de ${forecastShort} e o que cada resultado mudava. A nova previsão sai com a próxima atualização.`
-                            : `Postponed match: what the model gave in the ${forecastShort} forecast and what each result would change. The new forecast comes with the next update.`,
-                        }]
-                      : []),
-                    ...kickoffSteps(fixture.kickoff, fixture.kickoffConfirmed, after, after),
-                  ]
-                : [];
-              return (
-                <ClockSwitch
-                  initial={pt
-                    ? "O que o modelo espera deste jogo e o que cada resultado muda para os dois clubes."
-                    : "What the model expects from this match, and what each result changes for both clubs."}
-                  steps={steps}
-                />
-              );
-            })()}
         // The forecast's date where the first number is, not only in the
         // footer (audit FR3-08, PRO3-13), and its staleness once the round
         // is played.
@@ -382,7 +338,7 @@ export default async function MatchPage({
               initial={
                 <p className="mt-3">
                   <TextLink href="/desporto/liga/jogo-previsoes" locale={locale}>
-                    {pt ? "Prevê este jogo em Contra o Modelo" : "Call this match in Beat the Model"}
+                    {pt ? "Prevê este jogo em Contra o Modelo" : "Predict this match in Beat the Model"}
                   </TextLink>
                 </p>
               }
@@ -434,7 +390,7 @@ export default async function MatchPage({
                   locale={locale}
                   className="text-xs font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1"
                 >
-                  {L.teamPage}: {teamDisplayName(team)}
+                  {pt ? `Previsão ${teamWithArticle(team, "para")}` : `${teamDisplayName(team)} forecast`}
                   <ArrowRight aria-hidden="true" className="w-3 h-3" />
                 </Link>
               ) : null,
@@ -455,7 +411,7 @@ export default async function MatchPage({
                   locale={locale}
                   className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4"
                 >
-                  {pt ? `O que falta ${teamWithArticle(team, "a")}` : `What ${teamDisplayName(team)} has left`}
+                  {pt ? `O que falta ${teamWithArticle(team, "a")}` : `What ${teamDisplayName(team)} have left`}
                   <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
                 </Link>
               ) : null,
@@ -496,18 +452,18 @@ export default async function MatchPage({
                 (audit FR3-03), and a leftover says so (FA3-08). */}
             <h2 className="text-2xl md:text-[28px] mb-1">
               <ClockSwitch
-                initial={isPlayed ? (pt ? "Próximos jogos" : "Next fixtures") : L.otherMatches}
+                initial={isPlayed ? (pt ? "Próximos jogos" : "Upcoming matches") : L.otherMatches}
                 steps={roundPlayedAtIso && timing?.round != null
                   ? [{
                       at: roundPlayedAtIso,
                       value: pt
-                        ? `Jornada ${timing.round} · o que o modelo dava (previsão de ${forecastShort})`
-                        : `Matchday ${timing.round} · what the model gave (forecast of ${forecastShort})`,
+                        ? `Previsão de ${forecastShort} para a jornada ${timing.round}`
+                        : `Matchday ${timing.round} forecast (${forecastShort})`,
                     }]
                   : []}
               />
             </h2>
-            <p className="mb-4 text-sm text-stone-500">{pt ? "Por ordem de início, hora de Lisboa." : "In kickoff order, Lisbon time."}</p>
+            <p className="mb-4 text-sm text-stone-500">{pt ? "Hora de Lisboa." : "Lisbon time."}</p>
             <ol className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
               {otherFixtures.map(f => {
                 const when = formatKickoffShort(f.kickoff, locale, { confirmed: f.kickoffConfirmed });
@@ -520,7 +476,7 @@ export default async function MatchPage({
                     >
                       <span className="block text-[11px] font-semibold tabular-nums text-stone-500">
                         {f.postponed && !when ? (
-                          pt ? `Jogo em atraso da jornada ${f.matchday}, data por marcar` : `Postponed from matchday ${f.matchday}, date to be set`
+                          pt ? `Jogo em atraso da jornada ${f.matchday}, sem data` : `Postponed from matchday ${f.matchday}, date TBC`
                         ) : (
                           <>
                             <ClockSwitch
@@ -529,7 +485,7 @@ export default async function MatchPage({
                                 ? kickoffSteps(f.kickoff, f.kickoffConfirmed, matchStartedLine(prediction.timestamp, locale), matchPlayedLine(prediction.timestamp, locale))
                                 : []}
                             />
-                            {f.postponed && (pt ? ` · jogo em atraso, jornada ${f.matchday}` : ` · postponed, matchday ${f.matchday}`)}
+                            {f.postponed && (pt ? `, em atraso (jornada ${f.matchday})` : `, postponed (matchday ${f.matchday})`)}
                           </>
                         )}
                       </span>
@@ -538,7 +494,7 @@ export default async function MatchPage({
                       </span>
                       {f.p_home != null && f.p_draw != null && f.p_away != null && (
                         <span className="block text-[11px] tabular-nums text-stone-600">
-                          {teamDisplayName(f.home)} {formatPercent(f.p_home, locale)} · {pt ? "empate" : "draw"} {formatPercent(f.p_draw, locale)} · {teamDisplayName(f.away)} {formatPercent(f.p_away, locale)}
+                          {teamDisplayName(f.home)} {formatPercent(f.p_home, locale)}, {pt ? "empate" : "draw"} {formatPercent(f.p_draw, locale)}, {teamDisplayName(f.away)} {formatPercent(f.p_away, locale)}
                         </span>
                       )}
                     </Link>
@@ -565,8 +521,8 @@ export default async function MatchPage({
               not to the pre-match odds above (audit FA2-10). */}
           {prediction?.timestamp
             ? isPlayed
-              ? ` · ${pt ? "Próximos jogos: previsão de" : "Next fixtures: forecast of"} ${formatLongDate(prediction.timestamp, locale)}`
-              : ` · ${pt ? "previsão de" : "forecast of"} ${formatLongDate(prediction.timestamp, locale)}`
+              ? `. ${pt ? `A previsão para os próximos jogos é de ${formatLongDate(prediction.timestamp, locale)}` : `The forecast for the upcoming matches is from ${formatLongDate(prediction.timestamp, locale)}`}.`
+              : `. ${pt ? "Previsão de" : "Forecast of"} ${formatLongDate(prediction.timestamp, locale)}.`
             : ""}
         </div></div>
       </section>

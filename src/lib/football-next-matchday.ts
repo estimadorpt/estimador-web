@@ -86,16 +86,16 @@ export function nextMatchdayDriftSentence(rows: NextMatchdayComparison[], locale
   const differ = rows.filter(r => r.maxDiff > SAME);
   if (!differ.length) {
     return pt
-      ? 'O next_matchday de cada ficheiro coincide com o registo do jogo (game_fixtures.json).'
-      : "Every file's next_matchday matches the game's record (game_fixtures.json).";
+      ? 'O next_matchday de cada ficheiro coincide com game_fixtures.json.'
+      : 'Every file’s next_matchday matches game_fixtures.json.';
   }
   const max = Math.max(...differ.map(r => r.maxDiff)) * 100;
   const amount = `${formatDecimal(max, locale, max < 0.05 ? 2 : 1)} pp`;
   const names = join(differ.map(r => stem(r.file)), locale);
   const rest = differ.length < rows.length;
   return pt
-    ? `O next_matchday de ${names} difere do registo do jogo (game_fixtures.json) em até ${amount}${rest ? '; nos outros coincide' : ''}. O registo do jogo é o que conta.`
-    : `The next_matchday of ${names} differs from the game's record (game_fixtures.json) by up to ${amount}${rest ? '; in the others it matches' : ''}. The game's record is the one that counts.`;
+    ? `O next_matchday de ${names} difere de game_fixtures.json em até ${amount}${rest ? ', mas nos outros coincide' : ''}. O que conta é game_fixtures.json.`
+    : `The next_matchday in ${names} differs from game_fixtures.json by up to ${amount}${rest ? ', and matches in the rest' : ''}. game_fixtures.json is the record that counts.`;
 }
 
 /** "md03, md04 e md05 trazem 6, 7 e 8 dos 9 jogos da jornada seguinte." Null when every file lists its whole round. */
@@ -109,11 +109,11 @@ export function nextMatchdayPartialSentence(rows: NextMatchdayComparison[], loca
   if (totals.size === 1) {
     const total = partial[0].total;
     return pt
-      ? `Nem sempre traz a jornada inteira: ${names} ${partial.length > 1 ? 'trazem' : 'traz'} ${counts} dos ${total} jogos.`
-      : `It does not always carry the whole round: ${names} ${partial.length > 1 ? 'carry' : 'carries'} ${counts} of the ${total} games.`;
+      ? `${names} ${partial.length > 1 ? 'trazem' : 'traz'} só ${counts} dos ${total} jogos da jornada seguinte.`
+      : `${names} ${partial.length > 1 ? 'carry' : 'carries'} only ${counts} of the ${total} games in the next round.`;
   }
   const each = join(partial.map(r => `${stem(r.file)} ${r.listed}/${r.total}`), locale);
   return pt
-    ? `Nem sempre traz a jornada inteira: ${each}.`
-    : `It does not always carry the whole round: ${each}.`;
+    ? `A jornada seguinte está incompleta em ${each}.`
+    : `The next round is incomplete in ${each}.`;
 }

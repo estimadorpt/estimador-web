@@ -12,7 +12,8 @@ import { getMDXComponents } from '@/mdx-components';
 import { loadEconomyDashboard, loadJsonData } from '@/lib/utils/data-loader';
 import { NOWCAST_DIR, nowcastProblems, type NowcastFile } from '@/lib/legislative-nowcast';
 import { formatElectionLongDate } from '@/lib/election-display';
-import { loadLigaPlayers, loadLigaSummary } from '@/lib/utils/football-data-loader';
+import { loadLigaData, loadLigaPlayers, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
+import { forecastCoverage, forecastStatusInput } from '@/lib/football-status';
 import { formatLongDate } from '@/lib/football-format';
 import { ECONOMY_PUBLISHED, economyState, type EconomyState } from '@/lib/config/economy-status';
 import { Link } from '@/i18n/routing';
@@ -100,8 +101,8 @@ function EstadoAtual({
   economyDateLabel: string | null;
   /** The last season in the player models' fit ("2025-26"), or null. */
   playerSeason: string | null;
-  /** The latest Liga forecast: the round it follows and when it was updated, or null. */
-  ligaLatest: { matchday: number; updated: string } | null;
+  /** The latest Liga forecast: how much of its round it had seen and when it was updated, or null. */
+  ligaLatest: { coverage: string; updated: string } | null;
   /** The live legislative nowcast's run day and last poll (formatted), or null. */
   nowcastLatest: { estimate: string; lastPoll: string } | null;
   locale: string;
@@ -111,33 +112,33 @@ function EstadoAtual({
   // (FR3V-M3), read from the file the Liga page reads.
   const ligaStatus = ligaLatest
     ? (pt
-        ? `Em publicação contínua · última previsão depois da jornada ${ligaLatest.matchday}, atualizada a ${ligaLatest.updated}.`
-        : `Published on a continuing basis · latest forecast after matchday ${ligaLatest.matchday}, updated ${ligaLatest.updated}.`)
+        ? `Publicada. Atualizada a ${ligaLatest.updated}, ${ligaLatest.coverage}.`
+        : `Published. Updated ${ligaLatest.updated}, ${ligaLatest.coverage}.`)
     : (pt
-        ? 'Em publicação contínua · previsões atualizadas a cada jornada da época em curso.'
-        : 'Published on a continuing basis · forecasts updated every matchday of the current season.');
+        ? 'Publicada. É atualizada a cada jornada.'
+        : 'Published. Updated every matchday.');
   const economyStatus = economyNow === 'preparing'
-    ? (pt ? 'Em preparação · ainda sem leituras da economia publicadas.' : 'In preparation · no readings of the economy published yet.')
+    ? (pt ? 'Em preparação. Ainda não publica números.' : 'In preparation. No figures are published yet.')
     : economyNow === 'paused'
     ? (pt
-        ? `Em pausa${economyDateLabel ? ` · última leitura a ${economyDateLabel}` : ''}.`
-        : `Paused${economyDateLabel ? ` · last reading ${economyDateLabel}` : ''}.`)
+        ? `Em pausa${economyDateLabel ? `, com última leitura a ${economyDateLabel}` : ''}.`
+        : `Paused${economyDateLabel ? `, last reading on ${economyDateLabel}` : ''}.`)
     : (pt
-        ? `Publicada${economyDateLabel ? ` · atualizada a ${economyDateLabel}` : ''}.`
-        : `Published${economyDateLabel ? ` · updated ${economyDateLabel}` : ''}.`);
+        ? `Publicada${economyDateLabel ? `. Atualizada a ${economyDateLabel}` : ''}.`
+        : `Published${economyDateLabel ? `. Updated ${economyDateLabel}` : ''}.`);
 
   const items: { label: string; href: string; status: string; text: string; method: { href: string; label: string } }[] = [
     {
       label: pt ? 'População' : 'Population',
       href: '/populacao',
       status: pt
-        ? `Publicada · população sintética v${POPULATION_RELEASE} (Censos 2021), datada de ${formatDay(POPULATION_PUBLISHED, 'pt')}.`
-        : `Released · synthetic population v${POPULATION_RELEASE} (2021 Census), dated ${formatDay(POPULATION_PUBLISHED, 'en')}.`,
+        ? `Publicada. Versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}.`
+        : `Published. Release ${POPULATION_RELEASE}, ${formatDay(POPULATION_PUBLISHED, 'en')}.`,
       // The producer's positioning sentence verbatim (HONESTY.positioning), then
       // which parishes "every parish" means, as a sentence of its own.
       text: pt
-        ? `${HONESTY.positioning.pt} São as 3 092 freguesias dos Censos 2021 (limites da CAOP 2021). Pessoas e agregados gerados, não pessoas, famílias ou moradas reais. Podes procurar a tua freguesia, jogar a Freguesia misteriosa do dia e fazer download dos microdados.`
-        : `${HONESTY.positioning.en} That is the 3,092 parishes of the 2021 Census (CAOP 2021 boundaries). Generated people and households, not real people, families or addresses. You can look up your parish, play the daily Mystery parish and download the microdata.`,
+        ? `${HONESTY.positioning.pt} São 3\u00a0092 freguesias (limites da CAOP 2021), com pessoas e agregados inventados. Podes procurar a tua freguesia, jogar a Freguesia misteriosa do dia e descarregar os microdados.`
+        : `${HONESTY.positioning.en} It covers all 3,092 parishes (CAOP 2021 boundaries), with generated people and households. You can look up your parish, play the daily Mystery parish game and download the microdata.`,
       method: { href: '/populacao/metodologia', label: pt ? 'Metodologia da população' : 'Population methodology' },
     },
     {
@@ -145,37 +146,37 @@ function EstadoAtual({
       href: '/desporto/liga',
       status: ligaStatus,
       text: pt
-        ? `Um modelo bayesiano que simula milhares de épocas possíveis para estimar a classificação final, as probabilidades de título e de despromoção e o peso de cada jogo nessas contas.${playerSeason ? ` Modelos bayesianos próprios medem também os jogadores, um por dimensão; os de finalização e de contribuição ofensiva ${playerSeason}.` : ''}`
-        : `A Bayesian model that simulates thousands of possible seasons to estimate the final table, the title and relegation probabilities and what each match does to them.${playerSeason ? ` Dedicated Bayesian models also rate the players, one per dimension; the finishing and attacking contribution models ${playerSeason}.` : ''}`,
+        ? `O modelo simula o resto da época milhares de vezes para estimar a classificação final, as probabilidades de título e de despromoção e o peso de cada jogo.${playerSeason ? ` Os modelos de finalização e de contribuição ofensiva dos jogadores ${playerSeason}.` : ''}`
+        : `The model simulates the rest of the season thousands of times to estimate the final table, title and relegation chances, and how much each match matters.${playerSeason ? ` The player finishing and attacking contribution models ${playerSeason}.` : ''}`,
       method: { href: '/desporto/liga/metodologia', label: pt ? 'Metodologia da Liga Portugal' : 'Liga Portugal methodology' },
     },
     ...(nowcastLatest ? [{
       label: pt ? 'Próximas legislativas' : 'Next parliamentary election',
       href: '/eleicoes/proximas-legislativas',
       status: pt
-        ? `Em publicação contínua · estimativa de ${nowcastLatest.estimate}, com sondagens até ${nowcastLatest.lastPoll}.`
-        : `Published on a continuing basis · estimate of ${nowcastLatest.estimate}, with polls up to ${nowcastLatest.lastPoll}.`,
+        ? `Publicada. Estimativa de ${nowcastLatest.estimate}, com sondagens até ${nowcastLatest.lastPoll}.`
+        : `Published. Estimate of ${nowcastLatest.estimate}, with polls up to ${nowcastLatest.lastPoll}.`,
       text: pt
-        ? 'Não há eleições marcadas: a estimativa lê as sondagens publicadas desde as legislativas de 2025 e diz o que dariam se a votação fosse no dia da última, em votos e em mandatos. Volta a correr sempre que sai uma sondagem nova.'
-        : 'No election has been called: the estimate reads the polls published since the 2025 election and says what they would give if the vote were held on the day of the latest, in votes and in seats. It runs again whenever a new poll comes out.',
+        ? 'Não há eleições marcadas. O modelo estima votos e deputados a partir das sondagens publicadas desde 2025, à data da última, e atualiza sempre que sai uma nova.'
+        : 'No election has been called. The model estimates votes and seats from polls published since 2025, as of the latest poll, and updates whenever a new one comes out.',
       method: { href: '/eleicoes/proximas-legislativas/metodologia', label: pt ? 'Como lemos as sondagens' : 'How we read the polls' },
     }] : []),
     {
       label: pt ? 'Eleições presidenciais 2026' : 'Presidential election 2026',
       href: '/eleicoes/presidenciais',
-      status: pt ? 'Arquivo · previsão preservada tal como foi publicada.' : 'Archive · forecast preserved as published.',
+      status: pt ? 'Arquivo. Já não é atualizada.' : 'Archive. No longer updated.',
       text: pt
-        ? 'As previsões que publicámos para as duas voltas, com a informação disponível à data: as sondagens desse ciclo, a evolução estimada de cada candidato e as probabilidades das duas voltas. Os efeitos das empresas de sondagens foram estimados, mas ficaram muito perto de zero e não são mostrados. Não são atualizadas nem reescritas com o resultado.'
-        : 'The forecasts we published for both rounds, with the information available at the time: that cycle\'s polls, each candidate\'s estimated trend and the probabilities for both rounds. The pollster house effects were estimated but came out very close to zero and are not shown. They are not updated, nor rewritten with the outcome.',
+        ? 'São as previsões publicadas antes das duas voltas, com as sondagens da altura e a evolução de cada candidato.'
+        : 'These are the forecasts published before both rounds, with the polls of the time and each candidate’s trajectory.',
       method: { href: '/eleicoes/metodologia', label: pt ? 'Metodologia das eleições' : 'Election methodology' },
     },
     {
       label: pt ? 'Eleições legislativas 2025' : 'Parliamentary election 2025',
       href: '/eleicoes/legislativas',
-      status: pt ? 'Arquivo · não é atualizado com novos resultados.' : 'Archive · not updated with new results.',
+      status: pt ? 'Arquivo. Já não é atualizada.' : 'Archive. No longer updated.',
       text: pt
-        ? 'As projeções nacionais de mandatos, simuladas distrito a distrito pelo método de Hondt, os distritos com mandatos em disputa e os efeitos das empresas de sondagens estimados nessa altura.'
-        : 'The national seat projections, simulated district by district with the D’Hondt method, the districts with seats in play and the pollster house effects estimated at the time.',
+        ? 'O arquivo mostra os deputados previstos por distrito, os mandatos em disputa e os desvios das empresas de sondagens.'
+        : 'The archive shows the projected seats by district, the seats in play and the pollsters’ house effects.',
       method: { href: '/eleicoes/metodologia', label: pt ? 'Metodologia das eleições' : 'Election methodology' },
     },
     {
@@ -183,8 +184,8 @@ function EstadoAtual({
       href: '/economia',
       status: economyStatus,
       text: pt
-        ? 'Uma leitura de indicadores económicos portugueses: atividade, mercado de trabalho e inflação. Quando for publicada, cada número vai dizer se é um valor oficial ou uma estimativa nossa, o período a que se refere e a data de publicação. Até lá ficam as explicações sobre como ler os indicadores.'
-        : 'A read of Portuguese economic indicators: activity, the labour market and inflation. Once published, each figure will say whether it is an official value or our estimate, the period it refers to and its publication date. Until then, the explanations of how to read the indicators are available.',
+        ? 'Cobre a atividade, o emprego e a inflação em Portugal. Por agora, há apenas notas sobre como ler os indicadores.'
+        : 'It covers activity, jobs and inflation in Portugal. For now, there are only notes on how to read the indicators.',
       method: { href: '/economia/metodologia', label: pt ? 'Metodologia da economia' : 'Economy methodology' },
     },
   ];
@@ -231,12 +232,19 @@ export default async function AboutPage({
   const economyDateLabel = economyData?.vintage_date ? fmtDate(economyData.vintage_date, locale) : null;
   // The player models' cut-off, the same season /desporto/liga/jogadores and
   // the Liga methodology name (CL2-02).
-  const [players, ligaSummary] = await Promise.all([loadLigaPlayers(), loadLigaSummary()]);
+  const [players, ligaData, upcoming] = await Promise.all([
+    loadLigaPlayers(),
+    loadLigaData().catch(() => null),
+    loadUpcomingFixtures().catch(() => []),
+  ]);
   // "vão até ao fim da época 2025-26", or "incluem a época 2026-27, em curso".
   const playerSeason = playerSeasonReach(players?.generated_from?.seasons, locale);
-  // The latest forecast's round and update date, as the Liga page's status line has them.
-  const ligaUpdated = ligaSummary?.timestamp ? formatLongDate(ligaSummary.timestamp, locale) : '';
-  const ligaLatest = ligaSummary && ligaUpdated ? { matchday: ligaSummary.matchday, updated: ligaUpdated } : null;
+  // The latest forecast's coverage and update date, as the Liga page's status line has them.
+  const ligaPrediction = ligaData?.prediction;
+  const ligaUpdated = ligaPrediction?.timestamp ? formatLongDate(ligaPrediction.timestamp, locale) : '';
+  const ligaLatest = ligaPrediction && ligaUpdated
+    ? { coverage: forecastCoverage(forecastStatusInput(ligaPrediction, upcoming), locale), updated: ligaUpdated }
+    : null;
   // The live nowcast's dates, from the file its page reads; no row when the file is missing or refused.
   const nowcast = await loadJsonData<NowcastFile>('nowcast.json', NOWCAST_DIR).catch(() => null);
   const nowcastLatest = nowcast && nowcastProblems(nowcast).length === 0
@@ -261,18 +269,18 @@ export default async function AboutPage({
           compact
           title={t('about.title')}
           lede={locale === 'en'
-            ? 'An independent project by Bernardo Caldas: data and models about Portugal, with the uncertainty in view.'
-            : 'Um projeto independente de Bernardo Caldas: dados e modelos sobre Portugal, com a incerteza à vista.'}
+            ? 'Made by Bernardo Caldas, with no external funding.'
+            : 'Feito por Bernardo Caldas, sem financiamento externo.'}
         />
 
         <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:pb-12 md:pt-6"><div className="max-w-3xl">
         {/* Locale Notice (if fallback) */}
         {actualLocale !== locale && (
           <p className="mb-6 border-t border-rule pt-3 text-sm text-amber-800">
-            <strong className="font-semibold">{locale === 'en' ? 'Note:' : 'Nota:'}</strong>{' '}
+            <strong className="font-semibold">{locale === 'en' ? 'Note.' : 'Nota.'}</strong>{' '}
             {locale === 'en'
-              ? `This page is only available in Portuguese. Showing Portuguese version.`
-              : `Esta página apenas está disponível em português.`
+              ? `This page is only available in Portuguese. Showing the Portuguese version.`
+              : `Esta página está disponível apenas em português.`
             }
           </p>
         )}

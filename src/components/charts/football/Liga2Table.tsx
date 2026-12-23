@@ -217,7 +217,7 @@ export function Liga2FinalTable({
             <th className="sticky left-8 z-10 bg-paper py-2 px-2 text-left font-semibold">
               {pt ? "Clube" : "Club"}
             </th>
-            <th className="hidden py-2 px-2 text-right font-bold sm:table-cell">J</th>
+            <th className="hidden py-2 px-2 text-right font-bold sm:table-cell">{pt ? "J" : "P"}</th>
             <th className="py-2 px-1 text-right font-bold">
               {pt ? "V" : "W"}
             </th>
@@ -233,7 +233,7 @@ export function Liga2FinalTable({
             <th className="py-2 px-2 text-right font-bold hidden sm:table-cell">
               {pt ? "GS" : "GA"}
             </th>
-            <th className="py-2 px-2 text-right font-bold">DG</th>
+            <th className="py-2 px-2 text-right font-bold">{pt ? "DG" : "GD"}</th>
             <th className="py-2 pr-3 pl-2 text-right font-bold">
               {pt ? "Pts" : "Pts"}
             </th>
@@ -312,7 +312,7 @@ export function Liga2FinalTable({
       <div className="flex flex-wrap gap-x-5 gap-y-1 py-2 border-t border-rule text-[12px] text-stone-500">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2 h-2 bg-emerald-700" />
-          {pt ? "Subiu à Primeira Liga" : "Promoted to the Primeira"}
+          {pt ? "Subiu à Primeira Liga" : "Promoted to Primeira Liga"}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2 h-2 bg-red-600" />
@@ -352,7 +352,7 @@ export function Liga2ProbabilityTable({
             <th className="sticky left-0 z-10 bg-paper py-2 pl-0 pr-2 text-left font-semibold">
               {pt ? "Clube" : "Club"}
             </th>
-            <th className="hidden py-2 px-2 text-right font-bold sm:table-cell">J</th>
+            <th className="hidden py-2 px-2 text-right font-bold sm:table-cell">{pt ? "J" : "P"}</th>
             <th className="py-2 px-2 text-right font-bold">Pts</th>
             <th className="hidden py-2 px-2 text-right font-bold sm:table-cell">
               {pt ? "Pts finais" : "Final pts"}
@@ -364,7 +364,7 @@ export function Liga2ProbabilityTable({
               {pt ? "Subida" : "Promotion"}
             </th>
             <th className="py-2 px-2 text-right font-bold">
-              {pt ? "Despromoção" : "Relegation"}
+              {pt ? "Descida" : "Relegation"}
             </th>
             {showFinalRank && (
               <th className="py-2 pr-3 pl-2 text-right font-bold">
@@ -432,8 +432,8 @@ function ProbCell({
         className="text-stone-500"
         title={
           pt
-            ? "Equipa B: não pode subir"
-            : "Reserve side: cannot be promoted"
+            ? "Equipa B, não pode subir"
+            : "Reserve side, cannot be promoted"
         }
       >
         —
@@ -556,14 +556,14 @@ export function Liga2PromotionRace({
 
   return (
     <DataCard
-      title={pt ? "Probabilidade de subida, jornada a jornada" : "Promotion probability, matchday by matchday"}
+      title={pt ? "Probabilidade de subida por jornada" : "Promotion probability by matchday"}
       source={pt
-        ? `Fonte: modelo ligeiro do estimador.pt (Poisson hierárquico, só golos)${nSims ? `, ${formatInteger(nSims, locale)} simulações por ajuste` : ""}`
-        : `Source: estimador.pt lighter model (hierarchical Poisson, goals only)${nSims ? `, ${formatInteger(nSims, locale)} simulations per fit` : ""}`}
+        ? `Modelo ligeiro do estimador.pt (Poisson hierárquico, só golos)${nSims ? `, ${formatInteger(nSims, locale)} simulações por ajuste` : ""}`
+        : `estimador.pt lighter model (hierarchical Poisson, goals only)${nSims ? `, ${formatInteger(nSims, locale)} simulations per fit` : ""}`}
       updated={generatedAt
         ? pt
           ? `Dados de ${formatLongDate(generatedAt, locale)}`
-          : `Data of ${formatLongDate(generatedAt, locale)}`
+          : `Data from ${formatLongDate(generatedAt, locale)}`
         : undefined}
       methodologyHref="/desporto/liga/metodologia"
       methodologyLabel={pt ? "Como funciona o modelo" : "How the model works"}
@@ -611,7 +611,7 @@ export function Liga2PromotionRace({
                 <path d={d} fill="none" stroke={colour} strokeWidth={wentUp ? 2.5 : 1.5} />
                 {pts.map(p => (
                   <circle key={p.x} cx={p.x} cy={p.y} r={wentUp ? 4 : 3} fill={colour}>
-                    <title>{`${liga2DisplayName(team)} · ${pt ? "J" : "MD"}${p.md}: ${pct(p.v, pt)}`}</title>
+                    <title>{`${liga2DisplayName(team)}, ${pt ? "J" : "MD"}${p.md}: ${pct(p.v, pt)}`}</title>
                   </circle>
                 ))}
               </g>
@@ -659,8 +659,8 @@ export function Liga2PromotionRace({
       })()}
       <p className="text-[11px] text-stone-600 mt-2 leading-relaxed">
         {pt
-          ? "A verde, os dois clubes que acabaram por subir; a cinzento, os outros. Cada ponto é um ajuste independente que só viu os jogos disputados até essa jornada."
-          : "In green, the two clubs that actually went up; in grey, the rest. Each point is an independent refit that saw only the matches played up to that matchday."}
+          ? "As linhas a verde são os dois clubes que subiram e as linhas a cinzento são os restantes. Cada ponto resulta de um ajuste independente que só viu os jogos disputados até essa jornada."
+          : "The green lines are the two clubs that went up and the grey lines are the rest. Each point is an independent refit using only matches played up to that matchday."}
       </p>
       <ChartTable
         caption={pt ? "Probabilidade de subida por jornada de referência" : "Promotion probability by checkpoint matchday"}
@@ -727,8 +727,8 @@ export function Liga2Strengths({
       ))}
       <p className="py-2 text-[12px] text-stone-500 border-t border-rule leading-relaxed">
         {pt
-          ? "Desvios em relação à média da liga, na escala logarítmica do modelo. Barra à direita é melhor: mais golos marcados no ataque, menos sofridos na defesa."
-          : "Offsets from the league average, on the model's log scale. Bars to the right are better: more goals scored in attack, fewer conceded in defence."}
+          ? "Desvios face à média da liga, na escala logarítmica do modelo. Uma barra para a direita é melhor: mais golos marcados no ataque, menos sofridos na defesa."
+          : "Offsets from the league average, on the model’s log scale. Bars to the right are better: more goals scored in attack, fewer conceded in defence."}
       </p>
     </div>
   );
@@ -736,23 +736,16 @@ export function Liga2Strengths({
 
 /* --------------------------------------------------------------- caveats - */
 
-/** What this model does not have, stated by the model itself. */
-export function Liga2Caveats({
-  items,
-  locale = "pt",
-}: {
-  items: { pt: string; en: string }[];
-  locale?: string;
-}) {
-  const pt = locale !== "en";
+/** What this model does not have: the page's own list. */
+export function Liga2Caveats({ items }: { items: readonly string[] }) {
   return (
     <ul className="space-y-3">
-      {items.map((item, i) => (
+      {items.map(item => (
         <li
-          key={i}
+          key={item}
           className="border-l-2 border-stone-300 pl-4 text-sm text-stone-600 leading-relaxed"
         >
-          {pt ? item.pt : item.en}
+          {item}
         </li>
       ))}
     </ul>

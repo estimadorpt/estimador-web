@@ -25,12 +25,12 @@ import styles from './RegionParishes.module.css';
 export function RegionParishes({ municipalities, locale }: { municipalities: RegionTable[]; locale: Locale }) {
   const pt = locale === 'pt';
   // Short, so the parish names keep the width on a phone; the paragraph above says the count is INE's, Censos 2021.
-  const residents = pt ? 'Residentes (INE)' : 'Residents (INE)';
+  const residents = pt ? 'Habitantes (INE)' : 'Residents (INE)';
   const municipalityWord = pt ? 'Concelho' : 'Municipality';
   return (
     <div>
       <nav id="concelhos" aria-label={pt ? 'Concelhos' : 'Municipalities'} className="mb-6">
-        <h2 className="mb-1 text-[12px] font-normal text-graphite">{pt ? 'Ir para o concelho' : 'Jump to a municipality'}</h2>
+        <h2 className="mb-1 text-[12px] font-normal text-graphite">{pt ? 'Concelhos' : 'Municipalities'}</h2>
         <ul className="flex flex-wrap gap-x-5 border-t border-rule">
           {municipalities.map(m => (
             <li key={m.code}>
@@ -45,14 +45,13 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
       <div className="mb-6 max-w-3xl space-y-3 text-sm leading-relaxed text-graphite">
         <p>
           {pt
-            ? 'Cada freguesia abre a sua página, com as respostas da população sintética nos números da própria freguesia. A dimensão é a classe de residentes do INE que diz com que cuidado ler esses números; a página de cada freguesia diz o que quer dizer a sua e mostra o seu erro típico. '
-            : 'Each parish opens its own page, with the synthetic population’s answers in the parish’s own figures. The size is the band of INE residents that says how carefully to read those figures; each parish page says what its band means and shows its typical error. '}
+            ? 'Os habitantes são a contagem do INE nos Censos 2021. As freguesias mais pequenas têm um erro maior. '
+            : 'Residents are INE’s 2021 Census count. Smaller parishes have a larger error. '}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-semibold text-ink underline underline-offset-4">
-            {pt ? 'As quatro dimensões' : 'The four sizes'}
+            {pt ? 'Ver o erro por dimensão' : 'See the error by size'}
           </Link>
         </p>
         <p>
-          {pt ? 'Os residentes são a contagem do INE nos Censos 2021. ' : 'Residents are INE’s 2021 Census count. '}
           {HONESTY.synthetic[locale]}
         </p>
       </div>
@@ -104,7 +103,7 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
             {m.rows.length > 8 && (
               <a href="#concelhos" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-4">
                 <ArrowUp aria-hidden="true" className="h-4 w-4" />
-                {pt ? 'Lista de concelhos' : 'List of municipalities'}
+                {pt ? 'Concelhos' : 'Municipalities'}
               </a>
             )}
           </section>

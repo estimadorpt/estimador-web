@@ -8,9 +8,8 @@
  * and the description names the full union while it fits,
  * then the short name, and adds the INE count only while it stays within 155
  * characters. A name that still does not fit is cut before a whole word, never
- * after "de" or "e", and a parenthesis it cuts into is closed (S-08). The
- * Portuguese preposition agrees with the name ("na União das freguesias do
- * Vade", "no Vade", "em Aguada de Cima"). The h1 keeps the full name.
+ * after "de" or "e", and a parenthesis it cuts into is closed (S-08). The h1
+ * keeps the full name.
  */
 import { formatCount } from '@/lib/population/format';
 import type { Locale } from '@/lib/population/labels';
@@ -22,29 +21,11 @@ export const DESCRIPTION_MAX = 155;
 
 // "União das freguesias de X, Y e Z" (759 of the 3,092 names) and its
 // variants: "União de freguesias de", "… do/da/das/dos".
-const UNION_PREFIX = /^União (?:das|de) freguesias (de|da|do|das|dos) /i;
-const ARTICLE = { de: '', do: 'o', da: 'a', dos: 'os', das: 'as' } as const;
+const UNION_PREFIX = /^União (?:das|de) freguesias (?:de|da|do|das|dos) /i;
 
 /** "União das freguesias de Milhazes, Vilar de Figos e Faria" → "Milhazes, Vilar de Figos e Faria". */
 export function shortParishName(name: string): string {
   return name.replace(UNION_PREFIX, '').trim() || name;
-}
-
-/**
- * The preposition and the name a sentence puts after "agregados": a union's
- * full name is feminine ("na União das freguesias do Vade"); with the prefix
- * dropped, the article it ended on still agrees ("no Vade", "na Ribeira do
- * Neiva", "em Milhazes, Vilar de Figos e Faria"); any other name takes "em".
- * English: "in".
- */
-export function placePhrase(name: string, locale: Locale, { short }: { short: boolean }): { lead: string; place: string } {
-  const match = UNION_PREFIX.exec(name);
-  const place = short ? shortParishName(name) : name;
-  if (locale !== 'pt') return { lead: 'in', place };
-  if (!match) return { lead: 'em', place };
-  if (!short) return { lead: 'na', place };
-  const article = ARTICLE[match[1].toLowerCase() as keyof typeof ARTICLE];
-  return { lead: article ? `n${article}` : 'em', place };
 }
 
 /**
@@ -126,20 +107,20 @@ export function parishDescription({ name, municipalityName, censusPopulation, mu
   locale: Locale;
 }): string {
   const pt = locale === 'pt';
-  const build = ({ lead, place }: { lead: string; place: string }) => (pt
-    ? `Idades, trabalho, escolaridade e agregados ${lead} ${place} (${municipalityName}): população sintética dos Censos 2021.`
-    : `Ages, work, education and households ${lead} ${place} (${municipalityName}): a synthetic population from the 2021 Census.`);
+  const build = (place: string) => (pt
+    ? `${place}, ${municipalityName}. Idades, trabalho, escolaridade e famílias na população sintética dos Censos 2021.`
+    : `${place}, ${municipalityName}. Ages, work, education and households in the 2021 Census synthetic population.`);
   // The município note first: it changes what the numbers are; the INE count is a courtesy.
   const extras = [
-    municipalityFigures ? (pt ? ' Valores do concelho.' : ' Municipality figures.') : '',
-    pt ? ` ${formatCount(censusPopulation, locale)} residentes (INE).` : ` ${formatCount(censusPopulation, locale)} residents (INE).`,
+    municipalityFigures ? (pt ? ' Números do concelho.' : ' Municipality figures.') : '',
+    pt ? ` ${formatCount(censusPopulation, locale)} habitantes (INE).` : ` ${formatCount(censusPopulation, locale)} residents (INE).`,
   ];
-  let text = build(placePhrase(name, locale, { short: false }));
+  let text = build(name);
   if (text.length > DESCRIPTION_MAX) {
-    const short = placePhrase(name, locale, { short: true });
+    const short = shortParishName(name);
     text = build(short);
     if (text.length > DESCRIPTION_MAX) {
-      text = build({ lead: short.lead, place: fit(short.place, short.place.length - (text.length - DESCRIPTION_MAX)) });
+      text = build(fit(short, short.length - (text.length - DESCRIPTION_MAX)));
     }
   }
   for (const extra of extras) {

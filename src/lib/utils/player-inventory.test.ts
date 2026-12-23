@@ -28,13 +28,13 @@ describe('the /jogadores inventory (audit CL3-12, UXD2-29)', () => {
     const f = await feeds();
     const pt = playerInventorySentence(playerInventory(f, 'pt'), 'pt');
     expect(pt).toBe(
-      'Com lista ordenada: finalização, contribuição ofensiva, posse disputada e intervenção em cruzamentos. ' +
-        'Sem lista ordenada, porque o modelo ainda não separa os jogadores: guarda-redes (defesa de remates, 4 épocas) e defesas.',
+      'Publicamos listas para finalização, contribuição ofensiva, posse disputada e intervenção em cruzamentos. ' +
+        'Não há lista para guarda-redes (defesa de remates, 4 épocas) e defesas, porque o modelo não distingue os jogadores.',
     );
     const en = playerInventorySentence(playerInventory(f, 'en'), 'en');
     expect(en).toBe(
-      'Ranked lists: finishing, attacking contribution, contested possession and cross intervention. ' +
-        'No ranked list yet, because the model cannot tell the players apart: goalkeepers (shot-stopping, 4 seasons) and defenders.',
+      'Lists cover finishing, attacking contribution, contested possession and cross intervention. ' +
+        'No list is published for goalkeepers (shot-stopping, 4 seasons) and defenders, because the model cannot tell players apart.',
     );
   });
 
@@ -42,7 +42,7 @@ describe('the /jogadores inventory (audit CL3-12, UXD2-29)', () => {
     const inv = playerInventory({ finishers: false, contrib: null, gk: null, def: null }, 'pt');
     expect(inv.ranked).toEqual([]);
     expect(inv.missing).toEqual(['finalização', 'contribuição ofensiva', 'guarda-redes (xGOT)', 'defesas']);
-    expect(playerInventorySentence(inv, 'pt')).toMatch(/^Ainda não há nenhuma lista ordenada\. Ainda sem métrica: /);
+    expect(playerInventorySentence(inv, 'pt')).toMatch(/^Ainda não há listas publicadas\. Ainda sem métrica para /);
   });
 
   it('states the data cut-off once, for the two fits it applies to', async () => {
@@ -51,15 +51,15 @@ describe('the /jogadores inventory (audit CL3-12, UXD2-29)', () => {
     // Read from the files: a fit that includes the season being played says
     // so, and never promises the next season's games.
     if (players?.generated_from?.seasons?.at(-1) === CURRENT_LIGA_SEASON) {
-      expect(meta).toMatch(/^Dados até \d+ \S+ \d{4} \(época \d{4}-\d{2} em curso\) em finalização e contribuição; /);
+      expect(meta).toMatch(/^Dados até \d+ \S+ \d{4} \(época \d{4}-\d{2} em curso\) em finalização e contribuição\.$/);
     } else {
-      expect(meta).toMatch(/^Dados até \d+ \S+ \d{4} \(fim da época \d{4}-\d{2}\) em finalização e contribuição, ainda sem jogos de \d{4}-\d{2}; /);
+      expect(meta).toMatch(/^Dados até \d+ \S+ \d{4} \(fim da época \d{4}-\d{2}\) em finalização e contribuição, ainda sem jogos de \d{4}-\d{2}\.$/);
     }
     expect(playerCutoffMeta('2026-05-16', ['2024-25', '2025-26'], 'pt')).toBe(
-      'Dados até 16 mai. 2026 (fim da época 2025-26) em finalização e contribuição, ainda sem jogos de 2026-27; as outras métricas dizem as épocas que cobrem.',
+      'Dados até 16 mai. 2026 (fim da época 2025-26) em finalização e contribuição, ainda sem jogos de 2026-27.',
     );
     expect(playerCutoffMeta('2026-10-10', ['2025-26', '2026-27'], 'pt')).toBe(
-      'Dados até 10 out. 2026 (época 2026-27 em curso) em finalização e contribuição; as outras métricas dizem as épocas que cobrem.',
+      'Dados até 10 out. 2026 (época 2026-27 em curso) em finalização e contribuição.',
     );
     expect(playerCutoffMeta(null, ['2025-26'], 'pt')).toBeNull();
   });

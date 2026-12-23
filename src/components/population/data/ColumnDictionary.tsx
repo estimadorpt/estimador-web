@@ -14,32 +14,32 @@ export const PROVENANCE_CODES: Array<{ code: string; name: Text; meaning: Text }
     code: 'G',
     name: { pt: 'Gerado', en: 'Generated' },
     meaning: {
-      pt: 'Produzido pelo modelo. Pode estar ajustado a uma tabela do INE por freguesia ou não; a descrição da coluna diz qual é o caso.',
-      en: 'Produced by the model. It may or may not be fitted to an INE parish table; the column’s description says which.',
+      pt: 'Produzido pelo modelo. Pode ou não estar ajustado a uma tabela do INE por freguesia, conforme indicado na descrição da coluna.',
+      en: 'Produced by the model. It may or may not be fitted to an INE parish table, as noted in the column description.',
     },
   },
   {
     code: 'D',
     name: { pt: 'Derivado', en: 'Derived' },
     meaning: {
-      pt: 'Calculado a partir de outra coluna por uma regra fixa (um agrupamento, uma etiqueta). Tão fiável como a coluna de origem.',
-      en: 'Computed from another column by a fixed rule (a grouping, a label). As reliable as its parent column.',
+      pt: 'Calculado a partir de outra coluna por uma regra fixa, como um agrupamento ou uma etiqueta. É tão fiável como a coluna de origem.',
+      en: 'Computed from another column by a fixed rule, such as a grouping or label. It is as reliable as its source column.',
     },
   },
   {
     code: 'C',
     name: { pt: 'Tornado coerente', en: 'Consistency-enforced' },
     meaning: {
-      pt: 'Recalculado depois de gerado para ser coerente com o resto do registo; por exemplo, o tamanho do agregado é o número das suas pessoas.',
-      en: 'Recomputed after generation to agree with the rest of the record; for example, household size is the number of its persons.',
+      pt: 'Recalculado depois da geração para bater certo com o resto do registo, como o tamanho do agregado a coincidir com o número de pessoas.',
+      en: 'Recomputed after generation to match the rest of the record, such as household size matching its number of people.',
     },
   },
   {
     code: 'X',
     name: { pt: 'Geográfico', en: 'Geographic' },
     meaning: {
-      pt: 'Atribuído a partir do código da freguesia (CAOP 2021). Um identificador, não um resultado do modelo.',
-      en: 'Assigned from the parish code (CAOP 2021). An identifier, not a model output.',
+      pt: 'Atribuído a partir do código da freguesia (CAOP 2021). É um identificador e não um resultado do modelo.',
+      en: 'Assigned from the parish code (CAOP 2021). It is an identifier rather than a model output.',
     },
   },
   {
@@ -50,7 +50,7 @@ export const PROVENANCE_CODES: Array<{ code: string; name: Text; meaning: Text }
   {
     code: 'flag',
     name: { pt: 'Indicador', en: 'Flag' },
-    meaning: { pt: 'Um indicador 0/1.', en: 'A 0/1 indicator.' },
+    meaning: { pt: 'Indicador binário 0 ou 1.', en: 'A 0/1 indicator.' },
   },
 ];
 
@@ -71,9 +71,9 @@ function Description({ table, name, column, locale }: { table: 'persons' | 'hous
       )}
       {siteMap && (
         <span className="mt-1 block text-[12px] leading-relaxed text-graphite">
-          <span className="font-semibold text-ink">{pt ? 'Etiquetas (do site; o ficheiro ainda não as tem): ' : 'Labels (from the site; the file does not carry them yet): '}</span>
+          <span className="font-semibold text-ink">{pt ? 'Etiquetas do site (ainda ausentes do ficheiro): ' : 'Site labels (not yet in the file): '}</span>
           {siteMap.map((entry, i) => (
-            <span key={entry.code}>{i > 0 && ' · '}<code className="font-mono">{entry.code}</code> {entry.label[locale]}</span>
+            <span key={entry.code}>{i > 0 && ', '}<code className="font-mono">{entry.code}</code> {entry.label[locale]}</span>
           ))}
         </span>
       )}
@@ -101,7 +101,7 @@ function Table({ table, title, columns, locale }: { table: 'persons' | 'househol
         ))}
       </dl>
       {/* A scroll area: focusable, so a keyboard can scroll it, and named (A11Y2-06); the edge shadow says there is more. */}
-      <div tabIndex={0} role="region" aria-label={pt ? `Dicionário de colunas: ${title}` : `Column dictionary: ${title}`} className="scroll-cue hidden max-h-[36rem] overflow-auto sm:block">
+      <div tabIndex={0} role="region" aria-label={pt ? `Dicionário de colunas de ${title}` : `${title} column dictionary`} className="scroll-cue hidden max-h-[36rem] overflow-auto sm:block">
         <table className="min-w-full border-collapse text-sm">
           <thead>
             <tr>
@@ -144,7 +144,7 @@ export function ColumnDictionary({ dictionary, locale }: {
           key={group.key}
           className="border-t border-rule"
           summaryClassName="w-full py-1.5"
-          summary={<>{group.title} <span className="font-normal text-graphite">· {Object.keys(group.columns).length} {pt ? 'colunas' : 'columns'}</span></>}
+          summary={<>{group.title} <span className="font-normal text-graphite">({Object.keys(group.columns).length} {pt ? 'colunas' : 'columns'})</span></>}
         >
           <div className="border-t border-grid pb-3">
             <Table table={group.key} title={group.title} columns={group.columns} locale={locale} />

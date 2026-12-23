@@ -139,12 +139,12 @@ export function buildClubOutlooks(
       fixtureStatusKind = status.kind;
       fixtureStatusLabel = status.label;
       // A confirmed next game gets its weekday, Lisbon time and venue:
-      // "Próximo jogo · dom. 11 out. · 18:00 · em casa" (audit PUB2-04).
+      // "Próximo jogo, dom. 11 out., 18:00, em casa" (audit PUB2-04).
       if (status.kind === 'next' && fixture.kickoff && fixture.kickoffConfirmed) {
         const venueWord = fixture.home === team
           ? (locale === 'pt' ? 'em casa' : 'at home')
           : (locale === 'pt' ? 'fora' : 'away');
-        fixtureStatusLabel = `${locale === 'pt' ? 'Próximo jogo' : 'Next match'} · ${formatKickoffShort(fixture.kickoff, locale)} · ${venueWord}`;
+        fixtureStatusLabel = `${formatKickoffShort(fixture.kickoff, locale)}, ${venueWord}`;
       }
       if (fixture.kickoff && fixture.kickoffConfirmed) fixtureKickoff = fixture.kickoff;
       matchHref = fixture.slug ? `/desporto/liga/jogo/${fixture.slug}` : null;

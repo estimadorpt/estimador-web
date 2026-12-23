@@ -22,25 +22,26 @@ const copy = {
     kicker: "Liga Portugal 2",
     title: "A Liga 2 em probabilidades",
     description:
-      "A Liga Portugal 2 em probabilidades de subida, despromoção e posição final, de um modelo Poisson hierárquico mais leve que o da Primeira Liga: só golos.",
+      "Probabilidades de subida, descida e posição final na Liga Portugal 2, calculadas com um modelo baseado apenas em golos.",
     back: "Liga Portugal",
     unavailable: "Dados da Liga 2 indisponíveis de momento.",
     lighterLabel: "Modelo ligeiro",
     lighterBlurb:
-      "Este não é o modelo da Primeira Liga. A Liga 2 dá-nos golos e mais nada — sem remates à baliza, sem xG, sem valores de plantel — por isso corre aqui a versão base: um Poisson hierárquico ajustado só a resultados.",
-    tableTitle: "Classificação final",
-    strengthsTitle: "Quem era realmente bom",
-    strengthsIntro:
-      "Ataque e defesa estimados a partir dos 306 jogos da época, já descontado o adversário e o fator casa. É a leitura do modelo sobre a época inteira, não sobre a forma final.",
-    raceTitle: "A corrida à subida, vista de dentro",
-    caveatsTitle: "O que este modelo não tem",
-    caveatsIntro:
-      "A parte que interessa antes de acreditar num número. Escrito pelo próprio exportador de dados, não à mão.",
-    checkpointTitle: "A tabela probabilística, jornada a jornada",
-    checkpointIntro:
-      "Cada bloco é um ajuste independente que só viu os jogos disputados até essa jornada, seguido de 50 mil simulações do resto da época. A última coluna mostra onde cada clube acabou por ficar.",
+      "Na Liga 2 só temos golos, sem remates à baliza, xG nem valores de plantel. O modelo aprende apenas com os resultados.",
+    strengthsTitle: "Ataque e defesa ao longo da época",
+    raceTitle: "Corrida à subida",
+    caveatsTitle: "O que falta a este modelo",
+    // The page's own words for what the data file lists under `caveats`.
+    caveats: [
+      "Sem dados de xG, não há pontos esperados nesta página.",
+      "O modelo junta as épocas recentes com o mesmo peso. Um clube que mudou muito de plantel fica próximo da média dos seus anos anteriores.",
+      "As equipas B (Benfica B, FC Porto B e Sporting B) jogam mas não podem subir, e a sua probabilidade de subida aparece como «—». A passagem da vaga ao clube seguinte não está simulada. Por isso, as probabilidades de subida dos outros clubes ficam ligeiramente abaixo do real.",
+      "Os clubes recém-subidos da Liga 3 chegam sem histórico na Liga 2. O modelo começa por dar-lhes a média da liga.",
+      "As probabilidades por jornada foram recalculadas depois do fim da época, com ajustes que só viram os jogos disputados até cada jornada. Não foram publicadas na altura.",
+    ],
+    checkpointTitle: "Previsões do modelo por jornada",
     matchdayLabel: (md: number) => `Jornada ${md}`,
-    liveTitle: "A época em curso",
+    liveTitle: "Época em curso",
     methodology: "Como funciona o modelo",
     primeira: "Ver a Primeira Liga",
     footnote: "Notas técnicas",
@@ -49,27 +50,28 @@ const copy = {
     kicker: "Liga Portugal 2",
     title: "Liga 2 in probabilities",
     description:
-      "Liga Portugal 2 in promotion, relegation and final-position probabilities, from a hierarchical Poisson model lighter than the Primeira Liga one: goals only.",
+      "Promotion, relegation and final-position probabilities for Liga Portugal 2, from a goals-only model.",
     back: "Liga Portugal",
     unavailable: "Liga 2 data unavailable right now.",
     lighterLabel: "Lighter model",
     lighterBlurb:
-      "This is not the Primeira Liga model. Liga 2 gives us goals and nothing else — no shots on target, no xG, no squad values — so what runs here is the base version: a hierarchical Poisson fitted to results alone.",
-    tableTitle: "Final table",
-    strengthsTitle: "Who was actually good",
-    strengthsIntro:
-      "Attack and defence estimated from the season's 306 matches, with opponent and home advantage already taken out. It is the model's read on the whole season, not on end-of-season form.",
-    raceTitle: "The promotion race, from the inside",
-    caveatsTitle: "What this model does not have",
-    caveatsIntro:
-      "The part worth reading before trusting a number. Written by the data exporter itself, not by hand.",
-    checkpointTitle: "The probabilistic table, matchday by matchday",
-    checkpointIntro:
-      "Each block is an independent refit that saw only the matches played up to that matchday, followed by 50,000 simulations of the rest of the season. The last column shows where each club actually finished.",
+      "For Liga 2 we only have goals, with no shots on target, xG or squad values. The model learns from results alone.",
+    strengthsTitle: "Attack and defence over the season",
+    raceTitle: "The promotion race",
+    caveatsTitle: "What this model leaves out",
+    // The page's own words for what the data file lists under `caveats`.
+    caveats: [
+      "Without xG data, there are no expected points on this page.",
+      "The model pools recent seasons with equal weight. A club that changed much of its squad stays close to its average over recent years.",
+      "B teams (Benfica B, FC Porto B and Sporting B) play but cannot be promoted, so their promotion chance is shown as “—”. Passing the promotion place to the next club is not simulated. The other clubs’ promotion chances are slightly understated as a result.",
+      "Clubs newly promoted from Liga 3 arrive with no history in Liga 2. The model starts them at the league average.",
+      "The probabilities by matchday were recalculated after the season ended, from refits that saw only the matches played up to each matchday. They were not published at the time.",
+    ],
+    checkpointTitle: "Model forecasts by matchday",
     matchdayLabel: (md: number) => `Matchday ${md}`,
-    liveTitle: "The season in progress",
+    liveTitle: "Season in progress",
     methodology: "How the model works",
-    primeira: "See the Primeira Liga",
+    primeira: "See Primeira Liga",
     footnote: "Technical notes",
   },
 } as const;
@@ -168,7 +170,7 @@ export default async function Liga2Page({
             <TriangleAlert aria-hidden="true" className="w-5 h-5 text-amber-700 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-sm font-bold text-amber-800 mb-1">
-                {c.lighterLabel} — {pt ? data.model_label.pt : data.model_label.en}
+                {c.lighterLabel}: {pt ? data.model_label.pt : data.model_label.en}
               </p>
               <p className="text-sm text-stone-600 leading-relaxed">
                 {c.lighterBlurb}
@@ -183,19 +185,18 @@ export default async function Liga2Page({
             <p className="text-lg text-stone-600 leading-relaxed">
               {pt ? (
                 <>
-                  Esta página não acompanha a época {data.target_season} da Liga 2:
-                  os dados que a alimentam são de{" "}
-                  {formatLongDate(data.generated_at, locale)}, antes de a época
-                  começar. Mostra a época {review.season}, que terminou, e o que
-                  este modelo teria dito enquanto ela decorria.
+                  Esta página ainda não acompanha a época {data.target_season}:
+                  os dados são de {formatLongDate(data.generated_at, locale)},
+                  antes do arranque. Mostra a época {review.season}, já
+                  concluída, e o que este modelo teria previsto enquanto
+                  decorria.
                 </>
               ) : (
                 <>
-                  This page does not follow the {data.target_season} Liga 2
-                  season: its data are from{" "}
-                  {formatLongDate(data.generated_at, locale)}, before the season
-                  began. It shows {review.season}, which is finished, and what
-                  this model would have been saying while it ran.
+                  This page does not follow the {data.target_season} season: the
+                  data are from {formatLongDate(data.generated_at, locale)},
+                  before kick-off. It shows the finished {review.season} season
+                  and what this model would have forecast as it ran.
                 </>
               )}
             </p>
@@ -207,17 +208,18 @@ export default async function Liga2Page({
                     {champion.points} pontos.{" "}
                     {missedOnGd ? (
                       <>
-                        A segunda vaga foi decidida na diferença de golos: o{" "}
+                        A segunda vaga decidiu-se na diferença de golos. O{" "}
                         {liga2DisplayName(runnerUp.team)} e o{" "}
-                        {liga2DisplayName(third.team)} fecharam ambos com{" "}
-                        {runnerUp.points} pontos, e a subida ficou para quem
-                        tinha {formatSigned(runnerUp.gd, locale, 0)} contra{" "}
+                        {liga2DisplayName(third.team)} acabaram ambos com{" "}
+                        {runnerUp.points} pontos, e o{" "}
+                        {liga2DisplayName(runnerUp.team)} subiu com{" "}
+                        {formatSigned(runnerUp.gd, locale, 0)} contra{" "}
                         {formatSigned(third.gd, locale, 0)}.
                       </>
                     ) : (
                       <>
-                        Atrás dele subiu o {liga2DisplayName(runnerUp.team)},
-                        com {runnerUp.points}.
+                        O {liga2DisplayName(runnerUp.team)} subiu em segundo,
+                        com {runnerUp.points} pontos.
                       </>
                     )}
                   </>
@@ -227,17 +229,17 @@ export default async function Liga2Page({
                     {champion.points} points.{" "}
                     {missedOnGd ? (
                       <>
-                        The second slot came down to goal difference:{" "}
+                        The second promotion place went to goal difference:{" "}
                         {liga2DisplayName(runnerUp.team)} and{" "}
                         {liga2DisplayName(third.team)} both finished on{" "}
-                        {runnerUp.points} points, and promotion went to the one
-                        with {formatSigned(runnerUp.gd, locale, 0)} against{" "}
+                        {runnerUp.points} points, with{" "}
+                        {formatSigned(runnerUp.gd, locale, 0)} beating{" "}
                         {formatSigned(third.gd, locale, 0)}.
                       </>
                     ) : (
                       <>
-                        {liga2DisplayName(runnerUp.team)} came up behind them on{" "}
-                        {runnerUp.points}.
+                        {liga2DisplayName(runnerUp.team)} went up in second on{" "}
+                        {runnerUp.points} points.
                       </>
                     )}
                   </>
@@ -253,24 +255,24 @@ export default async function Liga2Page({
             {
               value: formatInteger(totalMatches, locale),
               label: pt
-                ? `jogos da Liga 2 no modelo, em ${data.history.length} épocas`
-                : `Liga 2 matches in the model, across ${data.history.length} seasons`,
+                ? `jogos da Liga 2 no modelo (${data.history.length} épocas)`
+                : `Liga 2 matches in the model (${data.history.length} seasons)`,
             },
             {
               value: nSims,
               label: pt
-                ? "épocas simuladas por cada previsão"
-                : "seasons simulated for each forecast",
+                ? "simulações por previsão"
+                : "simulations per forecast",
             },
             {
               value: `${data.rules.promotion_slots}`,
               label: pt
-                ? "vagas de subida à Primeira Liga"
-                : "promotion slots to the Primeira",
+                ? "subidas à Primeira Liga"
+                : "promotion places to Primeira Liga",
             },
             {
               value: `${data.rules.relegation_slots}`,
-              label: pt ? "descidas à Liga 3" : "clubs relegated to Liga 3",
+              label: pt ? "descidas à Liga 3" : "relegation places to Liga 3",
             },
           ].map(kpi => (
             <div key={kpi.label} className="border-t border-ink pt-3">
@@ -288,12 +290,12 @@ export default async function Liga2Page({
         {live && (
           <section className="mb-14">
             <h2 className="text-2xl md:text-[28px] mb-1">
-              {c.liveTitle} — {live.season}
+              {pt ? `Época ${live.season} em curso` : `${live.season} season in progress`}
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
               {pt
-                ? `Jornada ${live.matchday}, com ${live.matches_remaining} jogos por disputar. Ajuste em ${live.training_matches} jogos das épocas ${live.seasons_fitted.join(", ")}.`
-                : `Matchday ${live.matchday}, with ${live.matches_remaining} matches left. Fitted on ${live.training_matches} matches from ${live.seasons_fitted.join(", ")}.`}
+                ? `Jornada ${live.matchday}, com ${live.matches_remaining} jogos por disputar. Modelo ajustado a ${formatInteger(live.training_matches, locale)} jogos das épocas ${live.seasons_fitted.join(", ")}.`
+                : `Matchday ${live.matchday}, with ${live.matches_remaining} matches left. Fitted on ${formatInteger(live.training_matches, locale)} matches from ${live.seasons_fitted.join(", ")}.`}
             </p>
             <Liga2ProbabilityTable rows={live.teams} locale={locale} label={`${c.liveTitle} ${live.season}`} />
             <h3 className="text-lg mt-10 mb-4">
@@ -308,12 +310,12 @@ export default async function Liga2Page({
             {/* Final table */}
             <section className="mb-14">
               <h2 className="text-2xl md:text-[28px] mb-1">
-                {c.tableTitle} — {review.season}
+                {pt ? `Classificação final de ${review.season}` : `${review.season} final table`}
               </h2>
               <p className="text-sm text-stone-500 mb-6 max-w-3xl">
                 {pt
-                  ? `Os ${review.matches} jogos das ${review.matchdays} jornadas. Duas subidas, duas descidas.`
-                  : `All ${review.matches} matches over ${review.matchdays} matchdays. Two up, two down.`}
+                  ? `Os ${review.matches} jogos das ${review.matchdays} jornadas, com ${data.rules.promotion_slots} subidas e ${data.rules.relegation_slots} descidas.`
+                  : `All ${review.matches} matches over ${review.matchdays} matchdays, with ${data.rules.promotion_slots} promoted and ${data.rules.relegation_slots} relegated.`}
               </p>
               <Liga2FinalTable
                 rows={review.final_table}
@@ -333,27 +335,25 @@ export default async function Liga2Page({
                 <p className="text-sm text-stone-500 mb-6 max-w-3xl">
                   {pt ? (
                     <>
-                      À jornada {firstCp?.matchday} o modelo dava{" "}
+                      À jornada {firstCp?.matchday}, o modelo dava{" "}
                       {asPct(probAt(firstCp, champion?.team))} de subida ao{" "}
                       {liga2DisplayName(champion?.team ?? "")} e{" "}
                       {asPct(probAt(firstCp, runnerUp?.team))} ao{" "}
                       {liga2DisplayName(runnerUp?.team ?? "")}. À jornada{" "}
-                      {lastCp?.matchday} já eram{" "}
+                      {lastCp?.matchday}, essas probabilidades estavam em{" "}
                       {asPct(probAt(lastCp, champion?.team))} e{" "}
-                      {asPct(probAt(lastCp, runnerUp?.team))}. É assim que uma
-                      corrida se fecha — devagar, e depois de repente.
+                      {asPct(probAt(lastCp, runnerUp?.team))}.
                     </>
                   ) : (
                     <>
-                      At matchday {firstCp?.matchday} the model gave{" "}
+                      After matchday {firstCp?.matchday}, the model gave{" "}
                       {liga2DisplayName(champion?.team ?? "")}{" "}
                       {asPct(probAt(firstCp, champion?.team))} and{" "}
                       {liga2DisplayName(runnerUp?.team ?? "")}{" "}
-                      {asPct(probAt(firstCp, runnerUp?.team))}. By matchday{" "}
-                      {lastCp?.matchday} those were{" "}
+                      {asPct(probAt(firstCp, runnerUp?.team))} to go up. By
+                      matchday {lastCp?.matchday}, those stood at{" "}
                       {asPct(probAt(lastCp, champion?.team))} and{" "}
-                      {asPct(probAt(lastCp, runnerUp?.team))}. That is how a
-                      race closes — slowly, and then all at once.
+                      {asPct(probAt(lastCp, runnerUp?.team))}.
                     </>
                   )}
                 </p>
@@ -372,7 +372,9 @@ export default async function Liga2Page({
                 {c.checkpointTitle}
               </h2>
               <p className="text-sm text-stone-500 mb-6 max-w-3xl">
-                {c.checkpointIntro}
+                {pt
+                  ? `Cada tabela usa apenas os jogos disputados até essa jornada e corre ${nSims} simulações do resto da época. A última coluna mostra a posição final real.`
+                  : `Each table uses only the matches played up to that round and runs ${nSims} simulations of the remaining fixtures. The last column shows where each club finished.`}
               </p>
               <div className="space-y-10">
                 {review.checkpoints.map(cp => (
@@ -404,7 +406,9 @@ export default async function Liga2Page({
                 {c.strengthsTitle}
               </h2>
               <p className="text-sm text-stone-500 mb-6 max-w-3xl">
-                {c.strengthsIntro}
+                {pt
+                  ? `Forças estimadas a partir dos ${review.matches} jogos da época, já descontando o adversário e o fator casa.`
+                  : `Strengths estimated from the season’s ${review.matches} matches, adjusted for opponent and home advantage.`}
               </p>
               <Liga2Strengths rows={review.team_strengths} locale={locale} />
             </section>
@@ -413,13 +417,10 @@ export default async function Liga2Page({
 
         {/* Caveats */}
         <section className="mb-14">
-          <h2 className="text-2xl md:text-[28px] mb-1">
+          <h2 className="text-2xl md:text-[28px] mb-6">
             {c.caveatsTitle}
           </h2>
-          <p className="text-sm text-stone-500 mb-6 max-w-3xl">
-            {c.caveatsIntro}
-          </p>
-          <Liga2Caveats items={data.caveats} locale={locale} />
+          <Liga2Caveats items={c.caveats} />
         </section>
 
         {/* Small print */}
@@ -430,25 +431,23 @@ export default async function Liga2Page({
           <p className="text-sm text-stone-500 leading-relaxed max-w-3xl">
             {pt ? (
               <>
-                Modelo Poisson hierárquico (Baio &amp; Blangiardo, 2010) com
-                ataque e defesa por clube, vantagem caseira comum e restrição de
-                soma zero, ajustado por MCMC. A subida é definida como acabar
-                nos dois primeiros lugares; a descida, nos dois últimos. As
-                equipas B jogam mas não podem subir, e a passagem da vaga ao
-                clube seguinte não está simulada.{" "}
+                Modelo Poisson hierárquico (Baio &amp; Blangiardo, 2010), com
+                golos independentes, ataque e defesa por clube, vantagem caseira
+                comum e restrição de soma zero, ajustado por MCMC. A subida
+                corresponde aos dois primeiros lugares e a descida aos dois
+                últimos.{" "}
                 {review &&
-                  `Diagnóstico do ajuste da época: r̂ máximo ${review.strengths_convergence.max_rhat}, ESS mínimo ${review.strengths_convergence.min_ess_bulk}.`}
+                  `Diagnóstico do ajuste da época: r̂ máximo ${review.strengths_convergence.max_rhat}, ESS mínimo ${formatInteger(review.strengths_convergence.min_ess_bulk, locale)}.`}
               </>
             ) : (
               <>
                 Hierarchical Poisson model (Baio &amp; Blangiardo, 2010) with
-                per-club attack and defence, a shared home advantage and a
-                sum-to-zero constraint, fitted by MCMC. Promotion is defined as
-                finishing in the top two, relegation as the bottom two. B teams
-                play but cannot go up, and the slot passing to the next eligible
-                club is not simulated.{" "}
+                independent goals, per-club attack and defence, a shared home
+                advantage and a sum-to-zero constraint, fitted by MCMC.
+                Promotion is finishing in the top two and relegation is the
+                bottom two.{" "}
                 {review &&
-                  `Season fit diagnostics: max r̂ ${review.strengths_convergence.max_rhat}, min ESS ${review.strengths_convergence.min_ess_bulk}.`}
+                  `Season fit diagnostics: max r̂ ${review.strengths_convergence.max_rhat}, min ESS ${formatInteger(review.strengths_convergence.min_ess_bulk, locale)}.`}
               </>
             )}
           </p>

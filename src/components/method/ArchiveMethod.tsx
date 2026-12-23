@@ -27,17 +27,17 @@ function ThreeScales({ trend, locale }: { trend: TrendSeries; locale: string }) 
   const top = Math.ceil(Math.max(...TREND_PARTIES.flatMap(p => (trend.parties[p]?.mean ?? []).map(v => (v ?? 0) * 100))) / 10) * 10;
   const X = (t: number) => ((t - t0) / (t1 - t0)) * 100;
   const scales = [
-    { length: 4 * YEAR, text: pt ? 'cerca de 4 anos: o sistema partidário' : 'about 4 years: the party system' },
-    { length: YEAR, text: pt ? 'cerca de 1 ano: os ciclos políticos' : 'about 1 year: political cycles' },
-    { length: 14 * 86_400_000, text: pt ? 'cerca de 14 dias: a campanha' : 'about 14 days: the campaign' },
+    { length: 4 * YEAR, text: pt ? 'cerca de 4 anos, sistema partidário' : 'about 4 years, party system' },
+    { length: YEAR, text: pt ? 'cerca de 1 ano, ciclos políticos' : 'about 1 year, political cycles' },
+    { length: 14 * 86_400_000, text: pt ? 'cerca de 14 dias, campanha' : 'about 14 days, campaign' },
   ];
   const years = Array.from({ length: 20 }, (_, i) => 2010 + i).filter(y => Date.parse(`${y}-01-01`) < t1 && y % 5 === 0);
   const yearly = trend.dates.map((d, i) => ({ d, i })).filter(({ d }, k, all) => k === all.length - 1 || d.slice(0, 4) !== all[k + 1].d.slice(0, 4));
   const pct = (v: number | null) => (v == null || v < FOUNDED ? '—' : `${formatElectionNumber(v * 100, locale, 1)}%`);
   return (
     <StepFigure
-      title={pt ? 'A tendência nacional de AD, PS e Chega de 2009 a 2025, em % dos votos' : 'The national trend for AD, PS and Chega from 2009 to 2025, % of the vote'}
-      source={pt ? 'Estimativa central da previsão de 16 de maio de 2025. As barras em baixo têm o comprimento de cada escala de tempo, medido no mesmo eixo. «AD» junta o PSD e o CDS também nos anos em que concorreram separados.' : 'Central estimate of the 16 May 2025 forecast. The bars underneath are as long as each time scale, on the same axis. “AD” adds PSD and CDS together in the years they ran apart too.'}
+      title={pt ? 'Tendência nacional de AD, PS e Chega, 2009–2025 (%)' : 'National trend for AD, PS and Chega, 2009–2025 (%)'}
+      source={pt ? 'Estimativa central de 16 de maio de 2025. As barras em baixo medem cada escala de tempo no mesmo eixo. A série da AD soma PSD e CDS nos anos em que foram separados.' : 'Central estimate from 16 May 2025. Each bar below shows one time scale on the same axis. AD combines PSD and CDS in years when they stood apart.'}
     >
       <p className="mb-2 flex flex-wrap gap-x-4 text-[13px] text-ink">
         {TREND_PARTIES.map(p => <span key={p} className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="h-0.5 w-4" style={{ background: colour(p) }} />{partyName(p)}</span>)}
@@ -70,7 +70,7 @@ function ThreeScales({ trend, locale }: { trend: TrendSeries; locale: string }) 
         ))}
       </ul>
       <ChartTable
-        caption={pt ? 'A tendência nacional no fim de cada ano' : 'The national trend at the end of each year'}
+        caption={pt ? 'Tendência nacional no fim de cada ano' : 'National trend at the end of each year'}
         columns={[pt ? 'Data' : 'Date', ...TREND_PARTIES.map(partyName)]}
         align={['left', 'right', 'right', 'right']}
         rows={yearly.map(({ d, i }) => [d, ...TREND_PARTIES.map(p => pct(trend.parties[p]?.mean[i] ?? null))]).reverse()}
@@ -85,8 +85,8 @@ function Pairs({ pairs, locale }: { pairs: Array<{ candidate_a: string; candidat
   const shown = [...pairs].sort((a, b) => b.probability - a.probability);
   return (
     <StepFigure
-      title={pt ? 'Em quantas simulações cada par ficava nos dois primeiros lugares' : 'How often each pair took the first two places'}
-      source={pt ? 'Previsão de 16 de janeiro de 2026 para o dia da 1.ª volta.' : 'Forecast of 16 January 2026 for first-round day.'}
+      title={pt ? 'Simulações com cada par nos dois primeiros lugares' : 'Simulations with each pair in the top two'}
+      source={pt ? 'Previsão de 16 de janeiro de 2026 para a 1.ª volta.' : 'Forecast of 16 January 2026 for the first round.'}
     >
       <table className="w-full border-collapse border-t border-ink">
         <tbody>
@@ -119,8 +119,8 @@ function RunoffShare({ runoff, locale }: { runoff: RunoffSimulations; locale: st
   const ticks = Array.from({ length: Math.floor(to / 5) - Math.ceil(from / 5) + 1 }, (_, i) => Math.ceil(from / 5) * 5 + i * 5);
   return (
     <StepFigure
-      title={pt ? `Percentagem de votos válidos de ${leader.name}, em ${drawn} simulações` : `${leader.name}’s share of the valid vote, in ${drawn} simulations`}
-      source={pt ? `${drawn} das ${total} simulações da previsão de 6 de fevereiro de 2026, escolhidas a intervalos regulares.` : `${drawn} of the ${total} simulations in the forecast of 6 February 2026, picked at regular intervals.`}
+      title={pt ? `Votos válidos de ${leader.name} em ${drawn} simulações` : `${leader.name}’s valid vote share in ${drawn} simulations`}
+      source={pt ? `${drawn} das ${total} simulações de 6 de fevereiro de 2026, escolhidas a intervalos regulares.` : `${drawn} of the ${total} simulations from 6 February 2026, sampled at regular intervals.`}
     >
       <div className="relative h-[180px] border-b border-ink" aria-hidden="true">
         {bins.map(b => <i key={b.x} className="absolute bottom-0 border-x border-paper bg-ink" style={{ left: onScale(b.x, from, to), width: `${100 / (to - from)}%`, height: `${(b.n / most) * 88}%` }} />)}
@@ -131,10 +131,10 @@ function RunoffShare({ runoff, locale }: { runoff: RunoffSimulations; locale: st
         {ticks.map(v => <span key={v} className="absolute top-1 -translate-x-1/2 text-[12px] text-graphite tnum" style={{ left: onScale(v, from, to) }}>{v}%</span>)}
       </div>
       <p className="mt-3 text-[15px] leading-[22px] text-ink">
-        {pt ? <>Passava os 50% em <b>{formatElectionProbability(leader.winShare, locale)}</b> das {total} simulações. É essa a probabilidade de vitória.</> : <>The share passed 50% in <b>{formatElectionProbability(leader.winShare, locale)}</b> of the {total} simulations. That is the win probability.</>}
+        {pt ? <>O voto válido passou os 50% em <b>{formatElectionProbability(leader.winShare, locale)}</b> das {total} simulações, proporção que deu a probabilidade de vitória.</> : <>The valid vote share passed 50% in <b>{formatElectionProbability(leader.winShare, locale)}</b> of the {total} simulations, giving the win probability.</>}
       </p>
       <ChartTable
-        caption={pt ? 'Simulações por percentagem de votos válidos' : 'Simulations by share of the valid vote'}
+        caption={pt ? 'Simulações por percentagem de votos válidos' : 'Simulations by valid vote share'}
         columns={pt ? ['Votos válidos', 'Simulações'] : ['Valid vote', 'Simulations']}
         rows={bins.filter(b => b.n > 0).map(b => [pt ? `${b.x} a ${b.x + 1}%` : `${b.x} to ${b.x + 1}%`, b.n])}
       />
@@ -183,7 +183,7 @@ export function ArchiveMethod({ simulations, trend, pairs, runoff, locale }: {
       { label: pt ? 'Sondagens' : 'Polls', value: pt ? '20, de 8 de outubro de 2025 a 15 de janeiro de 2026' : '20, from 8 October 2025 to 15 January 2026' },
       { label: pt ? 'Previsão' : 'Forecast', value: pt ? '16 de janeiro de 2026' : '16 January 2026' },
     ] },
-    ...(runoff ? [{ name: pt ? 'Presidenciais, 2.ª volta' : 'Presidential, runoff', href: '/eleicoes/presidenciais', facts: [
+    ...(runoff ? [{ name: pt ? 'Presidenciais, 2.ª volta' : 'Presidential, second round', href: '/eleicoes/presidenciais', facts: [
       { label: pt ? 'Sondagens' : 'Polls', value: pt ? 'até 6 de fevereiro de 2026' : 'up to 6 February 2026' },
       { label: pt ? 'Previsão' : 'Forecast', value: pt ? '6 de fevereiro de 2026' : '6 February 2026' },
       { label: pt ? 'Simulações' : 'Simulations', value: count(runoff.total) },
@@ -193,77 +193,77 @@ export function ArchiveMethod({ simulations, trend, pairs, runoff, locale }: {
   return (
     <>
       <ArchiveStory data={story} locale={locale}>
-        <Beat id="legislativas" long title={pt ? 'Legislativas de 2025: uma curva lenta' : 'Parliamentary 2025: a slow curve'}>
+        <Beat id="legislativas" long title={pt ? 'Três ritmos nas legislativas de 2025' : 'Three speeds in the 2025 parliamentary model'}>
           <p>{pt
-            ? 'A opinião de um país mexe-se a ritmos diferentes. O modelo somava três curvas. A mais lenta seguia o sistema partidário: o Chega a nascer, os dois maiores a perder.'
-            : 'A country’s opinion moves at different speeds. The model added up three curves. The slowest followed the party system: Chega being born, the two largest losing.'}</p>
+            ? 'O apoio aos partidos muda a vários ritmos, e o modelo das legislativas de 2025 somava três curvas para os seguir. A mais lenta mexe-se à escala de cerca de quatro anos e apanha mudanças de fundo, como o crescimento do Chega e a perda de votos de PS e AD.'
+            : 'Party support moves at more than one speed, so the 2025 parliamentary model added three curves together. The slowest turns over roughly four years, picking up lasting shifts such as the rise of Chega and the gradual loss of votes for PS and AD.'}</p>
         </Beat>
-        <Beat id={pt ? 'curva-media' : 'medium-curve'} long title={pt ? 'Uma média' : 'A medium one'}>
-          <p>{pt ? 'Mais de perto vêem-se os ciclos políticos, de cerca de um ano: um governo que se gasta, um líder novo.' : 'Closer in, the political cycles show, about a year long: a government wearing out, a new leader.'}</p>
+        <Beat id={pt ? 'curva-media' : 'medium-curve'} long title={pt ? 'Ciclos de cerca de um ano' : 'Cycles of about a year'}>
+          <p>{pt ? 'A segunda curva mexe-se ao ritmo de um ano. É nela que entram os ciclos políticos habituais, quando um governo se desgasta ou um partido muda de líder.' : 'The second curve runs on a yearly scale. It catches medium-term political cycles, as a government wears down or a new leader takes over a party.'}</p>
         </Beat>
-        <Beat id={pt ? 'curva-rapida' : 'fast-curve'} long title={pt ? 'E uma rápida' : 'And a fast one'}>
+        <Beat id={pt ? 'curva-rapida' : 'fast-curve'} long title={pt ? 'As semanas da campanha' : 'The campaign weeks'}>
           <p>{pt
-            ? 'Nas últimas semanas, a campanha. Separar os ritmos evita confundir uma semana má com o fim de um partido.'
-            : 'In the last weeks, the campaign. Keeping the speeds apart avoids mistaking a bad week for the end of a party.'}</p>
-          <p>{pt ? 'De cada simulação saíam os votos de cada distrito, e o método de Hondt dava os deputados.' : 'Each simulation gave every district’s vote, and the D’Hondt method gave the seats.'}</p>
+            ? 'A terceira curva responde em cerca de duas semanas para seguir os sobressaltos da campanha. Separar os três ritmos evitava que uma semana má nas sondagens arrastasse a tendência de fundo de um partido.'
+            : 'The third curve reacts over roughly two weeks to follow campaign swings. Keeping the three speeds apart stopped a single bad week in the polls from dragging down a party’s underlying trend.'}</p>
+          <p>{pt ? 'Depois de projetar os votos de cada distrito, cada simulação aplicava o método de Hondt para distribuir os deputados.' : 'From each simulation’s district votes, the D’Hondt method worked out the seat counts.'}</p>
         </Beat>
         {ranked.length > 0 && (
-          <Beat id="presidenciais" long title={pt ? 'Presidenciais, 1.ª volta: contar pares' : 'Presidential, first round: counting pairs'}>
+          <Beat id="presidenciais" long title={pt ? 'Os dois primeiros na 1.ª volta presidencial' : 'The top two in the presidential first round'}>
             <p>{pt
-              ? 'Ninguém chegava perto dos 50%. A pergunta era quem ficava nos dois primeiros lugares, e em cada simulação registávamos o par.'
-              : 'No one was close to 50%. The question was who would take the first two places, and in each simulation we recorded the pair.'}</p>
+              ? 'Nenhum candidato se aproximava dos 50% necessários para vencer logo à primeira, pelo que a eleição se jogava nos dois lugares cimeiros. Em cada simulação, o modelo registava esse par.'
+              : 'No candidate came near the 50% needed to win outright, so the first round hinged on which two candidates would go through. Each simulation recorded that top pair.'}</p>
             <p>{pt
-              ? `O mais frequente saía em ${formatElectionProbability(ranked[0].probability, locale)} dos casos: muito estava ainda em aberto.`
-              : `The most common came up ${formatElectionProbability(ranked[0].probability, locale)} of the time: much was still open.`}</p>
+              ? `O par mais frequente surgiu em ${formatElectionProbability(ranked[0].probability, locale)} das simulações.`
+              : `The leading pair came up in ${formatElectionProbability(ranked[0].probability, locale)} of simulations.`}</p>
           </Beat>
         )}
         {runoff && (
-          <Beat id="segunda-volta-2026" long title={pt ? '2.ª volta: para onde iam os votos' : 'Runoff: where the votes would go'}>
+          <Beat id="segunda-volta-2026" long title={pt ? 'Transferências de voto na 2.ª volta' : 'Second-round vote transfers'}>
             <p>{pt
-              ? 'Com dois candidatos, a conta começava nos votos da 1.ª volta e num inquérito sobre para onde iam os eleitores dos eliminados. As sondagens corrigiam-na dia a dia.'
-              : 'With two candidates left, the sum started from the first-round votes and a survey on where the eliminated candidates’ voters would go. The polls corrected it day by day.'}</p>
-            <p>{pt ? 'Brancos e nulos ficavam à parte: não contam para os 50%.' : 'Blank and spoiled ballots were kept apart: they do not count towards the 50%.'}</p>
+              ? 'Com a corrida reduzida a dois candidatos, o modelo partia dos resultados da 1.ª volta e de um inquérito sobre o destino dos eleitores dos candidatos afastados. A cada nova sondagem, a estimativa ajustava-se.'
+              : 'With only two candidates left, the model started from the first-round vote and a survey of where eliminated candidates’ voters might turn. Each new poll then updated the estimate.'}</p>
+            <p>{pt ? 'Os boletins brancos e nulos entravam numa conta à parte, já que ficam fora dos 50%.' : 'Blank and spoilt ballots were estimated separately, since they do not count towards the 50% threshold.'}</p>
           </Beat>
         )}
       </ArchiveStory>
 
       <div className="mt-14">
         <section aria-labelledby="as-tres" className="mb-14 border-t border-ink pt-6">
-          <h2 id="as-tres" className="mb-5 text-[24px] leading-[30px] text-ink">{pt ? 'As três, tal como correram' : 'All three, as they ran'}</h2>
+          <h2 id="as-tres" className="mb-5 text-[24px] leading-[30px] text-ink">{pt ? 'As três previsões' : 'The three forecasts'}</h2>
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
             {runs.map(r => (
               <div key={r.name}>
                 <h3 className="mb-2 text-[17px] text-ink">{r.name}</h3>
                 <Register items={r.facts} />
-                <p className="mt-2"><TextLink href={r.href} locale={locale}>{pt ? 'A previsão arquivada' : 'The archived forecast'}<span className="sr-only">: {r.name}</span></TextLink></p>
+                <p className="mt-2"><TextLink href={r.href} locale={locale}>{pt ? 'Ver previsão arquivada' : 'View archived forecast'}<span className="sr-only">: {r.name}</span></TextLink></p>
               </div>
             ))}
           </div>
         </section>
         <MethodStep
           id={pt ? 'simulador' : 'simulator'}
-          title={pt ? 'O simulador não é uma previsão' : 'The simulator is not a forecast'}
+          title={pt ? 'O simulador de mandatos' : 'The seat simulator'}
           figure={
             <LeftOut items={pt ? [
-              { title: 'Começa em 2025', text: 'Sem mexer em nada, dá os 230 deputados do resultado oficial, círculo a círculo.' },
-              { title: 'Leva a mudança a cada círculo', text: 'Metade na proporção do que o partido lá tinha, metade nos mesmos pontos em todo o lado.' },
-              { title: 'Reparte pelo método de Hondt', text: 'Em cada círculo, com o mapa de deputados de 2025.' },
-              { title: 'Não tem margem', text: 'Mesmo com o voto nacional certo, a regra troca 3 a 8 dos 226 deputados do território nacional.' },
+              { title: 'Arranca de 2025', text: 'Antes de mexeres nos valores, vês os 230 deputados do resultado oficial.' },
+              { title: 'Leva a mudança aos círculos', text: 'Metade da variação é proporcional ao peso que o partido já tinha no círculo e a outra metade muda os mesmos pontos em todo o país.' },
+              { title: 'Reparte pelo método de Hondt', text: 'Aplica a regra em cada círculo, com o mapa de deputados de 2025.' },
+              { title: 'Sem margem de erro', text: 'Mesmo com o voto nacional exato, esta regra falhou entre 3 e 8 dos 226 deputados do território nacional em cada eleição de 2019 a 2025.' },
             ] : [
-              { title: 'It starts from 2025', text: 'With nothing moved, it gives the 230 seats of the official result, district by district.' },
-              { title: 'It carries the change to each district', text: 'Half in proportion to what the party had there, half by the same points everywhere.' },
-              { title: 'It shares out seats by D’Hondt', text: 'In each district, on the 2025 seat map.' },
-              { title: 'It has no margin', text: 'Even with the national vote right, the rule misplaces 3 to 8 of the 226 domestic seats.' },
+              { title: 'Starts from 2025', text: 'Before you move anything, it shows the 230 seats from the official 2025 result.' },
+              { title: 'Spreads changes to districts', text: 'Half the swing scales with each party’s 2025 share in the district, and half shifts every district by the same number of points.' },
+              { title: 'Allocates seats by D’Hondt', text: 'Runs D’Hondt in every constituency on the 2025 seat map.' },
+              { title: 'No margin of error', text: 'Even given the exact national vote, this rule misplaced 3 to 8 of the 226 domestic seats in each election from 2019 to 2025.' },
             ]} />
           }
         >
-          <p>{pt ? '«Mover votos» responde a «e se?». Quem escolhe os votos és tu, e o simulador só faz a conta dos deputados.' : '“Move votes” answers “what if?”. You choose the votes, and the simulator only does the seat sum.'}</p>
+          <p>{pt ? 'Defines as percentagens dos partidos e vês logo quantos deputados elegeriam.' : 'Set each party’s vote share and see how many seats it would win.'}</p>
           <p className="flex flex-wrap gap-x-6">
             <TextLink href="/eleicoes/simulador" locale={locale}>{pt ? 'Abrir o simulador' : 'Open the simulator'}</TextLink>
-            <TextLink href={electionMethodHref('simulator', locale)} locale={locale}>{pt ? 'A regra completa' : 'The full rule'}</TextLink>
+            <TextLink href={electionMethodHref('simulator', locale)} locale={locale}>{pt ? 'Ler a regra completa' : 'Read the full rule'}</TextLink>
           </p>
         </MethodStep>
-        <Disclosure className="mb-14" summary={pt ? 'Os números da animação, em gráficos e tabelas' : 'The animation’s figures, as charts and tables'}>
+        <Disclosure className="mb-14" summary={pt ? 'Dados da animação em gráficos e tabelas' : 'Animation figures as charts and tables'}>
           <div className="space-y-12 py-6">
             <ThreeScales trend={trend} locale={locale} />
             <Pairs pairs={pairs} locale={locale} />

@@ -115,8 +115,8 @@ describe('football date formats', () => {
   });
 
   it('prints a short kickoff for cards, in Lisbon time', () => {
-    expect(formatKickoffShort('2026-10-09T17:45:00Z', 'pt')).toBe('sex. 9 out. · 18:45');
-    expect(formatKickoffShort('2026-10-09T17:45:00Z', 'en')).toBe('Fri 9 Oct · 18:45');
+    expect(formatKickoffShort('2026-10-09T17:45:00Z', 'pt')).toBe('sex. 9 out., 18:45');
+    expect(formatKickoffShort('2026-10-09T17:45:00Z', 'en')).toBe('Fri 9 Oct, 18:45');
     expect(formatKickoffShort('2026-10-09T23:30:00Z', 'pt', { confirmed: false })).toBe('sáb. 10 out.');
     expect(formatShortDate('2026-09-25T14:50:48+00:00', 'pt')).toBe('25 set.');
     expect(formatShortDate('2026-09-25T14:50:48+00:00', 'en')).toBe('25 Sept');

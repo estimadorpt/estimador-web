@@ -124,7 +124,7 @@ const body = pt
 
 ## O que os dados mostram
 
-<Figure caption="Legenda: o que o leitor deve retirar daqui." source="Fonte: ">
+<Figure caption="Legenda: o que o leitor deve retirar daqui." source="TODO: a fonte">
   {/* <SeatChart data={[]} /> — os componentes aceitam dados em linha */}
 </Figure>
 
@@ -142,7 +142,7 @@ const body = pt
 
 ## What the data shows
 
-<Figure caption="Caption: what the reader should take from this." source="Source: ">
+<Figure caption="Caption: what the reader should take from this." source="TODO: the source">
   {/* <SeatChart data={[]} /> — the chart components accept inline data */}
 </Figure>
 

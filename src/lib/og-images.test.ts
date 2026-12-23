@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createPageMetadata, getOgImageSize, metaLengthIssues, resolveOgImageFile, SITE_LOCALES, type OgManifest } from './metadata';
 import { getMDXArticlesByLocale } from './mdx-articles';
 import { ECONOMY_PUBLISHED } from './config/economy-status';
+import { HONESTY } from './population/labels';
 
 const manifest: OgManifest = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'public/og-manifest.json'), 'utf8'),
@@ -14,6 +15,13 @@ function socialImage(metadata: ReturnType<typeof createPageMetadata>): string {
   const first = Array.isArray(images) ? images[0] : images;
   return String((first as { url: string }).url);
 }
+
+describe('population card', () => {
+  it('prints the caveat the population pages print', () => {
+    const script = fs.readFileSync(path.join(process.cwd(), 'scripts/generate-og-images.mjs'), 'utf8');
+    for (const locale of SITE_LOCALES) expect(script).toContain(`populationCaveat: '${HONESTY.synthetic[locale]}'`);
+  });
+});
 
 describe('og card resolution', () => {
   const stub: OgManifest = {

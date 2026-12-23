@@ -89,7 +89,7 @@ export const NAV_LABEL_KEYS: Record<keyof NavLabels, string> = {
   articles: 'articles.title',
   about: 'nav.about',
   aboutSite: 'about.title',
-  methodology: 'methodology.title',
+  methodology: 'nav.methodology',
 };
 
 /** Reads every label with a server-side translator (the root 404). */

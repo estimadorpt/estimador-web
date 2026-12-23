@@ -8,6 +8,7 @@ import path from 'node:path';
 import { h, renderCard, ROOT_DIR, COLOR, formatPercent, formatCount, formatReadingTime } from './og-render.mjs';
 import { shell, headline, probBar, label, CARD_WIDTH } from './og-cards.mjs';
 import { teamName, teamColor, titleFinding, titleSeasons } from './football-brand.mjs';
+import { formatPp } from './social-posts.mjs';
 
 export const CARD_HEIGHT = 675;
 const CONTENDER_THRESHOLD = 0.0005;
@@ -31,11 +32,6 @@ export function availableMatchdays(dir) {
     .sort((a, b) => a - b);
 }
 
-/** A change in percentage points, signed with U+2212 as the site prints it. */
-function formatPp(delta) {
-  return `${delta >= 0 ? '+' : '\u2212'}${Math.abs(delta).toFixed(1).replace('.', ',')} pp`;
-}
-
 /**
  * The matchday post: the finding as the headline (the homepage's words), the
  * count behind it, and the contenders' title shares as ink bars on a 0–100
@@ -57,9 +53,9 @@ export function buildCard(current, previous, scenarios) {
         team: team.team,
         name: teamName(team.team),
         probability: team.p_champion,
-        delta: before ? (team.p_champion - before.p_champion) * 100 : null,
+        delta: before ? team.p_champion - before.p_champion : null,
         color: teamColor(team.team),
-        note: played ? `${played.points} pontos em ${played.played} jogos` : null,
+        note: played ? `${played.points} ${played.points === 1 ? 'ponto' : 'pontos'} em ${played.played} ${played.played === 1 ? 'jogo' : 'jogos'}` : null,
       };
     });
 
@@ -72,19 +68,19 @@ export function buildCard(current, previous, scenarios) {
     height: CARD_HEIGHT,
     head: { title: 'Liga Portugal', serial: `J${current.matchday}`, aside: when ? `previsão de ${when}` : current.season },
     footerLeft: decisive
-      ? `Jogo decisivo: ${teamName(decisive.home_team)} \u2013 ${teamName(decisive.away_team)} (J${decisive.matchday}), ${(decisive.title_swing * 100).toFixed(1).replace('.', ',')} pp no título`
+      ? `${teamName(decisive.home_team)} \u2013 ${teamName(decisive.away_team)} (J${decisive.matchday}) é o jogo que mais pesa no título (${formatPp(decisive.title_swing).replace('+', '')})`
       : `Liga Portugal ${current.season}`,
     footerRight: 'estimador.pt/pt/desporto/liga',
   },
     h('div', { display: 'flex', flexDirection: 'column', marginTop: 20 },
       headline(titleFinding(leader.team, leader.probability, 'pt'), { lines: 2, size: 50 }),
-      current.n_sims ? label(`Em ${formatCount(seasons)} de ${formatCount(current.n_sims)} épocas simuladas.`, { fontSize: 21, marginTop: 8 }) : null),
+      current.n_sims ? label(`Em ${formatCount(seasons)} das ${formatCount(current.n_sims)} simulações.`, { fontSize: 21, marginTop: 8 }) : null),
     // Centred in whatever is left: the contender list is five rows in
     // September and two in April.
     h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', paddingTop: 10, paddingBottom: 14 },
       h('div', { display: 'flex', justifyContent: 'space-between', borderBottom: `2px solid ${COLOR.ink}`, paddingBottom: 6 },
-        label('Probabilidade de título, em 0–100%', { fontSize: 16 }),
-        label('Desde a previsão anterior', { fontSize: 16 })),
+        label('Probabilidade de título (0–100%)', { fontSize: 16 }),
+        previous ? label('Desde a previsão anterior', { fontSize: 16 }) : null),
       ...contenders.map(team => h('div', { display: 'flex', alignItems: 'center', height: 50, borderBottom: `1px solid ${COLOR.grid}` },
         h('div', { display: 'flex', alignItems: 'center', width: 380 },
           h('div', { width: 14, height: 14, backgroundColor: team.color, marginRight: 12 }),

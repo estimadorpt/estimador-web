@@ -16,19 +16,19 @@ describe('a link to a replaced release (PRO3-07; DECISIONS §28)', () => {
   it('says the release was replaced, that the old answer is gone and the figures may differ, in pt-PT and English', () => {
     const pt = otherReleaseText('0.0.1', 'pt');
     expect(otherReleaseHeading('0.0.1', 'pt')).toBe('A versão 0.0.1 foi substituída');
-    expect(pt).toContain(`versão 0.0.1, que foi substituída pela versão ${POPULATION_RELEASE}`);
-    expect(pt).toContain('já não mostra a resposta antiga');
+    expect(pt).toContain(`versão 0.0.1, entretanto substituída pela versão ${POPULATION_RELEASE}`);
+    expect(pt).toContain('a resposta antiga já não está disponível');
     expect(pt).toContain('podem não coincidir');
-    expect(pt).toContain('procura-a na versão atual');
+    expect(pt).toContain('procura-a diretamente na versão atual');
     const en = otherReleaseText('0.0.1', 'en');
     expect(otherReleaseHeading('0.0.1', 'en')).toBe('Release 0.0.1 has been replaced');
-    expect(en).toContain(`which release ${POPULATION_RELEASE} has replaced`);
-    expect(en).toContain('may not agree');
+    expect(en).toContain(`which has been replaced by release ${POPULATION_RELEASE}`);
+    expect(en).toContain('figures may differ');
   });
 
   it('points to the same question in the current release when the old lookup names it', () => {
-    expect(otherReleaseText('0.0.1', 'pt', true)).toMatch(/A mesma pergunta, para o mesmo lugar, na versão atual:$/);
-    expect(otherReleaseText('0.0.1', 'en', true)).toMatch(/The same question, for the same place, in the current release:$/);
+    expect(otherReleaseText('0.0.1', 'pt', true)).toMatch(/a mesma pergunta para o mesmo lugar na versão atual\.$/);
+    expect(otherReleaseText('0.0.1', 'en', true)).toMatch(/the same question for the same place in the current release below\.$/);
   });
 
   it('never claims the people, the households or any figure are the same across releases', () => {
@@ -43,7 +43,7 @@ describe('a link to a replaced release (PRO3-07; DECISIONS §28)', () => {
   });
 
   it('does not call a release the site never published "replaced"', () => {
-    expect(otherReleaseHeading('99.0.0', 'pt')).toBe('Este link não é de nenhuma versão publicada');
-    expect(otherReleaseText('99.0.0', 'pt')).toContain('que o site não publica');
+    expect(otherReleaseHeading('99.0.0', 'pt')).toBe('A versão 99.0.0 não está publicada');
+    expect(otherReleaseText('99.0.0', 'pt')).toContain('que não está publicada no site');
   });
 });

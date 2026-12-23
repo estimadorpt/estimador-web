@@ -12,7 +12,7 @@ import { GAME_COPY } from './copy';
  * and names the parish and its município; nothing else is said about them. A
  * wrong pick stays in the list, crossed out and marked with an icon and a
  * word, and keeps its place in the tab order with aria-disabled, so focus is
- * never dropped. Under the list, "Ver a próxima pista" (secondary).
+ * never dropped. Under the list, "Próxima pista" (secondary).
  */
 export function Choices({ choices, ruledOut, locale, canOpenMore, onPick, onNextClue }: {
   /** The four, in alphabetical order. */

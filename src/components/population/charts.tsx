@@ -104,14 +104,14 @@ export function AgeColumns({ cells, locale, height = 200, hint = true }: {
   const ticks = [0, top / 2, top];
   const readout = active === null ? null : cells[active];
   const pct = (value: number) => `${Math.round(value * 100)}%`;
-  const valueText = (cell: ReadCell) => `${cell.labels[0]}${locale === 'pt' ? ' anos' : ''}: ${cell.display}`;
+  const valueText = (cell: ReadCell) => `${cell.labels[0]}${locale === 'pt' ? ' anos' : ''}, ${cell.display}`;
   return (
     <div>
       {/* The slider below announces each step itself (aria-valuetext); this line is for the eye. */}
       <p className="mb-1 min-h-5 text-sm text-graphite" aria-hidden="true">
         {readout
-          ? <><span className="font-semibold text-ink">{readout.labels[0]}</span>{locale === 'pt' ? ' anos: ' : ': '}<span className="font-bold tabular-nums text-ink">{readout.display}</span></>
-          : hint && <span>{locale === 'pt' ? 'Toca numa coluna, passa-lhe o cursor ou usa as setas para ler o valor.' : 'Tap or hover over a column, or use the arrow keys, to read its value.'}</span>}
+          ? <><span className="font-semibold text-ink">{readout.labels[0]}</span>{locale === 'pt' ? ' anos, ' : ', '}<span className="font-bold tabular-nums text-ink">{readout.display}</span></>
+          : hint && <span>{locale === 'pt' ? 'Toca numa barra ou passa-lhe o cursor para ver o valor.' : 'Tap or hover over a bar to see its value.'}</span>}
       </p>
       {/*
         One tab stop for the whole chart, exposed as a slider over the age
@@ -129,7 +129,7 @@ export function AgeColumns({ cells, locale, height = 200, hint = true }: {
         aria-valuemax={Math.max(0, cells.length - 1)}
         aria-valuenow={active ?? 0}
         aria-valuetext={cells.length ? valueText(cells[active ?? 0]) : undefined}
-        aria-label={locale === 'pt' ? 'Gráfico das idades: usa as setas para ler cada grupo' : 'Age chart: use the arrow keys to read each group'}
+        aria-label={locale === 'pt' ? 'Gráfico das idades, usa as setas para ler cada grupo' : 'Age chart, use the arrow keys to read each group'}
         onKeyDown={event => {
           const key = event.key;
           if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return;
@@ -253,10 +253,10 @@ export function HundredPeople({ cells, locale, unit = 'people', guess, ink = fal
   const dots = counts.flatMap((count, i) => Array.from({ length: count }, () => i));
   const colour = (series: number) => (ink ? (series === 0 ? BRAND.ink : DEEMPHASIS) : SERIES[series] ?? DEEMPHASIS);
   const each = unit === 'people'
-    ? (locale === 'pt' ? 'Cada ponto, cerca de 1 pessoa em cada 100.' : 'Each dot, about 1 person in 100.')
-    : (locale === 'pt' ? 'Cada ponto, cerca de 1 agregado em cada 100.' : 'Each dot, about 1 household in 100.');
+    ? (locale === 'pt' ? 'Cada ponto representa cerca de 1 pessoa em cada 100.' : 'Each dot represents about 1 person in 100.')
+    : (locale === 'pt' ? 'Cada ponto representa cerca de 1 agregado em cada 100.' : 'Each dot represents about 1 household in 100.');
   const yours = guess === undefined ? null : Math.min(100, Math.max(0, Math.round(guess)));
-  const guessWords = yours === null ? '' : locale === 'pt' ? `O teu palpite: ${yours} em cada 100` : `Your guess: ${yours} in every 100`;
+  const guessWords = yours === null ? '' : locale === 'pt' ? `O teu palpite é ${yours} em 100` : `Your guess is ${yours} in 100`;
   return (
     <div>
       <div className={`grid grid-cols-10 ${compact ? GRID.compact : GRID.full}`} role="img" aria-label={[...published.map(cell => `${cell.labels.at(-1)} ${cell.display}`), guessWords].filter(Boolean).join(', ')}>
@@ -272,7 +272,7 @@ export function HundredPeople({ cells, locale, unit = 'people', guess, ink = fal
         {yours !== null && (
           <li className="flex items-center gap-1.5">
             <span className="inline-block h-3 w-3 border-[1.5px] border-ink" aria-hidden="true" />
-            {locale === 'pt' ? 'Quadrado vazio: o teu palpite,' : 'Hollow square: your guess,'} <strong className="tabular-nums text-ink">{yours}</strong>
+            {locale === 'pt' ? 'O teu palpite' : 'Your guess'} <strong className="tabular-nums text-ink">{yours}</strong>
           </li>
         )}
       </ul>

@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: PATH,
-    title: pt ? 'Próximas legislativas: quem elege mais deputados' : 'Next parliamentary election: who wins the most seats',
+    title: pt ? 'Deputados e maiorias nas próximas legislativas' : 'Seats and majorities in the next election',
     description: pt
-      ? 'As hipóteses de cada partido ficar em primeiro, de cada maioria e dos dois terços, e o que decidem os deputados da emigração.'
-      : 'The chances of each party coming first, of each majority and of two-thirds, and what the emigration seats decide.',
+      ? 'Hipóteses de cada partido ficar em 1.º, de maioria absoluta, de dois terços e o peso dos 4 deputados da emigração.'
+      : 'Chances of each party finishing first, of an absolute majority, of two-thirds and what the 4 emigration seats decide.',
   });
 }
 
@@ -63,7 +63,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const dec = (v: number) => formatElectionNumber(v, locale, 1);
   const firstPoll = [...file.polls].sort((a, b) => a.fieldwork_end.localeCompare(b.fieldwork_end))[0];
   const source = { polls: file.polls.length, from: longDate(firstPoll?.fieldwork_end ?? previous.date), to: longDate(run.last_poll), locale };
-  const emigrationNote = pt ? `Os 4 deputados da emigração repartidos como em ${patternYears.join(' e ')}.` : `The 4 emigration seats shared out as in ${patternYears.join(' and ')}.`;
+  const emigrationNote = pt ? `Os 4 deputados da emigração são repartidos como em ${patternYears.join(' e ')}.` : `The 4 emigration seats are shared out as in ${patternYears.join(' and ')}.`;
   const ranked = Object.entries(seats.first).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]);
   const label = (parties: readonly string[]) => (parties.length > 3 ? (pt ? 'Esquerda' : 'The left') : groupLabel(parties, locale));
   const smallSeats = seatTotal(seats.seats, SMALL);
@@ -85,7 +85,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
           back={{ href: '/eleicoes/arquivo', label: t('nav.elections'), locale }}
           eyebrow={pt ? 'Próximas legislativas' : 'Next parliamentary election'}
           title={firstTitle(seats.first, loc)}
-          meta={<span>{pt ? `Estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}` : `Estimate of ${shortDate(run.as_of)}, with polls up to ${shortDate(run.last_poll)}`}</span>}
+          meta={<span>{pt ? `Estimativa de ${shortDate(run.as_of)}, com sondagens até ${shortDate(run.last_poll)}. Sem eleições marcadas.` : `Model estimate of ${shortDate(run.as_of)}, with polls to ${shortDate(run.last_poll)}. No election called.`}</span>}
         />
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
           <section aria-labelledby="primeiro-titulo" className="max-w-3xl">
@@ -96,9 +96,9 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                   <LeadHistogram h={leadHist} first={seats.first} tie={seats.tie} locale={locale} />
                 </div>
                 <ChartTable
-                  caption={pt ? 'Cenários por vantagem nos votos e quem elege mais deputados' : 'Scenarios by lead in votes and who wins most seats'}
-                  summaryLabel={pt ? 'Ver como tabela' : 'Show as a table'}
-                  columns={[pt ? 'Vantagem, pontos' : 'Lead, points', ...histOutcomes.map(o => (o === 'tie' ? (pt ? 'Empate' : 'Tie') : partyName(o))), pt ? 'Cenários' : 'Scenarios']}
+                  caption={pt ? 'Vantagem nos votos e quem elege mais deputados' : 'Vote lead and who wins the most seats'}
+                  summaryLabel={pt ? 'Ver tabela' : 'View table'}
+                  columns={[pt ? 'Vantagem (pts)' : 'Lead (pts)', ...histOutcomes.map(o => (o === 'tie' ? (pt ? 'Empate' : 'Tie') : partyName(o))), pt ? 'Cenários' : 'Scenarios']}
                   align={['left', ...histOutcomes.map(() => 'right' as const), 'right']}
                   rows={leadHist.bins.map(b => {
                     const n = Object.values(b.counts).reduce((x, y) => x + y, 0);
@@ -117,40 +117,40 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
             )}
           </section>
 
-          <Block kicker={pt ? 'Maioria absoluta, 116 deputados' : 'Absolute majority, 116 seats'} title={majoritiesTitle(majorities, loc)}>
+          <Block kicker={pt ? 'Maioria absoluta (116 deputados)' : 'Absolute majority (116 seats)'} title={majoritiesTitle(majorities, loc)}>
             <table className="mt-3 w-full border-collapse border-t border-ink">
-              <caption className="sr-only">{pt ? 'Hipóteses de cada soma de partidos chegar aos 116 e aos dois terços.' : 'The chance of each group of parties reaching 116 seats and two-thirds.'}</caption>
+              <caption className="sr-only">{pt ? 'Hipóteses de cada soma chegar aos 116 deputados.' : 'Chance of each group reaching 116 seats.'}</caption>
               <tbody>
                 {[...majorities].reverse().map(m => <ProbRow key={m.parties.join('+')} label={label(m.parties)} parties={m.parties} p={m.reach} locale={locale} />)}
               </tbody>
             </table>
-            <p className="mt-4 border-b border-ink pb-1 text-[12.5px] font-semibold text-ink">{pt ? `Dois terços, ${TWO_THIRDS} deputados` : `Two-thirds, ${TWO_THIRDS} seats`}</p>
+            <p className="mt-4 border-b border-ink pb-1 text-[12.5px] font-semibold text-ink">{pt ? `Dois terços (${TWO_THIRDS} deputados)` : `Two-thirds (${TWO_THIRDS} seats)`}</p>
             <table className="w-full border-collapse">
-              <caption className="sr-only">{pt ? 'Hipóteses dos dois terços e de o Chega, sozinho, os travar.' : 'The chance of two-thirds, and of Chega blocking them on its own.'}</caption>
+              <caption className="sr-only">{pt ? 'Hipóteses de dois terços e de o Chega os travar sozinho.' : 'Chance of two-thirds, and of Chega blocking it alone.'}</caption>
               <tbody>
                 <ProbRow label={pt ? 'PS e AD' : 'PS and AD'} parties={['PS', 'AD']} p={twoThirds.centre.reach} locale={locale} />
-                <ProbRow label={pt ? `Chega com ${230 - TWO_THIRDS + 1} ou mais: trava sozinho uma revisão da Constituição` : `Chega with ${230 - TWO_THIRDS + 1} or more: blocks a constitutional revision on its own`} parties={['CH']} p={twoThirds.blocking.reach} locale={locale} />
+                <ProbRow label={pt ? `O Chega elege ${230 - TWO_THIRDS + 1} ou mais deputados e pode travar sozinho uma revisão constitucional` : `Chega wins ${230 - TWO_THIRDS + 1} or more seats and can block a constitutional revision on its own`} parties={['CH']} p={twoThirds.blocking.reach} locale={locale} />
               </tbody>
             </table>
             <Disclosure summary={pt ? 'E com o Chega?' : 'And with Chega?'} className="mt-1">
               <table className="w-full border-collapse">
-                <caption className="sr-only">{pt ? 'Hipóteses das somas com o Chega.' : 'The chances of the sums with Chega.'}</caption>
+                <caption className="sr-only">{pt ? 'Hipóteses das somas com o Chega.' : 'Chances of seat sums with Chega.'}</caption>
                 <tbody>
-                  {otherSums.map(m => <ProbRow key={m.parties.join('+')} label={pt ? `${label(m.parties)}, maioria` : `${label(m.parties)}, majority`} parties={m.parties} p={m.reach} locale={locale} />)}
-                  <ProbRow label={pt ? `${label(['AD', 'IL', 'CH'])}, dois terços` : `${label(['AD', 'IL', 'CH'])}, two-thirds`} parties={['AD', 'IL', 'CH']} p={twoThirds.right.reach} locale={locale} />
+                  {otherSums.map(m => <ProbRow key={m.parties.join('+')} label={pt ? `${label(m.parties)} com maioria` : `${label(m.parties)} with a majority`} parties={m.parties} p={m.reach} locale={locale} />)}
+                  <ProbRow label={pt ? `${label(['AD', 'IL', 'CH'])} com dois terços` : `${label(['AD', 'IL', 'CH'])} with two-thirds`} parties={['AD', 'IL', 'CH']} p={twoThirds.right.reach} locale={locale} />
                 </tbody>
               </table>
             </Disclosure>
           </Block>
 
-          <Block kicker={pt ? 'Emigração, 4 deputados' : 'Emigration, 4 seats'} title={emigrationTitle(leaderChange, patternYears, loc)}>
+          <Block kicker={pt ? 'Emigração (4 deputados)' : 'Emigration (4 seats)'} title={emigrationTitle(leaderChange, patternYears, loc)}>
             <table className="mt-3 w-full border-collapse border-t border-ink text-[14.5px]">
               <caption className="sr-only">{firstB
-                ? (pt ? 'Hipóteses de os dois partidos mais vezes à frente ficarem em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of the two parties most often ahead coming first, depending on how the emigration seats are shared out.')
-                : (pt ? 'Hipóteses de o partido mais vezes à frente ficar em primeiro, conforme a forma como se repartem os deputados da emigração.' : 'The chances of the party most often ahead coming first, depending on how the emigration seats are shared out.')}</caption>
+                ? (pt ? 'Hipóteses de os dois partidos mais vezes à frente ficarem em primeiro, conforme a repartição da emigração.' : 'Chances of the top two parties finishing first, by how emigration seats are shared out.')
+                : (pt ? 'Hipóteses de o partido mais vezes à frente ficar em primeiro, conforme a repartição da emigração.' : 'Chances of the leading party finishing first, by how emigration seats are shared out.')}</caption>
               <thead>
                 <tr className="border-b border-grid text-[12.5px] text-graphite">
-                  <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Se os 4 deputados se repartirem como em' : 'If the 4 seats are shared out as in'}</th>
+                  <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Repartição como em' : 'Shared out as in'}</th>
                   {[firstA, firstB].filter(Boolean).map((party, i) => (
                     <th key={party} scope="col" className={`${i ? 'pl-3 ' : ''}text-right font-normal`}>{pt ? `${partyName(party)} em 1.º` : `${partyName(party)} first`}</th>
                   ))}
@@ -167,11 +167,11 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-[14px] leading-5 text-graphite">{pt ? `As contas da página usam ${patternYears.join(' e ')}, as eleições mais recentes.` : `The page’s figures use ${patternYears.join(' and ')}, the most recent elections.`}</p>
+            <p className="mt-2 text-[14px] leading-5 text-graphite">{pt ? `A estimativa usa ${patternYears.join(' e ')}, as eleições mais recentes.` : `The estimate uses ${patternYears.join(' and ')}, the most recent elections.`}</p>
           </Block>
 
-          <Block kicker={pt ? 'Votos e deputados' : 'Votes and seats'} title={pt ? `IL, Livre, CDU, BE e PAN elegeriam ${smallSeats} deputados; se os lugares fossem proporcionais aos votos, seriam ${proportional}` : `IL, Livre, CDU, BE and PAN would win ${smallSeats} seats; in proportion to their votes, they would have ${proportional}`}>
-            <p className="mt-2 text-[15.5px] leading-6 text-ink">{pt ? `Os cinco somam ${dec(smallVotes)}% dos votos dos oito maiores partidos.` : `Together they have ${dec(smallVotes)}% of the votes of the eight largest parties.`}</p>
+          <Block kicker={pt ? 'Votos e deputados' : 'Votes and seats'} title={pt ? `IL, Livre, CDU, BE e PAN elegeriam ${smallSeats} deputados, mas seriam ${proportional} em proporção aos votos` : `IL, Livre, CDU, BE and PAN would win ${smallSeats} seats, against ${proportional} in proportion to their votes`}>
+            <p className="mt-2 text-[15.5px] leading-6 text-ink">{pt ? `Os cinco somam ${dec(smallVotes)}% dos votos entre os oito maiores partidos.` : `Together they hold ${dec(smallVotes)}% of the vote among the eight largest parties.`}</p>
             <NowcastSource {...source} note={emigrationNote} />
           </Block>
 
@@ -179,12 +179,9 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
               so the reader does not expect today's seats when the page opens. */}
           <section className="max-w-2xl border-t border-rule pt-3">
             <TextLink href="/eleicoes/simulador" locale={locale} className="text-[15.5px]">
-              {pt ? 'Muda os votos e vê os deputados que dariam' : 'Change the votes and see the seats they would give'}
+              {pt ? 'Simular deputados a partir dos votos de 2025' : 'Simulate seats from the 2025 vote'}
               <span aria-hidden="true">&nbsp;→</span>
             </TextLink>
-            <p className="text-[14px] leading-5 text-graphite">
-              {pt ? 'O simulador de mandatos parte do resultado oficial de 2025, não desta estimativa.' : 'The seat simulator starts from the official 2025 result, not from this estimate.'}
-            </p>
           </section>
         </div>
       </main>

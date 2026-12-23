@@ -58,8 +58,8 @@ export function CheckScale({ checks, locale, max = 100 }: { checks: Check[]; loc
   return (
     <div>
       <p className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-graphite">
-        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-2.5 w-2.5 border-2 border-ink bg-paper" />{pt ? 'o que foi dito antes' : 'what was said before'}</span>
-        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-2.5 w-2.5 bg-ink" />{pt ? 'o que aconteceu' : 'what happened'}</span>
+        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-2.5 w-2.5 border-2 border-ink bg-paper" />{pt ? 'previsto' : 'forecast'}</span>
+        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-2.5 w-2.5 bg-ink" />{pt ? 'real' : 'actual'}</span>
       </p>
       <dl className="border-t border-ink">
         {checks.map((c, i) => (
@@ -76,8 +76,8 @@ export function CheckScale({ checks, locale, max = 100 }: { checks: Check[]; loc
                 <i className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 bg-ink" style={{ left: at(c.happened) }} />
               </span>
               <span className="flex flex-wrap gap-x-5 text-[14px] leading-5 text-ink tnum">
-                <span>{pt ? 'dito: ' : 'said: '}<b className="font-semibold">{c.saidText}</b></span>
-                <span>{pt ? 'aconteceu: ' : 'happened: '}<b className="font-semibold">{c.happenedText}</b></span>
+                <span>{pt ? 'previsto: ' : 'forecast: '}<b className="font-semibold">{c.saidText}</b></span>
+                <span>{pt ? 'real: ' : 'actual: '}<b className="font-semibold">{c.happenedText}</b></span>
               </span>
             </dd>
           </div>
