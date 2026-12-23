@@ -85,7 +85,7 @@ export default async function TagPage({ params }: TagPageProps) {
         <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-12"><div className="max-w-4xl">
           <ul className="border-t border-ink">
             {group.articles.map(article => (
-              <ArticleRow key={article.slug} article={article} locale={locale} />
+              <ArticleRow key={article.slug} article={article} locale={locale} titleAs="h2" />
             ))}
           </ul>
 

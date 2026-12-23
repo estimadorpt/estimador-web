@@ -125,7 +125,7 @@ const copy = {
     controls: 'Controlos do mapa',
   },
   en: {
-    map: 'Parish map',
+    map: 'Interactive parish map',
     loading: 'Loading map…',
     loadingLevel: 'Loading…',
     failed: 'The map did not load. Use the list below.',
