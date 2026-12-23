@@ -19,7 +19,7 @@ O modelo cruzava as sondagens com resultados de legislativas anteriores para seg
 Somar as três curvas separava mudanças duradouras das oscilações de poucos dias sem apagar os movimentos da campanha. As curvas corriam na escala logit (log-odds) e passavam depois a percentagens que somam 100% através de uma transformação softmax.
 
 <details>
-<summary>**Processos gaussianos, nota técnica**</summary>
+<summary>**Nota técnica sobre processos gaussianos**</summary>
 
 Um processo gaussiano coloca uma distribuição a priori sobre curvas inteiras e deixa os dados moldarem a tendência, sem fixar parâmetros rígidos. Para tornar a conta viável, usámos a aproximação **HSGP** (processo gaussiano em espaço de Hilbert), que decompõe cada curva numa série de funções de base, com um custo computacional muito menor e sem perda relevante de precisão.
 
@@ -53,7 +53,7 @@ Como os deputados se elegem círculo a círculo, o modelo somava uma **diferenç
 As sondagens entravam no modelo através de uma distribuição **Dirichlet-Multinomial**, própria para percentagens que somam 100%.
 
 <details>
-<summary>**Dirichlet-Multinomial, nota técnica**</summary>
+<summary>**Nota técnica sobre a distribuição Dirichlet-Multinomial**</summary>
 
 A distribuição usa dois parâmetros, `n` (a dimensão da amostra da sondagem) e `α` (um vetor de concentração proporcional às percentagens esperadas de cada partido). Combina o erro de amostragem, que depende de `n`, com uma dispersão adicional controlada pela concentração, aceitando que as sondagens variam mais do que amostras aleatórias simples.
 
@@ -76,7 +76,7 @@ Sobre essas 9 000 simulações, a página da previsão calcula quatro leituras 
 - **Partido com mais mandatos.** A percentagem de simulações em que cada partido fica com mais deputados do que qualquer outro.
 - **Maiorias de 116 mandatos.** A frequência com que somam pelo menos 116 deputados dois blocos, AD + IL e PS + L + CDU + BE, tratados apenas como somas aritméticas, sem presumir acordos de governo. Mostra também em quantas simulações nenhum dos dois chega aos 116 (mais de 99% na previsão arquivada) e, pelo mesmo critério aritmético e pela mesma regra de arredondamento, a soma AD + CH (116 ou mais em mais de 99% das simulações, com mediana de 138).
 - **Mandatos por partido.** A média das simulações acompanhada pelos intervalos de credibilidade de 50% (P25–P75) e de 80% (P10–P90).
-- **Mandatos em disputa por distrito.** Medidos pelo **ENSC** (número efetivo de mudanças de mandato). Para cada partido, conta-se em que fração das simulações foge ao seu número mais frequente de deputados nesse distrito e soma-se esse valor por todos os partidos. Um ENSC de 0 significa que todas as simulações dão o mesmo resultado; acima de 0,8, o limiar escolhido, pelo menos um mandato muda de mãos com frequência e o distrito entra na lista «em disputa». Nos cartões, o +1 e o −1 comparam cada partido com o seu valor mais frequente e incluem também oscilações de dois ou mais mandatos, pelo que ganhos e perdas num distrito não têm de se anular. Só entram partidos com mais de 5% de probabilidade de ganhar ou perder um mandato. Abaixo do limiar ainda pode haver disputa frequente, razão pela qual os distritos com ENSC entre 0,4 e 0,8 aparecem nomeados à parte.
+- **Mandatos em disputa por distrito.** Medidos pelo **ENSC** (número efetivo de mudanças de mandato). Para cada partido, conta-se em que fração das simulações foge ao seu número mais frequente de deputados nesse distrito e soma-se esse valor por todos os partidos. Um ENSC de 0 significa que todas as simulações dão o mesmo resultado; acima de 0,8, o limiar escolhido, pelo menos um mandato muda de mãos com frequência e o distrito entra na lista «em disputa». Nos cartões, o +1 e o −1 comparam cada partido com o seu valor mais frequente e incluem também oscilações de dois ou mais mandatos. Os ganhos e as perdas num distrito não têm de se anular. Só entram partidos com mais de 5% de probabilidade de ganhar ou perder um mandato. Abaixo do limiar ainda pode haver disputa frequente, razão pela qual os distritos com ENSC entre 0,4 e 0,8 aparecem nomeados à parte.
 
 ### O último mandato de cada círculo
 
@@ -113,7 +113,7 @@ Uma eleição presidencial pedia outro desenho. Os candidatos são nomes própri
 Por isso, o apoio a cada candidato seguia um **passeio aleatório** diário na escala logit, onde o valor de cada dia parte do dia anterior somado a uma pequena variação.
 
 <details>
-<summary>**Passeio aleatório, nota técnica**</summary>
+<summary>**Nota técnica sobre o passeio aleatório**</summary>
 
 A evolução diária obedecia a
 ```

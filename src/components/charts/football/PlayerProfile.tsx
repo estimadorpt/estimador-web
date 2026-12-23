@@ -263,7 +263,7 @@ export function PlayerProfile({
         ? `Cada remate à baliza que ${player.player} enfrentou tem um xGOT, a probabilidade de dar golo consoante a colocação. A soma do xGOT menos os golos sofridos mede o que evitou; valores positivos ficam acima do esperado.`
         : `Every shot on target ${player.player} faced has an xGOT, the probability of a goal given its placement. Total xGOT minus goals conceded gives what he prevented; positive values are above expectation.`,
       caveat: pt
-        ? "Numa época há poucas centenas de remates, pelo que o modelo aproxima cada guarda-redes da média. Quando o intervalo atravessa o zero, não dá para dizer se está acima ou abaixo dela."
+        ? "Numa época há poucas centenas de remates. Por isso, o modelo aproxima cada guarda-redes da média. Quando o intervalo atravessa o zero, não dá para dizer se está acima ou abaixo dela."
         : "A season brings a few hundred shots, so the model pulls each keeper towards the average. When the interval crosses zero, there is no telling whether he is above or below it.",
     },
     def: {
@@ -372,7 +372,7 @@ export function PlayerProfile({
           )}, ${size} than the change itself. It cannot be told from zero, and a high-scoring season is usually normal variation.`;
     },
     nullSingle: pt
-      ? "O jogador só tem uma época nos dados, pelo que não há evolução a medir."
+      ? "O jogador só tem uma época nos dados. Não há evolução a medir."
       : "This player has only one season in the data, so there is no change to measure.",
     season: pt ? "Época" : "Season",
     club: pt ? "Clube" : "Club",
@@ -395,10 +395,10 @@ export function PlayerProfile({
       : "No finishing metric",
     suppressedBody: isKeeper
       ? pt
-        ? "A lista de finalização mede golos por 90 minutos acima de um substituto e colocaria todos os guarda-redes no mínimo da escala, pelo que não aparece aqui."
+        ? "A lista de finalização mede golos por 90 minutos acima de um substituto e colocaria todos os guarda-redes no mínimo da escala. Por isso, não aparece aqui."
         : "The finishing list measures goals per 90 minutes above replacement and would place every goalkeeper at the bottom of the scale, so it is left out."
       : pt
-        ? "A lista de finalização mede golos por 90 minutos acima de um substituto e coloca os defesas no fundo da escala pela posição, pelo que não aparece aqui."
+        ? "A lista de finalização mede golos por 90 minutos acima de um substituto e coloca os defesas no fundo da escala pela posição. Por isso, não aparece aqui."
         : "The finishing list measures goals per 90 minutes above replacement and places defenders at the bottom of the scale by position, so it is left out.",
     suppressedNoMetric: isKeeper
       ? pt
@@ -418,7 +418,7 @@ export function PlayerProfile({
           ? `Intervalo de credibilidade de ${nf(pr.meta.intervalPct, 0)}%`
           : `${nf(pr.meta.intervalPct, 0)}% credible interval`,
     posNoInterval: pt
-      ? "Este valor não tem intervalo de credibilidade, pelo que a sua precisão é desconhecida."
+      ? "Este valor não tem intervalo de credibilidade. A sua precisão é desconhecida."
       : "This value has no credible interval, so its precision is unknown.",
     posRank: (r: number, n: number) =>
       pt ? `#${r} de ${int(n)} publicados` : `#${r} of ${int(n)} published`,
@@ -443,7 +443,7 @@ export function PlayerProfile({
           firstSeason ? ` since ${firstSeason}` : ""
         }, with a ${int(
           data.generated_from.min_minutes ?? 600,
-        )}-minute minimum to qualify. Club shows the ${data.season} squad; the season-by-season table shows where he played each season.${
+        )}-minute minimum to qualify. The club shown is his ${data.season} club. The season-by-season table shows where he played in each season.${
           cutoffSentence ? ` ${cutoffSentence}` : ""
         }`,
   };

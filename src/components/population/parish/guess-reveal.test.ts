@@ -29,9 +29,9 @@ describe('the guess-first reveal', () => {
   });
 
   it('says how close the guess came as a word with its band, never as a computed number', () => {
-    expect(distanceSentence(38, 39.4, 'pt')).toBe('O teu palpite (38) ficou a 3 pontos ou menos.');
-    expect(distanceSentence(30, 39.4, 'pt')).toBe('O teu palpite (30) ficou perto, abaixo, a 10 pontos ou menos.');
-    expect(distanceSentence(50, 39.4, 'pt')).toBe('O teu palpite (50) ficou longe, mais de 10 pontos acima.');
+    expect(distanceSentence(38, 39.4, 'pt')).toBe('O teu palpite (38) ficou a 3 pontos ou menos do valor.');
+    expect(distanceSentence(30, 39.4, 'pt')).toBe('O teu palpite (30) ficou perto, até 10 pontos abaixo do valor.');
+    expect(distanceSentence(50, 39.4, 'pt')).toBe('O teu palpite (50) ficou longe, mais de 10 pontos acima do valor.');
     expect(distanceSentence(30, 39.4, 'en')).toBe('Your guess (30) was close, within 10 points below.');
     // No sentence prints the distance itself (handoff §3).
     for (const g of [0, 12, 38, 50, 77, 100]) {

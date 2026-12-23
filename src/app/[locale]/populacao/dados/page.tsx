@@ -298,11 +298,11 @@ sha256sum checksums.sha256`;
                   ? `${formatCount(release.counts.parishes_published, locale)} freguesias publicadas, incluindo as mais pequenas. O ficheiro de qualidade indica a dimensão e o erro de cada uma.`
                   : `${formatCount(release.counts.parishes_published, locale)} published parishes, including the smallest. The quality file gives each parish’s size band and error.`],
                 [pt ? 'Códigos' : 'Codes', pt
-                  ? 'Códigos DICOFRE de 6 caracteres (CAOP 2021, Censos 2021). Oito códigos de Barcelos têm letras (0302FA a 0302FH), pelo que a coluna deve ser lida como texto. Junta tabelas pelo código municipio e nunca pelo nome, pois os nomes do pacote seguem o INE (como «Calheta (R.A.M.)» e «Lagoa (R.A.A.)») e diferem dos do site (CAOP 2021), onde há dois concelhos chamados Lagoa.'
-                  : '6-character DICOFRE codes (CAOP 2021, 2021 Census). Eight Barcelos codes contain letters (0302FA to 0302FH), so read the column as text. Join tables on municipio, never on the name, because the package names follow INE’s 2021 Census geography (such as “Calheta (R.A.M.)” and “Lagoa (R.A.A.)”) and differ from the site’s CAOP 2021 names, where two municipalities are called Lagoa.'],
+                  ? 'Códigos DICOFRE de 6 caracteres (CAOP 2021, Censos 2021). Oito códigos de Barcelos têm letras (0302FA a 0302FH). Lê a coluna como texto. Junta tabelas pelo código municipio e nunca pelo nome, pois os nomes do pacote seguem o INE (como «Calheta (R.A.M.)» e «Lagoa (R.A.A.)») e diferem dos do site (CAOP 2021), onde há dois concelhos chamados Lagoa.'
+                  : '6-character DICOFRE codes (CAOP 2021, 2021 Census). Eight Barcelos codes contain letters (0302FA to 0302FH). Read the column as text. Join tables on municipio, never on the name, because the package names follow INE’s 2021 Census geography (such as “Calheta (R.A.M.)” and “Lagoa (R.A.A.)”) and differ from the site’s CAOP 2021 names, where two municipalities are called Lagoa.'],
                 [pt ? 'Depois de 2025' : 'After 2025', pt
-                  ? 'Com as autárquicas de outubro de 2025 (Lei n.º 25-A/2025), 135 uniões de freguesias foram desagregadas em 302 freguesias. Esta versão usa as freguesias de 2021, pelo que precisas de uma tabela de correspondência para cruzar dados posteriores (autárquicas de 2025, CAOP 2024 ou 2025).'
-                  : 'At the October 2025 local elections (Law 25-A/2025), 135 parish unions were split into 302 parishes. Because this release uses the 2021 parishes, you need a correspondence table to join later data (2025 local election results, CAOP 2024 or 2025).'],
+                  ? 'Com as autárquicas de outubro de 2025 (Lei n.º 25-A/2025), 135 uniões de freguesias foram desagregadas em 302 freguesias. Esta versão usa as freguesias de 2021. Precisas de uma tabela de correspondência para cruzar dados posteriores (autárquicas de 2025, CAOP 2024 ou 2025).'
+                  : 'At the October 2025 local elections (Law 25-A/2025), 135 parish unions were split into 302 parishes. This release uses the 2021 parishes. You need a correspondence table to join later data (2025 local election results, CAOP 2024 or 2025).'],
                 [pt ? 'Regiões' : 'Regions', pt
                   ? 'A coluna nuts2 indica a região NUTS II (2013) da freguesia. Até à versão 1.0.2 era um agrupamento por distrito, corrigido na 1.0.3 (ver erratas).'
                   : 'The nuts2 column holds the parish’s NUTS II (2013) region. Up to release 1.0.2 it was a district grouping, fixed in 1.0.3 (see the errata).'],
@@ -397,8 +397,8 @@ sha256sum checksums.sha256`;
               <h3 className="mt-8 text-[19px] leading-6 text-ink">{pt ? 'Colunas do ficheiro de qualidade' : 'Columns of the quality file'}</h3>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-graphite">
                 {pt
-                  ? <>No ficheiro <code className="font-mono text-[13px]">quality.csv</code>, a origem de cada coluna é INE (contagem publicada), gerado (população gerada), avaliação (comparação com o INE), geográfico ou versão (metadados da execução).</>
-                  : <>In <code className="font-mono text-[13px]">quality.csv</code>, each column comes from INE (published count), generated (generated population), evaluation (comparison with INE), geographic or release (run metadata).</>}
+                  ? <>A coluna «Origem» de <code className="font-mono text-[13px]">quality.csv</code> indica de onde vem cada campo. «INE» marca contagens oficiais e «Gerado» marca valores da população sintética. «Avaliação» compara os dois. «Geográfico» identifica códigos e nomes de lugares e «Versão» reúne metadados da execução.</>
+                  : <>The “Source” column of <code className="font-mono text-[13px]">quality.csv</code> shows where each field comes from. “INE” marks official counts and “Generated” marks values from the synthetic population. “Evaluation” compares the two. “Geographic” covers place codes and names, and “Release” holds run metadata.</>}
               </p>
               {/* Phones: one stacked entry per column, so the meaning is not clipped behind a sideways scroll. */}
               <dl className="mt-4 divide-y divide-grid border-y border-ink sm:hidden">

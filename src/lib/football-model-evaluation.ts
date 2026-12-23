@@ -330,12 +330,12 @@ export function titleCalibrationParagraphs(locale: string): string[] {
   const assessed = formatLongDate(c.assessedOn, locale);
   return pt
     ? [
-        `Entre ${c.firstSeason} e ${c.lastSeason}, avaliámos ${c.cells} momentos (em ${c.cellsSeasons} épocas) em que um clube liderava com ${c.leadPoints} ou mais pontos de vantagem. Ficam de fora dois casos da primeira jornada, causados por um erro nos dados em que a mesma equipa aparece duas vezes na ronda. Nos restantes ${c.cellsClean}, o modelo atribuía em média ${pct(c.modelMeanClean)} ao líder, que acabou campeão em ${pct(c.leadersWonClean)}; com os dois casos errados, os números seriam ${pct(c.modelMean)} e ${pct(c.leadersWon)}.`,
-        `A amostra é pequena e repete épocas e líderes, pelo que não sabemos o tamanho exato do desvio nem como corrigi-lo: nenhuma variante alternativa passou nos testes e o modelo publicado manteve-se. Variantes que os testes não distinguem do atual dariam ao Porto entre ${pct(c.livePortoAltLow)} e ${pct(c.livePortoAltHigh)} na jornada 7 de 2026-27, em vez de ${pct(c.livePorto)}. Não fizemos esta verificação para a despromoção (avaliação interna de ${assessed}).`,
+        `Entre ${c.firstSeason} e ${c.lastSeason}, avaliámos ${c.cells} momentos (em ${c.cellsSeasons} épocas) em que um clube liderava com ${c.leadPoints} ou mais pontos de vantagem. Ficam de fora dois casos da primeira jornada, causados por um erro nos dados em que a mesma equipa aparece duas vezes na ronda. Nos restantes ${c.cellsClean}, o modelo atribuía em média ${pct(c.modelMeanClean)} ao líder, que acabou campeão em ${pct(c.leadersWonClean)} dos casos. Com os dois casos errados, os números seriam ${pct(c.modelMean)} e ${pct(c.leadersWon)}.`,
+        `A amostra é pequena e repete épocas e líderes. Não sabemos o tamanho exato do desvio nem como corrigi-lo. Nenhuma variante alternativa passou nos testes e o modelo publicado manteve-se. Variantes que os testes não distinguem do atual dariam ao Porto entre ${pct(c.livePortoAltLow)} e ${pct(c.livePortoAltHigh)} na jornada 7 de 2026-27, em vez de ${pct(c.livePorto)}. Não fizemos esta verificação para a despromoção (avaliação interna de ${assessed}).`,
       ]
     : [
-        `Between ${c.firstSeason} and ${c.lastSeason}, we checked ${c.cells} moments (across ${c.cellsSeasons} seasons) when a club led by ${c.leadPoints} or more points. Two matchday-one cases are excluded because of a data error that listed the same team twice in the round. In the other ${c.cellsClean}, the model gave the leader ${pct(c.modelMeanClean)} on average and the leader won the title ${pct(c.leadersWonClean)} of the time; including the two faulty cases, those figures are ${pct(c.modelMean)} and ${pct(c.leadersWon)}.`,
-        `The sample is small and counts the same seasons and leaders several times, so we do not know the exact size of the bias or how to fix it: no alternative passed our checks and the published model stayed unchanged. Variants the checks cannot tell apart from the current one would have given Porto ${pct(c.livePortoAltLow)} to ${pct(c.livePortoAltHigh)} after matchday 7 of 2026-27, instead of ${pct(c.livePorto)}. We have not run this check on relegation chances (internal assessment of ${assessed}).`,
+        `Between ${c.firstSeason} and ${c.lastSeason}, we checked ${c.cells} moments (across ${c.cellsSeasons} seasons) when a club led by ${c.leadPoints} or more points. Two matchday-one cases are excluded because of a data error that listed the same team twice in the round. In the other ${c.cellsClean}, the model gave the leader ${pct(c.modelMeanClean)} on average and the leader won the title ${pct(c.leadersWonClean)} of the time. Including the two faulty cases, those figures are ${pct(c.modelMean)} and ${pct(c.leadersWon)}.`,
+        `The sample is small and counts the same seasons and leaders several times. We do not know the exact size of the bias or how to fix it. No alternative passed our checks and the published model stayed unchanged. Variants the checks cannot tell apart from the current one would have given Porto ${pct(c.livePortoAltLow)} to ${pct(c.livePortoAltHigh)} after matchday 7 of 2026-27, instead of ${pct(c.livePorto)}. We have not run this check on relegation chances (internal assessment of ${assessed}).`,
       ];
 }
 
@@ -373,8 +373,8 @@ export function disagreementSentence(s: DisagreementSummary, nMatches: number, l
     : `On that subset the gap is ${sig(s.delta, 4)}, with a standard error of ${num(s.se, 4)} (t = ${tStat(t, locale)}):`;
   const verdict = verdictShort(block, locale);
   const scope = p
-    ? `São apenas ${formatInteger(s.n_disagree, locale)} jogos, pelo que a referência principal é a amostra completa acima.`
-    : `That is only ${formatInteger(s.n_disagree, locale)} matches, so the full sample above remains the main result.`;
+    ? `São apenas ${formatInteger(s.n_disagree, locale)} jogos. A referência principal continua a ser a amostra completa acima.`
+    : `That is only ${formatInteger(s.n_disagree, locale)} matches. The full sample above remains the main result.`;
   return `${opening} ${gap} ${verdict}. ${scope}`;
 }
 

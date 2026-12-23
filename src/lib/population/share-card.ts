@@ -140,8 +140,11 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
     const cell = headlineCell(response, recipes[candidate.recipe], candidate.cell);
     if (!cell) continue;
     const fallback = response.decision === 'fallback';
-    const scope = fallback ? (locale === 'pt' ? ` (${fallbackName}, concelho)` : ` (${fallbackName} municipality)`) : '';
-    const label = `${candidate.label[locale]}${scope}`;
+    const base = candidate.label[locale];
+    const scope = locale === 'pt' ? `${fallbackName}, concelho` : `${fallbackName} municipality`;
+    const label = fallback
+      ? (base.endsWith(')') ? `${base.slice(0, -1)}; ${scope})` : `${base} (${scope})`)
+      : base;
     const value = formatDisplay(cell.display, locale);
     facts.push({ label, value, text: `${label}, ${value}`, fallback });
   }

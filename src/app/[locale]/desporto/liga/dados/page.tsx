@@ -300,8 +300,8 @@ const FILE_DOCS: { match: RegExp; label: string; doc: Doc; thirdParty?: Doc }[] 
     match: /^review\.json$/,
     label: "review.json",
     doc: {
-      pt: "Revisão de uma época terminada: classificação final, xPts por equipa, diferença entre pontos e xPts (luck) e evolução das probabilidades de título e despromoção. Em 2025-26, as previsões das jornadas 4 a 22 foram reconstituídas depois, a 4 de março de 2026, o que se vê no timestamp de cada mdNN.json.",
-      en: "Review of a finished season: final table, per-team xPts, the gap between points and xPts (luck) and how title and relegation probabilities moved through the year. In 2025-26, forecasts for matchdays 4 to 22 were reconstructed afterwards, on 4 March 2026, as each mdNN.json’s timestamp shows.",
+      pt: "Revisão de uma época terminada: classificação final, xPts por equipa, diferença entre pontos e xPts (luck) e evolução das probabilidades de título e despromoção. Em 2025-26, as previsões das jornadas 4 a 22 foram reconstituídas depois, a 4 de março de 2026. Essa data aparece no campo timestamp de cada mdNN.json.",
+      en: "Review of a finished season: final table, per-team xPts, the gap between points and xPts (luck) and how title and relegation probabilities moved through the year. In 2025-26, forecasts for matchdays 4 to 22 were reconstructed afterwards, on 4 March 2026. That date appears in each mdNN.json’s timestamp.",
     },
     thirdParty: {
       pt: "classificação final (SofaScore) e o xG por trás dos xPts (FotMob).",
@@ -363,8 +363,8 @@ const MD_FIELDS: { name: string; doc: Doc }[] = [
   {
     name: "season, matchday, model, n_sims, timestamp",
     doc: {
-      pt: "Metadados do ficheiro: época, jornada, modelo, número de simulações e data da última geração (UTC, ISO 8601). Um mdNN.json é regenerado no mesmo endereço enquanto a jornada decorre, à medida que entram resultados, pelo que timestamp marca a última regeneração e não a primeira publicação. Em 2026-27, model é joint_sot (o modelo anterior) na pré-época (md00) e bivcross (o modelo atual, Poisson bivariado com remates à baliza) a partir da jornada 1; toda a época 2025-26 usa joint_sot.",
-      en: "File metadata: season, matchday, model, simulation count and time of last generation (UTC, ISO 8601). An mdNN.json is regenerated at the same address while its round is under way as results come in, so timestamp is the last regeneration rather than the first publication. In 2026-27, model is joint_sot (the previous model) in pre-season (md00) and bivcross (the current model, bivariate Poisson with shots on target) from matchday 1 onward; all of 2025-26 uses joint_sot.",
+      pt: "Metadados do ficheiro: época, jornada, modelo, número de simulações e data da última geração (UTC, ISO 8601). Um mdNN.json é regenerado no mesmo endereço à medida que entram os resultados da jornada. O campo timestamp marca a última regeneração, não a primeira publicação. Em 2026-27, model é joint_sot (o modelo anterior) na pré-época (md00) e bivcross (o modelo atual, Poisson bivariado com remates à baliza) a partir da jornada 1; toda a época 2025-26 usa joint_sot.",
+      en: "File metadata: season, matchday, model, simulation count and time of last generation (UTC, ISO 8601). An mdNN.json is regenerated at the same address as the round’s results come in. Its timestamp marks the last regeneration, not the first publication. In 2026-27, model is joint_sot (the previous model) in pre-season (md00) and bivcross (the current model, bivariate Poisson with shots on target) from matchday 1 onward; all of 2025-26 uses joint_sot.",
     },
   },
 ];

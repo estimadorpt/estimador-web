@@ -33,13 +33,11 @@ const copy = {
     caveatsTitle: "O que falta a este modelo",
     // The page's own words for what the data file lists under `caveats`.
     caveats: [
-      "Este modelo é mais leve do que o da Primeira Liga. Só usa golos: não há remates à baliza, não há xG e não há valores de mercado dos plantéis, porque para a Liga 2 esses dados não existem na nossa base.",
-      "Sem xG não há pontos esperados nem índice de sorte, as duas colunas que na Primeira separam mérito de resultado.",
-      "O ajuste junta as últimas épocas com o mesmo peso, sem decaimento temporal. Um clube que mudou muito de plantel fica com a média dos seus anos recentes, não com a forma atual.",
-      "As equipas B (Benfica B, FC Porto B, Sporting CP B) jogam mas não podem subir. A probabilidade de subida delas aparece como «—»; a passagem da vaga ao clube seguinte não está simulada, por isso as subidas dos restantes estão ligeiramente subestimadas.",
-      "Clubes acabados de subir da Liga 3 chegam sem histórico nesta base. O modelo hierárquico dá-lhes a média da liga como ponto de partida, o que é prudente mas pouco informativo.",
-      "Os golos das duas equipas são tratados como independentes (Poisson simples), sem correção de Dixon-Coles para empates nem componente partilhada.",
-      "A época 2025-26 já terminou. As probabilidades mostradas foram recalculadas com ajustes que só viram os jogos disputados até cada jornada de referência, nenhum resultado posterior entrou no ajuste, mas são um exercício retrospetivo, não uma previsão publicada na altura.",
+      "Sem dados de xG, não há pontos esperados nesta página.",
+      "O modelo junta as épocas recentes com o mesmo peso. Um clube que mudou muito de plantel fica próximo da média dos seus anos anteriores.",
+      "As equipas B (Benfica B, FC Porto B e Sporting B) jogam mas não podem subir, e a sua probabilidade de subida aparece como «—». A passagem da vaga ao clube seguinte não está simulada. Por isso, as probabilidades de subida dos outros clubes ficam ligeiramente abaixo do real.",
+      "Os clubes recém-subidos da Liga 3 chegam sem histórico na Liga 2. O modelo começa por dar-lhes a média da liga.",
+      "As probabilidades por jornada foram recalculadas depois do fim da época, com ajustes que só viram os jogos disputados até cada jornada. Não foram publicadas na altura.",
     ],
     checkpointTitle: "Previsões do modelo por jornada",
     matchdayLabel: (md: number) => `Jornada ${md}`,
@@ -63,13 +61,11 @@ const copy = {
     caveatsTitle: "What this model leaves out",
     // The page's own words for what the data file lists under `caveats`.
     caveats: [
-      "This is a lighter model than the Primeira Liga one. It uses goals only: no shots on target, no xG and no squad market values, because we do not hold that data for Liga 2.",
-      "Without xG there are no expected points and no luck index, the two columns that separate merit from result in the Primeira pages.",
-      "The fit pools recent seasons with equal weight and no time decay. A club that changed squad heavily gets the average of its recent years rather than its current form.",
-      "B teams (Benfica B, FC Porto B, Sporting CP B) play but cannot be promoted. Their promotion probability is shown as “—”; the slot passing to the next eligible club is not simulated, so everyone else's promotion odds are slightly understated.",
-      "Clubs just promoted from Liga 3 arrive with no history in this dataset. The hierarchical prior starts them at the league average, which is prudent but uninformative.",
-      "Both teams' goals are treated as independent (plain Poisson), with no Dixon-Coles low-score correction and no shared component.",
-      "The 2025-26 season is over. The probabilities shown come from refits that saw only matches played up to each checkpoint, no later result entered the fit, but they are a retrospective exercise, not a forecast published at the time.",
+      "Without xG data, there are no expected points on this page.",
+      "The model pools recent seasons with equal weight. A club that changed much of its squad stays close to its average over recent years.",
+      "B teams (Benfica B, FC Porto B and Sporting B) play but cannot be promoted, so their promotion chance is shown as “—”. Passing the promotion place to the next club is not simulated. The other clubs’ promotion chances are slightly understated as a result.",
+      "Clubs newly promoted from Liga 3 arrive with no history in Liga 2. The model starts them at the league average.",
+      "The probabilities by matchday were recalculated after the season ended, from refits that saw only the matches played up to each matchday. They were not published at the time.",
     ],
     checkpointTitle: "Model forecasts by matchday",
     matchdayLabel: (md: number) => `Matchday ${md}`,
@@ -212,10 +208,11 @@ export default async function Liga2Page({
                     {champion.points} pontos.{" "}
                     {missedOnGd ? (
                       <>
-                        A segunda vaga decidiu-se na diferença de golos: o{" "}
+                        A segunda vaga decidiu-se na diferença de golos. O{" "}
                         {liga2DisplayName(runnerUp.team)} e o{" "}
                         {liga2DisplayName(third.team)} acabaram ambos com{" "}
-                        {runnerUp.points} pontos, e subiu quem tinha{" "}
+                        {runnerUp.points} pontos, e o{" "}
+                        {liga2DisplayName(runnerUp.team)} subiu com{" "}
                         {formatSigned(runnerUp.gd, locale, 0)} contra{" "}
                         {formatSigned(third.gd, locale, 0)}.
                       </>
@@ -434,23 +431,21 @@ export default async function Liga2Page({
           <p className="text-sm text-stone-500 leading-relaxed max-w-3xl">
             {pt ? (
               <>
-                Modelo Poisson hierárquico (Baio &amp; Blangiardo, 2010) com
-                ataque e defesa por clube, vantagem caseira comum e restrição de
-                soma zero, ajustado por MCMC. A subida corresponde aos dois
-                primeiros lugares e a descida aos dois últimos. As equipas B
-                jogam mas não podem subir, e a passagem da vaga ao clube
-                seguinte não está simulada.{" "}
+                Modelo Poisson hierárquico (Baio &amp; Blangiardo, 2010), com
+                golos independentes, ataque e defesa por clube, vantagem caseira
+                comum e restrição de soma zero, ajustado por MCMC. A subida
+                corresponde aos dois primeiros lugares e a descida aos dois
+                últimos.{" "}
                 {review &&
                   `Diagnóstico do ajuste da época: r̂ máximo ${review.strengths_convergence.max_rhat}, ESS mínimo ${formatInteger(review.strengths_convergence.min_ess_bulk, locale)}.`}
               </>
             ) : (
               <>
                 Hierarchical Poisson model (Baio &amp; Blangiardo, 2010) with
-                per-club attack and defence, a shared home advantage and a
-                sum-to-zero constraint, fitted by MCMC. Promotion is defined as
-                finishing in the top two and relegation as the bottom two.
-                Reserve sides play but cannot go up, and the slot passing to the
-                next eligible club is not simulated.{" "}
+                independent goals, per-club attack and defence, a shared home
+                advantage and a sum-to-zero constraint, fitted by MCMC.
+                Promotion is finishing in the top two and relegation is the
+                bottom two.{" "}
                 {review &&
                   `Season fit diagnostics: max r̂ ${review.strengths_convergence.max_rhat}, min ESS ${formatInteger(review.strengths_convergence.min_ess_bulk, locale)}.`}
               </>

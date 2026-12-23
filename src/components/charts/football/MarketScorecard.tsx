@@ -583,8 +583,8 @@ function CheckpointChart({
 
       <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
         {pt
-          ? `O eixo vertical começa em ${num(yLo, 2)} para tornar as diferenças visíveis. Cada ponto junta uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos)` : ""}. Em baixo, uma barra cuja margem de ±${K} erros padrão cruza o zero indica empate técnico; em ${cps.length} jornadas, uma ou outra passa esse limite por acaso, pelo que vale mais o resultado agregado acima.`
-          : `The vertical axis starts at ${num(yLo, 2)} so the gaps are visible. Each point pools one matchday across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches)` : ""}. Below, a bar whose ±${K} standard-error whisker crosses zero is a statistical tie; over ${cps.length} matchdays one or two cross that line by chance, so the pooled cards above carry more weight.`}
+          ? `O eixo vertical começa em ${num(yLo, 2)} para tornar as diferenças visíveis. Cada ponto junta uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos)` : ""}. Em baixo, uma barra cuja margem de ±${K} erros padrão cruza o zero indica empate técnico. Em ${cps.length} jornadas, uma ou outra passa esse limite por acaso. Vale mais o resultado agregado acima.`
+          : `The vertical axis starts at ${num(yLo, 2)} so the gaps are visible. Each point pools one matchday across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches)` : ""}. Below, a bar whose ±${K} standard-error whisker crosses zero is a statistical tie. Over ${cps.length} matchdays, one or two cross that line by chance. The pooled cards above carry more weight.`}
       </p>
 
       {/* Table view twin: the shared ChartTable (audit A11Y2-06), a named,

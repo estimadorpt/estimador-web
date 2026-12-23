@@ -89,7 +89,7 @@ describe('v1.2 parish questions: the words', () => {
     expect(sourceLine('income', 'pt')).not.toMatch(/quadro \d/);
     expect(sourceLine('income', 'en')).toMatch(/anchored to 2021 income tax returns by municipality/);
     expect(sourceLine('income', 'en')).not.toMatch(/table \d/);
-    expect(sourceLine('residence_2019', 'en')).toMatch(/with no INE table/);
+    expect(sourceLine('residence_2019', 'en')).toMatch(/not fitted to any INE table/);
   });
 });
 

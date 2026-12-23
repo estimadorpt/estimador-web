@@ -9,14 +9,14 @@ import { teamDisplayName, teamWithArticle } from '@/lib/config/football';
 export function seasonShareWords(p: number, locale: string): string {
   const pt = locale !== 'en';
   if (p >= 0.995) return pt ? 'em quase todas as simulações' : 'in almost every simulation';
-  if (p >= 0.95) return pt ? 'mais de 9 em 10 vezes' : 'in over 9 out of 10 simulations';
-  if (p < 0.05) return pt ? 'menos de 1 em 20 vezes' : 'in under 1 out of 20 simulations';
+  if (p >= 0.95) return pt ? 'em mais de 9 de cada 10 simulações' : 'in over 9 out of 10 simulations';
+  if (p < 0.05) return pt ? 'em menos de 1 de cada 20 simulações' : 'in under 1 out of 20 simulations';
   const k = Math.min(9, Math.max(1, Math.round(p * 10)));
   const diff = p - k / 10;
   const qualifier = Math.abs(diff) < 0.02 ? '' : diff > 0 ? (pt ? 'mais de ' : 'just over ') : (pt ? 'quase ' : 'nearly ');
   if (k === 5) return pt ? `em ${qualifier}metade das simulações` : `in ${qualifier}half the simulations`;
   return pt
-    ? `${qualifier}${k} em 10 vezes`
+    ? `em ${qualifier}${k} de cada 10 simulações`
     : `in ${qualifier}${k} out of 10 simulations`;
 }
 

@@ -174,10 +174,10 @@ export default async function SeasonReviewPage({
       : `matchday${mds.length === 1 ? "" : "s"} ${matchdayListPhrase(mds, locale)}`;
   const provenance = pt
     ? [
-        `Foram ${review.forecast_matchdays.length} previsões, todas feitas com ${model ?? "o modelo anterior"}.${published.length ? ` As ${published.length} das ${mdPhrase(published)} saíram na altura, depois de cada jornada.` : ""}${reconstructed.length ? ` As ${reconstructed.length} das ${mdPhrase(reconstructed)} foram geradas depois, num só lote${batchDate ? `, a ${batchDate}` : ""}: como os ficheiros não registam com que jogos cada uma foi ajustada, lê-as como reconstituições e não como previsões feitas na altura.` : ""}`,
+        `Foram ${review.forecast_matchdays.length} previsões, todas feitas com ${model ?? "o modelo anterior"}.${published.length ? ` As ${published.length} das ${mdPhrase(published)} saíram na altura, depois de cada jornada.` : ""}${reconstructed.length ? ` As ${reconstructed.length} das ${mdPhrase(reconstructed)} foram geradas depois, num só lote${batchDate ? `, a ${batchDate}` : ""}. Como os ficheiros não registam com que jogos cada uma foi ajustada, lê-as como reconstituições e não como previsões feitas na altura.` : ""}`,
       ]
     : [
-        `There were ${review.forecast_matchdays.length} forecasts, all from ${model ?? "the previous model"}.${published.length ? ` The ${published.length} for ${mdPhrase(published)} were published at the time, after each round.` : ""}${reconstructed.length ? ` The ${reconstructed.length} for ${mdPhrase(reconstructed)} were generated afterwards in one batch${batchDate ? `, on ${batchDate}` : ""}: because the files do not record which matches each one used, read them as reconstructions rather than live forecasts.` : ""}`,
+        `There were ${review.forecast_matchdays.length} forecasts, all from ${model ?? "the previous model"}.${published.length ? ` The ${published.length} for ${mdPhrase(published)} were published at the time, after each round.` : ""}${reconstructed.length ? ` The ${reconstructed.length} for ${mdPhrase(reconstructed)} were generated afterwards in one batch${batchDate ? `, on ${batchDate}` : ""}. Because the files do not record which matches each one used, read them as reconstructions rather than live forecasts.` : ""}`,
       ];
 
   // The two charts' frames (CLAUDE.md "Chart frame", audit UXD2-07): the
@@ -444,7 +444,7 @@ export default async function SeasonReviewPage({
                     </p>
                     <p>
                       O modelo não usa xG e colocou o Porto como claro favorito durante toda
-                      a época, enquanto os pontos esperados (xPts) deixavam o Sporting e o Porto
+                      a época. Os pontos esperados (xPts) deixavam o Sporting e o Porto
                       quase empatados (71,7 e 70,5).
                     </p>
                   </>

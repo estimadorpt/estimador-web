@@ -180,16 +180,21 @@ export default async function LigaPage({
   const chasers = byTitle.slice(1, 3).filter(r => r.p_champion >= 0.01);
   const longShot = byTitle.slice(1).find(r => r.p_champion > 0 && r.p_champion < 0.01);
   // A count of seasons for every club named, never a count beside a
-  // percentage ("Sp. Braga em 0,1%", review October 2026): "Sporting em
-  // 14 314, Benfica em 11 031 e Sp. Braga em 45."
+  // percentage ("Sp. Braga em 0,1%", review October 2026): "O Porto vence em
+  // 33 065 das 50 000 simulações, o Benfica em 14 644 e o Sporting em 2 291."
+  const favName = locale === "pt"
+    ? teamWithArticle(favourite.team).replace(/^./, c => c.toUpperCase())
+    : teamDisplayName(favourite.team);
   const named = [...chasers, ...(longShot ? [longShot] : [])].map(r =>
-    `${teamDisplayName(r.team)} ${locale === "pt" ? "em" : "in"} ${seasonsOf(r)}`);
-  const namedList = named.length > 1
-    ? `${named.slice(0, -1).join(", ")} ${locale === "pt" ? "e" : "and"} ${named[named.length - 1]}`
-    : named[0] ?? "";
-  const standfirst = locale === "pt"
-    ? `${seasonsOf(favourite)} em ${simsLabel} simulações.${namedList ? ` ${namedList}.` : ""}`
-    : `${seasonsOf(favourite)} of ${simsLabel} simulations.${namedList ? ` ${namedList}.` : ""}`;
+    `${locale === "pt" ? teamWithArticle(r.team) : teamDisplayName(r.team)} ${locale === "pt" ? "em" : "in"} ${seasonsOf(r)}`);
+  const lead = locale === "pt"
+    ? `${favName} vence em ${seasonsOf(favourite)} das ${simsLabel} simulações`
+    : `${favName} win in ${seasonsOf(favourite)} of ${simsLabel} simulations`;
+  const standfirst = named.length === 0
+    ? `${lead}.`
+    : named.length === 1
+      ? `${lead} ${locale === "pt" ? "e" : "and"} ${named[0]}.`
+      : `${lead}, ${named.slice(0, -1).join(", ")} ${locale === "pt" ? "e" : "and"} ${named[named.length - 1]}.`;
 
   // A concise factual change beside the forecast date (diagnosis §5 "League
   // page" — "a concise factual change"): the club whose title probability
@@ -276,7 +281,7 @@ export default async function LigaPage({
         <ClockSwitch
           initial={pt
             ? "Prevê os jogos da jornada antes do início e compara com o modelo. Não precisas de conta."
-            : "Call each matchday before kickoff and score against the model. You do not need an account."}
+            : "Predict the games each matchday before kick-off and compare your picks with the model. You do not need an account."}
           steps={playedSteps(pt
             ? "A próxima jornada abre com a nova previsão. Até lá, vê em quantos jogos ficaste à frente do modelo."
             : "The next matchday opens with the new forecast. Until then, see how many matches you beat the model on.")}
@@ -493,7 +498,7 @@ export default async function LigaPage({
                     locale={locale}
                     className="font-medium text-ink underline underline-offset-4"
                   >
-                    {locale === "pt" ? "Ver verificação" : "See the check"}
+                    {locale === "pt" ? "Como fizemos este teste" : "How we tested this"}
                   </Link>
                 </>}
               />

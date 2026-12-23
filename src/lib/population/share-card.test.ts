@@ -92,11 +92,11 @@ describe('shareCardModel', () => {
   it('names the município on every fact of a fallback record (synthetic)', () => {
     const model = shareCardModel({ record: asFallback(parish('010122'), 'Águeda'), recipes: meta.recipes, name: 'União das freguesias de Barrô e Aguada de Baixo', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'pt' });
     expect(model.facts).toHaveLength(3);
-    expect(model.facts[0].text).toMatch(/^Pessoas com 65\+ que vivem sozinhas \(agregados privados\) \(Águeda, concelho\), \d+,\d%$/);
+    expect(model.facts[0].text).toMatch(/^Pessoas com 65\+ que vivem sozinhas \(agregados privados; Águeda, concelho\), \d+,\d%$/);
     expect(model.bandNote).toBeNull();
     for (const fact of model.facts) {
       expect(fact.fallback).toBe(true);
-      expect(fact.label).toContain('(Águeda, concelho)');
+      expect(fact.label).toContain('Águeda, concelho)');
     }
     expect(model.scopeNote).toContain('Números do concelho (Águeda)');
   });

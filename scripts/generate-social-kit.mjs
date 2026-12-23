@@ -75,6 +75,20 @@ function post(size, dark, headline = COPY.tagline, standfirst = COPY.descriptor)
   ], { flexDirection: 'column' });
 }
 
+/** 16:9 post: the message over the reading rule in one row, since the banner's side column does not fit this shape. */
+function widePost(width, height, dark) {
+  const t = tones(dark), pad = Math.round(width * 0.06);
+  return ground(width, height, dark, [
+    h('div', { display: 'flex', flexDirection: 'column', width: '100%', height: '100%', padding: pad },
+      logo(Math.round(height * 0.06), { dark }),
+      h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center' },
+        line(Math.round(height * 0.115), dark),
+        descriptor(Math.round(height * 0.042), dark, { marginTop: Math.round(height * 0.04), maxWidth: width * 0.72 })),
+      h('div', { height: 2, backgroundColor: t.ink, marginBottom: Math.round(height * 0.035) }),
+      key(Math.round(height * 0.032), dark, 'row')),
+  ], { flexDirection: 'column' });
+}
+
 /** Story: the message in the upper middle, the reading rule below it, the address at the bottom. */
 function story(width, height, dark) {
   const t = tones(dark), pad = Math.round(width * 0.09);
@@ -104,7 +118,7 @@ const OUT = [
   ['public/branding/linkedin-cover-light.png', () => cover(1584, 396, false), 1584, 396],
   ['public/branding/linkedin-post-light.png', () => post(1200, false), 1200, 1200],
   ['public/branding/linkedin-post-dark.png', () => post(1200, true), 1200, 1200],
-  ['public/branding/post-1600x900-light.png', () => h('div', { width: 1600, height: 900, display: 'flex' }, banner(1600, 900, false)), 1600, 900],
+  ['public/branding/post-1600x900-light.png', () => widePost(1600, 900, false), 1600, 900],
   ['public/branding/story-1080x1920-light.png', () => story(1080, 1920, false), 1080, 1920],
   ['public/branding/story-1080x1920-dark.png', () => story(1080, 1920, true), 1080, 1920],
   ['public/branding/avatar-1024-forest.png', () => avatar(1024, true), 1024, 1024],

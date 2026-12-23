@@ -120,7 +120,7 @@ const copy = {
     insets: 'Açores e Madeira em caixa, com os Açores a uma escala menor.',
     selvagens: 'As ilhas Selvagens (Sé, Funchal) ficam fora do mapa.',
     showing: (name: string, what: string) => `${name}, com ${what} no mapa.`,
-    mapLabel: (name: string) => `Mapa de ${name}. Usa Tab para percorrer os lugares, Enter para escolher e Escape para subir um nível.`,
+    mapLabel: (name: string) => `Mapa: ${name}. Usa Tab para percorrer os lugares, Enter para escolher e Escape para subir um nível.`,
     breadcrumb: 'Onde estás no mapa',
     controls: 'Controlos do mapa',
   },

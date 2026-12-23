@@ -418,8 +418,8 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   const small = place.sizeBand === 'lt_500';
   const subsetNote = small
     ? (pt
-      ? 'Os grupos pequenos podem assentar em uma ou duas pessoas.'
-      : 'Small groups can rest on just one or two people.')
+      ? 'Nos grupos pequenos, uma percentagem pode assentar em apenas uma ou duas pessoas.'
+      : 'In small groups, a percentage can rest on just one or two people.')
     : null;
   // Every card names its place, so a shared link or a screenshot of one card still says
   // where the figures are from (PRO3-V01); a small parish adds INE's count of residents.
@@ -477,9 +477,9 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
             {/* A median of 0,0% says at least half of the tables match, not all (launch item 27). */}
             {error.value.startsWith('0') && error.value.replace(/[^1-9]/g, '') === '' && place.worst != null && (place.worst > 0
               ? (pt
-                ? ` Pelo menos metade coincide ou quase; a pior fica a ${formatErrorPercent(place.worst, locale)}.`
-                : ` At least half match or nearly match; the furthest off is ${formatErrorPercent(place.worst, locale)}.`)
-              : (pt ? ' As 12 coincidem com o INE.' : ' All 12 match INE.'))}
+                ? ` Pelo menos metade das tabelas coincide com o INE, ou fica muito perto. A tabela mais afastada tem um erro de ${formatErrorPercent(place.worst, locale)}.`
+                : ` At least half of the tables match INE, or come very close. The table furthest off has an error of ${formatErrorPercent(place.worst, locale)}.`)
+              : (pt ? ' As 12 tabelas coincidem com o INE.' : ' All 12 tables match INE.'))}
             {error.typical && (pt ? ` A mediana nesta dimensão é ${error.typical}.` : ` The median for this size is ${error.typical}.`)}
           </span>
         </>

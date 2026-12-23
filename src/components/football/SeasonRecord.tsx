@@ -34,10 +34,10 @@ export function SeasonRecord({ record, locale }: { record: Record; locale: strin
       </tr>
     );
   };
-  const head = (
+  const head = (firstCol: string) => (
     <thead>
       <tr className="border-b border-ink text-left align-bottom text-[12.5px] text-graphite">
-        <th scope="col" className="pb-1.5 pr-3 font-medium">{pt ? 'Contagem' : 'Count'}</th>
+        <th scope="col" className="pb-1.5 pr-3 font-medium">{firstCol}</th>
         <th scope="col" className="pb-1.5 pr-3 font-medium">{pt ? 'Margem (90%)' : '90% range'}</th>
         <th scope="col" className="pb-1.5 pr-3 text-right font-medium">{pt ? 'Previsto' : 'Model'}</th>
         <th scope="col" className="pb-1.5 text-right font-medium">{pt ? 'Aconteceu' : 'Happened'}</th>
@@ -49,12 +49,12 @@ export function SeasonRecord({ record, locale }: { record: Record; locale: strin
       <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
         <table className="w-full border-collapse text-[14px]">
           <caption className="mb-1.5 text-left text-[15px] font-semibold">{pt ? 'Resultados' : 'Results'}</caption>
-          {head}
+          {head(pt ? 'Contagem' : 'Count')}
           <tbody>{record.outcomes.map(row)}</tbody>
         </table>
         <table className="w-full border-collapse text-[14px]">
-          <caption className="mb-1.5 text-left text-[15px] font-semibold">{pt ? 'Vitórias do favorito' : 'Favourite wins'}</caption>
-          {head}
+          <caption className="mb-1.5 text-left text-[15px] font-semibold">{pt ? 'Vitórias do favorito (probabilidade dada pelo modelo)' : 'Favourite wins (chance given by the model)'}</caption>
+          {head(pt ? 'Probabilidade' : 'Chance given')}
           <tbody>{record.favourites.map(row)}</tbody>
         </table>
       </div>

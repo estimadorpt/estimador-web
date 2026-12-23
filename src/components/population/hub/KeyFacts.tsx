@@ -73,8 +73,8 @@ export function KeyFacts({ locale, persons, households, collectiveResidents, par
         <h3 className="text-[19px] leading-6 text-ink">{pt ? 'O erro é maior nas freguesias pequenas' : 'The error is larger in smaller parishes'}</h3>
         <p className="mt-1 max-w-3xl text-sm leading-relaxed text-graphite">
           {pt
-            ? 'O erro típico mede a diferença face às tabelas do INE, em percentagem de uma célula média. '
-            : 'The typical error measures the gap from INE’s tables, as a share of an average cell. '}
+            ? 'O erro típico mede a diferença habitual entre um número gerado pelo modelo e o mesmo número na tabela do INE, face ao tamanho médio dos números dessa tabela. '
+            : 'The typical error measures the usual gap between a number the model generated and the same number in INE’s table, compared with the average size of the numbers in that table. '}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-semibold text-ink underline underline-offset-4">
             {pt ? 'Ver por dimensão' : 'See by size'}
           </Link>

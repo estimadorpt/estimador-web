@@ -39,7 +39,7 @@ export function HowItCounts({ locale, frozenRounds }: { locale: string; frozenRo
               que serve para{" "}
               <Link href="/desporto/liga/modelo" locale={locale} className={linkClass}>avaliar o modelo</Link>. Conta sobretudo quanto
               deste ao resultado certo, e errar por pouco custa menos. Se ganhar a equipa de fora, escolher empate penaliza menos do
-              que apostar na casa.
+              que escolher vitória da casa.
             </p>
             <p>
               Entre os jogos que escolheste, ganhas a jornada se ficares mais perto em mais jogos do que o modelo. Para a época contam
@@ -68,7 +68,7 @@ export function HowItCounts({ locale, frozenRounds }: { locale: string; frozenRo
               to{" "}
               <Link href="/desporto/liga/modelo" locale={locale} className={linkClass}>evaluate the model</Link>. What counts most is
               the share given to the right result, and near misses cost less. If the away side wins, picking a draw costs less than
-              backing the hosts.
+              picking a home win.
             </p>
             <p>
               Across the matches you picked, you win the matchday if you come closer in more games than the model. Over the season,

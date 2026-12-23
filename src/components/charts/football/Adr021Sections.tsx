@@ -143,8 +143,8 @@ export function ContestedSection({
       </p>
       <p className="text-xs text-stone-500 mb-5 max-w-3xl leading-relaxed">
         {pt
-          ? "Uma época não basta para distinguir jogadores, e um reforço precisa de cerca de duas. Nos duelos aéreos dos defesas, compara dentro do mesmo perfil (central ou lateral). As listas incluem só quem joga na Liga esta época; o acaso calcula-se baralhando duelos entre colegas do mesmo clube, época e posição."
-          : "One season is not enough to tell players apart, and a new signing needs about two. In defenders’ aerial duels, compare within the same profile (centre-back or full-back). Lists include only players in the league this season; the chance baseline comes from shuffling duels among team-mates of the same club, season and position."}
+          ? "Uma época não basta para distinguir jogadores. Um reforço precisa de cerca de duas épocas antes de poder ser avaliado. Nos duelos aéreos dos defesas, compara dentro do mesmo perfil (central ou lateral). As listas incluem só quem joga na Liga esta época. Para saber quantos jogadores se distinguiriam só por acaso, baralhamos os duelos entre colegas do mesmo clube, da mesma época e da mesma posição."
+          : "One season is not enough to tell players apart. A new signing needs about two seasons before he can be rated. In defenders’ aerial duels, compare within the same profile (centre-back or full-back). The lists include only players in the league this season. To find out how many players would stand apart by chance alone, we shuffle duels among team-mates from the same club, season and position."}
       </p>
 
       {shipped.map((cell) => (
@@ -288,7 +288,7 @@ export function GkChannelsSection({
       </h2>
       <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
         {pt
-          ? "Os guarda-redes têm três métricas separadas, sem nota única. De época para época repetem-se de forma muito desigual, com correlações entre 0,72 e valores negativos, pelo que juntá-las daria uma falsa certeza."
+          ? "Os guarda-redes têm três métricas separadas, sem nota única. De época para época repetem-se de forma muito desigual, com correlações entre 0,72 e valores negativos. Juntá-las daria uma falsa certeza."
           : "Goalkeepers have three separate metrics, with no single score. Season-to-season repeatability varies widely, with correlations from 0.72 down to below zero, so combining them would look more certain than it is."}
       </p>
 
@@ -418,7 +418,7 @@ export function GkChannelsSection({
               {/* Counts come from the feed — the fitted panel grows as
                   seasons accumulate, and a hardcoded 47 would silently rot. */}
               {pt
-                ? `${int(stop.separable)} de ${int(stop.n_fitted ?? 0)} guarda-redes ${stop.separable === 1 ? "distingue-se" : "distinguem-se"} da média em ${data.seasons.length} épocas de remates (cerca de ${int(stop.mean_sot_faced ?? 0)} por guarda-redes). As diferenças existem, mas são demasiado pequenas para os ordenar com confiança, pelo que não publicamos lista.`
+                ? `${int(stop.separable)} de ${int(stop.n_fitted ?? 0)} guarda-redes ${stop.separable === 1 ? "distingue-se" : "distinguem-se"} da média em ${data.seasons.length} épocas de remates (cerca de ${int(stop.mean_sot_faced ?? 0)} por guarda-redes). As diferenças existem, mas são demasiado pequenas para os ordenar com confiança. Por isso, não publicamos lista.`
                 : `${int(stop.separable)} of ${int(stop.n_fitted ?? 0)} keepers ${stop.separable === 1 ? "stands" : "stand"} apart from the average across ${data.seasons.length} seasons of shots (about ${int(stop.mean_sot_faced ?? 0)} per keeper). Differences exist, but they are too small to rank reliably, so no list is published.`}
             </p>
           </div>

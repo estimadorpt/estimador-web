@@ -51,8 +51,8 @@ export const RELEASE_GATES: Text[] = [
  * no kin or family-nucleus fields, hh_type_top and n_nuclei null.
  */
 export const INSTITUTIONAL_RECORDS: Text = {
-  pt: 'As pessoas que vivem em lares e noutros alojamentos coletivos são geradas e ajustadas com o resto da população, seguindo a tabela do INE que as conta por freguesia, sexo, grupo etário e tipo de alojamento. As suas colunas pessoais, incluindo trabalho, vêm do mesmo modelo que as restantes, mas não têm núcleo familiar nem tipo de agregado. As tabelas de pessoas do ajuste incluem-nas, enquanto as perguntas sobre agregados e casas contam apenas agregados privados.',
-  en: 'People living in care homes and other collective quarters are generated and fitted with the rest of the population to INE’s table by parish, sex, age group and type of quarters. Their personal columns, work included, come from the same model as everyone else’s, but they have no family nucleus and no household type. Fitted person tables include them, whereas household and home questions count private households only.',
+  pt: 'As pessoas que vivem em lares e noutros alojamentos coletivos são geradas e ajustadas com o resto da população, seguindo a tabela do INE que as conta por freguesia, sexo, grupo etário e tipo de alojamento. As suas colunas pessoais, incluindo trabalho, vêm do mesmo modelo que as restantes, mas não têm núcleo familiar nem tipo de agregado. As tabelas de pessoas do ajuste incluem-nas. As perguntas sobre agregados e casas contam apenas agregados privados.',
+  en: 'People living in care homes and other collective quarters are generated and fitted with the rest of the population to INE’s table by parish, sex, age group and type of quarters. Their personal columns, work included, come from the same model as everyone else’s, but they have no family nucleus and no household type. Fitted person tables include them. Household and home questions count private households only.',
 };
 
 /**
@@ -75,7 +75,7 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
     title: { pt: 'Algumas famílias têm estruturas raras', en: 'Some families have rare structures' },
     body: {
       pt: 'Nos agregados privados, 855 em 3,13 milhões de núcleos familiares não têm ninguém com 15 ou mais anos, 1 508 não têm um casal nem alguém em idade de ser pai ou mãe, e 563 em 1,28 milhões de pares mãe e filho têm mais de 50 anos de diferença. A amostra do INE apresenta menos casos destes. As ligações entre pais, filhos e cônjuges são modeladas e nenhuma tabela do INE as fixa.',
-      en: 'In private households, 855 of 3.13 million family nuclei have no member aged 15 or over, 1,508 have neither a couple nor anyone of parent age, and 563 of 1.28 million mother-child pairs are more than 50 years apart. INE’s sample has fewer such cases. Links between parents, children and spouses are modelled and fixed by no INE table.',
+      en: 'In private households, 855 of 3.13 million family nuclei have no member aged 15 or over, 1,508 have neither a couple nor anyone of parent age, and 563 of 1.28 million mother-child pairs are more than 50 years apart. INE’s sample has fewer such cases. Links between parents, children and spouses are modelled. No INE table settles them.',
     },
   },
   {
@@ -110,10 +110,10 @@ export const LIMITATIONS: Array<{ title: Text; body: Text }> = [
   {
     // v1.2.0's model card (final3, dec827e7), "Combinations no published table fixes":
     // pairs of attributes against the census sample (private households, 15 Dec 2026).
-    title: { pt: 'Combinações que nenhuma tabela do INE fixa', en: 'Combinations fixed by no INE table' },
+    title: { pt: 'Combinações que nenhuma tabela do INE fixa', en: 'Combinations that INE does not publish' },
     body: {
-      pt: 'Nos agregados privados, comparámos a população com a amostra do INE em pares de características que nenhuma tabela publicada fixa. A maioria mantém a relação observada na amostra, mas três ficam mais fracas. Ter casa própria ou arrendada está pouco ligado à escolaridade e à profissão, sendo a associação entre haver alguém com curso superior no agregado e ter casa própria cerca de um terço da observada na amostra. Nos casais, a diferença de idades é ligeiramente maior do que na amostra, sobretudo a partir dos 65 anos, e há cerca de 10% menos casais de nacionalidades diferentes. Nos factos dos Censos, o percurso de uma criança não está ligado ao dos pais, pelo que 10 908 agregados têm uma criança nascida no estrangeiro sem nenhum adulto que tenha nascido ou vivido no estrangeiro, quando pela amostra seriam cerca de 1 700.',
-      en: 'In private households, we compared the population with INE’s sample on pairs of attributes fixed by no published table. Most keep the relationship seen in the sample, while three are weaker. Owning or renting is only loosely tied to education and occupation, with the link between having a degree holder in the household and owning the home at about a third of the sample’s level. Among couples, age gaps are slightly wider than in the sample, mostly from age 65 up, and there are about 10% fewer mixed-nationality couples. In the census facts, a child’s history is not linked to the parents’, leaving 10,908 households with a child born abroad and no adult who was born or has lived abroad, against about 1,700 at the sample’s rate.',
+      pt: 'Nos agregados privados, comparámos a população com a amostra do INE em pares de características que nenhuma tabela publicada fixa. A maioria mantém a relação observada na amostra, mas três ficam mais fracas. Ter casa própria ou arrendada está pouco ligado à escolaridade e à profissão. A associação entre haver alguém com curso superior no agregado e ter casa própria é cerca de um terço da observada na amostra. Nos casais, a diferença de idades é ligeiramente maior do que na amostra, sobretudo a partir dos 65 anos, e há cerca de 10% menos casais de nacionalidades diferentes. Nos factos dos Censos, o percurso de uma criança não está ligado ao dos pais. Há 10 908 agregados com uma criança nascida no estrangeiro e nenhum adulto que tenha nascido ou vivido no estrangeiro, quando pela amostra seriam cerca de 1 700.',
+      en: 'In private households, we compared the population with INE’s sample on pairs of attributes for which INE publishes no table. Most keep the relationship seen in the sample, while three are weaker. Owning or renting is only loosely tied to education and occupation. The link between having a degree holder in the household and owning the home is about a third of the sample’s level. Among couples, age gaps are slightly wider than in the sample, mostly from age 65 up, and there are about 10% fewer mixed-nationality couples. In the census facts, a child’s history is not linked to the parents’. There are 10,908 households with a child born abroad and no adult who was born or has lived abroad, against about 1,700 at the sample’s rate.',
     },
   },
 ];
@@ -200,8 +200,8 @@ export const GLOSSARY: Array<{ term: Text; body: Text }> = [
   {
     term: { pt: 'AUC (inferência de pertença)', en: 'AUC (membership inference)' },
     body: {
-      pt: 'Mede, entre 0,5 (acaso) e 1 (certeza), se um teste consegue distinguir quem estava na amostra original. O valor publicado é o excesso acima do acaso, pelo que números perto de zero significam que os dados não ajudam.',
-      en: 'Measures, from 0.5 (chance) to 1 (certainty), whether a test can tell who was in the original sample. The published figure is the excess over chance, so values near zero mean the data do not help.',
+      pt: 'Mede, entre 0,5 (acaso) e 1 (certeza), se um teste consegue distinguir quem estava na amostra original. O valor publicado é o excesso acima do acaso. Números perto de zero significam que os dados não ajudam.',
+      en: 'Measures, from 0.5 (chance) to 1 (certainty), whether a test can tell who was in the original sample. The published figure is the excess over chance. Values near zero mean the data do not help.',
     },
   },
   {
@@ -258,8 +258,8 @@ export function newQuestions(recipeOrder: readonly string[]): Text | null {
 export function superseded(recipeOrder: readonly string[]): Text {
   const layers = newQuestions(recipeOrder) !== null;
   return {
-    pt: `A versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, substituiu a 1.0.3 e foi gerada de raiz, pelo que as pessoas, os agregados e as respostas das freguesias mudaram. As colunas de trabalho e de habitação passaram a ser ajustadas em cada freguesia, e quem vive em alojamentos coletivos passou a ser gerado com o resto da população.${layers ? ' Cada freguesia responde também a mais perguntas.' : ''} A 1.0.3 tinha substituído as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026 e com a mesma população. A 1.1 não chegou a ser publicada.`,
-    en: `Release ${POPULATION_RELEASE}, dated ${formatDay(POPULATION_PUBLISHED, 'en')}, replaced 1.0.3 and was generated from scratch, so the people, households and parish answers all changed. The work and housing columns are now fitted to each parish, and residents of collective quarters are generated alongside the rest of the population.${layers ? ' Each parish also answers more questions.' : ''} Release 1.0.3 had replaced 1.0.0, 1.0.1 and 1.0.2, all dated 5 October 2026 with the same population. Release 1.1 was never published.`,
+    pt: `A versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}, substituiu a 1.0.3 e foi gerada de raiz. As pessoas, os agregados e as respostas das freguesias mudaram. As colunas de trabalho e de habitação passaram a ser ajustadas em cada freguesia, e quem vive em alojamentos coletivos passou a ser gerado com o resto da população.${layers ? ' Cada freguesia responde também a mais perguntas.' : ''} A 1.0.3 tinha substituído as versões 1.0.0, 1.0.1 e 1.0.2, todas de 5 de outubro de 2026 e com a mesma população. A 1.1 não chegou a ser publicada.`,
+    en: `Release ${POPULATION_RELEASE}, dated ${formatDay(POPULATION_PUBLISHED, 'en')}, replaced 1.0.3 and was generated from scratch. The people, households and parish answers all changed. The work and housing columns are now fitted to each parish, and residents of collective quarters are generated alongside the rest of the population.${layers ? ' Each parish also answers more questions.' : ''} Release 1.0.3 had replaced 1.0.0, 1.0.1 and 1.0.2, all dated 5 October 2026 with the same population. Release 1.1 was never published.`,
   };
 }
 

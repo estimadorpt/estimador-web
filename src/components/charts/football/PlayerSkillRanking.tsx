@@ -122,7 +122,7 @@ export function PlayerSkillRanking({
     intro: pt
       ? `Modelo bayesiano ajustado a ${int(
           data.generated_from.n_observations
-        )} atuações desde ${data.generated_from.seasons[0]}. Mede golos por 90 minutos acima de um jogador de substituição, ajustados a minutos, adversário, fator casa e posição. Como avalia apenas finalização, guarda-redes e defesas ficam no mínimo da escala, pelo que esta é na prática uma lista de avançados.`
+        )} atuações desde ${data.generated_from.seasons[0]}. Mede golos por 90 minutos acima de um jogador de substituição, ajustados a minutos, adversário, fator casa e posição. Como avalia apenas finalização, guarda-redes e defesas ficam no mínimo da escala. Na prática, é uma lista de avançados.`
       : `Bayesian model fitted on ${int(
           data.generated_from.n_observations
         )} appearances since ${data.generated_from.seasons[0]}. It estimates goals per 90 minutes above a replacement-level player, adjusted for minutes, opponent, home advantage and position. Because it measures finishing only, goalkeepers and defenders sit at the floor, making this a list of forwards in practice.`,
@@ -156,7 +156,7 @@ export function PlayerSkillRanking({
         }. Mínimo de ${int(
           data.generated_from.min_minutes
         )} minutos para entrar na lista (${int(data.generated_from.n_players)} jogadores elegíveis).`
-      : `Club shows the ${data.season} squad; data covers the ${data.generated_from.seasons[0]} to ${
+      : `The club shown beside each player is his ${data.season} club. Data covers the ${data.generated_from.seasons[0]} to ${
           data.generated_from.seasons[data.generated_from.seasons.length - 1]
         } seasons. Minimum ${int(
           data.generated_from.min_minutes
@@ -169,8 +169,8 @@ export function PlayerSkillRanking({
       : "This list measures finishing only. Each position has its own metric and scale.",
     moversTitle: pt ? "Os dados não mostram evolução entre épocas" : "The data show no change between seasons",
     moversBody: pt
-      ? `O modelo também estimou a variação do talento de época para época ao longo de ${data.generated_from.seasons.length} épocas. Mesmo a maior variação medida fica muito abaixo da margem de erro, pelo que não há sinal de que alguém tenha melhorado a finalizar. As boas fases costumam ser variação normal nos golos.`
-      : `The model also estimated how much each player’s skill shifted across ${data.generated_from.seasons.length} seasons. Even the largest measured change sits well inside its margin of error, leaving no evidence that anyone genuinely improved at finishing. Hot streaks are usually normal goal variation.`,
+      ? `O modelo também estimou a variação do talento de época para época ao longo de ${data.generated_from.seasons.length} épocas. Mesmo a maior variação medida fica muito abaixo da margem de erro. Não há sinal de que alguém tenha melhorado a finalizar. As boas fases costumam ser variação normal nos golos.`
+      : `The model also estimated how much each player’s skill shifted across ${data.generated_from.seasons.length} seasons. Even the largest measured change sits well inside its margin of error. There is no evidence that anyone genuinely improved at finishing. Hot streaks are usually normal goal variation.`,
     biggest: pt ? "Maior variação medida" : "Largest measured change",
     vsError: pt ? "margem de erro" : "margin of error",
   };

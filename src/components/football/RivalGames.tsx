@@ -47,14 +47,14 @@ export function RivalGames({
     ? `${frame === 'title' ? 'nas hipóteses de título' : 'no risco de despromoção'} ${teamWithArticle(team, 'de')} (${pct(baseline)})`
     : `${teamDisplayName(team)}’s ${frame === 'title' ? 'title' : 'relegation'} chance (${pct(baseline)})`;
   const noise = pt
-    ? 'Abaixo disso entra o ruído das simulações.'
+    ? 'Diferenças menores ficam dentro do ruído das simulações.'
     : 'Smaller shifts are within simulation noise.';
 
   if (games.length === 0) {
     return (
       <p className="max-w-3xl text-sm leading-relaxed text-ink">
         {pt
-          ? `Nenhum jogo de outros clubes da próxima jornada ou em atraso mexe pelo menos 3 pp ${inFrame}. `
+          ? `Nenhum jogo entre outros clubes, na próxima jornada ou em atraso, mexe pelo menos 3 pp ${inFrame}. `
           : `No match between other clubs, in the next matchday or postponed, moves ${inFrame} by at least 3 pp. `}
         <span className="text-graphite">{noise}</span>
       </p>
@@ -65,7 +65,7 @@ export function RivalGames({
     <>
     <p className="mb-6 max-w-3xl text-sm text-stone-500">
       {pt
-        ? `Jogos de outros clubes da próxima jornada ou em atraso que mexem pelo menos 3 pp ${inFrame}. ${noise} Hora de Lisboa.`
+        ? `${games.length === 1 ? 'Só este jogo entre outros clubes, na próxima jornada ou em atraso, mexe' : 'Só estes jogos entre outros clubes, na próxima jornada ou em atraso, mexem'} pelo menos 3 pp ${inFrame}. ${noise} Hora de Lisboa.`
         : `Matches between other clubs, in the next matchday or postponed, that move ${inFrame} by at least 3 pp. ${noise} Lisbon time.`}
     </p>
     <ol className="max-w-3xl border-t border-ink">

@@ -44,7 +44,7 @@
   --color-moss: #ececec;
   --color-ink: #111111;         /* text, marks and primary actions */
   --color-ink-dark: #000000;
-  --color-graphite: #5e5e5e;    /* secondary text, axis text; 6.4:1 on white */
+  --color-graphite: #5e5e5e;    /* secondary text, axis text; 6.5:1 on white */
   --color-ink-muted: #5e5e5e;   /* legacy name for graphite */
   --color-scale: #8a8a8a;       /* minor ticks and strokes only, never text */
   --color-forest: #111111;      /* dark surfaces */

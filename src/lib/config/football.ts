@@ -165,7 +165,7 @@ export const OUTCOME_TONES = { home: BRAND.ink, draw: BRAND.line, away: BRAND.fa
 /** The page ground the team colours are drawn on (globals.css --color-paper). */
 const PAPER = BRAND.paper;
 const INK = BRAND.ink;
-/** The neutral a club without a known colour is drawn in (graphite, 6.4:1 on paper). */
+/** The neutral a club without a known colour is drawn in (graphite, 6.5:1 on paper). */
 const NEUTRAL = BRAND.muted;
 
 function hexToRgb(hex: string): [number, number, number] | null {

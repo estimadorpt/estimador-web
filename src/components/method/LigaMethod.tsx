@@ -279,7 +279,7 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
               ? `Entram ${formatInteger(games, locale)} jogos da Primeira Liga e também os da Liga 2, para que os clubes promovidos cheguem com historial.`
               : `The model takes in ${formatInteger(games, locale)} Primeira Liga games, plus Liga 2 so promoted sides arrive with a record.`}</p>
             <p>{pt
-              ? 'O modelo lê os golos e os remates à baliza, que mostram se um 1-0 nasceu de domínio ou de sorte.'
+              ? 'O modelo lê os golos e os remates à baliza. Juntos, ajudam a perceber se um 1-0 nasceu de domínio ou de sorte.'
               : 'Goals and shots on target both go in, helping separate a dominant 1-0 from a lucky one.'}</p>
           </Beat>
           <Beat id={pt ? 'o-peso' : 'the-weight'} long title={pt ? 'Jogos mais antigos pesam menos' : 'Older games lose weight'}>
@@ -296,12 +296,12 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
               ? 'O ataque de uma equipa mede-se com a defesa da outra, juntando a vantagem de jogar em casa.'
               : 'Each match pits one club’s attack against the other’s defence, with home advantage added in.'}</p>
             <p>{pt
-              ? `${pWin != null ? `${cap(teamWithArticle(team))} ganha este jogo ${formatPercent(pWin, locale)} das vezes.` : ''}`
-              : `${pWin != null ? `${teamDisplayName(team)} win this match ${formatPercent(pWin, locale)} of the time.` : ''}`}</p>
+              ? `${pWin != null ? `Com essas forças, ${teamWithArticle(team)} tem ${formatPercent(pWin, locale)} de probabilidade de vencer este jogo.` : ''}`
+              : `${pWin != null ? `From those ratings, the model puts ${teamDisplayName(team)}’s chance of winning this match at ${formatPercent(pWin, locale)}.` : ''}`}</p>
           </Beat>
           <Beat id={steps.season} long title={pt ? 'As jornadas que faltam' : 'The remaining fixtures'}>
             <p>{pt
-              ? 'Simulam-se assim todos os jogos até ao fim da época, o que fecha uma classificação completa.'
+              ? 'Todos os jogos até ao fim da época são simulados da mesma forma. O resultado é uma classificação final completa.'
               : 'Every game left on the calendar is simulated the same way, producing one complete final table.'}</p>
             <p>{pt ? 'A cada nova repetição sai uma tabela diferente, porque os resultados voltam a ser sorteados.' : 'Run the rest of the season again and the table comes out differently, as every result is drawn afresh.'}</p>
           </Beat>

@@ -43,7 +43,13 @@
       }
     },
     {
-      "route": "/og-image-liga-pt-a7f75253.png",
+      "route": "/og-image-liga-en-127c500f.png",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/og-image-liga-pt-3c6b1ad1.png",
       "headers": {
         "cache-control": "public, max-age=0, must-revalidate"
       }

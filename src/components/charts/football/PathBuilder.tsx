@@ -289,8 +289,8 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
                 ? `${formatInteger(pickedPoints(selections), locale)} pts em ${nPicked} de ${ordered.length} jogos (o modelo espera ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)} pts).`
                 : `${formatInteger(pickedPoints(selections), locale)} pts from ${nPicked} of ${ordered.length} games (the model expects ${formatInteger(expectedPointsOf(ordered.filter((_, i) => selections[i])), locale)} pts).`
               : pt
-                ? "Escolhe V, E ou D num jogo."
-                : "Pick W, D or L in any match."}
+                ? "Escolhe V (vitória), E (empate) ou D (derrota) num jogo."
+                : "Pick W (win), D (draw) or L (loss) in any match."}
           </p>
         </div>
         <button

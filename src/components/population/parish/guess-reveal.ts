@@ -62,9 +62,9 @@ export function distanceSentence(guess: number, points: number, locale: Locale):
   const { veryClose, close } = GUESS_BANDS;
   if (locale === 'pt') {
     const side = above ? 'acima' : 'abaixo';
-    if (verdict === 'very_close') return `O teu palpite (${g}) ficou a ${veryClose} pontos ou menos.`;
-    if (verdict === 'close') return `O teu palpite (${g}) ficou perto, ${side}, a ${close} pontos ou menos.`;
-    return `O teu palpite (${g}) ficou longe, mais de ${close} pontos ${side}.`;
+    if (verdict === 'very_close') return `O teu palpite (${g}) ficou a ${veryClose} pontos ou menos do valor.`;
+    if (verdict === 'close') return `O teu palpite (${g}) ficou perto, até ${close} pontos ${side} do valor.`;
+    return `O teu palpite (${g}) ficou longe, mais de ${close} pontos ${side} do valor.`;
   }
   const side = above ? 'above' : 'below';
   if (verdict === 'very_close') return `Your guess (${g}) was within ${veryClose} points.`;

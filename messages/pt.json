@@ -90,7 +90,7 @@
     "blocProjectionCaption": "Percentagem de votos prevista para o dia da eleição ({election}), na previsão de {date}. Entre parênteses está o intervalo de credibilidade de 94%.",
     "mapEyebrow": "Arquivo de 2025",
     "mapLede": "Previsão de {forecast} por distrito para a eleição de {election}. Escolhe um distrito para ver a percentagem prevista de cada partido.",
-    "seatChangeBaseline": "Os +1 e −1 comparam cada partido com o seu resultado mais frequente nas simulações desse distrito e incluem variações de dois ou mais mandatos. Os ganhos e as perdas não têm de se anular, pelo que em Castelo Branco dois partidos surgem com −1.",
+    "seatChangeBaseline": "Os +1 e −1 comparam cada partido com o seu resultado mais frequente nesse distrito e incluem variações de dois ou mais mandatos. Cada percentagem é a parte das simulações em que isso acontecia. Os ganhos e as perdas não têm de se anular. Por isso, em Castelo Branco dois partidos surgem com −1.",
     "noBlocMajorityNote": "Em {probability} das simulações, nenhum dos dois blocos chegava à maioria absoluta. Juntos, AD e CH somavam 116 ou mais mandatos em {reach} das simulações, com mediana de {median}.",
     "otherParties": "Outros partidos",
     "blocMajority": "Maioria {parties}"
@@ -397,7 +397,7 @@
     "verdictStrong": "Forte",
     "pulseTitle": "Pulso da atividade",
     "pulseEyebrow": "Leitura coincidente",
-    "pulseSubtitle": "Onde está a atividade agora — ancorada na última publicação da Atividade Coincidente do BdP.",
+    "pulseSubtitle": "Onde está a atividade agora, ancorada na última publicação do indicador coincidente do Banco de Portugal.",
     "contributionsTitle": "O que move a atividade",
     "contributionsEyebrow": "Atribuição",
     "contributionsUnit": "p.p. do PIB (t/t)",

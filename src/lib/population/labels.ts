@@ -779,20 +779,20 @@ export const RECIPE_PROVENANCE: Record<PortraitRecipe, RecipeProvenance> = {
  */
 export const MODELLED_ANCHOR: Partial<Record<PortraitRecipe, Text>> = {
   income: {
-    pt: 'ancorado ao IRS de 2021 por concelho (INE) e às pensões da Segurança Social, sem quadro por freguesia',
-    en: 'anchored to 2021 income tax returns by municipality (INE) and Social Security pensions, with no parish table',
+    pt: 'Está ancorado ao IRS de 2021 por concelho (INE) e às pensões da Segurança Social. Não há quadro por freguesia',
+    en: 'It is anchored to 2021 income tax returns by municipality (INE) and Social Security pensions. There is no parish table',
   },
   birthplace: {
-    pt: 'onde só os portugueses nascidos no estrangeiro seguem o quadro 12296 do INE',
-    en: 'with only Portuguese nationals born abroad fitted to INE table 12296',
+    pt: 'A única parte ajustada a um quadro do INE (12296) é o número de portugueses nascidos no estrangeiro',
+    en: 'The only part fitted to an INE table (12296) is the number of Portuguese people born abroad',
   },
   residence_2019: {
-    pt: 'sem quadro do INE, verificado apenas face ao quadro 12312',
-    en: 'with no INE table, checked only against table 12312',
+    pt: 'Não é ajustado a nenhum quadro do INE. Foi verificado apenas face ao quadro 12312',
+    en: 'It is not fitted to any INE table. It was checked only against table 12312',
   },
   school_attendance: {
-    pt: 'sem quadro do INE, estimado pela idade e escolaridade',
-    en: 'with no INE table, estimated from age and education',
+    pt: 'Não é ajustado a nenhum quadro do INE. É estimado a partir da idade e da escolaridade',
+    en: 'It is not fitted to any INE table. It is estimated from age and education',
   },
 };
 
@@ -885,8 +885,8 @@ export function sourceLine(recipe: PortraitRecipe, locale: Locale, { withCaveat 
   const table = RECIPE_TABLE[recipe]?.[locale];
   const institutional = INSTITUTIONAL_AFTER_FIT.includes(recipe)
     ? (locale === 'pt'
-      ? ', com pessoas em alojamentos coletivos atribuídas depois do ajuste'
-      : ', with residents of collective quarters assigned after the fit')
+      ? '. Para quem vive em alojamentos coletivos, estes valores foram atribuídos depois do ajuste'
+      : '. For residents of collective quarters, these values were assigned after the fit')
     : '';
   const caveat = withCaveat && RECIPE_CAVEAT[recipe] ? `. ${RECIPE_CAVEAT[recipe]![locale]}` : '';
   const release = locale === 'pt' ? `População sintética v${POPULATION_RELEASE}` : `Synthetic population v${POPULATION_RELEASE}`;
@@ -895,7 +895,7 @@ export function sourceLine(recipe: PortraitRecipe, locale: Locale, { withCaveat 
       const unit = recipe === 'multigenerational' ? 'nos agregados gerados' : 'nas pessoas geradas';
       return `${release}. Valor contado ${unit}, sem tabela do INE${caveat}`;
     }
-    if (provenance === 'modelled') return `${release}. Valor modelado${recipe === 'income' ? '' : ' a partir da amostra dos Censos 2021'}, ${MODELLED_ANCHOR[recipe]?.pt ?? 'sem quadro de freguesia'} (média de 5 sorteios)${caveat}`;
+    if (provenance === 'modelled') return `${release}. Valor modelado${recipe === 'income' ? '' : ' a partir da amostra dos Censos 2021'} (média de 5 sorteios). ${MODELLED_ANCHOR[recipe]?.pt ?? 'Não há quadro por freguesia'}${caveat}`;
     if (provenance === 'tilted') return `${release}. Valor modelado a partir da amostra dos Censos 2021 e ajustado ${table ?? 'ao quadro do INE'} (média de 5 sorteios)${caveat}`;
     return table
       ? `${release}, ajustada ${table} (Censos 2021)${institutional}${caveat}`
@@ -905,7 +905,7 @@ export function sourceLine(recipe: PortraitRecipe, locale: Locale, { withCaveat 
     const unit = recipe === 'multigenerational' ? 'the generated households' : 'the generated people';
     return `${release}. Counted from ${unit}, not from an INE table${caveat}`;
   }
-  if (provenance === 'modelled') return `${release}. Modelled${recipe === 'income' ? '' : ' from the 2021 Census sample'}, ${MODELLED_ANCHOR[recipe]?.en ?? 'with no parish table'} (mean of 5 draws)${caveat}`;
+  if (provenance === 'modelled') return `${release}. Modelled${recipe === 'income' ? '' : ' from the 2021 Census sample'} (mean of 5 draws). ${MODELLED_ANCHOR[recipe]?.en ?? 'There is no parish table'}${caveat}`;
   if (provenance === 'tilted') return `${release}. Modelled from the 2021 Census sample and fitted to ${table ?? 'INE’s table'} (mean of 5 draws)${caveat}`;
   return table
     ? `${release}, fitted to ${table} (2021 Census)${institutional}${caveat}`

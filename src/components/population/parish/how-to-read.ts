@@ -48,8 +48,8 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
         ? 'Esta freguesia não tem erro medido nesta versão.'
         : 'This parish has no measured error in this release.')
       : (pt
-        ? 'Mede a diferença típica entre as tabelas geradas e as do INE, em percentagem de uma célula média, nas 12 tabelas de pessoas a que o modelo foi ajustado. Como é uma mediana, metade das tabelas pode ficar mais longe. Não mede cruzamentos que o INE não publica nem os cartões modelados.'
-        : 'Measures the typical gap between the generated table and INE’s, as a share of an average cell, across the 12 person tables the model was fitted to. Because it is a median, half of the tables can be further off. It does not measure cross-tabulations INE does not publish or modelled cards.'),
+        ? 'Mede a diferença habitual entre um número gerado pelo modelo e o mesmo número na tabela do INE, face ao tamanho médio dos números dessa tabela. Calcula-se como mediana nas 12 tabelas de pessoas a que o modelo foi ajustado. Como é uma mediana, metade das tabelas pode ficar mais longe. Não mede cruzamentos que o INE não publica nem os cartões modelados.'
+        : 'Measures the typical gap between a number the model generated and the same number in INE’s table, compared with the average size of the numbers in that table. It is the median across the 12 person tables the model was fitted to. Because it is a median, half of the tables can be further off. It does not measure cross-tabulations INE does not publish or modelled cards.'),
   });
   if (municipalityFigures) {
     items.push({

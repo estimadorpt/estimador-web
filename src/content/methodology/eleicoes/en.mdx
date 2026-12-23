@@ -19,7 +19,7 @@ The model combined opinion polls with past parliamentary election results to tra
 Adding the three curves kept lasting realignments apart from swings of a few days without flattening genuine campaign movement. All curves ran on the logit (log-odds) scale and were converted into vote shares summing to 100% by a softmax transformation.
 
 <details>
-<summary>**Gaussian processes, technical note**</summary>
+<summary>**Technical note on Gaussian processes**</summary>
 
 A Gaussian process puts a prior distribution directly over curves, letting the data determine each trend without locking in rigid parameters. To keep computation practical we used the **HSGP** (Hilbert space Gaussian process) approximation, representing each curve as a series of basis functions at far lower cost and with negligible loss of accuracy.
 
@@ -53,7 +53,7 @@ Because seats are won constituency by constituency, the model added a **fixed of
 Polls entered through a **Dirichlet-Multinomial** distribution, suited to party shares that add up to 100%.
 
 <details>
-<summary>**Dirichlet-Multinomial, technical note**</summary>
+<summary>**Technical note on the Dirichlet-Multinomial distribution**</summary>
 
 The distribution takes two parameters, `n` (the poll's sample size) and `α` (a concentration vector proportional to expected party shares). It blends sampling error, driven by `n`, with extra dispersion governed by concentration, allowing polls to vary more than simple random samples.
 
@@ -113,7 +113,7 @@ A presidential race called for a different design. Candidates are individuals wi
 Support for each candidate therefore followed a daily **random walk** on the logit scale, taking the previous day's level and adding a small daily shift.
 
 <details>
-<summary>**Random walk, technical note**</summary>
+<summary>**Technical note on the random walk**</summary>
 
 Day-to-day movement followed
 ```

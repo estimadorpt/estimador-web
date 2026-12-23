@@ -74,7 +74,7 @@ export function buildCard(current, previous, scenarios) {
   },
     h('div', { display: 'flex', flexDirection: 'column', marginTop: 20 },
       headline(titleFinding(leader.team, leader.probability, 'pt'), { lines: 2, size: 50 }),
-      current.n_sims ? label(`Em ${formatCount(seasons)} de ${formatCount(current.n_sims)} épocas simuladas.`, { fontSize: 21, marginTop: 8 }) : null),
+      current.n_sims ? label(`Em ${formatCount(seasons)} das ${formatCount(current.n_sims)} simulações.`, { fontSize: 21, marginTop: 8 }) : null),
     // Centred in whatever is left: the contender list is five rows in
     // September and two in April.
     h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', paddingTop: 10, paddingBottom: 14 },

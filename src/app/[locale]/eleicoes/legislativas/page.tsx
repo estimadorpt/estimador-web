@@ -142,6 +142,16 @@ export default async function ParliamentaryArchivePage({
       ? `Em ${closest.name}, ${withArticle(closestRunner.list)} precisava de mais ${num(closestRunner.votes)} votos para tirar ${toList(closest.lastSeat.list)} o último dos ${num(closest.seats)} mandatos. As margens destes ${num(closeSeats.count)} círculos somam ${num(closeSeats.votes)} votos.`
       : `In ${circleName(closest.name, 'en')}, ${listName(closestRunner.list, 'en')} needed ${num(closestRunner.votes)} more votes to take the last of ${num(closest.seats)} seats from ${listName(closest.lastSeat.list, 'en')}. These ${num(closeSeats.count)} margins total ${num(closeSeats.votes)} votes.`)
     : '';
+  const districtLeaders = districtForecast.reduce<Record<string, number>>((acc, d) => {
+    acc[d.winning_party] = (acc[d.winning_party] ?? 0) + 1;
+    return acc;
+  }, {});
+  const topDistrictLeader = Object.entries(districtLeaders).sort(([, a], [, b]) => b - a)[0];
+  const districtCardTitle = topDistrictLeader
+    ? (pt
+      ? `${withArticle(topDistrictLeader[0]).replace(/^./, c => c.toUpperCase())} liderava em ${num(topDistrictLeader[1])} dos ${num(districtForecast.length)} distritos e regiões`
+      : `${listName(topDistrictLeader[0], 'en')} led in ${num(topDistrictLeader[1])} of the ${num(districtForecast.length)} districts and regions`)
+    : (pt ? 'Continente e regiões autónomas' : 'Mainland and autonomous regions');
   const resultsSource = pt
     ? 'Resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração), contas estimador.pt'
     : 'Official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration districts), estimador.pt calculations';
@@ -308,7 +318,7 @@ export default async function ParliamentaryArchivePage({
               </Link>
             </div>
             <DataCard
-              title={pt ? 'Mandatos em disputa e partido mais votado por distrito' : 'Seats in play and leading party by district'}
+              title={districtCardTitle}
               source={simulationsSource}
               {...frame}
               methodologyHref={electionMethodHref('pageShows', locale)}

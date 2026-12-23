@@ -90,7 +90,7 @@
     "blocProjectionCaption": "Projected vote share for election day ({election}), from the {date} forecast. The 94% credible interval is in brackets.",
     "mapEyebrow": "2025 archive",
     "mapLede": "Forecast of {forecast} by district for the {election} election. Pick a district to see each party’s predicted vote share.",
-    "seatChangeBaseline": "The +1 and −1 figures compare each party with its most frequent count in that district’s simulations, including swings of two seats or more. Gains and losses need not offset each other, which is why two parties show −1 in Castelo Branco.",
+    "seatChangeBaseline": "The +1 and −1 figures compare each party with its most frequent count in that district and include swings of two seats or more. Each percentage is the share of simulations in which that happened. Gains and losses need not offset each other. That is why two parties show −1 in Castelo Branco.",
     "otherParties": "Other parties",
     "noBlocMajorityNote": "In {probability} of the simulations, neither bloc reached a majority. Together, AD and CH reached 116 seats or more in {reach} of the simulations, with a median of {median}.",
     "blocMajority": "{parties} majority"
@@ -397,7 +397,7 @@
     "verdictStrong": "Strong",
     "pulseTitle": "Activity pulse",
     "pulseEyebrow": "Coincident read-out",
-    "pulseSubtitle": "Where activity is running now — anchored on the latest BdP Coincident Activity print.",
+    "pulseSubtitle": "Where activity stands now, anchored to the latest Bank of Portugal coincident indicator release.",
     "contributionsTitle": "What is moving activity",
     "contributionsEyebrow": "Attribution",
     "contributionsUnit": "pp of q/q GDP",

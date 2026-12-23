@@ -108,7 +108,7 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
                     <li key={r.href}>
                       <a href={r.href} className={`inline-flex min-h-11 items-center gap-1 ${linkClass}`} rel="noopener noreferrer">
                         <span className="sr-only">{entry.name}, {pt ? 'resultados oficiais' : 'official results'}, </span>
-                        {r.round === 1 ? (pt ? '1.ª volta' : '1st round') : r.round === 2 ? (pt ? '2.ª volta' : '2nd round') : (pt ? 'resultados' : 'results')}
+                        {r.round === 1 ? (pt ? '1.ª volta' : '1st round') : r.round === 2 ? (pt ? '2.ª volta' : '2nd round') : (pt ? `Eleição de ${date(PARLIAMENTARY_2025.date)}` : `${date(PARLIAMENTARY_2025.date)} election`)}
                         <span aria-hidden="true"> ↗</span>
                       </a>
                     </li>

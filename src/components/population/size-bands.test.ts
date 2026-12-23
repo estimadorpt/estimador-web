@@ -104,7 +104,7 @@ describe('every surface that showed the grade shows the size band and its note',
       expect(source(file), file).not.toMatch(/formatFit\(/);
     }
     for (const file of ['src/components/population/parish/how-to-read.ts', 'src/components/population/hub/KeyFacts.tsx']) {
-      expect(source(file), file).toContain('de uma célula média');
+      expect(source(file), file).toContain('face ao tamanho médio dos números dessa tabela');
     }
     expect(source('src/app/[locale]/populacao/qualidade/page.tsx')).toContain('formatErrorPercent(measured.median, locale)');
   });

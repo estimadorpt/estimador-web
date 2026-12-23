@@ -338,7 +338,7 @@ export default async function MatchPage({
               initial={
                 <p className="mt-3">
                   <TextLink href="/desporto/liga/jogo-previsoes" locale={locale}>
-                    {pt ? "Prevê este jogo em Contra o Modelo" : "Call this match in Beat the Model"}
+                    {pt ? "Prevê este jogo em Contra o Modelo" : "Predict this match in Beat the Model"}
                   </TextLink>
                 </p>
               }
@@ -521,7 +521,7 @@ export default async function MatchPage({
               not to the pre-match odds above (audit FA2-10). */}
           {prediction?.timestamp
             ? isPlayed
-              ? `. ${pt ? "Previsão dos próximos jogos de" : "Upcoming matches forecast from"} ${formatLongDate(prediction.timestamp, locale)}.`
+              ? `. ${pt ? `A previsão para os próximos jogos é de ${formatLongDate(prediction.timestamp, locale)}` : `The forecast for the upcoming matches is from ${formatLongDate(prediction.timestamp, locale)}`}.`
               : `. ${pt ? "Previsão de" : "Forecast of"} ${formatLongDate(prediction.timestamp, locale)}.`
             : ""}
         </div></div>
