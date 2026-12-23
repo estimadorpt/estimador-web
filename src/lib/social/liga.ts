@@ -165,9 +165,10 @@ export function duelPosts({ prediction, upcoming }: { prediction: LigaPrediction
     const time = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
     const [home, away] = [teamDisplayName(fixture.home), teamDisplayName(fixture.away)];
     const paragraphs: Paragraph[] = [
-      // Both stakes are of the race's metric (filtered above), so the second sentence can leave it out.
-      { text: stakes.map(s => duelStakeSentence(s, s === stakes[0])).join(' '), drop: null },
-      { text: `${capitalise(teamWithArticle(fixture.home))} recebe ${teamWithArticle(fixture.away)} hoje às ${time}.`, drop: 2 },
+      // A sentence names what the share is of unless the one before it already did.
+      { text: stakes.map((s, i) => duelStakeSentence(s, i === 0 || stakes[i - 1].metric !== s.metric)).join(' '), drop: null },
+      // The day and time stay: without them a preview reads as any day's.
+      { text: `${capitalise(teamWithArticle(fixture.home))} recebe ${teamWithArticle(fixture.away)} hoje às ${time}.`, drop: null },
     ];
     if (fixture.p_home != null && fixture.p_draw != null && fixture.p_away != null) {
       paragraphs.push({ text: `O modelo dá ${pct(fixture.p_home)} ${teamWithArticle(fixture.home, 'a')}, ${pct(fixture.p_draw)} ao empate e ${pct(fixture.p_away)} ${teamWithArticle(fixture.away, 'a')}.`, drop: 1 });
