@@ -129,7 +129,7 @@ export default async function MDXArticlePage({ params }: MDXArticlePageProps) {
             meta={
               <>
                 <span>
-                  {t('articles.by')} {article.author}, {article.readTime} {t('articles.readTimeSuffix')}
+                  {article.author}, {article.readTime} {t('articles.readTimeSuffix')}
                   {/* A revised piece says so on its face. Silent edits are how a
                       dated archive quietly stops being an archive. */}
                   {article.updated && (

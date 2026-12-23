@@ -53,7 +53,7 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
     methodologyLabel: tc('methodology'),
     locale,
   };
-  const simulationsSource = pt ? `Fonte: modelo estimador.pt, ${total} simulações` : `Source: estimador.pt model, ${total} simulations`;
+  const simulationsSource = pt ? `Modelo estimador.pt, ${total} simulações` : `estimador.pt model, ${total} simulations`;
 
   return (
     <>
@@ -107,14 +107,12 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
 
       <section id="trajectory" className="py-10 border-b border-rule">
         <div className="max-w-7xl mx-auto px-4">
-          {/* The heading, its caveat, then the frame: the explanation is the
-              frame's subtitle, not a second grey line above it (UXD3-11). */}
-          <h2 className="text-2xl text-ink mb-3">{t('supportTrends')}</h2>
           {hasTrend ? (
             <DataCard
-              title={pt ? 'Apoio estimado na segunda volta, dia a dia' : 'Estimated runoff support, day by day'}
+              titleAs="h2"
+              title={t('supportTrends')}
               subtitle={t('trendDescription', { date: cutoffLabel })}
-              source={pt ? 'Fonte: modelo estimador.pt' : 'Source: estimador.pt model'}
+              source={pt ? 'Modelo estimador.pt' : 'estimador.pt model'}
               {...frame}
             >
               <ErrorBoundary componentName="Second Round Trend">
@@ -129,16 +127,19 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
               </ErrorBoundary>
             </DataCard>
           ) : (
-            <p className="text-sm text-graphite">{t('noTrend')}</p>
+            <>
+              <h2 className="text-2xl text-ink mb-3">{t('supportTrends')}</h2>
+              <p className="text-sm text-graphite">{t('noTrend')}</p>
+            </>
           )}
         </div>
       </section>
 
       <section className="py-10 border-b border-rule">
         <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-2xl text-ink mb-3">{t('simulationDistribution')}</h2>
           <DataCard
-            title={pt ? 'Votos válidos de cada candidato no dia da eleição, por simulação' : 'Each candidate’s valid-vote share on election day, by simulation'}
+            titleAs="h2"
+            title={t('simulationDistribution')}
             subtitle={t('simulationDescription')}
             source={simulationsSource}
             {...frame}
@@ -179,9 +180,9 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
 
       <section className="py-10 border-b border-rule">
         <div className="mx-auto w-full max-w-7xl px-4"><div className="max-w-3xl">
-          <h2 className="text-2xl text-ink mb-3">{t('projectedVoteShare')}</h2>
           <DataCard
-            title={pt ? 'Percentagem de todos os boletins, com o intervalo de 95%' : 'Share of all ballots, with the 95% interval'}
+            titleAs="h2"
+            title={t('projectedVoteShare')}
             subtitle={t('projectedVoteShareNote')}
             source={simulationsSource}
             {...frame}

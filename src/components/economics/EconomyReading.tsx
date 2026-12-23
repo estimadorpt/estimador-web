@@ -15,26 +15,26 @@ const topics = [
   {
     id: 'prices', label: ['Preços', 'Prices'],
     title: ['Inflação mais baixa não quer dizer preços mais baixos', 'Lower inflation does not mean lower prices'],
-    body: ['Inflação mais baixa significa que os preços sobem mais devagar. Só descem quando a inflação é negativa.', 'Lower inflation means prices are rising more slowly. They only fall when inflation is negative.'],
-    insight: ['Com uma inflação de 2%, um cabaz de 100 euros custa 102 um ano depois.', 'With inflation at 2%, a basket worth 100 euros costs 102 a year later.'],
+    body: ['Inflação mais baixa significa que os preços sobem mais devagar. Só descem se a inflação for negativa.', 'Lower inflation means prices are rising more slowly. They only fall if inflation turns negative.'],
+    insight: ['A 2% de inflação, um cabaz de 100 euros custa 102 um ano depois.', 'At 2% inflation, a €100 basket costs €102 a year later.'],
     question: ['O que entra no cabaz?', 'What goes into the basket?'],
-    answer: ['O índice junta bens e serviços, cada um com o peso que tem na despesa média das famílias. Quem gasta mais em energia ou em rendas sente uma inflação diferente da média.', 'The index combines goods and services, each weighted by its share of the average household’s spending. A household that spends more on energy or rent faces a different inflation from the average.'],
+    answer: ['O cabaz junta bens e serviços, cada um com o peso que tem na despesa média das famílias. Quem gasta mais em renda ou energia sente uma inflação diferente da média.', 'The basket combines goods and services, weighted by average household spending. Anyone spending more on rent or energy faces a different rate from the average.'],
   },
   {
     id: 'work', label: ['Emprego', 'Jobs'],
-    title: ['Menos desemprego nem sempre quer dizer mais emprego', 'Lower unemployment does not always mean more jobs'],
-    body: ['A taxa de desemprego é a parte da população ativa que procura trabalho e não o encontra. Se alguém desiste de procurar, sai da população ativa e a taxa desce, sem haver mais empregos.', 'The unemployment rate is the share of the labour force that is looking for work and has none. When someone stops looking, they leave the labour force and the rate falls, with no more jobs than before.'],
-    insight: ['Lê a taxa de desemprego ao lado do número de pessoas empregadas.', 'Read the unemployment rate alongside the number of people in work.'],
-    question: ['Quem faz parte da população ativa?', 'Who is in the labour force?'],
-    answer: ['As pessoas empregadas e as desempregadas. Para contar como desempregado, é preciso não ter trabalho, andar à procura e poder começar.', 'People in work and the unemployed. To count as unemployed, a person must have no job, be looking for one and be able to start.'],
+    title: ['Menos desemprego nem sempre significa mais emprego', 'Lower unemployment does not always mean more jobs'],
+    body: ['A taxa conta quem procura trabalho na população ativa. Se alguém desiste de procurar, sai da população ativa e a taxa desce sem haver mais empregos.', 'The rate counts jobseekers within the labour force. When people stop looking, they leave the labour force and the rate drops without new jobs.'],
+    insight: ['Lê a taxa de desemprego junto ao total de pessoas empregadas.', 'Read the unemployment rate beside total employment.'],
+    question: ['Quem conta na população ativa?', 'Who is in the labour force?'],
+    answer: ['A população ativa junta empregados e desempregados. Para contar como desempregado é preciso não ter trabalho, procurá-lo e poder começar.', 'The labour force includes people in work and the unemployed. To count as unemployed you must have no job, be looking for one and be able to start.'],
   },
   {
     id: 'activity', label: ['Atividade', 'Activity'],
-    title: ['O PIB pode crescer só porque os preços subiram', 'GDP can grow just because prices went up'],
-    body: ['O crescimento nominal, em valor, inclui a subida dos preços. O crescimento real, em volume, desconta-a e mostra quanto mudou a produção.', 'Nominal growth, in value, includes the rise in prices. Real growth, in volume, takes it out and shows how much output changed.'],
-    insight: ['Quando se diz que o PIB cresceu, fala-se quase sempre do crescimento real.', 'When people say GDP grew, they almost always mean real growth.'],
-    question: ['Porque são revistos os dados?', 'Why are data revised?'],
-    answer: ['As primeiras estimativas usam informação incompleta. Quando chega o resto, o INE revê os valores já publicados.', 'Early estimates use incomplete information. When the rest arrives, INE revises the values it had already published.'],
+    title: ['O PIB pode subir só por causa dos preços', 'GDP can rise just because prices did'],
+    body: ['O PIB nominal inclui a subida dos preços. O PIB real desconta-a e mede a variação efetiva da produção.', 'Nominal GDP includes price rises. Real GDP strips them out to measure actual output.'],
+    insight: ['Quando se fala de crescimento do PIB, refere-se quase sempre o crescimento real.', 'Headline GDP growth almost always refers to real growth.'],
+    question: ['Porque mudam os números depois de publicados?', 'Why are figures revised after release?'],
+    answer: ['As primeiras estimativas usam dados incompletos. Quando chega o resto, o INE revê os valores anteriores.', 'Initial estimates rely on incomplete data. Once the full figures arrive, INE revises earlier releases.'],
   },
 ];
 
@@ -82,16 +82,16 @@ export function EconomyReading({
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     try {
       await navigator.clipboard.writeText(url.toString());
-      setNotice(lang === 0 ? 'Link para este tema copiado.' : 'Link to this topic copied.');
+      setNotice(lang === 0 ? 'Link copiado.' : 'Link copied.');
     } catch {
-      setNotice(lang === 0 ? 'O link deste tema está na barra de endereços.' : 'This topic’s link is in the address bar.');
+      setNotice(lang === 0 ? 'O link está na barra de endereços.' : 'The link is in the address bar.');
     }
   }
 
   return (
-    <section id="compreender" style={{ scrollMarginTop: 90 }} aria-label={lang === 0 ? 'Compreender a economia' : 'Understanding the economy'} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_250px]">
+    <section id="compreender" style={{ scrollMarginTop: 90 }} aria-label={lang === 0 ? 'Ler os indicadores económicos' : 'Reading economic indicators'} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_250px]">
       <Tabs.Root value={topicId} onValueChange={chooseTopic} activationMode="automatic" className="min-w-0">
-        <Tabs.List aria-label={lang === 0 ? 'Tema da economia' : 'Economy topic'} className="mb-5 flex gap-x-6 border-b border-rule">
+        <Tabs.List aria-label={lang === 0 ? 'Tema' : 'Topic'} className="mb-5 flex gap-x-6 border-b border-rule">
           {topics.map(topic => <Tabs.Trigger key={topic.id} value={topic.id} className="-mb-px min-h-12 min-w-0 border-b-2 border-transparent text-[15px] text-graphite hover:text-ink data-[state=active]:border-ink data-[state=active]:font-semibold data-[state=active]:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink forced-colors:data-[state=active]:outline-2 forced-colors:data-[state=active]:outline-solid">{topic.label[lang]}</Tabs.Trigger>)}
         </Tabs.List>
         {/* No id on the panels: Radix names them, and each tab's
@@ -111,16 +111,16 @@ export function EconomyReading({
       </Tabs.Root>
       {/* A checklist of three labels, each with its reason: ruled, no card. */}
       <div className="border-t border-ink pt-3">
-        <h2 className="text-xl">{lang === 0 ? 'Para comparar dois números' : 'To compare two figures'}</h2>
+        <h2 className="text-xl">{lang === 0 ? 'Para comparar dois números' : 'Comparing two figures'}</h2>
         <ol className="mt-3 text-sm text-ink-muted">
           {(lang === 0 ? [
-            ['O mesmo período', 'A variação num mês não se compara com a de um ano.'],
-            ['A mesma unidade', 'Pontos percentuais e percentagens são coisas diferentes, tal como euros e índices.'],
-            ['A mesma versão', 'Os valores são muitas vezes revistos depois da primeira publicação.'],
+            ['Mesmo período', 'Não se compara a variação de um mês com a de um ano.'],
+            ['Mesma unidade', 'Pontos percentuais são diferentes de percentagens, tal como euros são diferentes de índices.'],
+            ['Mesma versão', 'Os números oficiais são muitas vezes revistos depois da primeira publicação.'],
           ] : [
-            ['The same period', 'A change over a month cannot be set against a change over a year.'],
-            ['The same unit', 'Percentage points and per cent are different things, and so are euros and indices.'],
-            ['The same version', 'Figures are often revised after they are first published.'],
+            ['Same period', 'Do not compare a monthly change with a yearly one.'],
+            ['Same unit', 'Percentage points differ from per cent, just as euros differ from indices.'],
+            ['Same release', 'Official figures are often revised after their first release.'],
           ]).map(([title, body], i) => <li key={title} className="flex gap-3 border-b border-grid py-3"><span className="disp pt-px text-[13px] text-ink" aria-hidden="true">{i + 1}</span><div><h3 className="text-sm leading-snug font-semibold text-ink">{title}</h3><p className="mt-1 leading-relaxed">{body}</p></div></li>)}
         </ol>
       </div>

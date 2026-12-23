@@ -23,7 +23,7 @@ export async function generateMetadata({
   return createPageMetadata({
     locale,
     path: '/artigos/tema',
-    title: t('meta.topicsTitle'),
+    title: t('articles.topicsHeading'),
     description: t('articles.topicsIntro'),
     // Out of search while this locale has nothing to group (see /artigos).
     index: getMDXArticlesByLocale(locale).length > 0,
@@ -62,7 +62,6 @@ export default async function TopicsPage({
           compact
           back={{ href: '/artigos', label: t('articles.title'), locale }}
           title={t('articles.topicsHeading')}
-          lede={t('articles.topicsIntro')}
         />
         <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-12"><div className="max-w-4xl">
         {groups.length === 0 ? (

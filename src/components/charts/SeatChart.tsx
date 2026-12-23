@@ -77,7 +77,9 @@ export function SeatChart({ data, stats: provided, seatsLabel, tableCaption }: S
           Plot.tip(stats, Plot.pointerY({
             x: "mean",
             y: "party",
-            title: (d: PartySeatStats) => `${name(d.party)}: ${d.mean} (P10–P90 ${d.p10}–${d.p90}; P25–P75 ${d.p25}–${d.p75})`,
+            title: (d: PartySeatStats) => pt
+              ? `${name(d.party)}, média de ${d.mean} (${d.p25}–${d.p75} em 50%, ${d.p10}–${d.p90} em 80%)`
+              : `${name(d.party)}, mean ${d.mean} (${d.p25}–${d.p75} in 50%, ${d.p10}–${d.p90} in 80%)`,
           })),
           Plot.text(stats, { x: "mean", y: "party", text: "mean", dx: 15, fontSize: 11, fontWeight: 600, fill: FURNITURE.text }),
         ],
@@ -89,7 +91,7 @@ export function SeatChart({ data, stats: provided, seatsLabel, tableCaption }: S
     const observer = new ResizeObserver(() => render());
     observer.observe(container);
     return () => observer.disconnect();
-  }, [stats, xLabel]);
+  }, [stats, xLabel, pt]);
 
   return (
     <div className="w-full">

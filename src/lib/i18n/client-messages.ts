@@ -29,7 +29,7 @@ export const CLIENT_MESSAGE_KEYS = [
   'nav.elections', 'nav.about', 'nav.game',
   'elections.navNowcast', 'elections.navSimulator', 'elections.navPresidential', 'elections.navParliamentary', 'elections.navArchiveGuide',
   'elections.navMethodology',
-  'articles.title', 'methodology.title',
+  'articles.title', 'nav.methodology',
 
   // Homepage economy panel and the economy page's banners (templates, no figures).
   'economics.updated', 'economics.staleBanner', 'economics.staleBannerDetail',

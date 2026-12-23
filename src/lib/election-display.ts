@@ -157,10 +157,11 @@ export function formatElectionDayMonth(value: string | Date, locale: string): st
 /** The data files publish quantiles, so labels must describe those exact spans. */
 export function credibleIntervalLabel(lowerQuantile: number, upperQuantile: number, locale: string): string {
   const coverage = Math.round((upperQuantile - lowerQuantile) * 100);
-  // The page's decimal sign: "P2,5" in Portuguese, "P2.5" in English.
-  const q = (p: number) => `P${formatElectionNumber(p * 100, locale, Math.round(p * 1000) % 10 === 0 ? 0 : 1)}`;
-  const quantiles = `${q(lowerQuantile)}–${q(upperQuantile)}`;
-  return electionLocale(locale) === 'pt' ? `Intervalo de credibilidade de ${coverage}% (${quantiles})` : `${coverage}% credible interval (${quantiles})`;
+  // The page's decimal sign: "2,5" in Portuguese, "2.5" in English.
+  const q = (p: number) => formatElectionNumber(p * 100, locale, Math.round(p * 1000) % 10 === 0 ? 0 : 1);
+  return electionLocale(locale) === 'pt'
+    ? `Intervalo de ${coverage}% (percentis ${q(lowerQuantile)} a ${q(upperQuantile)})`
+    : `${coverage}% interval (percentiles ${q(lowerQuantile)} to ${q(upperQuantile)})`;
 }
 
 /**
@@ -173,5 +174,5 @@ export function voteShareScopeLabel(scope: 'validVotes' | 'allBallots', locale: 
   const pt = electionLocale(locale) === 'pt';
   return scope === 'validVotes'
     ? (pt ? 'dos votos válidos' : 'of valid votes')
-    : (pt ? 'incluindo brancos e nulos' : 'including blank and void ballots');
+    : (pt ? 'incluindo brancos e nulos' : 'including blank and spoilt ballots');
 }

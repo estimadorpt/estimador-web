@@ -12,7 +12,7 @@ import { firstLineOf, tableHeaderText } from './node-text';
 export function MdxTable({ children }: { children?: ReactNode }) {
   const pt = useLocale() !== 'en';
   const header = tableHeaderText(children);
-  const label = `${pt ? 'Tabela' : 'Table'}${header ? `: ${header}` : ''}`;
+  const label = `${pt ? 'Tabela' : 'Table'}${header ? `, ${header}` : ''}`;
   return (
     <div tabIndex={0} role="region" aria-label={label} className="scroll-cue my-8 overflow-x-auto [--scroll-cue-ground:var(--color-paper)]">
       <table className="min-w-full border-collapse font-sans text-sm tabular-nums">{children}</table>
@@ -28,7 +28,7 @@ export function MdxTable({ children }: { children?: ReactNode }) {
 export function MdxPre({ children }: { children?: ReactNode }) {
   const pt = useLocale() !== 'en';
   const firstLine = firstLineOf(children);
-  const label = `${pt ? 'Código' : 'Code'}${firstLine ? `: ${firstLine}` : ''}`;
+  const label = `${pt ? 'Código' : 'Code'}${firstLine ? `, ${firstLine}` : ''}`;
   return (
     <pre tabIndex={0} role="region" aria-label={label} className="mb-6 overflow-x-auto bg-ink p-4 font-mono text-sm text-paper max-sm:whitespace-pre-wrap max-sm:[overflow-wrap:anywhere] [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-inherit">
       {children}

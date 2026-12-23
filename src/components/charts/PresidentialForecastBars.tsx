@@ -114,7 +114,7 @@ export function PresidentialForecastBars({
             {/* CI text below bar */}
             {showUncertainty && (
               <div className="text-[11px] text-graphite mt-1 tabular-nums">
-                {translations.confidenceInterval}: {formatPercent(candidate.ci_lower)}–{formatPercent(candidate.ci_upper)}
+                {translations.confidenceInterval}, {formatPercent(candidate.ci_lower)}–{formatPercent(candidate.ci_upper)}
               </div>
             )}
           </div>
@@ -136,8 +136,8 @@ export function PresidentialForecastBars({
 
       {others && (
         <p className="text-xs text-graphite tabular-nums">
-          {pt ? 'Outros candidatos, em conjunto (sem barra)' : 'Other candidates, together (not drawn)'}: {formatPercent(others.mean)}
-          {showUncertainty && ` (${formatPercent(others.ci_lower)}–${formatPercent(others.ci_upper)})`}
+          {pt ? 'Os restantes candidatos somavam' : 'Other candidates combined had'} {formatPercent(others.mean)}
+          {showUncertainty && ` (${formatPercent(others.ci_lower)}–${formatPercent(others.ci_upper)})`}.
         </p>
       )}
     </div>

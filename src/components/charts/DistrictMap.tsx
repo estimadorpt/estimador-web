@@ -146,8 +146,8 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
       ) : (
         <p className="text-sm text-graphite">
           {pt
-            ? 'Escolhe um distrito no mapa ou na lista: a percentagem de votos prevista de cada partido aparece aqui.'
-            : 'Choose a district on the map or from the list: each party’s predicted vote share appears here.'}
+            ? 'Seleciona um distrito no mapa ou na lista para ver as percentagens previstas.'
+            : 'Select a district on the map or in the list to see the predicted vote shares.'}
         </p>
       )}
     </div>
@@ -157,18 +157,18 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
     <div className={`w-full ${className}`}>
       {onDistrictClick && (
         <label className="mb-3 block text-sm font-medium text-ink">
-          {pt ? 'Escolher distrito ou região' : 'Choose a district or region'}
+          {pt ? 'Distrito ou região' : 'District or region'}
           <select className="mt-1 block min-h-11 w-full border border-rule bg-paper p-2" value={selectedDistrict ?? ''}
             onChange={e => choose(e.target.value)}>
-            <option value="" disabled>{pt ? 'Escolhe uma região' : 'Select a region'}</option>
+            <option value="" disabled>{pt ? 'Escolhe na lista' : 'Choose from the list'}</option>
             {[...regions.keys()].sort((a, b) => a.localeCompare(b, pt ? 'pt' : 'en')).map(name => <option key={name}>{name}</option>)}
           </select>
         </label>
       )}
       <div className="grid items-start gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,17rem)]">
-      {isLoading ? <p role="status" className="py-10 text-center text-graphite">{pt ? 'A carregar mapa…' : 'Loading map…'}</p>
+      {isLoading ? <p role="status" className="py-10 text-center text-graphite">{pt ? 'A carregar o mapa…' : 'Loading the map…'}</p>
         : error || !groups ? <div role="alert" className="py-6 text-center">
-          <p>{pt ? 'Não foi possível carregar o mapa. Podes continuar a escolher uma região na lista.' : 'The map could not load. You can still choose a region from the list.'}</p>
+          <p>{pt ? 'O mapa não carregou. Podes escolher a região na lista.' : 'The map failed to load. You can still pick a region from the list.'}</p>
           <Action variant="secondary" onClick={retry} className="mt-3">{pt ? 'Tentar novamente' : 'Try again'}</Action>
         </div> : (
             <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="mx-auto block w-full" style={{ maxWidth: WIDTH * 1.25 }}
@@ -190,7 +190,7 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
               {groups.map(({ region, paths }) => {
                 const data = regions.get(region);
                 const on = selectedDistrict === region || inspected === region;
-                const name = data ? `${region}: ${data.winning_party} ${pt ? 'à frente' : 'ahead'}` : region;
+                const name = data ? `${region}, ${data.winning_party} ${pt ? 'à frente' : 'ahead'}` : region;
                 return (
                   <g key={region} role={onDistrictClick ? 'button' : 'img'} tabIndex={0} aria-label={name}
                     aria-describedby={data ? `district-${slug(region)}` : undefined}
@@ -217,7 +217,7 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
           <>
             {/* Descriptions for the groups above, read after each short name. */}
             <div className="sr-only">
-              {districtForecast.map(d => <p key={d.district_name} id={`district-${slug(d.district_name)}`}>{`${pt ? 'Percentagem de votos prevista' : 'Predicted vote share'}: ${shares(d.probs)}`}</p>)}
+              {districtForecast.map(d => <p key={d.district_name} id={`district-${slug(d.district_name)}`}>{`${pt ? 'Votos previstos' : 'Predicted vote share'}, ${shares(d.probs)}`}</p>)}
             </div>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink" aria-label={pt ? 'Cores do mapa' : 'Map colours'}>
               {leaders.map(party => (
@@ -229,26 +229,25 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
               {close.length > 0 && (
                 <li className="flex items-center gap-1.5">
                   <svg aria-hidden="true" width="12" height="12"><rect width="12" height="12" fill={BRAND.parchment} /><path d="M-2 4 L4 -2 M-2 10 L10 -2 M4 14 L14 4" stroke={BRAND.ink} strokeWidth="1.6" strokeOpacity="0.55" /></svg>
-                  {pt ? 'Menos de 1 ponto entre os dois primeiros' : 'Under 1 point between the top two'}
+                  {pt ? 'Menos de 1 ponto de margem' : 'Margin under 1 point'}
                 </li>
               )}
             </ul>
             {close.length > 0 && (
               <p className="mt-2 text-xs text-graphite">
                 {close.map(c => pt
-                  ? `${c.district}: ${c.first.party} ${format(c.first.share)} e ${c.second.party} ${format(c.second.share)}. A cor dá o distrito ao ${c.first.party}, mas a previsão era praticamente um empate.`
-                  : `${c.district}: ${c.first.party} ${format(c.first.share)} and ${c.second.party} ${format(c.second.share)}. The colour gives the district to ${c.first.party}, but the forecast was close to a tie.`).join(' ')}
+                  ? `Em ${c.district}, a diferença era de menos de 1 ponto (${c.first.party} ${format(c.first.share)}, ${c.second.party} ${format(c.second.share)}), praticamente um empate.`
+                  : `In ${c.district}, the gap was under 1 point (${c.first.party} ${format(c.first.share)}, ${c.second.party} ${format(c.second.share)}), close to a tie.`).join(' ')}
               </p>
             )}
           </>
         )}
       <ChartTable
-        caption={pt ? 'Percentagem de votos prevista por distrito e região' : 'Predicted vote share by district and region'}
-        summaryLabel={pt ? 'Ver os distritos e regiões como tabela' : 'View districts and regions as a table'}
-        columns={[pt ? 'Distrito ou região' : 'District or region', pt ? 'À frente' : 'Leading', ...tableParties]}
+        caption={pt ? 'Votos previstos por distrito e região' : 'Predicted vote share by district and region'}
+        summaryLabel={pt ? 'Ver a tabela dos distritos' : 'View districts as a table'}
+        columns={[pt ? 'Distrito ou região' : 'District or region', pt ? 'À frente' : 'Ahead', ...tableParties]}
         rows={[...districtForecast].sort((a, b) => a.district_name.localeCompare(b.district_name, pt ? 'pt' : 'en')).map(d => [d.district_name, d.winning_party, ...tableParties.map(p => d.probs[p] != null ? format(d.probs[p]) : '—')])}
       />
-      <p className="mt-2 text-xs text-graphite">{pt ? 'Cada distrito tem a cor do partido à frente na percentagem de votos prevista.' : 'Each district has the colour of the party ahead on predicted vote share.'}</p>
     </div>
   );
 }

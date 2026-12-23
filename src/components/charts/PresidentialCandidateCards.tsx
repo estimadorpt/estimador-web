@@ -93,7 +93,7 @@ export function PresidentialCandidateCards({
                 {candidate.party ?? (pt ? 'Indep.' : 'Ind.')}
               </p>
               {index === 0 && (
-                <p className="text-[12px] font-semibold text-ink">{pt ? 'À frente' : 'Leading'}</p>
+                <p className="text-[12px] font-semibold text-ink">{pt ? 'À frente' : 'Ahead'}</p>
               )}
             </div>
           </div>

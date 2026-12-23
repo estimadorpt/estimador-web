@@ -30,7 +30,7 @@ export async function generateMetadata({
   return createPageMetadata({
     locale,
     path: '/artigos',
-    title: t('meta.articlesTitle'),
+    title: t('articles.title'),
     description: t('articles.subtitle'),
     // An empty index stays reachable by URL but out of search (and out of the
     // sitemap and the site's navigation) until this locale publishes a piece.
@@ -58,7 +58,7 @@ export default async function ArticlesPage({
   const articles = [...byKind.nota, ...byKind.explicador];
   const topics = buildTagIndex(articles);
 
-  function Section({ kind, heading, intro }: { kind: ArticleKind; heading: string; intro: string }) {
+  function Section({ kind, heading }: { kind: ArticleKind; heading: string }) {
     const items = byKind[kind];
     if (!items.length) return null;
     return (
@@ -66,7 +66,6 @@ export default async function ArticlesPage({
         <div className="border-b border-ink pb-2 mb-1">
           <h2 className="text-[19px] leading-6 text-ink">{heading}</h2>
         </div>
-        <p className="text-sm text-graphite py-3 border-b border-rule">{intro}</p>
         <ul>
           {items.map(article => <ArticleRow key={article.slug} article={article} locale={locale} />)}
         </ul>
@@ -84,7 +83,6 @@ export default async function ArticlesPage({
       <PageHero
         measure="wide"
         compact
-        eyebrow={t('articles.eyebrow')}
         title={t('articles.title')}
         lede={t('articles.subtitle')}
         meta={articles.length > 0 ? (
@@ -119,8 +117,8 @@ export default async function ArticlesPage({
           </div>
         ) : (
           <>
-            <Section kind="nota" heading={t('articles.notesHeading')} intro={t('articles.notesIntro')} />
-            <Section kind="explicador" heading={t('articles.explainersHeading')} intro={t('articles.explainersIntro')} />
+            <Section kind="nota" heading={t('articles.notesHeading')} />
+            <Section kind="explicador" heading={t('articles.explainersHeading')} />
 
             {/* The tags printed on each row above cannot be links — the whole
                 row is already one. This is where they become navigable. */}
@@ -131,9 +129,6 @@ export default async function ArticlesPage({
                     {t('articles.topicsHeading')}
                   </h2>
                 </div>
-                <p className="text-sm text-graphite py-3 border-b border-rule">
-                  {t('articles.topicsIntro')}
-                </p>
                 {/* Topics as text links with their count, not chips. */}
                 <ul className="flex flex-wrap gap-x-6 gap-y-1 pt-3">
                   {topics.map(topic => (

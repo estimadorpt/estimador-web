@@ -28,12 +28,12 @@ export function HouseEffects({ data, labels }: HouseEffectsProps) {
   const pt = locale !== 'en';
   const threshold = formatElectionNumber(HOUSE_EFFECT_BLANK_BELOW, locale, 2);
   const blankCells = labels?.blankCells ?? (pt
-    ? `Células vazias: desvio inferior a ${threshold} em valor absoluto. A tabela abaixo tem todos os valores, com três casas decimais.`
-    : `Blank cells: a deviation smaller than ${threshold} in absolute value. The table below has every value, to three decimal places.`);
+    ? `As células vazias têm um desvio abaixo de ${threshold}. A tabela seguinte mostra todos os valores com três casas decimais.`
+    : `Blank cells have a deviation below ${threshold}. The table below lists every value to three decimal places.`);
   const tableCaption = labels?.tableCaption ?? (pt
-    ? 'Efeito de cada empresa de sondagens em cada partido, em logit'
-    : 'Each polling firm’s effect on each party, in logit');
-  const regionLabel = labels?.regionLabel ?? (pt ? 'Efeitos das empresas de sondagens' : 'Polling house effects');
+    ? 'Desvio por empresa e partido (escala logit)'
+    : 'Pollster deviation by party (logit scale)');
+  const regionLabel = labels?.regionLabel ?? (pt ? 'Desvios das empresas de sondagens' : 'Polling house effects');
   if (!data || data.length === 0) {
     return (
       <div className="text-center py-8 text-graphite">
@@ -96,7 +96,7 @@ export function HouseEffects({ data, labels }: HouseEffectsProps) {
                       key={`${pollster}-${party}`}
                       className="px-3 py-3 text-center text-xs font-semibold tabular-nums"
                       style={{ backgroundColor: getHeatmapColor(effect), color: BRAND.forest }}
-                      title={`${pollster} → ${party}: ${formatElectionSigned(effect, locale, 3)} logit`}
+                      title={`${pollster}, ${party}, ${formatElectionSigned(effect, locale, 3)} logit`}
                     >
                       {showValue ? formatElectionSigned(effect, locale, 2) : null}
                     </td>

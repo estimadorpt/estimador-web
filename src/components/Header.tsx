@@ -75,7 +75,7 @@ export function Header() {
     articles: t('articles.title'),
     about: t('nav.about'),
     aboutSite: t('about.title'),
-    methodology: t('methodology.title'),
+    methodology: t('nav.methodology'),
   };
   const navigationItems = siteNavigation(labels, { locale, hasArticles, economyPublished: ECONOMY_PUBLISHED });
 

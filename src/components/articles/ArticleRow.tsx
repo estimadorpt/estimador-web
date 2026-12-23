@@ -55,7 +55,7 @@ export async function ArticleRow({
         <p className="text-graphite leading-relaxed max-w-2xl">{article.excerpt}</p>
         <p className="mt-2 text-xs text-graphite">
           {article.kind === 'explicador' && <>{dateFormat.format(new Date(article.date))}, </>}
-          {t('articles.by')} {article.author}, {article.readTime} {t('articles.readTimeSuffix')}
+          {article.author}, {article.readTime} {t('articles.readTimeSuffix')}
         </p>
       </Link>
     </li>
