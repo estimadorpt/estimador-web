@@ -129,7 +129,7 @@ const DATASET_COPY = {
     name: 'População Sintética de Portugal',
     description: (counts: string) =>
       `Microdados da população sintética de Portugal por freguesia${counts}, gerada a partir dos Censos 2021 do INE, com idade, escolaridade, emprego e composição dos agregados. `
-      + 'Pessoas e agregados inventados numa só execução, sem margem de erro e com qualidade medida por freguesia.',
+      + 'Pessoas e agregados inventados numa estimativa única, sem margem de erro e com qualidade medida por freguesia.',
     counts: (persons: string, households: string, parishes: string) =>
       ` (${persons} pessoas e ${households} agregados privados gerados, ${parishes} freguesias dos Censos 2021, CAOP 2021)`,
     keywords: ['população sintética', 'microdados', 'Censos 2021', 'freguesias', 'Portugal', 'demografia'],
@@ -139,7 +139,7 @@ const DATASET_COPY = {
     name: 'Synthetic Population of Portugal',
     description: (counts: string) =>
       `Microdata for a synthetic population of Portugal by parish${counts}, generated from INE’s 2021 Census, with age, education, employment and household make-up. `
-      + 'Generated people and households from a single model run, with no margin of error and quality measured per parish.',
+      + 'Generated people and households in a single estimate, with no margin of error and quality measured per parish.',
     counts: (persons: string, households: string, parishes: string) =>
       ` (${persons} generated people and ${households} private households, the ${parishes} parishes of the 2021 Census, CAOP 2021)`,
     keywords: ['synthetic population', 'microdata', '2021 Census', 'parishes', 'Portugal', 'demography'],

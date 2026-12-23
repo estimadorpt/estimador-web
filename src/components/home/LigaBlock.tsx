@@ -34,9 +34,9 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
     : club.race !== 'title' ? [club]
     : contenders.includes(club) ? contenders : [...contenders, club];
   const race = {
-    title: pt ? 'Hipóteses de título, jornada a jornada' : 'Title chance, matchday by matchday',
-    relegation: pt ? 'Risco de descer, jornada a jornada' : 'Relegation chance, matchday by matchday',
-    half: pt ? 'Hipóteses de 1.ª metade, jornada a jornada' : 'Top-half chance, matchday by matchday',
+    title: pt ? 'Evolução das hipóteses de título' : 'Title chance over the season',
+    relegation: pt ? 'Evolução do risco de despromoção' : 'Relegation risk over the season',
+    half: pt ? 'Evolução das hipóteses de ficar na 1.ª metade' : 'Top-half chance over the season',
   }[shown.race];
   const describe = (c: HomeClub) => (pt ? `${c.name}, ${c.now} agora` : `${c.name}, ${c.now} now`);
   const game = club ? club.game : liga.game;

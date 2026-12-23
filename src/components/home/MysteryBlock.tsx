@@ -110,7 +110,7 @@ export function MysteryBlock({ locale, recipes }: { locale: Locale; recipes: Rea
   const won = record?.status === 'won' && board ? board.choices.find(c => c.code === board.entry.code) : undefined;
   const clues = record && board ? CLUE_ORDER.slice(1, open ? cluesOpen(record) : record.cluesOpened).flat() : [];
   const lead = board
-    ? pt ? 'Pista 1, idades dos residentes' : 'Clue 1, residents’ ages'
+    ? pt ? 'A primeira pista são as idades de quem lá vive.' : 'The first clue is the ages of the people who live there.'
     : pt ? 'Quatro freguesias novas todos os dias.' : 'Four new parishes every day.';
   const linkClass = 'inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink';
 

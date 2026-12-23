@@ -115,7 +115,7 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
       </div>
       <div>
         <p className="mt-2.5 leading-[17px]">
-          <NoMargin locale={locale} className="[&>svg]:shrink-0">{pt ? 'Sem margem calculada.' : 'No margin calculated.'} {HONESTY.synthetic[locale]}</NoMargin>
+          <NoMargin locale={locale} className="[&>svg]:shrink-0">{pt ? 'Estimativa única, sem margem.' : 'Single estimate, no margin.'} {HONESTY.synthetic[locale]}</NoMargin>
         </p>
         {districts[story.region] && <p className="mt-2.5 text-[15px] leading-[21px] text-ink">{districts[story.region]}</p>}
       </div>

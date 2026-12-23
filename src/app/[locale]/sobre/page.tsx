@@ -115,30 +115,30 @@ function EstadoAtual({
         ? `Publicada. Atualizada a ${ligaLatest.updated}, ${ligaLatest.coverage}.`
         : `Published. Updated ${ligaLatest.updated}, ${ligaLatest.coverage}.`)
     : (pt
-        ? 'Publicada, atualizada a cada jornada.'
-        : 'Published, updated every matchday.');
+        ? 'Publicada. É atualizada a cada jornada.'
+        : 'Published. Updated every matchday.');
   const economyStatus = economyNow === 'preparing'
-    ? (pt ? 'Em preparação, sem números publicados.' : 'In preparation, no figures yet.')
+    ? (pt ? 'Em preparação. Ainda não publica números.' : 'In preparation. No figures are published yet.')
     : economyNow === 'paused'
     ? (pt
-        ? `Em pausa${economyDateLabel ? `, última leitura a ${economyDateLabel}` : ''}.`
-        : `Paused${economyDateLabel ? `, last reading ${economyDateLabel}` : ''}.`)
+        ? `Em pausa${economyDateLabel ? `, com última leitura a ${economyDateLabel}` : ''}.`
+        : `Paused${economyDateLabel ? `, last reading on ${economyDateLabel}` : ''}.`)
     : (pt
-        ? `Publicada${economyDateLabel ? `, atualizada a ${economyDateLabel}` : ''}.`
-        : `Published${economyDateLabel ? `, updated ${economyDateLabel}` : ''}.`);
+        ? `Publicada${economyDateLabel ? `. Atualizada a ${economyDateLabel}` : ''}.`
+        : `Published${economyDateLabel ? `. Updated ${economyDateLabel}` : ''}.`);
 
   const items: { label: string; href: string; status: string; text: string; method: { href: string; label: string } }[] = [
     {
       label: pt ? 'População' : 'Population',
       href: '/populacao',
       status: pt
-        ? `Publicada. Versão ${POPULATION_RELEASE}, ${formatDay(POPULATION_PUBLISHED, 'pt')}.`
+        ? `Publicada. Versão ${POPULATION_RELEASE}, de ${formatDay(POPULATION_PUBLISHED, 'pt')}.`
         : `Published. Release ${POPULATION_RELEASE}, ${formatDay(POPULATION_PUBLISHED, 'en')}.`,
       // The producer's positioning sentence verbatim (HONESTY.positioning), then
       // which parishes "every parish" means, as a sentence of its own.
       text: pt
-        ? `${HONESTY.positioning.pt} São 3 092 freguesias (CAOP 2021), com pessoas e agregados inventados. Tem pesquisa, o jogo diário Freguesia misteriosa e microdados abertos.`
-        : `${HONESTY.positioning.en} Covers 3,092 parishes (CAOP 2021) with generated people and households, search, the daily Mystery parish game and open microdata.`,
+        ? `${HONESTY.positioning.pt} São 3\u00a0092 freguesias (limites da CAOP 2021), com pessoas e agregados inventados. Podes procurar a tua freguesia, jogar a Freguesia misteriosa do dia e descarregar os microdados.`
+        : `${HONESTY.positioning.en} It covers all 3,092 parishes (CAOP 2021 boundaries), with generated people and households. You can look up your parish, play the daily Mystery parish game and download the microdata.`,
       method: { href: '/populacao/metodologia', label: pt ? 'Metodologia da população' : 'Population methodology' },
     },
     {
@@ -146,37 +146,37 @@ function EstadoAtual({
       href: '/desporto/liga',
       status: ligaStatus,
       text: pt
-        ? `Simula o resto da época milhares de vezes para estimar a tabela final, título, despromoção e o peso de cada jogo.${playerSeason ? ` Os modelos de finalização e contribuição ofensiva dos jogadores ${playerSeason}.` : ''}`
-        : `Simulates the rest of the season thousands of times to estimate the final table, title and relegation chances, and each match’s weight.${playerSeason ? ` Player finishing and attacking contribution models ${playerSeason}.` : ''}`,
+        ? `O modelo simula o resto da época milhares de vezes para estimar a classificação final, as probabilidades de título e de despromoção e o peso de cada jogo.${playerSeason ? ` Os modelos de finalização e de contribuição ofensiva dos jogadores ${playerSeason}.` : ''}`
+        : `The model simulates the rest of the season thousands of times to estimate the final table, title and relegation chances, and how much each match matters.${playerSeason ? ` The player finishing and attacking contribution models ${playerSeason}.` : ''}`,
       method: { href: '/desporto/liga/metodologia', label: pt ? 'Metodologia da Liga Portugal' : 'Liga Portugal methodology' },
     },
     ...(nowcastLatest ? [{
       label: pt ? 'Próximas legislativas' : 'Next parliamentary election',
       href: '/eleicoes/proximas-legislativas',
       status: pt
-        ? `Publicada. Estimativa de ${nowcastLatest.estimate}, sondagens até ${nowcastLatest.lastPoll}.`
-        : `Published. Estimate of ${nowcastLatest.estimate}, polls to ${nowcastLatest.lastPoll}.`,
+        ? `Publicada. Estimativa de ${nowcastLatest.estimate}, com sondagens até ${nowcastLatest.lastPoll}.`
+        : `Published. Estimate of ${nowcastLatest.estimate}, with polls up to ${nowcastLatest.lastPoll}.`,
       text: pt
-        ? 'Não há eleições marcadas. O modelo estima votos e deputados com as sondagens desde 2025, à data da última, e atualiza quando sai uma nova.'
-        : 'No election has been called. The model estimates votes and seats from polls since 2025, as of the latest poll, and updates with each new one.',
+        ? 'Não há eleições marcadas. O modelo estima votos e deputados a partir das sondagens publicadas desde 2025, à data da última, e atualiza sempre que sai uma nova.'
+        : 'No election has been called. The model estimates votes and seats from polls published since 2025, as of the latest poll, and updates whenever a new one comes out.',
       method: { href: '/eleicoes/proximas-legislativas/metodologia', label: pt ? 'Como lemos as sondagens' : 'How we read the polls' },
     }] : []),
     {
       label: pt ? 'Eleições presidenciais 2026' : 'Presidential election 2026',
       href: '/eleicoes/presidenciais',
-      status: pt ? 'Arquivo, já não atualiza.' : 'Archive, no longer updated.',
+      status: pt ? 'Arquivo. Já não é atualizada.' : 'Archive. No longer updated.',
       text: pt
-        ? 'Previsões publicadas antes das duas voltas, com as sondagens da altura e a evolução de cada candidato.'
-        : 'Forecasts published before both rounds, with the polls of the time and each candidate’s trajectory.',
+        ? 'São as previsões publicadas antes das duas voltas, com as sondagens da altura e a evolução de cada candidato.'
+        : 'These are the forecasts published before both rounds, with the polls of the time and each candidate’s trajectory.',
       method: { href: '/eleicoes/metodologia', label: pt ? 'Metodologia das eleições' : 'Election methodology' },
     },
     {
       label: pt ? 'Eleições legislativas 2025' : 'Parliamentary election 2025',
       href: '/eleicoes/legislativas',
-      status: pt ? 'Arquivo, já não atualiza.' : 'Archive, no longer updated.',
+      status: pt ? 'Arquivo. Já não é atualizada.' : 'Archive. No longer updated.',
       text: pt
-        ? 'Deputados estimados por distrito, mandatos em disputa e desvios das empresas de sondagens.'
-        : 'Projected seats by district, seats in play and pollsters’ house effects.',
+        ? 'O arquivo mostra os deputados previstos por distrito, os mandatos em disputa e os desvios das empresas de sondagens.'
+        : 'The archive shows the projected seats by district, the seats in play and the pollsters’ house effects.',
       method: { href: '/eleicoes/metodologia', label: pt ? 'Metodologia das eleições' : 'Election methodology' },
     },
     {
@@ -184,8 +184,8 @@ function EstadoAtual({
       href: '/economia',
       status: economyStatus,
       text: pt
-        ? 'Atividade, emprego e inflação em Portugal. Por agora, só notas sobre como ler os indicadores.'
-        : 'Activity, jobs and inflation in Portugal. For now, only notes on reading the indicators.',
+        ? 'Cobre a atividade, o emprego e a inflação em Portugal. Por agora, há apenas notas sobre como ler os indicadores.'
+        : 'It covers activity, jobs and inflation in Portugal. For now, there are only notes on how to read the indicators.',
       method: { href: '/economia/metodologia', label: pt ? 'Metodologia da economia' : 'Economy methodology' },
     },
   ];

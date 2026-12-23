@@ -46,10 +46,10 @@ export function NowcastHero({ locale, nowcast, hundred, record }: { locale: stri
         </p>
       )}
       <p className="mt-1.5 text-[15px] leading-[21px] text-graphite">
-        <Link href={PATH} locale={locale} className={`${link} font-semibold`}>{pt ? 'Estimativa completa' : 'Full estimate'}</Link>{' '}
+        <Link href={PATH} locale={locale} className={`${link} font-semibold`}>{pt ? 'Ver a estimativa completa' : 'See the full estimate'}</Link>{' '}
         {pt
           ? `de ${day(file.run.as_of)}, com ${file.polls.length} sondagens até ${day(file.run.last_poll)}. Não há eleições marcadas.`
-          : `for ${day(file.run.as_of)}, from ${file.polls.length} polls to ${day(file.run.last_poll)}. No election has been called.`}
+          : `of ${day(file.run.as_of)}, with ${file.polls.length} polls up to ${day(file.run.last_poll)}. No election has been called.`}
       </p>
     </section>
   );

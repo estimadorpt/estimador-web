@@ -23,7 +23,7 @@ const FACTS: readonly FactSpec[] = [
   { recipe: 'transport', cell: '02', pt: 'de quem sai para trabalhar ou estudar vai a conduzir', en: 'of those travelling to work or school drive' },
   { recipe: 'tenure', cell: '3', pt: 'das casas habitadas são arrendadas', en: 'of occupied homes are rented' },
   { recipe: 'household_size', cell: '1', pt: 'das casas têm um só morador', en: 'of homes have one resident' },
-  { recipe: 'education', cell: '5', pt: 'dos residentes têm ensino superior', en: 'of residents have higher education' },
+  { recipe: 'education', cell: '5', pt: 'dos habitantes têm ensino superior', en: 'of residents have higher education' },
 ];
 
 export interface ParishFact { value: string; text: string }
