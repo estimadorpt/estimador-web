@@ -35,9 +35,9 @@ describe('a rewrite', () => {
   });
 
   it('fails on the voice rules and on length', () => {
-    expect(checkRewrite(post, ['O Benfica tem 39% se ganhar!'], clubs)).toHaveLength(1);
-    expect(checkRewrite(post, ['Ganha o Benfica? 39%.'], clubs)).toHaveLength(1);
-    expect(checkRewrite(post, ['O Benfica — 39% se ganhar.'], clubs)).toHaveLength(1);
+    expect(checkRewrite(post, ['O Benfica tem 39% se ganhar!'], clubs).join()).toMatch(/dash, middle dot/);
+    expect(checkRewrite(post, ['Ganha o Benfica? 39%.'], clubs).join()).toMatch(/dash, middle dot/);
+    expect(checkRewrite(post, ['O Benfica — 39% se ganhar.'], clubs).join()).toMatch(/dash, middle dot/);
     expect(checkRewrite(post, ['Veja em https://estimador.pt/ o Benfica 39%.'], clubs).join()).toMatch(/link/);
     expect(checkRewrite({ ...post, kind: 'nowcast' }, ['O Benfica tem 39% nas simulações.'], clubs).join()).toMatch(/simulações/);
     expect(checkRewrite(post, [post.paragraphs.map(p => p.text).join(' ').repeat(2)], clubs).join()).toMatch(/longer than/);
@@ -88,5 +88,22 @@ describe('names as whole words', () => {
   it('refuses a backtick', () => {
     const post: SocialPost = { ...base, paragraphs: [{ text: 'O Benfica recebe o Porto.', drop: null }] };
     expect(checkRewrite(post, ['O Benfica recebe o `Porto`.'], ['Benfica', 'Porto']).join(' ')).toMatch(/backtick/);
+  });
+});
+
+describe('the facts every version keeps', () => {
+  it('refuses a rewrite that leaves out the kickoff time', () => {
+    const rewrite = [
+      'Se o Benfica vencer hoje, tem 39% de hipóteses de título e o Sporting 1,7%. Se empatarem, o Benfica tem 27% e o Sporting 3,7%. Se o Sporting vencer, tem 8,2% e o Benfica 21%.',
+      'O modelo dá 39% ao Benfica, 37% ao Sporting e 25% ao empate.',
+    ];
+    expect(checkRewrite(post, rewrite, clubs).join(' ')).toMatch(/figures it leaves out: 20, 45/);
+    expect(checkRewrite(post, [rewrite[0], 'O Benfica recebe o Sporting hoje às 20:45.'], clubs)).toEqual([]);
+  });
+
+  it('marks the optional part in the request', () => {
+    const { user } = rewriteRequest(post, []);
+    expect(user).toMatch(/parte obrigatória:\n"""\nO Benfica tem 39%[\s\S]*20:45\.\n"""/);
+    expect(user).toMatch(/parte opcional:\n"""\nO modelo dá 39%/);
   });
 });

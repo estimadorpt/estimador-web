@@ -58,17 +58,22 @@ export function rewriteBudget(post: SocialPost): number {
   return Math.min(280 - 23, 300 - [...post.link].length) - 2;
 }
 
-/**
- * What is wrong with a rewrite, or nothing. `entities` are the names of every
- * club, party and pollster the data know: a rewrite may name only those the
- * template names.
- */
 /** Whether lower-cased text names `name` as a whole word. */
 function mentions(lower: string, name: string): boolean {
   const escaped = name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(^|[^\\p{L}])${escaped}($|[^\\p{L}])`, 'u').test(lower);
 }
 
+/** The paragraphs every version of the post keeps (the template drops the others first when it runs long). */
+export function requiredText(post: SocialPost): string {
+  return post.paragraphs.filter(p => p.drop === null).map(p => p.text).join('\n\n');
+}
+
+/**
+ * What is wrong with a rewrite, or nothing. `entities` are the names of every
+ * club, party and pollster the data know: a rewrite may name only those the
+ * template names.
+ */
 export function checkRewrite(post: SocialPost, paragraphs: string[], entities: Iterable<string> = []): string[] {
   const problems: string[] = [];
   if (!Array.isArray(paragraphs) || paragraphs.length === 0 || paragraphs.length > 4 || paragraphs.some(p => typeof p !== 'string' || !p.trim())) {
@@ -81,6 +86,10 @@ export function checkRewrite(post: SocialPost, paragraphs: string[], entities: I
   const known = new Set(numbers(source));
   const strange = numbers(text).filter(n => !known.has(n));
   if (strange.length) problems.push(`figures the template does not give: ${[...new Set(strange)].join(', ')}`);
+  // And it keeps every figure of the paragraphs the template always prints (a kickoff time, a poll's dates and interviews).
+  const written = new Set(numbers(text));
+  const missing = numbers(requiredText(post)).filter(n => !written.has(n));
+  if (missing.length) problems.push(`figures it leaves out: ${[...new Set(missing)].join(', ')}`);
 
   const sourceWords = new Set(words(source).map(w => w.toLowerCase()));
   const numberWords = words(text).map(w => w.toLowerCase()).filter(w => NUMBER_WORDS.includes(w) && !sourceWords.has(w));
@@ -123,7 +132,7 @@ export function rewriteRequest(post: SocialPost, recent: string[], problems: str
     'Regras dos factos:',
     '- Usa só os números, datas e nomes que estão no texto base, escritos da mesma forma (algarismos, vírgula decimal, %).',
     '- Não escrevas números por extenso nem acrescentes nada que o texto base não diga. Não juntes um número a outro clube, partido ou sondagem.',
-    '- Podes deixar de fora pormenores secundários. O primeiro parágrafo do texto base diz o essencial: mantém essa informação.',
+    '- Mantém todos os factos da parte obrigatória (números, datas, horas, nomes). Da parte opcional podes usar o que quiseres, ou nada.',
     '- Não escrevas a ligação: é acrescentada depois.',
     '',
     'Voz (a do texto base, escrito pelo Gemini Neon):',
@@ -133,10 +142,11 @@ export function rewriteRequest(post: SocialPost, recent: string[], problems: str
     'Responde só com o JSON pedido.',
   ].join('\n');
   const user = [
-    'Texto base:',
+    'Texto base, parte obrigatória:',
     '"""',
-    templateText(post),
+    requiredText(post),
     '"""',
+    ...(requiredText(post) === templateText(post) ? [] : ['', 'Texto base, parte opcional:', '"""', post.paragraphs.filter(p => p.drop !== null).map(p => p.text).join('\n\n'), '"""']),
     '',
     recent.length
       ? ['Posts recentes do mesmo tipo (não repitas as aberturas nem a estrutura):', ...recent.map(r => `- ${r.replace(/\s+/g, ' ')}`)].join('\n')

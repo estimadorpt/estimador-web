@@ -59,7 +59,7 @@ Instalar (uma vez):
 git -C ~/code/estimador-web fetch origin main
 git -C ~/code/estimador-web worktree add --detach ~/code/estimador-web-social FETCH_HEAD
 cd ~/code/estimador-web-social
-sed -e "s|__HOME__|$HOME|g" -e "s|__PATH__|$PATH|g" ops/launchd/pt.estimador.social-reword.plist > ~/Library/LaunchAgents/pt.estimador.social-reword.plist
+sed -e "s|__HOME__|$HOME|g" -e "s|__PATH__|$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin|g" ops/launchd/pt.estimador.social-reword.plist > ~/Library/LaunchAgents/pt.estimador.social-reword.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/pt.estimador.social-reword.plist
 ```
 
