@@ -38,6 +38,8 @@ export interface LedgerEntry {
   keys: string[];
   hold: boolean;
   approved: boolean;
+  /** The reworded paragraphs the draft shows (rewrite.ts), when a model rewrote it. */
+  words?: string[];
 }
 
 export interface Candidate {

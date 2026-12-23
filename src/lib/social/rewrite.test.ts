@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import type { SocialPost } from './post';
+import { checkRewrite, rewriteBudget, rewriteRequest, withWords } from './rewrite';
+
+const post: SocialPost = {
+  id: 'liga-2026-27-j16-benfica-sporting',
+  kind: 'liga-duel',
+  paragraphs: [
+    { text: 'O Benfica tem 39% de hipóteses de título se ganhar, 27% se empatar e 21% se perder. O Sporting tem 8,2% se ganhar, 3,7% se empatar e 1,7% se perder.', drop: null },
+    { text: 'O Benfica recebe o Sporting hoje às 20:45.', drop: null },
+    { text: 'O modelo dá 39% ao Benfica, 25% ao empate e 37% ao Sporting.', drop: 1 },
+  ],
+  link: 'https://estimador.pt/pt/desporto/liga/jogo/benfica-sporting/',
+  alt: '',
+  card: null,
+  notBefore: '2026-12-29T09:00:00Z',
+  expiresAt: '2026-12-29T19:15:00Z',
+  keys: [],
+  why: '',
+};
+const clubs = ['Benfica', 'Sporting', 'Porto', 'SC Braga'];
+
+describe('a rewrite', () => {
+  it('passes when it keeps to the template’s figures and names', () => {
+    const words = ['Hoje às 20:45 o Benfica recebe o Sporting.', 'Se ganhar, o Benfica fica com 39% de hipóteses de título. Empate, 27%. Derrota, 21%. O Sporting tem 8,2%, 3,7% ou 1,7%.'];
+    expect(checkRewrite(post, words, clubs)).toEqual([]);
+  });
+
+  it('fails on a figure, a number word or a name the template does not give', () => {
+    expect(checkRewrite(post, ['O Benfica tem 40% de hipóteses de título se ganhar.'], clubs).join()).toMatch(/figures the template does not give: 40%/);
+    expect(checkRewrite(post, ['O Benfica é campeão em sete de cada dez cenários.'], clubs).join()).toMatch(/number words .*sete/);
+    expect(checkRewrite(post, ['Porto atento: o Benfica tem 39% se ganhar.'], clubs).join()).toMatch(/names the template does not give: Porto/);
+    expect(checkRewrite(post, ['O Benfica tem 39% se ganhar, diz o Público.'], clubs).join()).toMatch(/capitalised words .*Público/);
+  });
+
+  it('fails on the voice rules and on length', () => {
+    expect(checkRewrite(post, ['O Benfica tem 39% se ganhar!'], clubs)).toHaveLength(1);
+    expect(checkRewrite(post, ['Ganha o Benfica? 39%.'], clubs)).toHaveLength(1);
+    expect(checkRewrite(post, ['O Benfica — 39% se ganhar.'], clubs)).toHaveLength(1);
+    expect(checkRewrite(post, ['Veja em https://estimador.pt/ o Benfica 39%.'], clubs).join()).toMatch(/link/);
+    expect(checkRewrite({ ...post, kind: 'nowcast' }, ['O Benfica tem 39% nas simulações.'], clubs).join()).toMatch(/simulações/);
+    expect(checkRewrite(post, [post.paragraphs.map(p => p.text).join(' ').repeat(2)], clubs).join()).toMatch(/longer than/);
+    expect(checkRewrite(post, [], clubs)).toHaveLength(1);
+  });
+
+  it('keeps no paragraph droppable and leaves the link and the card alone', () => {
+    const rewritten = withWords(post, [' Um texto. ']);
+    expect(rewritten.paragraphs).toEqual([{ text: 'Um texto.', drop: null }]);
+    expect(rewritten.link).toBe(post.link);
+  });
+
+  it('asks for the length both networks allow and shows the recent posts', () => {
+    expect(rewriteBudget(post)).toBe(Math.min(280 - 23, 300 - post.link.length) - 2);
+    const { system, user } = rewriteRequest(post, ['Um post anterior.'], ['figures the template does not give: 40%']);
+    expect(system).toContain(`${rewriteBudget(post)} caracteres`);
+    expect(user).toContain('- Um post anterior.');
+    expect(user).toContain('40%');
+  });
+});

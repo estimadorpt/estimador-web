@@ -3,9 +3,11 @@
  * paragraphs, the one link it carries, the card it attaches and the window in
  * which it is still true.
  *
- * Every word comes from a template filled with the figures, findings and
+ * Every fact comes from a template filled with the figures, findings and
  * headings the page it links to prints, read through the site's own loaders and
- * copy helpers. No language model writes a post and nothing is typed per run.
+ * copy helpers; nothing is typed per run. A model may reword a post so posts of
+ * a kind do not read the same (rewrite.ts), within checks that keep it to the
+ * template's facts, and the template is the fallback.
  */
 import { createHash } from 'node:crypto';
 

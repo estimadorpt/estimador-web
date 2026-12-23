@@ -366,8 +366,10 @@ the system changes.
   byline, no economy column while it is unpublished. The social kit
   (`scripts/generate-social-kit.mjs`) and the matchday post (`generate-social-images.mjs`) use the
   same pieces. `.github/workflows/social.yml` runs the social scheduler hourly and after each deploy
-  (`scripts/social.mts`, rules in `src/lib/social/`, text from templates over the pages' own loaders,
-  never an LLM): one Liga post per round after its last game, a preview on the day of a game between two
+  (`scripts/social.mts`, rules in `src/lib/social/`, facts from templates over the pages' own loaders,
+  worded by Gemini Neon; a model rewrites each draft so posts vary, kept only when every figure, number
+  word and name is the template's and a second call finds nothing moved, else the template goes out:
+  `src/lib/social/rewrite.ts`, `ANTHROPIC_API_KEY`, `SOCIAL_LLM_MODEL`): one Liga post per round after its last game, a preview on the day of a game between two
   clubs in the same race, a nowcast post per new poll; 09:00 to 22:00 Lisbon, three hours apart, two a
   day. Each post is a `social` issue; by default it goes out at its time once the owner adds `approved`
   (`SOCIAL_MODE` approve; veto posts unless the owner closes it or adds `hold`; auto, off;
