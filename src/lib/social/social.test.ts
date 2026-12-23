@@ -267,6 +267,10 @@ describe('the nowcast post', async () => {
     const p = nowcastPost({ file, overview, handled, outletOf })!;
     const texts = p.paragraphs.map(q => q.text);
     expect(texts[1]).toBe('Entraram na estimativa 3 novas sondagens, do CESOP, da Intercampus e da Pitagórica.');
+    // Three releases of one tracker name it once.
+    const tracker = [6, 3, 0].map(back => new Date(Date.parse(day) - back * 86_400_000).toISOString().slice(0, 10)).map(fieldwork_end => ({ ...base, pollster: 'Pitagórica', fieldwork_end }));
+    const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: day }, polls: tracker }, overview, handled, outletOf })!;
+    expect(one.paragraphs[1].text).toBe('Entraram na estimativa 3 novas sondagens, da Pitagórica.');
     const seats = texts.find(t => t.startsWith('A estimativa dá '))!;
     const [a, b, c] = overview.rows;
     const to = (party: string) => `${['AD', 'IL', 'CDU'].includes(party) ? 'à' : 'ao'} ${partyName(party)}`;

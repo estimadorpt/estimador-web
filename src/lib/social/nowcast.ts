@@ -106,7 +106,8 @@ export function nowcastPost({ file, overview, handled, outletOf }: {
     }));
   } else {
     const names = [...new Set(fresh.map(p => ofPollster(p.pollster)))];
-    paragraphs.push({ text: `Entraram na estimativa ${fresh.length} novas sondagens, ${names.slice(0, -1).join(', ')} e ${names.at(-1)}.`, drop: null });
+    const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
+    paragraphs.push({ text: `Entraram na estimativa ${fresh.length} novas sondagens, ${list}.`, drop: null });
   }
   const [a, b, c] = overview.rows;
   if (a && b && c) {
