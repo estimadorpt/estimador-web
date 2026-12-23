@@ -133,7 +133,7 @@ export function matchStartedLine(forecastTimestamp: string, locale: string): str
     : `Jogo começou (previsão de ${date})`;
 }
 
-/** "Jornada 8 jogada, nova previsão em preparação": the status line's tail
+/** "Jornada 8 concluída, nova previsão em preparação": the status line's tail
  * once the round is over, said on its own. */
 export function roundPlayedLine(matchday: number, locale: string): string {
   return locale === 'en'
