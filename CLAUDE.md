@@ -367,9 +367,11 @@ the system changes.
   (`scripts/generate-social-kit.mjs`) and the matchday post (`generate-social-images.mjs`) use the
   same pieces. `.github/workflows/social.yml` runs the social scheduler hourly and after each deploy
   (`scripts/social.mts`, rules in `src/lib/social/`, facts from templates over the pages' own loaders,
-  worded by Gemini Neon; a model rewrites each draft so posts vary, kept only when every figure, number
-  word and name is the template's and a second call finds nothing moved, else the template goes out:
-  `src/lib/social/rewrite.ts`, `ANTHROPIC_API_KEY`, `SOCIAL_LLM_MODEL`): one Liga post per round after its last game, a preview on the day of a game between two
+  worded by Gemini Neon; Gemini Neon also rewords each draft so posts vary, on the owner's Mac (owner,
+  23 December 2026: "do it locally using Gemini locally"; `scripts/social-reword-mac.sh`, launchd
+  `pt.estimador.social-reword`, `--reword`), kept only when every figure, number word and name is the
+  template's and a second call finds nothing moved, checked again at posting time, else the template goes
+  out: `src/lib/social/rewrite.ts`): one Liga post per round after its last game, a preview on the day of a game between two
   clubs in the same race, a nowcast post per new poll; 09:00 to 22:00 Lisbon, three hours apart, two a
   day. Each post is a `social` issue; by default it goes out at its time once the owner adds `approved`
   (`SOCIAL_MODE` approve; veto posts unless the owner closes it or adds `hold`; auto, off;

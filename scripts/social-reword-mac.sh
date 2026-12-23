@@ -1,0 +1,42 @@
+#!/bin/bash
+# Rewords the open social drafts with Gemini Neon, on the owner's Mac (GitHub
+# Actions has no Gemini). Run hourly by launchd (ops/launchd/pt.estimador.social-reword.plist).
+#
+# It works in its own worktree, detached at origin/main, so it never touches a
+# checkout someone is working in; installs dependencies only when the lock file
+# changes; and takes the GitHub token from the gh CLI's sign-in. A run that
+# fails changes nothing: the drafts keep the template's text, which is what
+# goes out without a rewrite.
+set -euo pipefail
+
+# All in one function: bash reads it whole before running, so the checkout below
+# can change this file under a running job.
+main() {
+
+  REPO="${ESTIMADOR_WEB_REPO:-$HOME/code/estimador-web}"
+  WT="${SOCIAL_REWORD_WORKTREE:-$HOME/code/estimador-web-social}"
+  LOCK="/tmp/pt.estimador.social-reword.lock"
+
+  # One run at a time: a slow Gemini call can outlast the hour.
+  if ! mkdir "$LOCK" 2>/dev/null; then echo "$(date -u +%FT%TZ) another run holds $LOCK"; exit 0; fi
+  trap 'rmdir "$LOCK"' EXIT
+
+  echo "$(date -u +%FT%TZ) start"
+  git -C "$REPO" fetch --quiet origin main
+  if [ ! -d "$WT" ]; then git -C "$REPO" worktree add --detach "$WT" FETCH_HEAD; fi
+  git -C "$WT" checkout --quiet --detach FETCH_HEAD
+
+  cd "$WT"
+  STAMP=node_modules/.package-lock.sha
+  SUM=$(shasum package-lock.json | cut -d' ' -f1)
+  if [ ! -f "$STAMP" ] || [ "$(cat "$STAMP")" != "$SUM" ]; then
+    npm ci --no-audit --no-fund
+    echo "$SUM" > "$STAMP"
+  fi
+
+  export GITHUB_TOKEN="$(gh auth token)"
+  export GITHUB_REPOSITORY=estimadorpt/estimador-web
+  npx tsx scripts/social.mts --reword
+  echo "$(date -u +%FT%TZ) done"
+}
+main "$@"

@@ -74,10 +74,6 @@ jobs:
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
-          # Optional: posts reworded by a model (scripts/lib/social-rewrite.mts); without the key the templates go out.
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SOCIAL_LLM_MODEL: ${{ vars.SOCIAL_LLM_MODEL }}
-          SOCIAL_LLM_EFFORT: ${{ vars.SOCIAL_LLM_EFFORT }}
       - uses: actions/upload-artifact@v4
         with:
           name: social-cards

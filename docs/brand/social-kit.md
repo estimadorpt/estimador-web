@@ -45,9 +45,25 @@ Frase: **Dados e modelos sobre Portugal.** Descrição: *Estimativa de legislati
 
 **Modos** (variável de repositório `SOCIAL_MODE`): `approve`, o modo por omissão, só publica com a etiqueta `approved` do dono (`SOCIAL_APPROVER`, por omissão `bernardocaldas`); `veto` publica à hora marcada a menos que o dono feche a issue ou lhe ponha `hold`; `auto` é como `veto` sem atribuir as issues; `off` não faz nada. Antes de publicar, o script volta a ler a issue (uma etiqueta ou um fecho da última hora pode não ter tido execução própria) e escreve "Posting to X..." antes de cada rede: uma execução que morra a meio deixa a issue em `hold` em vez de publicar duas vezes. Se uma rede falhar, a issue recebe `hold` e um comentário, em qualquer modo; tirar `hold` tenta de novo, saltando as redes já publicadas.
 
-Os factos vêm de modelos fixos preenchidos com os números e os títulos que as páginas imprimem (os mesmos carregadores do site); a redação desses modelos é do Gemini Neon. Para que publicações seguidas do mesmo tipo não soem iguais, um modelo de linguagem reescreve cada rascunho quando é escrito (`src/lib/social/rewrite.ts`, `scripts/lib/social-rewrite.mts`; por omissão `claude-opus-5-6`, trocável na variável `SOCIAL_LLM_MODEL`, esforço em `SOCIAL_LLM_EFFORT`), com o texto do modelo fixo como voz e as últimas publicações do mesmo tipo para não as repetir. A reescrita só fica se cada número, palavra de número e nome que tiver estiver no texto do modelo fixo, se cumprir as regras da voz e couber nas duas redes, e se uma segunda chamada confirmar que nenhum número mudou de clube, partido ou sondagem; senão sai o texto do modelo fixo. A issue mostra a reescrita e o texto do modelo fixo; ao publicar, as verificações correm outra vez. Sem `ANTHROPIC_API_KEY`, sai sempre o modelo fixo. Para ver o que sairia agora: `npx tsx scripts/social.mts --out pasta` (sem `--tick` não escreve nada; `--at 2026-12-24T09:00:00Z` muda o relógio; `--rewrite` pede também a reescrita).
+Os factos vêm de modelos fixos preenchidos com os números e os títulos que as páginas imprimem (os mesmos carregadores do site); a redação desses modelos é do Gemini Neon. Para que publicações seguidas do mesmo tipo não soem iguais, o Gemini Neon reescreve cada rascunho no Mac do dono (ver "Reescritas", abaixo). Para ver o que sairia agora: `npx tsx scripts/social.mts --out pasta` (sem `--tick` não escreve nada; `--at 2026-12-24T09:00:00Z` muda o relógio; `--rewrite`, num computador com o `agy`, pede também a reescrita).
 
-Segredos (GitHub, estimador-web): `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD`, `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` e, para as reescritas, `ANTHROPIC_API_KEY`. Uma rede sem os seus segredos é saltada; sem nenhuma, não se escreve nem publica nada (só se fecham as issues do primeiro fluxo).
+Segredos (GitHub, estimador-web): `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD`, `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET`. Uma rede sem os seus segredos é saltada; sem nenhuma, não se escreve nem publica nada (só se fecham as issues do primeiro fluxo).
+
+### Reescritas
+
+O GitHub Actions não tem acesso ao Gemini, por isso as reescritas correm no Mac do dono: `pt.estimador.social-reword` (launchd, ao minuto 40 de cada hora) corre `scripts/social-reword-mac.sh`, que põe a sua worktree `~/code/estimador-web-social` em `origin/main`, instala as dependências quando o `package-lock.json` muda e corre `npx tsx scripts/social.mts --reword` com o token do `gh`. Para cada issue aberta sem reescrita, cujos números ainda são os dos dados, o Gemini Neon (`agy`, modelo em `SOCIAL_LLM_MODEL`, por omissão `gemini-4-neon-xhigh`, em modo só de leitura) reescreve o texto, com o texto do modelo fixo como voz e as últimas seis publicações do mesmo tipo para não as repetir (`src/lib/social/rewrite.ts`, `scripts/lib/social-rewrite.mts`). A reescrita só fica se cada número, palavra de número e nome que tiver estiver no texto do modelo fixo, se cumprir as regras da voz e couber nas duas redes, e se uma segunda chamada confirmar que nenhum número mudou de clube, partido ou sondagem. A issue passa a mostrar a reescrita e o texto do modelo fixo; ao publicar, o Actions volta a fazer as verificações e, se falharem, sai o modelo fixo. Com o Mac desligado, ou sem reescrita a 15 minutos da hora, sai o modelo fixo.
+
+Instalar (uma vez):
+
+```bash
+git -C ~/code/estimador-web fetch origin main
+git -C ~/code/estimador-web worktree add --detach ~/code/estimador-web-social FETCH_HEAD
+cd ~/code/estimador-web-social
+sed -e "s|__HOME__|$HOME|g" -e "s|__PATH__|$PATH|g" ops/launchd/pt.estimador.social-reword.plist > ~/Library/LaunchAgents/pt.estimador.social-reword.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/pt.estimador.social-reword.plist
+```
+
+Registos: `~/Library/Logs/estimador-social-reword.log` e `.err.log`.
 
 ## Perfis: texto
 

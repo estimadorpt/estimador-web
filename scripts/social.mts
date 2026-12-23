@@ -9,12 +9,17 @@
  *       scheduler would do. Reads the ledger only when GITHUB_TOKEN is set.
  *   npx tsx scripts/social.mts --tick
  *       The same, then does it: drafts, redrafts, drops and posts.
+ *   npx tsx scripts/social.mts --reword
+ *       On the owner's Mac (scripts/social-reword-mac.sh, hourly): asks Gemini
+ *       Neon to reword each open draft that has no rewrite yet, and writes the
+ *       words that pass the checks into its issue. The scheduler posts them if
+ *       they still pass at posting time; otherwise the template goes out.
  *
  * Env: GITHUB_TOKEN, GITHUB_REPOSITORY (owner/name), SOCIAL_MODE
  * (off|approve|veto|auto), SOCIAL_APPROVER (default bernardocaldas),
  * SOCIAL_RUN_URL (the workflow run, where the cards are attached), the
- * networks' secrets (scripts/lib/social-networks.mjs) and, for reworded
- * posts, ANTHROPIC_API_KEY and SOCIAL_LLM_MODEL (scripts/lib/social-rewrite.mts).
+ * networks' secrets (scripts/lib/social-networks.mjs) and, for --reword
+ * and --rewrite, the agy CLI and SOCIAL_LLM_MODEL (scripts/lib/social-rewrite.mts).
  *   --rewrite   in a dry run, also ask the model for each post's rewrite.
  */
 
@@ -35,7 +40,7 @@ import { loadForecast, renderMatchdayCard, CARD_HEIGHT as LIGA_CARD_HEIGHT } fro
 import { renderNowcastCard, NOWCAST_CARD_HEIGHT } from './lib/nowcast-social-card.mjs';
 import { CARD_WIDTH } from './lib/og-cards.mjs';
 import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
-import { rewriteConfigured, rewriteModel, rewritePost } from './lib/social-rewrite.mts';
+import { rewriteModel, rewritePost } from './lib/social-rewrite.mts';
 import { teamDisplayName } from '@/lib/config/football';
 import { partyName } from '@/lib/nowcast-copy';
 
@@ -54,6 +59,7 @@ const args = process.argv.slice(2);
 const arg = (name: string) => { const i = args.indexOf(name); return i === -1 ? null : args[i + 1]; };
 const has = (name: string) => args.includes(name);
 const tick = has('--tick');
+const rewordRun = has('--reword');
 const now = arg('--at') ? Date.parse(arg('--at')!) : Date.now();
 const mode = parseMode(process.env.SOCIAL_MODE, DEFAULT_MODE);
 const approver = process.env.SOCIAL_APPROVER || 'bernardocaldas';
@@ -255,7 +261,7 @@ function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: 
     '**Full text** (LinkedIn or anywhere by hand)', '```text', fullText(post), '```',
     ...(rewrite?.paragraphs
       ? [`Text ${rewrite.note}, checked against the template's figures and names. The template, which goes out instead if a check fails at posting time:`, '```text', fitTo('x', template), '```']
-      : rewrite ? [`Template text: ${rewrite.note}.`] : []),
+      : rewrite ? [`Template text: ${rewrite.note}.`] : ['Template text. A reworded version may replace it within the hour (Gemini Neon, run on the owner\'s Mac); the template goes out if it does not.']),
     `${card} Alt text: ${post.alt}`,
     '',
     marker(template, hash, postAt, rewrite?.paragraphs ?? null),
@@ -361,14 +367,38 @@ function recentOf(ledger: LedgerEntry[], post: SocialPost): string[] {
     .map(e => recentText({ paragraphs: e.words!.map(text => ({ text, drop: null })), link: '' }));
 }
 
-async function rewriteFor(post: SocialPost, ledger: LedgerEntry[]): Promise<Rewrite | null> {
-  if (!rewriteConfigured()) return null;
-  const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
-  console.log(`${post.id}: ${rewrite.note}`);
-  return rewrite;
+/**
+ * The lines only the scheduler's own run knows (the mode's "when" line, the link
+ * to the run with the card), taken from the body it wrote.
+ */
+function keepRunLines(body: string, written: string): string {
+  const old = written.split('\n');
+  const card = old.find(l => l.startsWith('The card is in') || l.startsWith('No card:'));
+  return body.split('\n').map((line, i) => (i === 0 ? old[0] : card && (line.startsWith('The card is in') || line.startsWith('No card:')) ? card : line)).join('\n');
 }
 
-async function execute(actions: Action[], ledger: LedgerEntry[]) {
+/**
+ * --reword: each open draft whose figures are still the data's and which has no
+ * rewrite gets one. The issue is read again just before it is written, so a
+ * redraft made meanwhile by the scheduler is never overwritten.
+ */
+async function reword(list: Candidate[], ledger: LedgerEntry[]) {
+  for (const { post, hash } of list) {
+    const entry = ledger.find(e => e.open && e.scheduled && e.id === post.id);
+    if (!entry || entry.hash !== hash || entry.words || entry.postAt === undefined) continue;
+    if (entry.postAt - now < 15 * 60_000) { console.log(`#${entry.number}: due within 15 minutes; left as the template.`); continue; }
+    const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
+    console.log(`#${entry.number} ${post.id}: ${rewrite.note}`);
+    if (!rewrite.paragraphs) continue;
+    const fresh = await github('GET', `/issues/${entry.number}`) as Issue;
+    const marker = readMarker(fresh.body ?? '') as { hash?: string; words?: unknown } | null | undefined;
+    if (fresh.state !== 'open' || marker?.hash !== hash || marker.words) { console.log(`#${entry.number}: changed meanwhile; not written.`); continue; }
+    await github('PATCH', `/issues/${entry.number}`, { body: keepRunLines(issueBody(post, hash, entry.postAt, rewrite), fresh.body ?? '') });
+    console.log(`#${entry.number}: reworded.`);
+  }
+}
+
+async function execute(actions: Action[]) {
   const networks = configuredNetworks();
   // Until a network has its secrets nothing could go out, so nothing is drafted
   // either (drafts that could only expire would be noise in the owner's issues);
@@ -382,13 +412,13 @@ async function execute(actions: Action[], ledger: LedgerEntry[]) {
       if (action.type === 'create') {
         const issue = await github('POST', '/issues', {
           title: `Social post: ${action.post.id}`,
-          body: issueBody(action.post, action.hash, action.postAt, await rewriteFor(action.post, ledger)),
+          body: issueBody(action.post, action.hash, action.postAt, null),
           labels: [LABEL],
           ...(mode === 'auto' ? {} : { assignees: [approver] }),
         }) as Issue;
         console.log(`Drafted #${issue.number} ${action.post.id} for ${lisbon(action.postAt)}`);
       } else if (action.type === 'update') {
-        await github('PATCH', `/issues/${action.entry.number}`, { body: issueBody(action.post, action.hash, action.postAt, await rewriteFor(action.post, ledger)) });
+        await github('PATCH', `/issues/${action.entry.number}`, { body: issueBody(action.post, action.hash, action.postAt, null) });
         await github('POST', `/issues/${action.entry.number}/comments`, { body: `The figures changed, so the text above is new and the post moved to ${lisbon(action.postAt)} (Lisbon).` });
         console.log(`Redrafted #${action.entry.number} ${action.post.id} for ${lisbon(action.postAt)}`);
       } else if (action.type === 'close') {
@@ -410,7 +440,8 @@ async function execute(actions: Action[], ledger: LedgerEntry[]) {
 
 async function main() {
   const withGitHub = Boolean(process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY);
-  if (tick && !withGitHub) throw new Error('--tick needs GITHUB_TOKEN and GITHUB_REPOSITORY');
+  if ((tick || rewordRun) && !withGitHub) throw new Error('--tick and --reword need GITHUB_TOKEN and GITHUB_REPOSITORY');
+  if (tick && rewordRun) throw new Error('--tick and --reword are separate runs');
   console.log(`Mode: ${mode}. Now: ${lisbon(now)} (Lisbon).`);
   if (mode === 'off') return;
   if (withGitHub && await staleAlertOpen()) {
@@ -454,6 +485,8 @@ async function main() {
     }
   }
 
+  if (rewordRun) { await reword(list, ledger); return; }
+
   const actions = plan({ candidates: list, ledger, now, mode, evaluated });
   console.log(`\nPlan (${actions.length}):`);
   for (const a of actions) {
@@ -461,7 +494,7 @@ async function main() {
     const when = a.type === 'create' || a.type === 'update' ? ` for ${lisbon(a.postAt)}` : '';
     console.log(`- ${a.type} ${id}${when}${a.type === 'close' ? ` (${a.reason})` : a.type === 'wait' ? ` (${a.reason})` : ''}`);
   }
-  if (tick) await execute(actions, ledger);
+  if (tick) await execute(actions);
 }
 
 main().catch(error => {
