@@ -195,8 +195,8 @@ export default async function LigaMethodologyPage({
   const club = prediction ? followedClub(prediction) : null;
   const title = club && club.p >= 0.1 && club.p < 0.995
     ? (isPt
-      ? `De onde vêm os ${formatPercent(club.p, locale)} ${teamWithArticle(club.team, "de")}`
-      : `Where the ${formatPercent(club.p, locale)} for ${teamDisplayName(club.team)} comes from`)
+      ? `O cálculo dos ${formatPercent(club.p, locale)} ${teamWithArticle(club.team, "de")}`
+      : `Calculating ${formatPercent(club.p, locale)} for ${teamDisplayName(club.team)}`)
     : t("football.methodologyTitle");
 
   return (

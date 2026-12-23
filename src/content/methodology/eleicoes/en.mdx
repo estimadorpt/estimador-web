@@ -90,7 +90,7 @@ In "By party" mode, the simulator starts from the 2025 national vote for domesti
 
 To project national vote shares onto the 20 domestic constituencies, the simulator applies the benchmark rule used to test the district model. Half the swing is proportional to each party's 2025 weight in that district and half shifts every district by the same percentage points, floored at zero, with each half rescaled to sum to 100% before D'Hondt runs in each constituency. JPP keeps its 2025 district shares and wins seats only in Madeira. Both emigration constituencies stay frozen at 2025 because the rule was never tested there. Other lists count towards vote percentages yet win no seats, as they are fragmented and none came close to a seat in 2025.
 
-Every output is a single scenario with no margin of error. Even fed the exact national vote, this rule misplaced between 3 and 8 of the 226 domestic seats in each of the four elections from 2019 to 2025 when applied to the previous election and the 2025 map. Geography matters as well, since an identical 3-point shift can move 3 to 5 seats depending on which districts swing, something the rule cannot capture. The page URL stores your scenario so you can share it.
+Every output is a single scenario with no margin of error. Even fed the exact national vote, this rule misplaced between 3 and 8 of the 226 domestic seats in each of the four elections from 2019 to 2025 when applied to the previous election and the 2025 map. Geography matters as well. Depending on which districts swing, the same 3-point transfer can produce results 3 to 5 seats apart, something the rule cannot capture. The page URL stores your scenario so you can share it.
 
 ### Moving votes by group
 
@@ -133,7 +133,7 @@ For candidates linked to a known party, anchoring the starting point to that par
 
 ### Data and dates
 
-The model drew on 20 polls published between 8 October 2025 and 15 January 2026 by Aximage, CESOP-Católica, Consulmark2, ICS/ISCTE, Intercampus and Pitagórica. Run on 16 January 2026 for the 18 January vote, the archived forecast covered declared voting intention only, about 65% of respondents, leaving the roughly 35% undecided outside its intervals.
+The model drew on 20 polls by Aximage, CESOP-Católica, Consulmark2, ICS/ISCTE, Intercampus and Pitagórica, dated from 8 October 2025 to 15 January 2026. Run on 16 January 2026 for the 18 January vote, the archived forecast covered declared voting intention only, about 65% of respondents, leaving the roughly 35% undecided outside its intervals.
 
 ### Reaching the second round
 
@@ -162,7 +162,7 @@ Four sources of uncertainty fed into the simulations.
 
 ### Intervals on each chart
 
-An 80% interval holds the outcome in 80% of simulations, wider than a single poll's margin of error, which captures sampling chance alone.
+An 80% interval holds the outcome in 80% of simulations. It covers more sources of error than a poll's margin of error, which captures sampling chance alone.
 
 - **Parliamentary 2025.** The polling trend plots a 94% credible band (HDI) for the three largest parties, with the accompanying table covering all parties. Seats by party show 50% (P25–P75) and 80% (P10–P90) intervals. The bloc chart plots up to 750 individual simulations out of 9,000 (one model draw in twelve, each paired with its three emigrant scenarios), while its table reports P5 to P95 across all 9,000.
 - **Presidential 2026, first round.** The trend chart plots 50% (P25–P75) and 90% (P5–P95) bands; election-day cards and bars show 95% intervals (P2.5–P97.5).
@@ -198,7 +198,7 @@ The [football model](/en/desporto/liga/modelo/) has a published evaluation.
 ## Limitations
 
 - **Reliance on polls.** The model adjusted for average poll bias seen in earlier elections; if that bias shifts, or if polls share systematic errors absent from past records, the forecast inherits them.
-- **Fixed district offsets.** Without district-level polling, the model assumed each constituency deviated from the national share as in prior elections. Atypical regional swings went unseen, yet they decide tight seats such as Castelo Branco.
+- **Fixed district offsets.** Without district-level polling, the model assumed each constituency deviated from the national vote as in earlier elections. That assumption missed regional swings outside that pattern and, in the forecast, is what decides tight seats such as Castelo Branco's.
 - **Undecided voters in the presidential first round.** Roughly 35% of respondents gave no voting intention and sat outside the forecast.
 
 ---

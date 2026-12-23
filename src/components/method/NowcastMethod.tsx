@@ -165,7 +165,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
           <Beat id={id.lean} title={pt ? 'O desvio próprio de cada empresa' : 'How each pollster leans'}>
             <p>{pt
               ? 'Certas empresas dão quase sempre valores mais altos a um partido do que as restantes. Olhando para todas as sondagens desde 2009, o modelo mede esse desvio face à média das outras empresas e desconta-o.'
-              : 'Some pollsters almost consistently put a party higher than the rest do. Drawing on every poll since 2009, the model measures each firm’s gap against the average of the others and strips it out.'}</p>
+              : 'Some pollsters almost always put a party higher than the rest do. Drawing on every poll since 2009, the model measures each firm’s gap against the average of the others and strips it out.'}</p>
           </Beat>
         )}
         <Beat id={id.line} long title={pt ? 'A estimativa avança semana a semana' : 'Opinion moves week by week'}>

@@ -217,7 +217,6 @@ export function ligaScenes(d: LigaStoryData, locale: string): Scene[] {
           pen.text(String(n), x + 20, y, { size: b.phone ? 26 : 44, bold: true });
           pen.text(label, x, y + (b.phone ? 22 : 36), { size: b.phone ? 12 : 16, color: BRAND.muted });
         });
-        pen.text(pt ? `jogado ${played} vezes` : `played ${played} times`, 0, gr.top + gr.side + 18, { size: b.phone ? 13 : 16, color: BRAND.muted });
       },
       note: pt ? `Jornada ${d.game.matchday}, probabilidades publicadas arredondadas a 100 jogos.` : `Matchday ${d.game.matchday}, published probabilities rounded to 100 games.`,
     },

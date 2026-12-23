@@ -38,7 +38,7 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
         title={pt ? `${table} das ${recipes.length} perguntas seguem uma tabela do INE` : `${table} of ${recipes.length} parish questions follow an INE table`}
         figure={
           <StepFigure
-            title={pt ? 'Origem de cada resposta' : 'Where each answer comes from'}
+            title={pt ? 'Origem de cada resposta' : 'Origin of each answer'}
             source={pt ? `Fonte: população sintética, versão ${POPULATION_RELEASE}.` : `Source: synthetic population, release ${POPULATION_RELEASE}.`}
           >
             <dl className="border-t border-ink">
@@ -60,8 +60,8 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
         }
       >
         <p>{pt
-          ? 'As respostas mais fiáveis coincidem com contagens que o INE publica por freguesia, porque os agregados foram ajustados a essas tabelas.'
-          : 'The firmest figures match counts INE publishes for each parish, since the households were fitted directly to those tables.'}</p>
+          ? 'As respostas mais fiáveis são sobre o que o INE também conta em cada freguesia, porque a população foi ajustada para se aproximar dessas contagens.'
+          : 'The firmest figures closely match counts INE publishes for each parish, since the households were fitted directly to those tables.'}</p>
         <p>{pt
           ? 'As restantes apoiam-se no que o modelo aprendeu na amostra pública dos Censos e devem ser lidas como estimativas.'
           : 'The others rely on what the model learnt from the Census public sample and should be read as estimates.'}</p>
@@ -104,7 +104,7 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
       >
         <p>{pt
           ? 'Numa aldeia com 200 habitantes, um agregado a mais ou a menos mexe logo nas percentagens, ao contrário do que sucede numa cidade.'
-          : 'In a village of 200 people, a single household shifts every percentage, whereas in a city it barely registers.'}</p>
+          : 'In a village of 200 people, one household more or less changes the percentages. In a city it barely registers.'}</p>
         <p>{pt
           ? 'Cada freguesia mostra o seu erro típico ao lado da mediana das freguesias do mesmo escalão.'
           : 'Every parish page sets its typical error beside the median for parishes of the same size.'}</p>

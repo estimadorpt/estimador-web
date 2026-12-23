@@ -38,7 +38,7 @@ The forecasting model plays no part in xPts. Any gap between actual points and x
 
 ## Other fixtures and the two-club race
 
-Each club page tracks one target, the title if its chance is at least 1% or relegation, again from 1%. "Other games that matter" picks out fixtures involving other clubs, in the next round or postponed, that move that probability by at least 3 percentage points. The numbers come straight from the subset of simulations in which each result happened, with no refitting, as smaller swings get lost in simulation noise.
+Each club page tracks one target, the title if its chance is at least 1% or relegation, again from 1%. "Other games that matter" picks out fixtures involving other clubs, in the next round or postponed, that move that probability by at least 3 percentage points. Matches with less impact are left out, because swings that small get lost in simulation noise. The numbers come straight from the simulations in which each result happened, without refitting the model.
 
 The two-club race draws <Samples /> full seasons from the simulations to count who finishes ahead on points and how often they tie. With a sample that size, a share such as 64% can sit around 5 percentage points either side, whereas the title probabilities use every run and are much tighter.
 

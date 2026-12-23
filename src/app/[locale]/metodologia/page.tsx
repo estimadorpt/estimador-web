@@ -15,8 +15,8 @@ import { ECONOMY_PUBLISHED } from '@/lib/config/economy-status';
 const HUB_REVISED = '2026-12-22';
 
 const DESCRIPTION = {
-  pt: 'De onde vêm os dados e como são testados os modelos de população sintética, Liga Portugal, eleições e economia no estimador.pt.',
-  en: 'What goes into the estimador.pt models and how they are tested, across synthetic population, Liga Portugal, elections and the economy.',
+  pt: 'Como são feitos e testados os modelos de população sintética, Liga Portugal, eleições e economia no estimador.pt.',
+  en: 'How the synthetic population, Liga Portugal, election and economy models on estimador.pt are built and tested.',
 };
 
 export async function generateMetadata({
@@ -77,7 +77,7 @@ export default async function MethodologyPage({
     },
     {
       name: 'Liga Portugal',
-      title: 'Os jogos que faltam, repetidos milhares de vezes',
+      title: 'O modelo simula o resto do campeonato milhares de vezes',
       href: '/desporto/liga/metodologia',
       facts: {
         input: 'Resultados dos jogos, remates à baliza e valor dos plantéis.',
@@ -141,7 +141,7 @@ export default async function MethodologyPage({
     },
     {
       name: 'Liga Portugal',
-      title: 'The remaining matches, played out thousands of times',
+      title: 'The model simulates the rest of the season thousands of times',
       href: '/desporto/liga/metodologia',
       facts: {
         input: 'Match results, shots on target and squad values.',

@@ -38,7 +38,7 @@ Esta conta não passa pelo modelo de previsão. A distância entre pontos reais 
 
 ## Jogos de outros clubes e duelo final
 
-A página de cada clube acompanha um único objetivo, o título se tiver pelo menos 1% de probabilidade ou a despromoção, também a partir de 1%. A secção «Outros jogos que pesam» mostra encontros de outros clubes, na próxima jornada ou em atraso, capazes de mexer nessa probabilidade em pelo menos 3 pontos percentuais. Os valores saem diretamente das simulações em que cada resultado aconteceu, sem reajustar o modelo, porque variações mais pequenas perdem-se no ruído das simulações.
+A página de cada clube acompanha um único objetivo, o título se tiver pelo menos 1% de probabilidade ou a despromoção, também a partir de 1%. A secção «Outros jogos que pesam» mostra encontros de outros clubes, na próxima jornada ou em atraso, capazes de mexer nessa probabilidade em pelo menos 3 pontos percentuais. Jogos com efeito menor ficam de fora, porque diferenças tão pequenas se perdem no ruído das simulações. Os valores saem diretamente das simulações em que cada resultado aconteceu, sem reajustar o modelo.
 
 Para o duelo final usam-se <Samples /> épocas completas sorteadas dessas simulações, contando quem soma mais pontos e em quantas acabam empatados. Numa amostra desta dimensão, um número como 64% pode oscilar cerca de 5 pontos percentuais para cima ou para baixo, ao passo que as probabilidades de título, calculadas sobre todas as simulações, têm uma margem muito menor.
 

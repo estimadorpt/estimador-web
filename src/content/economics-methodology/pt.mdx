@@ -30,13 +30,13 @@ Todas as transformações, incluindo variações homólogas, variações em cade
 
 O teste percorreu o período do 1.º trimestre de 2005 ao 4.º de 2025, dando ao modelo, em cada trimestre, apenas os números já publicados nessa data. Os quatro trimestres da pandemia, em 2020, ficaram fora da avaliação, mas os de 2021 entraram.
 
-Sempre que existem versões históricas, comparámos cada estimativa com a primeira publicação do PIB, já que os valores revistos de hoje ainda não existiam na altura. Para a maioria das outras séries, porém, só estão disponíveis os números já revistos, que cortámos pela data de divulgação. Em tempo real, o modelo erraria provavelmente mais do que neste teste, embora os inquéritos de confiança, de onde vem grande parte do sinal, quase nunca sejam revistos.
+Sempre que existem versões históricas, comparámos cada estimativa com a primeira publicação do PIB, já que os valores revistos de hoje ainda não existiam na altura. Para a maioria das outras séries, porém, só estão disponíveis os números já revistos, que cortámos pela data de divulgação. Em tempo real, o modelo erraria provavelmente mais do que neste teste, embora os inquéritos de confiança, que fornecem grande parte do sinal, quase nunca sejam revistos.
 
 A referência para medir o desempenho foi um AR(1), um modelo simples que estima cada trimestre a partir do anterior com os dados disponíveis na mesma data. Quanto às margens de erro, os intervalos calculados pela teoria do modelo saíam duas a três vezes mais estreitos do que os erros que o protótipo cometeu. Passámos por isso a construí-los diretamente a partir da distribuição dos erros observados em cada mês do trimestre.
 
 ---
 
-## Ganho pequeno no teste, perdido no 1.º trimestre de 2026
+## A pequena vantagem no teste desapareceu no 1.º trimestre de 2026
 
 Estes resultados vêm de um teste interno com os dados disponíveis até julho de 2026, sobre 80 trimestres (2005 a 2025, sem 2020), e teriam de ser refeitos antes de qualquer publicação. Medimos o desempenho pelo erro relativo face ao AR(1), onde 0,90 significa um erro cerca de 10% menor.
 

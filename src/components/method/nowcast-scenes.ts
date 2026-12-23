@@ -168,7 +168,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
         pen.rect(lerp(f.X(0), f.X(m), ease(show)) - 1.5, y - half, 3, half * 2, BRAND.ink, show);
       }));
     },
-    note: pt ? 'Cada quadrado é uma sondagem, o traço preto a média. Só empresas com três ou mais.' : 'Each square is a poll and the black tick its firm’s average. Firms with three or more.',
+    note: pt ? 'Cada quadrado é uma sondagem e o traço preto a média da empresa. Só com 3 ou mais.' : 'Each square is a poll and the black tick its firm’s average. Firms with three or more.',
   });
 
   scenes.push({

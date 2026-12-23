@@ -568,7 +568,7 @@ export function FigurePublish({ locale, release }: { locale: Locale; release: Po
   return (
     <Frame
       id="figura-publicar"
-      title={pt ? 'Origem de cada coluna e escalão da freguesia' : 'Where each column comes from, and the parish’s size bracket'}
+      title={pt ? 'Origem de cada coluna e escalão da freguesia' : 'Column origins and parish size bracket'}
       lede={pt
         ? 'Amostra de colunas dos ficheiros de pessoas e agregados com a origem registada no dicionário. Os campos internos do modelo não são publicados.'
         : 'Sample columns from the person and household files with their dictionary origin. Internal model fields are omitted.'}

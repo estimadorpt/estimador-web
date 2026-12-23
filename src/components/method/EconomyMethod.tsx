@@ -82,8 +82,8 @@ export function EconomyMethod({ locale, source, components, options }: { locale:
         }
       >
         <p>{pt
-          ? 'Uma estatística oficial e uma estimativa de modelo têm graus de certeza muito diferentes. Cada número na secção levaria por isso um selo que indica logo de onde vem.'
-          : 'An official release and a model estimate carry very different weight. Every figure in the section would carry a label showing at a glance where it comes from.'}</p>
+          ? 'Uma estatística oficial e uma estimativa de modelo têm graus de certeza muito diferentes. Cada número na secção levaria por isso um selo a indicar se é um dado oficial ou uma estimativa.'
+          : 'An official release and a model estimate carry very different weight. Every figure in the section would have a label showing whether it is official data or an estimate.'}</p>
       </MethodStep>
       <MethodStep
         id="limites-da-economia"

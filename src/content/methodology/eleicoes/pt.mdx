@@ -73,7 +73,7 @@ A previsão arquivada reúne **9 000 simulações**, geradas a partir de **3 0
 
 Sobre essas 9 000 simulações, a página da previsão calcula quatro leituras principais.
 
-- **Partido mais votado em mandatos.** A percentagem de simulações em que cada partido fica com mais deputados do que qualquer outro.
+- **Partido com mais mandatos.** A percentagem de simulações em que cada partido fica com mais deputados do que qualquer outro.
 - **Maiorias de 116 mandatos.** A frequência com que somam pelo menos 116 deputados dois blocos, AD + IL e PS + L + CDU + BE, tratados apenas como somas aritméticas, sem presumir acordos de governo. Mostra também em quantas simulações nenhum dos dois chega aos 116 (mais de 99% na previsão arquivada) e, pelo mesmo critério aritmético e pela mesma regra de arredondamento, a soma AD + CH (116 ou mais em mais de 99% das simulações, com mediana de 138).
 - **Mandatos por partido.** A média das simulações acompanhada pelos intervalos de credibilidade de 50% (P25–P75) e de 80% (P10–P90).
 - **Mandatos em disputa por distrito.** Medidos pelo **ENSC** (número efetivo de mudanças de mandato). Para cada partido, conta-se em que fração das simulações foge ao seu número mais frequente de deputados nesse distrito e soma-se esse valor por todos os partidos. Um ENSC de 0 significa que todas as simulações dão o mesmo resultado; acima de 0,8, o limiar escolhido, pelo menos um mandato muda de mãos com frequência e o distrito entra na lista «em disputa». Nos cartões, o +1 e o −1 comparam cada partido com o seu valor mais frequente e incluem também oscilações de dois ou mais mandatos, pelo que ganhos e perdas num distrito não têm de se anular. Só entram partidos com mais de 5% de probabilidade de ganhar ou perder um mandato. Abaixo do limiar ainda pode haver disputa frequente, razão pela qual os distritos com ENSC entre 0,4 e 0,8 aparecem nomeados à parte.
@@ -86,11 +86,11 @@ O último mandato de um círculo pertence ao menor quociente que entrou. A lista
 
 ### O simulador «Mover votos»
 
-No modo «Por partido», o simulador arranca do voto nacional de 2025 no território nacional. Podes também carregar as percentagens nacionais de 2024 ou de 2022 sobre a geografia de 2025, embora isso não reproduza essas eleições porque o mapa e o eleitorado mudaram entretanto. Ao puxares o cursor de um partido ou das outras listas, os restantes descem na proporção do que tinham, e as outras listas nunca ultrapassam metade dos votos.
+No modo «Por partido», o simulador arranca do voto nacional de 2025 no território nacional. Podes também carregar as percentagens nacionais de 2024 ou de 2022 sobre a geografia de 2025, embora isso não reproduza essas eleições porque o mapa e o eleitorado mudaram entretanto. Se subires a votação de um partido ou das outras listas com o cursor, os restantes descem na proporção do que tinham; se a baixares, sobem na mesma proporção. As outras listas nunca ultrapassam metade dos votos.
 
 Para levar o novo voto nacional aos 20 círculos do território nacional, o simulador usa a mesma regra de referência com que testámos o modelo distrital. Metade da mudança é proporcional ao peso de cada partido nesse círculo em 2025 e a outra metade soma ou subtrai os mesmos pontos percentuais em todos os círculos, sem descer abaixo de zero, reajustando cada metade para fechar a 100%. Depois corre o método de Hondt em cada círculo. O JPP conserva a percentagem que teve em cada círculo em 2025 e só elege na Madeira, os dois círculos da emigração ficam congelados em 2025 por a regra nunca lá ter sido testada, e as outras listas contam para as percentagens mas nunca elegem, pois são muitas e nenhuma ficou perto de um deputado em 2025.
 
-Cada simulação é um cenário sem margem de erro. Mesmo dando à regra o voto nacional exato, ela trocou de partido entre 3 e 8 dos 226 deputados do território nacional em cada uma das quatro eleições de 2019 a 2025, aplicada ao resultado anterior e ao mapa de 2025. O sítio onde o voto mexe também pesa, e uma transferência idêntica de 3 pontos pode alterar 3 a 5 mandatos consoante os círculos onde ocorre, algo que a regra não sabe prever. O cenário fica gravado no endereço da página para o poderes partilhar.
+Cada simulação é um cenário sem margem de erro. Mesmo dando à regra o voto nacional exato, ela trocou de partido entre 3 e 8 dos 226 deputados do território nacional em cada uma das quatro eleições de 2019 a 2025, aplicada ao resultado anterior e ao mapa de 2025. O sítio onde o voto mexe também pesa. Consoante os círculos onde acontece, a mesma transferência de 3 pontos pode dar resultados com 3 a 5 mandatos de diferença entre si, algo que a regra não capta. O cenário fica gravado no endereço da página para o poderes partilhar.
 
 ### Mover votos por grupos
 
@@ -98,7 +98,7 @@ No modo «Por grupo de eleitores», o simulador abandona a regra de repartição
 
 A tabela combina três fontes. A dimensão dos grupos vem dos cidadãos portugueses com 18 ou mais anos residentes em cada distrito e região autónoma nos Censos 2021, cerca de 8,2 milhões de pessoas, sem projeção etária até 2025. As diferenças de voto e de abstenção por idade, sexo e escolaridade saem de um modelo multinomial aditivo ajustado ao Estudo Eleitoral Português de 2024 (ICS, Universidade de Lisboa), com 791 inquiridos do continente com voto ou abstenção conhecidos, ponderados para bater certo com 2024. Os níveis finais vêm do escrutínio oficial de 2025, ajustando as percentagens de todos os grupos em cada círculo, partido a partido, até reproduzirem exatamente os votos em cada lista, os brancos e nulos e a abstenção medida pelos residentes que não votaram.
 
-Num inquérito com cerca de 800 respostas, as diferenças entre grupos aguentam-se bem nos partidos maiores e na abstenção, mas ficam incertas nos partidos mais pequenos, já que IL, Livre, CDU, BE e PAN tiveram entre 10 e 19 inquiridos cada um. As outras listas e o JPP recebem a mesma percentagem em todos os grupos, a Madeira e os Açores herdam os padrões do continente, e os dois círculos da emigração ficam como em 2025. A abstenção conta residentes adultos que não votaram, e os cadernos do território nacional tinham em 2025 cerca de um milhão de nomes acima desse número. Também este modo devolve cenários sem margem de erro.
+Num inquérito com cerca de 800 respostas, as diferenças entre grupos aguentam-se bem nos partidos maiores e na abstenção, mas ficam incertas nos partidos mais pequenos, já que IL, Livre, CDU, BE e PAN tiveram entre 10 e 19 inquiridos cada um. As outras listas e o JPP recebem a mesma percentagem em todos os grupos, a Madeira e os Açores herdam os padrões do continente, e os dois círculos da emigração ficam como em 2025. A abstenção conta residentes adultos que não votaram, enquanto os cadernos do território nacional tinham em 2025 cerca de um milhão de nomes a mais do que os cidadãos portugueses adultos que residem no país. Também este modo devolve cenários sem margem de erro.
 
 Os dados do Estudo Eleitoral Português 2024 pertencem ao ICS (Instituto de Ciências Sociais da Universidade de Lisboa) e entram aqui ao abrigo da sua licença para fins exclusivamente não comerciais, o mesmo valendo para as diferenças entre grupos calculadas a partir deles. Os Censos 2021 são do INE (CC BY 4.0) e os resultados oficiais da SGMAI.
 
@@ -133,7 +133,7 @@ Nos candidatos com partido conhecido, ancorar o ponto de partida ao histórico p
 
 ### Dados e datas
 
-O modelo usou 20 sondagens publicadas entre 8 de outubro de 2025 e 15 de janeiro de 2026 por Aximage, CESOP-Católica, Consulmark2, ICS/ISCTE, Intercampus e Pitagórica. A previsão arquivada foi calculada a 16 de janeiro de 2026 para a votação de dia 18 e cobria apenas a intenção de voto declarada, cerca de 65% dos inquiridos, deixando de fora os cerca de 35% de indecisos.
+O modelo usou 20 sondagens de Aximage, CESOP-Católica, Consulmark2, ICS/ISCTE, Intercampus e Pitagórica, datadas de 8 de outubro de 2025 a 15 de janeiro de 2026. A previsão arquivada foi calculada a 16 de janeiro de 2026 para a votação de dia 18 e cobria apenas a intenção de voto declarada, cerca de 65% dos inquiridos, deixando de fora os cerca de 35% de indecisos.
 
 ### Passagem à segunda volta
 
@@ -162,7 +162,7 @@ Quatro fontes de incerteza entravam nas simulações.
 
 ### Os intervalos de cada gráfico
 
-Um intervalo de 80% contém o resultado em 80% das simulações e é mais largo do que a margem de erro de uma sondagem isolada, que mede apenas o acaso da amostra.
+Um intervalo de 80% contém o resultado em 80% das simulações. Inclui mais fontes de erro do que a margem de erro de uma sondagem, que conta apenas o acaso da amostra.
 
 - **Legislativas 2025.** A tendência nacional desenha a faixa de credibilidade de 94% (HDI) para os três maiores partidos, com a tabela a estendê-la a todos. O gráfico de mandatos por partido mostra intervalos de 50% (P25–P75) e de 80% (P10–P90). O gráfico dos blocos desenha até 750 simulações individuais das 9 000 (uma em cada doze amostras do modelo, com os seus três cenários da emigração), enquanto a respetiva tabela reporta os percentis P5 a P95 calculados sobre as 9 000.
 - **Presidenciais 2026, 1.ª volta.** O gráfico de evolução desenha faixas de 50% (P25–P75) e de 90% (P5–P95); os cartões e as barras do dia da eleição mostram intervalos de 95% (P2,5–P97,5).
@@ -198,7 +198,7 @@ O [modelo de futebol](/pt/desporto/liga/modelo/) tem uma avaliação publicada.
 ## Limitações
 
 - **Dependência das sondagens.** O modelo descontava o desvio médio observado nas eleições anteriores; se esse viés mudar ou se as sondagens partilharem erros ausentes do histórico, a previsão herda-os.
-- **Diferenças distritais fixas.** Sem sondagens por distrito, o modelo assumiu que cada círculo se afastava da média nacional como nas eleições anteriores. Mudanças regionais fora desse padrão escapavam-lhe, e são essas que decidem mandatos renhidos como o de Castelo Branco.
+- **Diferenças distritais fixas.** Sem sondagens por distrito, o modelo assumiu que cada círculo se afastava da média nacional como nas eleições anteriores. Essa hipótese deixava escapar mudanças regionais fora desse padrão e, na previsão, é o que decide mandatos renhidos como o de Castelo Branco.
 - **Indecisos na primeira volta presidencial.** Cerca de 35% dos inquiridos não declaravam intenção de voto e ficaram fora da previsão.
 
 ---

@@ -117,7 +117,7 @@ function GameFigure({ match, matchday, locale }: { match: { home: string; away: 
   const cells = shares.flatMap((n, i) => Array.from({ length: n }, () => names[i].color));
   return (
     <StepFigure
-      title={`${matchLabel(teamDisplayName(match.home), teamDisplayName(match.away))}, ${pt ? `jornada ${matchday}, jogado 100 vezes` : `matchday ${matchday}, played 100 times`}`}
+      title={`${matchLabel(teamDisplayName(match.home), teamDisplayName(match.away))}, ${pt ? `previsão do jogo da jornada ${matchday}` : `matchday ${matchday} forecast`}`}
       source={pt ? 'Probabilidades publicadas, arredondadas a 100 quadrados.' : 'Published match probabilities, rounded to 100 squares.'}
     >
       <div className="grid items-center gap-x-10 gap-y-5 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
@@ -290,7 +290,7 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
               : `Those results give each club an attacking and defensive rating against the Liga average. ${teamDisplayName(team)} score ${x(own.scored)} goals and concede ${x(own.conceded)} for every goal of an average side.`}</p>
             <p>{pt ? 'Antes do primeiro jogo o ponto de partida é o valor do plantel, e os resultados seguintes vão ajustando essa estimativa.' : 'Before matchday one the starting point is squad value; once games begin, results move each club from there.'}</p>
           </Beat>
-          <Beat id={steps.game} long title={pt ? 'O próximo jogo, cem vezes' : 'The next fixture, played 100 times'}>
+          <Beat id={steps.game} long title={pt ? 'A previsão do próximo jogo' : 'Forecast for the next match'}>
             <p>{pt
               ? 'O ataque de uma equipa mede-se com a defesa da outra, juntando a vantagem de jogar em casa.'
               : 'Each match pits one club’s attack against the other’s defence, with home advantage added in.'}</p>
