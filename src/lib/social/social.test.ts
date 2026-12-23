@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
 import { nowcastOverview } from '@/lib/nowcast-overview';
 import { pollOutlet } from '@/lib/nowcast-polls';
+import { partyName } from '@/lib/nowcast-copy';
 import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
 import type { LigaPrediction } from '@/types/football';
 import { afterRoundPost, duelPosts, duelRace, titleMoves } from './liga';
@@ -184,7 +185,10 @@ describe('the Liga posts', () => {
     expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: [] })).toBeNull();
     // ... unless what is left of it was postponed.
     const postponed = [{ home: 'A', away: 'B', matchday: latest.matchday, postponed: true, kickoff: null }] as unknown as UpcomingFixture[];
-    expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: postponed })?.paragraphs[1].text).toContain('o outro foi adiado');
+    expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: postponed })?.paragraphs[1].text).toContain('Foi adiado um jogo.');
+    const twoLeft = { ...latest, matches_remaining: [{ home: 'A', away: 'B', matchday: latest.matchday }, { home: 'C', away: 'D', matchday: latest.matchday }] } as unknown as LigaPrediction;
+    const bothPostponed = [...postponed, { home: 'C', away: 'D', matchday: latest.matchday, postponed: true, kickoff: null }] as unknown as UpcomingFixture[];
+    expect(afterRoundPost({ prediction: twoLeft, previous: null, upcoming: bothPostponed })?.paragraphs[1].text).toMatch(/ Foram adiados 2 jogos\.$/);
   });
 
   it('say how the race moved, in the shares the card prints', () => {
@@ -210,7 +214,10 @@ describe('a duel preview', () => {
       expect(lisbonClock(Date.parse(p.notBefore)).minutes).toBe(9 * 60);
       expect(Date.parse(p.expiresAt)).toBeGreaterThan(Date.parse(p.notBefore));
       VOICE(fitTo('x', p));
-      expect(p.paragraphs[0].text).toMatch(/ – .*, hoje às \d\d:\d\d\.$/);
+      expect(p.paragraphs[0].text).toMatch(/^(O|A) .+ tem \d.* de (hipóteses de título|risco de despromoção) se ganhar, .* se empatar e .* se perder\./);
+      expect(p.paragraphs[1].text).toMatch(/^(O|A) .+ recebe (o|a) .+ hoje às \d\d:\d\d\.$/);
+      if (p.paragraphs[2]) expect(p.paragraphs[2].text).toMatch(/^O modelo dá \S+ (ao|à) .+, \S+ ao empate e \S+ (ao|à) .+\.$/);
+      expect(p.alt).toMatch(/^O gráfico do estimador\.pt mostra (as hipóteses de título|o risco de despromoção) (do|da) .+ e (do|da) .+ para cada resultado do jogo\.$/);
     }
   });
 });
@@ -250,12 +257,33 @@ describe('the nowcast post', async () => {
     }
   });
 
+  it('names three or more new polls together and gives the seats with their articles', () => {
+    // Three polls in the estimate's last week, whatever the live feed holds.
+    const [base] = nowcast.file.polls;
+    const day = nowcast.file.run.as_of.slice(0, 10);
+    const polls = ['Pitagórica', 'Intercampus', 'CESOP'].map(pollster => ({ ...base, pollster, fieldwork_end: day }));
+    const file = { ...nowcast.file, polls };
+    const handled = new Set(['nothing posted yet|1900-01-01']);
+    const p = nowcastPost({ file, overview, handled, outletOf })!;
+    const texts = p.paragraphs.map(q => q.text);
+    expect(texts[1]).toBe('Entraram na estimativa 3 novas sondagens, do CESOP, da Intercampus e da Pitagórica.');
+    // Three releases of one tracker name it once.
+    const tracker = [6, 3, 0].map(back => new Date(Date.parse(day) - back * 86_400_000).toISOString().slice(0, 10)).map(fieldwork_end => ({ ...base, pollster: 'Pitagórica', fieldwork_end }));
+    const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: day }, polls: tracker }, overview, handled, outletOf })!;
+    expect(one.paragraphs[1].text).toBe('Entraram na estimativa 3 novas sondagens, da Pitagórica.');
+    const seats = texts.find(t => t.startsWith('A estimativa dá '))!;
+    const [a, b, c] = overview.rows;
+    const to = (party: string) => `${['AD', 'IL', 'CDU'].includes(party) ? 'à' : 'ao'} ${partyName(party)}`;
+    expect(seats).toBe(`A estimativa dá ${a.seats} deputados ${to(a.party)}, ${b.seats} ${to(b.party)} e ${c.seats} ${to(c.party)}.`);
+    expect(p.alt.startsWith(`${overview.title}. O gráfico da estimativa de `)).toBe(true);
+  });
+
   it('prints a poll as published', () => {
     const poll = { pollster: 'Pitagórica', fieldwork_start: '2026-11-23', fieldwork_end: '2026-12-18', sample_size: 804, shares: { PS: 0.287, AD: 0.263, CH: 0.256, IL: 0.054 }, source_url: null };
     expect(pollSentence(poll, ['PS', 'CH', 'AD', 'IL'], 'a CNN Portugal', { lead: 'A nova sondagem' }))
-      .toBe('A nova sondagem da Pitagórica para a CNN Portugal (23 nov. a 18 dez., 804 entrevistas) dá PS 28,7%, AD 26,3% e Chega 25,6%.');
+      .toBe('A nova sondagem da Pitagórica para a CNN Portugal dá 28,7% ao PS, 26,3% à AD e 25,6% ao Chega (23 nov. a 18 dez., 804 entrevistas).');
     expect(pollSentence({ ...poll, pollster: 'ICS/ISCTE', sample_size: 1004 }, ['PS'], null, { lead: 'A sondagem' }))
-      .toBe('A sondagem do ICS/ISCTE (23 nov. a 18 dez., 1\u00a0004 entrevistas) dá PS 28,7%.');
+      .toBe('A sondagem do ICS/ISCTE dá 28,7% ao PS (23 nov. a 18 dez., 1\u00a0004 entrevistas).');
   });
 
   it('cuts the standfirst into its three sentences', () => {

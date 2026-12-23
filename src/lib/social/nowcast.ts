@@ -13,7 +13,7 @@
  * of the first is replaced by a draft that names both.
  */
 import { formatShortDate } from '@/lib/football-format';
-import { formatElectionLongDate, formatElectionNumber } from '@/lib/election-display';
+import { formatElectionNumber, formatElectionShortDate } from '@/lib/election-display';
 import { partyColors } from '@/lib/config/colors';
 import { partyName, pollsterArt } from '@/lib/nowcast-copy';
 import type { NowcastOverview } from '@/lib/nowcast-overview';
@@ -35,23 +35,25 @@ export const pollKey = (poll: Pick<NowcastPoll, 'pollster' | 'fieldwork_end'>) =
 /** "da Pitagórica", "do ICS/ISCTE". */
 const ofPollster = (name: string) => pollsterArt(name).replace(/^a /, 'da ').replace(/^o /, 'do ');
 
-/** "PS 28,7%, AD 26,3% e Chega 25,6%": the poll's three largest modelled parties, as published. */
+const partyTo = (party: string) => `${['AD', 'IL', 'CDU'].includes(party) ? 'à' : 'ao'} ${partyName(party)}`;
+
+/** "28,7% ao PS, 26,3% à AD e 25,6% ao Chega": the poll's three largest modelled parties, as published (one decimal, as pollsters print them). */
 export function pollTopThree(poll: NowcastPoll, parties: readonly string[]): string {
   const top = parties
     .filter(p => typeof poll.shares[p] === 'number')
     .sort((a, b) => poll.shares[b] - poll.shares[a])
     .slice(0, 3)
-    .map(p => `${partyName(p)} ${formatElectionNumber(poll.shares[p] * 100, 'pt', 1)}%`);
+    .map(p => `${formatElectionNumber(poll.shares[p] * 100, 'pt', 1)}% ${partyTo(p)}`);
   return top.length > 1 ? `${top.slice(0, -1).join(', ')} e ${top.at(-1)}` : top.join('');
 }
 
-/** "Nova sondagem da Pitagórica para a CNN Portugal (23 nov. a 18 dez., 804 entrevistas) dá PS 28,7%, AD 26,3% e Chega 25,6%." */
+/** "A nova sondagem da Pitagórica para a CNN Portugal dá 28,7% ao PS, 26,3% à AD e 25,6% ao Chega (23 nov. a 18 dez., 804 entrevistas)." */
 export function pollSentence(poll: NowcastPoll, parties: readonly string[], outlet: string | null, { lead }: { lead: string }): string {
   const span = poll.fieldwork_start && poll.fieldwork_start !== poll.fieldwork_end
     ? `${formatShortDate(poll.fieldwork_start, 'pt')} a ${formatShortDate(poll.fieldwork_end, 'pt')}`
     : formatShortDate(poll.fieldwork_end, 'pt');
   const sample = poll.sample_size ? `, ${formatElectionNumber(poll.sample_size, 'pt')} entrevistas` : '';
-  return `${lead} ${ofPollster(poll.pollster)}${outlet ? ` para ${outlet}` : ''} (${span}${sample}) dá ${pollTopThree(poll, parties)}.`;
+  return `${lead} ${ofPollster(poll.pollster)}${outlet ? ` para ${outlet}` : ''} dá ${pollTopThree(poll, parties)} (${span}${sample}).`;
 }
 
 /**
@@ -104,13 +106,13 @@ export function nowcastPost({ file, overview, handled, outletOf }: {
     }));
   } else {
     const names = [...new Set(fresh.map(p => ofPollster(p.pollster)))];
-    paragraphs.push({ text: `Há ${fresh.length} sondagens novas, ${names.slice(0, -1).join(', ')} e ${names.at(-1)}.`, drop: null });
+    const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
+    paragraphs.push({ text: `Entraram na estimativa ${fresh.length} novas sondagens, ${list}.`, drop: null });
   }
   const [a, b, c] = overview.rows;
   if (a && b && c) {
-    const art = (p: string) => (['AD', 'IL', 'CDU'].includes(p) ? 'à' : 'ao');
     paragraphs.push({
-      text: `Com ${fresh.length === 1 ? 'ela' : 'elas'}, a estimativa dá cerca de ${a.seats} deputados ${art(a.party)} ${partyName(a.party)}, ${b.seats} ${art(b.party)} ${partyName(b.party)} e ${c.seats} ${art(c.party)} ${partyName(c.party)}.`,
+      text: `A estimativa dá ${a.seats} deputados ${partyTo(a.party)}, ${b.seats} ${partyTo(b.party)} e ${c.seats} ${partyTo(c.party)}.`,
       drop: 3,
     });
   }
@@ -130,7 +132,7 @@ export function nowcastPost({ file, overview, handled, outletOf }: {
     kind: 'nowcast',
     paragraphs,
     link: NOWCAST_PAGE,
-    alt: `Estimativa das próximas legislativas de ${formatElectionLongDate(file.run.as_of, 'pt')}. ${overview.title}. Deputados dos cinco maiores partidos, com a margem de 90% e o resultado de 2025.`,
+    alt: `${overview.title}. O gráfico da estimativa de ${formatElectionShortDate(file.run.as_of, 'pt')} para as próximas legislativas mostra os deputados dos cinco maiores partidos, a margem de 90% e o resultado de 2025.`,
     card: { kind: 'nowcast', data: card },
     notBefore: new Date(Date.parse(file.run.as_of)).toISOString(),
     expiresAt: new Date(expires).toISOString(),
