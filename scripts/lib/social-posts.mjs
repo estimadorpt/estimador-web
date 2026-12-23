@@ -11,7 +11,7 @@
  * no exclamation marks, no question to the reader, one link.
  */
 
-import { teamName, titleFinding, titleSeasons } from './football-brand.mjs';
+import { teamName, teamWithArticle, titleFinding, titleSeasons } from './football-brand.mjs';
 import { formatPercent, formatCount, formatReadingTime } from './og-render.mjs';
 
 export const SITE = 'https://estimador.pt';
@@ -66,21 +66,21 @@ export function ligaPost({ current, previous = null, scenarios = null, locale = 
   const finding = `${titleFinding(leader.team, leader.p_champion, locale)}.`;
   const count = current.n_sims
     ? pt
-      ? `Em ${formatCount(seasons)} de ${formatCount(current.n_sims)} épocas simuladas, na previsão da jornada ${current.matchday}${when ? ` (${when})` : ''}.`
-      : `In ${formatCount(seasons, 'en')} of ${formatCount(current.n_sims, 'en')} simulated seasons, in the matchday ${current.matchday} forecast${when ? ` (${when})` : ''}.`
+      ? `Na previsão da jornada ${current.matchday}${when ? ` (${when})` : ''}, ${seasons === 1 ? 'é' : 'são'} ${formatCount(seasons)} em ${formatCount(current.n_sims)} simulações.`
+      : `In the matchday ${current.matchday} forecast${when ? ` (${when})` : ''}, that is ${formatCount(seasons, 'en')} of ${formatCount(current.n_sims, 'en')} simulations.`
     : null;
 
   const move = biggestTitleMove(current, previous);
   const moveLine = move
     ? pt
-      ? `A maior mudança no título: ${teamName(move.team)}, de ${pct(move.before, locale)} para ${pct(move.now, locale)} (${formatPp(move.delta, locale)}).`
-      : `The biggest title move: ${teamName(move.team)}, from ${pct(move.before, locale)} to ${pct(move.now, locale)} (${formatPp(move.delta, locale)}).`
+      ? `${teamWithArticle(move.team).replace(/^./, c => c.toUpperCase())} ${move.delta > 0 ? 'subiu' : 'desceu'} de ${pct(move.before, locale)} para ${pct(move.now, locale)} (${formatPp(move.delta, locale)}), a maior mudança no título.`
+      : `${teamName(move.team)} ${move.delta > 0 ? 'rose' : 'fell'} from ${pct(move.before, locale)} to ${pct(move.now, locale)} (${formatPp(move.delta, locale)}), the biggest move in the title race.`
     : null;
 
   const text = [finding, count, moveLine, link].filter(Boolean).join('\n\n');
   const alt = pt
-    ? `Cartão da Liga Portugal, jornada ${current.matchday}: ${finding} Probabilidade de título de cada candidato numa régua de 0 a 100%.`
-    : `Liga Portugal card, matchday ${current.matchday}: ${finding} Each contender's title chance on a 0 to 100% ruler.`;
+    ? `Cartão da Liga Portugal na jornada ${current.matchday}. ${finding} Mostra a probabilidade de título de cada candidato numa escala de 0 a 100%.`
+    : `Liga Portugal card for matchday ${current.matchday}. ${finding} It shows each contender’s title chance on a 0 to 100% scale.`;
 
   return { id: `liga-${current.season}-md${String(current.matchday).padStart(2, '0')}${pt ? '' : '-en'}`, text, link, alt };
 }

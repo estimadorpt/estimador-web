@@ -49,31 +49,33 @@ const COPY = {
     // What is live, in the navigation's order; the economy joins only once it
     // publishes, as everywhere else on the site. No one's name on any card.
     columns: (economyPublished) => [
-      { name: 'População', blurb: 'Uma população sintética aberta, freguesia a freguesia' },
-      { name: 'Liga Portugal', blurb: 'Título e despromoção, a cada jornada' },
-      { name: 'Eleições', blurb: 'As próximas legislativas, a cada sondagem nova' },
-      economyPublished ? { name: 'Economia', blurb: 'O estado da economia e o risco de recessão' } : null,
+      { name: 'População', blurb: 'População sintética aberta para todas as freguesias' },
+      { name: 'Liga Portugal', blurb: 'Previsões de título e despromoção após cada jornada' },
+      { name: 'Eleições', blurb: 'Estimativa das próximas legislativas a cada sondagem' },
+      economyPublished ? { name: 'Economia', blurb: 'Estado da economia e risco de recessão' } : null,
     ].filter(Boolean),
     readSuffix: 'de leitura',
     updated: 'atualizado a',
     ligaSerial: (matchday) => `J${matchday}`,
     ligaAside: (when) => `previsão de ${when}`,
     ligaStandfirst: (seasons, sims) => `Em ${seasons} de ${sims} épocas simuladas.`,
-    ligaNow: 'pontos que já tem',
-    ligaAlt: (season, when, finding, rows) => `Liga Portugal ${season}, previsão de ${when}: ${finding}. Probabilidade de título: ${rows}.`,
+    ligaNow: 'pontos atuais',
+    ligaAlt: (season, when, finding, rows) => `Liga Portugal ${season}${when ? `, previsão de ${when}` : ''}: ${finding}. Probabilidade de título: ${rows}.`,
     brandAlt: (line, descriptor) => `estimador.pt. ${line} ${descriptor}`,
-    populationAlt: (statement, version, date) => `População sintética, versão ${version} datada de ${date}: ${statement}.`,
+    populationAlt: (statement, version, date) => `População sintética, versão ${version} de ${date}: ${statement}.`,
     economyAlt: (value, quarter) => `Economia: risco de recessão de ${value}% em ${quarter}.`,
     articleAlt: (title, kind, date) => `${title} (${kind === 'nota' ? 'nota' : 'explicador'}, ${date}).`,
     economySection: 'Economia',
     economyLabel: 'Risco de recessão',
-    economySubject: (quarter) => `este trimestre, ${quarter}`,
-    economyCaption: 'Onde está o risco de recessão agora: uma leitura calibrada, disponível antes da divulgação do PIB.',
+    economySubject: (quarter) => `este trimestre (${quarter})`,
+    economyCaption: 'Mede o risco atual antes da divulgação do PIB.',
     economySpark: 'Probabilidade por trimestre',
     economyAside: (date) => `dados de ${date}`,
     populationSection: 'População sintética',
-    populationStatement: parishes => `As ${parishes} freguesias dos Censos 2021, uma a uma`,
-    populationAside: (date) => `datada de ${date}`,
+    // The site's own sentence (HONESTY.synthetic; og-images.test.ts holds the two together).
+    populationCaveat: 'As pessoas e os agregados foram inventados por um modelo. Nenhum existe na realidade.',
+    populationStatement: parishes => `As ${parishes} freguesias de Portugal nos Censos 2021`,
+    populationAside: (date) => `versão de ${date}`,
     populationRegister: (persons, households, parishes) => [
       { label: 'Pessoas geradas', value: persons },
       { label: 'Agregados gerados', value: households },
@@ -83,23 +85,23 @@ const COPY = {
     simulatorSection: 'Simulador de mandatos',
     simulatorAside: (date) => `eleição de ${date}`,
     simulatorStatement: 'Muda o voto de 2025 e vê o parlamento que daria',
-    simulatorCaveat: 'Cenário, não previsão: o resultado oficial com os votos que mudares, sem margem.',
+    simulatorCaveat: 'Parte do resultado oficial com os votos que mudares. Não é uma previsão nem tem margem.',
     simulatorRegister: (seats, circles, groups) => [
       { label: 'Deputados', value: seats },
       { label: 'Círculos', value: circles },
       { label: 'Grupos de eleitores', value: groups, note: 'INE, Censos 2021' },
     ],
-    simulatorFooter: 'Resultados oficiais (SGMAI), contas estimador.pt',
-    simulatorAlt: (statement, date) => `Simulador de mandatos, sobre a eleição de ${date}: ${statement}.`,
+    simulatorFooter: 'Resultados oficiais (SGMAI), contas do estimador.pt',
+    simulatorAlt: (statement, date) => `Simulador de mandatos, a partir da eleição de ${date}: ${statement}.`,
   },
   en: {
     brandHeadline: BRAND_COPY.line.en,
     brandStandfirst: BRAND_COPY.descriptor.en,
     columns: (economyPublished) => [
-      { name: 'Population', blurb: 'An open synthetic population, parish by parish' },
-      { name: 'Liga Portugal', blurb: 'The title and relegation, every matchday' },
-      { name: 'Elections', blurb: 'The next parliamentary election, with every new poll' },
-      economyPublished ? { name: 'Economy', blurb: 'The state of the economy and recession risk' } : null,
+      { name: 'Population', blurb: 'An open synthetic population for every parish' },
+      { name: 'Liga Portugal', blurb: 'Title and relegation forecasts after every matchday' },
+      { name: 'Elections', blurb: 'Next parliamentary election estimate with every poll' },
+      economyPublished ? { name: 'Economy', blurb: 'State of the economy and recession risk' } : null,
     ].filter(Boolean),
     readSuffix: 'read',
     updated: 'updated',
@@ -107,37 +109,38 @@ const COPY = {
     ligaAside: (when) => `forecast of ${when}`,
     ligaStandfirst: (seasons, sims) => `In ${seasons} of ${sims} simulated seasons.`,
     ligaNow: 'points so far',
-    ligaAlt: (season, when, finding, rows) => `Liga Portugal ${season}, forecast of ${when}: ${finding}. Title probability: ${rows}.`,
+    ligaAlt: (season, when, finding, rows) => `Liga Portugal ${season}${when ? `, forecast of ${when}` : ''}: ${finding}. Title probability: ${rows}.`,
     brandAlt: (line, descriptor) => `estimador.pt. ${line} ${descriptor}`,
-    populationAlt: (statement, version, date) => `Synthetic population, version ${version} dated ${date}: ${statement}.`,
+    populationAlt: (statement, version, date) => `Synthetic population, version ${version}, dated ${date}: ${statement}.`,
     economyAlt: (value, quarter) => `Economy: recession risk of ${value}% in ${quarter}.`,
     articleAlt: (title, kind, date) => `${title} (${kind === 'nota' ? 'note' : 'explainer'}, ${date}).`,
     economySection: 'Economy',
     economyLabel: 'Recession risk',
-    economySubject: (quarter) => `this quarter, ${quarter}`,
-    economyCaption: 'Where recession risk stands now: a calibrated reading, available before the GDP release.',
+    economySubject: (quarter) => `this quarter (${quarter})`,
+    economyCaption: 'Measures current risk before the GDP release.',
     economySpark: 'Probability by quarter',
-    economyAside: (date) => `data of ${date}`,
+    economyAside: (date) => `data from ${date}`,
     populationSection: 'Synthetic population',
-    populationStatement: parishes => `The ${parishes} parishes of the 2021 Census, one by one`,
-    populationAside: (date) => `dated ${date}`,
+    populationCaveat: 'The people and households were invented by a model. None of them is real.',
+    populationStatement: parishes => `The ${parishes} parishes of Portugal in the 2021 Census`,
+    populationAside: (date) => `release dated ${date}`,
     populationRegister: (persons, households, parishes) => [
-      { label: 'Generated people', value: persons },
-      { label: 'Generated households', value: households },
+      { label: 'People generated', value: persons },
+      { label: 'Households generated', value: households },
       { label: 'Parishes', value: parishes, note: 'INE, 2021 Census' },
     ],
     populationFooter: (version) => `Version ${version}, CC BY-NC 4.0; INE data, CC BY 4.0`,
     simulatorSection: 'Seat simulator',
     simulatorAside: (date) => `election of ${date}`,
     simulatorStatement: 'Change the 2025 vote and see the parliament it would give',
-    simulatorCaveat: 'A scenario, not a forecast: the official result with the votes you change, with no margin.',
+    simulatorCaveat: 'Uses the official result with the votes you change. It is not a forecast and carries no margin.',
     simulatorRegister: (seats, circles, groups) => [
       { label: 'Seats', value: seats },
       { label: 'Districts', value: circles },
       { label: 'Groups of voters', value: groups, note: 'INE, 2021 Census' },
     ],
     simulatorFooter: 'Official results (SGMAI), estimador.pt calculations',
-    simulatorAlt: (statement, date) => `Seat simulator, on the election of ${date}: ${statement}.`,
+    simulatorAlt: (statement, date) => `Seat simulator based on the ${date} election: ${statement}.`,
   },
 };
 
@@ -244,7 +247,7 @@ function economyDashboard() {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-/** The published synthetic population release's meta.json (counts, honesty copy). */
+/** The published synthetic population release's meta.json (counts). */
 function populationMeta() {
   const dir = path.join(PUBLIC_DIR, 'data', 'population');
   if (!fs.existsSync(dir)) return null;
@@ -377,7 +380,7 @@ function economyCard(dashboard, locale, isPublished) {
 }
 
 /**
- * What the population covers, in one statement, the release's own caveat beside the
+ * What the population covers, in one statement, the site's caveat beside the
  * no-margin sign before any figure, and the release counts as a register:
  * nothing here is computed from the data, and the synthetic people are never
  * shown as anyone in particular.
@@ -385,15 +388,14 @@ function economyCard(dashboard, locale, isPublished) {
 function populationCard(meta, locale) {
   const copy = COPY[locale];
   const counts = meta?.counts;
-  const honesty = meta?.honesty?.portrait?.[locale];
-  if (!counts?.parishes || !counts.persons || !counts.households || !honesty) return null;
+  if (!counts?.parishes || !counts.persons || !counts.households) return null;
   const parishes = formatCount(counts.parishes, locale);
   const statement = copy.populationStatement(parishes);
   const date = formatDate(meta.published, locale);
   const node = populationLayout({
     head: { title: copy.populationSection, serial: `v${meta.release_version}`, aside: copy.populationAside(date) },
     statement,
-    caveat: honesty,
+    caveat: copy.populationCaveat,
     register: copy.populationRegister(formatCount(counts.persons, locale), formatCount(counts.households, locale), parishes),
     footerLeft: copy.populationFooter(meta.release_version),
     footerRight: printedUrl(locale, SITE_PATH.population),

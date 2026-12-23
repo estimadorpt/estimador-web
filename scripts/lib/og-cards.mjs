@@ -78,8 +78,8 @@ export function tickGlyph(width = 34, height = 20, { dark = false } = {}) {
 }
 
 const RULE_WORDS = {
-  pt: { now: 'o que já aconteceu', band: 'a margem do modelo, 90%', tick: 'uma só execução do modelo, sem margem' },
-  en: { now: 'what has already happened', band: 'the model’s margin, 90%', tick: 'one model run, no margin' },
+  pt: { now: 'o que já aconteceu', band: 'margem do modelo (90%)', tick: 'estimativa única, sem margem' },
+  en: { now: 'what has already happened', band: 'the model’s 90% margin', tick: 'single estimate, no margin' },
 };
 
 /**
@@ -248,9 +248,9 @@ export function ligaCard({ head, finding, standfirst, rows, footerLeft, footerRi
     h('div', { width: col.name, fontSize: 16, color: COLOR.muted }, pt ? 'Clube' : 'Club'),
     h('div', { width: col.share, fontSize: 16, color: COLOR.muted, display: 'flex', justifyContent: 'flex-end', paddingRight: 30 }, pt ? 'Título' : 'Title'),
     h('div', { display: 'flex', flexDirection: 'column', width: col.band },
-      h('div', { fontSize: 16, color: COLOR.muted, marginBottom: 2 }, pt ? 'Pontos, agora e no fim' : 'Points, now and at the end'),
+      h('div', { fontSize: 16, color: COLOR.muted, marginBottom: 2 }, pt ? 'Pontos atuais e previstos' : 'Points so far and predicted'),
       ruler({ width: col.band, fontSize: 14 })),
-    h('div', { flexGrow: 1, fontSize: 16, color: COLOR.muted, display: 'flex', justifyContent: 'flex-end' }, pt ? 'No fim, 90%' : 'At the end, 90%'));
+    h('div', { flexGrow: 1, fontSize: 16, color: COLOR.muted, display: 'flex', justifyContent: 'flex-end' }, pt ? 'Pontos finais (90%)' : 'Final points (90%)'));
   const row = (r, i) => h('div', { display: 'flex', alignItems: 'center', height: 52, borderTop: i === 0 ? `2px solid ${COLOR.ink}` : `1px solid ${COLOR.grid}` },
     h('div', { width: col.name, display: 'flex', alignItems: 'center' },
       h('div', { width: 15, height: 15, backgroundColor: r.color, marginRight: 14 }),
