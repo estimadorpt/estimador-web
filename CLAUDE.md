@@ -55,7 +55,7 @@ wordmark paths, or any long repeated markup of the chrome, from a server compone
 the current one underlined in forced colours; the logo link is "estimador.pt, página
 inicial" / "estimador.pt, home".
 
-The footer (`SiteFooter.tsx`, under a 2px ink rule) lists, under "Secções", População, Liga
+The footer (`SiteFooter.tsx`, under a 1px ink rule) lists, under "Secções", População, Liga
 Portugal, "Próximas legislativas" (the live nowcast, `elections.navNowcast`) and "Arquivo das eleições" (one link to `/eleicoes/arquivo`, `footer.electionsArchive`),
 and Economia once it publishes; "O projeto" includes "Reutilizar e citar" (`/sobre#reutilizar`,
 `footer.reuse`); its blurb is the line (semibold), the descriptor and the reading rule (the
@@ -207,27 +207,40 @@ with `/pt` + the same path, for the known section prefixes only.
 
 ## Design Language
 
-**Instrumento** (owner decision of 11 October 2026, after friends called the September look
-"vibed": the exploration, ranking and the chosen direction's mocks are in
-`docs/design/directions-2026-10-11/`). estimador.pt reads like a measuring instrument: black ink
-on white, 1px rules between instruments, findings as headlines, and one grammar of three marks
-used the same way on every page. Everything lives in `src/app/globals.css` (tokens and the mark
+**Instrumento** (owner decision of 11 October 2026; the exploration is in
+`docs/design/directions-2026-10-11/`), **cut to one brand guide on 23 December 2026** (owner: "Don't want
+to add a lot more design elements, especially if we're using more circles in the site. Maybe we should
+move to squares?", then "Not just shape, but design elements in total. I want a consistent brand guide";
+reviewed by Fable, Gemini Neon and Astra). estimador.pt reads like a measuring instrument: black ink on
+white, 1px lines between instruments, findings as headlines, one shape for data and one grammar of three
+marks, the same way on every page. Everything lives in `src/app/globals.css` (tokens and the mark
 CSS), `src/lib/brand/index.ts` (hex values and font stacks for SVG, Plot and canvas code) and
-`src/components/instrument/` (the primitives). The September system (cream paper, pine ink,
-Manrope, rounded cream cards, pills, letter-spaced uppercase kickers, painted section scenes, the
-pastel mosaic, question headlines) is retired from every page; do not bring any of it back.
+`src/components/instrument/` (the primitives).
+**Before adding an element, look for the one that already does the job; if none does, change one rather
+than add one.** Gone, not coming back: circles for data, club crests, a second typeface, red and green
+for change, smoothed lines, grey boxes, rounded corners, shadows, pills, coloured side bars, dark share
+cards, cream paper, painted scenes, letter-spaced capitals.
 **`/marca` is the design system's reference** (`src/app/[locale]/marca/page.tsx`, noindex, its
 pieces in `src/components/design-system/parts.tsx`): fourteen chapters built from the live
-components, with figures from the site's own formatters and contrasts computed. Change it when
-the system changes.
+components, with figures from the site's own formatters and contrasts computed. The same rules, for
+the owner, are the "estimador.pt brand guide" Design System artifact. Change this section, `/marca` and
+the artifact together.
 
+- **The square** is the one shape for data: one square is one thing counted or placed (a result, a seat, a
+  poll, a parish, a person out of a hundred, the end of a line). Never a circle. On a curve (`Hemicycle`)
+  each square turns to face the centre. Its colour says what it is: the party's, club's or series' colour is
+  the data, ink is what already happened, hollow with an ink border is the reader's guess or pick. A 10px
+  square goes before the name of a party, a candidate or a club; a key uses the chart's own squares, and
+  there is no key when each line has its name at its end. No party or club is drawn in black (`BE` is
+  burgundy, clubs that play in black are graphite). Maps are white land with a thin grey outline and squares
+  on top; hatching is only for the map of parish sizes.
 - **The reading rule**, printed in the footer (`<ReadingRule>`), and as a short key under any chart that uses the marks:
   - a **black square**: what has already happened (a club's points today, a game's result, the
     count that occurred);
   - a **yellow band between thin ink caps, with an ink median tick** (`<IntervalBand>`): the
     model's margin, a 90% interval unless the label says otherwise. `--color-signal`
     (`#ffd400`, `BRAND.signal`) means this and nothing else on the site (outside it, it is also the background of the X and LinkedIn profiles); `--color-signal-low`
-    (`#fff1b3`) is a de-emphasised band (mid-table rows);
+    (`#fff1b3`) is a de-emphasised band (mid-table rows). Several lines in one chart show their margins as a pale tint of each line's own colour; that and the band are the only two ways to draw a margin;
   - a **lone tick on a short ruler** (`<NoMargin>`): one model run, no margin. Every figure from
     the synthetic population carries it (with `HONESTY.synthetic`) before the first number.
   The band's meaning never depends on the yellow (1.4:1): the ink caps, the median and the
@@ -248,46 +261,51 @@ the system changes.
   (`.ruler-edge-fit`, CSS `round()`). The ticks point away from the content, so they never read
   as a chart's scale: in the header (and the 404's static header) they rise from the bar's bottom
   rule, on the logo's side only, ending at least 24px before the menu, so the current section's
-  3px underline never meets a tick; in the footer they hang from the 2px rule. Decorative
+  3px underline never meets a tick; in the footer they hang from the rule that opens it. Decorative
   (`aria-hidden`), unlabelled, no yellow, hidden in forced colours, never beside a figure.
-- **Surfaces and rules**: `bg-paper` (white, the page and every panel; `cream` is a legacy alias
-  for it), `bg-field` (`#f4f4f4`, hovers, sunken areas; `parchment` is its alias), `border-rule`
-  (`#d9d9d9`, 1px between instruments; `line` is its alias), `border-grid` (`#ececec`, table row
-  hairlines and chart grids), `border-ink` for the rule under a channel head or a table head. No
-  cards with backgrounds, no shadows, no radii: every `--radius-*` token is 0, so `rounded-*`
-  utilities draw square corners; `rounded-full` stays for dots. Dark surfaces (`bg-forest`) are
-  ink.
-- **Ink**: `text-ink` (`#111`) for text and marks, `text-graphite` (`#5e5e5e`, 6.5:1) for
-  secondary text and chart text, `--color-scale` (`#8a8a8a`) for minor ticks and strokes only,
-  never for words. Links are ink with an underline at rest. The retuned ramps (`stone` neutral
-  grey, `red`, `emerald`/`green`, `blue`, `amber`) keep their meaning on white; red and green
-  as text use the 700 step; `stone-400` and up read as text (AA). `palette-contrast.test.ts`
-  and `palette-tokens.test.ts` hold them. Colour otherwise belongs to the data: team and party
-  colours keep their own maps (`teamColorOnPaper` reaches 3:1 on white), as swatches, bars and
-  lines, never as text.
-- **Type** (owner's pick of seven options, `docs/design/directions-2026-10-11/type/`, then one
-  width rather than a condensed display cut): **IBM Plex Sans** for everything
-  (`@fontsource-variable/ibm-plex-sans`, the weight axis). `--font-sans` is text;
-  `--font-display` is the headline role, the same face today: h1 and h2 700
-  (`--display-weight`), h3 600, headline figures (`.disp`, `.fig`, or `font-display
-  font-extrabold tabular-nums`) and names in tables (`.name-cut`, 600). Figures are tabular in
-  every `td`/`th` and `.tnum`. `FONT_STACK` and `DISPLAY_FONT_STACK` in `src/lib/brand` mirror
-  the two CSS stacks for Plot, SVG and canvas; change them together. Newsreader
-  (`--font-serif`) stays the reading face inside `.article-body` only. Labels are sentence case
-  at 12px in graphite: no letter-spaced uppercase kickers anywhere. Nothing below 11px. Fonts
-  are self-hosted; no page view contacts a font host.
+- **Surfaces and lines**: `bg-paper` (white, the page and every panel; `cream` is a legacy alias
+  for it) and `bg-field` (`#f4f4f4`, hovers, sunken areas; `parchment` is its alias). Three lines, all
+  1px: `border-ink` opens every section and closes a table head, `border-rule` (`#d9d9d9`; `line` is its
+  alias) separates blocks, `border-grid` (`#ececec`) stays inside tables and charts. One dash, for a
+  reference line. No cards with backgrounds, no shadows, no radii (every `--radius-*` token is 0).
+- **Ink**: two of them, `text-ink` (`#111`) for text and marks and `text-graphite` (`#5e5e5e`, 6.5:1) for
+  secondary text and chart text; `--color-scale` (`#8a8a8a`) for minor ticks only, never for words. The
+  `stone` ramp resolves to these two and `rule` (700 and up is ink, 400 to 600 graphite, 300 the rule), so
+  prefer the names above in new code. Links are ink with an underline at rest. **No red for down and no green for up**: a
+  change is written with its sign, in graphite ("+3,1 pp", "−1,8 pp"); a warning is a sentence with a 1px ink
+  line at its left. The `red`, `green`, `blue` and `amber` ramps are left for the unpublished economy and
+  Liga 2 pages. `palette-contrast.test.ts` and `palette-tokens.test.ts` hold the tokens. Colour otherwise
+  belongs to the data: team and party colours keep their own maps (`teamColorOnPaper` reaches 3:1 on
+  white), as squares, bars and lines, never as text.
+- **Type**: **IBM Plex Sans** for everything, articles included (`@fontsource-variable/ibm-plex-sans`), in
+  **six sizes** (`--text-*` in globals.css, no others exist: `text-xs` 12, `text-sm` 14, `text-base` 16,
+  `text-lg` 20, `text-xl` 28, `text-2xl` 44; below 640px the last three drop to 16, 20 and 28) and
+  **three weights**: 700 for titles and figures, 600 for h3, names, buttons and column heads, 400 for the
+  rest. `text-2xl` is the page title and a headline figure, `text-xl` every section, `text-lg` a part of a
+  section. No arbitrary `text-[…px]`, and nothing below 12px, charts included. `--font-sans` is text and
+  `--font-display` the headline role, the same face; headline figures are `.disp` or `.fig`, names in
+  tables `.name-cut`. Figures are tabular in every `td`/`th` and `.tnum`. `FONT_STACK` and
+  `DISPLAY_FONT_STACK` in `src/lib/brand` mirror the two CSS stacks for Plot, SVG and canvas; change them
+  together. Labels are sentence case at 12px in graphite. A small label above a title appears only at the
+  top of a page and over the homepage's blocks. Fonts are self-hosted; no page view contacts a font host.
+- **Icons**: eight Lucide glyphs, 16px, inside a control or beside a word: `Menu`, `X`, `ChevronDown`,
+  `ArrowRight` (`ArrowLeft` for back), `ArrowUpRight` (another site), `Search`, `Check`, `Lock`. If the word
+  already says it ("Copiar link"), no icon. Map zoom uses the characters + and −.
 - **Primitives** (`src/components/instrument/`, server-safe): `IntervalBand` (lo/md/hi on the
   cell's own scale, `now` square, `result`, `pick` hollow square, `reference`, `low`), `Ruler` (the scale printed in a
   column head, same min/max as the bands below it), `ReadingRule` and the three glyphs,
   `NoMargin`, `ChannelHead` (an instrument's h2, optional serial such as "J8" or "v1.0.3", and the
-  reading's date on the right, over an ink rule), `Register` (a reading's facts as a ruled
+  reading's date on the right, under a 1px ink rule: the site's one style of section heading, nothing under it), `Register` (a reading's facts as a ruled
   definition list, instead of pills or middle-dot chains), `PosHist` (where a club can finish,
   1st to 18th), `ProbBar` (an ink bar on a 0–100 ruler, no grey track), `ChartTabs` ("Gráfico |
   Tabela" as CSS radio tabs). Football adds `Coupon` (`src/components/football/Coupon.tsx`: the
   games to come with Lisbon kickoff and the reader's clock, 1X2 in whole numbers with the
   likeliest set heavier and nothing boxed or filled, the club-side stake under each game) and
-  `SeasonRecord` ("O que dissemos e o que aconteceu"). Actions are `<Action>` (square, 48px);
-  keyboard focus is the global ring in globals.css; inputs are 44 to 48px with a visible label.
+  `SeasonRecord` ("O que dissemos e o que aconteceu"). There are six controls, all 44px,
+  square, with a 1px ink border, filled in ink for the main action or the chosen option: `<Action>` (one
+  filled button per view), `ChoiceGroup`, a field with its label visible above, the slider
+  (`.square-range`: a black line and a hollow square), `<Disclosure>` and a link. Keyboard focus is the
+  global ring in globals.css.
 - **Findings, not questions**: a page or instrument with a result states it as the headline, in
   words people repeat, with the counts behind it in the standfirst ("O Porto é campeão em quase 7 de
   cada 10 simulações" / "O Porto vence em 33 065 das 50 000 simulações, o Benfica em…", from
@@ -338,7 +356,7 @@ the system changes.
   `ordinal(n, locale, gender)` ("5.º", "1.ª"; "5th"); football keeps `formatOrdinal`.
 - **Chart frame**: every chart and standalone table of figures has a title, a source sentence
   (source, date, method link) and a table twin (`<ChartTable>` or `ChartTabs`); `<DataCard>`
-  provides that frame (a title over an ink rule, no box or fill; `badge` is graphite text),
+  provides that frame (a title under an ink rule, no box or fill; `badge` is graphite text),
   `<Figure>` inside articles. A chart has one heading: when the card is the whole section, use
   `titleAs="h2"` (the section-size title) and write no h2 above it.
   The source line opens with the source itself, without "Fonte:" (only INE's own citation in
@@ -355,14 +373,16 @@ the system changes.
   `quietPlot()` before it is inserted (the title and the twin are the accessible version); chart
   text is `FURNITURE.font` (`FONT_STACK`) in `FURNITURE.axis` (graphite). Series colours
   (`SERIES` in `theme.ts`) are a fixed order of four, never cycled, never on text; team and party
-  colours keep their own maps. `STATUS` colours ship with an icon and a word. A table twin is a
+  colours keep their own maps. Lines are straight between points
+  (`curve: 'linear'`), 2px, and end in a square with the name beside it; bars stand on a thin scale with no
+  grey track. A table twin is a
   complete alternative: every point at the chart's resolution, bands or quantiles in their own
-  columns. Nothing in an SVG is below 11px.
+  columns. Nothing in an SVG is below 12px.
 - **Chrome**: every page opens with `<PageHero>` (section name in the display cut, the title, a
   lede, the meta line) and closes with `<SiteFooter locale={locale} />`. OG cards
   (`scripts/lib/og-cards.mjs`, `og-render.mjs`, satori with the static `@fontsource/ibm-plex-sans`
   files) are the page read at a glance: the outlined logo, a ChannelHead with the reading's date,
-  the finding, the figures with their marks and the reading rule as the key; no owner name, no
+  the finding, the figures with their marks and the reading rule as the key; white only, no dark version; no owner name, no
   byline, no economy column while it is unpublished. The social kit
   (`scripts/generate-social-kit.mjs`) and the matchday post (`generate-social-images.mjs`) use the
   same pieces. The profile picture, header and cover (`public/branding/profile-picture-1024.png`,
@@ -427,7 +447,7 @@ out of it: **compact** (about 2,250px of `<main>` on a phone, 1,100 on a desktop
 form for each model, never one device repeated**.
 
 - **Se as legislativas fossem agora**, the hero (`NowcastHero`, server; `HundredResults`, client): the
-  h1 counts who comes first in a hundred possible results (`hundredTitle`), the hundred are dots
+  h1 counts who comes first in a hundred possible results (`hundredTitle`), the hundred are squares
   coloured by who elects most seats (a slider for the keyboard, a drag for the finger, "Sortear um"
   for one at random), and the three largest parties' seats sit beside them from 900px, on one ruler with
   the yellow band, 2025's black square and the 116 line; a chosen result is a hollow square on the
@@ -441,7 +461,7 @@ form for each model, never one device repeated**.
   estimate ("the only reason to build this is for the nowcast, otherwise it's old news no?"), so it
   lives in the hero and leaves with it. It is not an evaluation: `/eleicoes/arquivo` and the election
   methodology say so.
-- **A freguesia** (`ParishBlock`, `ParishMap`): every parish as a dot on a canvas map that is tapped
+- **A freguesia** (`ParishBlock`, `ParishMap`): every parish as a square on a canvas map that is tapped
   (`src/lib/home-map.ts`), the search (`ParishSearch` with `onChoose`), four published answers as
   printed in the release (`parishFacts`, `src/lib/home-parish.ts`), the no-margin mark with
   `HONESTY.synthetic`, and where the parish's district stands in the live estimate
@@ -653,7 +673,7 @@ status, live }`; v1 records are ignored), listed on `/privacidade`. Share text: 
 misteriosa n.º {n} ({date}): acertei à {k}.ª pista, {sem erros|com 1 erro|com {e} erros}."
 plus the address. On a phone, after a pick the new clue's card scrolls to the top, so the
 four stay on the same screen as the clue (clues 1–5); a ruled-out parish keeps its numeral
-on the map in full ink, with a terracotta (`BRAND.terracotta`) cross beside it.
+on the map in full ink, with an ink cross beside it.
 
 - **Routes** (`src/app/[locale]/populacao/`): hub `/populacao`, parish pages
   `/populacao/freguesia/{CODE}` (6-char DICOFRE, e.g. `0302FA`), regions
@@ -742,7 +762,7 @@ on the map in full ink, with a terracotta (`BRAND.terracotta`) cross beside it.
 - **Map** (`src/components/population/map/`): the frame's height is CSS (`PopulationMap.module.css`, `--map-height`, and `min(var(--map-height), max(360px, 108cqw))` below 640px). The Azores region offers its three island groups as framings (`AZORES_GROUPS` in `src/lib/population/map/islands.ts`) and is fitted clear of the zoom controls; a tap on the sea within `TAP_REACH_PX` (22) of a small shape takes the nearest one; at country zoom a district name may be shortened (`COUNTRY_LABEL_SHORT`, `map/placement.ts`). A "Saltar o mapa para a lista" bypass link comes before the SVG. `regionLabel()` (`places.ts`) names the Azores "Azores" in English lists, breadcrumbs and labels. The section tab row (`SectionNav`) sits under the header, above the hero, on every population page, and wraps below `sm`; no horizontal scroll or fade. The map fills parishes by size band only, as ink density (over 10,000 plain, 2,000 to 10,000 hatched, 500 to 1,999 cross-hatched, under 500 a denser cross-hatch; `map/band-hatch.tsx`), never by colour, by the error or by a statistic of the generated population.
 - **Parish page head** (the finalist mock, `docs/design/directions-2026-10-11/instrument/final-parish-desktop.png`): the h1 is the parish's name, then its concelho and code, the lone tick with `HONESTY.synthetic`, and a `Register` of the parish (INE residents, generated households, the size band with its note, the typical error beside its band's median and the run-to-run spread, the release, the responses). The document title is the name, the município while it fits and what the page is (`parish/head-text.ts`, at most 70 characters for every parish); the share card's title is the name too. Card titles are `RECIPE_COPY[*].short` statements; `QualityBadge` is words ("Menos de 500 habitantes", or `short` "< 500"), never a chip.
 - **v1.2 questions** (contract `docs/population/v1.2-parish-questions.md`, runbook `docs/population/v1.2-release-runbook.md`): the types split `CoreRecipe` (the eight every release answers; the game deck holds only these) from `LayerRecipe` (18 questions v1.2 and its layers add), and `ParishRecord.responses` has the layer ones optional. The page's sections are `GROUPS` in `parish/groups.ts` (Pessoas, Origem, Trabalho e deslocações, Casas e famílias, Modelado); `parishGroups()` keeps only the questions the release answers for that parish and drops an empty section, so a v1.0.3 page is unchanged (`v12-layers.test.ts`, against the synthetic fixture `fixtures/v1.2-layers.json`, never served). "Modelado" (owner decision, 18 November 2026: show them, labelled) holds income, birthplace, residence in 2019 and school attendance: figures no parish table fixes, with a lede and source lines that say what anchors each (`MODELLED_ANCHOR`); every other card names the INE table that fixes it (`RECIPE_TABLE`), and tilted and modelled shares are means of five draws, printed as shares, never as a band. `/dados` prints a licence per file (`POPULATION_DOWNLOADS.files[].licence`, `LICENCE_URL`): from v1.2 the ESS attitude file is CC BY-NC-SA 4.0.
-- **Parish page sections**: the employment card draws the 100 dots; the separate "Se fosse 100" section was removed. Each card opens with a place line (`ResponseCard`'s `place`: name, code, concelho, and INE's residents under 500), so a shared card or a screenshot still says where its figures are from; the hero's register states the size band and its note as visible text (once per page), and under 500 residents (the band) a one-line note says each question counts only its own group. Card footers have fixed rows: the source line, then "Como foi feito" and "Copiar link" (the response id is in the copied link, never printed). A guess-first card (`GuessFirstCard`) takes the guess on a 10×10 grid like `HundredPeople`: the grid starts empty, the guess is drawn as hollow squares, and "Ver o valor" (`Action`, `disabled`) stays off until the slider moves; the reveal states the value as a sentence ("Cerca de 39 em cada 100…") and how close the guess came with its band ("perto, até 10 pontos abaixo do valor."; `guess-reveal.ts`, `guessVerdict` and `GUESS_BANDS` in `src/lib/population/guess.ts`), never a computed number of points (handoff §3); after it the published dots are ink. The table twin's rows come from `twin-rows.ts` (an age band where nobody lives alone becomes one row with the chart's sentence).
+- **Parish page sections**: the employment card draws the 100 squares; the separate "Se fosse 100" section was removed. Each card opens with a place line (`ResponseCard`'s `place`: name, code, concelho, and INE's residents under 500), so a shared card or a screenshot still says where its figures are from; the hero's register states the size band and its note as visible text (once per page), and under 500 residents (the band) a one-line note says each question counts only its own group. Card footers have fixed rows: the source line, then "Como foi feito" and "Copiar link" (the response id is in the copied link, never printed). A guess-first card (`GuessFirstCard`) takes the guess on a 10×10 grid like `HundredPeople`: the grid starts empty, the guess is drawn as hollow squares, and "Ver o valor" (`Action`, `disabled`) stays off until the slider moves; the reveal states the value as a sentence ("Cerca de 39 em cada 100…") and how close the guess came with its band ("perto, até 10 pontos abaixo do valor."; `guess-reveal.ts`, `guessVerdict` and `GUESS_BANDS` in `src/lib/population/guess.ts`), never a computed number of points (handoff §3); after it the published dots are ink. The table twin's rows come from `twin-rows.ts` (an age band where nobody lives alone becomes one row with the chart's sentence).
 - **Permalinks and citing**: `responsePermalink` (`src/lib/population/permalink.ts`) builds `/populacao/v/{release}/q/{id}` (with `/en` in front for an English reader); the host rewrites it to the consultation page, whose resolver opens the response on its parish page at the card's anchor (e.g. `/pt/populacao/freguesia/010103/#vivem-sozinhas`), upper-case ids and an `/en` prefix included. A link to a replaced release (an earlier x.y.z) never opens its old answer: the resolver reads that release's kept lookup (`replacedLookupPath`) and shows "A versão X foi substituída" with a plain link to the same card in the current release (`equivalentLabel`), or the search when the lookup is gone. The parish page replaces its address with the upper-case, trailing-slash form, and the header's language switch is a plain anchor built from that address. Every parish page ends with a "Como citar" block (`#citar`) from `src/lib/population/cite.ts` (release citation, parish citation, short attribution).
 - **Methodology story** (`/populacao/metodologia`, `src/components/population/method/`): why a synthetic population is needed, then the five steps, as one scroll story (the original of the site's scroll stories; it keeps its own SVG stage). The why (owner's ask, 19 October 2026: "why it's needed … is really missing") follows one invented parish of 10 homes and 23 people (`RESIDENTS`, `HOME_SIZES` in `method-example.ts`): its answers become INE's two tables (the people fly into tally marks), the tables cannot answer a question that crosses them ("how many of the 8 aged 65 or over live alone?", a cross-table with its margins known and its inside not), the same people rearranged in the same homes give the same tables with 0 or 3 elders alone (`ARRANGEMENTS`: real 2, none 0, three 3; `ELDERS_ALONE_RANGE` 0–3), and the public sample (the Censos 2021 PUF: about 1 in 20 households, NUTS II only; `SAMPLE` is invented, never INE's records) knows how people live together but not where. After step 3 the answer scene counts the chosen households (3 of the 8; the parish began with 2) on a 0–3 ruler with the reading rule's square and lone tick. The MDX wraps the text in `<MethodStory>` and cuts it into `<Beat at="…">` blocks, one per scene of `BEATS` (`story/data.ts`: census, count, question, ambiguity, sample, learn, candidates, mask, tilt, choose, answer, collective, publish, size; `BEAT_STEP` puts the first five in part 0, "Porquê" on the ruler, linked to the `## ` heading's slug `WHY_IDS`, `rules.test.ts` holds it); `StoryShell` (client) keeps one SVG stage sticky (under the header on a phone, beside the text from 1024px, `story/story.css`) and sets the scene from the beat that crosses the reading line (the beats are server-rendered children React never re-renders, so the shell sets their `data-active` itself); in the scrubbed scenes (`SCRUBBED`: the count, the rearranging, the household written token by token, the weights moving) the scroll is the animation. Below 1024px and 540px tall (a phone held sideways) there is no room for both, so the stage is hidden, the beats read as a page and a line points to the fixed drawings. The caption is `aria-hidden`; a screen reader hears it from a separate live region only once a scene has held (`SETTLE_MS`), so a fast scroll is not read out in a queue. Which beat is active is `activeBeat`/`readingLine` (`src/lib/scroll-story.ts`, tested). Each beat's text is a sticky box that holds while its scene is on show (`--tall`, as in `ScrollStage`), and a link to a heading in the story scrolls to its beat, since a held heading reports where it is held (`goToHash`). Houses, figures and rows persist between scenes and glide (CSS transforms, instant under reduced motion); positions are pure functions of the stage's size (`story/layout.ts`, `story.test.ts` checks no two houses touch from 328×290 to 848×640). The step headings `### 1.` to `### 5.` open each step's first beat (step 1's after the "## Os cinco passos" h2) and get ids `passo-1` to `passo-5`, which the stage's step ruler links to. Under the story, `WhatComesOut` counts which of the release's questions follow an INE table (`RECIPE_PROVENANCE`) and draws the error by parish size, both read from `meta.json`; the rest of the MDX is closed rows (`MethodDetails`, with `blocks={['MethodStory']}` so the story's headings are not cut), the uses and the weak points open. The story's twin is `<MethodDrawings />`: the fixed figures (`MethodFigures.tsx`: `FigureWhy` with the tables, the cross-table and the three arrangements, `FigureSample`, the five steps and `FigureAnswer`) with their tables, in a `Disclosure`. Everything follows one invented parish (`src/lib/population/method-example.ts`: 24 hand-written candidate households and two small tables); the reweighting and the exact choice of whole households are computed there on the server (`storyData`), and `method-example.test.ts` checks they land on the tables; step 1's odds (`WRITE`) are illustrative and the caption says so. Never import release records into it. The publish scene reads column provenance from `release.json`, the size scene its four bands from `meta.size_bands` and `meta.counts.size_bands`.
 - **Miniatura** (`/populacao/miniatura`, noindex; simplified by owner decision of 11 October 2026): 100 invented people in 30 households, written by hand in `src/lib/miniatura/population.ts`, under the population tab row (Metodologia lit) and `<PageHero>` ("Uma população sintética em ponto pequeno", `MINIATURA_TITLE`). One client part, `Miniature`: the scene (`Scene.tsx`, ink lines on one plain ground; `layout.ts` draws it 1000×540 or, below 640px, 400×440 with four homes to a row, inside the first phone screen) with, beside it from 1024px and under it on a phone, the three views as a `ChoiceGroup` (homes, by age, by household size: rows of the same figures), a live readout and, for a chosen home, `HouseholdInspector`. A chosen home stays highlighted in every view; figures glide between views except under reduced motion; the homes are one tab stop (roving tabindex); a touch between homes picks the nearest within 44px (`nearestHouse`, `hit-test.ts`). The rest is server-rendered (`Explainer.tsx`): table twins, the fit (`FIT`: the age groups of an invented target table, a random draw and the fitted neighbourhood), the five steps, and a real parish (`<NoMargin>`, `HONESTY.synthetic`, the search, `REAL_PARISH`). Parish pages link to it ("Ver um exemplo com 100 pessoas inventadas"). No landscapes, zoom, tour or postcard, and no figure from Portugal.
@@ -773,9 +793,9 @@ data/build-only/elections/      # Raw simulation draws read only at build time, 
 
 Election pages pass no raw draws or long rows to the browser: `loadBuildOnlyJson` (in
 `data-loader.ts`) reads the three build-only files and `src/lib/election-aggregates.ts`
-reduces them on the server (every quantile from all draws; a subsample for the dots: 800
+reduces them on the server (every quantile from all draws; a subsample for the squares: 800
 runoff trajectories, and for the seats `drawnSeatIndices`, every 12th model draw
-(`original_sample_id`) with all three of its emigration scenarios, 750 dots, about 200 on
+(`original_sample_id`) with all three of its emigration scenarios, 750 squares, about 200 on
 phones; `compactTrendSeries` for the polling chart). `SecondRoundArchive` (server) renders
 the runoff half of the presidential archive from those summaries. `validate-data` checks the
 build-only files where they are (it requires `original_sample_id` on every seat row) and
@@ -884,7 +904,7 @@ test pins a value.
   `GovernBlock` (`src/components/nowcast/GovernBlock.tsx`); its heading and its
   rows are decided by the same figures, the estimated seats the rows print (`governSums` in
   `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
-- **Sondagens**: the trend since 2025 with every poll as a dot, how each pollster compares with the estimate, every poll.
+- **Sondagens**: the trend since 2025 with every poll as a square, how each pollster compares with the estimate, every poll.
 - **Deputados**: first place, majorities, two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration
   patterns (the table's two columns are the two parties most often first, read from the figures), the small parties
   against proportionality.
@@ -912,16 +932,16 @@ test pins a value.
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 
 ### Election Chart Components (`src/components/charts/`)
-- **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one forest ink on every cell, the red and blue ramps capped where it still reaches 4.5:1, `election-heatmap.test.ts` sweeps them)
-- **CoalitionDotPlot.tsx**: the two blocs' seat totals as a dot histogram (stacked dots: `drawnSeatIndices`, every 12th model draw with its three emigration scenarios, 750 dots, about 200 on phones; never every k-th row, which drew only the 2024 scenario); the bloc colours are PS's and AD's (under 3:1 on white, so every row names its bloc)
+- **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one grey ramp by the size of the deviation, the sign printed, ink text at 4.5:1 or more on every cell, `election-heatmap.test.ts` sweeps them)
+- **CoalitionDotPlot.tsx**: the two blocs' seat totals as a histogram of stacked squares (`drawnSeatIndices`, every 12th model draw with its three emigration scenarios, 750 squares, about 200 on phones; never every k-th row, which drew only the 2024 scenario); the bloc colours are PS's and AD's (under 3:1 on white, so every row names its bloc)
 - **DistrictSummary.tsx**: ENSC methodology for contested seats (`seatChangeBaseline` replaces the archive's note, which names 2024 and Castelo Branco); each district card shows every party above 5% (`seatChangesOf`, `SEAT_CHANGE_SHOWN`) with its chance of a seat more or fewer (`forecast.seatGain`, `forecast.seatLoss`); the third tile is "Abaixo do limiar (ENSC ≤ 0,8)", with a watch line for districts between 0,4 and 0,8 (`districtsToWatch`); `CONTESTED_ENSC` and `WATCH_ENSC` live in `election-aggregates.ts`
-- **PollingChart.tsx**: takes a columnar `TrendSeries` (`compactTrendSeries` in `election-aggregates.ts`) instead of long rows, so the page payload stays small; `band` names the band's coverage (the archive's 94% HDI by default, the nowcast's central 90%); `polls` draws each poll as a light dot under the lines (the nowcast passes them on the line's own base)
+- **PollingChart.tsx**: takes a columnar `TrendSeries` (`compactTrendSeries` in `election-aggregates.ts`) instead of long rows, so the page payload stays small; `band` names the band's coverage (the archive's 94% HDI by default, the nowcast's central 90%); `polls` draws each poll as a light square under the lines (the nowcast passes them on the line's own base)
 - **ParliamentBar.tsx**: one parliament as a single bar, parties left to right, the majority marked by ticks above and below (never across a party's figures), narrow parties in a key under it
 - **Numbers** (`src/lib/election-display.ts`): election probabilities print "menos de 1%" / "mais de 99%" ("under 1%" / "over 99%") everywhere, tables and twins included, never "<1%" or 0% and 100% (`formatElectionProbability`, `electionProbabilityParts` for a headline figure); counts group from four digits (`formatElectionNumber` uses `useGrouping: 'always'`: "9 000" with a no-break space in Portuguese, like `formatInteger` and `formatCount`), and the methodology MDX writes its counts the same way by hand ("9 000", "8 000", "1 000"). Dates: `formatElectionDate` for table columns ("09/01/2026", dd/mm/aaaa so the column lines up; "9 Jan 2026"), `formatElectionShortDate` for chart ticks and tips ("6 fev. 2026"), `formatElectionLongDate` for readouts and footers. `PARLIAMENTARY_PARTY_ORDER` (AD PS CH IL L CDU BE PAN) and `sortByPartyOrder` are the archive's one party order, so the left bloc reads PS + L + CDU + BE (`src/lib/config/blocs.ts` still lists it PS, BE, CDU, L: sort it before showing it). The round switch is choice boxes made of links (`choiceClass`, `?round=1`, `aria-current`; without JavaScript `?round=1` still shows round 2, a static export serves one file). The archived charts have no filters (the "Mover votos" simulator below is a tool on the official 2025 result, badged as a scenario, not an archived chart): every line is named at its end (the presidential lines with their last estimate and 90% interval; `PollingChart` draws every party, with bands on the three largest only), and the district map's readout sits beside the map (under it on a phone) in a live region present from load.
 - **Last seats and "Mover votos"** (from the official 2025 count, not the forecast's run): the last seats are `#ultimos-mandatos` on `/eleicoes/legislativas`, after the forecast; the simulator has a page of its own, `/eleicoes/simulador` (moved there on 4 December 2026, the night it went live in the archive: its readers are on the live estimate, not on a 2025 archive), in the Eleições menu after Próximas legislativas (`elections.navSimulator`), linked from the nowcast's Deputados page (with a line saying it starts from 2025, not from the estimate) and from the archive's `#mover-votos` block, whose `ScenarioForward` sends a scenario link made there (`#s=`, `#g=`) on to the page; its share card is `og-image-simulador-*` (`simulatorCard` in `scripts/generate-og-images.mjs`, counts read from the two files). It does not start from the nowcast's shares: its rule would not give the seats the estimate prints, and the site would show two seat counts for one day. `simulator.json` (written by estimador-elections `src/simulator_export.py`: 2025 valid votes per list in the 22 circles, the 2025 seat map, official seats and each circle's last seat with the next list and the votes it needed; `validate-data` requires 22 circles and 230 seats) feeds a server-rendered `LastSeatsTable` (finding from `closeLastSeats`, `src/lib/simulator/last-seats.ts`) and the client `MoveVotes` (`src/components/simulator/`, copy inline in `copy.ts`).
   - **Engine.** The engine (`src/lib/simulator/engine.ts`) is blend swing from `district_swing.py` ported line for line (tested to 1e-10 against `__fixtures__/blend-swing.json`, written by estimador-elections `scripts/simulator_fixture.py`) and D'Hondt with the exporter's tie and margin rules; with no vote moved it reproduces the 2025 parliament seat for seat.
   - **"Por partido".** "Por partido" is one slider per list for its national share (`setShare`: the others absorb the change pro rata; the other lists, never seated, stop at `OTHERS_MAX_SHARE`); JPP and the emigration circles stay at 2025; presets lay 2024's or 2022's national shares over 2025's geography. The scenario lives in the address (`#s=AD.30.512~PS.26~…`, three decimals), read after mount only and again when a scenario link is pasted into the same tab (`hashchange`; the page's own writes use `replaceState`, which fires none), and written once it settles (`SETTLE_MS`: Safari refuses more than 100 address changes in 30 seconds).
-  - **Layout.** The parliament (`Hemicycle`, 230 dots, 116 at the top) sits beside the controls from 1024px (sticky) and above them on a phone, where a thin seat strip stays in view under the controls; the reader's slider value is a hollow square and 2025's a black one under the rule (`Simulator.module.css`). A `ChoiceGroup` beside it ("Parlamento | Por círculo") swaps the parliament for the seat map (`SeatMap.tsx`; the drawing is `src/lib/simulator/seat-map-layout.json`, read by `seat-map.ts`): mainland Portugal's 18 districts from the site's own TopoJSON, grown 60% of the way to a cartogram of their seats (so Lisboa's 48 and Porto's 40 have room and the country keeps its shape), one dot per seat spread evenly in each district and filled like a tally, in rows, the largest list first (`circleSeats`; a key line says a seat's place inside a circle says nothing about where its votes were); the country's outline is graphite, darker than the borders between districts; the islands sit in the sea at lower left with their seats on their outlines, and the emigration circles in one row under a rule at the foot. Crowded coastal districts have their label in the sea, the rest near their middle on a paper halo, in a hole no seat enters. `scripts/build-seat-map.py` (numpy and Pillow; deterministic) writes the JSON: rerun it and commit the file if the seats per circle change. A seat that changed hands against 2025 is ringed in ink and its circle's name turns from graphite to ink; only the chosen circle's name is bold. A tap on a district, or on an inset's box, chooses it (seats and labels let the pointer through; off every district, the nearest seat within 12 units, `nearestSeat`), and `CirclePanel` beside it (a native select for the keyboard and screen readers) gives that circle's shares, seats and last seat; with none chosen it lists the circles whose seats change, each line a button that chooses it (folded in a `Disclosure` below 1024px). From 1280px the map takes the wider column with the panel beside it, and stays in view while the controls scroll. The frame is cropped to the drawing (about 256 units wide), and `.mapFrame` (`Simulator.module.css`) never draws it narrower than its width in pixels, so the 11-unit labels print at 11px or more; below 1280px it is held to 58% of the screen's height, from 1280px to the screen less 250px, up to 420px wide. `seat-map.test.ts` checks every seat inside its district, seats at least 7.8 units apart (a ring reaches 3.9 out), labels (and the emigration heading) inside the frame, apart and off every seat, the inset tap boxes clear of each other and of the mainland, and the seats in rows. Circle names in English go through `circleName` (Azores, Europe, Outside Europe).
+  - **Layout.** The parliament (`Hemicycle`, 230 squares, 116 at the top) sits beside the controls from 1024px (sticky) and above them on a phone, where a thin seat strip stays in view under the controls; the reader's slider value is a hollow square and 2025's a black one under the rule (`Simulator.module.css`). A `ChoiceGroup` beside it ("Parlamento | Por círculo") swaps the parliament for the seat map (`SeatMap.tsx`; the drawing is `src/lib/simulator/seat-map-layout.json`, read by `seat-map.ts`): mainland Portugal's 18 districts from the site's own TopoJSON, grown 60% of the way to a cartogram of their seats (so Lisboa's 48 and Porto's 40 have room and the country keeps its shape), one square per seat spread evenly in each district and filled like a tally, in rows, the largest list first (`circleSeats`; a key line says a seat's place inside a circle says nothing about where its votes were); the country's outline is graphite, darker than the borders between districts; the islands sit in the sea at lower left with their seats on their outlines, and the emigration circles in one row under a rule at the foot. Crowded coastal districts have their label in the sea, the rest near their middle on a paper halo, in a hole no seat enters. `scripts/build-seat-map.py` (numpy and Pillow; deterministic) writes the JSON: rerun it and commit the file if the seats per circle change. A seat that changed hands against 2025 is ringed in ink and its circle's name turns from graphite to ink; only the chosen circle's name is bold. A tap on a district, or on an inset's box, chooses it (seats and labels let the pointer through; off every district, the nearest seat within 12 units, `nearestSeat`), and `CirclePanel` beside it (a native select for the keyboard and screen readers) gives that circle's shares, seats and last seat; with none chosen it lists the circles whose seats change, each line a button that chooses it (folded in a `Disclosure` below 1024px). From 1280px the map takes the wider column with the panel beside it, and stays in view while the controls scroll. The frame is cropped to the drawing (about 256 units wide), and `.mapFrame` (`Simulator.module.css`) never draws it narrower than its width in pixels, so the 11-unit labels print at 11px or more; below 1280px it is held to 58% of the screen's height, from 1280px to the screen less 250px, up to 420px wide. `seat-map.test.ts` checks every seat inside its district, seats at least 7.8 units apart (a ring reaches 3.9 out), labels (and the emigration heading) inside the frame, apart and off every seat, the inset tap boxes clear of each other and of the mainland, and the seats in rows. Circle names in English go through `circleName` (Azores, Europe, Outside Europe).
   - **Honesty.** It is a scenario with no margin: drawn hollow, badged "Apenas cenário", and the methodology (`### O simulador «Mover votos»`) states the rule's error (3 to 8 of 226 seats given the right national vote, 2019 to 2025). No majority percentages.
   - **"Por grupo de eleitores"** is the simulator's second mode (`ChoiceGroup` "Por partido | Por grupo de eleitores"): `simulator-groups.json` (estimador-elections `src/simulator_groups_export.py`; fetched only when the mode opens, its shape checked by `isGroupData`, and a bad file or a failing scenario shows "could not be loaded" instead of taking the section down; a request that fails or stalls past 20 s offers "Tentar de novo") holds, for the 20 domestic circles, 42 groups (sex × 7 age bands × 3 education levels, resident citizens 18+ from Censos 2021) × 12 options (the ten lists, `BLANK_NULL`, `ABS`), with gaps from an EEP 2024 multinomial model and levels raked to each circle's 2025 result. Each move is a sentence the reader edits in place (inline selects over the words, a share slider), and the seats follow live. A move (`GroupMove` in `src/lib/simulator/groups.ts`) takes a share of a group's 2025 option and gives it to another in every circle; scenario votes are the official votes plus those deltas, so no blend swing is involved and no move gives 2025 exactly. Its address is `#g=x.18a34.x.ABS.CH.25~…` (sex, age, education, from, to, %); the methodology section is `### Mover votos por grupos` (`simulatorGroups` anchor). EEP-derived figures are non-commercial (ICS licence), like the site's.
 - **Sections with one chart**: an h2 finding (`src/lib/election-findings.ts`: "António José Seguro vencia a 2.ª volta em mais de 99% das simulações") or statement, then the `<DataCard>`, whose subtitle carries the explanation; no grey lede between them.

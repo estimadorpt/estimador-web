@@ -68,7 +68,7 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
 }) {
   const pt = locale === 'pt';
   return (
-    <footer className="mt-16 border-t-2 border-ink bg-paper">
+    <footer className="mt-16 border-t border-ink bg-paper">
       {/* The ruler's edge hangs from the footer's rule, away from the page above. */}
       <div className={CONTAINER_CLASS}><RulerEdge direction="down" /></div>
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-[33px]">

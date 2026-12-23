@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BRAND } from '@/lib/brand';
-import { FURNITURE, STATUS } from './theme';
+import { FURNITURE } from './theme';
 
 const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
 
@@ -49,7 +49,6 @@ describe('green text tokens', () => {
 
   it('mirrors the retuned value in the brand constants used by SVG and canvas code', () => {
     expect(BRAND.tree.toLowerCase()).toBe(variable('color-tree'));
-    expect(STATUS.good.toLowerCase()).toBe(variable('color-tree'));
   });
 });
 

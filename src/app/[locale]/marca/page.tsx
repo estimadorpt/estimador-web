@@ -15,7 +15,8 @@ import { RulerEdge } from '@/components/instrument/RulerEdge';
 import { LogoHorizontal, Mark, MarkSmall } from '@/components/Logo';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { ChartTable } from '@/components/viz/ChartTable';
-import { SERIES, STATUS } from '@/components/viz/theme';
+import { SERIES } from '@/components/viz/theme';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Lock, Menu, Search, X } from 'lucide-react';
 import { Coupon, type CouponFixture } from '@/components/football/Coupon';
 import {
   BandGlyph, ChannelHead, ChartTabs, IntervalBand, NoMargin, NowGlyph, PosHist, ProbBar, ReadingRule, Register, Ruler, TickGlyph,
@@ -147,8 +148,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           eyebrow={pt ? 'Sistema de desenho' : 'Design system'}
           title={pt ? 'O estimador.pt desenha-se como um instrumento de medida' : 'estimador.pt is drawn as a measuring instrument'}
           lede={pt
-            ? 'Tinta preta sobre branco, filetes de 1 px entre secções e três marcas usadas sempre da mesma maneira em todo o site. Esta página reúne as regras de desenho, escrita e componentes, com exemplos feitos pelos próprios componentes do site.'
-            : 'Black ink on white, 1px rules between sections and three marks used the same way across the site. This page brings together the design, writing and component rules, using the site’s own live components as examples.'}
+            ? 'Tinta preta sobre branco, linhas de 1 px entre secções, uma só forma para os dados e três marcas usadas da mesma maneira em todas as páginas. Esta página reúne as regras de desenho, escrita e componentes, com exemplos feitos pelos próprios componentes do site.'
+            : 'Black ink on white, 1px lines between sections, one shape for data and three marks used the same way on every page. This page brings together the design, writing and component rules, using the site’s own live components as examples.'}
           meta={<RevisedDate date={REVISED} locale={locale} />}
         />
 
@@ -168,17 +169,18 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §1 Principles */}
           <Chapter id="principios" n={chapterNumber('principios')} title={chapterTitle('principios', pt)}
             lede={pt
-              ? 'Sete regras decidem quase tudo no desenho das páginas.'
-              : 'Seven rules settle almost every design choice on the site.'}>
+              ? 'Oito regras decidem quase tudo no desenho das páginas. Antes de acrescentar um elemento, procura-se o que já faz esse trabalho.'
+              : 'Eight rules settle almost every design choice on the site. Before adding an element, look for the one that already does the job.'}>
             <ol className="grid gap-x-10 border-t border-ink md:grid-cols-2">
               {([
-                [['Cada secção é um instrumento.', 'Each section is an instrument.'], ['Traz nome, leitura, data e filete. A página lê-se de cima para baixo como um painel de medida.', 'It carries a name, a reading, a date and a rule. A page reads top to bottom like a panel of measurements.']],
+                [['Cada secção é um instrumento.', 'Each section is an instrument.'], ['Abre com uma linha preta, o nome e a data. A página lê-se de cima para baixo como um painel de medida.', 'It opens with a black line, a name and a date. A page reads top to bottom like a panel of measurements.']],
+                [['Os dados são quadrados.', 'Data is drawn in squares.'], ['Cada quadrado é uma coisa contada ou colocada: um resultado, um deputado, uma sondagem, uma pessoa em cem, o fim de uma linha. Não há círculos.', 'Each square is one thing counted or placed: a result, a seat, a poll, a person out of a hundred, the end of a line. There are no circles.']],
                 [['Títulos com conclusões.', 'Headlines state findings.'], ['O título dá o resultado em palavras diretas. As contagens entram na frase seguinte. Só há perguntas quando se pergunta mesmo algo ao leitor.', 'The headline gives the result in plain words. The counts follow in the standfirst. Questions appear only when the page asks the reader something.']],
                 [['A incerteza vê-se no desenho.', 'Uncertainty is drawn.'], ['Mostra-se com uma banda e o intervalo impresso ao lado, em vez de texto vago sobre cautela.', 'It is shown with a band and the printed range beside it, rather than vague hedging prose.']],
                 [['Tinta sobre branco.', 'Ink on white.'], ['A página usa preto, branco e filetes cinzentos. A cor fica para os dados (clubes, partidos e séries). O amarelo marca apenas a margem do modelo.', 'The page uses black, white and grey rules. Colour belongs to the data (clubs, parties and series). Yellow marks the model’s margin and nothing else.']],
                 [['Tudo tem data e fonte.', 'Everything is dated and sourced.'], ['As datas são absolutas, à hora de Lisboa. Cada gráfico inclui título, fonte, data, ligação à metodologia e tabela completa.', 'Dates are absolute, in Lisbon time. Every chart carries a title, a source, a date, a methodology link and a full table twin.']],
                 [['Uma ação por secção.', 'One action per section.'], ['Cada bloco pede no máximo uma coisa ao leitor, como procurar a freguesia, escolher o clube ou abrir a metodologia.', 'Each block asks at most one thing of the reader, such as finding a parish, picking a club or opening the methodology.']],
-                [['Sem enfeites.', 'No ornament.'], ['Não há pílulas, etiquetas em maiúsculas espaçadas, sombras, cantos redondos, gradientes nem emoji. A única decoração é a aresta da régua no cabeçalho e no rodapé.', 'There are no pills, letter-spaced uppercase labels, shadows, rounded corners, gradients or emoji. The only decoration is the ruler edge in the header and footer.']],
+                [['Sem enfeites.', 'No ornament.'], ['Não há pílulas, emblemas de clubes, etiquetas em maiúsculas espaçadas, sombras, cantos redondos, gradientes nem emoji. A única decoração é a aresta da régua no cabeçalho e no rodapé.', 'There are no pills, club crests, letter-spaced uppercase labels, shadows, rounded corners, gradients or emoji. The only decoration is the ruler edge in the header and footer.']],
               ] as const).map(([title, body], i) => (
                 <li key={i} className="grid grid-cols-[32px_minmax(0,1fr)] border-b border-grid py-3.5">
                   <span className="disp text-base">{i + 1}</span>
@@ -207,6 +209,32 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <p className="mt-2 text-sm leading-[19px] text-graphite">{pt ? 'Uma única execução do modelo, sem margem de erro. Todos os números da população sintética trazem este sinal antes do primeiro valor.' : 'One run of the model, with no margin of error. Every synthetic-population figure carries this mark before the first value.'}</p>
               </Specimen>
             </div>
+            <Part title={pt ? 'O quadrado' : 'The square'} note={pt ? 'A mesma forma serve para tudo o que se conta ou coloca. A cor diz o que é. Numa curva, como no parlamento, cada quadrado roda para ficar virado para o centro.' : 'The same shape serves everything counted or placed. Its colour says what it is. On a curve, as in the parliament, each square turns to face the centre.'}>
+              <ul className="grid gap-x-10 border-t border-ink sm:grid-cols-3">
+                {([
+                  ['bg-ink', undefined, ['Preto: o que já aconteceu.', 'Black: what has already happened.']],
+                  ['', partyColors.PS, ['Na cor do partido, do clube ou da série: os dados.', 'In the colour of the party, club or series: the data.']],
+                  ['border-2 border-ink', undefined, ['Só contorno: o palpite ou a escolha do leitor.', 'Outline only: the reader’s guess or pick.']],
+                ] as const).map(([cls, fill, text]) => (
+                  <li key={text[0]} className="flex items-center gap-3 border-b border-grid py-3 text-sm">
+                    <span className={`inline-block size-4 shrink-0 ${cls}`} style={fill ? { backgroundColor: fill } : undefined} aria-hidden="true" />{tr(pt, text)}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4">
+                <Rules items={pt ? [
+                  'Antes do nome de um partido, de um candidato ou de um clube vai um quadrado de 10 px na sua cor. Não se usam emblemas nem barras de cor.',
+                  'A legenda usa os mesmos quadrados do gráfico. Se cada linha já traz o nome no fim, não há legenda.',
+                  'Nenhum partido ou clube aparece a preto, para não se confundir com o que já aconteceu. O BE é bordeaux e os clubes que jogam de preto ficam a grafite.',
+                  'Os mapas têm terra branca, contorno cinzento fino e quadrados por cima. O tracejado serve só para o mapa do tamanho das freguesias.',
+                ] : [
+                  'A 10px square in its colour goes before the name of a party, a candidate or a club. There are no crests and no coloured bars.',
+                  'A key uses the same squares as the chart. If each line already has its name at its end, there is no key.',
+                  'No party or club is drawn in black, so none is mistaken for what has already happened. BE is burgundy and clubs that play in black are graphite.',
+                  'Maps have white land, a thin grey outline and squares on top. Hatching is only for the map of parish sizes.',
+                ]} />
+              </div>
+            </Part>
             <Part title={pt ? 'A legenda' : 'The legend'} note={pt ? 'Completa no rodapé. Debaixo de um gráfico entra a versão curta, só com as marcas que esse gráfico usa.' : 'In full in the footer. Under a chart, the short version lists only the marks that chart uses.'}>
               <div className="grid gap-3 text-sm text-graphite">
                 <ReadingRule locale={locale} />
@@ -247,12 +275,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <>O amarelo (<code className="font-mono text-sm">--color-signal</code>, #ffd400) marca a margem do modelo e nada mais. Nunca se usa como destaque, botão, aviso ou cor de clube. Fora do site, é também o fundo dos perfis de X e LinkedIn. A versão atenuada (<code className="font-mono text-sm">--color-signal-low</code>) é a mesma banda com menos peso.</>,
                 'A leitura nunca depende só do amarelo (contraste 1,4:1 sobre branco). As tampas a tinta, a mediana e o intervalo impresso ao lado transmitem o mesmo. Em cores forçadas, a banda desenha-se em CanvasText.',
                 'Uma banda traz sempre o intervalo escrito ao lado ou na tabela gémea («82, 72–91»). Sem números, a banda seria apenas decoração.',
+                'Quando várias linhas partilham um gráfico, a margem de cada uma é uma faixa clara na cor da própria linha. Essa faixa e a banda amarela são as duas únicas maneiras de desenhar uma margem.',
                 'Não se desenham bandas quando a dispersão não representa incerteza do modelo. Os gráficos de título e despromoção da Liga não as levam, porque a variação entre blocos de 500 simulações não é uma margem de erro.',
                 'A população sintética nunca leva banda, porque resulta de uma só execução. Traz o traço só e a nota de que as pessoas são inventadas antes do primeiro número.',
               ] : [
                 <>The yellow (<code className="font-mono text-sm">--color-signal</code>, #ffd400) marks the model’s margin and nothing else. It is never used for highlights, buttons, warnings or club colours. Outside the site, it is also the background of the X and LinkedIn profiles. The low version (<code className="font-mono text-sm">--color-signal-low</code>) is the same band with less weight.</>,
                 'Meaning never relies on yellow alone (1.4:1 contrast on white). The ink caps, the median tick and the printed range convey the same information. In forced colours, the band is drawn in CanvasText.',
                 'A band always has its range written beside it or in the table twin (“82, 72–91”). Without numbers, a band is mere decoration.',
+                'When several lines share a chart, each shows its margin as a pale tint of its own colour. That tint and the yellow band are the only two ways to draw a margin.',
                 'No bands are drawn when the spread does not measure model uncertainty. The Liga title and relegation charts have none, because variation across 500-simulation blocks is not a margin of error.',
                 'The synthetic population never carries a band, because it comes from a single run. It carries the lone tick and the note that the people are invented before the first figure.',
               ]} />
@@ -262,8 +292,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §3 The signature */}
           <Chapter id="assinatura" n={chapterNumber('assinatura')} title={chapterTitle('assinatura', pt)}
             lede={pt
-              ? 'O símbolo desenha um intervalo como o resto do site: tampas quadradas nas hastes, uma banda de pontas retas e a ranhura da mediana ligeiramente à esquerda do centro. O nome usa IBM Plex Sans 700, com o .pt a cinzento. Há uma só cor e uma só assinatura.'
-              : 'The mark draws an interval the way the pages do: square caps on whiskers, a square-ended band and the median slot slightly left of centre. The name is set in IBM Plex Sans 700, with .pt in grey. There is one colour and one signature.'}>
+              ? 'O símbolo desenha um intervalo como o resto do site: tampas quadradas nas hastes, uma banda de pontas retas e a ranhura da mediana ligeiramente à esquerda do centro. O nome usa IBM Plex Sans 700, com o .pt a cinzento. Há uma só cor e uma só assinatura. É a banda amarela das páginas desenhada a preto, com as mesmas pontas quadradas.'
+              : 'The mark draws an interval the way the pages do: square caps on whiskers, a square-ended band and the median slot slightly left of centre. The name is set in IBM Plex Sans 700, with .pt in grey. There is one colour and one signature. It is the yellow band of the pages drawn in black, with the same square ends.'}>
             <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
               <Specimen name={pt ? 'Sobre branco' : 'On white'} code="<LogoHorizontal size={32} />">
                 <div className="flex flex-col items-start gap-5 py-2">
@@ -326,17 +356,17 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §4 Colour */}
           <Chapter id="cor" n={chapterNumber('cor')} title={chapterTitle('cor', pt)}
             lede={pt
-              ? 'Branco, tinta e dois cinzentos de filete constroem a página. O amarelo marca a margem do modelo e as restantes cores pertencem aos dados. Os tokens estão em src/app/globals.css e, para SVG, Plot e canvas, em BRAND (src/lib/brand). Os contrastes abaixo são calculados automaticamente.'
-              : 'White, ink and two grey rules build the page. Yellow marks the model’s margin and all other colours belong to the data. The tokens live in src/app/globals.css and, for SVG, Plot and canvas, in BRAND (src/lib/brand). The contrast ratios below are calculated automatically.'}>
+              ? 'Branco, dois tons de tinta e dois cinzentos de linha constroem a página. O amarelo marca a margem do modelo e as restantes cores pertencem aos dados. Os tokens estão em src/app/globals.css e, para SVG, Plot e canvas, em BRAND (src/lib/brand). Os contrastes abaixo são calculados automaticamente.'
+              : 'White, two inks and two line greys build the page. Yellow marks the model’s margin and all other colours belong to the data. The tokens live in src/app/globals.css and, for SVG, Plot and canvas, in BRAND (src/lib/brand). The contrast ratios below are calculated automatically.'}>
             <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
               <Part title={pt ? 'Superfícies e filetes' : 'Surfaces and rules'} flush>
                 <Swatch pt={pt} name={pt ? 'Papel' : 'Paper'} token="bg-paper" hex={BRAND.paper} use={pt ? 'O fundo de todas as páginas e painéis.' : 'The background of every page and panel.'} />
-                <Swatch pt={pt} name={pt ? 'Campo' : 'Field'} token="bg-field" hex="#f4f4f4" use={pt ? 'Estados de hover, zonas de destaque suave e fundos de separadores.' : 'Hover states, subtle recessed areas and tab grounds.'} />
-                <Swatch pt={pt} name={pt ? 'Filete' : 'Rule'} token="border-rule" hex={BRAND.line} use={pt ? 'Linhas de 1 px entre secções e à volta de campos.' : '1px lines between sections and around inputs.'} />
+                <Swatch pt={pt} name={pt ? 'Campo' : 'Field'} token="bg-field" hex="#f4f4f4" use={pt ? 'Fundo ao passar o cursor e zonas rebaixadas.' : 'Hover states and sunken areas.'} />
+                <Swatch pt={pt} name={pt ? 'Filete' : 'Rule'} token="border-rule" hex={BRAND.line} use={pt ? 'Linhas de 1 px que separam blocos.' : '1px lines that separate blocks.'} />
                 <Swatch pt={pt} name={pt ? 'Grelha' : 'Grid'} token="border-grid" hex={BRAND.grid} use={pt ? 'Linhas horizontais de tabela e grelhas de gráfico.' : 'Table row lines and chart grids.'} />
               </Part>
               <Part title={pt ? 'Tinta' : 'Ink'} flush>
-                <Swatch pt={pt} textual name={pt ? 'Tinta' : 'Ink'} token="text-ink, border-ink" hex={BRAND.ink} use={pt ? 'Texto principal, marcas, ações primárias e o filete sob a cabeça de cada secção.' : 'Primary text, marks, primary actions and the rule under a section head.'} />
+                <Swatch pt={pt} textual name={pt ? 'Tinta' : 'Ink'} token="text-ink, border-ink" hex={BRAND.ink} use={pt ? 'Texto principal, marcas, ações primárias, contornos dos controlos e a linha que abre cada secção.' : 'Primary text, marks, primary actions, control borders and the line that opens each section.'} />
                 <Swatch pt={pt} textual name={pt ? 'Grafite' : 'Graphite'} token="text-graphite" hex={BRAND.muted} use={pt ? 'Texto secundário, etiquetas, texto de gráfico e o .pt da assinatura.' : 'Secondary text, labels, chart text and the .pt of the signature.'} />
                 <Swatch pt={pt} textual name={pt ? 'Escala' : 'Scale'} token="--color-scale" hex={BRAND.faint} use={pt ? 'Marcas menores de régua e traços auxiliares. Nunca se usa em texto.' : 'Minor ruler ticks and auxiliary strokes. Never used for text.'} />
               </Part>
@@ -344,10 +374,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <Swatch pt={pt} name={pt ? 'Sinal' : 'Signal'} token="--color-signal" hex={BRAND.signal} use={pt ? 'A banda da margem do modelo e nada mais.' : 'The band of the model’s margin and nothing else.'} />
                 <Swatch pt={pt} name={pt ? 'Sinal atenuado' : 'Low signal'} token="--color-signal-low" hex={BRAND.signalLow} use={pt ? 'A mesma banda com menos peso, usada no meio da tabela.' : 'The same band with less weight, used in mid-table rows.'} />
               </Part>
-              <Part title={pt ? 'Estado' : 'Status'} flush note={pt ? 'Em texto, o vermelho e o verde usam o passo 700. Cada estado traz sempre um ícone e uma palavra, sem depender apenas da cor.' : 'For text, red and green use the 700 shade. Every status includes an icon and a word, never relying on colour alone.'}>
-                <Swatch pt={pt} textual name={pt ? 'Positivo' : 'Positive'} token="text-green-700, --color-positive" hex={BRAND.tree} use={pt ? 'Subidas e confirmações, sempre com sinal e texto.' : 'Rises and confirmations, always with a sign and a word.'} />
-                <Swatch pt={pt} textual name={pt ? 'Negativo' : 'Negative'} token="text-red-700, --color-negative" hex={BRAND.terracotta} use={pt ? 'Descidas, erros e despromoção em textos de estado.' : 'Falls, errors and relegation in status text.'} />
-                <Swatch pt={pt} textual name={pt ? 'Ressalva' : 'Caveat'} token="text-amber-700" hex="#92400e" use={pt ? 'Notas de ressalva, como dados provisórios ou erros conhecidos da fonte.' : 'Caveat notes, such as provisional data or known source errors.'} />
+              <Part title={pt ? 'Subidas, descidas e avisos' : 'Rises, falls and warnings'} flush>
+                <Rules items={pt ? [
+                  <>Não há verde para subir nem vermelho para descer. A variação escreve-se com o sinal, a grafite: <span className="tnum text-graphite">{formatPp(0.031, locale)}, {formatPp(-0.018, locale)}</span>.</>,
+                  <span key="w" className="block border-l border-ink pl-3">Um aviso é uma frase com uma linha preta de 1 px à esquerda, como esta.</span>,
+                ] : [
+                  <>No green for a rise and no red for a fall. A change is written with its sign, in graphite: <span className="tnum text-graphite">{formatPp(0.031, locale)}, {formatPp(-0.018, locale)}</span>.</>,
+                  <span key="w" className="block border-l border-ink pl-3">A warning is a sentence with a 1px black line at its left, like this one.</span>,
+                ]} />
               </Part>
             </div>
             <Part title={pt ? 'Cor dos dados' : 'Data colours'} note={pt ? 'Clubes e partidos têm paletas próprias. As séries genéricas são quatro, por ordem fixa, nunca repetidas nem usadas em texto. Quando a cor de um clube não atinge 3:1 sobre branco, a função teamColorOnPaper escurece-a até chegar lá. Assim, os amarelos do Estoril e do Arouca nunca se confundem com a banda do modelo.' : 'Clubs and parties keep their own colour maps. Generic series use four colours in a fixed order, never cycled and never used for text. When a club colour falls below 3:1 on white, teamColorOnPaper darkens it until it passes. That way, the yellows of Estoril and Arouca are never mistaken for the model’s band.'}>
@@ -364,7 +398,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <p className="mb-2 text-sm font-semibold">{pt ? 'Clubes sobre branco' : 'Clubs on white'}</p>
                   <ul className="grid gap-1.5">
                     {['Porto', 'Sporting CP', 'Benfica', 'SC Braga', 'Estoril', 'Arouca'].map(team => (
-                      <li key={team} className="flex items-center gap-3 text-sm"><span className="inline-block size-3" style={{ backgroundColor: teamColorOnPaper(team) }} aria-hidden="true" />{teamDisplayName(team)} <span className="font-mono text-xs text-graphite">{teamColorOnPaper(team)}</span></li>
+                      <li key={team} className="flex items-center gap-3 text-sm"><span className="inline-block size-2.5" style={{ backgroundColor: teamColorOnPaper(team) }} aria-hidden="true" />{teamDisplayName(team)} <span className="font-mono text-xs text-graphite">{teamColorOnPaper(team)}</span></li>
                     ))}
                   </ul>
                 </div>
@@ -372,29 +406,24 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <p className="mb-2 text-sm font-semibold">{pt ? 'Partidos (arquivo)' : 'Parties (archive)'}</p>
                   <ul className="grid gap-1.5">
                     {(['AD', 'PS', 'CH', 'IL', 'L', 'CDU', 'BE', 'PAN'] as const).map(party => (
-                      <li key={party} className="flex items-center gap-3 text-sm"><span className="inline-block size-3" style={{ backgroundColor: partyColors[party] }} aria-hidden="true" />{party} <span className="font-mono text-xs text-graphite">{partyColors[party]}</span></li>
+                      <li key={party} className="flex items-center gap-3 text-sm"><span className="inline-block size-2.5" style={{ backgroundColor: partyColors[party] }} aria-hidden="true" />{party} <span className="font-mono text-xs text-graphite">{partyColors[party]}</span></li>
                     ))}
                   </ul>
                 </div>
               </div>
-              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-graphite">
-                {(Object.entries(STATUS) as Array<[string, string]>).map(([k, hex]) => (
-                  <span key={k} className="inline-flex items-center gap-2"><span className="inline-block size-3" style={{ backgroundColor: hex }} aria-hidden="true" />STATUS.{k} <span className="font-mono text-xs">{hex}</span></span>
-                ))}
-              </p>
             </Part>
           </Chapter>
 
           {/* §5 Type */}
           <Chapter id="tipo" n={chapterNumber('tipo')} title={chapterTitle('tipo', pt)}
             lede={pt
-              ? 'O site usa IBM Plex Sans em todo o texto, títulos, números e tabelas, servida diretamente pelo estimador.pt. A fonte Newsreader entra apenas no corpo dos artigos longos. A hierarquia faz-se pelo peso: 700 nos títulos e números em destaque, 600 nos nomes e 400 no texto corrido.'
-              : 'The site uses IBM Plex Sans for all text, headlines, numbers and tables, served directly from estimador.pt. Newsreader appears only in the body of long articles. Hierarchy comes from weight: 700 for headlines and display figures, 600 for names and 400 for body text.'}>
+              ? 'O site usa um só tipo de letra, IBM Plex Sans, em seis tamanhos (12, 14, 16, 20, 28 e 44) e três pesos: 700 nos títulos e números em destaque, 600 nas partes de uma secção, nos nomes, nos botões e nas cabeças de coluna, 400 no resto. Os artigos usam o mesmo tipo de letra.'
+              : 'The site uses one typeface, IBM Plex Sans, in six sizes (12, 14, 16, 20, 28 and 44) and three weights: 700 for headlines and display figures, 600 for the parts of a section, names, buttons and column heads, 400 for the rest. Articles use the same typeface.'}>
             <div className="border-t border-ink pt-4">
               <p className="text-2xl font-bold tracking-[-0.01em]">Aa 0123456789</p>
-              <p className="mt-3 text-base text-graphite">IBM Plex Sans, 400 500 600 700, <span className="tnum">1 234 567,89 −12,5% 72–91</span></p>
+              <p className="mt-3 text-base text-graphite">IBM Plex Sans, 400 600 700, <span className="tnum">1 234 567,89 −12,5% 72–91</span></p>
             </div>
-            <Part title={pt ? 'Escala' : 'Scale'} note={pt ? 'As etiquetas usam minúsculas de frase a 12 px em grafite, sem maiúsculas espaçadas. Nenhum texto desce abaixo de 11 px, nem em SVG. Todas as tabelas e elementos com .tnum usam algarismos tabulares.' : 'Labels use sentence case at 12px in graphite, with no letter-spaced uppercase. No text goes below 11px, not even in SVG. All tables and .tnum elements use tabular figures.'}>
+            <Part title={pt ? 'Escala' : 'Scale'} note={pt ? 'As etiquetas usam minúsculas de frase a 12 px em grafite, sem maiúsculas espaçadas. Nenhum texto desce abaixo de 12 px, nem nos gráficos. No telemóvel, os três tamanhos de título descem um degrau: 44 passa a 28, 28 a 20 e 20 a 16. Todas as tabelas e elementos com .tnum usam algarismos tabulares.' : 'Labels use sentence case at 12px in graphite, with no letter-spaced uppercase. No text goes below 12px, charts included. On phones the three title sizes drop one step: 44 to 28, 28 to 20 and 20 to 16. All tables and .tnum elements use tabular figures.'}>
               <div tabIndex={0} role="region" aria-label={pt ? 'Escala tipográfica' : 'Type scale'} className="scroll-cue overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse">
                   <thead>
@@ -406,16 +435,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   </thead>
                   <tbody className="align-baseline">
                     {([
-                      [['Título de página', 'Page title'], <span key="s" className="block text-2xl font-bold">{pt ? 'As 3 092 freguesias dos Censos 2021' : 'All 3,092 parishes of the 2021 Census'}</span>, 'h1, 36/48, 700'],
-                      [['Conclusão', 'Finding'], <span key="s" className="disp block text-2xl">{pt ? 'O Porto é campeão em metade das simulações' : 'Porto win the title in half the simulations'}</span>, '.disp, 34/46, 700'],
-                      [['Cabeça de instrumento', 'Instrument head'], <span key="s" className="block text-xl font-bold">Liga Portugal <span className="disp text-base">J8</span></span>, 'ChannelHead h2, 26/27, 700'],
-                      [['Subtítulo', 'Subheading'], <span key="s" className="block text-lg font-semibold leading-6">{pt ? 'Despromoção direta (17.º e 18.º)' : 'Direct relegation (17th and 18th)'}</span>, 'h3, 19, 600'],
-                      [['Número em destaque', 'Display figure'], <span key="s" className="fig block text-2xl">51<span className="text-lg">%</span></span>, '.fig, 18–36, 700'],
-                      [['Nome em tabela', 'Name in a table'], <span key="s" className="name-cut block text-base">Sporting</span>, '.name-cut, 14–15, 600'],
-                      [['Texto', 'Body text'], <span key="s" className="block max-w-[52ch] text-base leading-[25px]">{pt ? 'O Porto vence em 25 335 das 50 000 simulações, numa previsão feita após 5 dos 9 jogos da jornada 8.' : 'Porto win in 25,335 of 50,000 simulations, in a forecast made after 5 of matchday 8’s 9 games.'}</span>, '15.5–16, 400'],
-                      [['Etiqueta', 'Label'], <span key="s" className="block text-xs text-graphite">{pt ? 'Jogo, hora de Lisboa' : 'Match, Lisbon time'}</span>, '12–13, 400–500, graphite'],
-                      [['Texto de gráfico', 'Chart text'], <span key="s" className="block text-xs text-graphite">0 25 50 75 100</span>, 'FURNITURE, 11–12'],
-                      [['Artigo longo', 'Long article'], <span key="s" className="block font-serif text-lg leading-[28px]">{pt ? 'As pessoas e os agregados foram inventados por um modelo.' : 'The people and households were invented by a model.'}</span>, '.article-body, Newsreader'],
+                      [['Título de página', 'Page title'], <span key="s" className="block text-2xl font-bold">{pt ? 'As 3 092 freguesias' : 'All 3,092 parishes'}</span>, '44, 700, text-2xl'],
+                      [['Número em destaque', 'Headline figure'], <span key="s" className="fig block text-2xl">51<span className="text-lg">%</span></span>, '44, 700, .fig'],
+                      [['Secção', 'Section'], <span key="s" className="block text-xl font-bold">{pt ? 'O Porto é campeão em metade das simulações' : 'Porto win the title in half the simulations'}</span>, '28, 700, text-xl, ChannelHead'],
+                      [['Parte de uma secção', 'Part of a section'], <span key="s" className="block text-lg font-semibold">{pt ? 'Despromoção direta (17.º e 18.º)' : 'Direct relegation (17th and 18th)'}</span>, '20, 600, text-lg, h3'],
+                      [['Texto', 'Body text'], <span key="s" className="block max-w-[52ch] text-base">{pt ? 'O Porto vence em 25 335 das 50 000 simulações, numa previsão feita após 5 dos 9 jogos da jornada 8.' : 'Porto win in 25,335 of 50,000 simulations, in a forecast made after 5 of matchday 8’s 9 games.'}</span>, '16, 400, text-base'],
+                      [['Tabela, data, botão', 'Table, date, button'], <span key="s" className="block text-sm"><span className="name-cut">Sporting</span> <span className="tnum">77, 68–84</span></span>, '14, 400 / 600, text-sm'],
+                      [['Fonte, eixo, legenda', 'Source, axis, key'], <span key="s" className="block text-xs text-graphite">{pt ? 'Jogo, hora de Lisboa' : 'Match, Lisbon time'}</span>, '12, 400, text-xs'],
                     ] as const).map(([role, sample, spec], i) => (
                       <tr key={i} className="border-b border-grid">
                         <th scope="row" className="py-3 pr-4 text-left text-sm font-normal text-graphite">{tr(pt, role)}</th>
@@ -497,21 +523,21 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §7 Grid, rules and space */}
           <Chapter id="grelha" n={chapterNumber('grelha')} title={chapterTitle('grelha', pt)}
             lede={pt
-              ? 'Um único contentor alinha o cabeçalho, a navegação da secção, o topo da página e o corpo. Os filetes separam as secções em vez de caixas. Não há fundos de cartão, sombras nem cantos arredondados: todos os tokens --radius-* valem 0.'
-              : 'A single container aligns the header, section tabs, hero and body. Rules separate sections instead of boxed cards. There are no card backgrounds, shadows or rounded corners: every --radius-* token is 0.'}>
+              ? 'Um único contentor alinha o cabeçalho, a navegação da secção, o topo da página e o corpo. As secções separam-se com linhas, sem caixas. Não há fundos de cartão, sombras nem cantos arredondados: todos os tokens --radius-* valem 0.'
+              : 'A single container aligns the header, section tabs, hero and body. Lines separate sections, with no boxed cards. There are no card backgrounds, shadows or rounded corners: every --radius-* token is 0.'}>
             <Rules items={pt ? [
               <><code className="font-mono text-sm">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) enquadra toda a página. Quando uma coluna é mais estreita, alinha-se à esquerda dentro desse contentor e nunca numa segunda caixa centrada.</>,
-              'Os filetes têm 1 px: border-rule separa secções, border-grid separa linhas de tabela e border-ink fecha a cabeça de uma secção ou tabela. Por cima do rodapé há um filete de 2 px a tinta.',
+              'As linhas têm 1 px e são três: border-ink abre cada secção e fecha a cabeça de uma tabela, border-rule separa blocos e border-grid fica dentro de tabelas e gráficos. Só uma linha de referência é tracejada.',
               'Os pontos de quebra são sm (640), md (768), lg (1024) e xl (1280). O contentor para nos 1280 px. Em ecrãs mais largos a página ganha margens laterais e mantém as mesmas colunas.',
               'A página inicial abre a toda a largura com a estimativa das próximas legislativas (conclusão, cem resultados possíveis e deputados ao lado a partir dos 900 px). Abaixo seguem a freguesia, a Liga e o jogo do dia, em três colunas a partir dos 1200 px, duas a partir dos 900 e uma abaixo disso. Os blocos lado a lado terminam na mesma linha, e cada modelo usa uma forma própria.',
-              'Os alvos de toque têm pelo menos 44 px de altura (min-h-11). Os campos de formulário têm entre 44 e 48 px, etiqueta visível e corpo de 16 px abaixo dos 640 px.',
+              'Os alvos de toque têm pelo menos 44 px de altura (min-h-11). Botões e campos têm 44 px, etiqueta visível e corpo de 16 px abaixo dos 640 px.',
               'O elemento html tem scroll-padding-top de 5rem, para que as ligações internas não fiquem tapadas pelo cabeçalho.',
             ] : [
               <><code className="font-mono text-sm">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) frames the whole page. Narrower text columns align left inside it, never in a second centred box.</>,
-              'Rules are 1px: border-rule separates sections, border-grid separates table rows and border-ink sits under a section or table head. A 2px ink rule sits above the footer.',
+              'Lines are 1px and there are three: border-ink opens each section and closes a table head, border-rule separates blocks and border-grid stays inside tables and charts. Only a reference line is dashed.',
               'Breakpoints are sm (640), md (768), lg (1024) and xl (1280). The container stops at 1280px. On wider screens the page gains side margins rather than extra columns.',
               'The homepage opens at full width with the estimate for the next parliamentary election (finding, hundred possible outcomes and seats beside them from 900px). Below it sit the parish lookup, the Liga and the daily game: three columns from 1200px, two from 900px and one below that. Side-by-side blocks finish on one baseline, and each model has its own form.',
-              'Tap targets are at least 44px tall (min-h-11). Form inputs are 44 to 48px tall, with a visible label and 16px text below 640px.',
+              'Tap targets are at least 44px tall (min-h-11). Buttons and inputs are 44px tall, with a visible label and 16px text below 640px.',
               'The html element sets scroll-padding-top to 5rem so anchor links do not land under the header.',
             ]} />
             <Part title={pt ? 'Anatomia de um instrumento' : 'Anatomy of an instrument'} note={pt ? 'A ordem mantém-se em todas as secções: cabeça (nome, série e data), conclusão, contagens, figura, legenda das marcas usadas e fonte. Quando há uma ação, entra no fim.' : 'Every section follows the same order: head (name, serial and date), finding, counts, figure, key to the marks used and source. If there is an action, it comes last.'}>
@@ -525,8 +551,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               </div>
             </Part>
             <Part title={pt ? 'A aresta da régua' : 'The ruler edge'} note={pt
-              ? 'É a única decoração do site: graduações sobre um filete de tinta alinhadas com a coluna (marca fina a cada 8 px, média a cada 40 px e inteira a tinta a cada 80 px), sempre terminadas numa marca inteira. As marcas apontam para longe do conteúdo para não se confundirem com a escala de um gráfico. No cabeçalho sobem do filete só do lado do logótipo e param antes do menu. No rodapé descem do filete de 2 px. Nunca levam números nem amarelo, ficam escondidas em cores forçadas e nunca aparecem ao lado de dados.'
-              : 'This is the site’s only decoration: graduations on an ink rule aligned to the column (a fine tick every 8px, a longer one every 40px and a full ink tick every 80px), always ending on a full tick. The ticks point away from the content so they never look like a chart scale. In the header they rise from the rule on the logo’s side only and stop before the navigation. In the footer they hang from the 2px rule. They never carry numbers or yellow, hide in forced colours and never sit beside data.'}>
+              ? 'É a única decoração do site: graduações sobre um filete de tinta alinhadas com a coluna (marca fina a cada 8 px, média a cada 40 px e inteira a tinta a cada 80 px), sempre terminadas numa marca inteira. As marcas apontam para longe do conteúdo para não se confundirem com a escala de um gráfico. No cabeçalho sobem do filete só do lado do logótipo e param antes do menu. No rodapé descem da linha que o abre. Nunca levam números nem amarelo, ficam escondidas em cores forçadas e nunca aparecem ao lado de dados.'
+              : 'This is the site’s only decoration: graduations on an ink rule aligned to the column (a fine tick every 8px, a longer one every 40px and a full ink tick every 80px), always ending on a full tick. The ticks point away from the content so they never look like a chart scale. In the header they rise from the rule on the logo’s side only and stop before the navigation. In the footer they hang from the line that opens it. They never carry numbers or yellow, hide in forced colours and never sit beside data.'}>
               <div className="grid gap-8 md:grid-cols-2">
                 <Specimen name={pt ? 'Cabeçalho' : 'Header'} code={'<RulerEdge direction="up" />'}>
                   <div className="relative flex h-[60px] items-center border-b border-ink">
@@ -536,7 +562,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 </Specimen>
                 <Specimen name={pt ? 'Rodapé' : 'Footer'} code={'<RulerEdge direction="down" />'}>
                   <div className="h-[52px]" aria-hidden="true" />
-                  <div className="border-t-2 border-ink"><RulerEdge direction="down" /></div>
+                  <div className="border-t border-ink"><RulerEdge direction="down" /></div>
                 </Specimen>
               </div>
             </Part>
@@ -548,8 +574,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               ? 'Componentes de src/components/instrument (todos correm no servidor) e os dois blocos específicos da Liga. Os exemplos usam clubes fictícios e valores ilustrativos.'
               : 'Components in src/components/instrument (all server-safe) and the two Liga-specific blocks. Examples use generic clubs and illustrative values.'}>
             <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
-              <Specimen name="ChannelHead" code={'<ChannelHead title serial aside />'} note={pt ? 'Cabeçalho h2 de uma secção, com série opcional («J8», «v1.0.3») e data à direita, sobre um filete a tinta.' : 'An instrument’s h2 heading, with an optional serial (“J8”, “v1.0.3”) and the reading’s date on the right, over an ink rule.'}>
-                <ChannelHead id="ds-channel" title={pt ? 'População sintética' : 'Synthetic population'} serial="v1.0.3" aside={pt ? 'datada de 5 de outubro de 2026' : 'dated 5 October 2026'} />
+              <Specimen name="ChannelHead" code={'<ChannelHead title serial aside />'} note={pt ? 'Cabeçalho h2 de uma secção, com série opcional («J8», «v1.2.0») e data à direita, por baixo de uma linha preta. É o único estilo de título de secção.' : 'An instrument’s h2 heading, with an optional serial (“J8”, “v1.2.0”) and the reading’s date on the right, under a black line. It is the only style of section heading.'}>
+                <ChannelHead id="ds-channel" title={pt ? 'População sintética' : 'Synthetic population'} serial="v1.2.0" aside={pt ? 'datada de 11 de dezembro de 2026' : 'dated 11 December 2026'} />
               </Specimen>
               <Specimen name="Register" code={'<Register items />'} note={pt ? 'Lista de factos com filetes entre linhas, usada em vez de pílulas ou cadeias separadas por pontos a meio.' : 'A ruled definition list of facts, used instead of pills or strings separated by middle dots.'} example={ex}>
                 <Register title={pt ? 'Ficha desta previsão' : 'This forecast'} items={[
@@ -608,13 +634,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §9 Components */}
           <Chapter id="componentes" n={chapterNumber('componentes')} title={chapterTitle('componentes', pt)}
             lede={pt
-              ? 'Controlos de escolha, ações, ligações, secções expansíveis, estados vazios e indicadores de carregamento. Todos usam formas quadradas a tinta, entre 44 e 48 px de altura, com o anel de foco global.'
-              : 'Choice controls, actions, links, disclosures, empty states and loading marks. All use square ink forms, 44 to 48px tall, with the global focus ring.'}>
+              ? 'Controlos de escolha, ações, ligações, secções expansíveis, estados vazios e indicadores de carregamento. Há seis tipos de controlo: botão, escolha, campo, cursor, secção expansível e ligação. Todos têm 44 px de altura, cantos retos, contorno preto de 1 px e o anel de foco global. Preto cheio significa a ação principal ou a opção escolhida.'
+              : 'Choice controls, actions, links, disclosures, empty states and loading marks. There are six kinds of control: button, choice, field, slider, disclosure and link. All are 44px tall and square, with a 1px black border and the global focus ring. Solid black means the main action or the chosen option.'}>
             <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
               <Specimen name="ChoiceGroup" code={'<ChoiceGroup label options value onChange />, choiceClass(selected), CHOICE_GROUP_CLASS, <ChoiceCheck />'} note={pt ? 'Serve para escolher uma opção e alterar o conteúdo no mesmo sítio. As caixas quadradas partilham uma moldura a tinta. A opção ativa aparece a tinta com visto, para não depender só da cor. Botões usam aria-pressed e ligações usam aria-current. A leitura atualizada fica ao lado.' : 'Used to pick one option and update the view in place. Square boxes share one ink frame. The selected option uses solid ink and a check mark, so selection never relies on fill alone. Buttons use aria-pressed and links use aria-current. The updated readout sits beside it.'}>
                 <ChoiceSpecimen pt={pt} />
               </Specimen>
-              <Specimen name="Action" code={'<Action variant="primary | secondary | text" />'} note={pt ? 'Cada secção leva no máximo uma ação primária, quadrada e com 48 px de altura. A variante secundária tem moldura («Copiar link», «Download»). A variante de texto sublinha-se ao passar o cursor («Limpar», «Mostrar sem adivinhar»).' : 'Each section takes at most one primary action, square and 48px tall. Secondary actions carry a rule (“Copy link”, “Download”). Text actions underline on hover (“Clear”, “Show without guessing”).'}>
+              <Specimen name="Action" code={'<Action variant="primary | secondary | text" />'} note={pt ? 'Cada secção leva no máximo uma ação primária, quadrada e com 44 px de altura. A variante secundária tem moldura («Copiar link», «Download»). A variante de texto aparece sublinhada («Limpar», «Mostrar sem adivinhar»).' : 'Each section takes at most one primary action, square and 44px tall. Secondary actions carry a rule (“Copy link”, “Download”). Text actions are underlined (“Clear”, “Show without guessing”).'}>
                 <div className="flex flex-wrap items-center gap-3">
                   <Action href="/populacao" locale={locale}>{pt ? 'Procurar a freguesia' : 'Find the parish'}</Action>
                   <Action href="/desporto/liga" locale={locale} variant="secondary" arrow>{pt ? 'Ver a Liga' : 'See the Liga'}</Action>
@@ -638,11 +664,27 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <p className="text-sm">{pt ? 'Ainda não há artigos publicados.' : 'No articles published yet.'}</p>
                 </div>
               </Specimen>
-              <Specimen name={pt ? 'Campo de procura' : 'Search field'} code="input, 48px, label" note={pt ? 'Etiqueta visível por cima, caixa quadrada com filete, 48 px de altura e corpo de 16 px no telemóvel.' : 'Visible label above, square ruled input, 48px tall and 16px text on phones.'}>
+              <Specimen name={pt ? 'Campo de procura' : 'Search field'} code="input, 44px, label" note={pt ? 'Etiqueta visível por cima, caixa com contorno preto, 44 px de altura e texto de 16 px no telemóvel.' : 'Visible label above, black-bordered box, 44px tall, with 16px text on phones.'}>
                 <label className="block max-w-[420px]">
                   <span className="mb-1.5 block text-sm font-semibold">{pt ? 'Procura a tua freguesia' : 'Find your parish'}</span>
                   <input type="search" placeholder={pt ? 'Freguesia ou concelho' : 'Parish or municipality'} className="h-11 w-full border border-ink bg-paper px-3 text-base placeholder:text-graphite" />
                 </label>
+              </Specimen>
+              <Specimen name={pt ? 'Cursor' : 'Slider'} code={'<input type="range" className="square-range" />'} note={pt ? 'Um só cursor em todo o site: uma linha preta e um quadrado em contorno, porque o valor é do leitor.' : 'One slider across the site: a black line and a hollow square, because the value is the reader’s.'}>
+                <label className="block max-w-[420px]">
+                  <span className="mb-1.5 block text-sm font-semibold">{pt ? 'Valor de exemplo' : 'Example value'}</span>
+                  <input type="range" min={0} max={100} defaultValue={40} className="square-range" />
+                </label>
+              </Specimen>
+              <Specimen name={pt ? 'Ícones' : 'Icons'} code="lucide-react, 16px" note={pt ? 'São oito, com 16 px, dentro de um controlo ou ao lado de uma palavra. A seta de regresso é a mesma, virada. Se a palavra já diz tudo («Copiar link»), não há ícone. No mapa, o zoom usa os sinais + e −.' : 'Eight of them, 16px, inside a control or beside a word. The arrow for going back is the same one, mirrored. If the word already says it (“Copy link”), there is no icon. The map’s zoom uses the characters + and −.'}>
+                <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                  {([
+                    [Menu, ['menu', 'menu']], [X, ['fechar', 'close']], [ChevronDown, ['abrir', 'open']], [ArrowRight, ['seguir', 'go']], [ArrowLeft, ['voltar', 'back']],
+                    [ArrowUpRight, ['outro site', 'another site']], [Search, ['procurar', 'search']], [Check, ['escolhido', 'chosen']], [Lock, ['fechado', 'locked']],
+                  ] as const).map(([Icon, text]) => (
+                    <li key={text[1]} className="inline-flex items-center gap-2"><Icon className="h-4 w-4" aria-hidden="true" />{tr(pt, text)}</li>
+                  ))}
+                </ul>
               </Specimen>
             </div>
             <Part title={pt ? 'Uma forma para cada tarefa' : 'One form for each job'} note={pt ? 'O leitor aprende uma vez o que cada controlo faz. Se duas formas fizerem o mesmo, ou se a mesma forma tiver dois papéis, o leitor tem de adivinhar.' : 'A reader learns once what each control does. If two forms do the same job, or one form does two jobs, the reader has to guess.'}>
@@ -650,6 +692,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <><b className="font-semibold">Escolher uma vista no mesmo sítio:</b> usa ChoiceGroup, ou choiceClass, CHOICE_GROUP_CLASS e ChoiceCheck em marcação própria. A opção ativa aparece a tinta com visto. Botões levam aria-pressed e ligações levam aria-current. O sublinhado nunca indica seleção. Nos gráficos arquivados não há filtros de escolha múltipla: desenham-se todas as séries e a tabela gémea completa os dados.</>,
                 <><b className="font-semibold">Abrir outra página:</b> usa sublinhado, reservado a ligações, cabeçalho e separadores de secção.</>,
                 <><b className="font-semibold">Escolher numa lista longa</b> (clubes ou dias): usa um select nativo que atua logo ao mudar, sem botão «Ver» nem «Ir», acompanhado de uma linha a dizer o que acontece. Para freguesias usa-se o campo de procura.</>,
+                <><b className="font-semibold">Definir um número:</b> usa o cursor.</>,
                 <><b className="font-semibold">Mostrar mais conteúdo:</b> usa Disclosure e apenas Disclosure.</>,
                 <><b className="font-semibold">Executar uma ação:</b> usa Action. «Copiar link» é uma ação secundária. «Limpar» é uma ação de texto, nunca uma etiqueta cinzenta com ícone.</>,
                 <><b className="font-semibold">Mostrar um palpite ou cenário do leitor:</b> desenha-se oco, só em contorno, nunca a preto cheio. O preto cheio significa sempre o que já aconteceu.</>,
@@ -659,6 +702,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <><b className="font-semibold">Choose a view in place:</b> use ChoiceGroup, or choiceClass, CHOICE_GROUP_CLASS and ChoiceCheck for custom markup. The chosen option sits in solid ink with a check mark. Buttons use aria-pressed and links use aria-current. An underline never means selected. Archived charts have no multi-select filters: every series is drawn and the table twin carries the full figures.</>,
                 <><b className="font-semibold">Navigate elsewhere:</b> use an underline, reserved for links, the header and section tabs.</>,
                 <><b className="font-semibold">Pick from a long list</b> (clubs or days): use a native select that updates on change, with no “See” or “Go” button, and a line stating what will happen. Parishes use the search field.</>,
+                <><b className="font-semibold">Set a number:</b> use the slider.</>,
                 <><b className="font-semibold">Show more content:</b> use Disclosure and nothing else.</>,
                 <><b className="font-semibold">Take an action:</b> use Action. “Copy link” is a secondary action. “Clear” is a text action, never a grey label with an icon.</>,
                 <><b className="font-semibold">Show a reader’s guess or scenario:</b> draw it hollow, in outline, never in solid black. Solid black always means what has already happened.</>,
@@ -669,12 +713,12 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <DoDont pt={pt} of={pt ? 'Componentes' : 'Components'} rows={pt ? [
                   ['A vista escolhida numa caixa a tinta, com visto.', 'A vista escolhida sublinhada ou a negrito.', 'O sublinhado é das ligações. Quem carrega nele espera ir para outra página.'],
                   ['Todas as linhas desenhadas, cada uma com o nome no fim.', 'Um filtro que esconde quatro de cinco candidatos.', 'Um arquivo não pede ao leitor que escolha o que ver antes de poder ler.'],
-                  ['O palpite em quadrados ocos.', 'O palpite em pontos pretos cheios.', 'O preto cheio representa o que já aconteceu. Um palpite ainda não aconteceu.'],
+                  ['O palpite em quadrados ocos.', 'O palpite em quadrados pretos cheios.', 'O preto cheio representa o que já aconteceu. Um palpite ainda não aconteceu.'],
                   ['A leitura ao lado do mapa, visível logo após o toque.', 'A leitura 1 000 px abaixo, inserida só quando tem conteúdo.', 'O resultado de um toque deve ver-se e ouvir-se onde o toque aconteceu.'],
                 ] : [
                   ['The chosen view in an ink box, checked.', 'The chosen view underlined or in bold.', 'Underlines belong to links. A reader clicks one expecting to go to another page.'],
                   ['Every line drawn, each named at its end.', 'A filter that hides four of five candidates.', 'An archive does not ask the reader to pick what to show before they can read it.'],
-                  ['The guess as hollow squares.', 'The guess as solid black dots.', 'Solid black means what has already happened. A guess has not happened.'],
+                  ['The guess as hollow squares.', 'The guess as solid black squares.', 'Solid black means what has already happened. A guess has not happened.'],
                   ['The readout beside the map, in view right after the tap.', 'The readout 1,000px below, inserted only once it has content.', 'What a tap changes should be seen and heard where the tap happened.'],
                 ]} />
               </div>
@@ -688,18 +732,20 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               : 'A chart is not finished without a title, a source and a table twin. Charts use the same three marks as the rest of the site and IBM Plex Sans in graphite.'}>
             <Rules items={pt ? [
               'Moldura: título, linha de fonte (fonte, data e ligação à metodologia) e tabela gémea (ChartTable ou ChartTabs). Numa previsão arquivada, a fonte indica as simulações e a data («Modelo estimador.pt, 9 000 simulações. Previsão de 16 de maio de 2025»).',
+              'As linhas são retas entre pontos, com 2 px, e acabam num quadrado com o nome ao lado. As barras são pretas ou na cor do partido ou do clube, sobre uma escala fina, sem fundo cinzento.',
               'Todos os gráficos feitos com Observable Plot passam por quietPlot() antes de entrar na página. O título e a tabela gémea dão acesso aos dados a quem usa leitor de ecrã. O texto dos eixos usa FURNITURE.font e FURNITURE.axis.',
               'A tabela gémea inclui todos os pontos do gráfico, com bandas e quantis em colunas próprias. Nas séries da Liga, as jornadas aparecem da mais recente para a mais antiga.',
               'Em tabelas largas no telemóvel, a primeira coluna e o cabeçalho ficam fixos com a sombra .scroll-cue. As restantes zonas de deslocação horizontal levam tabIndex 0, role region e aria-label. Os números alinham-se à direita e o texto à esquerda.',
               'Os gráficos de título e despromoção da Liga não levam bandas de probabilidade. Os intervalos de 90% mantêm-se nos pontos finais previstos.',
-              'Nenhum texto em SVG desce abaixo de 11 px. As séries genéricas seguem a ordem de SERIES. Clubes e partidos usam as suas paletas.',
+              'Nenhum texto num gráfico desce abaixo de 12 px. As séries genéricas seguem a ordem de SERIES. Clubes e partidos usam as suas paletas.',
             ] : [
               'Frame: title, source line (source, date and methodology link) and table twin (ChartTable or ChartTabs). An archived forecast names its simulations and date (“estimador.pt model, 9,000 simulations. Forecast of 16 May 2025”).',
+              'Lines are straight between points, 2px wide, and end in a square with the name beside it. Bars are black or in the colour of the party or club, on a thin scale with no grey track.',
               'Every Observable Plot chart passes through quietPlot() before rendering. The title and table twin provide the accessible version. Axis text uses FURNITURE.font and FURNITURE.axis.',
               'The table twin holds every point shown in the chart, with bands and quantiles in their own columns. Liga probability tables list matchdays newest first.',
               'In wide tables on phones, the first column and header stay sticky with the .scroll-cue shadow. Other horizontally scrollable regions take tabIndex 0, role region and an aria-label. Figures align right and text aligns left.',
               'Liga title and relegation charts carry no probability bands. The 90% intervals stay on final predicted points.',
-              'No text in an SVG goes below 11px. Generic series follow the order of SERIES. Clubs and parties use their own colour maps.',
+              'No text in a chart goes below 12px. Generic series follow the order of SERIES. Clubs and parties use their own colour maps.',
             ]} />
           </Chapter>
 
@@ -753,8 +799,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §12 Sharing and social */}
           <Chapter id="partilha" n={chapterNumber('partilha')} title={chapterTitle('partilha', pt)}
             lede={pt
-              ? 'Cada cartão de partilha resume a página a que aponta: assinatura, cabeça da secção com data, conclusão, números com as suas marcas e legenda. Os cartões são gerados por npm run og a partir dos dados publicados. O kit social é gerado por npm run brand. Nunca levam nomes de pessoas.'
-              : 'Each share card summarises the page it links to: signature, section head with date, finding, figures with their marks and key. Cards are generated by npm run og from the published data. The social kit is generated by npm run brand. They never carry a person’s name.'}>
+              ? 'Cada cartão de partilha resume a página a que aponta: assinatura, cabeça da secção com data, conclusão, números com as suas marcas e legenda. Os cartões são gerados por npm run og a partir dos dados publicados. O kit social é gerado por npm run brand. São sempre brancos, sem versão escura, e nunca levam nomes de pessoas.'
+              : 'Each share card summarises the page it links to: signature, section head with date, finding, figures with their marks and key. Cards are generated by npm run og from the published data. The social kit is generated by npm run brand. They are always white, with no dark version, and never carry a person’s name.'}>
             {cards.length > 0 && (
               <div className="grid gap-6 md:grid-cols-2">
                 {cards.map(card => (
@@ -781,16 +827,16 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §13 Accessibility */}
           <Chapter id="acessibilidade" n={chapterNumber('acessibilidade')} title={chapterTitle('acessibilidade', pt)}>
             <Rules items={pt ? [
-              'Todo o texto cumpre pelo menos o nível AA: tinta 18,9:1 e grafite 6,5:1. A partir de stone-400 já se pode usar como texto. A cor --color-scale nunca serve para texto.',
-              'O significado nunca depende só da cor. A banda tem tampas, mediana e intervalo impresso. Os estados têm ícone e palavra. As cores de clube entram em quadrados e barras, nunca em texto.',
+              'Todo o texto cumpre pelo menos o nível AA: tinta 18,9:1 e grafite 6,5:1. A cor --color-scale nunca serve para texto.',
+              'O significado nunca depende só da cor. A banda tem tampas, mediana e intervalo impresso. As variações têm sinal. As cores de clube entram em quadrados e barras, nunca em texto.',
               'Em cores forçadas, as bandas, as marcas e o estado vazio passam a CanvasText. A opção escolhida (choiceClass) mantém um contorno do sistema e o visto, porque o preenchimento a tinta desaparece.',
               'Cada página tem um único elemento main (id main-content, tabIndex −1), aberto antes do PageHero. A ligação «saltar para o conteúdo» aponta para ele.',
               'O anel de foco global de globals.css aplica-se a todos os elementos interativos e nunca é removido.',
               'As transições duram entre 140 e 300 ms. Com prefers-reduced-motion, todas as animações param.',
               'Cada gráfico inclui título e tabela gémea completa. O SVG do Plot fica oculto aos leitores de ecrã (quietPlot).',
             ] : [
-              'All text meets at least AA contrast: ink is 18.9:1 and graphite is 6.5:1. Shades from stone-400 upwards are readable as text. --color-scale is never used for text.',
-              'Meaning never depends on colour alone. Bands have caps, a median tick and a printed range. Statuses include an icon and a word. Club colours appear in swatches and bars, never in text.',
+              'All text meets at least AA contrast: ink is 18.9:1 and graphite is 6.5:1. --color-scale is never used for text.',
+              'Meaning never depends on colour alone. Bands have caps, a median tick and a printed range. Changes carry a sign. Club colours appear in swatches and bars, never in text.',
               'In forced colours, bands, marks and the empty state render in CanvasText. Selected options (choiceClass) keep a system outline and check mark, because the solid ink fill disappears.',
               'Each page has a single main element (id main-content, tabIndex −1), opened before PageHero. The skip link targets it.',
               'The global focus ring from globals.css applies to every interactive element and is never removed.',
