@@ -56,9 +56,9 @@ describe('hundredTitle', () => {
   const title = (counts: Array<[string, number]>, locale: 'pt' | 'en') => hundredTitle({ first: counts.map(([party, count]) => ({ party, count })) }, locale);
 
   it('names the leader and the runner-up', () => {
-    expect(title([['PS', 46], ['CH', 39], ['AD', 13]], 'pt')).toBe('O PS fica em primeiro em 46 de 100 resultados possíveis, o Chega em 39');
-    expect(title([['PS', 46], ['CH', 39], ['AD', 13]], 'en')).toBe('PS comes first in 46 of 100 possible results, Chega in 39');
-    expect(title([['AD', 55], ['PS', 40]], 'pt')).toBe('A AD fica em primeiro em 55 de 100 resultados possíveis, o PS em 40');
+    expect(title([['PS', 46], ['CH', 39], ['AD', 13]], 'pt')).toBe('O PS fica em primeiro em 46 de 100 resultados possíveis e o Chega em 39');
+    expect(title([['PS', 46], ['CH', 39], ['AD', 13]], 'en')).toBe('PS comes first in 46 of 100 possible results and Chega in 39');
+    expect(title([['AD', 55], ['PS', 40]], 'pt')).toBe('A AD fica em primeiro em 55 de 100 resultados possíveis e o PS em 40');
   });
   it('drops a runner-up with next to nothing', () => {
     expect(title([['CH', 96], ['PS', 3]], 'pt')).toBe('O Chega fica em primeiro em 96 de 100 resultados possíveis');
@@ -68,8 +68,8 @@ describe('hundredTitle', () => {
     expect(title([['PS', 100]], 'en')).toBe('PS comes first in all 100 possible results');
   });
   it('names every party that shares the lead', () => {
-    expect(title([['PS', 43], ['CH', 43], ['AD', 12]], 'pt')).toBe('PS e Chega ficam em primeiro o mesmo número de vezes: 43 em 100 resultados possíveis');
-    expect(title([['PS', 33], ['CH', 33], ['AD', 33]], 'en')).toBe('PS, Chega and AD come first equally often: in 33 of 100 possible results each');
+    expect(title([['PS', 43], ['CH', 43], ['AD', 12]], 'pt')).toBe('PS e Chega empatam no topo, com 43 de 100 resultados possíveis cada');
+    expect(title([['PS', 33], ['CH', 33], ['AD', 33]], 'en')).toBe('PS, Chega and AD each come first in 33 of 100 possible results');
   });
 });
 
@@ -79,11 +79,11 @@ describe('outcomeWords', () => {
   const say = (seats: number[], locale: 'pt' | 'en' = 'pt') => outcomeWords(seats, parties, groups, locale);
 
   it('says who leads and the one majority without Chega', () => {
-    expect(say([1, 3, 5, 0, 79, 61, 10, 71])).toEqual({ first: 'O PS fica em primeiro com 79', majority: 'Maioria sem o Chega: só PS e AD (140).' });
-    expect(say([1, 3, 5, 0, 79, 61, 10, 71], 'en')).toEqual({ first: 'PS comes first with 79', majority: 'Majority without Chega: only PS and AD (140).' });
+    expect(say([1, 3, 5, 0, 79, 61, 10, 71])).toEqual({ first: 'O PS fica em primeiro com 79', majority: 'Sem o Chega, só há maioria com PS e AD (140).' });
+    expect(say([1, 3, 5, 0, 79, 61, 10, 71], 'en')).toEqual({ first: 'PS comes first with 79', majority: 'Without Chega, only PS and AD (140) have a majority.' });
   });
   it('lists every group that gets there, the largest first', () => {
-    expect(say([3, 5, 9, 1, 100, 52, 8, 52]).majority).toBe('Maioria sem o Chega: PS e AD (152) ou a esquerda (118).');
+    expect(say([3, 5, 9, 1, 100, 52, 8, 52]).majority).toBe('Sem o Chega, há maioria com PS e AD (152) ou a esquerda (118).');
   });
   it('says when nobody gets there without Chega, and when one party does alone', () => {
     expect(say([0, 2, 4, 0, 60, 50, 8, 106]).majority).toBe('Sem o Chega, ninguém tem maioria.');

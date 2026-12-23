@@ -126,12 +126,12 @@ export function hundredTitle({ first }: Pick<HundredOutcomes, 'first'>, locale: 
   if (a.count === HUNDRED) return pt ? `${Art(a.party)} fica em primeiro nos ${HUNDRED} resultados possíveis` : `${partyName(a.party)} comes first in all ${HUNDRED} possible results`;
   if (level.length > 1) {
     return pt
-      ? `${list(level, 'pt')} ficam em primeiro o mesmo número de vezes: ${a.count} em ${HUNDRED} resultados possíveis`
-      : `${list(level, 'en')} come first equally often: in ${a.count} of ${HUNDRED} possible results each`;
+      ? `${list(level, 'pt')} empatam no topo, com ${a.count} de ${HUNDRED} resultados possíveis cada`
+      : `${list(level, 'en')} each come first in ${a.count} of ${HUNDRED} possible results`;
   }
   const lead = pt ? `${Art(a.party)} fica em primeiro em ${a.count} de ${HUNDRED} resultados possíveis` : `${partyName(a.party)} comes first in ${a.count} of ${HUNDRED} possible results`;
   if (!b || b.count < NAMED_FROM) return lead;
-  return pt ? `${lead}, ${art(b.party)} em ${b.count}` : `${lead}, ${partyName(b.party)} in ${b.count}`;
+  return pt ? `${lead} e ${art(b.party)} em ${b.count}` : `${lead} and ${partyName(b.party)} in ${b.count}`;
 }
 
 /** A group without Chega, as a sentence names it. The left's five parties are "a esquerda". */
@@ -150,18 +150,29 @@ export function outcomeWords(seats: readonly number[], parties: readonly string[
   const top = seats[lead[0]];
   const name = parties[lead[0]];
   const first = lead.length > 1
-    ? (pt ? `${lead.map((k, i) => (i === 0 ? Art(parties[k]) : art(parties[k]))).join(' e ')} empatam com ${top}` : `${list(lead.map(k => partyName(parties[k])), 'en')} tie on ${top}`)
+    ? (pt ? `${list(lead.map((k, i) => (i === 0 ? Art(parties[k]) : art(parties[k]))), 'pt')} empatam com ${top}` : `${list(lead.map(k => partyName(parties[k])), 'en')} tie on ${top}`)
     : (pt ? `${Art(name)} fica em primeiro com ${top}` : `${partyName(name)} comes first with ${top}`);
   if (top >= MAJORITY) return { first, majority: pt ? 'Tem maioria absoluta.' : 'That is an outright majority.' };
   const reach = groups
     .map(g => ({ g, total: g.reduce((sum, p) => sum + (seats[parties.indexOf(p)] ?? 0), 0) }))
     .filter(x => x.total >= MAJORITY)
     .sort((x, y) => y.total - x.total)
-    .map(x => `${groupName(x.g, locale)} (${x.total})`);
+    .map(x => ({ text: `${groupName(x.g, locale)} (${x.total})`, plural: x.g.length === 2 }));
   if (reach.length === 0) return { first, majority: pt ? 'Sem o Chega, ninguém tem maioria.' : 'Without Chega, nobody has a majority.' };
-  if (reach.length === 1) return { first, majority: pt ? `Maioria sem o Chega: só ${reach[0]}.` : `Majority without Chega: only ${reach[0]}.` };
+  if (reach.length === 1) {
+    return {
+      first,
+      majority: pt
+        ? `Sem o Chega, só há maioria com ${reach[0].text}.`
+        : `Without Chega, only ${reach[0].text} ${reach[0].plural ? 'have' : 'has'} a majority.`,
+    };
+  }
   const or = pt ? ' ou ' : ' or ';
-  return { first, majority: `${pt ? 'Maioria sem o Chega: ' : 'Majority without Chega: '}${reach.slice(0, -1).join(', ')}${or}${reach.at(-1)}.` };
+  const joined = `${reach.slice(0, -1).map(r => r.text).join(', ')}${or}${reach.at(-1)!.text}`;
+  return {
+    first,
+    majority: pt ? `Sem o Chega, há maioria com ${joined}.` : `Without Chega, there is a majority with ${joined}.`,
+  };
 }
 
 /** One party in the last forecast: the seats we expected and the seats it won. */

@@ -35,7 +35,7 @@ export function GovernBlock({ nowcast, locale, heading: Heading, headingId, head
         locale={locale}
       />
       <table className="mt-4 w-full border-collapse border-t border-ink">
-        <caption className="sr-only">{pt ? 'Deputados de cada soma de partidos sem o Chega, face aos 116 da maioria.' : 'Seats for each group of parties without Chega, against the 116 of a majority.'}</caption>
+        <caption className="sr-only">{pt ? 'Deputados de cada soma de partidos sem o Chega, face aos 116 da maioria.' : 'Seats for each group of parties without Chega, against 116 for a majority.'}</caption>
         <tbody>
           {[...sums].reverse().map(s => <SumRow key={s.parties.join('+')} parties={s.parties} label={groupLabel(s.parties, locale)} total={s.total} locale={locale} />)}
         </tbody>

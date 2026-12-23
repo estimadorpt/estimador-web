@@ -73,11 +73,13 @@ export function districtsTitle(rows: readonly DistrictRow[], locale: NowcastLoca
   const pt = locale === 'pt';
   if (lose && gain) {
     return pt
-      ? `${Art(lose[0])} perderia deputados em ${lose[1]} dos ${total} círculos; ${art(gain[0])} ganharia em ${gain[1]}`
-      : `${partyName(lose[0])} would lose seats in ${lose[1]} of the ${total} districts; ${partyName(gain[0])} would gain in ${gain[1]}`;
+      ? `${Art(lose[0])} perderia deputados em ${lose[1]} dos ${total} círculos e ${lose[0] === gain[0] ? 'ganharia' : `${art(gain[0])} ganharia`} em ${gain[1]}`
+      : `${partyName(lose[0])} would lose seats in ${lose[1]} of the ${total} districts and ${lose[0] === gain[0] ? 'gain' : `${partyName(gain[0])} would gain`} in ${gain[1]}`;
   }
   if (lose) return pt ? `${Art(lose[0])} perderia deputados em ${lose[1]} dos ${total} círculos` : `${partyName(lose[0])} would lose seats in ${lose[1]} of the ${total} districts`;
   if (gain) return pt ? `${Art(gain[0])} ganharia deputados em ${gain[1]} dos ${total} círculos` : `${partyName(gain[0])} would gain seats in ${gain[1]} of the ${total} districts`;
   const inPlay = rows.filter(r => r.inPlay).length;
-  return pt ? `Há deputados em aberto em ${inPlay} dos ${total} círculos` : `Seats are open in ${inPlay} of the ${total} districts`;
+  if (inPlay === 0) return pt ? `Nenhum dos ${total} círculos tem deputados em aberto` : `None of the ${total} districts has an open seat`;
+  if (inPlay === 1) return pt ? `Há deputados em aberto em 1 dos ${total} círculos` : `One of the ${total} districts has seats open`;
+  return pt ? `Há deputados em aberto em ${inPlay} dos ${total} círculos` : `${inPlay} of the ${total} districts have seats open`;
 }

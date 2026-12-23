@@ -187,7 +187,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
       {changed.map(c => (
         <li key={c.name}>
           <button type="button" onClick={() => onSelect(c.name)} className="tap-target w-full py-0.5 text-left hover:bg-field">
-            <span><span className="font-semibold text-ink">{circleName(c.name, locale)}</span>: {c.text}</span>
+            <span><span className="font-semibold text-ink">{circleName(c.name, locale)}</span>, {c.text}</span>
           </button>
         </li>
       ))}
@@ -196,7 +196,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap items-baseline gap-x-2 border-b border-ink text-[15px]">
-        <span className="text-[12px] font-semibold text-graphite">{pt ? 'Círculo' : 'Circle'}</span>
+        <span className="text-[12px] font-semibold text-graphite">{pt ? 'Círculo' : 'District'}</span>
         <span className={styles.choice}>
           <span aria-hidden="true">{now ? circleName(now.name, locale) : choose}</span>
           <select
@@ -208,7 +208,7 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
             {names.map(n => <option key={n} value={n}>{circleName(n, locale)}</option>)}
           </select>
         </span>
-        {now && <span className="text-[14px] tabular-nums text-graphite">{pt ? `${num(now.seats)} mandatos` : `${num(now.seats)} seats`}</span>}
+        {now && <span className="text-[14px] tabular-nums text-graphite">{pt ? `${num(now.seats)} deputados` : `${num(now.seats)} seats`}</span>}
       </div>
 
       <p aria-live="polite" className="sr-only">{settledSummary}</p>
@@ -219,13 +219,13 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
           <div className="pt-2 text-[14px]">
             <p className="text-graphite">
               {changed.length === 0
-                ? (pt ? 'Toca num círculo do mapa, ou escolhe-o acima, para ver os seus votos e o último mandato.' : 'Tap a district on the map, or choose it above, to see its votes and its last seat.')
-                : (pt ? 'Toca num círculo, no mapa ou na lista, para ver os seus votos e o último mandato.' : 'Tap a district, on the map or in the list, to see its votes and its last seat.')}
+                ? (pt ? 'Escolhe um círculo no mapa ou acima para ver os votos e o último mandato.' : 'Pick a district on the map or above to see its votes and last seat.')
+                : (pt ? 'Escolhe um círculo no mapa ou na lista para ver os votos e o último mandato.' : 'Pick a district on the map or in the list to see its votes and last seat.')}
             </p>
             {changed.length === 0 ? (
               <>
-                <p className="mt-2 font-semibold text-ink">{pt ? 'Onde mudam os mandatos' : 'Where the seats change'}</p>
-                <p className="text-graphite">{pt ? 'Nenhum mandato muda face a 2025.' : 'No seat changes against 2025.'}</p>
+                <p className="mt-2 font-semibold text-ink">{pt ? 'Onde mudam os deputados' : 'Where seats change'}</p>
+                <p className="text-graphite">{pt ? 'Nenhum deputado muda face a 2025.' : 'No seat changes from 2025.'}</p>
               </>
             ) : (
               <>
@@ -233,13 +233,13 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
                 <Disclosure
                   className="mt-1 lg:hidden"
                   summary={pt
-                    ? `Ver onde mudam os mandatos (${num(changed.length)} ${changed.length === 1 ? 'círculo' : 'círculos'})`
-                    : `See where the seats change (${num(changed.length)} ${changed.length === 1 ? 'district' : 'districts'})`}
+                    ? `Onde mudam os deputados (${num(changed.length)} ${changed.length === 1 ? 'círculo' : 'círculos'})`
+                    : `Where seats change (${num(changed.length)} ${changed.length === 1 ? 'district' : 'districts'})`}
                 >
                   {changeList}
                 </Disclosure>
                 <div className="mt-2 hidden lg:block">
-                  <p className="font-semibold text-ink">{pt ? 'Onde mudam os mandatos' : 'Where the seats change'}</p>
+                  <p className="font-semibold text-ink">{pt ? 'Onde mudam os deputados' : 'Where seats change'}</p>
                   {changeList}
                 </div>
               </>
@@ -262,12 +262,12 @@ function circleSummary(now: CircleResult, before: CircleResult, locale: Locale):
     return `${listName(p, locale)} ${num(now.won[p])}${d ? ` (${signed(d)})` : ''}`;
   });
   const lost = circleChanges(now, before).filter(x => !now.won[x.list]).map(x => `${listName(x.list, locale)} 0 (${signed(x.d)})`);
-  const head = `${circleName(now.name, locale)}, ${num(now.seats)} ${pt ? 'mandatos' : 'seats'}: ${[...seats, ...lost].join(', ')}.`;
+  const head = `${circleName(now.name, locale)}, ${num(now.seats)} ${pt ? 'deputados' : 'seats'}, ${[...seats, ...lost].join(', ')}.`;
   if (now.fixed) return `${head} ${pt ? 'Como em 2025.' : 'As in 2025.'}`;
   const r = now.lastSeat.runnerUp;
   const last = pt
-    ? `Último mandato: ${listName(now.lastSeat.list, locale)}${r ? `; a seguir, ${listName(r.list, locale)}, a ${num(r.votes)} votos` : ''}.`
-    : `Last seat: ${listName(now.lastSeat.list, locale)}${r ? `; next in line, ${listName(r.list, locale)}, ${num(r.votes)} votes short` : ''}.`;
+    ? `O último mandato vai para ${['AD', 'IL', 'CDU'].includes(now.lastSeat.list) ? 'a' : 'o'} ${listName(now.lastSeat.list, locale)}${r ? `. ${['AD', 'IL', 'CDU'].includes(r.list) ? 'A' : 'O'} ${listName(r.list, locale)} precisaria de mais ${num(r.votes)} ${r.votes === 1 ? 'voto' : 'votos'}` : ''}.`
+    : `The last seat goes to ${listName(now.lastSeat.list, locale)}${r ? `. ${listName(r.list, locale)} would need ${num(r.votes)} more ${r.votes === 1 ? 'vote' : 'votes'}` : ''}.`;
   return `${head} ${last}`;
 }
 
@@ -290,14 +290,14 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
     <div className="pt-1">
       <table className="w-full border-collapse text-[14px] tabular-nums">
         <caption className="sr-only">
-          {pt ? `${now.name}: votos e mandatos com estes votos e em 2025` : `${circleName(now.name, locale)}: votes and seats with these votes and in 2025`}
+          {pt ? `${now.name}, votos e deputados neste cenário e em 2025` : `${circleName(now.name, locale)}, votes and seats in this scenario and in 2025`}
         </caption>
         <thead>
           <tr className="border-b border-grid text-[12px] font-semibold text-graphite">
             <th scope="col" className="py-1 pr-2 text-left">{pt ? 'Lista' : 'List'}</th>
             <th scope="col" className="px-2 py-1 text-right">%</th>
             <th scope="col" className="px-2 py-1 text-right">2025</th>
-            <th scope="col" className="py-1 pl-2 text-right">{pt ? 'Mandatos' : 'Seats'}</th>
+            <th scope="col" className="py-1 pl-2 text-right">{pt ? 'Deputados' : 'Seats'}</th>
           </tr>
         </thead>
         <tbody>
@@ -325,14 +325,18 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
       </table>
       <p className="mt-2 text-[14px] text-ink">
         {now.fixed
-          ? (pt ? 'Como em 2025: o simulador não muda os círculos da emigração.' : 'As in 2025: the simulator does not change the emigration districts.')
+          ? (pt ? 'Como em 2025. O simulador não muda a emigração.' : 'As in 2025. The simulator does not change emigration districts.')
           : (
             <>
-              <span className="font-semibold">{pt ? 'Último mandato' : 'Last seat'}: {listName(now.lastSeat.list, locale)}</span>
+              <span className="font-semibold">
+                {pt
+                  ? `O último mandato vai para ${['AD', 'IL', 'CDU'].includes(now.lastSeat.list) ? 'a' : 'o'} ${listName(now.lastSeat.list, locale)}`
+                  : `The last seat goes to ${listName(now.lastSeat.list, locale)}`}
+              </span>
               {runner
                 ? (pt
-                  ? `. A seguir, ${listName(runner.list, locale)}, a ${num(runner.votes)} votos.`
-                  : `. Next in line, ${listName(runner.list, locale)}, ${num(runner.votes)} votes short.`)
+                  ? `. ${['AD', 'IL', 'CDU'].includes(runner.list) ? 'A' : 'O'} ${listName(runner.list, locale)} precisaria de mais ${num(runner.votes)} ${runner.votes === 1 ? 'voto' : 'votos'}.`
+                  : `. ${listName(runner.list, locale)} would need ${num(runner.votes)} more ${runner.votes === 1 ? 'vote' : 'votes'}.`)
                 : '.'}
             </>
           )}
@@ -340,8 +344,8 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
       {!now.fixed && (
         <p className="mt-1 text-[13px] text-graphite">
           {changes.length
-            ? `${pt ? 'Face a 2025' : 'Against 2025'}: ${changes.map(x => `${listName(x.list, locale)} ${signed(x.d)}`).join(', ')}.`
-            : (pt ? 'Os mesmos mandatos que em 2025.' : 'The same seats as in 2025.')}
+            ? `${pt ? 'Face a 2025' : 'Against 2025'}, ${changes.map(x => `${listName(x.list, locale)} ${signed(x.d)}`).join(', ')}.`
+            : (pt ? 'Os mesmos deputados que em 2025.' : 'The same seats as in 2025.')}
         </p>
       )}
     </div>

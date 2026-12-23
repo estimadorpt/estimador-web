@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: PATH,
-    title: pt ? 'Simulador de mandatos: muda o voto de 2025' : 'Seat simulator: change the 2025 vote',
+    title: pt ? 'Simulador de mandatos das legislativas' : 'Parliamentary seat simulator',
     description: pt
-      ? 'Muda a percentagem de cada partido, ou o voto de um grupo de eleitores, e vê os 230 deputados que daria, círculo a círculo, a partir do resultado de 2025.'
-      : 'Change each party’s share, or the vote of a group of voters, and see the 230 seats it would give, district by district, from the 2025 result.',
+      ? 'Muda a percentagem de cada partido ou o voto de grupos de eleitores e vê os 230 deputados pelo método de Hondt, a partir de 2025.'
+      : 'Change each party’s share or a voter group’s vote and see the 230 seats by D’Hondt, district by district, from the 2025 result.',
   });
 }
 
@@ -55,19 +55,19 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
           compact
           back={{ href: '/eleicoes/arquivo', label: t('nav.elections'), locale }}
           eyebrow={t('elections.navSimulator')}
-          title={pt ? 'Muda o voto de 2025 e vê o parlamento que daria' : 'Change the 2025 vote and see the parliament it would give'}
+          title={pt ? 'Muda o voto de 2025 e vê os 230 deputados' : 'Change the 2025 vote and see the 230 seats'}
           lede={pt
-            ? `Muda a percentagem de cada partido ou o voto de um grupo de eleitores, abstenção incluída, e vê quantos deputados elegeria cada um pelo método de Hondt, círculo a círculo. O ponto de partida é o resultado oficial de ${electionDate}. As contas não têm margem de erro.`
-            : `Change each party’s share or the vote of a group of voters, abstention included, and see how many seats each party would win by the D’Hondt method, district by district. The starting point is the official result of ${electionDate}. The figures carry no margin of error.`}
+            ? `Parte do resultado oficial de ${electionDate} e reparte os deputados pelo método de Hondt, círculo a círculo. Estas contas não têm margem de erro.`
+            : `Starts from the official result of ${electionDate} and allocates seats by the D’Hondt method, district by district. These figures carry no margin of error.`}
         />
         <div className="mx-auto max-w-7xl space-y-8 px-4 pb-12 pt-2">
           <DataCard
             titleAs="h2"
-            title={pt ? 'Mandatos com os votos que escolheres' : 'Seats with the votes you choose'}
-            badge={pt ? 'Cenário, não previsão' : 'A scenario, not a forecast'}
+            title={pt ? 'Parlamento neste cenário' : 'Parliament in this scenario'}
+            badge={pt ? 'Apenas cenário' : 'Scenario only'}
             source={pt
-              ? 'Fonte: resultados oficiais (SGMAI, por freguesia; Mapa Oficial n.º 2-A/2025 para a emigração). Os grupos usam também o INE, Censos 2021, e o Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt'
-              : 'Source: official results (SGMAI, by parish; Mapa Oficial n.º 2-A/2025 for the emigration districts). The groups also use INE, Censos 2021, and the Portuguese Election Study 2024 (ICS). estimador.pt calculations'}
+              ? 'Resultados oficiais (SGMAI por freguesia, Mapa Oficial n.º 2-A/2025 na emigração), INE (Censos 2021) e Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt.'
+              : 'Official results (SGMAI by parish, Mapa Oficial n.º 2-A/2025 for emigration), INE (2021 Census) and 2024 Portuguese Election Study (ICS). estimador.pt calculations.'}
             updated={pt ? `Eleição de ${electionDate}, mapa de mandatos de 2025` : `Election of ${electionDate}, 2025 seat map`}
             methodologyHref={electionMethodHref('simulator', locale)}
             methodologyLabel={t('common.methodology')}
@@ -88,7 +88,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
             </li>
             <li>
               <TextLink href="/eleicoes/proximas-legislativas" locale={locale}>
-                {pt ? 'A estimativa para as próximas legislativas' : 'The estimate for the next parliamentary election'}
+                {pt ? 'Estimativa para as próximas legislativas' : 'Estimate for the next parliamentary election'}
               </TextLink>
             </li>
           </ul>
