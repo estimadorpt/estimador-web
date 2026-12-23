@@ -1,0 +1,302 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
+import { nowcastOverview } from '@/lib/nowcast-overview';
+import { pollOutlet } from '@/lib/nowcast-polls';
+import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
+import type { LigaPrediction } from '@/types/football';
+import { afterRoundPost, duelPosts, duelRace, titleMoves } from './liga';
+import { ledeSentences, newPolls, nowcastPost, pollKey, pollSentence } from './nowcast';
+import { blueskyLength, fitTo, postHash, xLength, type SocialPost } from './post';
+import { DRAFT_LEAD_MS, parseMode, plan, type Candidate, type LedgerEntry } from './plan';
+import { inWindow, lisbonClock, lisbonInstant, nextSlot, SETTLE_MS, SPACING_MS } from './schedule';
+
+const HOUR = 3_600_000;
+const at = (iso: string) => Date.parse(iso);
+
+/* ---------------------------------------------------------- the clock --- */
+
+describe('the posting clock', () => {
+  it('reads Lisbon time in winter and summer', () => {
+    expect(lisbonClock(at('2026-12-24T09:00:00Z'))).toEqual({ day: '2026-12-24', minutes: 9 * 60 });
+    expect(lisbonClock(at('2026-07-01T08:00:00Z'))).toEqual({ day: '2026-07-01', minutes: 9 * 60 });
+    expect(lisbonInstant('2026-12-24', 9 * 60)).toBe(at('2026-12-24T09:00:00Z'));
+    expect(lisbonInstant('2026-07-01', 9 * 60)).toBe(at('2026-07-01T08:00:00Z'));
+  });
+
+  it('posts only from 09:00 to 22:00 in Lisbon', () => {
+    expect(inWindow(at('2026-12-24T08:59:00Z'))).toBe(false);
+    expect(inWindow(at('2026-12-24T09:00:00Z'))).toBe(true);
+    expect(inWindow(at('2026-12-24T22:00:00Z'))).toBe(true);
+    expect(inWindow(at('2026-12-24T22:01:00Z'))).toBe(false);
+  });
+
+  it('moves a night draft to the morning, keeps three hours between posts and two a day', () => {
+    expect(nextSlot(at('2026-12-23T23:30:00Z'), [])).toBe(at('2026-12-24T09:00:00Z'));
+    expect(nextSlot(at('2026-12-24T09:00:00Z'), [at('2026-12-24T09:00:00Z')])).toBe(at('2026-12-24T12:00:00Z'));
+    const two = [at('2026-12-24T09:00:00Z'), at('2026-12-24T12:00:00Z')];
+    expect(nextSlot(at('2026-12-24T12:00:00Z'), two)).toBe(at('2026-12-25T09:00:00Z'));
+    expect(nextSlot(at('2026-12-24T12:00:00Z'), two, at('2026-12-24T23:00:00Z'))).toBeNull();
+  });
+});
+
+/* -------------------------------------------------------------- plans --- */
+
+const post = (id: string, over: Partial<SocialPost> = {}): SocialPost => ({
+  id,
+  kind: 'liga-round',
+  paragraphs: [{ text: 'O Porto é campeão em quase 7 de cada 10 simulações.', drop: null }],
+  link: 'https://estimador.pt/pt/desporto/liga/',
+  alt: 'Cartão.',
+  card: null,
+  notBefore: '2026-12-22T23:04:00Z',
+  expiresAt: '2026-12-27T15:30:00Z',
+  keys: [],
+  why: 'test',
+  ...over,
+});
+const candidate = (p: SocialPost): Candidate => ({ post: p, hash: postHash(p) });
+const entry = (id: string, over: Partial<LedgerEntry> = {}): LedgerEntry => ({
+  number: 1, id, scheduled: true, open: true, kind: 'liga-round', keys: [], hold: false, approved: false, ...over,
+});
+const everything = new Set(['liga-round', 'liga-duel', 'nowcast']);
+
+describe('the scheduler', () => {
+  const now = at('2026-12-23T21:00:00Z');
+
+  it('drafts a new post for the first free slot after the settle time, in posting hours', () => {
+    const [action] = plan({ candidates: [candidate(post('a'))], ledger: [], now, mode: 'veto', evaluated: everything });
+    expect(action).toMatchObject({ type: 'create', postAt: at('2026-12-24T09:00:00Z') });
+    const [soon] = plan({ candidates: [candidate(post('a'))], ledger: [], now: at('2026-12-24T10:00:00Z'), mode: 'veto', evaluated: everything });
+    expect(soon).toMatchObject({ type: 'create', postAt: at('2026-12-24T10:00:00Z') + SETTLE_MS });
+  });
+
+  it('does nothing when off, and never drafts a post twice', () => {
+    expect(plan({ candidates: [candidate(post('a'))], ledger: [], now, mode: 'off', evaluated: everything })).toEqual([]);
+    const closed = entry('a', { open: false, outcome: 'stopped' });
+    expect(plan({ candidates: [candidate(post('a'))], ledger: [closed], now, mode: 'veto', evaluated: everything })).toEqual([]);
+  });
+
+  it('posts a due draft unless held, and in approve mode only once approved', () => {
+    const c = candidate(post('a'));
+    const due = entry('a', { hash: c.hash, postAt: at('2026-12-24T09:00:00Z'), expiresAt: at('2026-12-27T15:30:00Z') });
+    const t = at('2026-12-24T09:20:00Z');
+    expect(plan({ candidates: [c], ledger: [due], now: t, mode: 'veto', evaluated: everything })[0]).toMatchObject({ type: 'publish' });
+    expect(plan({ candidates: [c], ledger: [{ ...due, hold: true }], now: t, mode: 'veto', evaluated: everything })[0]).toMatchObject({ type: 'wait', reason: 'on hold' });
+    expect(plan({ candidates: [c], ledger: [due], now: t, mode: 'approve', evaluated: everything })[0]).toMatchObject({ type: 'wait', reason: 'waiting for approval' });
+    expect(plan({ candidates: [c], ledger: [{ ...due, approved: true }], now: t, mode: 'approve', evaluated: everything })[0]).toMatchObject({ type: 'publish' });
+  });
+
+  it('waits outside posting hours, too close to the last post, and posts one a run', () => {
+    const a = candidate(post('a'));
+    const b = candidate(post('b'));
+    const due = (id: string, hash: string, n: number) => entry(id, { number: n, hash, postAt: at('2026-12-24T09:00:00Z'), expiresAt: at('2026-12-27T15:30:00Z') });
+    const late = plan({ candidates: [a], ledger: [due('a', a.hash, 1)], now: at('2026-12-24T22:30:00Z'), mode: 'veto', evaluated: everything });
+    expect(late[0]).toMatchObject({ type: 'wait', reason: 'outside posting hours' });
+    const posted = entry('z', { open: false, outcome: 'posted', postedAt: at('2026-12-24T08:00:00Z') });
+    const soon = plan({ candidates: [a], ledger: [due('a', a.hash, 1), posted], now: at('2026-12-24T09:30:00Z'), mode: 'veto', evaluated: everything });
+    expect(soon[0]).toMatchObject({ type: 'wait', reason: 'too soon after the last post' });
+    const both = plan({ candidates: [a, b], ledger: [due('a', a.hash, 1), due('b', b.hash, 2)], now: at('2026-12-24T12:00:00Z'), mode: 'veto', evaluated: everything });
+    expect(both.map(x => x.type)).toEqual(['publish', 'wait']);
+  });
+
+  it('redrafts when the figures change, and drops what expired or the data no longer make', () => {
+    const c = candidate(post('a'));
+    const stale = entry('a', { hash: 'old', postAt: at('2026-12-24T09:00:00Z'), expiresAt: at('2026-12-27T15:30:00Z') });
+    const [update] = plan({ candidates: [c], ledger: [stale], now: at('2026-12-24T08:00:00Z'), mode: 'veto', evaluated: everything });
+    expect(update).toMatchObject({ type: 'update', postAt: at('2026-12-24T10:00:00Z') });
+    const gone = plan({ candidates: [], ledger: [stale], now: at('2026-12-24T08:00:00Z'), mode: 'veto', evaluated: everything });
+    expect(gone[0]).toMatchObject({ type: 'close', reason: 'superseded' });
+    const expired = plan({ candidates: [c], ledger: [stale], now: at('2026-12-27T16:00:00Z'), mode: 'veto', evaluated: everything });
+    expect(expired[0]).toMatchObject({ type: 'close', reason: 'expired' });
+    const legacy = plan({ candidates: [], ledger: [entry('liga-2026-27-md15', { scheduled: false, kind: undefined })], now, mode: 'veto', evaluated: everything });
+    expect(legacy[0]).toMatchObject({ type: 'close', reason: 'legacy' });
+  });
+
+  it('leaves the drafts of a model whose data did not match the live site', () => {
+    const waiting = entry('a', { hash: 'x', postAt: at('2026-12-24T09:00:00Z'), expiresAt: at('2026-12-27T15:30:00Z') });
+    expect(plan({ candidates: [], ledger: [waiting], now, mode: 'veto', evaluated: new Set(['nowcast']) })).toEqual([]);
+  });
+
+  it('drafts a post no earlier than DRAFT_LEAD_MS before its first slot', () => {
+    const later = post('duel', { notBefore: new Date(now + DRAFT_LEAD_MS + HOUR).toISOString(), expiresAt: new Date(now + 5 * 24 * HOUR).toISOString() });
+    expect(plan({ candidates: [candidate(later)], ledger: [], now, mode: 'veto', evaluated: everything })).toEqual([]);
+  });
+
+  it('reads the mode the first flow called draft as approve', () => {
+    expect(parseMode('draft', 'veto')).toBe('approve');
+    expect(parseMode('AUTO', 'veto')).toBe('auto');
+    expect(parseMode('', 'veto')).toBe('veto');
+    expect(parseMode('nonsense', 'off')).toBe('off');
+  });
+
+  it('keeps the spacing when several drafts are planned at once', () => {
+    const ids = ['a', 'b', 'c'].map(id => candidate(post(id)));
+    const times = plan({ candidates: ids, ledger: [], now, mode: 'veto', evaluated: everything })
+      .filter(a => a.type === 'create').map(a => (a as { postAt: number }).postAt).sort();
+    for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(SPACING_MS);
+    expect(new Set(times.map(t => lisbonClock(t).day)).size).toBe(2);
+  });
+});
+
+/* --------------------------------------------------------------- Liga --- */
+
+const footballDir = path.join(process.cwd(), 'public', 'data', 'football');
+const season = fs.readdirSync(footballDir).filter(n => /^liga-\d{4}-\d{2}$/.test(n)).sort().pop()!;
+const ligaDir = path.join(footballDir, season);
+const matchdays = fs.readdirSync(ligaDir).map(f => /^md(\d+)\.json$/.exec(f)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+const md = (n: number): LigaPrediction => JSON.parse(fs.readFileSync(path.join(ligaDir, `md${String(n).padStart(2, '0')}.json`), 'utf8'));
+
+const VOICE = (text: string) => {
+  expect(text).not.toMatch(new RegExp('\\p{Extended_Pictographic}', 'u'));
+  expect(text).not.toMatch(/[!?·—]/);
+  expect(text).not.toMatch(/(^|[\s(])-\d/);
+  expect(text).not.toMatch(/\bvocê/i);
+  expect(text).not.toMatch(/simulações[\s\S]*simulações/);
+};
+
+describe('the Liga posts', () => {
+  const rounds = matchdays.filter(n => n >= 1).map(n => ({ n, post: afterRoundPost({ prediction: md(n), previous: n > 0 ? md(n - 1) : null, upcoming: [] }) }));
+
+  it('make one post for every finished round of the season, which fits both networks in the site’s voice', () => {
+    expect(rounds.length).toBeGreaterThan(0);
+    for (const { n, post: p } of rounds) {
+      // Every published file is the final state of its round, or a round left with postponed games.
+      if (!p) continue;
+      expect(p.id).toBe(`${season}-j${String(n).padStart(2, '0')}`);
+      for (const text of [fitTo('x', p), fitTo('bluesky', p)]) VOICE(text);
+      expect(xLength(fitTo('x', p))).toBeLessThanOrEqual(280);
+      expect(blueskyLength(fitTo('bluesky', p))).toBeLessThanOrEqual(300);
+      expect(fitTo('x', p).startsWith(p.paragraphs[0].text)).toBe(true);
+    }
+    expect(rounds.filter(r => r.post).length).toBeGreaterThan(rounds.length / 2);
+  });
+
+  it('wait while a round is being played', () => {
+    const latest = md(matchdays.at(-1)!);
+    const midRound = { ...latest, matches_remaining: [{ home: 'A', away: 'B', matchday: latest.matchday }] } as unknown as LigaPrediction;
+    expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: [] })).toBeNull();
+    // ... unless what is left of it was postponed.
+    const postponed = [{ home: 'A', away: 'B', matchday: latest.matchday, postponed: true, kickoff: null }] as unknown as UpcomingFixture[];
+    expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: postponed })?.paragraphs[1].text).toContain('o outro foi adiado');
+  });
+
+  it('say how the race moved, in the shares the card prints', () => {
+    const latest = matchdays.at(-1)!;
+    const { moved } = titleMoves(md(latest), md(latest - 1));
+    for (const m of moved) expect(Math.abs(m.now - m.before)).toBeGreaterThan(0);
+  });
+
+  it('preview a game only between two clubs in the same race', () => {
+    const latest = md(matchdays.at(-1)!);
+    const ranked = [...latest.table].sort((a, b) => b.p_champion - a.p_champion);
+    expect(duelRace(latest, ranked[0].team, ranked[1].team)).toBe('title');
+    expect(duelRace(latest, ranked[0].team, ranked.at(-1)!.team)).toBeNull();
+  });
+});
+
+describe('a duel preview', () => {
+  it('is due on the day of the game and stops 90 minutes before kickoff', async () => {
+    const { loadLigaData, loadUpcomingFixtures } = await import('@/lib/utils/football-data-loader');
+    const { prediction } = await loadLigaData();
+    const posts = duelPosts({ prediction: prediction as LigaPrediction, upcoming: await loadUpcomingFixtures() });
+    for (const p of posts) {
+      expect(lisbonClock(Date.parse(p.notBefore)).minutes).toBe(9 * 60);
+      expect(Date.parse(p.expiresAt)).toBeGreaterThan(Date.parse(p.notBefore));
+      VOICE(fitTo('x', p));
+      expect(p.paragraphs[0].text).toMatch(/ – .*, hoje às \d\d:\d\d\.$/);
+    }
+  });
+});
+
+/* ------------------------------------------------------------ nowcast --- */
+
+describe('the nowcast post', async () => {
+  const nowcast = await loadLegislativeNowcast();
+  if (!nowcast.available) throw new Error('the nowcast files did not load');
+  const overview = nowcastOverview(nowcast, 'pt');
+  const outletOf = (url: string | null) => pollOutlet(url)?.pt ?? null;
+
+  it('names the latest poll only on the first post, and every poll not yet posted after that', () => {
+    const first = newPolls(nowcast.file, new Set());
+    expect(new Set(first.map(p => p.fieldwork_end)).size).toBe(1);
+    const handled = new Set(nowcast.file.polls.map(pollKey));
+    expect(newPolls(nowcast.file, handled)).toEqual([]);
+    const [latest] = first;
+    handled.delete(pollKey(latest));
+    expect(newPolls(nowcast.file, handled)).toEqual([latest]);
+    // Once posted, every poll behind the estimate counts as named.
+    expect(new Set(nowcastPost({ file: nowcast.file, overview, handled: new Set(), outletOf })?.keys)).toEqual(new Set(nowcast.file.polls.map(pollKey)));
+  });
+
+  it('leads with the page’s own headline and fits both networks', () => {
+    const p = nowcastPost({ file: nowcast.file, overview, handled: new Set(), outletOf })!;
+    expect(p.paragraphs[0].text).toBe(`${overview.title}.`);
+    for (const text of [fitTo('x', p), fitTo('bluesky', p)]) {
+      VOICE(text);
+      expect(text).toContain('sondagem');
+    }
+    // Every poll of the estimate, posted alone, fits too.
+    for (const poll of nowcast.file.polls) {
+      const handled = new Set(nowcast.file.polls.filter(q => q !== poll).map(pollKey));
+      const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: poll.fieldwork_end } }, overview, handled, outletOf });
+      if (one) expect(xLength(fitTo('x', one))).toBeLessThanOrEqual(280);
+    }
+  });
+
+  it('prints a poll as published', () => {
+    const poll = { pollster: 'Pitagórica', fieldwork_start: '2026-11-23', fieldwork_end: '2026-12-18', sample_size: 804, shares: { PS: 0.287, AD: 0.263, CH: 0.256, IL: 0.054 }, source_url: null };
+    expect(pollSentence(poll, ['PS', 'CH', 'AD', 'IL'], 'a CNN Portugal', { lead: 'A nova sondagem' }))
+      .toBe('A nova sondagem da Pitagórica para a CNN Portugal (23 nov. a 18 dez., 804 entrevistas) dá PS 28,7%, AD 26,3% e Chega 25,6%.');
+    expect(pollSentence({ ...poll, pollster: 'ICS/ISCTE', sample_size: 1004 }, ['PS'], null, { lead: 'A sondagem' }))
+      .toBe('A sondagem do ICS/ISCTE (23 nov. a 18 dez., 1\u00a0004 entrevistas) dá PS 28,7%.');
+  });
+
+  it('cuts the standfirst into its three sentences', () => {
+    const sentences = ledeSentences(overview.lede);
+    expect(sentences).toHaveLength(3);
+    expect(sentences[0]).toMatch(/deputados/);
+  });
+});
+
+describe('the X request signature', () => {
+  it('matches the OAuth 1.0a worked example in X’s documentation', async () => {
+    const { oauthHeader } = await import('../../../scripts/lib/social-networks.mjs');
+    const header = oauthHeader('POST', 'https://api.twitter.com/1.1/statuses/update.json', {
+      apiKey: 'xvz1evFS4wEEPTGEFPHBog',
+      apiSecret: 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw',
+      accessToken: '370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb',
+      accessSecret: 'LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE',
+    }, {
+      nonce: 'kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg',
+      timestamp: 1318622958,
+      signed: { include_entities: 'true', status: 'Hello Ladies + Gentlemen, a signed OAuth request!' },
+    });
+    expect(header).toContain('oauth_signature="hCtSmYh%2BiHYCEqBWrE7C7hYmtUk%3D"');
+  });
+});
+
+describe('fitting a long post', () => {
+  it('drops the lowest paragraphs first and keeps the finding and the link', () => {
+    const long = (n: number) => 'x'.repeat(n);
+    const p = { id: 't', link: 'https://estimador.pt/pt/', paragraphs: [
+      { text: 'Finding.', drop: null }, { text: `Keep ${long(150)}.`, drop: 2 }, { text: `Go ${long(150)}.`, drop: 1 },
+    ] };
+    expect(fitTo('x', p)).toBe(['Finding.', `Keep ${long(150)}.`, p.link].join('\n\n'));
+    p.paragraphs[1].text = `Keep ${long(300)}.`;
+    expect(fitTo('x', p)).toBe(['Finding.', p.link].join('\n\n'));
+  });
+});
+
+describe('the Liga card script', () => {
+  it('prints changes in points as the site does', async () => {
+    const { formatPp } = await import('@/lib/football-format');
+    const card = await import('../../../scripts/lib/liga-social-card.mjs');
+    for (let i = -400; i <= 400; i++) {
+      const delta = i / 1000;
+      expect(card.formatPp(delta, 'pt')).toBe(formatPp(delta, 'pt'));
+      expect(card.formatPp(delta, 'en')).toBe(formatPp(delta, 'en'));
+    }
+  });
+});

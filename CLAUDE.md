@@ -365,9 +365,12 @@ the system changes.
   the finding, the figures with their marks and the reading rule as the key; no owner name, no
   byline, no economy column while it is unpublished. The social kit
   (`scripts/generate-social-kit.mjs`) and the matchday post (`generate-social-images.mjs`) use the
-  same pieces. After each deploy, `.github/workflows/social.yml` drafts the latest Liga forecast's post as a
-  `social` issue (`scripts/social-post.mjs`, text from templates in `scripts/lib/social-posts.mjs`,
-  never an LLM); the owner's `approved` label posts it to Bluesky and X (`docs/brand/social-kit.md`).
+  same pieces. `.github/workflows/social.yml` runs the social scheduler hourly and after each deploy
+  (`scripts/social.mts`, rules in `src/lib/social/`, text from templates over the pages' own loaders,
+  never an LLM): one Liga post per round after its last game, a preview on the day of a game between two
+  clubs in the same race, a nowcast post per new poll; 09:00 to 22:00 Lisbon, three hours apart, two a
+  day. Each post is a `social` issue that goes out at its time unless the owner closes it or adds `hold`
+  (`SOCIAL_MODE`: veto, approve, auto, off; `docs/brand/social-kit.md`).
   The scripts keep their own copy of the club names, colours, finding, percentages
   and reading times; `src/lib/football-brand-script.test.ts` holds them to the site's.
 - **Communications**: one line ("Dados e modelos sobre Portugal."), one descriptor and two bios,

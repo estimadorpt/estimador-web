@@ -3,7 +3,7 @@
  * The Liga Portugal matchday post image — the one that goes out with a tweet
  * after a round, not the card a scraper picks up from a page.
  *
- * The card itself lives in lib/liga-social-card.mjs, which social-post.mjs
+ * The card itself lives in lib/liga-social-card.mjs, which social.mts
  * also uses. It is deliberately built from the same shell as the Open Graph cards: a
  * timeline shows both, and two visual identities from one publication reads as
  * two publications.

@@ -1,81 +1,56 @@
 name: Social posts
 
-# After each production deploy, drafts a post for the latest Liga Portugal
-# forecast as a "social" issue (scripts/social-post.mjs). The owner adding the
-# "approved" label posts it to Bluesky and X and closes the issue. With the
-# SOCIAL_MODE repository variable set to "auto", the draft is posted at once
-# and the issue stays as the record.
+# The social scheduler (scripts/social.mts, rules in src/lib/social): every
+# hour, and after each production deploy, it reads what the site publishes and
+# what the live site serves, drafts the posts that are due as "social" issues,
+# and posts the ones whose time has come to Bluesky and X.
+#
+# When: a Liga Portugal post once a round, after its last game; a preview on
+# the day of a game between two clubs in the same race; a nowcast post when
+# the estimate takes in a new poll. From 09:00 to 22:00 Lisbon, three hours
+# apart, two a day at most, never while "estimador.pt has stopped updating"
+# is open. Each draft waits at least two hours.
+#
+# SOCIAL_MODE (repository variable): veto (the default: a draft goes out at its
+# time unless the approver closes it or adds `hold`), approve (only once the
+# approver adds `approved`), auto (as veto, drafts assigned to nobody), off.
 
 on:
+  schedule:
+    - cron: '17 * * * *'
   workflow_run:
     workflows: ['Azure Static Web Apps CI/CD']
     types: [completed]
     branches: [main]
   issues:
-    types: [labeled]
+    types: [labeled, unlabeled]
   workflow_dispatch:
 
 permissions:
   contents: read
   issues: write
 
-jobs:
-  draft:
-    # One draft at a time; an approval below never waits in this queue, where
-    # GitHub could cancel it in favour of a newer pending run.
-    concurrency:
-      group: social-draft
-      cancel-in-progress: false
-    if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-      || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # The commit that was just deployed, not whatever main is now.
-          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm install -g npm@11
-      - run: npm ci
-      - name: Draft (or, in auto mode, post) the latest forecast
-        run: node scripts/social-post.mjs --draft --out social-out
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          SOCIAL_MODE: ${{ vars.SOCIAL_MODE }}
-          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
-          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: social-card
-          path: social-out/
-          if-no-files-found: ignore
+concurrency:
+  # One run at a time, and none cancelled: a run may be half-way through a post.
+  group: social
+  cancel-in-progress: false
 
-  publish:
-    concurrency:
-      group: social-publish-${{ github.event.issue.number }}
-      cancel-in-progress: false
-    # Only the approver's label posts (the repository variable SOCIAL_APPROVER,
-    # else bernardocaldas): the repository belongs to an organisation, so
-    # github.repository_owner is not a person who could ever add the label.
+jobs:
+  tick:
     if: >-
-      github.event_name == 'issues'
-      && github.event.label.name == 'approved'
-      && contains(github.event.issue.labels.*.name, 'social')
-      && github.event.sender.login == (vars.SOCIAL_APPROVER || 'bernardocaldas')
+      github.event_name == 'schedule'
+      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      || (github.event_name == 'issues'
+          && contains(github.event.issue.labels.*.name, 'social')
+          && (github.event.label.name == 'approved' || github.event.label.name == 'hold')
+          && github.event.sender.login == (vars.SOCIAL_APPROVER || 'bernardocaldas'))
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
+          # main as it is now: the scheduler compares it with what the live site serves.
           ref: main
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -84,14 +59,22 @@ jobs:
           cache: 'npm'
       - run: npm install -g npm@11
       - run: npm ci
-      - name: Post the approved draft
-        run: node scripts/social-post.mjs --publish --issue ${{ github.event.issue.number }}
+      - name: Draft and post what is due
+        run: npx tsx scripts/social.mts --tick --out social-out
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          SOCIAL_MODE: ${{ vars.SOCIAL_MODE }}
+          SOCIAL_APPROVER: ${{ vars.SOCIAL_APPROVER }}
+          SOCIAL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-cards
+          path: social-out/
+          if-no-files-found: ignore
