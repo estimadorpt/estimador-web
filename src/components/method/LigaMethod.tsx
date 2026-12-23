@@ -267,7 +267,8 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
   };
 
   const games = story?.games.reduce((sum, g) => sum + g.weights.length, 0) ?? 0;
-  const pWin = story && match ? (match.home === team ? story.game.shares[0] : match.away === team ? story.game.shares[2] : null) : null;
+  // The published chance, as every other page prints it (the hundred squares are its rounding).
+  const pWin = story && match ? (match.home === team ? match.p_home : match.away === team ? match.p_away : null) : null;
 
   return (
     <>
@@ -295,8 +296,8 @@ export function LigaMethod({ prediction, samples, scorecard, locale }: { predict
               ? 'O ataque de uma equipa mede-se com a defesa da outra, juntando a vantagem de jogar em casa.'
               : 'Each match pits one club’s attack against the other’s defence, with home advantage added in.'}</p>
             <p>{pt
-              ? `${pWin != null ? `${cap(teamWithArticle(team))} vence ${pWin} em cem.` : ''}`
-              : `${pWin != null ? `${teamDisplayName(team)} win ${pWin} out of a hundred.` : ''}`}</p>
+              ? `${pWin != null ? `${cap(teamWithArticle(team))} ganha este jogo ${formatPercent(pWin, locale)} das vezes.` : ''}`
+              : `${pWin != null ? `${teamDisplayName(team)} win this match ${formatPercent(pWin, locale)} of the time.` : ''}`}</p>
           </Beat>
           <Beat id={steps.season} long title={pt ? 'As jornadas que faltam' : 'The remaining fixtures'}>
             <p>{pt

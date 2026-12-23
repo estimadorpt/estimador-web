@@ -125,7 +125,7 @@ export const READOUT: Record<Locale, Record<BeatId, string>> = {
     answer: 'Aqui 3 das 8 pessoas com 65+ vivem sozinhas, contra 2 na freguesia inicial.',
     collective: 'Entram 5 residentes de um lar, na conta do INE.',
     publish: 'Uma linha por pessoa, com a origem de cada campo.',
-    size: 'Abaixo de 500 residentes, a freguesia entra no escalão de maior erro típico.',
+    size: 'Abaixo de 500 habitantes, a freguesia entra no escalão de maior erro típico.',
   },
   en: {
     census: 'Invented parish of 10 homes and 23 residents, each with answers.',

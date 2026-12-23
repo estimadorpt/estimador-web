@@ -609,7 +609,7 @@ export function FigurePublish({ locale, release }: { locale: Locale; release: Po
       </table>
       <p className="mb-0 mt-5 border-l-2 border-ink pl-3 text-[14px] text-ink">
         {pt
-          ? <>Com {people(residents, pt)}, a freguesia de exemplo cai no escalão de <b className="font-semibold">menos de 500 residentes</b>, onde o erro típico é maior.</>
+          ? <>Com {people(residents, pt)}, a freguesia de exemplo cai no escalão de <b className="font-semibold">menos de 500 habitantes</b>, onde o erro típico é maior.</>
           : <>With {residents} residents, the example parish falls in the <b className="font-semibold">under 500 residents</b> bracket, where typical errors are largest.</>}
       </p>
     </Frame>
