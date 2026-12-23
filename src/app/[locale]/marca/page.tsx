@@ -86,10 +86,8 @@ const KIT: ReadonlyArray<readonly [string, string, Copy]> = [
   ['branding/profile-header-1500x600.png', '1500 × 600', ['Cabeçalho para X e Bluesky', 'Header for X and Bluesky']],
   ['branding/linkedin-cover-2256x420.png', '2256 × 420', ['Capa para LinkedIn', 'LinkedIn cover']],
   ['branding/linkedin-post-light.png', '1200 × 1200', ['Publicação quadrada', 'Square post']],
-  ['branding/linkedin-post-dark.png', '1200 × 1200', ['Publicação quadrada sobre tinta', 'Square post on ink']],
   ['branding/post-1600x900-light.png', '1600 × 900', ['Publicação 16:9', '16:9 post']],
   ['branding/story-1080x1920-light.png', '1080 × 1920', ['Story', 'Story']],
-  ['branding/story-1080x1920-dark.png', '1080 × 1920', ['Story sobre tinta', 'Story on ink']],
 ];
 
 /** The share cards this build serves, from the manifest scripts/generate-og-images.mjs writes. */
