@@ -158,7 +158,7 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
       {onDistrictClick && (
         <label className="mb-3 block text-sm font-medium text-ink">
           {pt ? 'Distrito ou região' : 'District or region'}
-          <select className="mt-1 block min-h-11 w-full border border-rule bg-paper p-2" value={selectedDistrict ?? ''}
+          <select className="mt-1 block min-h-11 w-full border border-ink bg-paper p-2" value={selectedDistrict ?? ''}
             onChange={e => choose(e.target.value)}>
             <option value="" disabled>{pt ? 'Escolhe na lista' : 'Choose from the list'}</option>
             {[...regions.keys()].sort((a, b) => a.localeCompare(b, pt ? 'pt' : 'en')).map(name => <option key={name}>{name}</option>)}

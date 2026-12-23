@@ -65,15 +65,14 @@ export function TeamTimeline({ data, teamColor, yAxisLabel, xAxisLabel = "Jornad
         y: { label: yAxisLabel, domain: [0, yMax], grid: true, tickFormat: (d: number) => `${d}%` },
         marks: [
           Plot.ruleY([0], { stroke: BRAND.line }),
-          Plot.lineY(data, { x: "matchday", y: "value", stroke: teamColor, strokeWidth: 2, curve: "monotone-x" }),
-          // A dot per published forecast, not only the last (audit FA2-16).
-          Plot.dot(data, { x: "matchday", y: "value", fill: teamColor, r: 2.5 }),
+          Plot.lineY(data, { x: "matchday", y: "value", stroke: teamColor, strokeWidth: 2 }),
+          // Straight from one published forecast to the next: the corners are the publications.
           Plot.tip(data, Plot.pointerX({
             x: "matchday",
             y: "value",
             title: (d: TimelinePoint) => `${d.label ?? `${xAxisLabel} ${d.matchday}`}\n${formatPercent(d.value / 100, locale)}`,
           })),
-          Plot.dot([last], { x: "matchday", y: "value", fill: teamColor, r: 4 }),
+          Plot.dot([last], { x: "matchday", y: "value", fill: teamColor, r: 4, symbol: "square" }),
           Plot.text([last], {
             x: "matchday",
             y: "value",

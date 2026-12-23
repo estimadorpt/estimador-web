@@ -103,13 +103,13 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
           onPointerMove={drag}
           onClick={tap}
           onKeyDown={onKeyDown}
-          className="mt-3 grid cursor-pointer touch-pan-y select-none grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px] outline-offset-4 [-webkit-tap-highlight-color:transparent] min-[900px]:mt-[18px] min-[900px]:gap-[5px]"
+          className="mt-3 grid cursor-pointer touch-pan-y select-none grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px] outline-offset-4 [-webkit-tap-highlight-color:transparent] min-[900px]:mt-[18px] min-[900px]:gap-[6px]"
         >
           {outcomes.map((row, i) => (
             <i
               key={i}
               aria-hidden="true"
-              className={`block aspect-square rounded-full [forced-color-adjust:none] ${i === chosen ? 'shadow-[0_0_0_2px_var(--color-paper),0_0_0_4px_var(--color-ink)]' : seats ? 'opacity-30' : ''}`}
+              className={`block aspect-square [forced-color-adjust:none] ${i === chosen ? 'shadow-[0_0_0_2px_var(--color-paper),0_0_0_4px_var(--color-ink)]' : seats ? 'opacity-30' : ''}`}
               style={{ background: colourOf(row) }}
             />
           ))}
@@ -194,7 +194,7 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
 function Count({ n, name, colour }: { n: number; name: string; colour: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <i aria-hidden="true" className="inline-block h-[11px] w-[11px] rounded-full [forced-color-adjust:none]" style={{ background: colour }} />
+      <i aria-hidden="true" className="inline-block h-[11px] w-[11px] [forced-color-adjust:none]" style={{ background: colour }} />
       <b className="fig text-[18px]">{n}</b>{name}
     </span>
   );

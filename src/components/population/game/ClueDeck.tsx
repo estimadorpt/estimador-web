@@ -143,13 +143,13 @@ export function ClueDeck({ entry, meta, locale, open, revealed }: ClueDeckProps)
               disabled={!unlocked}
               title={unlocked ? label : t.clueLocked}
               onClick={() => { setSelected(i); setFresh(null); setMoved(true); }}
-              className={choiceClass(active, 'relative min-h-12 min-w-0 flex-1 basis-0 px-1 text-[15px] tabular-nums')}
+              className={choiceClass(active, 'relative min-h-11 min-w-0 flex-1 basis-0 px-1 text-[15px] tabular-nums')}
             >
               {/* The numeral is for the eye; the sr-only line names the clue, so it is not read twice ("1 Pista 1", A11Y3-08). */}
               {active && <ChoiceCheck />}
               {unlocked ? <span aria-hidden="true">{i + 1}</span> : <Lock aria-hidden="true" className="h-4 w-4" />}
               <span className="sr-only">{unlocked ? `${t.clue(i + 1)}: ${label}` : `${t.clue(i + 1)}: ${t.clueLocked}`}</span>
-              {fresh === i && !active && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full bg-ink" />}
+              {fresh === i && !active && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 bg-ink" />}
             </button>
           );
         })}

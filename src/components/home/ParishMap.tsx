@@ -39,10 +39,10 @@ export function ParishMap({ parishes, chosen, label, onChoose }: { parishes: rea
     });
     if (here < 0) return;
     const [x, y] = points.current[here];
-    const disc = (radius: number, colour: string) => { g.beginPath(); g.arc(x, y, radius, 0, 2 * Math.PI); g.fillStyle = colour; g.fill(); };
-    disc(7.25, BRAND.ink);
-    disc(4.75, '#fff');
-    disc(2, BRAND.ink);
+    const square = (side: number, colour: string) => { g.fillStyle = colour; g.fillRect(x - side / 2, y - side / 2, side, side); };
+    square(13, BRAND.ink);
+    square(8.5, '#fff');
+    square(3.5, BRAND.ink);
   }, [parishes]);
 
   useEffect(() => {

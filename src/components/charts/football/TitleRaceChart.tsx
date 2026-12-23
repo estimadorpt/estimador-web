@@ -104,10 +104,9 @@ export function TitleRaceChart({ historical, yAxisLabel = "Champion (%)", caveat
         color: { domain: teams, range: teams.map(t => colours[t]) },
         marks: [
           Plot.ruleY([0], { stroke: BRAND.line }),
-          Plot.lineY(lineData, { x: "matchday", y: "p_champion", stroke: "team", strokeWidth: 2, curve: "monotone-x" }),
-          // A dot per published forecast: the curve between them is drawn,
-          // the dots are the publications (audit FA2-16).
-          Plot.dot(lineData, { x: "matchday", y: "p_champion", fill: "team", r: 2.5 }),
+          Plot.lineY(lineData, { x: "matchday", y: "p_champion", stroke: "team", strokeWidth: 2 }),
+          // Straight from one published forecast to the next: the corners are the publications.
+          Plot.dot(lineData, Plot.selectMaxX({ x: "matchday", y: "p_champion", z: "team", fill: "team", r: 4, symbol: "square" })),
           // Three short lines, so the tip fits a phone's plot (UXM3-01).
           Plot.tip(lineData, Plot.pointer({
             x: "matchday",

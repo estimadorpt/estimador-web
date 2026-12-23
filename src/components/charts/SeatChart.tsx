@@ -73,7 +73,7 @@ export function SeatChart({ data, stats: provided, seatsLabel, tableCaption }: S
         marks: [
           Plot.barX(stats, { x1: "p10", x2: "p90", y: "party", fill: "party", fillOpacity: 0.2, insetTop: 3, insetBottom: 3 }),
           Plot.barX(stats, { x1: "p25", x2: "p75", y: "party", fill: "party", fillOpacity: 0.4, insetTop: 3, insetBottom: 3 }),
-          Plot.dot(stats, { x: "mean", y: "party", fill: "party", r: 4, stroke: FURNITURE.surface, strokeWidth: 2 }),
+          Plot.dot(stats, { x: "mean", y: "party", fill: "party", r: 4, symbol: "square" }),
           Plot.tip(stats, Plot.pointerY({
             x: "mean",
             y: "party",

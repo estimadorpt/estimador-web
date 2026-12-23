@@ -74,7 +74,7 @@ export function HouseEffects({ data, labels }: HouseEffectsProps) {
               </th>
               {parties.map(party => (
                 <th key={party} scope="col" className="px-3 py-3 text-center text-sm font-semibold text-ink w-20">
-                  <span className="mr-1 inline-block size-2 rounded-full" aria-hidden="true" style={{ backgroundColor: partyColors[party as keyof typeof partyColors] }} />
+                  <span className="mr-1 inline-block size-2" aria-hidden="true" style={{ backgroundColor: partyColors[party as keyof typeof partyColors] }} />
                   {party}
                 </th>
               ))}

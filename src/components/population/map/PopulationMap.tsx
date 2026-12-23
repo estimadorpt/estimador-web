@@ -912,27 +912,27 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
             {failed && (
               <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-3 border-t-2 border-ink bg-paper p-3 text-sm text-ink" role="alert">
                 <span>{t.failed}</span>
-                <button type="button" onClick={() => setAttempt(n => n + 1)} className="inline-flex min-h-11 items-center border border-rule bg-paper px-4 font-semibold hover:bg-field">{t.retry}</button>
+                <button type="button" onClick={() => setAttempt(n => n + 1)} className="inline-flex min-h-11 items-center border border-ink bg-paper px-4 font-semibold hover:bg-field">{t.retry}</button>
               </div>
             )}
 
             {/* Locator: where the current view sits in the country */}
             {countryShapes && view.level !== 'country' && !compact && (
-              <button type="button" onClick={() => goTo(COUNTRY)} className="absolute bottom-3 left-3 border border-rule bg-paper p-1.5 hover:border-ink" aria-label="Portugal">
+              <button type="button" onClick={() => goTo(COUNTRY)} className="absolute bottom-3 left-3 border border-ink bg-paper p-1.5 hover:bg-field" aria-label="Portugal">
                 <Locator countryShapes={countryShapes} region={currentRegion} landId={`${uid}-land`} />
               </button>
             )}
 
             {/* Zoom controls */}
-            <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden border border-rule bg-paper" role="group" aria-label={t.controls}>
+            <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden border border-ink bg-paper" role="group" aria-label={t.controls}>
               <button type="button" onClick={() => zoomBy(1.6)} disabled={!canZoomIn} aria-label={t.zoomIn} className="inline-flex h-11 w-11 items-center justify-center text-ink hover:bg-field disabled:opacity-30">
                 <Plus aria-hidden="true" className="h-5 w-5" />
               </button>
-              <button type="button" onClick={zoomOut} disabled={!canZoomOut} aria-label={t.zoomOut} className="inline-flex h-11 w-11 items-center justify-center border-t border-rule text-ink hover:bg-field disabled:opacity-30">
+              <button type="button" onClick={zoomOut} disabled={!canZoomOut} aria-label={t.zoomOut} className="inline-flex h-11 w-11 items-center justify-center border-t border-ink text-ink hover:bg-field disabled:opacity-30">
                 <Minus aria-hidden="true" className="h-5 w-5" />
               </button>
               {manual && (
-                <button type="button" onClick={() => setManual(null)} aria-label={t.reset} className="inline-flex h-11 w-11 items-center justify-center border-t border-rule text-ink hover:bg-field">
+                <button type="button" onClick={() => setManual(null)} aria-label={t.reset} className="inline-flex h-11 w-11 items-center justify-center border-t border-ink text-ink hover:bg-field">
                   <RotateCcw aria-hidden="true" className="h-4 w-4" />
                 </button>
               )}

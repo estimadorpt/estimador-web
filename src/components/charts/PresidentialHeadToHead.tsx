@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ChartTable } from '@/components/viz/ChartTable';
+import { Square } from '@/components/viz/Square';
 import { FURNITURE } from '@/components/viz/theme';
 import { PresidentialHeadToHeadData } from '@/types';
 import { formatElectionDate, formatElectionLongDate, formatElectionProbability, formatElectionShortDate } from '@/lib/election-display';
@@ -112,11 +113,11 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
             </text>
           ))}
           <path d={line} fill="none" stroke={FURNITURE.text} strokeWidth={2.5} />
-          <circle cx={x(maxT)} cy={y(last)} r={5} fill={last >= 0.5 ? color_a : color_b} stroke={FURNITURE.surface} strokeWidth={2} />
+          <Square cx={x(maxT)} cy={y(last)} side={7} fill={last >= 0.5 ? color_a : color_b} />
           {hover != null && (
             <g pointerEvents="none">
               <line x1={tipX} x2={tipX} y1={margin.top} y2={height - margin.bottom} stroke={FURNITURE.text} strokeDasharray="3,3" />
-              <circle cx={tipX} cy={y(filteredProbs[hover])} r={4} fill={FURNITURE.text} />
+              <Square cx={tipX} cy={y(filteredProbs[hover])} side={7} fill={FURNITURE.text} />
             </g>
           )}
         </svg>

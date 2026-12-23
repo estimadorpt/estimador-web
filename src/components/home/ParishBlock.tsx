@@ -85,7 +85,7 @@ export function ParishBlock({ locale, initial, districts, parishCount }: { local
         <h2 id="home-parish" className="text-balance text-[23px] leading-[1.12] min-[900px]:text-[25px]">{name}</h2>
         <p className="mt-1 text-[14px] leading-[18px] text-graphite">{pt ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}, Censos 2021` : `${phrase}, 2021 Census`}</p>
       </div>
-      <ParishSearch locale={locale} label={pt ? 'Procura a tua freguesia' : 'Find your parish'} onChoose={choose} className="mt-3" inputClassName="!border-ink" />
+      <ParishSearch locale={locale} label={pt ? 'Procura a tua freguesia' : 'Find your parish'} onChoose={choose} className="mt-3" />
       <div className="mt-3 grid grid-cols-[132px_minmax(0,1fr)] gap-3.5 min-[1200px]:grid-cols-[150px_minmax(0,1fr)]">
         <div className="relative min-h-[232px]">
           <ParishMap

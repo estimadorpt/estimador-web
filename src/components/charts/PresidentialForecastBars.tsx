@@ -3,6 +3,7 @@
 import React from 'react';
 import { useLocale } from 'next-intl';
 import { PresidentialForecastData } from '@/types';
+import { IntervalBand } from '@/components/instrument';
 import { formatElectionPercent } from '@/lib/election-display';
 
 interface PresidentialForecastBarsProps {
@@ -45,17 +46,13 @@ export function PresidentialForecastBars({
   return (
     <div className="space-y-4">
       {candidates.map((candidate) => {
-        const meanPos = (candidate.mean / scaleMax) * 100;
-        const ciLowerPos = (candidate.ci_lower / scaleMax) * 100;
-        const ciUpperPos = (candidate.ci_upper / scaleMax) * 100;
-
         return (
           <div key={candidate.name}>
             {/* Candidate name and value */}
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2">
                 <div
-                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  className="w-2.5 h-2.5 flex-shrink-0"
                   style={{ backgroundColor: candidate.color }}
                 />
                 <span className="text-sm font-medium text-ink">
@@ -70,50 +67,20 @@ export function PresidentialForecastBars({
               </div>
             </div>
 
-            {/* Clean lollipop chart - error bar with dot at mean */}
-            <div className="relative h-5 flex items-center">
-              {/* Background track */}
-              <div className="absolute inset-x-0 top-1/2 h-px bg-line" />
-
-              {/* Error bar - horizontal line spanning CI */}
-              {showUncertainty && (
-                <div
-                  className="absolute h-1"
-                  style={{
-                    left: `${ciLowerPos}%`,
-                    width: `${ciUpperPos - ciLowerPos}%`,
-                    backgroundColor: candidate.color,
-                    opacity: 0.4,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                  }}
-                />
-              )}
-
-              {/* Mean marker - larger dot */}
-              <div
-                className="absolute w-2.5 h-2.5 rounded-full"
-                style={{
-                  left: `${meanPos}%`,
-                  backgroundColor: candidate.color,
-                  top: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  border: '1px solid #ffffff',
-                }}
+            {showUncertainty && (
+              <IntervalBand
+                lo={candidate.ci_lower}
+                md={candidate.mean}
+                hi={candidate.ci_upper}
+                min={0}
+                max={scaleMax}
+                reference={scaleMax >= 0.5 ? 0.5 : null}
               />
-
-              {/* 50% threshold marker */}
-              {(0.5 / scaleMax) <= 1 && (
-                <div
-                  className="absolute h-full w-px bg-ink-muted opacity-50"
-                  style={{ left: `${(0.5 / scaleMax) * 100}%` }}
-                />
-              )}
-            </div>
+            )}
 
             {/* CI text below bar */}
             {showUncertainty && (
-              <div className="text-[11px] text-graphite mt-1 tabular-nums">
+              <div className="text-xs text-graphite mt-1 tabular-nums">
                 {translations.confidenceInterval}, {formatPercent(candidate.ci_lower)}–{formatPercent(candidate.ci_upper)}
               </div>
             )}

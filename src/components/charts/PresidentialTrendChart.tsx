@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ChartTable } from '@/components/viz/ChartTable';
+import { Square } from '@/components/viz/Square';
 import { FURNITURE } from '@/components/viz/theme';
 import { PresidentialPollsData } from '@/types';
 import { credibleIntervalLabel, formatElectionDate, formatElectionLongDate, formatElectionNumber, formatElectionPercent, formatElectionShortDate, pollsterDisplayName } from '@/lib/election-display';
@@ -195,7 +196,7 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
           {bothBands && <path d={areaPath(points(c.ci_95), points(c.ci_05))} fill={c.color} opacity=".12" />}
           <path d={areaPath(points(c.ci_75), points(c.ci_25))} fill={c.color} opacity={bothBands ? '.28' : '.16'} />
         </g>)}
-        {showPolls && candidates.map(([name, c]) => visiblePolls.filter(poll => typeof poll[name] === 'number').map((poll, index) => <circle key={`${name}-${poll.date}-${index}`} cx={x(new Date(`${poll.date}T12:00:00Z`))} cy={y(poll[name] as number)} r={phone ? 2.5 : 3} fill={c.color} opacity=".6"><title>{`${name}, ${pollsterDisplayName(poll.pollster)}, ${fmt(poll[name] as number)}, ${formatElectionShortDate(poll.date, locale)}`}</title></circle>))}
+        {showPolls && candidates.map(([name, c]) => visiblePolls.filter(poll => typeof poll[name] === 'number').map((poll, index) => <g key={`${name}-${poll.date}-${index}`}><Square cx={x(new Date(`${poll.date}T12:00:00Z`))} cy={y(poll[name] as number)} side={phone ? 4.4 : 5.2} fill={c.color} opacity=".6" /><title>{`${name}, ${pollsterDisplayName(poll.pollster)}, ${fmt(poll[name] as number)}, ${formatElectionShortDate(poll.date, locale)}`}</title></g>))}
         {candidates.map(([name, c]) => <path key={`line-${name}`} d={linePath(points(c.mean.slice(0, dates.length)))} fill="none" stroke={c.color} strokeWidth={phone ? 2 : 2.5} strokeLinecap="round"><title>{name}</title></path>)}
         {labels.map((label, i) => {
           const top = labelCentres[i] - label.height / 2;
@@ -207,7 +208,7 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
             </text>
           </g>;
         })}
-        {tipIndex != null && <g pointerEvents="none"><line x1={tipX} x2={tipX} y1={margin.top} y2={height - margin.bottom} stroke={FURNITURE.text} strokeDasharray="3,3" />{candidates.map(([name, c]) => <circle key={`tip-${name}`} cx={tipX} cy={y(c.mean[tipIndex])} r="4" fill={c.color} stroke={FURNITURE.surface} strokeWidth="1.5" />)}</g>}
+        {tipIndex != null && <g pointerEvents="none"><line x1={tipX} x2={tipX} y1={margin.top} y2={height - margin.bottom} stroke={FURNITURE.text} strokeDasharray="3,3" />{candidates.map(([name, c]) => <Square key={`tip-${name}`} cx={tipX} cy={y(c.mean[tipIndex])} side={7} fill={c.color} />)}</g>}
       </svg>
       {tipIndex != null && (
         <div aria-hidden="true" className="pointer-events-none absolute top-2 z-10 max-w-[17rem] border border-rule bg-paper px-3 py-2 text-xs text-ink"

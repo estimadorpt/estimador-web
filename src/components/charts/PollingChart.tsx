@@ -170,11 +170,11 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
         Plot.gridY({ stroke: FURNITURE.grid, strokeWidth: 1 }),
         Plot.gridX({ stroke: FURNITURE.grid, strokeWidth: 1 }),
         // The 94% HDI band of each drawn party, a light wash under its line.
-        Plot.areaY(withBand, { x: "date", y1: "low", y2: "high", fill: "party", fillOpacity: 0.16, curve: "catmull-rom" }),
+        Plot.areaY(withBand, { x: "date", y1: "low", y2: "high", fill: "party", fillOpacity: 0.16 }),
         // Each poll, small and light under the lines: the average is read against them.
-        Plot.dot(pollDots, { x: "date", y: "share", fill: "party", r: mobile ? 1.8 : 2.4, fillOpacity: 0.45 }),
-        Plot.line(drawn, { x: "date", y: "mean", stroke: "party", strokeWidth: mobile ? 2 : 2.5, curve: "catmull-rom" }),
-        Plot.dot(latest, { x: "date", y: "mean", fill: "party", r: mobile ? 3 : 4, stroke: FURNITURE.surface, strokeWidth: mobile ? 1.5 : 2 }),
+        Plot.dot(pollDots, { x: "date", y: "share", fill: "party", r: mobile ? 1.8 : 2.4, fillOpacity: 0.45, symbol: "square" }),
+        Plot.line(drawn, { x: "date", y: "mean", stroke: "party", strokeWidth: 2 }),
+        Plot.dot(latest, { x: "date", y: "mean", fill: "party", r: mobile ? 3 : 4, symbol: "square" }),
         // On a phone the tip is three short lines (party and value, band,
         // date): one long line ran up to 110px past the card's edge (UXM3-02).
         // No wider than half the plot, it always fits on one side of a point.

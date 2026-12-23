@@ -643,7 +643,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               <Specimen name={pt ? 'Campo de procura' : 'Search field'} code="input, 48px, label" note={pt ? 'Etiqueta visível por cima, caixa quadrada com filete, 48 px de altura e corpo de 16 px no telemóvel.' : 'Visible label above, square ruled input, 48px tall and 16px text on phones.'}>
                 <label className="block max-w-[420px]">
                   <span className="mb-1.5 block text-[13px] font-semibold">{pt ? 'Procura a tua freguesia' : 'Find your parish'}</span>
-                  <input type="search" placeholder={pt ? 'Freguesia ou concelho' : 'Parish or municipality'} className="h-12 w-full border border-rule bg-paper px-3 text-[16px] placeholder:text-graphite sm:text-[15px]" />
+                  <input type="search" placeholder={pt ? 'Freguesia ou concelho' : 'Parish or municipality'} className="h-11 w-full border border-ink bg-paper px-3 text-[16px] placeholder:text-graphite sm:text-[15px]" />
                 </label>
               </Specimen>
             </div>

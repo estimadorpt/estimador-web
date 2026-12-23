@@ -85,11 +85,11 @@ export function GuessFirstCard(props: ResponseCardProps & { where: string; initi
           aria-valuetext={touched ? t.valueText(value, unit) : t.noGuessYet}
           aria-describedby={`${id}-hint`}
           onChange={event => { setGuess(clampGuess(Number(event.target.value))); setTouched(true); }}
-          className="guess-range h-11 w-full min-w-0 flex-none cursor-pointer accent-[var(--color-ink)] sm:flex-1"
+          className="square-range w-full min-w-0 flex-none sm:flex-1"
         />
-        {/* The reader's number, not a published one: labelled, in a dashed (hollow) field, and empty until they move the slider. */}
-        <div className="w-24 shrink-0 self-start border border-dashed border-ink px-2 py-1 text-right sm:self-auto" aria-hidden="true">
-          <p className="text-[11px] text-graphite">{t.yours}</p>
+        {/* The reader's number, not a published one: labelled, in a hollow field, and empty until they move the slider. */}
+        <div className="w-24 shrink-0 self-start border border-ink px-2 py-1 text-right sm:self-auto" aria-hidden="true">
+          <p className="text-[12px] text-graphite">{t.yours}</p>
           <output htmlFor={`${id}-guess`} className={`fig block text-2xl ${touched ? 'text-ink' : 'text-graphite'}`}>
             {touched ? formatGuess(guess) : '—'}
           </output>

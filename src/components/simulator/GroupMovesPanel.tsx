@@ -182,7 +182,7 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
                     onChange={e => set({ share: Number(e.target.value) })}
                     aria-label={pt ? 'Que parte muda' : 'What share changes'}
                     aria-valuetext={`${num(m.share)}%`}
-                    className={styles.range}
+                    className="square-range"
                   />
                 </div>
                 <span className="text-right text-[18px] font-bold tabular-nums text-ink" aria-hidden="true">{num(m.share)}%</span>

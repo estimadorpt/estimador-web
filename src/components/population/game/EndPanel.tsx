@@ -16,7 +16,7 @@ import { ofMunicipality } from '../parish/place-words';
 import { GAME_COPY } from './copy';
 import { Locator } from './Locator';
 
-const SECONDARY = 'inline-flex min-h-12 items-center justify-center gap-2 border border-rule bg-paper px-5 text-[15px] font-semibold leading-none text-ink transition-colors duration-150 hover:bg-field';
+const SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-2 border border-ink bg-paper px-4 text-[14px] font-semibold leading-none text-ink transition-colors duration-150 hover:bg-field';
 
 /**
  * The end of a game: the parish named, then straight away the share button and

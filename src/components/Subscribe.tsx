@@ -69,7 +69,7 @@ export async function Subscribe({ variant = 'page', locale }: SubscribeProps) {
               required
               autoComplete="email"
               placeholder={t('placeholder')}
-              className="min-h-12 min-w-0 flex-1 border border-rule bg-paper px-4 text-ink placeholder:text-graphite"
+              className="min-h-11 min-w-0 flex-1 border border-ink bg-paper px-4 text-ink placeholder:text-graphite"
             />
             <Action type="submit">{t('cta')}</Action>
           </form>

@@ -23,7 +23,7 @@ function DotRow({ values, min, max }: { values: Array<{ party: string; value: nu
   return (
     <span className="relative block h-8" aria-hidden="true">
       <span className="absolute inset-x-0 top-1/2 border-t border-rule" />
-      {values.map((v, i) => <i key={v.party} className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full outline outline-1 outline-paper" style={{ left: onScale(v.value, min, max), top: `${50 + (i - (values.length - 1) / 2) * 26}%`, background: colour(v.party) }} />)}
+      {values.map((v, i) => <i key={v.party} className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 outline outline-1 outline-paper" style={{ left: onScale(v.value, min, max), top: `${50 + (i - (values.length - 1) / 2) * 26}%`, background: colour(v.party) }} />)}
     </span>
   );
 }
@@ -114,7 +114,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
     : { polls: 'polls', lean: 'lean', line: 'week-by-week', error: 'shared-error', seats: 'seats', count: 'parliaments' };
   const key = (
     <p className="mb-2 flex flex-wrap gap-x-4 text-[13px] text-ink">
-      {parties.map(p => <span key={p} className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: colour(p) }} />{partyName(p)}</span>)}
+      {parties.map(p => <span key={p} className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5" style={{ background: colour(p) }} />{partyName(p)}</span>)}
     </p>
   );
 
@@ -307,7 +307,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
                   <polygon points={[...path(line.high), ...path(line.low).reverse()].join(' ')} fill="var(--color-signal)" />
                   <polyline points={path(line.mean).join(' ')} fill="none" stroke="#111" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
                 </svg>
-                {dots.map((d, i) => <i key={i} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink bg-paper" style={{ left: `${X(d.t)}%`, top: `${Y(d.v)}%` }} />)}
+                {dots.map((d, i) => <i key={i} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 border border-ink bg-paper" style={{ left: `${X(d.t)}%`, top: `${Y(d.v)}%` }} />)}
               </div>
               <p className="ml-8 mt-2 flex justify-between text-[12.5px] text-graphite"><span>{formatElectionShortDate(trend.dates[0], locale)}</span><span>{formatElectionShortDate(trend.dates[end], locale)}</span></p>
               <ChartTable

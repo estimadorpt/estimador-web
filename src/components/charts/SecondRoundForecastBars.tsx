@@ -3,6 +3,7 @@
 import React from 'react';
 import { useLocale } from 'next-intl';
 import { SecondRoundForecastData } from '@/types';
+import { IntervalBand } from '@/components/instrument';
 import { formatElectionPercent } from '@/lib/election-display';
 import { BLANK_NULL } from '@/lib/election-aggregates';
 
@@ -47,52 +48,25 @@ export function SecondRoundForecastBars({
   return (
     <div className="space-y-4">
       {candidates.map((candidate, index) => {
-        const meanPos = (candidate.mean / scaleMax) * 100;
-        const ciLowerPos = (candidate.ci_lower / scaleMax) * 100;
-        const ciUpperPos = (candidate.ci_upper / scaleMax) * 100;
-
         return (
           <div key={candidate.name}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: candidate.color }} />
+                <div className="w-2.5 h-2.5 flex-shrink-0" style={{ backgroundColor: candidate.color }} />
                 <span className="text-sm font-medium text-ink">{candidate.label}</span>
                 {index === 0 && !candidate.isBlankNull && (
-                  <span className="text-[11px] text-graphite">{translations.leading}</span>
+                  <span className="text-xs text-graphite">{translations.leading}</span>
                 )}
               </div>
               <span className="text-sm font-semibold text-ink tabular-nums">{formatPercent(candidate.mean)}</span>
             </div>
 
-            <div className="relative h-5 flex items-center" aria-hidden="true">
-              <div className="absolute inset-x-0 top-1/2 h-px bg-line" />
-              {showUncertainty && (
-                <div
-                  className="absolute h-1"
-                  style={{
-                    left: `${ciLowerPos}%`,
-                    width: `${ciUpperPos - ciLowerPos}%`,
-                    backgroundColor: candidate.color,
-                    opacity: 0.4,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                  }}
-                />
-              )}
-              <div
-                className="absolute w-3.5 h-3.5 rounded-full"
-                style={{
-                  left: `${meanPos}%`,
-                  backgroundColor: candidate.color,
-                  top: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  border: '2px solid #ffffff',
-                }}
-              />
-            </div>
+            {showUncertainty && (
+              <IntervalBand lo={candidate.ci_lower} md={candidate.mean} hi={candidate.ci_upper} min={0} max={scaleMax} />
+            )}
 
             {showUncertainty && (
-              <div className="text-[11px] text-graphite mt-1 tabular-nums">
+              <div className="text-xs text-graphite mt-1 tabular-nums">
                 {translations.confidenceInterval}: {formatPercent(candidate.ci_lower)}–{formatPercent(candidate.ci_upper)}
               </div>
             )}

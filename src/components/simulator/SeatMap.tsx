@@ -5,10 +5,11 @@ import { BRAND, FONT_STACK } from '@/lib/brand';
 import { formatElectionNumber, formatElectionPercent } from '@/lib/election-display';
 import { formatSignedNumber } from '@/lib/typography';
 import { Disclosure } from '@/components/viz/Disclosure';
+import { Square } from '@/components/viz/Square';
 import type { CircleResult, ScenarioResult } from '@/lib/simulator/engine';
 import { circleLabel, circleName } from '@/lib/simulator/circle-names';
 import {
-  DOT_R, LABEL_SIZE, SEAT_MAP, SEAT_MAP_CIRCLES, SEAT_MAP_COAST, SEAT_MAP_EMIGRATION, circleBox, circleChanges, circleSeats,
+  LABEL_SIZE, SEAT_MAP, SEAT_MAP_CIRCLES, SEAT_MAP_COAST, SEAT_MAP_EMIGRATION, circleBox, circleChanges, circleSeats,
   nearestSeat,
 } from '@/lib/simulator/seat-map';
 import { listColor, listName, type Locale } from './copy';
@@ -17,17 +18,19 @@ import { useSettled } from './use-settled';
 
 /** How far (in the drawing's units) a tap off every district may land from a seat and still choose its circle. */
 const TAP_REACH = 12;
-/** A seat that changed hands: a smaller dot inside an ink ring, with paper between them, so the ring reads on dark lists too; the ring reaches 3.9 units out, and seats are at least 7.8 apart (seat-map.test.ts). */
-const GAINED_R = 2;
-const RING_R = 3.25;
-const RING_W = 1.3;
+/** A seat that changed hands: a smaller square inside an ink outline, with paper between them, so the outline reads on dark lists too (seats are at least 7.8 apart: seat-map.test.ts). */
+const GAINED = 3.2;
+const RING = 5.6;
+const RING_W = 1.2;
+/** A seat's side: with seats at least 7.8 apart, two upright squares of this side never touch. */
+const SEAT = 5.4;
 /** The islands (an inset at lower left) and the emigration circles (a row at the foot): a box takes their taps. */
 const INSETS = new Set(['Açores', 'Madeira', 'Europa', 'Fora da Europa']);
 
 /**
  * The seat map: mainland Portugal's districts grown towards their seats, the islands in the sea
  * at lower left and the emigration circles in a row at the foot (`src/lib/simulator/seat-map.ts`).
- * Each dot is a seat, coloured by the list that holds it under the scenario; the lists fill a
+ * Each square is a seat, coloured by the list that holds it under the scenario; the lists fill a
  * circle like a tally, in rows, the largest first, so where a seat sits says nothing about where
  * its votes were. A seat that changed hands against 2025 has an ink ring, and the circle's name
  * turns from graphite to ink; only the chosen circle's name is bold. A tap or click on a district
@@ -106,11 +109,11 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
           const [x, y] = c.at.dots[i] ?? [0, 0];
           return s.gained ? (
             <g key={`${c.name}-${i}`}>
-              <circle cx={x} cy={y} r={RING_R} fill="none" stroke={BRAND.ink} strokeWidth={RING_W} />
-              <circle className={styles.dot} cx={x} cy={y} r={GAINED_R} fill={listColor(s.list)} />
+              <Square cx={x} cy={y} side={RING} fill="none" stroke={BRAND.ink} strokeWidth={RING_W} />
+              <Square className={styles.dot} cx={x} cy={y} side={GAINED} fill={listColor(s.list)} />
             </g>
           ) : (
-            <circle key={`${c.name}-${i}`} className={styles.dot} cx={x} cy={y} r={DOT_R} fill={listColor(s.list)} />
+            <Square key={`${c.name}-${i}`} className={styles.dot} cx={x} cy={y} side={SEAT} fill={listColor(s.list)} />
           );
         }))}
         <text x={SEAT_MAP_EMIGRATION.x} y={SEAT_MAP_EMIGRATION.y} fontFamily={FONT_STACK} fontSize={LABEL_SIZE} fill={BRAND.muted}>
@@ -145,8 +148,8 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
 export function RingKey() {
   return (
     <svg width={12} height={12} viewBox="0 0 12 12" className={`inline-block shrink-0 align-[-1px] ${styles.inkMarks}`} aria-hidden="true" focusable="false">
-      <circle cx={6} cy={6} r={5} fill="none" stroke={BRAND.ink} strokeWidth={1.4} />
-      <circle cx={6} cy={6} r={3.1} fill={BRAND.muted} />
+      <Square cx={6} cy={6} side={9.6} fill="none" stroke={BRAND.ink} strokeWidth={1.4} />
+      <Square cx={6} cy={6} side={5.4} fill={BRAND.muted} />
     </svg>
   );
 }

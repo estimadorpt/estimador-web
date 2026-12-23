@@ -55,7 +55,7 @@ export function LigaBlock({ locale, liga }: { locale: string; liga: HomeLiga }) 
           id="home-club"
           value={slug}
           onChange={event => { setSlug(event.target.value); writeStoredClub(event.target.value || null); }}
-          className="h-11 w-full border border-ink bg-paper px-2.5 text-[16px] text-ink min-[900px]:h-12 min-[900px]:text-[15px]"
+          className="h-11 w-full border border-ink bg-paper px-2.5 text-[16px] text-ink min-[900px]:text-[15px]"
         >
           <option value="">{pt ? 'O teu clube' : 'Your club'}</option>
           {liga.clubs.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}

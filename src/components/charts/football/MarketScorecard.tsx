@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChartTable } from "@/components/viz/ChartTable";
 import { DataCard } from "@/components/viz/DataCard";
+import { Square } from "@/components/viz/Square";
 import { teamDisplayName } from "@/lib/config/football";
 import { formatInteger, formatLongDate, formatPercent } from "@/lib/football-format";
 import { SERIES } from "@/components/viz/theme";
@@ -265,15 +266,15 @@ function CheckpointChart({
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mb-2 text-xs text-stone-600">
         <span className="inline-flex items-center gap-1.5">
           <svg width="22" height="10" aria-hidden="true">
-            <line x1="0" y1="5" x2="22" y2="5" stroke={MODEL_COLOR} strokeWidth="2.5" />
-            <circle cx="11" cy="5" r="4" fill={MODEL_COLOR} stroke={SURFACE} strokeWidth="2" />
+            <line x1="0" y1="5" x2="22" y2="5" stroke={MODEL_COLOR} strokeWidth="2" />
+            <Square cx={11} cy={5} side={7} fill={MODEL_COLOR} />
           </svg>
           {pt ? "Modelo" : "Model"}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <svg width="22" height="10" aria-hidden="true">
             <line x1="0" y1="5" x2="22" y2="5" stroke={MARKET_COLOR} strokeWidth="2" />
-            <rect x="7" y="1" width="8" height="8" fill={SURFACE} stroke={MARKET_COLOR} strokeWidth="2" />
+            <Square cx={11} cy={5} side={7} fill={MARKET_COLOR} />
           </svg>
           {pt ? "Mercado (linha de fecho)" : "Market (closing line)"}
         </span>
@@ -346,30 +347,13 @@ function CheckpointChart({
 
         {/* series */}
         <path d={line((c) => c.market_rps)} fill="none" stroke={MARKET_COLOR} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={line((c) => c.model_rps)} fill="none" stroke={MODEL_COLOR} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line((c) => c.model_rps)} fill="none" stroke={MODEL_COLOR} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
 
         {cps.map((c, i) => (
-          <rect
-            key={`mk-${c.checkpoint}`}
-            x={xs[i] - 4}
-            y={y(c.market_rps) - 4}
-            width="8"
-            height="8"
-            fill={SURFACE}
-            stroke={MARKET_COLOR}
-            strokeWidth="2"
-          />
+          <Square key={`mk-${c.checkpoint}`} cx={xs[i]} cy={y(c.market_rps)} side={7} fill={MARKET_COLOR} />
         ))}
         {cps.map((c, i) => (
-          <circle
-            key={`md-${c.checkpoint}`}
-            cx={xs[i]}
-            cy={y(c.model_rps)}
-            r="4"
-            fill={MODEL_COLOR}
-            stroke={SURFACE}
-            strokeWidth="2"
-          />
+          <Square key={`md-${c.checkpoint}`} cx={xs[i]} cy={y(c.model_rps)} side={7} fill={MODEL_COLOR} />
         ))}
 
         {/* The legend above names the two series; inline labels used to
@@ -635,7 +619,7 @@ function PhaseTile({
     <div className="border-t border-ink pt-3">
       <div className="flex items-baseline gap-2">
         <span
-          className="inline-block w-2 h-2 rounded-full flex-shrink-0"
+          className="inline-block w-2 h-2 flex-shrink-0"
           style={{ backgroundColor: color }}
           aria-hidden="true"
         />
@@ -718,7 +702,7 @@ function Disagreements({ data, pt, locale }: { data: MarketScorecardData; pt: bo
             <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
               <div className="flex items-center gap-1.5">
                 <span
-                  className="inline-block w-2 h-2 rounded-full flex-shrink-0"
+                  className="inline-block w-2 h-2 flex-shrink-0"
                   style={{ backgroundColor: MODEL_COLOR }}
                   aria-hidden="true"
                 />

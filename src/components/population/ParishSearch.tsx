@@ -275,7 +275,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
                 setOpen(false);
               }
             }}
-            className={`parish-search h-12 w-full border border-rule bg-paper pl-10 pr-11 text-base text-ink placeholder:text-graphite sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${inputClassName}`}
+            className={`parish-search h-11 w-full border border-ink bg-paper pl-10 pr-11 text-base text-ink placeholder:text-graphite sm:text-[15px] [&::-webkit-search-cancel-button]:appearance-none ${inputClassName}`}
           />
           {query && !disabled && (
             <button
@@ -368,7 +368,7 @@ export function ParishSearch({ locale, label, placeholder, withLocation, disable
             // While it locates the button stays focusable (aria-disabled, not disabled), so focus does not fall to the page (A11Y3-01).
             disabled={disabled}
             aria-disabled={locating === 'busy' || undefined}
-            className="inline-flex min-h-12 items-center gap-2 border border-rule bg-paper px-4 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-field disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 border border-ink bg-paper px-4 text-[14px] font-semibold text-ink transition-colors duration-150 hover:bg-field disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50"
           >
             <LocateFixed aria-hidden="true" className="h-4 w-4" />
             {locating === 'busy' ? t.locating : t.locate}

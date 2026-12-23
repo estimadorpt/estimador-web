@@ -50,7 +50,7 @@ export function ArchivePicker({ epoch, today, current, store, locale, onPlay }: 
               value={current < today ? current : -1}
               aria-describedby={`${id}-hint`}
               onChange={event => { const day = Number(event.target.value); if (day >= 0) onPlay(day); }}
-              className="h-12 w-full border border-rule bg-paper px-3 text-[16px] text-ink sm:text-[15px]"
+              className="h-11 w-full border border-ink bg-paper px-3 text-[16px] text-ink sm:text-[15px]"
             >
               <option value={-1} disabled>{t.archivePlaceholder}</option>
               {earlier.map(day => (

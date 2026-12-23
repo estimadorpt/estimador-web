@@ -197,7 +197,7 @@ const GRID = { full: 'max-w-[220px] gap-[5px]', compact: 'max-w-[170px] gap-1' }
 function DotCell({ fill, guessed, slot = false }: { fill?: string; guessed: boolean; slot?: boolean }) {
   return (
     <span className="relative block aspect-square w-full">
-      {fill && <span className="absolute inset-px rounded-full" style={{ backgroundColor: fill }} />}
+      {fill && <span className="absolute inset-0" style={{ backgroundColor: fill }} />}
       {guessed
         ? <span className="absolute -inset-[2px] border-[1.5px] border-ink" />
         : slot && <span className="absolute inset-0 border border-grid" />}
@@ -265,7 +265,7 @@ export function HundredPeople({ cells, locale, unit = 'people', guess, ink = fal
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-graphite">
         {published.map((cell, i) => (
           <li key={cell.values.join('|')} className="flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colour(i) }} aria-hidden="true" />
+            <span className="inline-block h-2.5 w-2.5" style={{ backgroundColor: colour(i) }} aria-hidden="true" />
             {cell.labels.at(-1)} <strong className="tabular-nums text-ink">{cell.display}</strong>
           </li>
         ))}

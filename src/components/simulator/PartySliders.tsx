@@ -62,7 +62,7 @@ export function PartySliders({ lists, others, shares, base, seats, seatsBase, on
                   value={value * 100}
                   onChange={e => onChange(list, Number(e.target.value) / 100)}
                   aria-valuetext={pct(value)}
-                  className={styles.range}
+                  className="square-range"
                 />
                 <span aria-hidden="true" className={styles.marker} style={{ ['--at' as string]: Math.min(1, (base[list] ?? 0) / max) }} />
               </div>

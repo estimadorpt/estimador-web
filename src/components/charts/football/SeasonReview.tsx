@@ -8,8 +8,13 @@ import {
   teamLogoSrc,
 } from "@/lib/config/football";
 import { ChartTable } from "@/components/viz/ChartTable";
+import { Square } from "@/components/viz/Square";
 import { formatPercent } from "@/lib/football-format";
+import { mix } from "@/lib/scroll-scenes";
 import { BRAND } from "@/lib/brand";
+
+/** A forecast rebuilt after the fact: the same square, pale (a hollow one is a reader's guess). */
+const pale = (colour: string) => mix(colour, BRAND.paper, 0.6);
 
 /* ------------------------------------------------------------------ types */
 
@@ -418,9 +423,9 @@ export function TitleRaceEvolution({
               <path d={lineFor(s.values)} fill="none" stroke={color} strokeWidth="2" />
               {s.values.map((v, i) =>
                 v === null ? null : rebuilt.has(mds[i]) ? (
-                  <circle key={i} cx={x(mds[i])} cy={y(v)} r="3" fill={BRAND.paper} stroke={color} strokeWidth="1.5" />
+                  <Square key={i} cx={x(mds[i])} cy={y(v)} side={5.5} fill={pale(color)} />
                 ) : (
-                  <circle key={i} cx={x(mds[i])} cy={y(v)} r="3" fill={color} />
+                  <Square key={i} cx={x(mds[i])} cy={y(v)} side={5.5} fill={color} />
                 )
               )}
               {!narrow && lastVal !== null && lastVal !== undefined && endY.has(s.team) && (
@@ -541,11 +546,11 @@ export function TitleRaceEvolution({
       {rebuilt.size > 0 && (
         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[11px] text-stone-600">
           <span className="inline-flex items-center gap-1.5">
-            <svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill={BRAND.muted} /></svg>
+            <svg width="10" height="10" aria-hidden="true"><Square cx={5} cy={5} side={7} fill={BRAND.muted} /></svg>
             {pt ? "Publicada na altura" : "Published at the time"}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill={BRAND.paper} stroke={BRAND.muted} strokeWidth="1.5" /></svg>
+            <svg width="10" height="10" aria-hidden="true"><Square cx={5} cy={5} side={7} fill={pale(BRAND.muted)} /></svg>
             {pt ? "Reconstituída depois" : "Reconstructed afterwards"}
           </span>
         </div>

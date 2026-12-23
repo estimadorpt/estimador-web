@@ -55,7 +55,7 @@ export function PresidentialRunoffPairs({
                 <div className="flex items-center gap-1">
                   <span
                     aria-hidden="true"
-                    className="w-2 h-2 rounded-full flex-shrink-0"
+                    className="w-2 h-2 flex-shrink-0"
                     style={{ backgroundColor: pair.color_a }}
                   />
                   <span className="font-medium text-ink">{pair.candidate_a}</span>
@@ -64,7 +64,7 @@ export function PresidentialRunoffPairs({
                 <div className="flex items-center gap-1">
                   <span
                     aria-hidden="true"
-                    className="w-2 h-2 rounded-full flex-shrink-0"
+                    className="w-2 h-2 flex-shrink-0"
                     style={{ backgroundColor: pair.color_b }}
                   />
                   <span className="font-medium text-ink">{pair.candidate_b}</span>

@@ -89,7 +89,7 @@ export function CoalitionDotPlot({
       const tallest = Math.max(1, ...samples.map(values => Math.max(0, ...Array.from(values.reduce((m, v) => m.set(v, (m.get(v) ?? 0) + 1), new Map<number, number>()).values()))));
       const perRow = dotsPerRowToFit(tallest, unitPx, facetHeight - 6);
       const pitch = unitPx / perRow;
-      const r = Math.max(0.8, Math.min(phone ? 2.2 : 2.4, pitch * 0.42));
+      const r = Math.max(0.8, Math.min(phone ? 2.2 : 2.4, pitch * 0.44));
       const points = simulations.blocs.flatMap((b, k) => stackDots(samples[k], perRow).dots.map(dot => ({
         bloc: labels[b.key] ?? b.key,
         seats: dot.value,
@@ -119,6 +119,7 @@ export function CoalitionDotPlot({
             fy: "bloc",
             fill: "bloc",
             r,
+            symbol: "square",
             title: (d: { bloc: string; seats: number }) => `${d.bloc}: ${d.seats} ${pt ? "mandatos" : "seats"}`,
             tip: true,
           }),

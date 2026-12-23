@@ -181,7 +181,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 <ul className="mt-4 space-y-2.5">
                   {RELEASE_GATES.map(gate => (
                     <li key={gate.en} className="flex gap-2.5 text-[15px] leading-relaxed text-ink">
-                      <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
+                      <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-ink" />
                       <span>{gate[locale]}</span>
                     </li>
                   ))}

@@ -297,7 +297,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           type="button"
           onClick={resetAll}
           aria-disabled={!hasSelections || undefined}
-          className="mt-2 inline-flex min-h-12 items-center gap-1.5 text-[15px] font-semibold text-ink underline-offset-4 hover:underline aria-disabled:cursor-not-allowed aria-disabled:text-graphite aria-disabled:hover:no-underline"
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink underline underline-offset-4 aria-disabled:cursor-not-allowed aria-disabled:text-graphite aria-disabled:hover:no-underline"
         >
           {pt ? "Limpar tudo" : "Clear all"}
         </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, X } from 'lucide-react';
+import { Square } from '@/components/viz/Square';
 import { FURNITURE } from '@/components/viz/theme';
 import { BRAND } from '@/lib/brand';
 import type { Locale } from '@/lib/population/labels';
@@ -79,15 +80,15 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
             {moved && (
               <>
                 <line x1={at.x} y1={at.y} x2={spot.x} y2={spot.y} stroke={s === 'out' ? BRAND.muted : BRAND.ink} strokeWidth={1} />
-                <circle cx={at.x} cy={at.y} r={2} fill={s === 'out' ? BRAND.muted : BRAND.ink} />
+                <Square cx={at.x} cy={at.y} side={4} fill={s === 'out' ? BRAND.muted : BRAND.ink} />
               </>
             )}
-            {s === 'answer' && <circle cx={spot.x} cy={spot.y} r={r + 4} fill="none" stroke={BRAND.ink} strokeWidth={2} />}
-            {/* Ruled out: the ring goes quiet (dashed) and a terracotta X sits off the numeral, which stays in full ink. */}
-            <circle
+            {s === 'answer' && <Square cx={spot.x} cy={spot.y} side={2 * r + 7} fill="none" stroke={BRAND.ink} strokeWidth={2} />}
+            {/* Ruled out: the outline goes quiet (dashed) and a terracotta X sits off the numeral, which stays in full ink. */}
+            <Square
               cx={spot.x}
               cy={spot.y}
-              r={r}
+              side={2 * r - 1}
               fill={s === 'answer' ? BRAND.ink : BRAND.paper}
               stroke={s === 'out' ? BRAND.muted : BRAND.ink}
               strokeWidth={s === 'out' ? 1 : 1.5}
@@ -96,7 +97,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
             <text x={spot.x} y={spot.y + 4} textAnchor="middle" fontSize="11" fontWeight={700} fill={s === 'answer' ? BRAND.paper : BRAND.ink} fontFamily={FURNITURE.font}>{n}</text>
             {s === 'out' && (
               <g transform={`translate(${spot.x + r - 1} ${spot.y - r + 1})`}>
-                <circle r={4.5} fill={BRAND.paper} />
+                <Square cx={0} cy={0} side={9} fill={BRAND.paper} />
                 <path d="M -2.5 -2.5 L 2.5 2.5 M 2.5 -2.5 L -2.5 2.5" stroke={BRAND.terracotta} strokeWidth={1.8} strokeLinecap="square" />
               </g>
             )}
@@ -118,7 +119,7 @@ export function Locator({ choices, ruledOut, answer, locale, withKey = false, sc
               const s = state(parish);
               return (
                 <li key={parish.code} className="flex items-start gap-2">
-                  <span className={`mt-px inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold tabular-nums ${s === 'answer' ? 'border-ink bg-ink text-paper' : s === 'out' ? 'border-dashed border-scale bg-paper text-ink' : 'border-ink bg-paper text-ink'}`}>{i + 1}</span>
+                  <span className={`mt-px inline-flex h-6 w-6 shrink-0 items-center justify-center border text-xs font-bold tabular-nums ${s === 'answer' ? 'border-ink bg-ink text-paper' : s === 'out' ? 'border-dashed border-scale bg-paper text-ink' : 'border-ink bg-paper text-ink'}`}>{i + 1}</span>
                   <span className="min-w-0">
                     <span className={`block font-semibold leading-snug ${s === 'out' ? 'text-graphite line-through decoration-1' : 'text-ink'}`}>{parish.name}</span>
                     <span className="block text-[12px] text-graphite">{parish.municipalityName}</span>

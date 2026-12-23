@@ -42,14 +42,14 @@ export function Choices({ choices, ruledOut, locale, canOpenMore, onPick, onNext
                 className={`group flex min-h-14 w-full items-center gap-3 border px-3 py-2 text-left transition-colors duration-150 motion-reduce:transition-none ${
                   out
                     ? 'cursor-not-allowed border-dashed border-rule bg-paper'
-                    : 'border-rule bg-paper hover:border-ink hover:bg-field active:bg-field'
+                    : 'border-ink bg-paper hover:bg-field active:bg-field'
                 }`}
               >
                 {/* The button is named by what it shows: the map's numeral, the
                     parish, its concelho and, once ruled out, "não é esta". An
                     aria-label with other words left voice control unable to
                     find it by its visible text (WCAG 2.5.3). */}
-                <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[13px] font-bold tabular-nums ${out ? 'border-dashed border-scale text-ink' : 'border-ink text-ink'}`}>{i + 1}</span>
+                <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center border text-[13px] font-bold tabular-nums ${out ? 'border-dashed border-scale text-ink' : 'border-ink text-ink'}`}>{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className={`block text-[15px] font-semibold leading-snug ${out ? 'text-graphite line-through decoration-1' : 'text-ink'}`}>{parish.name}</span>
                   <span className="block text-[12px] text-graphite">{parish.municipalityName}</span>
