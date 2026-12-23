@@ -25,6 +25,7 @@ import { pollOutlet } from '@/lib/nowcast-polls';
 import { afterRoundPost, duelPosts } from '@/lib/social/liga';
 import { nowcastPost } from '@/lib/social/nowcast';
 import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
+import { readNetworkRecord, postingLine } from '@/lib/social/record';
 import { parseMode, plan, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
 import type { LigaPrediction } from '@/types/football';
 import { loadForecast, renderMatchdayCard, CARD_HEIGHT as LIGA_CARD_HEIGHT } from './lib/liga-social-card.mjs';
@@ -33,7 +34,8 @@ import { CARD_WIDTH } from './lib/og-cards.mjs';
 import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
 
 /** The mode when the SOCIAL_MODE variable is not set. */
-const DEFAULT_MODE: SocialMode = 'veto';
+// Approve until the owner chooses otherwise (repository variable SOCIAL_MODE=veto or auto).
+const DEFAULT_MODE: SocialMode = 'approve';
 const SITE = 'https://estimador.pt';
 const LABEL = 'social';
 const MARKER = /<!-- social-post: (\{.*\}) -->\s*$/;
@@ -82,6 +84,7 @@ async function socialIssues(): Promise<Issue[]> {
     const issues = await github('GET', `/issues?labels=${LABEL}&state=all&per_page=100&page=${page}`) as Issue[];
     all.push(...issues.filter(i => !i.pull_request));
     if (issues.length < 100) break;
+    if (page === 10) console.log('The social ledger has over 1 000 issues; only the newest 1 000 are read.');
   }
   return all;
 }
@@ -251,7 +254,7 @@ async function closeEntry(entry: LedgerEntry, why: string) {
  * What earlier runs did on this issue, from its own comments: the networks it
  * went out to, and the ones a run started posting to without recording how it ended.
  */
-async function networkRecord(issueNumber: number): Promise<{ done: Set<string>; unknown: Set<string> }> {
+async function networkRecord(issueNumber: number) {
   const comments: Array<{ body?: string; user?: { login: string } | null }> = [];
   for (let page = 1; page <= 10; page++) {
     const batch = await github('GET', `/issues/${issueNumber}/comments?per_page=100&page=${page}`) as typeof comments;
@@ -259,16 +262,7 @@ async function networkRecord(issueNumber: number): Promise<{ done: Set<string>; 
     comments.push(...batch.filter(c => c.user?.login === BOT));
     if (batch.length < 100) break;
   }
-  const done = new Set<string>();
-  const tried = new Set<string>();
-  const failed = new Set<string>();
-  for (const comment of comments) {
-    const body = comment.body ?? '';
-    for (const m of body.matchAll(/^- (Bluesky|X): https:\/\//gm)) done.add(m[1]);
-    for (const m of body.matchAll(/^Posting to (Bluesky|X)\.\.\./gm)) tried.add(m[1]);
-    for (const m of body.matchAll(/^- (Bluesky|X): failed/gm)) failed.add(m[1]);
-  }
-  return { done, unknown: new Set([...tried].filter(n => !done.has(n) && !failed.has(n))) };
+  return readNetworkRecord(comments.map(c => c.body ?? ''));
 }
 
 async function publish(entry: LedgerEntry, post: SocialPost) {
@@ -299,7 +293,7 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
     try {
       const configured = network === 'X' ? configuredNetworks().x : configuredNetworks().bluesky;
       // Recorded before the call, so a run that dies half-way never leads to a second post.
-      if (configured) await github('POST', `/issues/${entry.number}/comments`, { body: `Posting to ${network}...` });
+      if (configured) await github('POST', `/issues/${entry.number}/comments`, { body: postingLine(network as 'Bluesky' | 'X') });
       const result = await send();
       const line = result.url ? `- ${network}: ${result.url}` : `- ${network}: skipped, ${result.skipped}`;
       lines.push(line);
@@ -340,25 +334,31 @@ async function execute(actions: Action[]) {
   if (!live) console.log('No network has its secrets: nothing is drafted or posted (see the plan above).');
   for (const action of actions) {
     if (!live && action.type !== 'close') continue;
-    if (action.type === 'create') {
-      const issue = await github('POST', '/issues', {
-        title: `Social post: ${action.post.id}`,
-        body: issueBody(action.post, action.hash, action.postAt),
-        labels: [LABEL],
-        ...(mode === 'auto' ? {} : { assignees: [approver] }),
-      }) as Issue;
-      console.log(`Drafted #${issue.number} ${action.post.id} for ${lisbon(action.postAt)}`);
-    } else if (action.type === 'update') {
-      await github('PATCH', `/issues/${action.entry.number}`, { body: issueBody(action.post, action.hash, action.postAt) });
-      await github('POST', `/issues/${action.entry.number}/comments`, { body: `The figures changed, so the text above is new and the post moved to ${lisbon(action.postAt)} (Lisbon).` });
-      console.log(`Redrafted #${action.entry.number} ${action.post.id} for ${lisbon(action.postAt)}`);
-    } else if (action.type === 'close') {
-      await closeEntry(action.entry, CLOSE_WHY[action.reason]);
-      console.log(`Dropped #${action.entry.number} ${action.entry.id} (${action.reason})`);
-    } else if (action.type === 'publish') {
-      await publish(action.entry, action.post);
-    } else {
-      console.log(`${action.id}: waits, ${action.reason}`);
+    // One failing action (a GitHub call) never stops the others of this run.
+    try {
+      if (action.type === 'create') {
+        const issue = await github('POST', '/issues', {
+          title: `Social post: ${action.post.id}`,
+          body: issueBody(action.post, action.hash, action.postAt),
+          labels: [LABEL],
+          ...(mode === 'auto' ? {} : { assignees: [approver] }),
+        }) as Issue;
+        console.log(`Drafted #${issue.number} ${action.post.id} for ${lisbon(action.postAt)}`);
+      } else if (action.type === 'update') {
+        await github('PATCH', `/issues/${action.entry.number}`, { body: issueBody(action.post, action.hash, action.postAt) });
+        await github('POST', `/issues/${action.entry.number}/comments`, { body: `The figures changed, so the text above is new and the post moved to ${lisbon(action.postAt)} (Lisbon).` });
+        console.log(`Redrafted #${action.entry.number} ${action.post.id} for ${lisbon(action.postAt)}`);
+      } else if (action.type === 'close') {
+        await closeEntry(action.entry, CLOSE_WHY[action.reason]);
+        console.log(`Dropped #${action.entry.number} ${action.entry.id} (${action.reason})`);
+      } else if (action.type === 'publish') {
+        await publish(action.entry, action.post);
+      } else {
+        console.log(`${action.id}: waits, ${action.reason}`);
+      }
+    } catch (error) {
+      console.error(`${action.type} failed: ${(error as Error).message}`);
+      process.exitCode = 1;
     }
   }
 }

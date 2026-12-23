@@ -11,9 +11,10 @@ name: Social posts
 # apart, two a day at most, never while "estimador.pt has stopped updating"
 # is open. Each draft waits at least two hours.
 #
-# SOCIAL_MODE (repository variable): veto (the default: a draft goes out at its
-# time unless the approver closes it or adds `hold`), approve (only once the
-# approver adds `approved`), auto (as veto, drafts assigned to nobody), off.
+# SOCIAL_MODE (repository variable): approve (the default: a draft goes out
+# only once the approver adds `approved`), veto (it goes out at its time unless
+# the approver closes it or adds `hold`), auto (as veto, drafts assigned to
+# nobody), off.
 
 on:
   schedule:

@@ -305,3 +305,13 @@ describe('the Liga card script', () => {
     }
   });
 });
+
+describe('the network record on a post’s issue', async () => {
+  const { readNetworkRecord, postingLine } = await import('./record');
+  it('tells posted, failed and unfinished calls apart', () => {
+    expect(readNetworkRecord([postingLine('Bluesky'), 'Posted:\n- Bluesky: https://bsky.app/profile/x/post/1', postingLine('X')]))
+      .toEqual({ done: new Set(['Bluesky']), unknown: new Set(['X']) });
+    expect(readNetworkRecord([postingLine('X'), 'Summary:\n- Bluesky: skipped, no secret\n- X: failed, HTTP 402'])).toEqual({ done: new Set(), unknown: new Set() });
+    expect(readNetworkRecord(['A note that mentions Posting to X... in the middle of a line'])).toEqual({ done: new Set(), unknown: new Set() });
+  });
+});
