@@ -26,6 +26,6 @@ describe('the parish guess slider', () => {
 
   it('names the reader’s dots in the slider’s own words, with no article to agree ("50 em cada 100 pessoas", A11Y3-M3)', () => {
     expect(source).not.toMatch(/dos \$\{unit\}/);
-    expect(source).toMatch(/preview: \(value: number, unit: string\) => `O teu palpite: \$\{value\} em cada 100 \$\{unit\}\.`/);
+    expect(source).toMatch(/preview: \(value: number, unit: string\) => `\$\{value\} em cada 100 \$\{unit\}\.`/);
   });
 });

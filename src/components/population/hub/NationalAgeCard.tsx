@@ -28,8 +28,8 @@ export function NationalAgeCard({ cells, locale, id, headingId }: { cells: ReadC
       titleId={headingId}
       title={title}
       subtitle={pt
-        ? 'Todas as pessoas da população sintética, por grupo de cinco anos de idade. Censos 2021.'
-        : 'Everyone in the synthetic population, in five-year age groups. 2021 Census.'}
+        ? 'Todas as pessoas da população sintética, em grupos de cinco anos (Censos 2021).'
+        : 'Everyone in the synthetic population, in five-year age groups (2021 Census).'}
       locale={locale}
     >
       <AgeColumns cells={cells} locale={locale} height={220} />

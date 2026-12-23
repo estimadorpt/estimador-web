@@ -332,10 +332,10 @@ export function shareMessage({ date, day, record, answer, locale, site }: {
 }): ShareMessage {
   const number = locale === 'pt' ? `n.º ${day + 1}` : `No. ${day + 1}`;
   const errors = errorsPhrase(wrongPicks(record, answer), locale);
-  const verb = locale === 'pt' ? 'acertei' : 'got it';
+  const verb = locale === 'pt' ? 'Acertei' : 'Got it';
   return {
     title: GAME_NAME[locale],
-    text: `${GAME_NAME[locale]} ${number} (${formatGameDate(date, locale)}): ${verb} ${clueOrdinal(record.cluesOpened, locale)}, ${errors}.`,
+    text: `${GAME_NAME[locale]} ${number} (${formatGameDate(date, locale)}). ${verb} ${clueOrdinal(record.cluesOpened, locale)}, ${errors}.`,
     url: gameUrl(locale, site),
   };
 }

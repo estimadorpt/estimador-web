@@ -30,10 +30,10 @@ type Text = Record<Locale, string>;
  */
 export const SHARE_FACTS: Array<{ recipe: PortraitRecipe; cell: Record<string, string>; label: Text }> = [
   // A card travels without its page, so the household universe is in the line.
-  { recipe: 'elders_alone', cell: { living_alone: 'yes' }, label: { pt: 'Pessoas com 65+ em agregados privados que vivem sozinhas', en: 'People aged 65+ in private households living alone' } },
+  { recipe: 'elders_alone', cell: { living_alone: 'yes' }, label: { pt: 'Pessoas com 65+ que vivem sozinhas (agregados privados)', en: 'People aged 65+ living alone (private households)' } },
   { recipe: 'multigenerational', cell: { multigenerational: 'yes' }, label: { pt: 'Agregados privados com criança e pessoa de 65+', en: 'Private households with a child and someone 65+' } },
-  { recipe: 'household_size', cell: { hh_size_bin: '1' }, label: { pt: 'Agregados privados de uma só pessoa', en: 'One-person private households' } },
-  { recipe: 'education', cell: { education_level_coarse5: '5' }, label: { pt: 'Pessoas com ensino superior (todas as idades)', en: 'People with tertiary education (all ages)' } },
+  { recipe: 'household_size', cell: { hh_size_bin: '1' }, label: { pt: 'Agregados privados de uma pessoa', en: 'One-person private households' } },
+  { recipe: 'education', cell: { education_level_coarse5: '5' }, label: { pt: 'Ensino superior (todas as idades)', en: 'Tertiary education (all ages)' } },
   { recipe: 'employment', cell: { employment_status_coarse3: '11' }, label: { pt: 'Pessoas empregadas (todas as idades)', en: 'Employed people (all ages)' } },
 ];
 
@@ -140,10 +140,10 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
     const cell = headlineCell(response, recipes[candidate.recipe], candidate.cell);
     if (!cell) continue;
     const fallback = response.decision === 'fallback';
-    const scope = fallback ? (locale === 'pt' ? ` (concelho de ${fallbackName})` : ` (${fallbackName} municipality)`) : '';
+    const scope = fallback ? (locale === 'pt' ? ` (${fallbackName}, concelho)` : ` (${fallbackName} municipality)`) : '';
     const label = `${candidate.label[locale]}${scope}`;
     const value = formatDisplay(cell.display, locale);
-    facts.push({ label, value, text: `${label}: ${value}`, fallback });
+    facts.push({ label, value, text: `${label}, ${value}`, fallback });
   }
   const anyFallback = facts.some(fact => fact.fallback);
   const band = sizeBand ?? record.size_band ?? null;
@@ -152,30 +152,30 @@ export function shareCardModel({ record, recipes, name, municipalityName, region
   const bandNote = band && SIZE_BAND_COPY[band] && !anyFallback
     ? (locale === 'pt'
       ? (residents
-        ? `${residents} residentes (INE), números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`
-        : `${SIZE_BAND_COPY[band].label.pt} (INE), números da própria freguesia.`)
+        ? `${residents} habitantes (INE), números da freguesia. Com tão poucas pessoas, cada uma pesa muito numa percentagem.`
+        : `${SIZE_BAND_COPY[band].label.pt} (INE), números da freguesia.`)
       : (residents
-        ? `${residents} residents (INE), the parish’s own figures: with so few people, each one weighs a lot in a percentage.`
-        : `${SIZE_BAND_COPY[band].label.en} (INE), the parish’s own figures.`))
+        ? `${residents} residents (INE), parish figures. With so few people, each one shifts a percentage a lot.`
+        : `${SIZE_BAND_COPY[band].label.en} (INE), parish figures.`))
     : null;
   return {
-    eyebrow: locale === 'pt' ? 'População sintética, Censos 2021' : 'Synthetic population, 2021 Census',
+    eyebrow: locale === 'pt' ? 'População sintética dos Censos 2021' : '2021 Census synthetic population',
     title: name,
     place: [municipalityName, regionLabel].filter(Boolean).join(', '),
     facts,
     scopeNote: anyFallback
-      ? (locale === 'pt' ? `Valores do concelho de ${fallbackName}, que inclui esta freguesia.` : `Figures for ${fallbackName} municipality, which includes this parish.`)
+      ? (locale === 'pt' ? `Números do concelho (${fallbackName}), que inclui esta freguesia.` : `Figures for ${fallbackName} municipality, which includes this parish.`)
       : null,
     bandNote,
     honesty: HONESTY.synthetic[locale],
-    runNote: locale === 'pt' ? 'Uma só execução do modelo, sem margem' : 'A single model run, no margin',
+    runNote: locale === 'pt' ? 'Estimativa única, sem margem' : 'Single estimate, no margin',
     attribution: locale === 'pt'
       ? `${SHORT_ATTRIBUTION.pt}, atribuição completa em estimador.pt/pt/populacao/dados`
       : `${SHORT_ATTRIBUTION.en}, full attribution at estimador.pt/en/populacao/dados`,
     // The release's date, worded as a version's date, not a publication day (FR3-09, PRO3-06).
     footer: locale === 'pt'
-      ? `População sintética v${POPULATION_RELEASE} de ${shortDate(published, locale)}, ${url ? bareUrl(url) : 'estimador.pt'}`
-      : `Synthetic population v${POPULATION_RELEASE} of ${shortDate(published, locale)}, ${url ? bareUrl(url) : 'estimador.pt'}`,
+      ? `População sintética v${POPULATION_RELEASE}, ${shortDate(published, locale)}, ${url ? bareUrl(url) : 'estimador.pt'}`
+      : `Synthetic population v${POPULATION_RELEASE}, ${shortDate(published, locale)}, ${url ? bareUrl(url) : 'estimador.pt'}`,
     fileName: `estimador-${record.code.toLowerCase()}-${slug(name) || 'freguesia'}.png`,
   };
 }

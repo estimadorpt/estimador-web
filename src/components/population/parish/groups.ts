@@ -23,8 +23,8 @@ export const GROUPS: ParishGroup[] = [
     id: 'casas',
     title: { pt: 'Casas e famílias', en: 'Homes and families' },
     lede: {
-      pt: 'Só agregados privados. Quem vive em lares e noutros alojamentos coletivos não entra nestas perguntas.',
-      en: 'Private households only. Residents of care homes and other collective quarters are not part of these questions.',
+      pt: 'Estes cartões contam só agregados privados. Quem vive em lares e noutros alojamentos coletivos fica de fora.',
+      en: 'These cards cover private households only. Residents of care homes and other collective quarters are excluded.',
     },
     recipes: ['multigenerational', 'household_size', 'household_type', 'tenure', 'rooms', 'building_period', 'accessibility'],
   },
@@ -32,8 +32,8 @@ export const GROUPS: ParishGroup[] = [
     id: 'modelado',
     title: { pt: 'Modelado', en: 'Modelled' },
     lede: {
-      pt: 'Nenhum quadro do INE dá estes números por inteiro para cada freguesia. Um modelo atribui uma resposta a cada pessoa gerada, e a fonte de cada cartão diz que parte vem do INE. As diferenças entre freguesias do mesmo concelho vêm, em boa parte, do modelo.',
-      en: 'No INE table gives these figures in full for each parish. A model gives each generated person an answer, and each card’s source says which part comes from INE. Differences between parishes in the same municipality come largely from the model.',
+      pt: 'Nenhuma tabela do INE dá estes números por inteiro para cada freguesia. A fonte de cada cartão indica que parte vem do INE, e as diferenças dentro do mesmo concelho vêm sobretudo do modelo.',
+      en: 'No INE table gives these figures in full for each parish. Each card’s source says which part comes from INE, and differences within the same municipality come mainly from the model.',
     },
     recipes: ['income', 'birthplace', 'residence_2019', 'school_attendance'],
   },

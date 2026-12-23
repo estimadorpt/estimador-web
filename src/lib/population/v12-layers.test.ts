@@ -67,7 +67,7 @@ describe('v1.2 parish questions: the words', () => {
     const modelled = GROUPS.find(group => group.id === 'modelado')!;
     expect([...modelled.recipes].sort()).toEqual([...MODELLED_RECIPES].sort());
     for (const recipe of MODELLED_RECIPES) expect(RECIPE_PROVENANCE[recipe]).toBe('modelled');
-    expect(modelled.lede?.pt).toMatch(/Nenhum quadro do INE dá/);
+    expect(modelled.lede?.pt).toMatch(/Nenhuma tabela do INE dá/);
   });
 
   it('says on each source line what fixes the figures', () => {
@@ -76,20 +76,20 @@ describe('v1.2 parish questions: the words', () => {
       for (const locale of ['pt', 'en'] as const) {
         const line = sourceLine(recipe, locale);
         if (provenance === 'modelled') {
-          expect(line, recipe).toMatch(locale === 'pt' ? /modelado/ : /modelled/);
+          expect(line, recipe).toMatch(locale === 'pt' ? /modelado/i : /modelled/i);
           expect(line, recipe).toContain(MODELLED_ANCHOR[recipe]![locale]);
         } else if (RECIPE_TABLE[recipe]) {
           expect(line, recipe).toContain(RECIPE_TABLE[recipe]![locale]);
         }
-        if (provenance === 'tilted' || provenance === 'modelled') expect(line).toMatch(locale === 'pt' ? /média de cinco sorteios/ : /mean of five draws/);
+        if (provenance === 'tilted' || provenance === 'modelled') expect(line).toMatch(locale === 'pt' ? /média de 5 sorteios/ : /mean of 5 draws/);
       }
     }
     // Income is anchored to fiscal units per município, not to an INE table of persons; residence in 2019 has no anchor at any level.
-    expect(sourceLine('income', 'pt')).toMatch(/ancorado às declarações de IRS de 2021 por concelho/);
-    expect(sourceLine('income', 'pt')).not.toMatch(/quadro/);
-    expect(sourceLine('income', 'en')).toMatch(/anchored to the 2021 income tax returns by municipality/);
-    expect(sourceLine('income', 'en')).not.toMatch(/table/);
-    expect(sourceLine('residence_2019', 'en')).toMatch(/no INE table fixes it/);
+    expect(sourceLine('income', 'pt')).toMatch(/ancorado ao IRS de 2021 por concelho/);
+    expect(sourceLine('income', 'pt')).not.toMatch(/quadro \d/);
+    expect(sourceLine('income', 'en')).toMatch(/anchored to 2021 income tax returns by municipality/);
+    expect(sourceLine('income', 'en')).not.toMatch(/table \d/);
+    expect(sourceLine('residence_2019', 'en')).toMatch(/with no INE table/);
   });
 });
 

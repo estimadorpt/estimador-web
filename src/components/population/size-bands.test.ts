@@ -5,8 +5,8 @@ import { METHODOLOGY_ANCHORS, headingSlug } from './quality/anchors';
 
 /**
  * Contract 2.0 (data release v1.1, DECISIONS §26-§27): the A/B/C grade is gone.
- * Every surface that showed it now shows the parish's size band, the release's
- * note for that band (meta.size_bands, verbatim) and, where the design shows a
+ * Every surface that showed it now shows the parish's size band, the note for
+ * that band (bandNote, with the release's median) and, where the design shows a
  * number, the parish's error. The components are TSX, which these node tests do
  * not render, so they are held by their sources (as trust-pages.test.ts holds
  * the quality page); the words themselves are tested in labels, how-to-read and
@@ -56,12 +56,12 @@ describe('no quality grade anywhere on the population pages (contract 2.0)', () 
   });
 });
 
-describe('every surface that showed the grade shows the size band and the release’s note', () => {
+describe('every surface that showed the grade shows the size band and its note', () => {
   it('the parish page: the band, its note and the error beside its band’s median', () => {
     const page = source('src/components/population/parish/ParishPage.tsx');
     // The rewritten notes do not repeat the band (DECISIONS §28): the site's label always heads them.
     expect(page).toContain('<b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>');
-    // The release's note is said once, verbatim, in "how to read this page".
+    // The band's note is said once, in "how to read this page".
     expect(source('src/components/population/parish/how-to-read.ts')).toContain('bandNote(meta.size_bands, place.sizeBand, locale)');
     expect(page).toContain('parishError(place.error, place.sizeBand, meta.size_bands, locale)');
     expect(page).toContain('#dimensao');
@@ -94,7 +94,7 @@ describe('every surface that showed the grade shows the size band and the releas
     expect(source('src/components/population/parish/how-to-read.ts')).toContain('suppressed && meta.minimum_cell > 0');
   });
 
-  it('prints the parish error and every band median as a share of an average cell, never as a decimal (DECISIONS §28)', () => {
+  it('prints the parish error and every band median as a percentage, never as a decimal, and says of what (DECISIONS §28)', () => {
     for (const file of [
       'src/components/population/parish/ParishPage.tsx',
       'src/app/[locale]/populacao/qualidade/page.tsx',
@@ -103,7 +103,9 @@ describe('every surface that showed the grade shows the size band and the releas
     ]) {
       expect(source(file), file).not.toMatch(/formatFit\(/);
     }
-    expect(source('src/components/population/parish/ParishPage.tsx')).toContain('de uma célula média');
+    for (const file of ['src/components/population/parish/how-to-read.ts', 'src/components/population/hub/KeyFacts.tsx']) {
+      expect(source(file), file).toContain('de uma célula média');
+    }
     expect(source('src/app/[locale]/populacao/qualidade/page.tsx')).toContain('formatErrorPercent(measured.median, locale)');
   });
 

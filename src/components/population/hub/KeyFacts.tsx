@@ -32,21 +32,21 @@ export function KeyFacts({ locale, persons, households, collectiveResidents, par
   const pt = locale === 'pt';
   const n = (value: number) => formatCount(value, locale);
   const figures = [
-    { label: pt ? 'Pessoas geradas' : 'People generated', value: n(persons), note: pt ? 'Geradas a partir dos Censos 2021' : 'Generated from the 2021 Census' },
-    { label: pt ? 'Agregados gerados' : 'Households generated', value: n(households), note: collectiveResidents
-      ? (pt ? `Agregados privados. Mais ${n(collectiveResidents)} pessoas geradas em alojamentos coletivos` : `Private households. Plus ${n(collectiveResidents)} people generated in collective quarters`)
-      : (pt ? 'Agregados privados, gerados' : 'Private households, generated') },
+    { label: pt ? 'Pessoas' : 'People', value: n(persons), note: pt ? 'Geradas a partir dos Censos 2021' : 'Generated from the 2021 Census' },
+    { label: pt ? 'Agregados privados' : 'Private households', value: n(households), note: collectiveResidents
+      ? (pt ? `Mais ${n(collectiveResidents)} pessoas em alojamentos coletivos` : `Plus ${n(collectiveResidents)} people in collective quarters`)
+      : (pt ? 'Gerados a partir dos Censos 2021' : 'Generated from the 2021 Census') },
     {
       label: pt ? 'Freguesias' : 'Parishes',
       value: n(parishes),
       note: pt
-        ? `Em ${n(municipalities)} concelhos, com os limites de 2021 (CAOP). Todas com os seus próprios números.`
-        : `In ${n(municipalities)} municipalities, with the 2021 boundaries (CAOP). Each with its own figures.`,
+        ? `Em ${n(municipalities)} concelhos, com os limites de 2021 (CAOP)`
+        : `In ${n(municipalities)} municipalities, with 2021 boundaries (CAOP)`,
     },
   ];
   return (
     <section aria-labelledby="population-facts">
-      <h2 id="population-facts" className="sr-only">{pt ? 'O que tem esta versão' : 'What this release contains'}</h2>
+      <h2 id="population-facts" className="sr-only">{pt ? 'Números desta versão' : 'Figures in this release'}</h2>
       {/* One model run, so no margin: the sign and the caveat come before the first figure. */}
       <p className="mb-4 flex flex-col gap-1">
         <NoMargin locale={locale} />
@@ -63,20 +63,20 @@ export function KeyFacts({ locale, persons, households, collectiveResidents, par
       </dl>
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-graphite">
         {pt
-          ? 'O total de pessoas geradas difere um pouco do que o INE contou. '
-          : 'The total of generated people differs slightly from INE’s count. '}
+          ? 'O total gerado não coincide exatamente com o do INE. '
+          : 'The generated total differs slightly from INE’s count. '}
         <Link href={`${POPULATION_ROUTES.data}#total-gerado`} locale={locale} className="font-semibold text-ink underline underline-offset-4">
-          {pt ? 'Quanto difere' : 'By how much'}
+          {pt ? 'Ver a diferença' : 'See the gap'}
         </Link>
       </p>
       <div className="mt-8">
-        <h3 className="text-[19px] leading-6 text-ink">{pt ? 'Quanto mais pequena a freguesia, maior o erro' : 'The smaller the parish, the larger the error'}</h3>
+        <h3 className="text-[19px] leading-6 text-ink">{pt ? 'O erro é maior nas freguesias pequenas' : 'The error is larger in smaller parishes'}</h3>
         <p className="mt-1 max-w-3xl text-sm leading-relaxed text-graphite">
           {pt
-            ? 'O erro diz a que distância a população gerada ficou das tabelas do INE, em percentagem de uma célula média. Cada freguesia mostra o seu no topo da página.'
-            : 'The error says how far the generated population came from INE’s tables, as a share of an average cell. Each parish shows its own at the top of its page.'}{' '}
+            ? 'O erro típico mede a diferença face às tabelas do INE, em percentagem de uma célula média. '
+            : 'The typical error measures the gap from INE’s tables, as a share of an average cell. '}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-semibold text-ink underline underline-offset-4">
-            {pt ? 'O que podes esperar de cada dimensão' : 'What to expect from each size'}
+            {pt ? 'Ver por dimensão' : 'See by size'}
           </Link>
         </p>
         <ul className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">

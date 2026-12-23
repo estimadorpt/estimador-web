@@ -31,17 +31,17 @@ describe('shareCardModel', () => {
     const model = shareCardModel({ record: parish('010103'), recipes: meta.recipes, name: 'Aguada de Cima', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'pt' });
     // The parish's name, as the page's h1 gives it: a name, not a question.
     expect(model.title).toBe('Aguada de Cima');
-    expect(model.eyebrow).toBe('População sintética, Censos 2021');
+    expect(model.eyebrow).toBe('População sintética dos Censos 2021');
     expect(model.place).toBe('Águeda, Aveiro');
     expect(model.facts.map(f => f.text)).toEqual([
-      'Pessoas com 65+ em agregados privados que vivem sozinhas: 18,0%',
-      'Agregados privados com criança e pessoa de 65+: 2,5%',
-      'Agregados privados de uma só pessoa: 19,8%',
+      'Pessoas com 65+ que vivem sozinhas (agregados privados), 18,0%',
+      'Agregados privados com criança e pessoa de 65+, 2,5%',
+      'Agregados privados de uma pessoa, 19,8%',
     ]);
     expect(model.scopeNote).toBeNull();
-    expect(model.bandNote).toBe('2\u00a0000 a 10\u00a0000 residentes (INE), números da própria freguesia.');
+    expect(model.bandNote).toBe('2\u00a0000 a 10\u00a0000 habitantes (INE), números da freguesia.');
     expect(model.honesty).toBe(HONESTY.synthetic.pt);
-    expect(model.footer).toBe(`População sintética v${POPULATION_RELEASE} de 11 dez. 2026, estimador.pt`);
+    expect(model.footer).toBe(`População sintética v${POPULATION_RELEASE}, 11 dez. 2026, estimador.pt`);
     expect(model.fileName).toBe('estimador-010103-aguada-de-cima.png');
   });
 
@@ -52,10 +52,10 @@ describe('shareCardModel', () => {
     expect(model.attribution).toContain('Censos 2021 (CC BY 4.0)');
     expect(model.attribution).toContain('estimador.pt (CC BY-NC 4.0)');
     expect(model.attribution).toContain('estimador.pt/pt/populacao/dados');
-    expect(model.footer).toBe(`População sintética v${POPULATION_RELEASE} de 11 dez. 2026, estimador.pt/pt/populacao/freguesia/010103`);
+    expect(model.footer).toBe(`População sintética v${POPULATION_RELEASE}, 11 dez. 2026, estimador.pt/pt/populacao/freguesia/010103`);
     const en = shareCardModel({ record: parish('010103'), recipes: meta.recipes, name: 'Aguada de Cima', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'en', url: 'https://estimador.pt/en/populacao/freguesia/010103/' });
     expect(en.attribution).toMatch(/^Source: INE, 2021 Census \(CC BY 4\.0\); information modified by estimador\.pt \(CC BY-NC 4\.0\), full attribution at estimador\.pt\/en\/populacao\/dados$/);
-    expect(en.footer).toContain('of 11 Dec 2026, estimador.pt/en/populacao/freguesia/010103');
+    expect(en.footer).toContain(', 11 Dec 2026, estimador.pt/en/populacao/freguesia/010103');
   });
 
   it('quotes a parish’s own figures with its size band, never a grade', () => {
@@ -68,9 +68,9 @@ describe('shareCardModel', () => {
       expect(fact.label).not.toContain('concelho');
     }
     expect(model.scopeNote).toBeNull();
-    expect(model.bandNote).toBe('2\u00a0000 a 10\u00a0000 residentes (INE), números da própria freguesia.');
+    expect(model.bandNote).toBe('2\u00a0000 a 10\u00a0000 habitantes (INE), números da freguesia.');
     const en = shareCardModel({ record, recipes: meta.recipes, name: 'X', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'en' });
-    expect(en.bandNote).toBe('2,000 to 10,000 residents (INE), the parish’s own figures.');
+    expect(en.bandNote).toBe('2,000 to 10,000 residents (INE), parish figures.');
     expect(`${model.bandNote} ${en.bandNote}`).not.toMatch(/N[íi]vel|Tier/);
   });
 
@@ -80,25 +80,25 @@ describe('shareCardModel', () => {
     expect(record.size_band).toBe('lt_500');
     const input = { record, recipes: meta.recipes, name: 'Mosteiro', municipalityName: 'Lajes das Flores', regionName: 'Açores', region: 'azores', censusPopulation: census };
     const pt = shareCardModel({ ...input, locale: 'pt' });
-    expect(pt.bandNote).toBe(`${census} residentes (INE), números da própria freguesia: com tão poucas pessoas, cada uma pesa muito numa percentagem.`);
+    expect(pt.bandNote).toBe(`${census} habitantes (INE), números da freguesia. Com tão poucas pessoas, cada uma pesa muito numa percentagem.`);
     const en = shareCardModel({ ...input, locale: 'en' });
-    expect(en.bandNote).toBe(`${census} residents (INE), the parish’s own figures: with so few people, each one weighs a lot in a percentage.`);
+    expect(en.bandNote).toBe(`${census} residents (INE), parish figures. With so few people, each one shifts a percentage a lot.`);
     // Over 10,000 residents: the band, no resident count on the card (Fátima, 142106).
     const fatima = parish('142106');
     expect(shareCardModel({ record: fatima, recipes: meta.recipes, name: 'Fátima', municipalityName: 'Ourém', regionName: 'Santarém', locale: 'pt', censusPopulation: fatima.place!.census_population }).bandNote)
-      .toBe('Mais de 10\u00a0000 residentes (INE), números da própria freguesia.');
+      .toBe('Mais de 10\u00a0000 habitantes (INE), números da freguesia.');
   });
 
   it('names the município on every fact of a fallback record (synthetic)', () => {
     const model = shareCardModel({ record: asFallback(parish('010122'), 'Águeda'), recipes: meta.recipes, name: 'União das freguesias de Barrô e Aguada de Baixo', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'pt' });
     expect(model.facts).toHaveLength(3);
-    expect(model.facts[0].text).toMatch(/^Pessoas com 65\+ em agregados privados que vivem sozinhas \(concelho de Águeda\): \d+,\d%$/);
+    expect(model.facts[0].text).toMatch(/^Pessoas com 65\+ que vivem sozinhas \(agregados privados\) \(Águeda, concelho\), \d+,\d%$/);
     expect(model.bandNote).toBeNull();
     for (const fact of model.facts) {
       expect(fact.fallback).toBe(true);
-      expect(fact.label).toContain('(concelho de Águeda)');
+      expect(fact.label).toContain('(Águeda, concelho)');
     }
-    expect(model.scopeNote).toContain('Valores do concelho de Águeda');
+    expect(model.scopeNote).toContain('Números do concelho (Águeda)');
   });
 
   it('names the Azores and Madeira in English on an English card, and keeps district names (POP2-ACC-06)', () => {
@@ -111,8 +111,8 @@ describe('shareCardModel', () => {
 
   it('writes English with a decimal point (the producer writes pt-PT commas)', () => {
     const model = shareCardModel({ record: parish('010103'), recipes: meta.recipes, name: 'Aguada de Cima', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'en' });
-    expect(model.facts[0].text).toBe('People aged 65+ in private households living alone: 18.0%');
-    expect(model.footer).toBe(`Synthetic population v${POPULATION_RELEASE} of 11 Dec 2026, estimador.pt`);
+    expect(model.facts[0].text).toBe('People aged 65+ living alone (private households), 18.0%');
+    expect(model.footer).toBe(`Synthetic population v${POPULATION_RELEASE}, 11 Dec 2026, estimador.pt`);
   });
 
   it('skips suppressed, absent and refused cells instead of showing a zero', () => {
@@ -127,7 +127,7 @@ describe('shareCardModel', () => {
       },
     };
     const model = shareCardModel({ record: edited, recipes: meta.recipes, name: 'Aguada de Cima', municipalityName: 'Águeda', regionName: 'Aveiro', locale: 'pt' });
-    expect(model.facts.map(f => f.label)).toEqual(['Pessoas com ensino superior (todas as idades)', 'Pessoas empregadas (todas as idades)']);
+    expect(model.facts.map(f => f.label)).toEqual(['Ensino superior (todas as idades)', 'Pessoas empregadas (todas as idades)']);
     for (const fact of model.facts) expect(fact.value).toMatch(/^\d+,\d%$/);
   });
 

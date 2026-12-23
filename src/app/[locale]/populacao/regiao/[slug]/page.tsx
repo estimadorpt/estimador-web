@@ -42,8 +42,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     path: POPULATION_ROUTES.region(slug),
     title: locale === 'pt' ? `Freguesias ${of}` : `Parishes of ${of}`,
     description: locale === 'pt'
-      ? `Os concelhos e as freguesias ${of}, com o link para a página de cada freguesia na população sintética de Portugal (Censos 2021).`
-      : `The municipalities and parishes of ${of}, each linked to its page in Portugal’s synthetic population (2021 Census).`,
+      ? `Os concelhos e as freguesias ${of} na população sintética dos Censos 2021.`
+      : `The municipalities and parishes of ${of} in Portugal’s 2021 Census synthetic population.`,
     index: true,
   });
 }
@@ -62,8 +62,8 @@ export default async function RegionPage({ params }: { params: Params }) {
   const municipalities = regionListing(places, region.id);
   const parishCount = municipalities.reduce((count, m) => count + m.parishes.length, 0);
   const counts = pt
-    ? `${formatCount(municipalities.length, locale)} ${municipalities.length === 1 ? 'concelho' : 'concelhos'} e ${formatCount(parishCount, locale)} freguesias.`
-    : `${formatCount(municipalities.length, locale)} ${municipalities.length === 1 ? 'municipality' : 'municipalities'} and ${formatCount(parishCount, locale)} parishes.`;
+    ? `${formatCount(municipalities.length, locale)} ${municipalities.length === 1 ? 'concelho' : 'concelhos'} e ${formatCount(parishCount, locale)} ${parishCount === 1 ? 'freguesia' : 'freguesias'}.`
+    : `${formatCount(municipalities.length, locale)} ${municipalities.length === 1 ? 'municipality' : 'municipalities'} and ${formatCount(parishCount, locale)} ${parishCount === 1 ? 'parish' : 'parishes'}.`;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -79,12 +79,10 @@ export default async function RegionPage({ params }: { params: Params }) {
       <PageHero
         compact
         measure="wide"
-        back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População sintética' : 'Synthetic population', locale }}
-        eyebrow={pt ? `População sintética v${POPULATION_RELEASE}, Censos 2021` : `Synthetic population v${POPULATION_RELEASE}, 2021 Census`}
+        back={{ href: POPULATION_ROUTES.hub, label: pt ? 'População' : 'Population', locale }}
+        eyebrow={pt ? `População sintética v${POPULATION_RELEASE} (Censos 2021)` : `Synthetic population v${POPULATION_RELEASE} (2021 Census)`}
         title={pt ? `Freguesias ${ofRegion(region.id, region.name, locale)}` : `Parishes of ${ofRegion(region.id, region.name, locale)}`}
-        lede={pt
-          ? `${counts} Escolhe uma no mapa ou na lista para ver as respostas da população gerada.`
-          : `${counts} Pick one on the map or in the list to see the generated population’s answers.`}
+        lede={counts}
       />
 
       <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">

@@ -85,7 +85,7 @@ export function ShareTools({ model, url, title, locale }: { model: ShareCardMode
   const message = status === 'copied'
     ? (pt ? 'Link copiado.' : 'Link copied.')
     : status === 'failed'
-      ? (pt ? 'Não foi possível concluir. Tenta outra vez.' : 'That did not work. Try again.')
+      ? (pt ? 'Não resultou. Tenta outra vez.' : 'That did not work. Try again.')
       : '';
 
   return (
@@ -93,8 +93,8 @@ export function ShareTools({ model, url, title, locale }: { model: ShareCardMode
       <div>
         <p className="max-w-2xl text-[15px] leading-relaxed text-graphite">
           {pt
-            ? 'Partilha o link desta página ou faz download de um cartão (1200 × 630 px) para publicar. O cartão leva a fonte, a licença e o link para esta página.'
-            : 'Share this page’s link or download a card (1200 × 630 px) to post. The card carries the source, the licence and the link to this page.'}
+            ? 'Partilha o link desta página ou descarrega um cartão (1200 × 630 px), já com a fonte e a licença.'
+            : 'Share this page’s link or download a 1200 × 630 px card, with source and licence included.'}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Action variant="secondary" onClick={() => void share()}>
@@ -103,7 +103,7 @@ export function ShareTools({ model, url, title, locale }: { model: ShareCardMode
           </Action>
           <Action variant="secondary" onClick={() => { if (status !== 'busy') void download(); }}>
             <Download aria-hidden="true" className="h-4 w-4" />
-            {pt ? 'Download do cartão' : 'Download card'}
+            {pt ? 'Descarregar cartão' : 'Download card'}
           </Action>
         </div>
         <p className="mt-2 min-h-5 text-sm text-graphite" role="status">{message}</p>
@@ -118,7 +118,7 @@ export function ShareTools({ model, url, title, locale }: { model: ShareCardMode
       <Disclosure
         className="border-y border-rule"
         summaryClassName="w-full py-0.5"
-        summary={pt ? 'Ver o cartão (mostra as respostas)' : 'See the card (it shows the answers)'}
+        summary={pt ? 'Ver o cartão (mostra os valores)' : 'Preview the card (shows the figures)'}
       >
         <div className="border-t border-grid pb-4 pt-3">
           <canvas

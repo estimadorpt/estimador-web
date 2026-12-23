@@ -24,7 +24,7 @@ export function QualityBadge({ kind, locale, label, title, short = false, classN
 }) {
   const word = label
     ?? (kind === 'municipality'
-      ? (locale === 'pt' ? 'Valores do concelho' : 'Municipality figures')
+      ? (locale === 'pt' ? 'Números do concelho' : 'Municipality figures')
       : kind === 'refused'
         ? (locale === 'pt' ? 'Não publicado' : 'Not published')
         : SIZE_BAND_COPY[kind][short ? 'short' : 'label'][locale]);
