@@ -37,6 +37,7 @@ describe('the brand guide', () => {
 
   it('keeps chart text at 12px or more', () => {
     expect(uses(/fontSize(?:=\{?|: ?)["']?(?:[1-9]|1[01])(?:\.\d+)?(?![\d.])/g)).toEqual([]);
+    expect(uses(/fontSize:[^,}\n]*['"](?:[1-9]|1[01])px['"]/g)).toEqual([]);
   });
 
   it('uses the eight icons and no others', () => {

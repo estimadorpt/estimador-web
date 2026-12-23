@@ -217,7 +217,7 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
         marginRight: endValues ? (mobile ? 96 : 130) : mobile ? 72 : 120,
         marginTop,
         marginBottom,
-        style: { backgroundColor: "transparent", color: FURNITURE.textMuted, fontSize: mobile ? "11px" : "12px", fontFamily: FURNITURE.font },
+        style: { backgroundColor: "transparent", color: FURNITURE.textMuted, fontSize: "12px", fontFamily: FURNITURE.font },
         x: {
           // UTC, like the dates (built at T12:00Z) and the tick formatter: a
           // local "time" scale put ticks at Lisbon midnight, 23:00Z the day
