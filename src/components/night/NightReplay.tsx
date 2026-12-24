@@ -130,7 +130,7 @@ export function NightReplay({ years, first, start, locale, record, method }: {
         />
         <div className="relative -mt-2.5 mx-2.5 h-6 text-xs tabular-nums text-graphite" aria-hidden="true">
           {TICKS.map(t => (
-            <span key={t} className="absolute -translate-x-1/2" style={{ left: `${onNight(t) * 100}%` }}>{n(t * 100)}{t === 1 ? '%' : ''}</span>
+            <span key={t} className={`absolute ${t === 1 ? '-right-2.5' : '-translate-x-1/2'}`} style={t === 1 ? undefined : { left: `${onNight(t) * 100}%` }}>{n(t * 100)}{t === 1 ? '%' : ''}</span>
           ))}
         </div>
       </div>
