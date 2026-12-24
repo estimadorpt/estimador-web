@@ -23,7 +23,7 @@ import { listColor, listName, type Locale } from './copy';
 import { useSettled } from './use-settled';
 import styles from './Simulator.module.css';
 import { circleName } from '@/lib/simulator/circle-names';
-import { SEAT_MAP, circleChanges } from '@/lib/simulator/seat-map';
+import { LABEL_SIZE, SEAT_MAP, circleChanges } from '@/lib/simulator/seat-map';
 
 const MAJORITY = 116;
 const TOTAL_SEATS = 230;
@@ -233,10 +233,10 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
   const labelClass = 'mb-1 block text-xs font-semibold text-graphite';
 
   // The lists' colours with their seats: under the parliament, or under the seat map.
-  // The seat map's width: its labels never print below 11px (the frame's width in pixels), and
+  // The seat map's width: its labels (LABEL_SIZE units) never print below 12px, and
   // its height is held to a share of the screen, so the controls stay near it.
   const mapFrame = {
-    '--seat-map-min': `${SEAT_MAP.width}px`,
+    '--seat-map-min': `${Math.ceil((SEAT_MAP.width * 12) / LABEL_SIZE)}px`,
     '--seat-map-ratio': `${(SEAT_MAP.width / SEAT_MAP.height).toFixed(4)}`,
   } as CSSProperties;
   const legend = (
@@ -354,7 +354,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
                     {legend}
                     <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-graphite">
                       <RingKey />
-                      {pt ? 'O anel marca os deputados que mudam de partido face a 2025.' : 'A ring marks each seat that changes party from 2025.'}
+                      {pt ? 'O contorno preto marca os deputados que mudam de partido face a 2025.' : 'A black outline marks each seat that changes party from 2025.'}
                     </p>
                     <p className="mt-1 text-balance text-center text-xs text-graphite">
                       {pt ? 'A posição do quadrado dentro do círculo não indica onde se votou.' : 'A square’s position inside a district does not show where votes were cast.'}

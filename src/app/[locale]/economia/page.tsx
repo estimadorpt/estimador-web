@@ -185,7 +185,7 @@ export default async function EconomiaPage({
           <EconomyReading
             locale={locale}
             status={
-              <span className={`${STATUS_TEXT} text-amber-800`}>
+              <span className={STATUS_TEXT}>
                 {t("statusPaused", { date: updatedDate })}
               </span>
             }

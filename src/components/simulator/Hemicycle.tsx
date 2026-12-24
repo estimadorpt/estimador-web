@@ -1,4 +1,4 @@
-import { BRAND, FONT_STACK } from '@/lib/brand';
+import { BRAND } from '@/lib/brand';
 import { HEMICYCLE, SEAT_ORDER, hemicycleLayout } from '@/lib/simulator/hemicycle';
 import { Square } from '@/components/viz/Square';
 import { listColor } from './copy';
@@ -15,13 +15,15 @@ const SEAT = 9.2;
 /**
  * The scenario's parliament: 230 seats as squares facing the centre, coloured by list, with the 116-seat line at the
  * top of the arc. Drawn from seat totals alone; the readout beside it says the same in words,
- * so the drawing is hidden from screen readers.
+ * so the drawing is hidden from screen readers. The majority is text of the page over the drawing,
+ * not text inside it, so it keeps its size on a narrow phone.
  */
 export function Hemicycle({ seats, majority = 116, caption }: { seats: Record<string, number>; majority?: number; caption: string }) {
   const fills: string[] = [];
   for (const list of SEAT_ORDER) for (let i = 0; i < (seats[list] ?? 0); i++) fills.push(listColor(list));
   return (
-    <svg viewBox={`0 0 ${W} ${CY + 14}`} className={`block h-auto w-full ${styles.inkMarks}`} aria-hidden="true" focusable="false">
+    <div className="relative" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${CY + 14}`} className={`block h-auto w-full ${styles.inkMarks}`} focusable="false">
       {LAYOUT.map((p, i) => (
         <Square
           key={i}
@@ -36,12 +38,11 @@ export function Hemicycle({ seats, majority = 116, caption }: { seats: Record<st
         />
       ))}
       <line x1={CX} x2={CX} y1={CY - R_OUT - 12} y2={CY - R_IN + 10} stroke={BRAND.ink} strokeWidth={1.5} />
-      <text x={CX} y={CY - 30} textAnchor="middle" fontFamily={FONT_STACK} fontSize={28} fontWeight={700} fill={BRAND.ink}>
-        {majority}
-      </text>
-      <text x={CX} y={CY - 10} textAnchor="middle" fontFamily={FONT_STACK} fontSize={12} fill={BRAND.muted}>
-        {caption}
-      </text>
     </svg>
+    <p className="absolute inset-x-0 bottom-[9%] text-center text-xs text-graphite">
+      <span className="fig block text-xl text-ink">{majority}</span>
+      {caption}
+    </p>
+    </div>
   );
 }

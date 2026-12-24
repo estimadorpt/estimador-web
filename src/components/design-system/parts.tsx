@@ -137,7 +137,7 @@ export function MarkConstruction({ pt, left, band, right }: { pt: boolean; left:
   );
   return (
     <div tabIndex={0} role="region" aria-label={pt ? 'Construção do símbolo' : 'Construction of the mark'} className="scroll-cue overflow-x-auto">
-      <svg viewBox={`-20 -56 ${w + 40} ${h + 136}`} className="h-auto w-full min-w-[480px] max-w-[640px]" role="img" aria-label={pt ? 'O símbolo numa grelha de 48 por 24 unidades. Tem tampas de 2 por 10, hastes de 9 por 2 e uma banda de 22 por 12 com a ranhura da mediana de 2 por 8 a começar na unidade 21.' : 'The mark on a 48 by 24 unit grid. It has 2 by 10 caps, 9 by 2 whiskers and a 22 by 12 band with a 2 by 8 median slot starting at unit 21.'}>
+      <svg viewBox={`-20 -56 ${w + 40} ${h + 136}`} className="h-auto w-full min-w-[520px] max-w-[640px]" role="img" aria-label={pt ? 'O símbolo numa grelha de 48 por 24 unidades. Tem tampas de 2 por 10, hastes de 9 por 2 e uma banda de 22 por 12 com a ranhura da mediana de 2 por 8 a começar na unidade 21.' : 'The mark on a 48 by 24 unit grid. It has 2 by 10 caps, 9 by 2 whiskers and a 22 by 12 band with a 2 by 8 median slot starting at unit 21.'}>
         {gridLines}
         <g transform={`scale(${s})`} fill="var(--color-ink)">
           <path d={left} />
