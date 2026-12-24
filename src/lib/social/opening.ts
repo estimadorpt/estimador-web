@@ -22,7 +22,18 @@ export interface OpeningText {
   link: string;
 }
 
-export const OPENING: OpeningText | null = null;
+/**
+ * Gemini Neon's option 1, chosen by the owner on 24 Dec 2026 (11:13 UTC), with
+ * "cerca de" taken out before 74 so that it fits Bluesky's 300 with the full link.
+ */
+export const OPENING: OpeningText | null = {
+  id: 'opening-2026-12',
+  paragraphs: [
+    'A AD cai de 91 deputados em 2025 para 64 na estimativa de 22 de dezembro (intervalo de 90%: 49 a 79). PS (74) e Chega (73) partilham o intervalo: 58 a 91. Nenhum partido chega aos 116 da maioria.',
+    'Voltamos a publicar sempre que um modelo muda.',
+  ],
+  link: 'https://estimador.pt/pt/eleicoes/proximas-legislativas/',
+};
 
 /** A year: the post has no news in it to go stale. */
 const OPENING_LIFETIME_MS = 365 * 24 * 3600_000;
