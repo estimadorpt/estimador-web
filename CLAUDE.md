@@ -389,7 +389,12 @@ the artifact together.
   `profile-header-1500x600.png`, `linkedin-cover-2256x420.png`) are the ones on the X and LinkedIn
   pages since 23 December 2026, the owner's pick: ink on yellow, no words, a hundred squares with
   one out of line. Yellow as a background exists only there.
-  `.github/workflows/social.yml` runs the social scheduler hourly and after each deploy
+  The social scheduler runs hourly on the owner's Mac (`scripts/social-reword-mac.sh`, launchd
+  `pt.estimador.social-reword`: `--tick`, then `--reword`) and posts to X through a headless Chrome there,
+  on a profile of its own signed in to @estimadorpt (`scripts/lib/social-x-browser.mjs`,
+  `scripts/social-x-login.mts`): X's API is paid and the owner chose not to pay, knowing X may suspend an
+  account that scripts its website (24 December 2026: "I don't want to pay ... I'm not getting blocked for
+  that"). `.github/workflows/social.yml` only shows the plan and the cards after each deploy
   (`scripts/social.mts`, rules in `src/lib/social/`, facts from templates over the pages' own loaders,
   worded by Gemini Neon; Gemini Neon also rewords each draft so posts vary, on the owner's Mac (owner,
   23 December 2026: "do it locally using Gemini locally"; `scripts/social-reword-mac.sh`, launchd
