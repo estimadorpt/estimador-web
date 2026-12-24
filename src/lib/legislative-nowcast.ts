@@ -41,6 +41,8 @@ export interface NowcastRun {
   code: string | null;
   model: string;
   bias_form: string;
+  /** The firms a party's leans are measured against: every one, or since 24 December 2026 those that ever asked about it. */
+  house_reference?: 'all' | 'measured';
   /** The day the run was made. */
   as_of: string;
   /** The fieldwork end of the newest poll: the day the estimate is for. */

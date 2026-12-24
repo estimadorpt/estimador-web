@@ -21,8 +21,6 @@ export interface ContextEstimate { shares: ByParty; first: ByParty }
 export interface ContextFirms {
   all: ContextEstimate;
   without: Array<ContextEstimate & { pollster: string; polls: number; last: string }>;
-  /** Each party's leans measured only against the firms that ever asked about it. */
-  measured: ContextEstimate & { never_asked_chega: string[] };
 }
 export interface ContextGovernment {
   name: string;
@@ -76,7 +74,7 @@ export function contextProblems(value: unknown, runId: string): string[] {
   if (!c.misses?.length || !c.misses.every(m => finite(m.year) && numbers(m.miss) && whole(m.seats))) problems.push('misses');
   if (!c.lists?.length || !c.lists.every(l => l.parties?.length > 1 && finite(l.first_apart) && finite(l.first_together) && whole(l.seats))) problems.push('lists');
   if (!c.polls?.length || !c.polls.every(p => p.pollster && p.date && numbers(p.change))) problems.push('polls');
-  if (!numbers(c.firms?.all?.first) || !c.firms?.without?.length || !c.firms.without.every(f => f.pollster && numbers(f.first)) || !numbers(c.firms.measured?.shares)) problems.push('firms');
+  if (!numbers(c.firms?.all?.first) || !c.firms?.without?.length || !c.firms.without.every(f => f.pollster && numbers(f.first))) problems.push('firms');
   const kept = (k: ContextOutside['keeps'][number]) => finite(k.part) && finite(k.wins) && k.from != null;
   if (c.outside != null && !(Array.isArray(c.outside) && c.outside.every(o => o.party && o.circle && finite(o.had) && o.keeps?.length > 0 && o.keeps.every(kept)))) problems.push('outside');
   const inOffice = c.governments?.filter(g => g.end == null) ?? [];

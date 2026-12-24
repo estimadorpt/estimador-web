@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bySeats, citation, historyProblems, historyTitle, leaderOf, newestFirst, type PastEstimate } from './nowcast-history';
+import { bySeats, citation, historyProblems, historyTitle, leaderOf, leansChanged, newestFirst, type PastEstimate } from './nowcast-history';
 
 /** Made-up estimates: the live file grows with every poll. */
 const estimate = (date: string, seats: Record<string, number>): PastEstimate => {
@@ -39,6 +39,15 @@ describe('newestFirst', () => {
     const today = estimate('2030-01-05', { PS: 76, CH: 84, AD: 70 });
     expect(newestFirst([PS, CH], today)).toEqual([today, PS]);
     expect(newestFirst([PS, CH], TIE).map(e => e.date)).toEqual(['2030-01-09', '2030-01-05', '2030-01-02']);
+  });
+});
+
+describe('leansChanged', () => {
+  it('dates the change of rule, and says nothing when every estimate follows the same one', () => {
+    const now = (e: PastEstimate): PastEstimate => ({ ...e, house_reference: 'measured' });
+    expect(leansChanged([now(TIE), now(CH), PS])).toBe('2030-01-05');
+    expect(leansChanged([TIE, { ...PS, house_reference: 'all' }])).toBeNull();
+    expect(leansChanged([now(TIE), now(PS)])).toBeNull();
   });
 });
 

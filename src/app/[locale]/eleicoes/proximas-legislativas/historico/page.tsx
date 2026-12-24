@@ -4,9 +4,9 @@ import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { loadNowcastHistory } from '@/lib/utils/data-loader';
 import { PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
-import { formatElectionNumber, formatElectionShortDate } from '@/lib/election-display';
+import { formatElectionLongDate, formatElectionNumber, formatElectionShortDate } from '@/lib/election-display';
 import { partyName } from '@/lib/nowcast-copy';
-import { bySeats, HISTORY_CSV, HISTORY_PATH, historyTitle } from '@/lib/nowcast-history';
+import { bySeats, HISTORY_CSV, HISTORY_PATH, historyTitle, leansChanged } from '@/lib/nowcast-history';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -60,6 +60,7 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
   const parties = bySeats(estimates[0]).map(r => r.party);
   const day = (iso: string) => formatElectionShortDate(iso, locale);
   const dec = (v: number) => formatElectionNumber(v, locale, 1);
+  const changed = leansChanged(estimates);
   return (
     <div className="min-h-screen bg-paper">
       <Header />
@@ -115,6 +116,14 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
                 ? 'Modelo estimador.pt. As margens têm 90% de probabilidade e os votos contam apenas os oito maiores partidos.'
                 : 'estimador.pt model. The margins hold 90% of the results and votes count only the eight largest parties.'}
             </p>
+            {changed && <>
+              <p className="mt-2 max-w-[80ch] text-sm leading-[21px] text-ink">
+                {pt
+                  ? `A partir da estimativa de ${formatElectionLongDate(changed, locale)}, o desvio de cada empresa num partido mede-se só face às empresas que já perguntaram por ele. Com as mesmas sondagens, o Chega fica com menos 0,7 pontos e o PS com mais 0,3.`
+                  : `From the estimate of ${formatElectionLongDate(changed, locale)} on, a pollster’s lean on a party is measured only against the firms that have asked about it. With the same polls, Chega is 0.7 points lower and PS 0.3 higher.`}
+              </p>
+              <TextLink href={`/eleicoes/proximas-legislativas/metodologia#${pt ? 'o-desvio-de-cada-empresa' : 'pollster-leans'}`} locale={locale}>{pt ? 'Como medimos o desvio de cada empresa' : 'How we measure each pollster’s lean'}</TextLink>
+            </>}
           </section>
 
           <section aria-labelledby="dados-titulo" className="max-w-3xl border-t border-ink pt-3">

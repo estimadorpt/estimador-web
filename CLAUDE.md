@@ -958,7 +958,8 @@ test pins a value.
 - **Published estimates** (`/historico`, linked from every tab's source line, not in the tab row): every estimate the site has
   shown, one a date, with a link that keeps its figures (`#2026-12-22`), a sentence to copy and `history.csv` to download.
   `history.json` and the CSV hold what the page printed (estimador-elections `src/nowcast_history.py`, written by the job; it
-  picks up from the git log any date it lacks), and today's row always comes from the live figures (`loadNowcastHistory`). The
+  picks up from the git log any date it lacks), and today's row always comes from the live figures (`loadNowcastHistory`).
+  Each estimate says which firms its leans were measured against (`house_reference`); the page dates the change (`leansChanged`). The
   heading and the sentence are rules in `src/lib/nowcast-history.ts`; `validate-data` checks both files.
 - **What we forecast and what happened** (`/eleicoes/arquivo#resultados`, linked from `/historico`): every archived seat
   and share with its 90% margin and the official result as a black square (`ForecastRecord`, `src/lib/forecast-record.ts`).

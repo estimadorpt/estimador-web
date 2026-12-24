@@ -314,6 +314,7 @@ export async function loadNowcastHistory(): Promise<PastEstimate[] | null> {
     last_poll: run.last_poll,
     polls: run.polls_since_previous,
     run: run.id,
+    house_reference: run.house_reference,
     parties: Object.fromEntries(national.map(r => [r.party, {
       seats: [seats.seats.find(s => s.party === r.party)?.seats ?? 0, Math.round(seats.range[r.party].lo), Math.round(seats.range[r.party].hi)],
       votes: [votes[r.party], points(r.lo90), points(r.hi90)],

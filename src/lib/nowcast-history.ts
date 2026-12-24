@@ -15,6 +15,8 @@ export interface PastEstimate {
   last_poll: string;
   polls: number;
   run: string;
+  /** The firms its leans were measured against; absent from the estimates made before that was a choice. */
+  house_reference?: 'all' | 'measured';
   /** Seats, votes in points among the eight modelled parties, and the chance of the most seats. */
   parties: Record<string, { seats: Figure; votes: Figure; most_seats: number }>;
 }
@@ -72,6 +74,12 @@ export function historyTitle(estimates: readonly PastEstimate[], locale: Nowcast
   const count = formatElectionNumber(n, locale);
   if (times === n) return pt ? `${Art(party)} está à frente nas ${count} estimativas que publicámos desde ${since}` : `${partyName(party)} leads in all ${count} estimates we have published since ${since}`;
   return pt ? `${Art(party)} está à frente em ${times} das ${count} estimativas que publicámos desde ${since}` : `${partyName(party)} leads in ${times} of the ${count} estimates we have published since ${since}`;
+}
+
+/** The first estimate with a party's leans measured only against the firms that asked about it, when older ones were made the other way. */
+export function leansChanged(estimates: readonly PastEstimate[]): string | null {
+  const [before, after] = [false, true].map(now => estimates.filter(e => (e.house_reference === 'measured') === now).map(e => e.date).sort());
+  return before.length > 0 && after.length > 0 ? after[0] : null;
 }
 
 /** The sentence to copy: the three largest with their margins, the polls behind it and whose it is. */

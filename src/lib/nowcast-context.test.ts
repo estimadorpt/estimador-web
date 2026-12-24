@@ -23,7 +23,7 @@ const file = (): NowcastContext => ({
   misses: [{ year: 2022, miss: { PS: 5, CH: 1, AD: -4, IL: -2 }, seats }],
   lists: [{ parties: ['AD', 'IL'], apart: 80, together: 86.4, first_apart: 0.1, first_together: 0.7, majority_together: 0, seats: { PS: 76.1, CH: 67.5, 'IL+AD': 86.4 } }],
   polls: [{ pollster: 'A', date: '2030-01-01', change: { PS: 0.4 }, estimate: { PS: 30 } }],
-  firms: { all: { shares: { PS: 30 }, first: { PS: 0.6, CH: 0.3, tie: 0.1 } }, without: [{ pollster: 'A', polls: 3, last: '2030-01-01', shares: { PS: 29 }, first: { PS: 0.4, CH: 0.5, tie: 0.1 } }], measured: { shares: { PS: 31 }, first: { PS: 0.6 }, never_asked_chega: [] } },
+  firms: { all: { shares: { PS: 30 }, first: { PS: 0.6, CH: 0.3, tie: 0.1 } }, without: [{ pollster: 'A', polls: 3, last: '2030-01-01', shares: { PS: 29 }, first: { PS: 0.4, CH: 0.5, tie: 0.1 } }] },
   governments: GOVERNMENTS,
   distance: [{ days: [0, 14], error: 2.4, elections: 6, cases: 16 }, { days: [365, 730], error: 4.8, elections: 6, cases: 16 }],
 });
