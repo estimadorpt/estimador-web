@@ -379,7 +379,9 @@ the system changes.
   clubs in the same race, a nowcast post per new poll; 09:00 to 22:00 Lisbon, three hours apart, two a
   day. Each post is a `social` issue; by default it goes out at its time unless the owner closes it or
   adds `hold` (owner's choice, 23 December 2026: "Post unless I stop it"; `SOCIAL_MODE` veto; approve waits
-  for his `approved` label; auto, off; `docs/brand/social-kit.md`).
+  for his `approved` label; auto, off; `docs/brand/social-kit.md`). Nothing goes out before the opening post, the
+  text he approved word for word in `src/lib/social/opening.ts` (24 December 2026: "we can't just start posting
+  updates"), never reworded; while it is `null` nothing is drafted.
   The scripts keep their own copy of the club names, colours, finding, percentages
   and reading times; `src/lib/football-brand-script.test.ts` holds them to the site's.
 - **Communications**: one line ("Dados e modelos sobre Portugal."), one descriptor and two bios,
