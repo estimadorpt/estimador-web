@@ -46,3 +46,26 @@ export function openingPost(opening: OpeningText, now: number): SocialPost {
 export function openingPosted(ledger: Array<{ id: string; outcome?: string }>, opening: OpeningText | null): boolean {
   return opening !== null && ledger.some(e => e.id === opening.id && e.outcome === 'posted');
 }
+
+/**
+ * The gate: until the opening post has gone out, the posts to plan are the opening
+ * post alone (or none, with no text), and only its kind is evaluated, so other
+ * kinds' drafts are neither posted nor closed. `note` says why, for the run's log.
+ */
+export function gateOnOpening(
+  found: { posts: SocialPost[]; evaluated: Set<string> },
+  ledger: Array<{ id: string; outcome?: string }>,
+  opening: OpeningText | null,
+  now: number,
+): { posts: SocialPost[]; evaluated: Set<string>; note: string | null } {
+  if (openingPosted(ledger, opening)) return { ...found, note: null };
+  if (!opening) return { posts: [], evaluated: new Set(), note: 'No opening post yet (src/lib/social/opening.ts): nothing is drafted or posted.' };
+  const stopped = ledger.some(e => e.id === opening.id && e.outcome !== undefined);
+  return {
+    posts: [openingPost(opening, now)],
+    evaluated: new Set(['opening']),
+    note: stopped
+      ? `The opening post ${opening.id} was closed without going out: nothing is posted until opening.ts has a new text with a new id.`
+      : `The opening post ${opening.id} has not gone out yet: it is the only post drafted.`,
+  };
+}

@@ -33,7 +33,7 @@ import { nowcastOverview } from '@/lib/nowcast-overview';
 import { pollOutlet } from '@/lib/nowcast-polls';
 import { afterRoundPost, duelPosts } from '@/lib/social/liga';
 import { nowcastPost } from '@/lib/social/nowcast';
-import { OPENING, openingPost, openingPosted } from '@/lib/social/opening';
+import { gateOnOpening, OPENING } from '@/lib/social/opening';
 import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
 import { readNetworkRecord, postingLine } from '@/lib/social/record';
 import { checkRewrite, recentText, RECENT_POSTS, withWords } from '@/lib/social/rewrite';
@@ -463,18 +463,10 @@ async function main() {
   // Polls a post named, or a person stopped: never posted again.
   const handled = new Set(ledger.filter(e => e.kind === 'nowcast' && (e.outcome === 'posted' || e.outcome === 'stopped')).flatMap(e => e.keys));
   const found = await candidates(handled);
-  let { posts, evaluated } = found;
-  const { notes } = found;
-  for (const note of notes) console.log(note);
-  // Nothing goes out before the opening post (src/lib/social/opening.ts). Only its
-  // kind is evaluated meanwhile, so other kinds' drafts, if any, are left alone.
-  if (!openingPosted(ledger, OPENING)) {
-    console.log(OPENING
-      ? `The opening post ${OPENING.id} has not gone out yet: it is the only post drafted.`
-      : 'No opening post yet (src/lib/social/opening.ts): nothing is drafted or posted.');
-    posts = OPENING ? [openingPost(OPENING, now)] : [];
-    evaluated = new Set(OPENING ? ['opening'] : []);
-  }
+  for (const note of found.notes) console.log(note);
+  // Nothing goes out before the opening post (src/lib/social/opening.ts).
+  const { posts, evaluated, note: gate } = gateOnOpening(found, ledger, OPENING, now);
+  if (gate) console.log(gate);
 
   // A post that cannot fit a network is left out (and logged), never allowed to stop the others.
   const list: Candidate[] = posts.flatMap(post => {
