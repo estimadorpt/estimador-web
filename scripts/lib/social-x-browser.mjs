@@ -119,7 +119,8 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
     if (!url) console.log(`Posted to X; its address could not be read, so the profile's stands in.`);
     return { url: url ?? `https://x.com/${X_HANDLE}` };
   } finally {
-    await context.close();
+    // A browser that fails to close must never turn a post that went out into a failure.
+    await context.close().catch(() => {});
   }
 }
 
