@@ -64,6 +64,19 @@ export const PARLIAMENTARY_2025_SEATS: Readonly<Record<string, number>> = {
   AD: 91, CH: 60, PS: 58, IL: 9, L: 6, CDU: 3, BE: 1, PAN: 1, JPP: 1,
 };
 
+/**
+ * Share of the valid vote in the two rounds of the 2026 presidential election, in points, for the
+ * candidates our forecasts had: SGMAI's own percentages (OFFICIAL_RESULTS, "Universo Global",
+ * residents abroad included), read on 24 December 2026.
+ */
+export const PRESIDENTIAL_2026_VOTES: Readonly<Record<'first' | 'second', Readonly<Record<string, number>>>> = {
+  first: {
+    'António José Seguro': 31.12, 'André Ventura': 23.52, 'Cotrim Figueiredo': 16.01, 'Gouveia e Melo': 12.32,
+    'Marques Mendes': 11.30, 'Catarina Martins': 2.06, 'António Filipe': 1.64, 'Jorge Pinto': 0.68,
+  },
+  second: { 'António José Seguro': 66.83, 'André Ventura': 33.17 },
+};
+
 // All available elections
 export const ALL_ELECTIONS = [
   PRESIDENTIAL_2026,

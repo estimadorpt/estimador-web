@@ -29,7 +29,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/populacao/metodologia': '2026-12-22',
   '/populacao/qualidade': '2026-12-22',
   '/populacao/dados': '2026-12-22',
-  '/eleicoes/arquivo': '2026-12-22',
+  '/eleicoes/arquivo': '2026-12-24',
   // The seat simulator moved to its own page; the archive kept the last seats and a link.
   '/eleicoes/legislativas': '2026-12-22',
   '/eleicoes/simulador': '2026-12-22',

@@ -127,6 +127,7 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
             <p className="mt-2 flex flex-wrap gap-x-6">
               <a href={HISTORY_CSV} download="estimador-legislativas.csv" className="inline-flex min-h-11 items-center text-base font-semibold text-ink underline underline-offset-4">{pt ? 'Descarregar CSV' : 'Download CSV'}</a>
               <TextLink href="/sobre#reutilizar" locale={locale}>{pt ? 'Reutilizar e citar' : 'Reuse and cite'}</TextLink>
+              <TextLink href="/eleicoes/arquivo#resultados" locale={locale}>{pt ? 'O que previmos e o que aconteceu' : 'What we forecast and what happened'}</TextLink>
             </p>
           </section>
         </div>

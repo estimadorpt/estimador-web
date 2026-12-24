@@ -174,7 +174,7 @@ the paths below omit it.
 /eleicoes/proximas-legislativas/concelhos/ → The same estimate in each municipality (+ /eleicoes/concelho/{code})
 /eleicoes/proximas-legislativas/historico/ → Every estimate published, to cite and download (#2026-12-22 opens a date)
 /eleicoes/noite-eleitoral/         → Election nights replayed, and the live one when there is one (see "Election night")
-/eleicoes/arquivo/                 → How to read the archived election forecasts
+/eleicoes/arquivo/                 → The archived election forecasts, and what happened (#resultados)
 /eleicoes/presidenciais/           → Presidential 2026 forecast (archive)
 /eleicoes/legislativas/            → Parliamentary 2025 forecast (archive)
 /eleicoes/legislativas/mapa/       → District map (parliamentary 2025)
@@ -474,8 +474,7 @@ form for each model, never one device repeated**.
   forecast said and what happened, for the three largest parties, read from the archive
   (`loadLastForecastRecord`, `recordWords`). The owner chose to publish it, and only beside the live
   estimate ("the only reason to build this is for the nowcast, otherwise it's old news no?"), so it
-  lives in the hero and leaves with it. It is not an evaluation: `/eleicoes/arquivo` and the election
-  methodology say so.
+  lives in the hero and leaves with it. The whole comparison is `/eleicoes/arquivo#resultados`.
 - **A freguesia** (`ParishBlock`, `ParishMap`): every parish as a square on a canvas map that is tapped
   (`src/lib/home-map.ts`), the search (`ParishSearch` with `onChoose`), four published answers as
   printed in the release (`parishFacts`, `src/lib/home-parish.ts`), the no-margin mark with
@@ -582,7 +581,7 @@ as the reader scrolls**, on one skeleton (`src/components/method/`):
 | --- | --- | --- |
 | `/desporto/liga/metodologia` | `LigaMethod` + `LigaStory` (`src/lib/method-liga.ts`; follows the club with the best title chance) | latest md file, `samples.json`, the season's record |
 | `/eleicoes/proximas-legislativas/metodologia` | `NowcastMethod` + `NowcastStory` (`src/lib/method-nowcast.ts`, `loadNowcastMethod()`; text in `src/content/nowcast-methodology`) | the nowcast's files and the seat draws |
-| `/eleicoes/metodologia` | `ArchiveMethod` + `ArchiveStory` (`loadArchiveMethod()`) | the archives; no comparison with the results (publishing one is the owner's decision) |
+| `/eleicoes/metodologia` | `ArchiveMethod` + `ArchiveStory` (`loadArchiveMethod()`) | the archives; the comparison with the results is on `/eleicoes/arquivo#resultados` |
 | `/populacao/metodologia` | `MethodStory` + `WhatComesOut` | `meta.json`, `release.json` |
 | `/economia/metodologia` | `EconomyMethod` + `EconomyStory` | the internal test's figures, typed as in the MDX: no feed exists |
 
@@ -958,6 +957,10 @@ test pins a value.
   `history.json` and the CSV hold what the page printed (estimador-elections `src/nowcast_history.py`, written by the job; it
   picks up from the git log any date it lacks), and today's row always comes from the live figures (`loadNowcastHistory`). The
   heading and the sentence are rules in `src/lib/nowcast-history.ts`; `validate-data` checks both files.
+- **What we forecast and what happened** (`/eleicoes/arquivo#resultados`, linked from `/historico`): every archived seat
+  and share with its 90% margin and the official result as a black square (`ForecastRecord`, `src/lib/forecast-record.ts`).
+  The heading counts the results within their margins; a runoff counts as one. The official figures are
+  `PARLIAMENTARY_2025_SEATS` and `PRESIDENTIAL_2026_VOTES` (`src/lib/config/elections.ts`), as SGMAI prints them.
 - **Quem mudou** (`/quem-mudou`, December 2026; owner: "Build it fully"): of 100 voters of each party at the last election, whom
   they would choose today, and the other way round (`TransferViews`), as squares in the parties' colours with the counts, the
   balance between parties, the same moves in earlier pairs of elections, and the balances in the reader's município
