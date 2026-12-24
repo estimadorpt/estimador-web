@@ -357,7 +357,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
                       {pt ? 'O contorno preto marca os deputados que mudam de partido face a 2025.' : 'A black outline marks each seat that changes party from 2025.'}
                     </p>
                     <p className="mt-1 text-balance text-center text-xs text-graphite">
-                      {pt ? 'A posição do quadrado dentro do círculo não indica onde se votou.' : 'A square’s position inside a district does not show where votes were cast.'}
+                      {pt ? 'A posição do quadrado dentro do círculo eleitoral não indica onde se votou.' : 'A square’s position inside a district does not show where votes were cast.'}
                     </p>
                   </div>
                   <div className="mt-4 xl:mt-0">

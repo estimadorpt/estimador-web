@@ -80,7 +80,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
         />
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
           <section aria-label={pt ? 'Evolução dos partidos' : 'Party trends'} className="max-w-3xl">
-            <DataCard titleAs="h2" title={pt ? `Votos desde ${prevYear}` : `Vote share since ${prevYear}`} subtitle={pt ? 'Cada quadrado é uma sondagem, a linha é a estimativa e a faixa mostra onde cada partido fica 9 em 10 vezes, sem o erro comum às sondagens.' : 'Each square is a poll, the line is the estimate and the band shows where each party falls 9 in 10 times, without shared polling error.'}>
+            <DataCard titleAs="h2" title={pt ? `Votos desde ${prevYear}` : `Vote share since ${prevYear}`} subtitle={pt ? 'Cada quadrado é uma sondagem, a linha é a estimativa e a faixa mostra onde cada partido fica 9 em cada 10 vezes, sem o erro comum às sondagens.' : 'Each square is a poll, the line is the estimate and the band shows where each party stands 9 times out of 10, without shared polling error.'}>
               <PollingChart series={{ dates: trend.dates, parties: trend.parties }} voteShareLabel={pt ? '% dos votos' : '% of the vote'} band={{ percent: Math.round(trend.interval * 100), hdi: false }} showNote={false} polls={dots} endLabels="party" endValues={votes} />
             </DataCard>
           </section>

@@ -148,8 +148,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           eyebrow={pt ? 'Sistema de desenho' : 'Design system'}
           title={pt ? 'O estimador.pt desenha-se como um instrumento de medida' : 'estimador.pt is drawn as a measuring instrument'}
           lede={pt
-            ? 'Tinta preta sobre branco, linhas de 1 px entre secções, uma só forma para os dados e três marcas usadas da mesma maneira em todas as páginas. Esta página reúne as regras de desenho, escrita e componentes, com exemplos feitos pelos próprios componentes do site.'
-            : 'Black ink on white, 1px lines between sections, one shape for data and three marks used the same way on every page. This page brings together the design, writing and component rules, using the site’s own live components as examples.'}
+            ? 'O site usa tinta preta sobre branco, linhas de 1 px entre secções, uma só forma para os dados e três marcas usadas da mesma maneira em todas as páginas. Esta página reúne as regras de desenho, escrita e componentes, com exemplos feitos pelos próprios componentes do site.'
+            : 'The site uses black ink on white, 1px lines between sections, one shape for data and three marks used the same way on every page. This page brings together the design, writing and component rules, using the site’s own live components as examples.'}
           meta={<RevisedDate date={REVISED} locale={locale} />}
         />
 
@@ -174,7 +174,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             <ol className="grid gap-x-10 border-t border-ink md:grid-cols-2">
               {([
                 [['Cada secção é um instrumento.', 'Each section is an instrument.'], ['Abre com uma linha preta, o nome e a data. A página lê-se de cima para baixo como um painel de medida.', 'It opens with a black line, a name and a date. A page reads top to bottom like a panel of measurements.']],
-                [['Os dados são quadrados.', 'Data is drawn in squares.'], ['Cada quadrado é uma coisa contada ou colocada: um resultado, um deputado, uma sondagem, uma pessoa em cem, o fim de uma linha. Não há círculos.', 'Each square is one thing counted or placed: a result, a seat, a poll, a person out of a hundred, the end of a line. There are no circles.']],
+                [['Os dados são quadrados.', 'Data is drawn as squares.'], ['Cada quadrado é uma coisa contada ou colocada: um resultado, um deputado, uma sondagem, uma pessoa em cem, o fim de uma linha. Não há círculos.', 'Each square is one thing counted or placed: a result, a seat, a poll, a person out of a hundred, the end of a line. There are no circles.']],
                 [['Títulos com conclusões.', 'Headlines state findings.'], ['O título dá o resultado em palavras diretas. As contagens entram na frase seguinte. Só há perguntas quando se pergunta mesmo algo ao leitor.', 'The headline gives the result in plain words. The counts follow in the standfirst. Questions appear only when the page asks the reader something.']],
                 [['A incerteza vê-se no desenho.', 'Uncertainty is drawn.'], ['Mostra-se com uma banda e o intervalo impresso ao lado, em vez de texto vago sobre cautela.', 'It is shown with a band and the printed range beside it, rather than vague hedging prose.']],
                 [['Tinta sobre branco.', 'Ink on white.'], ['A página usa preto, branco e filetes cinzentos. A cor fica para os dados (clubes, partidos e séries). O amarelo marca apenas a margem do modelo.', 'The page uses black, white and grey rules. Colour belongs to the data (clubs, parties and series). Yellow marks the model’s margin and nothing else.']],
@@ -209,12 +209,12 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <p className="mt-2 text-sm leading-[19px] text-graphite">{pt ? 'Uma única execução do modelo, sem margem de erro. Todos os números da população sintética trazem este sinal antes do primeiro valor.' : 'One run of the model, with no margin of error. Every synthetic-population figure carries this mark before the first value.'}</p>
               </Specimen>
             </div>
-            <Part title={pt ? 'O quadrado' : 'The square'} note={pt ? 'A mesma forma serve para tudo o que se conta ou coloca. A cor diz o que é. Numa curva, como no parlamento, cada quadrado roda para ficar virado para o centro.' : 'The same shape serves everything counted or placed. Its colour says what it is. On a curve, as in the parliament, each square turns to face the centre.'}>
+            <Part title={pt ? 'O quadrado' : 'The square'} note={pt ? 'A mesma forma serve para tudo o que se conta ou coloca. A cor diz o que é. Numa curva, como no parlamento, cada quadrado roda para ficar virado para o centro.' : 'The same shape is used for everything counted or placed. The colour says what it is. On a curve, as in the parliament chart, each square turns to face the centre.'}>
               <ul className="grid gap-x-10 border-t border-ink sm:grid-cols-3">
                 {([
-                  ['bg-ink', undefined, ['Preto: o que já aconteceu.', 'Black: what has already happened.']],
-                  ['', partyColors.PS, ['Na cor do partido, do clube ou da série: os dados.', 'In the colour of the party, club or series: the data.']],
-                  ['border-2 border-ink', undefined, ['Só contorno: o palpite ou a escolha do leitor.', 'Outline only: the reader’s guess or pick.']],
+                  ['bg-ink', undefined, ['O que já aconteceu aparece a preto.', 'What has already happened is drawn in black.']],
+                  ['', partyColors.PS, ['Os dados aparecem na cor do partido, do clube ou da série.', 'The data is drawn in the colour of the party, club or series.']],
+                  ['border-2 border-ink', undefined, ['O palpite ou a escolha do leitor aparece só com contorno.', 'The reader’s guess or pick is drawn in outline only.']],
                 ] as const).map(([cls, fill, text]) => (
                   <li key={text[0]} className="flex items-center gap-3 border-b border-grid py-3 text-sm">
                     <span className={`inline-block size-4 shrink-0 ${cls}`} style={fill ? { backgroundColor: fill } : undefined} aria-hidden="true" />{tr(pt, text)}
@@ -225,11 +225,11 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 <Rules items={pt ? [
                   'Antes do nome de um partido, de um candidato ou de um clube vai um quadrado de 10 px na sua cor. Não se usam emblemas nem barras de cor.',
                   'A legenda usa os mesmos quadrados do gráfico. Se cada linha já traz o nome no fim, não há legenda.',
-                  'Nenhum partido ou clube aparece a preto, para não se confundir com o que já aconteceu. O BE é bordeaux e os clubes que jogam de preto ficam a grafite.',
+                  'Nenhum partido ou clube aparece a preto, para não se confundir com o que já aconteceu. O BE é bordô e os clubes que jogam de preto ficam a grafite.',
                   'Os mapas têm terra branca, contorno cinzento fino e quadrados por cima. O tracejado serve só para o mapa do tamanho das freguesias.',
                 ] : [
-                  'A 10px square in its colour goes before the name of a party, a candidate or a club. There are no crests and no coloured bars.',
-                  'A key uses the same squares as the chart. If each line already has its name at its end, there is no key.',
+                  'Before the name of a party, a candidate or a club goes a 10px square in their colour. There are no emblems and no coloured bars.',
+                  'A key uses the same squares as the chart. If each line already has its name at the end, there is no key.',
                   'No party or club is drawn in black, so none is mistaken for what has already happened. BE is burgundy and clubs that play in black are graphite.',
                   'Maps have white land, a thin grey outline and squares on top. Hatching is only for the map of parish sizes.',
                 ]} />
@@ -379,8 +379,8 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <>Não há verde para subir nem vermelho para descer. A variação escreve-se com o sinal, a grafite: <span className="tnum text-graphite">{formatPp(0.031, locale)}, {formatPp(-0.018, locale)}</span>.</>,
                   <span key="w" className="block border-l border-ink pl-3">Um aviso é uma frase com uma linha preta de 1 px à esquerda, como esta.</span>,
                 ] : [
-                  <>No green for a rise and no red for a fall. A change is written with its sign, in graphite: <span className="tnum text-graphite">{formatPp(0.031, locale)}, {formatPp(-0.018, locale)}</span>.</>,
-                  <span key="w" className="block border-l border-ink pl-3">A warning is a sentence with a 1px black line at its left, like this one.</span>,
+                  <>There is no green for a rise and no red for a fall. A change is written with its sign, in graphite: <span className="tnum text-graphite">{formatPp(0.031, locale)}, {formatPp(-0.018, locale)}</span>.</>,
+                  <span key="w" className="block border-l border-ink pl-3">A warning is a sentence with a 1px black line on the left, like this one.</span>,
                 ]} />
               </Part>
             </div>
@@ -417,13 +417,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           {/* §5 Type */}
           <Chapter id="tipo" n={chapterNumber('tipo')} title={chapterTitle('tipo', pt)}
             lede={pt
-              ? 'O site usa um só tipo de letra, IBM Plex Sans, em seis tamanhos (12, 14, 16, 20, 28 e 44) e três pesos: 700 nos títulos e números em destaque, 600 nas partes de uma secção, nos nomes, nos botões e nas cabeças de coluna, 400 no resto. Os artigos usam o mesmo tipo de letra.'
-              : 'The site uses one typeface, IBM Plex Sans, in six sizes (12, 14, 16, 20, 28 and 44) and three weights: 700 for headlines and display figures, 600 for the parts of a section, names, buttons and column heads, 400 for the rest. Articles use the same typeface.'}>
+              ? 'O site usa um só tipo de letra, IBM Plex Sans, em seis tamanhos (12, 14, 16, 20, 28 e 44) e três pesos: 700 nos títulos e números em destaque; 600 nas partes de uma secção, nos nomes, nos botões e nos cabeçalhos de coluna; e 400 no resto. Os artigos usam o mesmo tipo de letra.'
+              : 'The site uses one typeface, IBM Plex Sans, in six sizes (12, 14, 16, 20, 28 and 44) and three weights: 700 for headlines and display figures; 600 for the parts of a section, names, buttons and column headings; and 400 for the rest. Articles use the same typeface.'}>
             <div className="border-t border-ink pt-4">
               <p className="text-2xl font-bold tracking-[-0.01em]">Aa 0123456789</p>
               <p className="mt-3 text-base text-graphite">IBM Plex Sans, 400 600 700, <span className="tnum">1 234 567,89 −12,5% 72–91</span></p>
             </div>
-            <Part title={pt ? 'Escala' : 'Scale'} note={pt ? 'As etiquetas usam minúsculas de frase a 12 px em grafite, sem maiúsculas espaçadas. Nenhum texto desce abaixo de 12 px, nem nos gráficos. No telemóvel, os três tamanhos de título descem um degrau: 44 passa a 28, 28 a 20 e 20 a 16. Todas as tabelas e elementos com .tnum usam algarismos tabulares.' : 'Labels use sentence case at 12px in graphite, with no letter-spaced uppercase. No text goes below 12px, charts included. On phones the three title sizes drop one step: 44 to 28, 28 to 20 and 20 to 16. All tables and .tnum elements use tabular figures.'}>
+            <Part title={pt ? 'Escala' : 'Scale'} note={pt ? 'As etiquetas usam minúsculas de frase a 12 px em grafite, sem maiúsculas espaçadas. Nenhum texto fica abaixo de 12 px, nem nos gráficos. No telemóvel, os três tamanhos de título descem um degrau: 44 passa a 28, 28 a 20 e 20 a 16. Todas as tabelas e elementos com .tnum usam algarismos tabulares.' : 'Labels use sentence case at 12px in graphite, with no letter-spaced uppercase. No text goes below 12px, charts included. On phones the three title sizes drop one step: 44 to 28, 28 to 20 and 20 to 16. All tables and .tnum elements use tabular figures.'}>
               <div tabIndex={0} role="region" aria-label={pt ? 'Escala tipográfica' : 'Type scale'} className="scroll-cue overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse">
                   <thead>
@@ -527,14 +527,14 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               : 'A single container aligns the header, section tabs, hero and body. Lines separate sections, with no boxed cards. There are no card backgrounds, shadows or rounded corners: every --radius-* token is 0.'}>
             <Rules items={pt ? [
               <><code className="font-mono text-sm">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) enquadra toda a página. Quando uma coluna é mais estreita, alinha-se à esquerda dentro desse contentor e nunca numa segunda caixa centrada.</>,
-              'As linhas têm 1 px e são três: border-ink abre cada secção e fecha a cabeça de uma tabela, border-rule separa blocos e border-grid fica dentro de tabelas e gráficos. Só uma linha de referência é tracejada.',
+              'As linhas têm 1 px e são três: border-ink abre cada secção e fecha o cabeçalho de uma tabela, border-rule separa blocos e border-grid fica dentro de tabelas e gráficos. Só uma linha de referência é tracejada.',
               'Os pontos de quebra são sm (640), md (768), lg (1024) e xl (1280). O contentor para nos 1280 px. Em ecrãs mais largos a página ganha margens laterais e mantém as mesmas colunas.',
               'A página inicial abre a toda a largura com a estimativa das próximas legislativas (conclusão, cem resultados possíveis e deputados ao lado a partir dos 900 px). Abaixo seguem a freguesia, a Liga e o jogo do dia, em três colunas a partir dos 1200 px, duas a partir dos 900 e uma abaixo disso. Os blocos lado a lado terminam na mesma linha, e cada modelo usa uma forma própria.',
               'Os alvos de toque têm pelo menos 44 px de altura (min-h-11). Botões e campos têm 44 px, etiqueta visível e corpo de 16 px abaixo dos 640 px.',
               'O elemento html tem scroll-padding-top de 5rem, para que as ligações internas não fiquem tapadas pelo cabeçalho.',
             ] : [
               <><code className="font-mono text-sm">CONTAINER_CLASS</code> (mx-auto w-full max-w-7xl px-4) frames the whole page. Narrower text columns align left inside it, never in a second centred box.</>,
-              'Lines are 1px and there are three: border-ink opens each section and closes a table head, border-rule separates blocks and border-grid stays inside tables and charts. Only a reference line is dashed.',
+              'There are three 1px lines: border-ink opens each section and closes a table header, border-rule separates blocks and border-grid stays inside tables and charts. Only a reference line is dashed.',
               'Breakpoints are sm (640), md (768), lg (1024) and xl (1280). The container stops at 1280px. On wider screens the page gains side margins rather than extra columns.',
               'The homepage opens at full width with the estimate for the next parliamentary election (finding, hundred possible outcomes and seats beside them from 900px). Below it sit the parish lookup, the Liga and the daily game: three columns from 1200px, two from 900px and one below that. Side-by-side blocks finish on one baseline, and each model has its own form.',
               'Tap targets are at least 44px tall (min-h-11). Buttons and inputs are 44px tall, with a visible label and 16px text below 640px.',
@@ -635,7 +635,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
           <Chapter id="componentes" n={chapterNumber('componentes')} title={chapterTitle('componentes', pt)}
             lede={pt
               ? 'Controlos de escolha, ações, ligações, secções expansíveis, estados vazios e indicadores de carregamento. Há seis tipos de controlo: botão, escolha, campo, cursor, secção expansível e ligação. Todos têm 44 px de altura, cantos retos, contorno preto de 1 px e o anel de foco global. Preto cheio significa a ação principal ou a opção escolhida.'
-              : 'Choice controls, actions, links, disclosures, empty states and loading marks. There are six kinds of control: button, choice, field, slider, disclosure and link. All are 44px tall and square, with a 1px black border and the global focus ring. Solid black means the main action or the chosen option.'}>
+              : 'Choice controls, actions, links, disclosures, empty states and loading marks. There are six kinds of control: button, choice, field, slider, disclosure and link. All are 44px tall, with square corners, a 1px black border and the global focus ring. Solid black means the main action or the chosen option.'}>
             <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
               <Specimen name="ChoiceGroup" code={'<ChoiceGroup label options value onChange />, choiceClass(selected), CHOICE_GROUP_CLASS, <ChoiceCheck />'} note={pt ? 'Serve para escolher uma opção e alterar o conteúdo no mesmo sítio. As caixas quadradas partilham uma moldura a tinta. A opção ativa aparece a tinta com visto, para não depender só da cor. Botões usam aria-pressed e ligações usam aria-current. A leitura atualizada fica ao lado.' : 'Used to pick one option and update the view in place. Square boxes share one ink frame. The selected option uses solid ink and a check mark, so selection never relies on fill alone. Buttons use aria-pressed and links use aria-current. The updated readout sits beside it.'}>
                 <ChoiceSpecimen pt={pt} />
@@ -670,13 +670,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <input type="search" placeholder={pt ? 'Freguesia ou concelho' : 'Parish or municipality'} className="h-11 w-full border border-ink bg-paper px-3 text-base placeholder:text-graphite" />
                 </label>
               </Specimen>
-              <Specimen name={pt ? 'Cursor' : 'Slider'} code={'<input type="range" className="square-range" />'} note={pt ? 'Um só cursor em todo o site: uma linha preta e um quadrado em contorno, porque o valor é do leitor.' : 'One slider across the site: a black line and a hollow square, because the value is the reader’s.'}>
+              <Specimen name={pt ? 'Cursor' : 'Slider'} code={'<input type="range" className="square-range" />'} note={pt ? 'Há um só cursor em todo o site: uma linha preta e um quadrado só com contorno, porque o valor é do leitor.' : 'There is one slider across the site: a black line and a hollow square, because the value is the reader’s.'}>
                 <label className="block max-w-[420px]">
                   <span className="mb-1.5 block text-sm font-semibold">{pt ? 'Valor de exemplo' : 'Example value'}</span>
                   <input type="range" min={0} max={100} defaultValue={40} className="square-range" />
                 </label>
               </Specimen>
-              <Specimen name={pt ? 'Ícones' : 'Icons'} code="lucide-react, 16px" note={pt ? 'São oito, com 16 px, dentro de um controlo ou ao lado de uma palavra. A seta de regresso é a mesma, virada. Se a palavra já diz tudo («Copiar link»), não há ícone. No mapa, o zoom usa os sinais + e −.' : 'Eight of them, 16px, inside a control or beside a word. The arrow for going back is the same one, mirrored. If the word already says it (“Copy link”), there is no icon. The map’s zoom uses the characters + and −.'}>
+              <Specimen name={pt ? 'Ícones' : 'Icons'} code="lucide-react, 16px" note={pt ? 'São oito, com 16 px, dentro de um controlo ou ao lado de uma palavra. A seta de regresso é a mesma, virada ao contrário. Se o texto já diz tudo («Copiar link»), não há ícone. No mapa, o zoom usa os sinais + e −.' : 'There are eight of them, at 16px, inside a control or beside a word. The back arrow is the same one, mirrored. If the text already says it all (“Copy link”), there is no icon. The map’s zoom uses the characters + and −.'}>
                 <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                   {([
                     [Menu, ['menu', 'menu']], [X, ['fechar', 'close']], [ChevronDown, ['abrir', 'open']], [ArrowRight, ['seguir', 'go']], [ArrowLeft, ['voltar', 'back']],

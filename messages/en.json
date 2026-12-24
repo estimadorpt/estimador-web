@@ -43,7 +43,7 @@
     "pollingHouseEffects": "Polling house effects",
     "houseEffectsLoading": "Loading polling house effects…",
     "houseEffectsTerm": "House effects",
-    "houseEffectsExplainer": "show how much each polling firm tended to give more or less support to each party. The figures are on the logit scale, the internal scale the model uses before converting to percentages. A plus sign means the firm tended to put that party higher, and a minus sign lower. The darker the cell, the larger the difference.",
+    "houseEffectsExplainer": "show how much higher or lower each polling firm tended to put each party. The figures are on the logit scale, the internal scale the model uses before converting to percentages. A plus sign means the firm tended to put that party higher, and a minus sign lower. The darker the cell, the larger the difference.",
     "houseEffectsValuesNote": "Because one party’s higher share comes off the others, each row adds up to almost zero.",
     "aboutModel": "Data and model",
     "dataSources": "Data",
