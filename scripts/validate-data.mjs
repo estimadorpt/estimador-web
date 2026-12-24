@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { placeProblems, transferProblems } from '../src/lib/vote-transfers-rules.mjs';
 
 const WARN_ONLY = process.argv.includes('--warn');
 const DATA = path.join(process.cwd(), 'public/data');
@@ -363,6 +364,13 @@ if (municipalities) {
     const run = file => JSON.parse(fs.readFileSync(path.join(DATA, NOWCAST, file), 'utf8')).run;
     if (run('municipalities.json').id !== run('nowcast.json').id) notes.push(`${NOWCAST}/municipalities.json is of ${run('municipalities.json').as_of}, nowcast.json of ${run('nowcast.json').as_of}`);
   } catch { /* the feeds above say what is wrong */ }
+}
+
+// Who switched (/eleicoes/proximas-legislativas/quem-mudou): written beside the
+// nowcast once it is published. A missing file keeps the page unlisted; a broken
+// one stops the release (the page's loader applies the same rules).
+for (const [name, check] of [['vote_transfers.json', transferProblems], ['vote_transfers_places.json', placeProblems]]) {
+  if (fs.existsSync(path.join(DATA, NOWCAST, name))) feed(`${NOWCAST}/${name}`, value => check(value).join('; ') || null);
 }
 
 for (const name of ['presidential_forecast.json', 'presidential_trends.json', 'presidential_win_probabilities.json']) {

@@ -31,6 +31,7 @@ import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/l
 import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
 import { contextProblems, type NowcastContext } from '@/lib/nowcast-context';
 import { anyTwoReach, firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
+import { placeProblems, PLACES_FILE, TRANSFERS_FILE, transferProblems, type PlaceTransfers, type VoteTransfers } from '@/lib/vote-transfers';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
 import type { SimulatorData } from '@/lib/simulator/engine';
@@ -454,3 +455,28 @@ export async function loadSecondRoundData() {
 }
 
 export type SecondRoundArchive = Awaited<ReturnType<typeof loadSecondRoundData>>;
+
+/**
+ * Where the voters of the last election are now (`/eleicoes/proximas-legislativas/quem-mudou`):
+ * the file the daily job writes beside the nowcast when it is told to (`TRANSFERS` in
+ * estimador-elections `scripts/nowcast_daily.sh`). Null while it is not published or when it
+ * fails its checks; the page, its tab and its sitemap entry all read this one answer.
+ */
+export const loadVoteTransfers = () => loadTransferFile<VoteTransfers>(TRANSFERS_FILE, transferProblems);
+
+/** The municípios' balances for the last pair of elections; the browser fetches the file, the page reads only which places it has. */
+export const loadTransferPlaces = () => loadTransferFile<PlaceTransfers>(PLACES_FILE, placeProblems);
+
+async function loadTransferFile<T>(name: string, check: (file: T) => string[]): Promise<T | null> {
+  let problems: string[];
+  try {
+    const file = await loadJsonData<T>(name, NOWCAST_DIR);
+    problems = check(file);
+    if (problems.length === 0) return file;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; // Not published.
+    problems = [String(error)];
+  }
+  console.error(`[vote transfers] ${name} not drawn: ${problems.join('; ')}`);
+  return null;
+}
