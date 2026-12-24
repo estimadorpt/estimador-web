@@ -67,8 +67,8 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
             title={pt ? 'Parlamento neste cenário' : 'Parliament in this scenario'}
             badge={pt ? 'Apenas cenário' : 'Scenario only'}
             source={pt
-              ? 'Resultados oficiais (SGMAI por freguesia, Mapa Oficial n.º 2-A/2025 na emigração), INE (Censos 2021) e Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt.'
-              : 'Official results (SGMAI by parish, Mapa Oficial n.º 2-A/2025 for emigration), INE (2021 Census) and 2024 Portuguese Election Study (ICS). estimador.pt calculations.'}
+              ? 'Resultados oficiais (SGMAI por freguesia, Mapa Oficial n.º 2-A/2025 na emigração), INE (Censos 2021), sondagem à boca das urnas da Universidade Católica para a RTP e Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt.'
+              : 'Official results (SGMAI by parish, Mapa Oficial n.º 2-A/2025 for emigration), INE (2021 Census), exit poll by Universidade Católica for RTP and 2024 Portuguese Election Study (ICS). estimador.pt calculations.'}
             updated={pt ? `Eleição de ${electionDate}, mapa de mandatos de 2025` : `Election of ${electionDate}, 2025 seat map`}
             methodologyHref={electionMethodHref('simulator', locale)}
             methodologyLabel={t('common.methodology')}

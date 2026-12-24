@@ -2,12 +2,12 @@
  * "Mover votos por grupos": move a share of a group of 2025 voters (or abstainers) to another
  * list or to abstention, and see the seats.
  *
- * The group file (`simulator-groups.json`, written by estimador-elections
- * `src/simulator_groups_export.py` from the survey thread's `group_rates.py`) holds, for each of
- * the 20 domestic circles, how many resident citizens of each group (sex × 7 age bands × 3
- * education levels, Censos 2021) voted for each list, blank or null, or abstained in 2025. The
- * gaps between groups come from the Estudo Eleitoral Português 2024; the levels from each
- * circle's official result, which the cells add up to.
+ * The group file (`simulator-groups.json`, written by estimador-elections `src/voter_groups.py`)
+ * holds, for each of the 20 domestic circles, how many resident citizens of each group (sex ×
+ * 7 age bands × 3 education levels, Censos 2021) voted for each list, blank or null, or abstained
+ * in 2025. The gaps between groups come from the 2025 exit poll and, for who stayed at home, from
+ * the Estudo Eleitoral Português 2024; the levels from each circle's official result, which the
+ * cells add up to.
  *
  * A move takes a share of the matching cells' `from` votes in every circle and gives them to
  * `to`. The scenario's votes are the official 2025 votes plus those changes, so with no move
