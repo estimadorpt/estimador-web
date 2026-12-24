@@ -43,11 +43,14 @@ export function Header() {
   const hasArticles = useHasArticles(locale);
   // The parish shell is one exported page behind a rewrite, with no RSC
   // payload of its own: its language switch is a plain anchor built from the
-  // real address (upper-case code, trailing slash), never /freguesia/_/.
+  // real address (upper-case code, trailing slash), never /freguesia/_/. The
+  // municipality shell (/eleicoes/concelho/{slug}/, lower case) is the same.
   const [parishPath, setParishPath] = useState<string | null>(null);
   useEffect(() => {
-    const match = /\/populacao\/freguesia\/([^/]+)\/?$/.exec(window.location.pathname);
-    setParishPath(match && match[1] !== '_' ? `/populacao/freguesia/${decodeURIComponent(match[1]).toUpperCase()}/` : null);
+    const match = /\/(populacao\/freguesia|eleicoes\/concelho)\/([^/]+)\/?$/.exec(window.location.pathname);
+    if (!match || match[2] === '_') { setParishPath(null); return; }
+    const place = decodeURIComponent(match[2]);
+    setParishPath(`/${match[1]}/${match[1] === 'eleicoes/concelho' ? place.toLowerCase() : place.toUpperCase()}/`);
   }, [pathname]);
 
   // The navigation is defined once (site-navigation.ts) and shared with the
@@ -142,7 +145,9 @@ export function Header() {
           const code = targetLocale.toUpperCase();
           // In the shell's static HTML (code "_") the parish is not known yet: link
           // the population hub until mount, never /freguesia/_/, a not-found page (SPV-03).
-          const plainPath = parishPath ?? (/\/populacao\/freguesia\/_\/?$/.test(pathname) ? '/populacao/' : null);
+          const plainPath = parishPath
+            ?? (/\/populacao\/freguesia\/_\/?$/.test(pathname) ? '/populacao/' : null)
+            ?? (/\/eleicoes\/concelho\/_\/?$/.test(pathname) ? '/eleicoes/proximas-legislativas/concelhos/' : null);
           if (plainPath) return (
             <a key={targetLocale} href={`/${targetLocale}${plainPath}`} hrefLang={targetLocale} lang={targetLocale}
               onClick={closeNavigation} aria-label={`${code}, ${languageName}`} title={languageName}

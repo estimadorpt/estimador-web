@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { popularityProblems } from '../src/lib/popularity-rules.mjs';
 import { placeProblems, transferProblems } from '../src/lib/vote-transfers-rules.mjs';
 
 const WARN_ONLY = process.argv.includes('--warn');
@@ -210,6 +211,12 @@ feed('elections/parliamentary-2025/simulator.json', value => {
   if (!value.circles.every(c => isObject(c.votes) && isObject(c.lastSeat) && typeof c.lastSeat.list === 'string')) {
     return 'a circle without votes or a last seat';
   }
+  // The national circle takes its seats from the others by registered voters, and counts each small list on its own.
+  const domestic = value.circles.filter(c => !c.fixed);
+  const unregistered = domestic.find(c => !(Number.isInteger(c.registered) && c.registered > 0));
+  if (unregistered) return `${unregistered.name}: no registered voters`;
+  const small = Object.values(isObject(value.small) ? value.small : {}).reduce((sum, v) => sum + v, 0);
+  if (small !== domestic.reduce((sum, c) => sum + c.votes[value.others], 0)) return 'the small lists do not add up to the other lists';
   return nonEmptyArray(value.movable) && isObject(value.presets) ? null : 'no movable lists or presets';
 });
 // "Por grupos": the 2025 result in the 20 domestic circles split by sex, age
@@ -224,7 +231,48 @@ feed('elections/parliamentary-2025/simulator-groups.json', value => {
   const rows = value.sex.length * value.age.length * value.edu.length;
   const bad = value.circles.find(c => !Array.isArray(c.cells) || c.cells.length !== rows
     || !c.cells.every(r => Array.isArray(r) && r.length === value.options.length && r.every(n => Number.isFinite(n) && n >= 0)));
-  return bad ? `${bad.name}: expected ${rows} rows of ${value.options.length} counts` : null;
+  if (bad) return `${bad.name}: expected ${rows} rows of ${value.options.length} counts`;
+  // Version 2 holds the margins that open /eleicoes/quem-votou-em-quem (src/lib/voter-groups.ts).
+  const p = value.precision;
+  if (p === undefined) return null;
+  if (!isObject(p) || !nonEmptyArray(p.bands) || !nonEmptyArray(p.parties) || !isObject(p.origins)) return 'margins without bands, parties or origins';
+  const table = (t, height, width) => Array.isArray(t) && t.length === height && t.every(r => Array.isArray(r) && r.length === width && r.every(Number.isFinite));
+  const groups = (value.sex.length + 1) * (p.bands.length + 1) * (value.edu.length + 1);
+  if (![p.low, p.high].every(t => table(t, groups, value.options.length)) || !table(p.first, groups, p.parties.length)) return `margins are not ${groups} rows`;
+  if (p.low.some((r, g) => r.some((v, o) => v > p.high[g][o]))) return 'a margin ends before it starts';
+  if (![p.origins.low, p.origins.high].every(t => table(t, p.parties.length + 2, p.bands.length + 2))) return 'the margins of where votes come from have the wrong shape';
+  if (!['parties', 'ABS', 'JPP'].every(o => ['sex', 'age', 'edu'].every(k => p.district_stray?.[o]?.[k] >= 0))) return 'no margins for single districts';
+  return null;
+});
+
+// ---- elections: the replayed election nights --------------------------------
+//
+// Written by estimador-elections src/election_night/export_web.py. The rules of
+// nightProblems in src/lib/election-night.ts, and columns of one length.
+
+const NIGHT = 'elections/election-night';
+const needle = lead => ['PS-AD', 'PS-CH', 'AD-CH'].every(pair => ['votes', 'seats'].every(view => {
+  const row = lead?.[pair]?.[view];
+  return Array.isArray(row) && row.length === 4 && row.every(Number.isFinite) && row[0] <= row[1] && row[1] <= row[2];
+}));
+for (const year of [2025, 2024, 2022, 2019]) {
+  feed(`${NIGHT}/replay-${year}.json`, value => {
+    if (!isObject(value) || !nonEmptyArray(value.moments) || !isObject(value.result)) return 'no moments or no result';
+    const held = rows => Object.values(rows).reduce((sum, r) => sum + r.seats, 0);
+    if (held(value.result) !== value.seats) return `the result holds ${held(value.result)} seats, not ${value.seats}`;
+    const wrong = value.moments.find((m, i) => held(m.parties) !== value.seats || (i > 0 && !(m.at > value.moments[i - 1].at)) || (m.at > 0 && !Object.values(m.parties).every(r => Number.isFinite(r.count))) || !needle(m.lead));
+    if (wrong) return `moment ${wrong.at}: seats, order, count or needle`;
+    return value.moments.at(-1).at === 1 ? null : 'the night does not end with every vote counted';
+  });
+  feed(`${NIGHT}/replay-${year}-parishes.json`, value => {
+    if (!isObject(value) || !nonEmptyArray(value.code) || !nonEmptyArray(value.parties)) return 'no parishes';
+    const columns = [value.name, value.in, value.x, value.y, value.order, value.votes, ...value.parties.flatMap(p => [value.share?.[p], value.surprise?.[p]])];
+    return columns.every(c => Array.isArray(c) && c.length === value.code.length) ? null : 'columns of different lengths';
+  });
+}
+feed(`${NIGHT}/record.json`, value => {
+  if (!isObject(value) || !nonEmptyArray(value.at) || !isObject(value.methods)) return 'no methods';
+  return [value.hold, value.seats, ...Object.values(value.methods)].every(c => Array.isArray(c) && c.length === value.at.length) ? null : 'columns of different lengths';
 });
 
 // ---- elections: the live legislative nowcast -------------------------------
@@ -264,9 +312,93 @@ feed(`${NOWCAST}/seat_forecast_simulations.json`, value => {
   }
   return null;
 }, { buildOnly: true });
+// What the export writes beside the estimate (src/nowcast_context.py there). Optional, and only
+// drawn for the run on show (contextProblems in src/lib/nowcast-context.ts): a file of another run
+// is a note, a broken one stops the deploy.
+if (fs.existsSync(path.join(DATA, NOWCAST, 'context.json'))) {
+  feed(`${NOWCAST}/context.json`, value => {
+    if (!isObject(value) || value.schema !== 1 || !isDay(value.run?.as_of)) return 'not schema 1 with its run';
+    const house = seats => isObject(seats) && Math.abs(Object.values(seats).reduce((sum, v) => sum + v, 0) - 230) < 0.5;
+    if (!nonEmptyArray(value.misses) || !value.misses.every(m => isObject(m.miss) && house(m.seats))) return 'misses that do not add up to 230 seats';
+    if (!nonEmptyArray(value.lists) || !value.lists.every(l => nonEmptyArray(l.parties) && house(l.seats))) return 'joint lists that do not add up to 230 seats';
+    if (!nonEmptyArray(value.polls) || !isObject(value.firms?.all?.first) || !nonEmptyArray(value.firms.without)) return 'polls or firms missing';
+    if (!nonEmptyArray(value.governments) || value.governments.filter(g => g.end == null).length !== 1) return 'no government in office';
+    const nowcast = JSON.parse(fs.readFileSync(path.join(DATA, NOWCAST, 'nowcast.json'), 'utf8')).run;
+    if (value.run.id !== nowcast.id) notes.push(`${NOWCAST}/context.json is of ${value.run.as_of}, nowcast.json of ${nowcast.as_of}: its blocks are left out`);
+    return null;
+  });
+}
+// Every estimate published so far (src/nowcast_history.py there; historyProblems in src/lib/nowcast-history.ts),
+// and the same figures as a CSV to download: one line a date and party.
+if (fs.existsSync(path.join(DATA, NOWCAST, 'history.json'))) {
+  feed(`${NOWCAST}/history.json`, value => {
+    if (!isObject(value) || value.schema !== 1 || !nonEmptyArray(value.estimates)) return 'not a schema 1 history';
+    let lines = 0;
+    for (const [i, e] of value.estimates.entries()) {
+      const rows = Object.values(e.parties ?? {});
+      const add = which => rows.reduce((sum, r) => sum + r[which][0], 0);
+      if (!isDay(e.date) || (i > 0 && e.date <= value.estimates[i - 1].date)) return `${e.date} is out of order`;
+      if (add('seats') !== 230 || Math.abs(add('votes') - 100) > 0.05) return `${e.date} does not add up`;
+      if (rows.some(r => [r.seats, r.votes].some(([v, low, high]) => !(low <= v && v <= high)))) return `${e.date} has a figure outside its margin`;
+      lines += rows.length;
+    }
+    const csv = fs.readFileSync(path.join(DATA, NOWCAST, 'history.csv'), 'utf8').trim().split('\n').length - 1;
+    return csv === lines ? null : `history.csv has ${csv} lines, history.json ${lines}`;
+  });
+}
 feed(`${NOWCAST}/district_forecast.json`, value => (nonEmptyArray(value) ? null : 'empty'));
 feed(`${NOWCAST}/contested_summary.json`, value =>
   isObject(value) && isObject(value.districts) ? null : 'no districts');
+
+// ---- elections: the 308 municipalities --------------------------------------
+//
+// municipalities/ holds what does not change between elections (estimador-elections
+// src/election_night/municipality_files.py), one file a place, named by its address;
+// legislative-nowcast/municipalities.json holds today's estimate, written with the
+// nowcast. Shares are tenths of a point of all votes cast.
+
+const MUNICIPALITIES = 'elections/municipalities';
+let municipalities = null;
+feed(`${MUNICIPALITIES}/index.json`, value => {
+  if (!isObject(value) || value.schema !== 1 || !nonEmptyArray(value.places) || !isObject(value.elections)) return 'not a schema 1 index';
+  if (value.places.length !== 308) return `${value.places.length} places, expected 308`;
+  if (new Set(value.places.map(p => p[0])).size !== 308 || new Set(value.places.map(p => p[2])).size !== 308) return 'a code or an address appears twice';
+  if (!value.places.every(p => /^\d{4}$/.test(p[0]) && /^[a-z][a-z0-9-]+$/.test(p[2]))) return 'a code or an address is malformed';
+  municipalities = value;
+  return null;
+});
+if (municipalities) {
+  const last = Object.keys(municipalities.elections).sort().at(-1);
+  const whole = share => Math.abs(share.reduce((sum, v) => sum + v, 0) - 1000) <= 6;
+  for (const [code, , slug] of municipalities.places) {
+    feed(`${MUNICIPALITIES}/${slug}.json`, value => {
+      if (!isObject(value) || value.code !== code) return `is not ${code}`;
+      const years = Object.keys(value.history ?? {});
+      if (years.length !== Object.keys(municipalities.elections).length) return 'an election is missing';
+      const bad = years.find(y => !whole(value.history[y].share) || !value.history[y].first);
+      if (bad) return `${bad} does not add up to 100%`;
+      if (!nonEmptyArray(value.parishes) || !value.parishes.every(p => p[0].startsWith(code) && whole(p[3]))) return 'parishes missing or not adding up';
+      const votes = value.parishes.reduce((sum, p) => sum + p[2], 0);
+      return votes === value.history[last].votes ? null : `parishes hold ${votes} votes, the municipality ${value.history[last].votes}`;
+    });
+  }
+  const extra = fs.readdirSync(path.join(DATA, MUNICIPALITIES)).filter(name => name.endsWith('.json')).length - 309;
+  if (extra !== 0) problems.push(`${MUNICIPALITIES}: ${Math.abs(extra)} files ${extra > 0 ? 'too many' : 'missing'}`);
+  // The estimate may lag behind nowcast.json (a job that does not write it yet): the page dates it by its own run, so that is only a warning.
+  feed(`${NOWCAST}/municipalities.json`, value => {
+    if (!isObject(value) || value.schema !== 1 || !isDay(value.run?.as_of) || !isDay(value.run?.last_poll)) return 'not a schema 1 estimate with its run';
+    if (!isObject(value.places) || municipalities.places.some(([code]) => !value.places[code])) return 'a municipality has no estimate';
+    const wrong = Object.entries(value.places).find(([, p]) => {
+      const chances = Object.values(p.first).reduce((sum, v) => sum + v, 0);
+      return chances < 0.97 || chances > 1.01 || p.share.some((v, k) => v < p.low[k] || v > p.high[k]);
+    });
+    return wrong ? `${wrong[0]}: chances or margins out of order` : null;
+  });
+  try {
+    const run = file => JSON.parse(fs.readFileSync(path.join(DATA, NOWCAST, file), 'utf8')).run;
+    if (run('municipalities.json').id !== run('nowcast.json').id) notes.push(`${NOWCAST}/municipalities.json is of ${run('municipalities.json').as_of}, nowcast.json of ${run('nowcast.json').as_of}`);
+  } catch { /* the feeds above say what is wrong */ }
+}
 
 // Who switched (/eleicoes/proximas-legislativas/quem-mudou): written beside the
 // nowcast once it is published. A missing file keeps the page unlisted; a broken
@@ -274,6 +406,10 @@ feed(`${NOWCAST}/contested_summary.json`, value =>
 for (const [name, check] of [['vote_transfers.json', transferProblems], ['vote_transfers_places.json', placeProblems]]) {
   if (fs.existsSync(path.join(DATA, NOWCAST, name))) feed(`${NOWCAST}/${name}`, value => check(value).join('; ') || null);
 }
+
+// How governments, Presidents and leaders are rated (/eleicoes/popularidade), from
+// estimador-elections src/popularity.py.
+if (fs.existsSync(path.join(DATA, 'elections/popularity.json'))) feed('elections/popularity.json', value => popularityProblems(value).join('; ') || null);
 
 for (const name of ['presidential_forecast.json', 'presidential_trends.json', 'presidential_win_probabilities.json']) {
   feed(`elections/presidential-2026/${name}`, value =>

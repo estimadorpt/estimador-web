@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
-import { loadLegislativeNowcast, loadVoteTransfers } from '@/lib/utils/data-loader';
+import { loadLegislativeNowcast, loadPopularity, loadVoteTransfers } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
 import { trendTitle } from '@/lib/nowcast-copy';
 import { transfersCopy } from '@/lib/vote-transfers-copy';
 import { groupLabel, nowcastOverview } from '@/lib/nowcast-overview';
 import { onModelBase } from '@/lib/legislative-nowcast';
+import { blockingLine, distanceLine, governmentLines, governmentsTitle, whatFollowed } from '@/lib/nowcast-context';
 import { seatTotal } from '@/lib/nowcast-summary';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
@@ -19,6 +20,9 @@ import { PollingChart } from '@/components/charts/PollingChart';
 import { NowcastNav } from '@/components/nowcast/NowcastNav';
 import { NowcastSource, SeatKey, SeatTable, SumRow } from '@/components/nowcast/parts';
 import { GovernBlock } from '@/components/nowcast/GovernBlock';
+import { GovernmentsChart } from '@/components/nowcast/GovernmentsChart';
+import { ChartTable } from '@/components/viz/ChartTable';
+import { formatSignedNumber } from '@/lib/typography';
 
 const PATH = '/eleicoes/proximas-legislativas';
 
@@ -67,7 +71,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
     );
   }
 
-  const { file, seats, otherSums, votes } = nowcast;
+  const { file, seats, otherSums, votes, anyTwo, context } = nowcast;
   const { run, previous } = file;
   const shortDate = (iso: string) => formatElectionShortDate(iso, locale);
   const count = (n: number) => formatElectionNumber(n, locale);
@@ -83,6 +87,14 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
   // Who can govern without Chega is GovernBlock; the sums with it are folded (a coalition with Chega is not on the table).
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
   const source = { polls: file.polls.length, from: longDate(firstPoll), to: longDate(run.last_poll), locale };
+
+  // The party in office since the vote that put it there, beside the governments before it.
+  const governing = context?.governments.find(g => g.end == null)?.party ?? '';
+  const governments = context ? governmentLines(context.governments, changes.find(c => c.party === governing)?.change ?? 0) : [];
+  const age = Math.floor(governments.find(g => g.now)?.months ?? 0);
+  const signed = (v: number | null) => (v == null ? '—' : formatSignedNumber(v, locale, 1));
+  const followed = whatFollowed(governments, loc);
+  const rated = (await loadPopularity()) !== null;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -102,6 +114,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
           <section aria-label={pt ? 'Deputados e votos' : 'Seats and votes'} className="max-w-2xl">
             <SeatTable rows={rows} locale={locale} sinceYear={prevYear} />
             <SeatKey locale={locale} />
+            {context && <p className="mt-3 text-sm leading-5 text-graphite">{distanceLine(context.distance, loc)}</p>}
             <NowcastSource {...source} note={emigrationNote} />
           </section>
 
@@ -119,6 +132,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
 
           <section aria-labelledby="governar-titulo" className="max-w-2xl border-t border-ink pt-3">
             <GovernBlock nowcast={nowcast} locale={locale} heading="h2" headingId="governar-titulo" headingClassName="text-lg leading-[27px] text-ink">
+              <p className="mt-3 text-base leading-6 text-ink">{blockingLine(anyTwo, loc)}</p>
               <Disclosure summary={pt ? 'E com o Chega?' : 'And with Chega?'} className="mt-1">
                 <table className="w-full border-collapse">
                   <caption className="sr-only">{pt ? 'Somas de deputados com o Chega.' : 'Seat sums with Chega.'}</caption>
@@ -129,6 +143,32 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
               </Disclosure>
             </GovernBlock>
           </section>
+
+          {governments.length > 0 && (
+            <section aria-labelledby="governos-titulo" className="max-w-3xl border-t border-ink pt-3">
+              <h2 id="governos-titulo" className="text-xl text-ink">{governmentsTitle(governments, loc)}</h2>
+              <p className="mb-4 mt-1 text-sm text-graphite">
+                {pt
+                  ? 'Pontos nas sondagens acima ou abaixo do resultado com que o partido do primeiro-ministro chegou ao governo. O quadrado preto marca o resultado na eleição seguinte.'
+                  : 'How many points the prime minister’s party polled above or below the result that put it in office. The black square shows its result at the next election.'}
+              </p>
+              <GovernmentsChart lines={governments} locale={locale} />
+              {followed && <p className="mt-3 text-base leading-6 text-ink">{followed}</p>}
+              <ChartTable
+                caption={pt ? 'O partido de cada governo nas sondagens face ao resultado com que chegou ao governo' : 'Each governing party in the polls relative to the result that put it in office'}
+                summaryLabel={pt ? 'Ver tabela' : 'View table'}
+                columns={pt ? ['Governo', 'Partido', 'Meses', `Ao fim de ${age} meses`, 'Eleição seguinte'] : ['Government', 'Party', 'Months', `After ${age} months`, 'Next election']}
+                align={['left', 'left', 'right', 'right', 'right']}
+                rows={governments.map(g => [g.label, g.party, count(Math.floor(g.months)), signed(g.same), g.now ? '—' : signed(g.end)])}
+              />
+              <p className="mt-3 text-xs leading-[19px] text-graphite">
+                {pt
+                  ? 'Média das empresas de sondagens por trimestre, repartindo os votos pelos oito maiores partidos. O PSD e o CDS entram somados como AD.'
+                  : 'Quarterly average across pollsters, with vote shares split among the eight largest parties. PSD and CDS are combined as AD.'}
+              </p>
+              {rated && <TextLink href="/eleicoes/popularidade" locale={locale}>{pt ? 'Como foi avaliado cada governo desde 2009' : 'How each government has been rated since 2009'}</TextLink>}
+            </section>
+          )}
 
           <section id="metodo" aria-labelledby="metodo-titulo" className="max-w-2xl border-t border-ink pt-3">
             <h2 id="metodo-titulo" className="text-xl text-ink">{pt ? 'Das sondagens aos deputados' : 'From polls to seats'}</h2>

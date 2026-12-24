@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { PARLIAMENTARY_2025 } from '@/lib/config/elections';
-import { loadSimulatorData } from '@/lib/utils/data-loader';
+import { loadSimulatorData, loadVoterGroups } from '@/lib/utils/data-loader';
 import { formatElectionLongDate } from '@/lib/election-display';
 import { electionMethodHref } from '@/lib/election-methodology';
 import { Header } from '@/components/Header';
@@ -16,7 +16,8 @@ import { MoveVotes } from '@/components/simulator/MoveVotes';
 
 /**
  * The seat simulator ("Mover votos") on a page of its own: the official 2025 result by circle,
- * which the reader changes, party by party or group by group, and the parliament that follows.
+ * which the reader changes, party by party or group by group, or counts under other rules (a
+ * national circle, joint lists), and the parliament that follows.
  * It is a tool on the 2025 count, not a forecast and not the live estimate: the page says so
  * in its lede, the card's badge and its source line. The last seats stay on the 2025 archive
  * (`/eleicoes/legislativas#ultimos-mandatos`), which forwards old scenario links here.
@@ -32,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Simulador de mandatos das legislativas' : 'Parliamentary seat simulator',
     description: pt
-      ? 'Muda a percentagem de cada partido ou o voto de grupos de eleitores e vê os 230 deputados pelo método de Hondt, a partir de 2025.'
-      : 'Change each party’s share or a voter group’s vote and see the 230 seats by D’Hondt, district by district, from the 2025 result.',
+      ? 'Muda o voto por partido ou grupo de eleitores, testa listas conjuntas ou um círculo nacional e vê como ficam os 230 deputados.'
+      : 'Move votes by party or voter group, test joint lists or a national district, and see who wins the 230 seats.',
   });
 }
 
@@ -42,7 +43,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const pt = locale === 'pt';
-  const simulator = await loadSimulatorData();
+  const [simulator, voterGroups] = await Promise.all([loadSimulatorData(), loadVoterGroups()]);
   // validate-data requires the file, so this is a broken build, not an empty state.
   if (!simulator) notFound();
   const electionDate = formatElectionLongDate(PARLIAMENTARY_2025.date, locale);
@@ -55,7 +56,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
           compact
           back={{ href: '/eleicoes/arquivo', label: t('nav.elections'), locale }}
           eyebrow={t('elections.navSimulator')}
-          title={pt ? 'Muda o voto de 2025 e vê os 230 deputados' : 'Change the 2025 vote and see the 230 seats'}
+          title={pt ? 'Muda o voto de 2025 ou as regras e vê os 230 deputados' : 'Change the 2025 vote or the rules and see the 230 seats'}
           lede={pt
             ? `Parte do resultado oficial de ${electionDate} e reparte os deputados pelo método de Hondt, círculo a círculo. Estas contas não têm margem de erro.`
             : `Starts from the official result of ${electionDate} and allocates seats by the D’Hondt method, district by district. These figures carry no margin of error.`}
@@ -66,8 +67,8 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
             title={pt ? 'Parlamento neste cenário' : 'Parliament in this scenario'}
             badge={pt ? 'Apenas cenário' : 'Scenario only'}
             source={pt
-              ? 'Resultados oficiais (SGMAI por freguesia, Mapa Oficial n.º 2-A/2025 na emigração), INE (Censos 2021) e Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt.'
-              : 'Official results (SGMAI by parish, Mapa Oficial n.º 2-A/2025 for emigration), INE (2021 Census) and 2024 Portuguese Election Study (ICS). estimador.pt calculations.'}
+              ? 'Resultados oficiais (SGMAI por freguesia, Mapa Oficial n.º 2-A/2025 na emigração), INE (Censos 2021), sondagem à boca das urnas da Universidade Católica para a RTP e Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt.'
+              : 'Official results (SGMAI by parish, Mapa Oficial n.º 2-A/2025 for emigration), INE (2021 Census), exit poll by Universidade Católica for RTP and 2024 Portuguese Election Study (ICS). estimador.pt calculations.'}
             updated={pt ? `Eleição de ${electionDate}, mapa de mandatos de 2025` : `Election of ${electionDate}, 2025 seat map`}
             methodologyHref={electionMethodHref('simulator', locale)}
             methodologyLabel={t('common.methodology')}
@@ -77,6 +78,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
               data={simulator}
               locale={pt ? 'pt' : 'en'}
               groupsMethodHref={electionMethodHref('simulatorGroups', locale)}
+              rulesMethodHref={electionMethodHref('simulatorRules', locale)}
             />
           </DataCard>
 
@@ -86,6 +88,13 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
                 {pt ? 'Os últimos mandatos de 2025 e os votos que faltaram' : 'The last seats of 2025 and the votes they came down to'}
               </TextLink>
             </li>
+            {voterGroups && (
+              <li>
+                <TextLink href="/eleicoes/quem-votou-em-quem" locale={locale}>
+                  {pt ? 'O voto em 2025 por sexo, idade e escolaridade' : 'The 2025 vote by sex, age and education'}
+                </TextLink>
+              </li>
+            )}
             <li>
               <TextLink href="/eleicoes/proximas-legislativas" locale={locale}>
                 {pt ? 'Estimativa para as próximas legislativas' : 'Estimate for the next parliamentary election'}

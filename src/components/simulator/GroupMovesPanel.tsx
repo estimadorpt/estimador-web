@@ -9,6 +9,7 @@ import {
   AGE_CHOICES, BLANK_NULL, EDU_CHOICES, MAX_GROUP_MOVES, SEX_CHOICES, groupSize,
   type AgeChoice, type EduChoice, type GroupData, type GroupMove, type SexChoice,
 } from '@/lib/simulator/groups';
+import { InlineSelect } from '@/components/brand/InlineSelect';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { inList, listName, type Locale } from './copy';
 import styles from './Simulator.module.css';
@@ -85,23 +86,6 @@ function exampleLabel(m: GroupMove, locale: Locale): string {
   const group = EXAMPLE_GROUP[m.age !== 'all' ? m.age : m.edu]?.[locale] ?? '';
   const name = (o: string) => (o === ABSTENTION ? (locale === 'pt' ? 'abstenção' : 'abstention') : listName(o, locale));
   return `${group}, ${name(m.from)} → ${name(m.to)}`;
-}
-
-function InlineSelect<T extends string>({ label, value, options, words, onChange }: {
-  label: string;
-  value: T;
-  options: readonly T[];
-  words: (o: T) => string;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <span className={styles.choice}>
-      <span aria-hidden="true">{words(value)}</span>
-      <select aria-label={label} value={value} onChange={e => onChange(e.target.value as T)}>
-        {options.map(o => <option key={o} value={o}>{words(o)}</option>)}
-      </select>
-    </span>
-  );
 }
 
 /**
@@ -232,8 +216,8 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
         <div className="mt-1 max-w-[68ch] space-y-2 text-sm text-graphite">
           <p>
             {pt
-              ? 'Os grupos representam cidadãos portugueses residentes com 18 ou mais anos (Censos 2021), ajustados ao resultado oficial de 2025 em cada círculo. As diferenças entre grupos vêm do Estudo Eleitoral Português 2024, um inquérito a cerca de 800 pessoas. São pouco precisas nos partidos pequenos, e a Madeira e os Açores usam o perfil do continente.'
-              : 'Groups cover resident Portuguese citizens aged 18 and over (2021 Census), scaled to the official 2025 result in each district. Differences between groups come from the 2024 Portuguese Election Study, a survey of about 800 people. They are imprecise for smaller parties, and Madeira and the Azores use the mainland profile.'}
+              ? 'Os grupos correspondem aos cidadãos portugueses residentes com 18 ou mais anos nos Censos 2021, ajustados ao resultado oficial de 2025 em cada círculo. O voto por sexo, idade e escolaridade vem da sondagem à boca das urnas da Universidade Católica para a RTP, com 35 022 entrevistas. A abstenção vem do Estudo Eleitoral Português 2024. A Madeira e os Açores usam o perfil do continente.'
+              : 'The groups cover resident Portuguese citizens aged 18 and over from the 2021 Census, adjusted to the official 2025 result in each district. Voting by sex, age and education comes from Universidade Católica’s exit poll for RTP, with 35,022 interviews. Abstention comes from the 2024 Portuguese Election Study. Madeira and the Azores use the mainland profile.'}
           </p>
           <p>
             {pt

@@ -107,6 +107,8 @@ const MUST_404 = [
   '/data/definitely-not-a-file.json',
   // The parish page tells an unknown code apart by this 404.
   `${POPULATION_DATA}/parish/ZZZZZZ.json`,
+  // And the municipality page an unknown address by this one.
+  '/data/elections/municipalities/vila-que-nao-existe.json',
   // Every exact host 404 rule, with the trailing slash the export uses.
   ...HOST_404.filter(({ route }) => !route.includes('*')).map(({ route }) => `${route}/`),
 ];
@@ -127,6 +129,9 @@ const MUST_200 = [
   // canonical itself is tested in src/lib/population/prefetch.test.ts).
   { route: '/pt/populacao/freguesia/0302fa', type: 'text/html' },
   { route: '/en/populacao/freguesia/0302FA/', type: 'text/html' },
+  // The 308 municipality pages share one shell the same way (/{locale}/eleicoes/concelho/_/).
+  { route: '/pt/eleicoes/concelho/viana-do-castelo/', type: 'text/html' },
+  { route: '/en/eleicoes/concelho/corvo', type: 'text/html' },
   { route: `/populacao/v/${POPULATION_RELEASE}/q/${NATIONAL_QUERY}`, type: 'text/html' },
   // The localised share links ("Copiar link" copies the reader's locale).
   { route: `/pt/populacao/v/${POPULATION_RELEASE}/q/${NATIONAL_QUERY}`, type: 'text/html' },

@@ -2,7 +2,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import { leftBlocParties, rightBlocParties, majorityThreshold } from "@/lib/config/blocs";
 import { partyColors } from "@/lib/config/colors";
 import { OFFICIAL_RESULTS, PARLIAMENTARY_2025, PARLIAMENTARY_2025_FORECAST_CUTOFF } from "@/lib/config/elections";
-import { loadParliamentaryArchive, loadSimulatorData } from "@/lib/utils/data-loader";
+import { loadParliamentaryArchive, loadSimulatorData, loadVoterGroups } from "@/lib/utils/data-loader";
 import { closeLastSeats } from "@/lib/simulator/last-seats";
 import { circleName } from "@/lib/simulator/circle-names";
 import { formatElectionLongDate, formatElectionNumber, formatElectionPercent, formatElectionProbabilityText, pollsterDisplayName, sortByPartyOrder } from "@/lib/election-display";
@@ -68,7 +68,7 @@ export default async function ParliamentaryArchivePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
-  const [archive, simulator] = await Promise.all([loadParliamentaryArchive(), loadSimulatorData()]);
+  const [archive, simulator, voterGroups] = await Promise.all([loadParliamentaryArchive(), loadSimulatorData(), loadVoterGroups()]);
   const { probabilities, adChArithmetic, blocs, seats, trends, trendDates, districtForecast, contestedSeats, houseEffects } = archive;
 
   const pt = locale === 'pt';
@@ -412,6 +412,13 @@ export default async function ParliamentaryArchivePage({
               <TextLink href="/eleicoes/simulador" locale={locale}>
                 {pt ? 'Abrir o simulador de mandatos' : 'Open the seat simulator'}<span aria-hidden="true">&nbsp;→</span>
               </TextLink>
+              {voterGroups && (
+                <p>
+                  <TextLink href="/eleicoes/quem-votou-em-quem" locale={locale}>
+                    {pt ? 'Quem votou em quem por sexo, idade e escolaridade' : 'Who voted for whom by sex, age and education'}<span aria-hidden="true">&nbsp;→</span>
+                  </TextLink>
+                </p>
+              )}
             </div>
           </div>
         </section>

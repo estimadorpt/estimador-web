@@ -2,12 +2,12 @@
  * "Mover votos por grupos": move a share of a group of 2025 voters (or abstainers) to another
  * list or to abstention, and see the seats.
  *
- * The group file (`simulator-groups.json`, written by estimador-elections
- * `src/simulator_groups_export.py` from the survey thread's `group_rates.py`) holds, for each of
- * the 20 domestic circles, how many resident citizens of each group (sex × 7 age bands × 3
- * education levels, Censos 2021) voted for each list, blank or null, or abstained in 2025. The
- * gaps between groups come from the Estudo Eleitoral Português 2024; the levels from each
- * circle's official result, which the cells add up to.
+ * The group file (`simulator-groups.json`, written by estimador-elections `src/voter_groups.py`)
+ * holds, for each of the 20 domestic circles, how many resident citizens of each group (sex ×
+ * 7 age bands × 3 education levels, Censos 2021) voted for each list, blank or null, or abstained
+ * in 2025. The gaps between groups come from the 2025 exit poll and, for who stayed at home, from
+ * the Estudo Eleitoral Português 2024; the levels from each circle's official result, which the
+ * cells add up to.
  *
  * A move takes a share of the matching cells' `from` votes in every circle and gives them to
  * `to`. The scenario's votes are the official 2025 votes plus those changes, so with no move
@@ -29,6 +29,28 @@ export interface GroupData {
   options: string[];
   /** One row per group (sex, then age, then education), one count per option. */
   circles: Array<{ name: string; cells: number[][] }>;
+  /** The margins of the page "Quem votou em quem" (version 2 of the file, voter-groups.ts). */
+  precision?: GroupPrecision;
+}
+
+/**
+ * 90% margins for the whole country, in percent. The rows are the 84 groups of sex (both first, then
+ * `sex`) by age band (all first, then `bands`) by education (all first, then `edu`).
+ */
+export interface GroupPrecision {
+  level: number;
+  /** Six age bands: the exit poll has one for everyone of 65 or more. */
+  bands: string[];
+  parties: string[];
+  /** The options as shares of the group's voters, and ABS as a share of its residents. */
+  low: number[][];
+  high: number[][];
+  /** How often each party (in `parties` order) leads the group when the table is made again. */
+  first: number[][];
+  /** Everyone's votes, each party's and who stayed at home: how much comes from each band, from women and from graduates. */
+  origins: { low: number[][]; high: number[][] };
+  /** How far a gap between groups differs from district to district (standard deviations on the logit scale), by what sets the group apart. */
+  district_stray: Record<'parties' | 'ABS' | 'JPP', Record<'sex' | 'age' | 'edu', number>>;
 }
 
 export const BLANK_NULL = 'BLANK_NULL';

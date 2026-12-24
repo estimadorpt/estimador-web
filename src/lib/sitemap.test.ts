@@ -130,6 +130,10 @@ describe('sitemap', () => {
       en: parish.url.replace('/pt/', '/en/'),
       'x-default': parish.url.replace('/en/', '/pt/'),
     });
+    const municipality = entries.find(entry => entry.url.includes('/eleicoes/concelho/'))!;
+    expect(Object.keys(municipality.alternates?.languages ?? {}).sort()).toEqual(['en', 'pt', 'x-default']);
+    expect(entries.filter(entry => entry.url.includes('/eleicoes/concelho/'))).toHaveLength(308 * 2);
+    expect(entries.some(entry => entry.url.includes('/concelho/_'))).toBe(false);
     const region = entries.find(entry => entry.url.includes('/populacao/regiao/'))!;
     expect(Object.keys(region.alternates?.languages ?? {}).sort()).toEqual(['en', 'pt', 'x-default']);
     expect(byUrl.get(url('en', '/sobre'))?.alternates?.languages).toMatchObject({ pt: url('pt', '/sobre'), en: url('en', '/sobre') });

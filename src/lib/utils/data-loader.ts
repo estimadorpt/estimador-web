@@ -29,11 +29,17 @@ import { compactTrendSeries, noBlocMajorityShare, recentTrendRows, seatSumArithm
 import { PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/legislative-nowcast';
 import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
-import { firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
+import { contextProblems, type NowcastContext } from '@/lib/nowcast-context';
+import { historyProblems, newestFirst, type NowcastHistory, type PastEstimate } from '@/lib/nowcast-history';
+import { anyTwoReach, firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
 import { placeProblems, PLACES_FILE, TRANSFERS_FILE, transferProblems, type PlaceTransfers, type VoteTransfers } from '@/lib/vote-transfers';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
 import type { SimulatorData } from '@/lib/simulator/engine';
+import type { GroupData } from '@/lib/simulator/groups';
+import { popularityProblems, type Popularity } from '@/lib/popularity';
+import { voterGroups, type VoterGroups } from '@/lib/voter-groups';
+import { NIGHT_DIR, type NightRecord, type NightReplay } from '@/lib/election-night';
 
 // Load data from the public directory
 export async function loadJsonData<T>(filename: string, subdirectory?: string): Promise<T> {
@@ -174,6 +180,17 @@ export async function loadSimulatorData(): Promise<SimulatorData | null> {
   }
 }
 
+/** The simulator's group table with its margins, for "Quem votou em quem"; null while the published file has none (voter-groups.ts). */
+export async function loadVoterGroups(): Promise<VoterGroups | null> {
+  return voterGroups(await loadJsonData<GroupData>('simulator-groups.json', PARLIAMENTARY_DIR));
+}
+
+/** The replayed election night and the errors of five replayed nights; validate-data requires both files. */
+export async function loadElectionNight(): Promise<{ replay: NightReplay; record: NightRecord }> {
+  const [replay, record] = await Promise.all([loadJsonData<NightReplay>('replay-2025.json', NIGHT_DIR), loadJsonData<NightRecord>('record.json', NIGHT_DIR)]);
+  return { replay, record };
+}
+
 /**
  * Who could reach a majority without Chega, the question the page answers
  * (a government with Chega is not on the table, so its sums are folded and
@@ -195,6 +212,25 @@ export const NOWCAST_HOUSE_ORDER = ['BE', 'CDU', 'L', 'PAN', 'PS', 'AD', 'IL', '
 export const TWO_THIRDS = 154;
 /** The parties whose pollster gaps the Sondagens page shows. */
 export const NOWCAST_GAP_PARTIES = ['PS', 'CH', 'AD', 'IL'] as const;
+
+/**
+ * What the export writes beside the estimate (`src/lib/nowcast-context.ts`). Optional: null when the
+ * file is missing, broken or of another run, and the pages then leave its blocks out.
+ */
+async function loadNowcastContext(runId: string): Promise<NowcastContext | null> {
+  let context: unknown;
+  try {
+    context = await loadJsonData<unknown>('context.json', NOWCAST_DIR);
+  } catch {
+    return null;
+  }
+  const problems = contextProblems(context, runId);
+  if (problems.length > 0) {
+    console.warn(`[nowcast] context.json left out: ${problems.join('; ')}`);
+    return null;
+  }
+  return context as NowcastContext;
+}
 
 /**
  * The live legislative nowcast, summarised on the server like the archive:
@@ -222,6 +258,7 @@ export async function loadLegislativeNowcast() {
     const draws = kept.length > 0 ? kept : seatData;
     const order = NOWCAST_HOUSE_ORDER.filter(p => file.parties.includes(p));
     const summary = summariseNowcastSeats(draws, order, 230);
+    const largest = [...summary.seats].sort((a, b) => b.seats - a.seats).slice(0, 3).map(r => r.party);
     const [recentA, recentB] = NOWCAST_EMIGRATION_PATTERNS;
     return {
       available: true as const,
@@ -252,11 +289,48 @@ export async function loadLegislativeNowcast() {
       })(),
       districtForecast,
       contestedSeats,
+      // How often any two of the three largest reach 116, enough to bring a government down.
+      anyTwo: anyTwoReach(draws, largest, majorityThreshold),
+      context: await loadNowcastContext(file.run.id),
     };
   } catch (error) {
     console.error('[nowcast] files missing or unreadable:', error);
     return { available: false as const };
   }
+}
+
+/**
+ * Every estimate published so far, newest first, for the page that cites them. Today's comes from the
+ * figures the other pages print, so this one never lags or contradicts them; the past ones from
+ * `history.json`, left out when it is missing or fails its checks. Null when there is no estimate.
+ */
+export async function loadNowcastHistory(): Promise<PastEstimate[] | null> {
+  const nowcast = await loadLegislativeNowcast();
+  if (!nowcast.available) return null;
+  const { file: { run, national }, seats, votes } = nowcast;
+  const points = (share: number) => Math.round(1000 * share) / 10;
+  const today: PastEstimate = {
+    date: run.as_of,
+    last_poll: run.last_poll,
+    polls: run.polls_since_previous,
+    run: run.id,
+    house_reference: run.house_reference,
+    parties: Object.fromEntries(national.map(r => [r.party, {
+      seats: [seats.seats.find(s => s.party === r.party)?.seats ?? 0, Math.round(seats.range[r.party].lo), Math.round(seats.range[r.party].hi)],
+      votes: [votes[r.party], points(r.lo90), points(r.hi90)],
+      most_seats: seats.first[r.party] ?? 0,
+    }])),
+  };
+  let past: PastEstimate[] = [];
+  try {
+    const file = await loadJsonData<NowcastHistory>('history.json', NOWCAST_DIR);
+    const problems = historyProblems(file);
+    if (problems.length > 0) throw new Error(problems.join('; '));
+    past = file.estimates;
+  } catch (error) {
+    console.warn('[nowcast] the past estimates are left out:', error);
+  }
+  return newestFirst(past, today);
 }
 
 /** Parliaments the method page lets the reader count. */
@@ -431,21 +505,28 @@ export type SecondRoundArchive = Awaited<ReturnType<typeof loadSecondRoundData>>
  * estimador-elections `scripts/nowcast_daily.sh`). Null while it is not published or when it
  * fails its checks; the page, its tab and its sitemap entry all read this one answer.
  */
-export const loadVoteTransfers = () => loadTransferFile<VoteTransfers>(TRANSFERS_FILE, transferProblems);
+export const loadVoteTransfers = () => optionalFile<VoteTransfers>(TRANSFERS_FILE, NOWCAST_DIR, transferProblems);
 
 /** The municípios' balances for the last pair of elections; the browser fetches the file, the page reads only which places it has. */
-export const loadTransferPlaces = () => loadTransferFile<PlaceTransfers>(PLACES_FILE, placeProblems);
+export const loadTransferPlaces = () => optionalFile<PlaceTransfers>(PLACES_FILE, NOWCAST_DIR, placeProblems);
 
-async function loadTransferFile<T>(name: string, check: (file: T) => string[]): Promise<T | null> {
+/**
+ * How governments, Presidents and party leaders have been rated (`/eleicoes/popularidade`). Null while
+ * the file is not published; the page, its links and its sitemap entry all read this one answer.
+ */
+export const loadPopularity = () => optionalFile<Popularity>('popularity.json', 'elections', popularityProblems);
+
+/** A file the site may be without: null while it is not there, or when it fails its checks. */
+async function optionalFile<T>(name: string, dir: string, check: (file: T) => string[]): Promise<T | null> {
   let problems: string[];
   try {
-    const file = await loadJsonData<T>(name, NOWCAST_DIR);
+    const file = await loadJsonData<T>(name, dir);
     problems = check(file);
     if (problems.length === 0) return file;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; // Not published.
     problems = [String(error)];
   }
-  console.error(`[vote transfers] ${name} not drawn: ${problems.join('; ')}`);
+  console.error(`[data] ${name} not drawn: ${problems.join('; ')}`);
   return null;
 }

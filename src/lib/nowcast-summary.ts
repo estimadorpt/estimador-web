@@ -20,6 +20,16 @@ const seatsOf = (draw: SeatDraw, party: string) => {
   return typeof value === 'number' ? value : 0;
 };
 
+/** The share of draws in which any two of `parties` together reach `threshold` seats. */
+export function anyTwoReach(draws: readonly SeatDraw[], parties: readonly string[], threshold: number): number {
+  if (draws.length === 0 || parties.length < 2) return NaN;
+  const reached = draws.filter(draw => {
+    const [a, b] = parties.map(p => seatsOf(draw, p)).sort((x, y) => x - y);
+    return a + b >= threshold;
+  });
+  return reached.length / draws.length;
+}
+
 /** Whole steps that add up to `total` (largest remainder), so a column of shares sums to 100,0. */
 export function roundToTotal(values: readonly number[], total: number, step = 1): number[] {
   const scaled = values.map(v => v / step);

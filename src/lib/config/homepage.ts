@@ -1,14 +1,17 @@
 import type { ElectionConfig } from '@/types';
 import { getElectionById } from './elections';
 
-export type HomepageMode = 'standard' | 'election' | 'nowcast';
+export type HomepageMode = 'standard' | 'election' | 'nowcast' | 'night';
 export type HomeSection = 'population' | 'football' | 'economy' | 'elections';
 
 export interface HomepageConfig {
   /**
    * 'nowcast' leads with the live legislative nowcast (/eleicoes/proximas-legislativas);
    * 'election' leads with one configured election; 'standard' opens with the three blocks
-   * (parish, Liga, daily game) and puts the elections after them.
+   * (parish, Liga, daily game) and puts the elections after them. 'night' is for an election's
+   * two days: the live night leads (src/lib/config/live-night.ts) and nothing on the page rests
+   * on polls, which may not be on a homepage from midnight before the eve of the vote until
+   * 20:00 on the day (Lei 10/2000).
    */
   mode: HomepageMode;
   /** The election that leads in election mode: an id from src/lib/config/elections.ts. */
@@ -38,7 +41,7 @@ export const HOMEPAGE: HomepageConfig = { mode: 'nowcast' };
 /** The configured setting, with the environment override used for previews. */
 export function homepageConfig(env: Record<string, string | undefined> = process.env): HomepageConfig {
   const mode = env.HOMEPAGE_MODE;
-  if (mode === 'election' || mode === 'standard' || mode === 'nowcast') {
+  if (mode === 'election' || mode === 'standard' || mode === 'nowcast' || mode === 'night') {
     return { mode, election: env.HOMEPAGE_ELECTION ?? HOMEPAGE.election };
   }
   return HOMEPAGE;
@@ -52,6 +55,8 @@ export interface HomepageLayout {
   election?: ElectionConfig;
   /** The live legislative nowcast leads, only in nowcast mode with its files there. */
   nowcast?: true;
+  /** The live election night leads, and the page reads no poll. */
+  night?: true;
   /** Why an election- or nowcast-mode request was not honoured. */
   fallback?: 'unknown-election' | 'no-data';
 }
@@ -79,6 +84,14 @@ export const NOWCAST_LAYOUT: HomepageLayout = {
   nowcast: true,
 };
 
+/** An election's two days: the same order, with the night in the estimate's place. */
+export const NIGHT_LAYOUT: HomepageLayout = {
+  lead: 'elections',
+  secondary: 'football',
+  support: ['population', 'economy'],
+  night: true,
+};
+
 /**
  * Placement only. Election mode needs an election that exists in the registry
  * and has data behind it, and nowcast mode needs the nowcast's files; anything
@@ -90,6 +103,7 @@ export function resolveHomepageLayout(
   readiness: { electionHasData: (id: string) => boolean; nowcastAvailable?: boolean },
 ): HomepageLayout {
   if (config.mode === 'nowcast') return readiness.nowcastAvailable ? NOWCAST_LAYOUT : { ...STANDARD_LAYOUT, fallback: 'no-data' };
+  if (config.mode === 'night') return NIGHT_LAYOUT;
   if (config.mode !== 'election') return STANDARD_LAYOUT;
   const election = config.election ? getElectionById(config.election) : undefined;
   if (!election) return { ...STANDARD_LAYOUT, fallback: 'unknown-election' };

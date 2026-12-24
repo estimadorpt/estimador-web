@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aboutPoints, chance, emigrationTitle, firstTitle, gapTitle, governTitle, leadTitle, majoritiesTitle, overviewLede, overviewTitle, pollsTitle, trendTitle } from './nowcast-copy';
-import { leadHistogram, leaderChangeShare, pollsterGaps, roundToTotal, voteShares } from './nowcast-summary';
+import { anyTwoReach, leadHistogram, leaderChangeShare, pollsterGaps, roundToTotal, voteShares } from './nowcast-summary';
 import { pollOutlet } from './nowcast-polls';
 import type { SeatDraw } from './election-aggregates';
 
@@ -81,6 +81,12 @@ describe('nowcast figures', () => {
     expect(leaderChangeShare(draws, 'S_2024', 'S_2025', ['PS', 'CH'])).toBe(0);
     draws[1].CH = 81;
     expect(leaderChangeShare(draws, 'S_2024', 'S_2025', ['PS', 'CH'])).toBe(0.5);
+  });
+
+  it('counts the draws in which any two of the largest reach a majority', () => {
+    const draws = [{ PS: 80, CH: 70, AD: 60 }, { PS: 80, CH: 75, AD: 40 }, { PS: 60, CH: 58, AD: 58 }, { PS: 100, CH: 100, AD: 15 }];
+    expect(anyTwoReach(draws, ['PS', 'CH', 'AD'], 116)).toBe(0.5);
+    expect(anyTwoReach([], ['PS', 'CH', 'AD'], 116)).toBeNaN();
   });
 
   it('compares each poll with the estimate of its week and counts a firm’s long polls as a tracker', () => {

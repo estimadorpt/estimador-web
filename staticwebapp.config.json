@@ -125,6 +125,22 @@
       "rewrite": "/en/populacao/freguesia/_/index.html"
     },
     {
+      "route": "/pt/eleicoes/concelho/_/index.txt",
+      "rewrite": "/pt/eleicoes/concelho/_/index.txt"
+    },
+    {
+      "route": "/en/eleicoes/concelho/_/index.txt",
+      "rewrite": "/en/eleicoes/concelho/_/index.txt"
+    },
+    {
+      "route": "/pt/eleicoes/concelho/*",
+      "rewrite": "/pt/eleicoes/concelho/_/index.html"
+    },
+    {
+      "route": "/en/eleicoes/concelho/*",
+      "rewrite": "/en/eleicoes/concelho/_/index.html"
+    },
+    {
       "route": "/pt/populacao/v/*",
       "rewrite": "/pt/populacao/consulta/index.html"
     },
@@ -314,6 +330,21 @@
     {
       "route": "/eleicoes/simulador",
       "redirect": "/pt/eleicoes/simulador/",
+      "statusCode": 301
+    },
+    {
+      "route": "/eleicoes/quem-votou-em-quem",
+      "redirect": "/pt/eleicoes/quem-votou-em-quem/",
+      "statusCode": 301
+    },
+    {
+      "route": "/eleicoes/popularidade",
+      "redirect": "/pt/eleicoes/popularidade/",
+      "statusCode": 301
+    },
+    {
+      "route": "/eleicoes/noite-eleitoral",
+      "redirect": "/pt/eleicoes/noite-eleitoral/",
       "statusCode": 301
     },
     {

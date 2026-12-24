@@ -1,10 +1,8 @@
 import { BRAND } from '@/lib/brand';
-import { HEMICYCLE, SEAT_ORDER, hemicycleLayout } from '@/lib/simulator/hemicycle';
+import { HEMICYCLE, hemicycleLayout, inSeatOrder } from '@/lib/simulator/hemicycle';
 import { Square } from '@/components/viz/Square';
 import { listColor } from './copy';
 import styles from './Simulator.module.css';
-
-export { SEAT_ORDER };
 
 const { width: W, cx: CX, cy: CY, rIn: R_IN, rOut: R_OUT } = HEMICYCLE;
 
@@ -20,7 +18,7 @@ const SEAT = 9.2;
  */
 export function Hemicycle({ seats, majority = 116, caption }: { seats: Record<string, number>; majority?: number; caption: string }) {
   const fills: string[] = [];
-  for (const list of SEAT_ORDER) for (let i = 0; i < (seats[list] ?? 0); i++) fills.push(listColor(list));
+  for (const list of inSeatOrder(seats)) for (let i = 0; i < seats[list]; i++) fills.push(listColor(list));
   return (
     <div className="relative" aria-hidden="true">
     <svg viewBox={`0 0 ${W} ${CY + 14}`} className={`block h-auto w-full ${styles.inkMarks}`} focusable="false">

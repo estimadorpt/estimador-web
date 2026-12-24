@@ -18,7 +18,9 @@ Os resultados das sondagens seguem uma distribuição Dirichlet-multinomial. Na 
 
 ## O desvio de cada empresa
 
-Cada empresa de sondagens tem um desvio estimado por partido a partir de todo o seu histórico desde 2009. Como esses desvios somam zero tanto entre empresas como entre partidos, medem a distância de cada empresa à média das empresas.
+Cada empresa de sondagens tem um desvio estimado por partido a partir de todo o seu histórico desde 2009. Para cada empresa, esses desvios somam zero no conjunto dos partidos. Para cada partido, somam zero entre as empresas que já perguntaram por ele, pelo que medem a distância de cada uma à média desse conjunto.
+
+Nas estimativas feitas até dezembro de 2026, essa soma incluía todas as empresas, entre elas três que deixaram de fazer sondagens antes de o Chega existir. Em 2025, as restantes empresas ficaram abaixo do resultado do Chega. As três que nunca o mediram recebiam o desvio contrário, o que acrescentava cerca de 0,7 pontos à estimativa do Chega face às sondagens. Nas seis legislativas de 2011 a 2025, o erro médio por partido é de 1,6 pontos em ambos os casos.
 
 ## O erro comum a todas as sondagens
 
@@ -33,6 +35,16 @@ Testámos também formas de corrigir o sentido do erro das sondagens, mas nenhum
 Em cada círculo eleitoral, a projeção parte do resultado das últimas legislativas e faz a média entre duas regras de variação. Na regra proporcional, um partido que sobe 10% no país sobe 10% em cada círculo; na regra uniforme, um partido que ganha 2 pontos a nível nacional soma esses mesmos 2 pontos em todos os círculos.
 
 A este cálculo junta-se um erro próprio de cada círculo e de cada partido, com a dimensão medida em eleições anteriores. Os mandatos são depois atribuídos pelo método de Hondt, seguindo o mapa de deputados das legislativas de 2025.
+
+## Do país aos concelhos
+
+Em cada um dos 308 concelhos, partimos do resultado das últimas legislativas em cada freguesia e ajustamo-lo às percentagens nacionais de hoje. Um partido que desce no país perde na mesma proporção em todo o lado. Um que sobe cresce metade de forma proporcional e metade de forma uniforme. No caso do Chega, conta ainda, com um quarto do peso, a diferença entre o voto em André Ventura nas presidenciais de janeiro de 2026 e o que o resultado de 2025 fazia esperar.
+
+A isto juntamos o desvio próprio de cada local face a essa regra, que nenhuma sondagem nacional mede. A dimensão desses desvios e a forma como se estendem de um concelho aos vizinhos, ao distrito e a locais com população semelhante vêm das legislativas anteriores.
+
+Testámos o método nas cinco legislativas de 2015 a 2025, usando as sondagens disponíveis dois dias antes das eleições. O partido mais provável ficou em primeiro em 84% dos concelhos, contra 71% se se repetisse o vencedor anterior, e 91% dos resultados ficaram dentro da margem de 90%. O pior ano foi 2022, quando as sondagens não anteciparam a maioria absoluta do PS; nesse ano, apenas 77% ficaram dentro da margem.
+
+Nas páginas dos concelhos, as percentagens contam todos os votos no país, incluindo brancos e nulos e sem a emigração, como nos resultados oficiais. Por isso, são um pouco mais baixas do que as da estimativa nacional, que reparte os votos pelos oito maiores partidos. O PSD e o CDS aparecem somados como AD em todos os anos, mas quem ficou em primeiro é apurado pelas listas tal como foram a votos.
 
 ## Emigração e Madeira
 

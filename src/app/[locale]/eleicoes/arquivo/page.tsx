@@ -2,10 +2,15 @@ import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PageHero } from '@/components/PageHero';
 import { Action } from '@/components/brand/Action';
+import { TextLink } from '@/components/brand/TextLink';
+import { ForecastRecord } from '@/components/ForecastRecord';
 import { createPageMetadata } from '@/lib/metadata';
-import { OFFICIAL_RESULTS, PRESIDENTIAL_2026, PRESIDENTIAL_2026_SECOND_ROUND_DATE, PARLIAMENTARY_2025, PARLIAMENTARY_2025_FORECAST_CUTOFF } from '@/lib/config/elections';
-import { formatElectionLongDate, formatElectionProbability } from '@/lib/election-display';
+import { partyColors } from '@/lib/config/colors';
+import { OFFICIAL_RESULTS, PRESIDENTIAL_2026, PRESIDENTIAL_2026_SECOND_ROUND_DATE, PRESIDENTIAL_2026_VOTES, PARLIAMENTARY_2025, PARLIAMENTARY_2025_FORECAST_CUTOFF, PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
+import { formatElectionLongDate, formatElectionProbability, PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { likeliestWinner, mostSeats, partyWithArticle } from '@/lib/election-findings';
+import { NIGHTS } from '@/lib/election-night';
+import { runoffLines, seatLines, trendLines, type PastForecast } from '@/lib/forecast-record';
 import { loadSecondRoundData, loadPresidentialData, loadForecastData } from '@/lib/utils/data-loader';
 import { setRequestLocale } from '@/i18n/request-locale';
 
@@ -63,6 +68,24 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
       results: OFFICIAL_RESULTS['parliamentary-2025'],
     },
   ];
+  // What each forecast said beside what happened; left out while a file is missing.
+  const record: PastForecast[] = parliamentary.seatData.length > 0 && first.available && second.simulations ? [
+    {
+      id: 'parliamentary-2025', date: PARLIAMENTARY_2025.date, cutoff: PARLIAMENTARY_2025_FORECAST_CUTOFF, unit: 'seats',
+      rows: seatLines(parliamentary.seatData, PARLIAMENTARY_PARTY_ORDER, PARLIAMENTARY_2025_SEATS, party => partyColors[party as keyof typeof partyColors]),
+      independent: PARLIAMENTARY_PARTY_ORDER.length,
+    },
+    {
+      id: 'presidential-2026-first', date: PRESIDENTIAL_2026.date, cutoff: first.forecast.updated_at, unit: 'votes',
+      rows: trendLines(first.trends.candidates, PRESIDENTIAL_2026_VOTES.first),
+      independent: Object.keys(PRESIDENTIAL_2026_VOTES.first).length,
+    },
+    {
+      id: 'presidential-2026-second', date: PRESIDENTIAL_2026_SECOND_ROUND_DATE, cutoff: second.forecast.updated_at, unit: 'votes',
+      rows: runoffLines(second.simulations.candidates, PRESIDENTIAL_2026_VOTES.second),
+      independent: 1,
+    },
+  ] : [];
   const guide = pt
     ? [
       'Cada previsão fecha na data indicada e não entra nenhuma sondagem posterior. Percentagem de votos e probabilidade de vitória são coisas distintas. Um candidato com 30% dos votos pode ter mais de 90% de probabilidade de ficar em primeiro.',
@@ -118,7 +141,14 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
             </div>
           ))}
         </div>
+        <p className="mt-4 text-sm">
+          <TextLink href="/eleicoes/noite-eleitoral" locale={locale}>
+            {pt ? `Rever as noites eleitorais de ${NIGHTS.at(-1)} a ${NIGHTS[0]}` : `Replay the election nights from ${NIGHTS.at(-1)} to ${NIGHTS[0]}`}
+          </TextLink>
+        </p>
       </section>
+
+      {record.length > 0 && <ForecastRecord id="resultados" forecasts={record} locale={pt ? 'pt' : 'en'} />}
 
       <section aria-labelledby="archive-guide-title" className="mt-10">
         <h2 id="archive-guide-title" className="section-head text-xl">{pt ? 'Como ler estas previsões' : 'How to read these forecasts'}</h2>
@@ -129,8 +159,8 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
 
       <section className="mt-8 max-w-3xl border-t border-rule pt-6 text-sm leading-relaxed text-ink-muted">
         <p>{pt
-          ? 'Não publicámos uma avaliação destas previsões face aos resultados oficiais. No site, só o modelo de futebol tem avaliação publicada.'
-          : 'We have not published an evaluation of these forecasts against the official results. Only the football model has a published evaluation.'}</p>
+          ? 'O modelo de futebol conta com muitos mais resultados e tem uma avaliação completa.'
+          : 'The football model has many more results and a full evaluation.'}</p>
         <div className="mt-2 flex flex-wrap gap-x-6">
           <Action href="/eleicoes/metodologia" locale={locale} variant="text" arrow>{pt ? 'Metodologia das eleições' : 'Election methodology'}</Action>
           <Action href="/desporto/liga/modelo" locale={locale} variant="text" arrow>{pt ? 'Avaliação do modelo de futebol' : 'Football model evaluation'}</Action>

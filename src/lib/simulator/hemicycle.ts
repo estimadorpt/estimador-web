@@ -3,8 +3,22 @@
  * tested without a DOM.
  */
 
-/** Left to right as the lists sit in the Assembleia, roughly: the order the seats are drawn in. */
-export const SEAT_ORDER = ['CDU', 'BE', 'L', 'PS', 'PAN', 'JPP', 'AD', 'IL', 'CH'];
+import { listParties } from './lists';
+
+/** Left to right as the lists sit in the Assembleia, roughly: the order the seats are drawn in. The last two elect only through a national circle. */
+export const SEAT_ORDER = ['CDU', 'BE', 'L', 'PS', 'PAN', 'JPP', 'AD', 'IL', 'CH', 'ADN', 'OUT'];
+
+/** A list's place in that order: a joint list's is its first party's, and an unknown list comes last. */
+export function seatRank(list: string): number {
+  const i = SEAT_ORDER.indexOf(listParties(list)[0]);
+  return i < 0 ? SEAT_ORDER.length : i;
+}
+
+/** The lists of one or more seat counts, from left to right. */
+export function inSeatOrder(...counts: Array<Record<string, number>>): string[] {
+  const lists = new Set(counts.flatMap(c => Object.keys(c).filter(p => c[p] > 0)));
+  return Array.from(lists).sort((a, b) => seatRank(a) - seatRank(b) || a.localeCompare(b));
+}
 
 const W = 400;
 const ROWS = 8;

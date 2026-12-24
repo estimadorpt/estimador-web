@@ -171,11 +171,16 @@ the paths below omit it.
 /economia/                         → Economy (in preparation; noindex while unpublished)
 /economia/metodologia/             → Economy methodology
 /eleicoes/proximas-legislativas/   → Live legislative nowcast (no election date; updated by the Mac job)
-/eleicoes/arquivo/                 → How to read the archived election forecasts
+/eleicoes/proximas-legislativas/concelhos/ → The same estimate in each municipality (+ /eleicoes/concelho/{code})
+/eleicoes/proximas-legislativas/historico/ → Every estimate published, to cite and download (#2026-12-22 opens a date)
+/eleicoes/noite-eleitoral/         → Election nights replayed, and the live one when there is one (see "Election night")
+/eleicoes/arquivo/                 → The archived election forecasts, and what happened (#resultados)
 /eleicoes/presidenciais/           → Presidential 2026 forecast (archive)
 /eleicoes/legislativas/            → Parliamentary 2025 forecast (archive)
 /eleicoes/legislativas/mapa/       → District map (parliamentary 2025)
-/eleicoes/simulador/               → Seat simulator ("Mover votos") on the official 2025 result
+/eleicoes/popularidade/            → How governments, Presidents and leaders have been rated since 2009 (unlisted until its file is there)
+/eleicoes/quem-votou-em-quem/      → How each sex, age and level of education voted in 2025 (unlisted when its file has no margins)
+/eleicoes/simulador/               → Seat simulator ("Mover votos", "Mudar as regras") on the official 2025 result
 /artigos/                          → Articles (hidden from the chrome until a locale publishes one)
 /sobre/                            → About (mission, author, one status list per section, #reutilizar: licence and citation)
 /metodologia/                      → How each model works: the models side by side, five questions each
@@ -470,8 +475,7 @@ form for each model, never one device repeated**.
   forecast said and what happened, for the three largest parties, read from the archive
   (`loadLastForecastRecord`, `recordWords`). The owner chose to publish it, and only beside the live
   estimate ("the only reason to build this is for the nowcast, otherwise it's old news no?"), so it
-  lives in the hero and leaves with it. It is not an evaluation: `/eleicoes/arquivo` and the election
-  methodology say so.
+  lives in the hero and leaves with it. The whole comparison is `/eleicoes/arquivo#resultados`.
 - **A freguesia** (`ParishBlock`, `ParishMap`): every parish as a square on a canvas map that is tapped
   (`src/lib/home-map.ts`), the search (`ParishSearch` with `onChoose`), four published answers as
   printed in the release (`parishFacts`, `src/lib/home-parish.ts`), the no-margin mark with
@@ -504,7 +508,9 @@ nowcast's seats when there are any, and one dated finding per archived election)
 preview with `HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build`, and
 `HOMEPAGE_MODE=standard` or `nowcast` the same way): the configured election's lead panel comes first,
 then the same three blocks; an id without published data falls back to the standard layout with a
-build-log warning, and a past election is labelled an archived forecast. Every number on the page
+build-log warning, and a past election is labelled an archived forecast. On an election's two days
+`{ mode: 'night' }` puts the live night in the lead (`NightHero`: what the projection says now, and its
+needle) and takes every figure that comes from polls off the page (see "Election night"). Every number on the page
 comes from the loaders; the blocks' copy is inline in pt and en, `ElectionsPanel`'s lives under `home`
 in `messages/*.json`.
 
@@ -578,7 +584,7 @@ as the reader scrolls**, on one skeleton (`src/components/method/`):
 | --- | --- | --- |
 | `/desporto/liga/metodologia` | `LigaMethod` + `LigaStory` (`src/lib/method-liga.ts`; follows the club with the best title chance) | latest md file, `samples.json`, the season's record |
 | `/eleicoes/proximas-legislativas/metodologia` | `NowcastMethod` + `NowcastStory` (`src/lib/method-nowcast.ts`, `loadNowcastMethod()`; text in `src/content/nowcast-methodology`) | the nowcast's files and the seat draws |
-| `/eleicoes/metodologia` | `ArchiveMethod` + `ArchiveStory` (`loadArchiveMethod()`) | the archives; no comparison with the results (publishing one is the owner's decision) |
+| `/eleicoes/metodologia` | `ArchiveMethod` + `ArchiveStory` (`loadArchiveMethod()`) | the archives; the comparison with the results is on `/eleicoes/arquivo#resultados` |
 | `/populacao/metodologia` | `MethodStory` + `WhatComesOut` | `meta.json`, `release.json` |
 | `/economia/metodologia` | `EconomyMethod` + `EconomyStory` | the internal test's figures, typed as in the MDX: no feed exists |
 
@@ -939,6 +945,28 @@ test pins a value.
   never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
   frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
   contested seat in each district, as in the owner's mock of 26 Nov 2026).
+  Under the table, what JPP's Madeira seat would change (`outsideLine`, from `context.json` → `outside`): no poll asks
+  about JPP, so the model leaves it out.
+- **What stands behind the estimate** (`context.json`, optional; written beside it by estimador-elections
+  `src/nowcast_context.py`; rules and headings in `src/lib/nowcast-context.ts`, tested on invented figures). The loader
+  gives it to the pages only when it passes `contextProblems` and belongs to the run on show (`run.id`); without it the
+  blocks are left out and nothing else changes. Resumo: the governing party in the polls against its own result, beside
+  the governments since 2009 at the same month (`GovernmentsChart`, drawn on the server, names placed by
+  `label-places.ts`; the one in office ends on the page's own estimate), who can bring a government down
+  (`blockingLine`, any two of the three largest) and how much further off the polls are years before a vote
+  (`distanceLine`). Deputados: today's seats had the polls missed as in 2022, 2024 and 2025 (`MissBands`, hollow squares
+  on the yellow band) and with joint lists. Sondagens: what each of the last twelve polls changed, and first place
+  without each firm.
+- **Published estimates** (`/historico`, linked from every tab's source line, not in the tab row): every estimate the site has
+  shown, one a date, with a link that keeps its figures (`#2026-12-22`), a sentence to copy and `history.csv` to download.
+  `history.json` and the CSV hold what the page printed (estimador-elections `src/nowcast_history.py`, written by the job; it
+  picks up from the git log any date it lacks), and today's row always comes from the live figures (`loadNowcastHistory`).
+  Each estimate says which firms its leans were measured against (`house_reference`); the page dates the change (`leansChanged`). The
+  heading and the sentence are rules in `src/lib/nowcast-history.ts`; `validate-data` checks both files.
+- **What we forecast and what happened** (`/eleicoes/arquivo#resultados`, linked from `/historico`): every archived seat
+  and share with its 90% margin and the official result as a black square (`ForecastRecord`, `src/lib/forecast-record.ts`).
+  The heading counts the results within their margins; a runoff counts as one. The official figures are
+  `PARLIAMENTARY_2025_SEATS` and `PRESIDENTIAL_2026_VOTES` (`src/lib/config/elections.ts`), as SGMAI prints them.
 - **Quem mudou** (`/quem-mudou`, December 2026; owner: "Build it fully"): of 100 voters of each party at the last election, whom
   they would choose today, and the other way round (`TransferViews`), as squares in the parties' colours with the counts, the
   balance between parties, the same moves in earlier pairs of elections, and the balances in the reader's município
@@ -956,6 +984,68 @@ test pins a value.
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 
+### Election night
+
+`/eleicoes/noite-eleitoral` (`src/components/night/`, helpers and texts in `src/lib/election-night.ts`) shows the
+estimador-elections projection (`src/election_night`, method in `docs/election_night.md` there) moment by moment: the
+needle (who wins and by how much, in votes or seats), each party's chances, the count against the projection, the
+parishes still out by size, and Portugal drawn by votes with each parish's surprise. The four past nights are
+`public/data/elections/election-night/replay-{year}.json` and `-parishes.json`, written by its `export_web.py`.
+
+- **A live night** comes from outside the static export: `LIVE_NIGHT_URL` (`src/lib/config/live-night.ts`, null
+  between elections) is the folder that holds `live.json`, `live-map.json` and `live-parishes.json`, written through
+  the night by `src/election_night/live.py`. With it set, the page opens on "Em direto", asks again every 30 seconds
+  (`useLiveNight`, one request for the whole page) and stays on the latest moment until the reader goes back to an
+  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so. The
+  host must allow the site's origin (CORS), send an ETag and not cache for more than a few seconds. The address is
+  built into the page, so setting it is a deploy: do it in the days before, and name the host on `/privacidade` in
+  the same change, because every reader's browser asks it directly.
+- **Nothing before 20:00.** Forecasts made from polls may not be published from midnight before the eve of the vote
+  until the last polls close, at 20:00 in Lisbon (Lei 10/2000, articles 1 and 10). Until then the live file has no
+  moments and the page only says when it opens; `keepSilence` empties one that has them, by the file's clock and by
+  the reader's.
+- **Before the eve of an election, by midnight**: deploy `HOMEPAGE = { mode: 'night' }` (the same law keeps polls off
+  homepages in those hours) with the address in `live-night.ts` and its host on `/privacidade`; stop the nowcast's job
+  and hold the social posts on the Mac, so that nothing new made from polls goes out before 20:00 on the day.
+- **To rehearse**: run `rehearsal.py` and `live.py` there, serve the folder with CORS and start the site with
+  `NEXT_PUBLIC_NIGHT_URL=http://localhost:… npm run dev` (and `HOMEPAGE_MODE=night` for the homepage).
+
+### Who voted for whom
+
+`/eleicoes/quem-votou-em-quem` (`src/components/voters/`, reading in `src/lib/voter-groups.ts`, every word in
+`voter-groups-copy.ts`, both tested on an invented country) is the simulator's group table read with its margins: the
+reader writes a group into a sentence (sex, age, education, place, each with an "all"; `InlineSelect`, `src/components/brand/`)
+and sees its votes as a hundred squares, each party's 90% band beside the place's official result, and a grid of the 36
+smallest groups in the colour of who was ahead, two colours where the lead is within the margin. Then where each party's
+votes come from, in grey where a share is above everyone's by more than the margin. The choice lives in the address
+(`#g=women.25-34.tertiary.Setúbal`).
+
+- **The file** is `simulator-groups.json`, written by estimador-elections `src/voter_groups.py` (`docs/voter_groups.md` there).
+  Version 2 has `precision`: margins for 84 groups in the whole country, how often each party leads, and what one
+  district adds (`district_stray`: a district's margins are the country's, wider). The simulator reads the same file.
+- **Version 2 rests on the pollster's exit-poll table in its ERC deposit**; the owner said yes to it here and in the
+  simulator on 24 December 2026. The pollster's own table stays out of the repositories. Without `precision` in the file
+  `loadVoterGroups()` is null and the page says it is not published, is noindex, is out of the sitemap and has no links.
+- **Headings are rules**: the h1 names the ages that parties other than the winner clearly led, the grid's heading its largest
+  block of clear wins, the last one the party whose votes lean most to one age. A lead is told as a win only from
+  90% (`CLEAR`).
+- People are Portuguese citizens of 18 or more living in Portugal in 2021, so fewer stay at home here than in the
+  official turnout, which counts everyone registered.
+
+### How governments and leaders are rated
+
+`/eleicoes/popularidade` (`src/components/popularity/`, rules in `src/lib/popularity.ts`, every sentence that depends on a
+figure in `popularity-copy.ts`, both tested on invented figures) draws the governments since 2009 and the three Presidents
+as one line a month (`RatingLines`: the margin in a pale tint of the line, each poll a light square, an upright line on
+each election day), each government's rating beside what its party's vote did next, with the one in office in its place,
+and the party leaders today and a year before (`RatingRows`). The measure is how many of 100 people who rate somebody well
+or badly rate them well. The file, `public/data/elections/popularity.json`, is written by estimador-elections
+`src/popularity.py` from the released ERC ratings (owner's yes, 24 December 2026) and made again by hand after each new
+release: its docstring has the command. The released ratings themselves stay out of the repositories. The heading, the
+sentences and the row of the government in office follow the file and the live nowcast, so no test pins a figure. Without
+the file `loadPopularity()` is null and the page says it is not published, is noindex, is out of the sitemap and has no
+links.
+
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one grey ramp by the size of the deviation, the sign printed, ink text at 4.5:1 or more on every cell, `election-heatmap.test.ts` sweeps them)
 - **CoalitionDotPlot.tsx**: the two blocs' seat totals as a histogram of stacked squares (`drawnSeatIndices`, every 12th model draw with its three emigration scenarios, 750 squares, about 200 on phones; never every k-th row, which drew only the 2024 scenario); the bloc colours are PS's and AD's (under 3:1 on white, so every row names its bloc)
@@ -963,12 +1053,13 @@ test pins a value.
 - **PollingChart.tsx**: takes a columnar `TrendSeries` (`compactTrendSeries` in `election-aggregates.ts`) instead of long rows, so the page payload stays small; `band` names the band's coverage (the archive's 94% HDI by default, the nowcast's central 90%); `polls` draws each poll as a light square under the lines (the nowcast passes them on the line's own base)
 - **ParliamentBar.tsx**: one parliament as a single bar, parties left to right, the majority marked by ticks above and below (never across a party's figures), narrow parties in a key under it
 - **Numbers** (`src/lib/election-display.ts`): election probabilities print "menos de 1%" / "mais de 99%" ("under 1%" / "over 99%") everywhere, tables and twins included, never "<1%" or 0% and 100% (`formatElectionProbability`, `electionProbabilityParts` for a headline figure); counts group from four digits (`formatElectionNumber` uses `useGrouping: 'always'`: "9 000" with a no-break space in Portuguese, like `formatInteger` and `formatCount`), and the methodology MDX writes its counts the same way by hand ("9 000", "8 000", "1 000"). Dates: `formatElectionDate` for table columns ("09/01/2026", dd/mm/aaaa so the column lines up; "9 Jan 2026"), `formatElectionShortDate` for chart ticks and tips ("6 fev. 2026"), `formatElectionLongDate` for readouts and footers. `PARLIAMENTARY_PARTY_ORDER` (AD PS CH IL L CDU BE PAN) and `sortByPartyOrder` are the archive's one party order, so the left bloc reads PS + L + CDU + BE (`src/lib/config/blocs.ts` still lists it PS, BE, CDU, L: sort it before showing it). The round switch is choice boxes made of links (`choiceClass`, `?round=1`, `aria-current`; without JavaScript `?round=1` still shows round 2, a static export serves one file). The archived charts have no filters (the "Mover votos" simulator below is a tool on the official 2025 result, badged as a scenario, not an archived chart): every line is named at its end (the presidential lines with their last estimate and 90% interval; `PollingChart` draws every party, with bands on the three largest only), and the district map's readout sits beside the map (under it on a phone) in a live region present from load.
-- **Last seats and "Mover votos"** (from the official 2025 count, not the forecast's run): the last seats are `#ultimos-mandatos` on `/eleicoes/legislativas`, after the forecast; the simulator has a page of its own, `/eleicoes/simulador` (moved there on 4 December 2026, the night it went live in the archive: its readers are on the live estimate, not on a 2025 archive), in the Eleições menu after Próximas legislativas (`elections.navSimulator`), linked from the nowcast's Deputados page (with a line saying it starts from 2025, not from the estimate) and from the archive's `#mover-votos` block, whose `ScenarioForward` sends a scenario link made there (`#s=`, `#g=`) on to the page; its share card is `og-image-simulador-*` (`simulatorCard` in `scripts/generate-og-images.mjs`, counts read from the two files). It does not start from the nowcast's shares: its rule would not give the seats the estimate prints, and the site would show two seat counts for one day. `simulator.json` (written by estimador-elections `src/simulator_export.py`: 2025 valid votes per list in the 22 circles, the 2025 seat map, official seats and each circle's last seat with the next list and the votes it needed; `validate-data` requires 22 circles and 230 seats) feeds a server-rendered `LastSeatsTable` (finding from `closeLastSeats`, `src/lib/simulator/last-seats.ts`) and the client `MoveVotes` (`src/components/simulator/`, copy inline in `copy.ts`).
+- **Last seats and "Mover votos"** (from the official 2025 count, not the forecast's run): the last seats are `#ultimos-mandatos` on `/eleicoes/legislativas`, after the forecast; the simulator has a page of its own, `/eleicoes/simulador` (moved there on 4 December 2026, the night it went live in the archive: its readers are on the live estimate, not on a 2025 archive), in the Eleições menu after Próximas legislativas (`elections.navSimulator`), linked from the nowcast's Deputados page (with a line saying it starts from 2025, not from the estimate) and from the archive's `#mover-votos` block, whose `ScenarioForward` sends a scenario link made there (`#s=`, `#g=`) on to the page; its share card is `og-image-simulador-*` (`simulatorCard` in `scripts/generate-og-images.mjs`, counts read from the two files). It does not start from the nowcast's shares: its rule would not give the seats the estimate prints, and the site would show two seat counts for one day. `simulator.json` (written by estimador-elections `src/simulator_export.py`: 2025 valid votes per list in the 22 circles, the 2025 seat map, official seats, registered voters, each circle's last seat with the next list and the votes it needed, and in `small` the votes of each list inside "outras listas"; `validate-data` requires 22 circles, 230 seats, registered voters in the 20 domestic circles and small lists that add up) feeds a server-rendered `LastSeatsTable` (finding from `closeLastSeats`, `src/lib/simulator/last-seats.ts`) and the client `MoveVotes` (`src/components/simulator/`, copy inline in `copy.ts`).
   - **Engine.** The engine (`src/lib/simulator/engine.ts`) is blend swing from `district_swing.py` ported line for line (tested to 1e-10 against `__fixtures__/blend-swing.json`, written by estimador-elections `scripts/simulator_fixture.py`) and D'Hondt with the exporter's tie and margin rules; with no vote moved it reproduces the 2025 parliament seat for seat.
-  - **"Por partido".** "Por partido" is one slider per list for its national share (`setShare`: the others absorb the change pro rata; the other lists, never seated, stop at `OTHERS_MAX_SHARE`); JPP and the emigration circles stay at 2025; presets lay 2024's or 2022's national shares over 2025's geography. The scenario lives in the address (`#s=AD.30.512~PS.26~…`, three decimals), read after mount only and again when a scenario link is pasted into the same tab (`hashchange`; the page's own writes use `replaceState`, which fires none), and written once it settles (`SETTLE_MS`: Safari refuses more than 100 address changes in 30 seconds).
+  - **"Por partido".** "Por partido" is one slider per list for its national share (`setShare`: the others absorb the change pro rata; the other lists, never seated in a circle, stop at `OTHERS_MAX_SHARE`); JPP and the emigration circles stay at 2025; presets lay 2024's or 2022's national shares over 2025's geography. The scenario lives in the address (`#s=AD.30.512~PS.26~…`, three decimals; the rules add `&c=30&l=AD.IL~PS.L`), read after mount only and again when a scenario link is pasted into the same tab (`hashchange`; the page's own writes use `replaceState`, which fires none), and written once it settles (`SETTLE_MS`: Safari refuses more than 100 address changes in 30 seconds).
   - **Layout.** The parliament (`Hemicycle`, 230 squares, 116 at the top) sits beside the controls from 1024px (sticky) and above them on a phone, where a thin seat strip stays in view under the controls; the reader's slider value is a hollow square and 2025's a black one under the rule (`Simulator.module.css`). A `ChoiceGroup` beside it ("Parlamento | Por círculo") swaps the parliament for the seat map (`SeatMap.tsx`; the drawing is `src/lib/simulator/seat-map-layout.json`, read by `seat-map.ts`): mainland Portugal's 18 districts from the site's own TopoJSON, grown 60% of the way to a cartogram of their seats (so Lisboa's 48 and Porto's 40 have room and the country keeps its shape), one square per seat spread evenly in each district and filled like a tally, in rows, the largest list first (`circleSeats`; a key line says a seat's place inside a circle says nothing about where its votes were); the country's outline is graphite, darker than the borders between districts; the islands sit in the sea at lower left with their seats on their outlines, and the emigration circles in one row under a rule at the foot. Crowded coastal districts have their label in the sea, the rest near their middle on a paper halo, in a hole no seat enters. `scripts/build-seat-map.py` (numpy and Pillow; deterministic) writes the JSON: rerun it and commit the file if the seats per circle change. A seat that changed hands against 2025 is ringed in ink and its circle's name turns from graphite to ink; only the chosen circle's name is bold. A tap on a district, or on an inset's box, chooses it (seats and labels let the pointer through; off every district, the nearest seat within 12 units, `nearestSeat`), and `CirclePanel` beside it (a native select for the keyboard and screen readers) gives that circle's shares, seats and last seat; with none chosen it lists the circles whose seats change, each line a button that chooses it (folded in a `Disclosure` below 1024px). From 1280px the map takes the wider column with the panel beside it, and stays in view while the controls scroll. The frame is cropped to the drawing (about 256 units wide), and `.mapFrame` (`Simulator.module.css`) never draws it narrower than 280px, so the 11-unit labels print at 12px or more; below 1280px it is held to 58% of the screen's height, from 1280px to the screen less 250px, up to 420px wide. `seat-map.test.ts` checks every seat inside its district, seats at least 7.8 units apart (a ring reaches 3.9 out), labels (and the emigration heading) inside the frame, apart and off every seat, the inset tap boxes clear of each other and of the mainland, and the seats in rows. Circle names in English go through `circleName` (Azores, Europe, Outside Europe).
+  - **"Mudar as regras"** (24 December 2026, `RulesPanel`, `src/lib/simulator/rules.ts`) sits under either mode and counts its votes in another way. A national circle of 10, 30 or 37 deputies (what BE, IL and Livre proposed in May 2024): the seats come out of the 226, the other circles share the rest by D'Hondt on registered voters (which gives the official map when there is none), and each national seat goes to the next largest quotient of the 20 circles' votes, after the ones a list already used (the Azores' rule; no threshold, emigration left out). There the small lists stand one by one, so ADN takes seats: draw and name any list `inSeatOrder` returns, never a fixed ten. Joint lists (`JOINT_LISTS`; AD with IL, and four on the left; none with Chega) add up their parties' votes in every circle; a joint list's key joins its parties with "+" (`jointKey`, `listParties` in `lists.ts`), and `listName`, `listColor` and `withArticle` read it. 2025 is compared with the same parties added up (`joinLists`). The map draws the national seats in a row under the emigration's (`nationalRow`) and the seats a circle gives up as hollow squares. `NationalCircle` prints who gets the seats and the share of votes that elect nobody (9.8% in 2025, 1.5% with 30). `rules.test.ts` holds the seats worked out apart in Python. The method is `### Mudar as regras do simulador` (`simulatorRules` anchor).
   - **Honesty.** It is a scenario with no margin: drawn hollow, badged "Apenas cenário", and the methodology (`### O simulador «Mover votos»`) states the rule's error (3 to 8 of 226 seats given the right national vote, 2019 to 2025). No majority percentages.
-  - **"Por grupo de eleitores"** is the simulator's second mode (`ChoiceGroup` "Por partido | Por grupo de eleitores"): `simulator-groups.json` (estimador-elections `src/simulator_groups_export.py`; fetched only when the mode opens, its shape checked by `isGroupData`, and a bad file or a failing scenario shows "could not be loaded" instead of taking the section down; a request that fails or stalls past 20 s offers "Tentar de novo") holds, for the 20 domestic circles, 42 groups (sex × 7 age bands × 3 education levels, resident citizens 18+ from Censos 2021) × 12 options (the ten lists, `BLANK_NULL`, `ABS`), with gaps from an EEP 2024 multinomial model and levels raked to each circle's 2025 result. Each move is a sentence the reader edits in place (inline selects over the words, a share slider), and the seats follow live. A move (`GroupMove` in `src/lib/simulator/groups.ts`) takes a share of a group's 2025 option and gives it to another in every circle; scenario votes are the official votes plus those deltas, so no blend swing is involved and no move gives 2025 exactly. Its address is `#g=x.18a34.x.ABS.CH.25~…` (sex, age, education, from, to, %); the methodology section is `### Mover votos por grupos` (`simulatorGroups` anchor). EEP-derived figures are non-commercial (ICS licence), like the site's.
+  - **"Por grupo de eleitores"** is the simulator's second mode (`ChoiceGroup` "Por partido | Por grupo de eleitores"): `simulator-groups.json` (estimador-elections `src/voter_groups.py`; fetched only when the mode opens, its shape checked by `isGroupData`, and a bad file or a failing scenario shows "could not be loaded" instead of taking the section down; a request that fails or stalls past 20 s offers "Tentar de novo") holds, for the 20 domestic circles, 42 groups (sex × 7 age bands × 3 education levels, resident citizens 18+ from Censos 2021) × 12 options (the ten lists, `BLANK_NULL`, `ABS`), with gaps from the 2025 exit poll and, for who stayed at home, the EEP 2024 (see "Who voted for whom"), and levels raked to each circle's 2025 result. Each move is a sentence the reader edits in place (inline selects over the words, a share slider), and the seats follow live. A move (`GroupMove` in `src/lib/simulator/groups.ts`) takes a share of a group's 2025 option and gives it to another in every circle; scenario votes are the official votes plus those deltas, so no blend swing is involved and no move gives 2025 exactly. Its address is `#g=x.18a34.x.ABS.CH.25~…` (sex, age, education, from, to, %); the methodology section is `### Mover votos por grupos` (`simulatorGroups` anchor). EEP-derived figures are non-commercial (ICS licence), like the site's.
 - **Sections with one chart**: an h2 finding (`src/lib/election-findings.ts`: "António José Seguro vencia a 2.ª volta em mais de 99% das simulações") or statement, then the `<DataCard>`, whose subtitle carries the explanation; no grey lede between them.
 - The election methodology is its own page, `/eleicoes/metodologia` (`src/content/methodology/eleicoes/{pt,en}.mdx`, dated). Every h2 and h3 there and on `/economia/metodologia` gets a slug id (`headingSlug`, `headingText` in `src/lib/election-methodology.ts`), so keep heading texts unique; charts deep-link through `ELECTION_METHOD_ANCHORS` and `electionMethodHref(section, locale)`, and `election-methodology.test.ts` keeps the anchors and the MDX in step; the `/metodologia` page's elections row carries the old `#eleicoes` and `#segunda-volta-2026` anchors.
 

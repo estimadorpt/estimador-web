@@ -18,7 +18,9 @@ Poll results are modelled with a Dirichlet-multinomial distribution. Larger samp
 
 ## Pollster leans
 
-Each polling firm receives a lean for every party, estimated across all of its surveys since 2009. Because those leans are constrained to sum to zero across firms and across parties, they measure how far a pollster sits from the average firm.
+Each polling firm is assigned a lean for every party, estimated from all of its surveys since 2009. A firm’s leans sum to zero across parties. For any given party, the leans sum to zero across the firms that have asked about it, measuring how far each sits from that group’s average.
+
+In estimates made up to December 2026, that sum included every firm, among them three that stopped polling before Chega existed. In 2025, the remaining firms put Chega below its actual result. The three that never measured it absorbed the opposite lean, which added about 0.7 points to what the polls showed for Chega. Across the six elections from 2011 to 2025, the average error per party is 1.6 points either way.
 
 ## Error shared across all polls
 
@@ -33,6 +35,16 @@ We also tested ways to correct the direction of polling misses, but none improve
 For each district, the model starts from the last parliamentary result and takes the average of two swing rules. Under the proportional rule, a party that grows by 10% nationwide grows by 10% in every district; under the uniform rule, a party that gains 2 points nationwide adds those 2 points in every district.
 
 A district-and-party error, sized from past elections, is then added before seats are allocated under the D'Hondt method using the 2025 seat map.
+
+## From the country to the municipalities
+
+In each of the 308 municipalities, we start from the last parliamentary result in every parish and adjust it to today’s national shares. A party that falls nationally loses in the same proportion everywhere. One that rises takes half of its gain proportionally and half uniformly. For Chega, the gap between André Ventura’s vote in the January 2026 presidential election and what the 2025 result suggested also enters with a quarter of the weight.
+
+To this we add how far each place departs from that rule, something no national poll measures. The size of those departures, and how they carry over from a municipality to its neighbours, its district and places with a similar population, are estimated from earlier parliamentary elections.
+
+We tested the method on the five parliamentary elections from 2015 to 2025, using the polls as they stood two days before the vote. The most likely party came first in 84% of municipalities, compared with 71% from simply repeating the previous winner, and 91% of results fell within the 90% margin. The worst year was 2022, when the polls missed the PS majority and only 77% of results fell within the margin.
+
+On the municipality pages, vote shares count every vote cast in the country, including blank and null votes and excluding the emigration districts, as in the official results. They are therefore slightly lower than in the national estimate, which splits the vote among the eight largest parties. PSD and CDS are combined as AD in every year, but first place is based on the lists as they stood.
 
 ## Emigration and Madeira
 

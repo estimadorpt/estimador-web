@@ -10,6 +10,7 @@ import { Action } from '@/components/brand/Action';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
 import { NoMargin, Register } from '@/components/instrument';
+import { ParishVote } from '@/components/municipality/ParishVote';
 import { ParishLink } from '@/components/population/ParishLink';
 import { ParishSearch } from '@/components/population/ParishSearch';
 import { QualityBadge } from '@/components/population/QualityBadge';
@@ -386,7 +387,8 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       { href: `#${group.id}`, label: group.title[locale], group: true },
       ...group.recipes.map(recipe => ({ href: `#${RECIPE_COPY[recipe].anchor}`, label: RECIPE_COPY[recipe].short[locale] })),
     ]),
-    { href: '#partilhar', label: pt ? 'Partilhar' : 'Share', after: true },
+    { href: '#voto', label: pt ? 'Voto em 2025' : 'Vote in 2025', after: true },
+    { href: '#partilhar', label: pt ? 'Partilhar' : 'Share' },
     { href: '#citar', label: pt ? 'Citar' : 'Cite' },
     { href: '#outras', label: pt ? 'Outras freguesias' : 'Other parishes' },
   ] as Array<{ href: string; label: string; group?: boolean; after?: boolean }>;
@@ -622,6 +624,8 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                 })}
               </section>
             ))}
+
+            <ParishVote code={place.code} id="voto" locale={locale} />
 
             <section id="partilhar" data-rail aria-labelledby="partilhar-title">
               <h2 id="partilhar-title" className="section-head text-xl text-ink">

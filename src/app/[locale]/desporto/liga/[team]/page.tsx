@@ -25,7 +25,7 @@ import { buildClubOutlooks, positionSpread } from "@/components/football/club-ou
 import { loadGameFixtures } from "@/components/football/load-game-fixtures";
 import { FixtureStakes } from "@/components/football/FixtureStakes";
 import { ClockSwitch } from "@/components/football/ClockSwitch";
-import { ShareLink } from "@/components/football/ShareLink";
+import { ShareLink } from "@/components/brand/ShareLink";
 import { LigaSectionNav } from "@/components/football/LigaSectionNav";
 import { RivalGames, type RivalGameRow } from "@/components/football/RivalGames";
 import { forecastStatus, nextRoundTiming } from "@/lib/football-status";

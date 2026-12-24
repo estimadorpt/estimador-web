@@ -38,6 +38,13 @@ describe('analytics publication boundary', () => {
     expect(analyticsPath('/pt/unknown/private-name')).toBe('/pt/other/');
   });
 
+  it('keeps the kind of election page and drops the municipality', () => {
+    expect(analyticsPath('/pt/eleicoes/concelho/viana-do-castelo/#freguesias')).toBe('/pt/eleicoes/concelho/');
+    expect(analyticsPath('/en/eleicoes/concelho/corvo')).toBe('/en/eleicoes/concelho/');
+    expect(analyticsPath('/pt/eleicoes/proximas-legislativas/concelhos/?x=1')).toBe('/pt/eleicoes/proximas-legislativas/concelhos/');
+    expect(analyticsPath('/pt/eleicoes/invented/viana')).toBe('/pt/other/');
+  });
+
   it('keeps the kind of population page and drops the place', () => {
     // A parish is public geography, but the one a reader opens is often where
     // they live (or where "use my location" put them): the code never leaves.

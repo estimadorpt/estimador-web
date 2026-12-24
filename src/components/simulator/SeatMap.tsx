@@ -4,15 +4,17 @@ import type { MouseEvent } from 'react';
 import { BRAND, FONT_STACK } from '@/lib/brand';
 import { formatElectionNumber, formatElectionPercent } from '@/lib/election-display';
 import { formatSignedNumber } from '@/lib/typography';
+import { InlineSelect } from '@/components/brand/InlineSelect';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { Square } from '@/components/viz/Square';
 import type { CircleResult, ScenarioResult } from '@/lib/simulator/engine';
+import type { RuledResult } from '@/lib/simulator/rules';
 import { circleLabel, circleName } from '@/lib/simulator/circle-names';
 import {
   LABEL_SIZE, SEAT_MAP, SEAT_MAP_CIRCLES, SEAT_MAP_COAST, SEAT_MAP_EMIGRATION, circleBox, circleChanges, circleSeats,
-  nearestSeat,
+  nationalRow, nearestSeat,
 } from '@/lib/simulator/seat-map';
-import { listColor, listName, type Locale } from './copy';
+import { capitalised, listColor, listName, withArticle, type Locale } from './copy';
 import styles from './Simulator.module.css';
 import { useSettled } from './use-settled';
 
@@ -33,12 +35,13 @@ const INSETS = new Set(['Açores', 'Madeira', 'Europa', 'Fora da Europa']);
  * Each square is a seat, coloured by the list that holds it under the scenario; the lists fill a
  * circle like a tally, in rows, the largest first, so where a seat sits says nothing about where
  * its votes were. A seat that changed hands against 2025 has an ink ring, and the circle's name
- * turns from graphite to ink; only the chosen circle's name is bold. A tap or click on a district
+ * turns from graphite to ink; only the chosen circle's name is bold. With a national circle, the
+ * places each circle gives up are hollow and a row at the foot holds its deputies. A tap or click on a district
  * chooses it; the drawing is hidden from screen readers, which choose a circle with the select
  * in the panel beside it (`CirclePanel`) and hear the same figures there.
  */
 export function SeatMap({ result, base, selected, onSelect, locale }: {
-  result: ScenarioResult;
+  result: RuledResult;
   base: ScenarioResult;
   selected: string | null;
   onSelect: (circle: string) => void;
@@ -49,6 +52,7 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
     const seats = circleSeats(c.won, base.circles[i].won);
     return { name: c.name, at, label: circleLabel(c.name, locale), seats, changed: seats.some(s => s.gained) };
   }).filter(c => c.at);
+  const national = result.compensation && { ...nationalRow(result.compensation.seats), seats: circleSeats(result.compensation.won, {}) };
   const pick = (e: MouseEvent<SVGSVGElement>) => {
     const hit = (e.target as Element).closest?.('[data-circle]');
     const named = hit?.getAttribute('data-circle');
@@ -66,7 +70,7 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
   const chosenBox = chosen && INSETS.has(chosen.name) ? circleBox(chosen.at) : null;
   return (
     <svg
-      viewBox={`0 0 ${SEAT_MAP.width} ${SEAT_MAP.height}`}
+      viewBox={`0 0 ${SEAT_MAP.width} ${national?.height ?? SEAT_MAP.height}`}
       className={`block h-auto w-full ${styles.seatMap} ${styles.inkMarks}`}
       aria-hidden="true"
       focusable="false"
@@ -116,6 +120,18 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
             <Square key={`${c.name}-${i}`} className={styles.dot} cx={x} cy={y} side={SEAT} fill={listColor(s.list)} />
           );
         }))}
+        {circles.map(c => c.at.dots.slice(c.seats.length).map(([x, y]) => <LeftPlace key={`${c.name}-${x}-${y}`} x={x} y={y} />))}
+        {national && (
+          <>
+            <line className={styles.border} x1={SEAT_MAP_EMIGRATION.x} x2={SEAT_MAP.width - SEAT_MAP_EMIGRATION.x} y1={national.rule} y2={national.rule} stroke={BRAND.line} strokeWidth={0.75} />
+            <text x={national.label.x} y={national.label.y} fontFamily={FONT_STACK} fontSize={LABEL_SIZE} fill={BRAND.ink}>
+              {locale === 'pt' ? 'Círculo nacional' : 'National district'}
+            </text>
+            {national.dots.map(([x, y], i) => national.seats[i] && (
+              <Square key={i} className={styles.dot} cx={x} cy={y} side={SEAT} fill={listColor(national.seats[i].list)} />
+            ))}
+          </>
+        )}
         <text x={SEAT_MAP_EMIGRATION.x} y={SEAT_MAP_EMIGRATION.y} fontFamily={FONT_STACK} fontSize={LABEL_SIZE} fill={BRAND.muted}>
           {locale === 'pt' ? 'Emigração' : 'Emigration'}
         </text>
@@ -144,6 +160,20 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
   );
 }
 
+/** A place a circle gives up to the national one: a hollow square, as the page draws a what-if. */
+function LeftPlace({ x, y }: { x: number; y: number }) {
+  return <Square cx={x} cy={y} side={SEAT - 1} fill={BRAND.paper} stroke={BRAND.muted} strokeWidth={0.8} />;
+}
+
+/** Its key. */
+export function LeftKey() {
+  return (
+    <svg width={12} height={12} viewBox="0 0 12 12" className={`inline-block shrink-0 align-[-1px] ${styles.inkMarks}`} aria-hidden="true" focusable="false">
+      <Square cx={6} cy={6} side={7.5} fill={BRAND.paper} stroke={BRAND.muted} strokeWidth={1.2} />
+    </svg>
+  );
+}
+
 /** The ring's key: one seat with its ink ring, as the map draws a seat that changed hands. */
 export function RingKey() {
   return (
@@ -161,7 +191,7 @@ export function RingKey() {
  * whose seats change, each line a button that chooses its circle (folded on a phone).
  */
 export function CirclePanel({ result, base, selected, onSelect, locale }: {
-  result: ScenarioResult;
+  result: RuledResult;
   base: ScenarioResult;
   selected: string | null;
   onSelect: (circle: string | null) => void;
@@ -200,17 +230,13 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
     <div className="min-w-0">
       <div className="flex flex-wrap items-baseline gap-x-2 border-b border-ink text-base">
         <span className="text-xs font-semibold text-graphite">{pt ? 'Círculo' : 'District'}</span>
-        <span className={styles.choice}>
-          <span aria-hidden="true">{now ? circleName(now.name, locale) : choose}</span>
-          <select
-            aria-label={pt ? 'Círculo eleitoral' : 'Electoral district'}
-            value={selected ?? ''}
-            onChange={e => onSelect(e.target.value || null)}
-          >
-            <option value="">{choose}</option>
-            {names.map(n => <option key={n} value={n}>{circleName(n, locale)}</option>)}
-          </select>
-        </span>
+        <InlineSelect
+          label={pt ? 'Círculo eleitoral' : 'Electoral district'}
+          value={selected ?? ''}
+          options={['', ...names]}
+          words={n => (n ? circleName(n, locale) : choose)}
+          onChange={n => onSelect(n || null)}
+        />
         {now && <span className="text-sm tabular-nums text-graphite">{pt ? `${num(now.seats)} deputados` : `${num(now.seats)} seats`}</span>}
       </div>
 
@@ -269,7 +295,7 @@ function circleSummary(now: CircleResult, before: CircleResult, locale: Locale):
   if (now.fixed) return `${head} ${pt ? 'Como em 2025.' : 'As in 2025.'}`;
   const r = now.lastSeat.runnerUp;
   const last = pt
-    ? `O último mandato vai para ${['AD', 'IL', 'CDU'].includes(now.lastSeat.list) ? 'a' : 'o'} ${listName(now.lastSeat.list, locale)}${r ? `. ${['AD', 'IL', 'CDU'].includes(r.list) ? 'A' : 'O'} ${listName(r.list, locale)} precisaria de mais ${num(r.votes)} ${r.votes === 1 ? 'voto' : 'votos'}` : ''}.`
+    ? `O último mandato vai para ${withArticle(now.lastSeat.list)}${r ? `. ${capitalised(withArticle(r.list))} precisaria de mais ${num(r.votes)} ${r.votes === 1 ? 'voto' : 'votos'}` : ''}.`
     : `The last seat goes to ${listName(now.lastSeat.list, locale)}${r ? `. ${listName(r.list, locale)} would need ${num(r.votes)} more ${r.votes === 1 ? 'vote' : 'votes'}` : ''}.`;
   return `${head} ${last}`;
 }
@@ -333,12 +359,12 @@ function CircleFigures({ now, before, locale }: { now: CircleResult; before: Cir
             <>
               <span className="font-semibold">
                 {pt
-                  ? `O último mandato vai para ${['AD', 'IL', 'CDU'].includes(now.lastSeat.list) ? 'a' : 'o'} ${listName(now.lastSeat.list, locale)}`
+                  ? `O último mandato vai para ${withArticle(now.lastSeat.list)}`
                   : `The last seat goes to ${listName(now.lastSeat.list, locale)}`}
               </span>
               {runner
                 ? (pt
-                  ? `. ${['AD', 'IL', 'CDU'].includes(runner.list) ? 'A' : 'O'} ${listName(runner.list, locale)} precisaria de mais ${num(runner.votes)} ${runner.votes === 1 ? 'voto' : 'votos'}.`
+                  ? `. ${capitalised(withArticle(runner.list))} precisaria de mais ${num(runner.votes)} ${runner.votes === 1 ? 'voto' : 'votos'}.`
                   : `. ${listName(runner.list, locale)} would need ${num(runner.votes)} more ${runner.votes === 1 ? 'vote' : 'votes'}.`)
                 : '.'}
             </>

@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { SimulatorData } from './engine';
 import {
   DOT_R, LABEL_SIZE, SEAT_MAP, SEAT_MAP_CIRCLES, SEAT_MAP_COAST, circleBox, circleChanges, circleSeats, emigrationBox, labelBox,
-  nearestSeat, pathPoints,
+  nationalRow, nearestSeat, pathPoints,
 } from './seat-map';
+import { NATIONAL_SIZES } from './rules';
 import { circleLabel, circleName } from './circle-names';
 
 const data = JSON.parse(
@@ -102,6 +103,28 @@ describe('seat map', () => {
         if (a.name >= b.name) continue;
         const apart = a.box.x1 + 2 <= b.box.x0 || b.box.x1 + 2 <= a.box.x0 || a.box.y1 + 1 <= b.box.y0 || b.box.y1 + 1 <= a.box.y0;
         expect(apart, `${a.name} / ${b.name}`).toBe(true);
+      }
+    }
+  });
+
+  it('puts a national circle\'s seats in rows of their own under the map, off its heading and the emigration\'s', () => {
+    for (const n of NATIONAL_SIZES) {
+      const row = nationalRow(n);
+      expect(row.dots).toHaveLength(n);
+      expect(row.rule).toBeGreaterThan(Math.max(...seats.map(s => s.y)) + 3.9);
+      // The longer heading ("Nacional", 8 letters) at the label's size, as wide as the bold emigration one per letter.
+      const heading = labelBox({ x: row.label.x, y: row.label.y, anchor: 'start', w: (emigrationBox().x1 - emigrationBox().x0) * (8 / 'Emigração'.length) });
+      expect(heading.y0).toBeGreaterThan(row.rule);
+      for (const [x, y] of row.dots) {
+        expect(x - DOT_R, `${n}: ${x},${y}`).toBeGreaterThan(heading.x1);
+        expect(y - DOT_R).toBeGreaterThan(row.rule);
+        expect(x + DOT_R).toBeLessThanOrEqual(SEAT_MAP.width);
+        expect(y + DOT_R).toBeLessThanOrEqual(row.height);
+      }
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          expect(Math.hypot(row.dots[i][0] - row.dots[j][0], row.dots[i][1] - row.dots[j][1])).toBeGreaterThanOrEqual(2 * 3.9);
+        }
       }
     }
   });

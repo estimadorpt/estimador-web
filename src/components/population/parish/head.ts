@@ -238,12 +238,13 @@ function touchesHeadTags(record: MutationRecord): boolean {
 /**
  * Applies the tags now and keeps them applied while the address is still this
  * parish's (`code`; null for an address without a valid code), until the
- * returned cleanup runs.
+ * returned cleanup runs. The municipality pages, one shell of their own
+ * (src/components/municipality), pass their test of the address as `isHere`.
  */
-export function watchHead(spec: HeadSpec, code: string | null): () => void {
+export function watchHead(spec: HeadSpec, code: string | null, isHere: (pathname: string) => boolean = pathname => isParishPath(pathname, code)): () => void {
   const writer = new Writer();
   let done = false;
-  const stillHere = () => isParishPath(window.location.pathname, code);
+  const stillHere = () => isHere(window.location.pathname);
   const stop = () => {
     if (done) return;
     done = true;
