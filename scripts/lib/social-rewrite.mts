@@ -17,23 +17,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { SocialPost } from '@/lib/social/post';
-import { checkRewrite, REWRITE_SCHEMA, rewriteRequest, VERIFY_SCHEMA, verifyRequest } from '@/lib/social/rewrite';
+import { checkRewrite, jsonIn, REWRITE_SCHEMA, rewriteRequest, VERIFY_SCHEMA, verifyRequest } from '@/lib/social/rewrite';
 
 export const rewriteModel = () => process.env.SOCIAL_LLM_MODEL || 'gemini-4-neon-xhigh';
 const agy = () => process.env.SOCIAL_AGY || 'agy';
 const timeoutSeconds = () => Number(process.env.SOCIAL_LLM_TIMEOUT) || 600;
 
-/** The first JSON object in a reply, fenced or not. */
-export function jsonIn(reply: string): unknown {
-  const start = reply.indexOf('{');
-  const end = reply.lastIndexOf('}');
-  if (start < 0 || end < start) return null;
-  try {
-    return JSON.parse(reply.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
 
 /**
  * One call. agy cannot read stdin, so the request is a file in a fresh folder

@@ -187,3 +187,27 @@ export const VERIFY_SCHEMA = {
 export function recentText(post: Pick<SocialPost, 'paragraphs' | 'link'>): string {
   return fullText(post).replace(post.link, '').trim();
 }
+
+/**
+ * The first JSON object in a model's reply, fenced or not, with prose before or
+ * after it: each `{` is tried in turn, read to its matching brace (braces inside
+ * strings do not count), and the first span that parses wins. Null when none does.
+ */
+export function jsonIn(reply: string): unknown {
+  for (let start = reply.indexOf('{'); start >= 0; start = reply.indexOf('{', start + 1)) {
+    let depth = 0;
+    let inString = false;
+    for (let i = start; i < reply.length; i++) {
+      const c = reply[i];
+      if (inString) {
+        if (c === '\\') i++;
+        else if (c === '"') inString = false;
+      } else if (c === '"') inString = true;
+      else if (c === '{') depth++;
+      else if (c === '}' && --depth === 0) {
+        try { return JSON.parse(reply.slice(start, i + 1)); } catch { break; }
+      }
+    }
+  }
+  return null;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SocialPost } from './post';
-import { checkRewrite, rewriteBudget, rewriteRequest, withWords } from './rewrite';
+import { checkRewrite, jsonIn, rewriteBudget, rewriteRequest, withWords } from './rewrite';
 import { markerLine, readMarker } from './plan';
 
 const post: SocialPost = {
@@ -105,5 +105,22 @@ describe('the facts every version keeps', () => {
     const { user } = rewriteRequest(post, []);
     expect(user).toMatch(/parte obrigatória:\n"""\nO Benfica tem 39%[\s\S]*20:45\.\n"""/);
     expect(user).toMatch(/parte opcional:\n"""\nO modelo dá 39%/);
+  });
+});
+
+describe("reading the model's JSON", () => {
+  it('reads a bare object, a fenced one and one inside prose', () => {
+    expect(jsonIn('{"a":1}')).toEqual({ a: 1 });
+    expect(jsonIn('```json\n{"a":{"b":2}}\n```')).toEqual({ a: { b: 2 } });
+    expect(jsonIn('Here it is: {"a":1} and that is all {sic}.')).toEqual({ a: 1 });
+  });
+  it('counts no brace inside a string', () => {
+    expect(jsonIn('{"paragraphs":["a } b {"]} trailing }')).toEqual({ paragraphs: ['a } b {'] });
+    expect(jsonIn('{"q":"say \\"}\\" now"}')).toEqual({ q: 'say "}" now' });
+  });
+  it('skips a span that does not parse and gives null when nothing does', () => {
+    expect(jsonIn('{not json} then {"ok":true}')).toEqual({ ok: true });
+    expect(jsonIn('no object here')).toBeNull();
+    expect(jsonIn('{"open": ')).toBeNull();
   });
 });

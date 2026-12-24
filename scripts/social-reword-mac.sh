@@ -38,7 +38,9 @@ main() {
   STAMP=node_modules/.package-lock.sha
   SUM=$(shasum package-lock.json | cut -d' ' -f1)
   if [ ! -f "$STAMP" ] || [ "$(cat "$STAMP")" != "$SUM" ]; then
-    npm ci --no-audit --no-fund
+    # No install scripts: the job needs only tsx and the site's TypeScript, and a
+    # dependency's script would run with the owner's login on his Mac.
+    npm ci --no-audit --no-fund --ignore-scripts
     echo "$SUM" > "$STAMP"
   fi
 
