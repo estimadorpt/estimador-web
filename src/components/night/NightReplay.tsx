@@ -132,15 +132,15 @@ export function NightReplay({ years, first, start, locale, record, method }: {
       {tonight && !started && (
         <p className="mb-5 max-w-2xl border-l border-ink pl-3 text-base text-ink">
           {pt
-            ? `A noite de ${formatElectionLongDate(tonight.election, locale)} aparece aqui às ${lisbonTime(tonight.opens, locale)} de Lisboa. A lei não deixa publicar antes nada que venha de sondagens. Até lá, vê como correram as noites anteriores.`
-            : `The night of ${formatElectionLongDate(tonight.election, locale)} appears here at ${lisbonTime(tonight.opens, locale)}, Lisbon time. Portuguese law forbids publishing anything based on polls before then. Until it opens, see how earlier nights went.`}
+            ? `A projeção para ${formatElectionLongDate(tonight.election, locale)} começa às ${lisbonTime(tonight.opens, locale)}, hora de Lisboa. A lei proíbe publicar antes dessa hora qualquer estimativa baseada em sondagens. Até lá, podes rever as noites anteriores.`
+            : `The projection for ${formatElectionLongDate(tonight.election, locale)} starts at ${lisbonTime(tonight.opens, locale)}, Lisbon time. Portuguese law forbids publishing anything based on polls before then. In the meantime, you can replay earlier nights.`}
         </p>
       )}
       {LIVE_NIGHT_URL && lost && (
         <p role="status" className="mb-5 max-w-2xl border-l border-ink pl-3 text-base text-ink">
           {tonight?.updated
-            ? pt ? `Sem ligação aos resultados. Estes são os das ${lisbonTime(tonight.updated, locale)}, e tentamos outra vez a cada meio minuto.` : `No connection to the results. These are from ${lisbonTime(tonight.updated, locale)}, and we try again every half minute.`
-            : pt ? 'A noite em direto não carregou. Tentamos outra vez a cada meio minuto.' : 'The live night did not load. We try again every half minute.'}
+            ? pt ? `Sem ligação aos resultados. Estes números são das ${lisbonTime(tonight.updated, locale)}. Voltamos a tentar de meio em meio minuto.` : `No connection to the results. These figures are from ${lisbonTime(tonight.updated, locale)}. We try again every half minute.`
+            : pt ? 'Não foi possível carregar os resultados em direto. Voltamos a tentar de meio em meio minuto.' : 'The live results did not load. We try again every half minute.'}
         </p>
       )}
       <ChoiceGroup
@@ -149,10 +149,10 @@ export function NightReplay({ years, first, start, locale, record, method }: {
         onChange={choose}
         options={[...(started ? [{ value: LIVE, label: pt ? 'Em direto' : 'Live' }] : []), ...years.map(y => ({ value: String(y), label: String(y) }))]}
       />
-      <p role="status" className={failed ? 'mt-2 text-sm text-ink' : 'sr-only'}>{failed ? (pt ? `A noite de ${failed} não carregou. Tenta outra vez.` : `The night of ${failed} did not load. Try again.`) : ''}</p>
+      <p role="status" className={failed ? 'mt-2 text-sm text-ink' : 'sr-only'}>{failed ? (pt ? `Não foi possível carregar a noite de ${failed}. Tenta outra vez.` : `The ${failed} election night did not load. Try again.`) : ''}</p>
       <div className="sticky top-[60px] z-20 -mx-4 mt-4 border-b border-rule bg-paper px-4 pt-3">
         <div className="flex min-h-11 items-center justify-between gap-x-4">
-          <p className="min-w-0 leading-5 text-ink"><span className="fig text-lg font-bold">{words}</span><span className="text-sm text-graphite max-sm:block sm:ml-2.5">{moment.at === 0 ? (pt ? 'só com as sondagens' : 'polls only') : parishes}</span></p>
+          <p className="min-w-0 leading-5 text-ink"><span className="fig text-lg font-bold">{words}</span><span className="text-sm text-graphite max-sm:block sm:ml-2.5">{moment.at === 0 ? (pt ? 'apenas sondagens' : 'polls only') : parishes}</span></p>
           {last > 0 && <Action onClick={play} className="shrink-0">{action}</Action>}
         </div>
         <input
@@ -178,7 +178,7 @@ export function NightReplay({ years, first, start, locale, record, method }: {
       <div className="mt-6 grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
         <section aria-labelledby="noite-agulha" className="min-w-0">
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <h2 id="noite-agulha" className="text-xl text-ink">{pt ? 'Quem ganha e por quanto' : 'Who wins, and by how much'}</h2>
+            <h2 id="noite-agulha" className="text-xl text-ink">{pt ? 'Quem ganha e por quanto' : 'Who wins and by how much'}</h2>
             <ChoiceGroup<NightView>
               label={pt ? 'O que mostrar' : 'What to show'}
               value={view}
@@ -191,7 +191,7 @@ export function NightReplay({ years, first, start, locale, record, method }: {
           </div>
         </section>
         <section aria-labelledby="noite-hipoteses" className={`${BLOCK} lg:col-start-2 lg:row-start-2`}>
-          <h2 id="noite-hipoteses" className="text-xl text-ink">{pt ? 'As hipóteses de cada um' : 'Each party’s chances'}</h2>
+          <h2 id="noite-hipoteses" className="text-xl text-ink">{pt ? 'As hipóteses de cada partido' : 'Each party’s chances'}</h2>
           <p className="mt-1 min-h-12 text-base text-ink">{firstSentence(moment, locale, replay.names)}</p>
           <Chances moment={moment} replay={replay} locale={locale} />
         </section>
@@ -200,8 +200,8 @@ export function NightReplay({ years, first, start, locale, record, method }: {
           <NightTable moment={moment} replay={replay} view={view} locale={locale} />
         </section>
         <section aria-labelledby="noite-tamanho" className={`${BLOCK} lg:col-start-1 lg:row-start-2`}>
-          <h2 id="noite-tamanho" className="text-xl text-ink">{pt ? 'As freguesias grandes chegam no fim' : 'Large parishes report last'}</h2>
-          <p className="mt-1 text-sm text-graphite">{moment.at === 0 ? (pt ? 'Freguesias já contadas, por número de inscritos.' : 'Parishes already counted, by number of voters.') : pt ? `Freguesias já contadas com ${counted} dos votos.` : `Parishes already counted with ${counted} of the votes in.`}</p>
+          <h2 id="noite-tamanho" className="text-xl text-ink">{pt ? 'As freguesias maiores fecham por último' : 'Large parishes report last'}</h2>
+          <p className="mt-1 text-sm text-graphite">{moment.at === 0 ? (pt ? 'Freguesias apuradas, por número de inscritos.' : 'Parishes counted, by number of voters.') : pt ? `Freguesias apuradas com ${counted} dos votos.` : `Parishes counted with ${counted} of the vote in.`}</p>
           <table className="mt-3 w-full border-collapse border-t border-ink text-sm">
             <caption className="sr-only">{pt ? 'Freguesias contadas por tamanho.' : 'Parishes counted, by size.'}</caption>
             <tbody>
@@ -216,13 +216,13 @@ export function NightReplay({ years, first, start, locale, record, method }: {
           </table>
           <p className="mt-3 text-base text-ink">
             {pt
-              ? 'As aldeias acabam de contar mais cedo e não votam como as cidades. Uma surpresa nas aldeias diz pouco sobre as cidades, e a projeção conta com isso.'
-              : 'Villages finish counting sooner and do not vote like the cities. A surprise in the villages says little about the cities, which the projection takes into account.'}
+              ? 'As aldeias fecham a contagem mais cedo e não votam como as cidades. Uma surpresa nas aldeias diz pouco sobre as cidades, e a projeção tem isso em conta.'
+              : 'Villages finish counting sooner and do not vote like cities. A surprise in the villages tells us little about the cities, and the projection accounts for that.'}
           </p>
           {waiting && <p className="mt-3 text-base text-ink">{waiting}</p>}
         </section>
         <section aria-labelledby="noite-grafico" className={BLOCK}>
-          <h2 id="noite-grafico" className="text-xl text-ink">{view === 'votes' ? (pt ? 'A noite em votos' : 'The night in votes') : pt ? 'A noite em deputados' : 'The night in seats'}</h2>
+          <h2 id="noite-grafico" className="text-xl text-ink">{view === 'votes' ? (pt ? 'Votos ao longo da noite' : 'Vote shares through the night') : pt ? 'Deputados ao longo da noite' : 'Seats through the night'}</h2>
           <NightChart replay={replay} now={now} view={view} ticks={TICKS} locale={locale} />
         </section>
         <div className="min-w-0">{record}</div>

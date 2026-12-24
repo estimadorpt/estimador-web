@@ -119,8 +119,8 @@ export function SurpriseMap({ files, version, names, counted, locale }: {
 
   return (
     <section ref={section} aria-labelledby="noite-mapa" className="min-w-0 border-t border-ink pt-3">
-      <h2 id="noite-mapa" className="text-xl text-ink">{pt ? 'Onde o resultado surpreendeu' : 'Where the result was a surprise'}</h2>
-      <p className="mt-1 text-sm text-graphite">{pt ? 'Cada quadrado é uma freguesia, com o tamanho dos seus votos.' : 'Each square is a parish, as large as its votes.'}</p>
+      <h2 id="noite-mapa" className="text-xl text-ink">{pt ? 'Onde o resultado surpreendeu' : 'Where the surprises were'}</h2>
+      <p className="mt-1 text-sm text-graphite">{pt ? 'Cada quadrado é uma freguesia, com tamanho proporcional ao número de votos.' : 'Each square is a parish, sized by its number of votes.'}</p>
       <ChoiceGroup
         className="mt-3"
         label={pt ? 'Partido' : 'Party'}
@@ -128,13 +128,13 @@ export function SurpriseMap({ files, version, names, counted, locale }: {
         onChange={setPicked}
         options={(data?.parties ?? ['AD', 'PS', 'CH']).map(p => ({ value: p, label: name(p) }))}
       />
-      <p className="mt-3 min-h-[72px] text-base text-ink sm:min-h-12">{data ? surpriseSentence(data, party, counted, locale, names) : failed ? (pt ? 'O mapa não carregou. Tenta recarregar a página.' : 'The map did not load. Try reloading the page.') : ' '}</p>
+      <p className="mt-3 min-h-[72px] text-base text-ink sm:min-h-12">{data ? surpriseSentence(data, party, counted, locale, names) : failed ? (pt ? 'Não foi possível carregar o mapa. Tenta recarregar a página.' : 'The map did not load. Try reloading the page.') : ' '}</p>
       <div className="grid gap-x-8 gap-y-3 sm:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="relative w-full max-w-[420px]" style={{ aspectRatio: '383.6 / 656.1' }}>
           <canvas
             ref={canvas}
             role="img"
-            aria-label={`${pt ? 'Mapa de Portugal desenhado por votos' : 'Map of Portugal drawn by votes'}${data ? (pt ? `, com ${n(counted)} de ${n(total)} freguesias contadas. A tabela por distrito tem as mesmas surpresas` : `, with ${n(counted)} of ${n(total)} parishes counted. The table by district holds the same surprises`) : ''}.`}
+            aria-label={`${pt ? 'Mapa de Portugal dimensionado por votos' : 'Map of Portugal sized by votes'}${data ? (pt ? `, com ${n(counted)} de ${n(total)} freguesias apuradas. A tabela por distrito mostra as mesmas diferenças` : `, with ${n(counted)} of ${n(total)} parishes counted. The table by district shows the same differences`) : ''}.`}
             onClick={event => {
               if (!data) return;
               const box = event.currentTarget.getBoundingClientRect();
@@ -150,16 +150,16 @@ export function SurpriseMap({ files, version, names, counted, locale }: {
             <li className="flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ background: party ? colour(party) : undefined }} />{pt ? 'acima do esperado' : 'above expected'}</li>
             <li className="flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 bg-graphite" />{pt ? 'abaixo do esperado' : 'below expected'}</li>
             <li className="flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 bg-grid" />{pt ? 'por contar' : 'still to count'}</li>
-            <li>{pt ? 'Mais cor, maior surpresa.' : 'The stronger the colour, the larger the surprise.'}</li>
+            <li>{pt ? 'Quanto mais forte a cor, maior a surpresa.' : 'The stronger the colour, the larger the surprise.'}</li>
           </ul>
           <div role="status" className="mt-4 min-h-20">
-            {place ? <><p className="text-base font-semibold">{place}</p><p className="mt-0.5">{reading}</p></> : <p className="text-graphite">{pt ? 'Toca numa freguesia para veres o que deu e o que se esperava.' : 'Tap a parish to see what it gave and what was expected.'}</p>}
+            {place ? <><p className="text-base font-semibold">{place}</p><p className="mt-0.5">{reading}</p></> : <p className="text-graphite">{pt ? 'Toca numa freguesia para veres o resultado e o previsto.' : 'Tap a parish to see the result and what was expected.'}</p>}
           </div>
         </div>
       </div>
       {data && (
         <ChartTable
-          caption={pt ? 'Diferença entre o voto e o esperado nas freguesias contadas, em pontos, por distrito' : 'Vote minus expected in the parishes counted, in points, by district'}
+          caption={pt ? 'Diferença entre o resultado e o previsto nas freguesias apuradas, em pontos, por distrito' : 'Difference between the actual and expected vote in counted parishes, in points, by district'}
           columns={[pt ? 'Distrito' : 'District', ...data.parties.map(name)]}
           rows={districts.map(d => [d.name, ...d.tallies.map(t => (t.of ? formatElectionSigned(t.points, locale, 1) : '—'))])}
         />

@@ -219,8 +219,8 @@ const whole = (v: number, locale: string) => `${formatElectionNumber(Math.round(
 export function nightTitle(f: NightFinding, locale: NowcastLocale): string {
   const [counted, count, projection, result] = [countedText(f.at, locale), whole(f.count, locale), whole(f.projection, locale), whole(f.result, locale)];
   return locale === 'pt'
-    ? `Com ${counted} dos votos contados, a contagem dava ${count} ${aArt(f.party)}. A projeção dizia ${projection} e o resultado foi ${result}`
-    : `With ${counted} of the votes counted, the count had ${partyName(f.party)} on ${count}. The projection said ${projection} and the result was ${result}`;
+    ? `Com ${counted} dos votos apurados, a contagem dava ${count} ${aArt(f.party)}. A projeção apontava para ${projection} e o resultado foi ${result}`
+    : `With ${counted} of the vote in, the count put ${partyName(f.party)} on ${count}. The projection pointed to ${projection} and the result was ${result}`;
 }
 
 /** Who the projection has first, in words: "A AD elege mais deputados em 90 de cada 100 resultados possíveis". */
@@ -234,14 +234,14 @@ export function firstSentence(moment: NightMoment, locale: NowcastLocale, names?
   const who = (party: string) => names?.[party] ?? (pt ? art(party) : partyName(party));
   if (moment.at === 1) {
     const won = moment.parties[lead.party].seats;
-    return pt ? `Com tudo contado, ${who(lead.party)} foi quem elegeu mais deputados: ${won}.` : `With everything counted, ${who(lead.party)} won the most seats: ${won}.`;
+    return pt ? `Com todos os votos apurados, ${who(lead.party)} venceu em deputados, com ${won}.` : `With all votes counted, ${who(lead.party)} won the most seats, with ${won}.`;
   }
   const out = (p: number) => Math.min(99, Math.max(1, Math.round(p * 100)));
-  if (lead.p > 0.99) return pt ? `${Who(lead.party)} elege mais deputados em mais de 99 de cada 100 resultados possíveis.` : `${Who(lead.party)} wins the most seats in more than 99 of every 100 possible results.`;
-  const second = next && next.p >= 0.01 ? (pt ? `, ${who(next.party)} em ${out(next.p)}` : `, ${who(next.party)} in ${out(next.p)}`) : '';
+  if (lead.p > 0.99) return pt ? `${Who(lead.party)} elege mais deputados em mais de 99 de cada 100 cenários.` : `${Who(lead.party)} wins the most seats in more than 99 out of 100 scenarios.`;
+  const second = next && next.p >= 0.01 ? (pt ? `, e ${who(next.party)} em ${out(next.p)}` : `, and ${who(next.party)} in ${out(next.p)}`) : '';
   return pt
-    ? `${Who(lead.party)} elege mais deputados em ${out(lead.p)} de cada 100 resultados possíveis${second}.`
-    : `${Who(lead.party)} wins the most seats in ${out(lead.p)} of every 100 possible results${second}.`;
+    ? `${Who(lead.party)} elege mais deputados em ${out(lead.p)} de cada 100 cenários${second}.`
+    : `${Who(lead.party)} wins the most seats in ${out(lead.p)} out of 100 scenarios${second}.`;
 }
 
 /** Of the parishes counted, those where a party did better than expected, and by how much overall. */
@@ -268,13 +268,13 @@ export function mostSurprising(parishes: NightParishes): string {
 export function surpriseSentence(parishes: NightParishes, party: string, counted: number, locale: NowcastLocale, names?: NightReplay['names']): string {
   const { above, of, points } = surpriseTally(parishes, party, counted);
   const pt = locale === 'pt';
-  if (of === 0) return pt ? 'Ainda não chegou nenhuma freguesia.' : 'No parish has reported yet.';
+  if (of === 0) return pt ? 'Ainda não há freguesias apuradas.' : 'No parish has reported yet.';
   const n = (v: number) => formatElectionNumber(v, locale);
   const size = formatElectionNumber(Math.abs(points), locale, 1);
   const way = pt ? (points >= 0 ? 'acima' : 'abaixo') : points >= 0 ? 'above' : 'below';
   return pt
-    ? `${names?.[party] ?? Art(party)} ficou acima do esperado em ${n(above)} das ${n(of)} freguesias contadas. Somadas, dão-lhe ${size} pontos ${way} do que se esperava delas.`
-    : `${names?.[party] ?? partyName(party)} did better than expected in ${n(above)} of the ${n(of)} parishes counted. Together they put it ${size} points ${way} what was expected of them.`;
+    ? `${names?.[party] ?? Art(party)} ficou acima do esperado em ${n(above)} das ${n(of)} freguesias apuradas. No conjunto, fica ${size} pontos ${way} do previsto.`
+    : `${names?.[party] ?? partyName(party)} did better than expected in ${n(above)} of the ${n(of)} parishes counted. Across those parishes, it is ${size} points ${way} expectations.`;
 }
 
 /** One parish: what it gave a party and what was expected of it. */
@@ -313,7 +313,7 @@ export function liveTitle(night: LiveNight, locale: NowcastLocale): string {
   const moment = night.moments.at(-1);
   if (!moment) {
     const at = lisbonTime(night.opens, locale);
-    return pt ? `A projeção abre às ${at}, quando fecham as últimas urnas` : `The projection opens at ${at}, when the last polls close`;
+    return pt ? `A projeção começa às ${at}, quando fecham as últimas urnas` : `The projection starts at ${at}, when the last polls close`;
   }
   const three = Object.entries(moment.parties).sort(([, a], [, b]) => b.seats - a.seats || b.share - a.share).slice(0, 3);
   const [a, b, c] = three.map(([party, row], k) => {
@@ -322,10 +322,10 @@ export function liveTitle(night: LiveNight, locale: NowcastLocale): string {
     return `${name ?? partyName(party)} ${row.seats}${k ? '' : ' seats'}`;
   });
   const seats = pt ? `${a}, ${b} e ${c}` : `${a}, ${b} and ${c}`;
-  if (moment.at === 0) return pt ? `As urnas fecharam. As sondagens dão ${seats}` : `The polls have closed. Opinion polls give ${seats}`;
-  if (moment.at === 1) return pt ? `Com todas as freguesias contadas, o resultado dá ${seats}` : `With every parish counted, the result gives ${seats}`;
+  if (moment.at === 0) return pt ? `As urnas fecharam. As sondagens dão ${seats}` : `Voting has closed. The polls give ${seats}`;
+  if (moment.at === 1) return pt ? `Com todas as freguesias apuradas, o resultado dá ${seats}` : `With every parish counted, the result gives ${seats}`;
   const counted = countedText(moment.at, locale);
-  return pt ? `Com ${counted} dos votos contados, a projeção dá ${seats}` : `With ${counted} of the votes counted, the projection gives ${seats}`;
+  return pt ? `Com ${counted} dos votos apurados, a projeção dá ${seats}` : `With ${counted} of the vote in, the projection gives ${seats}`;
 }
 
 /** The most parishes named one by one. */
@@ -339,11 +339,11 @@ export function heldSentence(night: LiveNight, locale: NowcastLocale): string | 
   const more = n - names.length;
   const list = `${names.join(', ')}${more > 0 ? (pt ? ` e mais ${more}` : ` and ${more} more`) : ''}`;
   if (pt) return n === 1
-    ? `Uma freguesia espera confirmação e ainda não entra na projeção, porque os números não parecem certos: ${list}.`
-    : `${n} freguesias esperam confirmação e ainda não entram na projeção, porque os números não parecem certos: ${list}.`;
+    ? `Deixámos ${list} de fora da projeção. Os números desta freguesia não parecem certos e aguardam confirmação.`
+    : `Deixámos ${n} freguesias de fora da projeção porque os números não parecem certos e aguardam confirmação. Ficaram em espera ${list}.`;
   return n === 1
-    ? `One parish is waiting to be confirmed and is not in the projection yet, because its figures do not look right: ${list}.`
-    : `${n} parishes are waiting to be confirmed and are not in the projection yet, because their figures do not look right: ${list}.`;
+    ? `We have left one parish, ${list}, out of the projection for now. Its figures do not look right and await confirmation.`
+    : `We have left ${n} parishes out of the projection for now because their figures do not look right and await confirmation. Those held back are ${list}.`;
 }
 
 /**

@@ -15,7 +15,7 @@ export function Chances({ moment, replay, locale }: { moment: NightMoment; repla
   return (
     <>
     <table className="mt-3 w-full table-fixed border-collapse text-sm">
-      <caption className="sr-only">{pt ? 'Hipóteses de cada partido, em número de deputados.' : 'Each party’s chances, in number of seats.'}</caption>
+      <caption className="sr-only">{pt ? 'Hipóteses de cada partido, em número de deputados.' : 'Each party’s chances, based on seats.'}</caption>
       <colgroup><col className="w-[23%]" /><col /><col /><col /></colgroup>
       <thead>
         <tr className="border-b border-ink text-xs text-graphite">
@@ -37,7 +37,7 @@ export function Chances({ moment, replay, locale }: { moment: NightMoment; repla
         ))}
       </tbody>
     </table>
-    <p className="mt-2 text-xs text-graphite">{pt ? 'Em deputados, sem os 4 da emigração, contados dias depois.' : 'In seats, without the 4 for emigrants, counted days later.'}</p>
+    <p className="mt-2 text-xs text-graphite">{pt ? 'Em número de deputados, excluindo os 4 da emigração, que são apurados dias depois.' : 'Based on seats, excluding the 4 emigrant seats counted days later.'}</p>
     </>
   );
 }

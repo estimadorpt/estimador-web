@@ -32,8 +32,8 @@ export function NightTable({ moment, replay, view, locale }: { moment: NightMome
       <table className="mt-3 w-full table-fixed border-collapse text-sm">
         <caption className="sr-only">
           {votes
-            ? pt ? `Percentagem dos votos por partido: contagem até agora, projeção com a margem de 90% e ${against}.` : `Share of the vote by party: count so far, projection with its 90% margin, and ${against}.`
-            : pt ? `Deputados por partido: projeção com a margem de 90% e ${against}.` : `Seats by party: projection with its 90% margin, and ${against}.`}
+            ? pt ? `Percentagem de votos por partido, com a contagem atual, a projeção com margem de 90% e o ${against}.` : `Vote share by party, showing the count so far, the projection with its 90% margin and the ${against}.`
+            : pt ? `Deputados por partido, com a projeção, a margem de 90% e o ${against}.` : `Seats by party, showing the projection with its 90% margin and the ${against}.`}
         </caption>
         <colgroup>
           <col className="w-[4.8rem]" />{votes && <col className="w-[3.7rem]" />}<col className="w-[3.8rem]" /><col /><col className="w-[3.9rem]" />
@@ -77,7 +77,7 @@ export function NightTable({ moment, replay, view, locale }: { moment: NightMome
         </tbody>
       </table>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-graphite">
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-7"><IntervalBand lo={2} md={5} hi={8} min={0} max={10} className="!min-w-0" /></span>{pt ? 'projeção, 9 em 10 vezes' : 'projection, 9 in 10 times'}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-7"><IntervalBand lo={2} md={5} hi={8} min={0} max={10} className="!min-w-0" /></span>{pt ? 'projeção e margem (9 em cada 10 vezes)' : 'projection and margin (9 times out of 10)'}</span>
         {votes && <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-2 w-2 bg-ink" />{pt ? 'contagem até agora' : 'count so far'}</span>}
         <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 border-l border-dashed border-ink" />{against}</span>
       </p>

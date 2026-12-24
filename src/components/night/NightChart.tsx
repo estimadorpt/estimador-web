@@ -38,7 +38,7 @@ export function NightChart({ replay, now, view, ticks, locale }: { replay: Night
   const summary = !result
     ? pt ? `Projeção ${votes ? 'da percentagem dos votos' : 'dos deputados'} de AD, PS e Chega desde o início da noite, com a margem de 90%.` : `Projected AD, PS and Chega ${votes ? 'vote shares' : 'seats'} since the start of the night, with the 90% margin.`
     : votes
-    ? pt ? 'Percentagem dos votos de AD, PS e Chega ao longo da noite: a contagem começa longe do resultado e aproxima-se devagar, a projeção fica perto dele desde o início.' : 'AD, PS and Chega vote shares through the night: the count starts far from the result and closes in slowly, the projection stays near it from the start.'
+    ? pt ? 'Percentagem de votos de AD, PS e Chega ao longo da noite. A contagem começa longe do resultado final e aproxima-se devagar, enquanto a projeção fica perto desde o início.' : 'AD, PS and Chega vote shares through the night. The count starts far from the final result and closes in slowly, while the projection stays close from the start.'
     : pt ? 'Deputados projetados de AD, PS e Chega ao longo da noite, com a margem de 90% e o resultado final.' : 'Projected AD, PS and Chega seats through the night, with the 90% margin and the final result.';
 
   return (
@@ -75,7 +75,7 @@ export function NightChart({ replay, now, view, ticks, locale }: { replay: Night
         {votes && <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-1.5 w-1.5 bg-graphite" />{pt ? 'contagem' : 'count'}</span>}
         <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 w-6 border-y-[5px] border-y-rule bg-graphite" />{pt ? 'projeção e margem de 90%' : 'projection and 90% margin'}</span>
         {result && <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block w-5 border-t border-dashed border-ink" />{pt ? 'resultado' : 'result'}</span>}
-        <span>{pt ? 'Em baixo, a parte dos votos já contada.' : 'Along the bottom, the share of votes counted.'}</span>
+        <span>{pt ? 'Em baixo, a percentagem de votos já apurada.' : 'Along the bottom, the share of votes counted.'}</span>
       </figcaption>
       <ChartTable
         caption={votes ? (pt ? 'Contagem e projeção ao longo da noite, em % dos votos' : 'Count and projection through the night, % of votes') : pt ? 'Deputados projetados ao longo da noite' : 'Projected seats through the night'}

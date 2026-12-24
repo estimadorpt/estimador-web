@@ -16,7 +16,7 @@ export function LiveHero({ back, lede, locale }: { back: string; lede: string; l
       compact
       back={{ href: '/eleicoes/arquivo', label: back, locale }}
       eyebrow={pt ? 'Noite eleitoral' : 'Election night'}
-      title={night ? liveTitle(night, locale) : pt ? 'Noite eleitoral em direto' : 'Election night, live'}
+      title={night ? liveTitle(night, locale) : pt ? 'Noite eleitoral em direto' : 'Live election night'}
       lede={lede}
       meta={<span className="min-h-5">{date && (pt ? `Legislativas de ${date}.` : `Parliamentary election of ${date}.`)}</span>}
     />
