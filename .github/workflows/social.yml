@@ -1,52 +1,39 @@
-name: Social posts
+name: Social posts (dry run)
 
-# The social scheduler (scripts/social.mts, rules in src/lib/social): every
-# hour, and after each production deploy, it reads what the site publishes and
-# what the live site serves, drafts the posts that are due as "social" issues,
-# and posts the ones whose time has come to Bluesky and X.
+# The social scheduler (scripts/social.mts, rules in src/lib/social) drafts and
+# posts on the owner's Mac, not here: X's API is paid, the owner chose not to
+# pay (24 Dec 2026), so posts go to X through a browser on the Mac
+# (scripts/social-reword-mac.sh, launchd pt.estimador.social-reword, hourly).
+# This workflow only shows, after each production deploy or by hand, the posts
+# the data make and what the scheduler would do, with their cards as artifacts.
 #
 # When: a Liga Portugal post once a round, after its last game; a preview on
 # the day of a game between two clubs in the same race; a nowcast post when
 # the estimate takes in a new poll. From 09:00 to 22:00 Lisbon, three hours
 # apart, two a day at most, never while "estimador.pt has stopped updating"
-# is open. Each draft waits at least two hours.
+# is open. Each draft waits at least two hours. Nothing goes out before the
+# opening post (src/lib/social/opening.ts).
 #
-# SOCIAL_MODE (repository variable): veto (the default, the owner's choice of
-# 23 Dec 2026: a draft goes out at its time unless the approver closes it or
-# adds `hold`), approve (it goes out only once the approver adds `approved`),
-# auto (as veto, drafts assigned to nobody), off. Gemini Neon rewords drafts on
-# the owner's Mac (scripts/social-reword-mac.sh); this workflow drafts the template.
+# SOCIAL_MODE: veto (the default, the owner's choice of 24 Dec 2026: a draft
+# goes out at its time unless the approver closes it or adds `hold`), approve,
+# auto, off.
 
 on:
-  schedule:
-    - cron: '17 * * * *'
   workflow_run:
     workflows: ['Azure Static Web Apps CI/CD']
     types: [completed]
     branches: [main]
-  issues:
-    types: [labeled, unlabeled]
   workflow_dispatch:
 
 permissions:
   contents: read
-  issues: write
-
-concurrency:
-  # One run at a time, and none cancelled: a run may be half-way through a post.
-  group: social
-  cancel-in-progress: false
+  issues: read
 
 jobs:
-  tick:
+  plan:
     if: >-
-      github.event_name == 'schedule'
-      || github.event_name == 'workflow_dispatch'
+      github.event_name == 'workflow_dispatch'
       || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-      || (github.event_name == 'issues'
-          && contains(github.event.issue.labels.*.name, 'social')
-          && (github.event.label.name == 'approved' || github.event.label.name == 'hold')
-          && github.event.sender.login == (vars.SOCIAL_APPROVER || 'bernardocaldas'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,20 +48,12 @@ jobs:
           cache: 'npm'
       - run: npm install -g npm@11
       - run: npm ci
-      - name: Draft and post what is due
-        run: npx tsx scripts/social.mts --tick --out social-out
+      - name: What the scheduler would do
+        run: npx tsx scripts/social.mts --out social-out
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           SOCIAL_MODE: ${{ vars.SOCIAL_MODE }}
-          SOCIAL_APPROVER: ${{ vars.SOCIAL_APPROVER }}
-          SOCIAL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
-          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
       - uses: actions/upload-artifact@v4
         with:
           name: social-cards

@@ -1,6 +1,10 @@
 #!/bin/bash
-# Rewords the open social drafts with Gemini Neon, on the owner's Mac (GitHub
-# Actions has no Gemini). Run hourly by launchd (ops/launchd/pt.estimador.social-reword.plist).
+# The social scheduler's hourly run, on the owner's Mac (launchd,
+# ops/launchd/pt.estimador.social-reword.plist): first the tick, which drafts,
+# drops and posts what is due, posting to X through a headless Chrome on a
+# profile of its own (scripts/lib/social-x-browser.mjs; sign it in once with
+# `npx tsx scripts/social-x-login.mts`); then Gemini Neon rewords the open
+# drafts (GitHub Actions has no Gemini and no way to X without the paid API).
 #
 # It works in its own worktree, detached at origin/main, so it never touches a
 # checkout someone is working in; installs dependencies only when the lock file
@@ -47,6 +51,12 @@ main() {
 
   export GITHUB_TOKEN="$(gh auth token)"
   export GITHUB_REPOSITORY=estimadorpt/estimador-web
+  # X goes through the browser profile once it has been signed in (the login
+  # script leaves a mark); until then nothing is drafted or posted.
+  PROFILE="${SOCIAL_X_PROFILE:-$HOME/Library/Application Support/estimador-social/x-profile}"
+  if [ -f "$PROFILE/signed-in-estimadorpt" ]; then export SOCIAL_X_BROWSER=1; fi
+  # A failed tick (a network, GitHub) never stops the rewording.
+  npx tsx scripts/social.mts --tick || echo "$(date -u +%FT%TZ) tick failed"
   npx tsx scripts/social.mts --reword
   echo "$(date -u +%FT%TZ) done"
 }

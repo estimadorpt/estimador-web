@@ -2,7 +2,11 @@
 /**
  * The social scheduler: reads what the site publishes, decides which posts are
  * due (src/lib/social), keeps the record in GitHub issues labelled `social`
- * and posts to Bluesky and X. Run hourly by .github/workflows/social.yml.
+ * and posts to Bluesky and X. Run hourly on the owner's Mac by
+ * scripts/social-reword-mac.sh, which posts to X through a browser there
+ * (SOCIAL_X_BROWSER=1, scripts/lib/social-x-browser.mjs): X's API is paid and
+ * the owner chose not to pay (24 Dec 2026). .github/workflows/social.yml runs
+ * the dry run only.
  *
  *   npx tsx scripts/social.mts [--at 2026-12-24T09:00:00Z] [--out dir] [--no-live-check]
  *       Dry run: the posts the data make now, their texts and what the
@@ -10,7 +14,7 @@
  *   npx tsx scripts/social.mts --tick
  *       The same, then does it: drafts, redrafts, drops and posts.
  *   npx tsx scripts/social.mts --reword
- *       On the owner's Mac (scripts/social-reword-mac.sh, hourly): asks Gemini
+ *       On the owner's Mac (scripts/social-reword-mac.sh, hourly, after --tick): asks Gemini
  *       Neon to reword each open draft that has no rewrite yet, and writes the
  *       words that pass the checks into its issue. The scheduler posts them if
  *       they still pass at posting time; otherwise the template goes out.
@@ -43,6 +47,7 @@ import { loadForecast, renderMatchdayCard, CARD_HEIGHT as LIGA_CARD_HEIGHT } fro
 import { renderNowcastCard, NOWCAST_CARD_HEIGHT } from './lib/nowcast-social-card.mjs';
 import { CARD_WIDTH } from './lib/og-cards.mjs';
 import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
+import { postToXBrowser, xBrowserConfigured } from './lib/social-x-browser.mjs';
 import { rewriteModel, rewritePost } from './lib/social-rewrite.mts';
 
 /** The mode when the SOCIAL_MODE variable is not set. */
@@ -245,14 +250,21 @@ function marker(post: SocialPost, hash: string, postAt: number, words: string[] 
   return markerLine({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys, ...(words ? { words } : {}) });
 }
 
+/** The networks this run can post to, in words ("Bluesky and X"); both while none is set up. */
+function targets(): string {
+  const { bluesky, x } = configuredNetworks();
+  const names = [...(bluesky ? ['Bluesky'] : []), ...(x || xBrowserConfigured() ? ['X'] : [])];
+  return names.length ? names.join(' and ') : 'Bluesky and X';
+}
+
 function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: Rewrite | null): string {
   const post = rewrite?.paragraphs ? withWords(template, rewrite.paragraphs) : template;
   const when = mode === 'approve'
-    ? `**Ready from ${lisbon(postAt)} (Lisbon).** Add the \`approved\` label to post it to Bluesky and X; close the issue to drop it.`
-    : `**Goes out ${lisbon(postAt)} (Lisbon)** to Bluesky and X, unless you close this issue or add the \`hold\` label.`;
-  const card = post.card
-    ? `The card is in the artifacts of the run that drafted this${process.env.SOCIAL_RUN_URL ? ` (${process.env.SOCIAL_RUN_URL})` : ''}; to see it here: \`npx tsx scripts/social.mts --out social-out\`.`
-    : 'No card: the networks show the linked page\'s own preview.';
+    ? `**Ready from ${lisbon(postAt)} (Lisbon).** Add the \`approved\` label to post it to ${targets()}; close the issue to drop it.`
+    : `**Goes out ${lisbon(postAt)} (Lisbon)** to ${targets()}, unless you close this issue or add the \`hold\` label.`;
+  const card = !post.card ? 'No card: the networks show the linked page\'s own preview.'
+    : process.env.SOCIAL_RUN_URL ? `The card is in the artifacts of the run that drafted this (${process.env.SOCIAL_RUN_URL}); to see it here: \`npx tsx scripts/social.mts --out social-out\`.`
+      : 'To see the card: `npx tsx scripts/social.mts --out social-out`.';
   return [
     when,
     '',
@@ -321,14 +333,15 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
   const small = card && card.png.length > BLUESKY_MAX_BYTES ? await renderPostCard(post, 1) : card;
   const networks: Array<['Bluesky' | 'X', () => Promise<{ url?: string; skipped?: string }>]> = [
     ['Bluesky', () => postToBluesky({ text: fitTo('bluesky', post), png: small?.png ?? null, alt: post.alt, aspect: small?.aspect, link: post.link })],
-    ['X', () => postToX({ text: fitTo('x', post), png: card?.png ?? null, alt: post.alt })],
+    // On the owner's Mac, X goes through its browser (scripts/lib/social-x-browser.mjs), not the paid API.
+    ['X', () => (xBrowserConfigured() ? postToXBrowser : postToX)({ text: fitTo('x', post), png: card?.png ?? null, alt: post.alt })],
   ];
   const lines: string[] = [];
   let failed = false;
   for (const [network, send] of networks) {
     if (done.has(network)) { lines.push(`- ${network}: already posted, see above`); continue; }
     try {
-      const configured = network === 'X' ? configuredNetworks().x : configuredNetworks().bluesky;
+      const configured = network === 'X' ? configuredNetworks().x || xBrowserConfigured() : configuredNetworks().bluesky;
       // Recorded before the call, so a run that dies half-way never leads to a second post.
       if (configured) await github('POST', `/issues/${entry.number}/comments`, { body: postingLine(network) });
       const result = await send();
@@ -409,7 +422,7 @@ async function execute(actions: Action[]) {
   // Until a network has its secrets nothing could go out, so nothing is drafted
   // either (drafts that could only expire would be noise in the owner's issues);
   // the old flow's drafts are still closed.
-  const live = Boolean(networks.bluesky || networks.x);
+  const live = Boolean(networks.bluesky || networks.x || xBrowserConfigured());
   if (!live) console.log('No network has its secrets: nothing is drafted or posted (see the plan above).');
   for (const action of actions) {
     if (!live && action.type !== 'close') continue;

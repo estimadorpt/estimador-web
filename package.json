@@ -58,6 +58,7 @@
     "@types/topojson-client": "^3.1.5",
     "eslint": "^9",
     "eslint-config-next": "15.5.25",
+    "playwright-core": "^1.63.0",
     "satori": "^0.33.4",
     "sharp": "^0.35.4",
     "tailwindcss": "^4",
