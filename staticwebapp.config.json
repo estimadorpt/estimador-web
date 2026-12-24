@@ -333,6 +333,11 @@
       "statusCode": 301
     },
     {
+      "route": "/eleicoes/quem-votou-em-quem",
+      "redirect": "/pt/eleicoes/quem-votou-em-quem/",
+      "statusCode": 301
+    },
+    {
       "route": "/eleicoes/noite-eleitoral",
       "redirect": "/pt/eleicoes/noite-eleitoral/",
       "statusCode": 301

@@ -35,6 +35,8 @@ import { placeProblems, PLACES_FILE, TRANSFERS_FILE, transferProblems, type Plac
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
 import type { SimulatorData } from '@/lib/simulator/engine';
+import type { GroupData } from '@/lib/simulator/groups';
+import { voterGroups, type VoterGroups } from '@/lib/voter-groups';
 import { NIGHT_DIR, type NightRecord, type NightReplay } from '@/lib/election-night';
 
 // Load data from the public directory
@@ -174,6 +176,11 @@ export async function loadSimulatorData(): Promise<SimulatorData | null> {
     console.warn('[elections] simulator.json could not be read; the last-seat and simulator sections are left out.', error);
     return null;
   }
+}
+
+/** The simulator's group table with its margins, for "Quem votou em quem"; null while the published file has none (voter-groups.ts). */
+export async function loadVoterGroups(): Promise<VoterGroups | null> {
+  return voterGroups(await loadJsonData<GroupData>('simulator-groups.json', PARLIAMENTARY_DIR));
 }
 
 /** The replayed election night and the errors of five replayed nights; validate-data requires both files. */

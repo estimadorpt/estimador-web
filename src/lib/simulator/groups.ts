@@ -29,6 +29,28 @@ export interface GroupData {
   options: string[];
   /** One row per group (sex, then age, then education), one count per option. */
   circles: Array<{ name: string; cells: number[][] }>;
+  /** The margins of the page "Quem votou em quem" (version 2 of the file, voter-groups.ts). */
+  precision?: GroupPrecision;
+}
+
+/**
+ * 90% margins for the whole country, in percent. The rows are the 84 groups of sex (both first, then
+ * `sex`) by age band (all first, then `bands`) by education (all first, then `edu`).
+ */
+export interface GroupPrecision {
+  level: number;
+  /** Six age bands: the exit poll has one for everyone of 65 or more. */
+  bands: string[];
+  parties: string[];
+  /** The options as shares of the group's voters, and ABS as a share of its residents. */
+  low: number[][];
+  high: number[][];
+  /** How often each party (in `parties` order) leads the group when the table is made again. */
+  first: number[][];
+  /** Everyone's votes, each party's and who stayed at home: how much comes from each band, from women and from graduates. */
+  origins: { low: number[][]; high: number[][] };
+  /** How far a gap between groups differs from district to district (standard deviations on the logit scale), by what sets the group apart. */
+  district_stray: Record<'parties' | 'ABS' | 'JPP', Record<'sex' | 'age' | 'edu', number>>;
 }
 
 export const BLANK_NULL = 'BLANK_NULL';

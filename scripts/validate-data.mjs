@@ -230,7 +230,18 @@ feed('elections/parliamentary-2025/simulator-groups.json', value => {
   const rows = value.sex.length * value.age.length * value.edu.length;
   const bad = value.circles.find(c => !Array.isArray(c.cells) || c.cells.length !== rows
     || !c.cells.every(r => Array.isArray(r) && r.length === value.options.length && r.every(n => Number.isFinite(n) && n >= 0)));
-  return bad ? `${bad.name}: expected ${rows} rows of ${value.options.length} counts` : null;
+  if (bad) return `${bad.name}: expected ${rows} rows of ${value.options.length} counts`;
+  // Version 2 holds the margins that open /eleicoes/quem-votou-em-quem (src/lib/voter-groups.ts).
+  const p = value.precision;
+  if (p === undefined) return null;
+  if (!isObject(p) || !nonEmptyArray(p.bands) || !nonEmptyArray(p.parties) || !isObject(p.origins)) return 'margins without bands, parties or origins';
+  const table = (t, height, width) => Array.isArray(t) && t.length === height && t.every(r => Array.isArray(r) && r.length === width && r.every(Number.isFinite));
+  const groups = (value.sex.length + 1) * (p.bands.length + 1) * (value.edu.length + 1);
+  if (![p.low, p.high].every(t => table(t, groups, value.options.length)) || !table(p.first, groups, p.parties.length)) return `margins are not ${groups} rows`;
+  if (p.low.some((r, g) => r.some((v, o) => v > p.high[g][o]))) return 'a margin ends before it starts';
+  if (![p.origins.low, p.origins.high].every(t => table(t, p.parties.length + 2, p.bands.length + 2))) return 'the margins of where votes come from have the wrong shape';
+  if (!['parties', 'ABS', 'JPP'].every(o => ['sex', 'age', 'edu'].every(k => p.district_stray?.[o]?.[k] >= 0))) return 'no margins for single districts';
+  return null;
 });
 
 // ---- elections: the replayed election nights --------------------------------

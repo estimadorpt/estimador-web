@@ -9,6 +9,7 @@ import {
   AGE_CHOICES, BLANK_NULL, EDU_CHOICES, MAX_GROUP_MOVES, SEX_CHOICES, groupSize,
   type AgeChoice, type EduChoice, type GroupData, type GroupMove, type SexChoice,
 } from '@/lib/simulator/groups';
+import { InlineSelect } from '@/components/brand/InlineSelect';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { inList, listName, type Locale } from './copy';
 import styles from './Simulator.module.css';
@@ -85,23 +86,6 @@ function exampleLabel(m: GroupMove, locale: Locale): string {
   const group = EXAMPLE_GROUP[m.age !== 'all' ? m.age : m.edu]?.[locale] ?? '';
   const name = (o: string) => (o === ABSTENTION ? (locale === 'pt' ? 'abstenção' : 'abstention') : listName(o, locale));
   return `${group}, ${name(m.from)} → ${name(m.to)}`;
-}
-
-function InlineSelect<T extends string>({ label, value, options, words, onChange }: {
-  label: string;
-  value: T;
-  options: readonly T[];
-  words: (o: T) => string;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <span className={styles.choice}>
-      <span aria-hidden="true">{words(value)}</span>
-      <select aria-label={label} value={value} onChange={e => onChange(e.target.value as T)}>
-        {options.map(o => <option key={o} value={o}>{words(o)}</option>)}
-      </select>
-    </span>
-  );
 }
 
 /**

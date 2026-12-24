@@ -7,9 +7,10 @@ import { Action } from "@/components/brand/Action";
  * Share this page's own address: the system share sheet where there is one,
  * else a copied link (audit PRO3-15: a club page offered neither, so a
  * Benfica link was passed on as the hub's Porto-led card). The address is the
- * page's own, without the query string, so a link names the club it is about.
+ * page's own, without the query string, so a link names the club it is about;
+ * `hash` adds what the reader chose on it (a group of voters).
  */
-export function ShareLink({ title, locale }: { title: string; locale: "pt" | "en" }) {
+export function ShareLink({ title, hash = "", locale }: { title: string; hash?: string; locale: "pt" | "en" }) {
   const pt = locale === "pt";
   const [canShare, setCanShare] = useState(false);
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
@@ -19,7 +20,7 @@ export function ShareLink({ title, locale }: { title: string; locale: "pt" | "en
   }, []);
 
   const share = async () => {
-    const url = `${window.location.origin}${window.location.pathname}`;
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
     if (canShare) {
       try {
         await navigator.share({ title, url });

@@ -20,7 +20,7 @@ import { COPY_REVISED, newestDate, sitemapDay } from '@/lib/sitemap-dates'
 import { NOWCAST_DIR } from '@/lib/legislative-nowcast'
 import { municipalityPath } from '@/lib/municipalities/routes'
 import { loadMunicipalityIndex } from '@/lib/utils/municipality-loader'
-import { loadVoteTransfers } from '@/lib/utils/data-loader'
+import { loadVoterGroups, loadVoteTransfers } from '@/lib/utils/data-loader'
 
 export const dynamic = 'force-static'
 
@@ -56,6 +56,7 @@ const ROUTE_HINTS: Record<string, { changeFrequency: Frequency; priority: number
   '/eleicoes/arquivo': { changeFrequency: 'yearly', priority: 0.6 },
   '/eleicoes/simulador': { changeFrequency: 'yearly', priority: 0.7 },
   '/eleicoes/noite-eleitoral': { changeFrequency: 'yearly', priority: 0.7 },
+  '/eleicoes/quem-votou-em-quem': { changeFrequency: 'yearly', priority: 0.7 },
   '/artigos': { changeFrequency: 'weekly', priority: 0.7 },
   '/sobre': { changeFrequency: 'monthly', priority: 0.5 },
   '/metodologia': { changeFrequency: 'monthly', priority: 0.5 },
@@ -174,12 +175,19 @@ function contentDates({ liga, players }: { liga?: Date; players?: Date }): Recor
   ]))
 }
 
+/** Pages that are noindex until the file they draw is published. */
+async function waitingRoutes(): Promise<ReadonlySet<string>> {
+  const [transfers, groups] = await Promise.all([loadVoteTransfers(), loadVoterGroups()])
+  return new Set([
+    ...(transfers ? [] : ['/eleicoes/proximas-legislativas/quem-mudou']),
+    ...(groups ? [] : ['/eleicoes/quem-votou-em-quem']),
+  ])
+}
+
 /** Whether a route is published in this locale's sitemap for this build. */
-function listedRoute(route: string, { hasArticles, hasTransfers }: { hasArticles: boolean; hasTransfers: boolean }): boolean {
-  if (HIDDEN_ROUTES.has(route)) return false
+function listedRoute(route: string, { hasArticles, waiting }: { hasArticles: boolean; waiting: ReadonlySet<string> }): boolean {
+  if (HIDDEN_ROUTES.has(route) || waiting.has(route)) return false
   if (!ECONOMY_PUBLISHED && ECONOMY_ROUTES.includes(route)) return false
-  // Noindexed until its file is published (proximas-legislativas/quem-mudou/page.tsx).
-  if (!hasTransfers && route === '/eleicoes/proximas-legislativas/quem-mudou') return false
   // An empty index is noindexed (artigos/page.tsx, artigos/tema/page.tsx).
   if (!hasArticles && (route === '/artigos' || route.startsWith('/artigos/'))) return false
   return true
@@ -251,7 +259,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const withDate = <T extends { changeFrequency: Frequency; priority: number }>(hint: T, date: Date | undefined) =>
     date ? { ...hint, lastModified: date } : hint
 
-  const hasTransfers = (await loadVoteTransfers()) !== null
+  const waiting = await waitingRoutes()
   const hasArticlesIn = Object.fromEntries(SITE_LOCALES.map(locale => [locale, getMDXArticlesByLocale(locale).length > 0]))
   const articleLocales = new Map<string, string[]>()
   for (const locale of SITE_LOCALES) {
@@ -263,9 +271,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const locale of SITE_LOCALES) {
     const hasArticles = hasArticlesIn[locale]
     for (const route of staticRoutes()) {
-      if (!listedRoute(route, { hasArticles, hasTransfers })) continue
+      if (!listedRoute(route, { hasArticles, waiting })) continue
       const hint = ROUTE_HINTS[route] ?? { changeFrequency: 'monthly' as Frequency, priority: 0.5 }
-      const available = SITE_LOCALES.filter(other => listedRoute(route, { hasArticles: hasArticlesIn[other], hasTransfers }))
+      const available = SITE_LOCALES.filter(other => listedRoute(route, { hasArticles: hasArticlesIn[other], waiting }))
       add(locale, route, withDate(hint, dated[route]), available)
     }
 

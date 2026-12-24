@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react';
 import { BRAND, FONT_STACK } from '@/lib/brand';
 import { formatElectionNumber, formatElectionPercent } from '@/lib/election-display';
 import { formatSignedNumber } from '@/lib/typography';
+import { InlineSelect } from '@/components/brand/InlineSelect';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { Square } from '@/components/viz/Square';
 import type { CircleResult, ScenarioResult } from '@/lib/simulator/engine';
@@ -229,17 +230,13 @@ export function CirclePanel({ result, base, selected, onSelect, locale }: {
     <div className="min-w-0">
       <div className="flex flex-wrap items-baseline gap-x-2 border-b border-ink text-base">
         <span className="text-xs font-semibold text-graphite">{pt ? 'Círculo' : 'District'}</span>
-        <span className={styles.choice}>
-          <span aria-hidden="true">{now ? circleName(now.name, locale) : choose}</span>
-          <select
-            aria-label={pt ? 'Círculo eleitoral' : 'Electoral district'}
-            value={selected ?? ''}
-            onChange={e => onSelect(e.target.value || null)}
-          >
-            <option value="">{choose}</option>
-            {names.map(n => <option key={n} value={n}>{circleName(n, locale)}</option>)}
-          </select>
-        </span>
+        <InlineSelect
+          label={pt ? 'Círculo eleitoral' : 'Electoral district'}
+          value={selected ?? ''}
+          options={['', ...names]}
+          words={n => (n ? circleName(n, locale) : choose)}
+          onChange={n => onSelect(n || null)}
+        />
         {now && <span className="text-sm tabular-nums text-graphite">{pt ? `${num(now.seats)} deputados` : `${num(now.seats)} seats`}</span>}
       </div>
 

@@ -177,6 +177,7 @@ the paths below omit it.
 /eleicoes/presidenciais/           → Presidential 2026 forecast (archive)
 /eleicoes/legislativas/            → Parliamentary 2025 forecast (archive)
 /eleicoes/legislativas/mapa/       → District map (parliamentary 2025)
+/eleicoes/quem-votou-em-quem/      → How each sex, age and level of education voted in 2025 (unlisted until its file has margins)
 /eleicoes/simulador/               → Seat simulator ("Mover votos", "Mudar as regras") on the official 2025 result
 /artigos/                          → Articles (hidden from the chrome until a locale publishes one)
 /sobre/                            → About (mission, author, one status list per section, #reutilizar: licence and citation)
@@ -987,6 +988,28 @@ parishes still out by size, and Portugal drawn by votes with each parish's surpr
   moments and the page only says when it opens. The same law covers the live nowcast on the homepage.
 - **To rehearse**: run `rehearsal.py` and `live.py` there, serve the folder with CORS and start the site with
   `NEXT_PUBLIC_NIGHT_URL=http://localhost:… npm run dev`.
+
+### Who voted for whom
+
+`/eleicoes/quem-votou-em-quem` (`src/components/voters/`, reading in `src/lib/voter-groups.ts`, every word in
+`voter-groups-copy.ts`, both tested on an invented country) is the simulator's group table read with its margins: the
+reader writes a group into a sentence (sex, age, education, place, each with an "all"; `InlineSelect`, `src/components/brand/`)
+and sees its votes as a hundred squares, each party's 90% band beside the place's official result, and a grid of the 36
+smallest groups in the colour of who was ahead, two colours where the lead is within the margin. Then where each party's
+votes come from, in grey where a share is above everyone's by more than the margin. The choice lives in the address
+(`#g=women.25-34.tertiary.Setúbal`).
+
+- **The file** is `simulator-groups.json`, written by estimador-elections `src/voter_groups.py` (`docs/voter_groups.md` there).
+  Version 2 has `precision`: margins for 84 groups in the whole country, how often each party leads, and what one
+  district adds (`district_stray`: a district's margins are the country's, wider). The simulator reads the same file.
+- **Version 2 rests on the pollster's exit-poll table in its ERC deposit: it is published only on the owner's word. Never
+  commit it, nor a figure from it in a test, a comment or a pull request.** While the published file has no `precision`,
+  `loadVoterGroups()` is null and the page says it is not published, is noindex, is out of the sitemap and has no links.
+- **Headings are rules**: the h1 names the ages that parties other than the winner clearly led, the grid's heading its largest
+  block of clear wins, the last one the party whose votes lean most to one age. A lead is told as a win only from
+  90% (`CLEAR`).
+- People are Portuguese citizens of 18 or more living in Portugal in 2021, so fewer stay at home here than in the
+  official turnout, which counts everyone registered.
 
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one grey ramp by the size of the deviation, the sign printed, ink text at 4.5:1 or more on every cell, `election-heatmap.test.ts` sweeps them)

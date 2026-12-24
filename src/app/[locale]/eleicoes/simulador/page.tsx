@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { PARLIAMENTARY_2025 } from '@/lib/config/elections';
-import { loadSimulatorData } from '@/lib/utils/data-loader';
+import { loadSimulatorData, loadVoterGroups } from '@/lib/utils/data-loader';
 import { formatElectionLongDate } from '@/lib/election-display';
 import { electionMethodHref } from '@/lib/election-methodology';
 import { Header } from '@/components/Header';
@@ -43,7 +43,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const pt = locale === 'pt';
-  const simulator = await loadSimulatorData();
+  const [simulator, voterGroups] = await Promise.all([loadSimulatorData(), loadVoterGroups()]);
   // validate-data requires the file, so this is a broken build, not an empty state.
   if (!simulator) notFound();
   const electionDate = formatElectionLongDate(PARLIAMENTARY_2025.date, locale);
@@ -88,6 +88,13 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
                 {pt ? 'Os últimos mandatos de 2025 e os votos que faltaram' : 'The last seats of 2025 and the votes they came down to'}
               </TextLink>
             </li>
+            {voterGroups && (
+              <li>
+                <TextLink href="/eleicoes/quem-votou-em-quem" locale={locale}>
+                  {pt ? 'Como votou cada idade, sexo e nível de escolaridade em 2025' : 'How each age, sex and level of education voted in 2025'}
+                </TextLink>
+              </li>
+            )}
             <li>
               <TextLink href="/eleicoes/proximas-legislativas" locale={locale}>
                 {pt ? 'Estimativa para as próximas legislativas' : 'Estimate for the next parliamentary election'}
