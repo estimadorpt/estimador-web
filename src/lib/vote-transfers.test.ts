@@ -129,9 +129,19 @@ describe('the words over the figures', () => {
     expect(flowLabel('AD', 'AD', 'en')).toBe('Stayed with AD');
   });
 
+  it('says how a firm treats its undecided voters only when its polls are used', () => {
+    for (const locale of ['pt', 'en']) {
+      const undecided = (houses: string[]) => transfersCopy(locale).limits('2029', { n: 3, houses, from: '1', to: '2' }, [], 14)[1];
+      expect(undecided(['Aximage', 'Pitagórica'])).toMatch(/Pitagórica.*Aximage/);
+      expect(undecided(['Pitagórica'])).not.toMatch(/Aximage/);
+      expect(undecided(['Aximage'])).not.toMatch(/Pitagórica/);
+      expect(undecided(['Outra'])).toMatch(/^(Um partido perde|A party loses) /);
+    }
+  });
+
   it('keeps to the site’s voice in both languages', () => {
     const text = (locale: string) => Object.entries(transfersCopy(locale)).flatMap(([k, v]) => {
-      const out = typeof v === 'function' ? (v as (...a: unknown[]) => string | string[])('2029', k === 'limits' ? { n: 3, houses: ['A', 'B'], from: '1', to: '2' } : ['A', 'B'], k === 'limits' ? ['CDU', 'BE'] : '1', '2') : v;
+      const out = typeof v === 'function' ? (v as (...a: unknown[]) => string | string[])('2029', k === 'limits' ? { n: 3, houses: ['Aximage', 'Pitagórica'], from: '1', to: '2' } : ['A', 'B'], k === 'limits' ? ['CDU', 'BE'] : '1', '2') : v;
       return Array.isArray(out) ? out : [out];
     }).join('\n');
     for (const locale of ['pt', 'en']) expect(text(locale)).not.toMatch(/—|·|undefined|simulaç|você|média das sondagens/i);
