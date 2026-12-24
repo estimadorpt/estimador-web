@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import pt from '../../../messages/pt.json';
 import en from '../../../messages/en.json';
 import { CLIENT_MESSAGE_KEYS, pickMessages } from './client-messages';
-import { clientMessageKeys, messageKeysOf } from './client-messages-analysis';
+import { clientMessageKeys, clientModules, messageKeysOf } from './client-messages-analysis';
 
 const APP = path.join(process.cwd(), 'src/app/[locale]');
 
@@ -22,6 +22,14 @@ function routeEntries(): string[] {
 }
 
 const covered = (key: string) => CLIENT_MESSAGE_KEYS.some(listed => key === listed || key.startsWith(`${listed}.`));
+
+describe('client modules', () => {
+  // The release build fails on this ("Can't resolve 'fs'"); the checks alone would not see it.
+  it('send nothing that reads the disk to the browser', () => {
+    const readers = new Set(routeEntries().flatMap(clientModules).filter(file => /from\s*['"](?:node:)?fs(?:\/promises)?['"]/.test(fs.readFileSync(file, 'utf8'))));
+    expect([...readers].map(file => path.relative(process.cwd(), file))).toEqual([]);
+  });
+});
 
 describe('client message payload', () => {
   it('lists every key a client component under any route reads', () => {

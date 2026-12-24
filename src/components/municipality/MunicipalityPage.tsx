@@ -1,10 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
 import { Action } from '@/components/brand/Action';
 import { ChannelHead, Register } from '@/components/instrument';
-import { NowcastNav } from '@/components/nowcast/NowcastNav';
 import { PageHero } from '@/components/PageHero';
 import { unknownHead, watchHead, type HeadSpec } from '@/components/population/parish/head';
 import { formatElectionShortDate } from '@/lib/election-display';
@@ -33,7 +32,7 @@ type State =
 /** The estimate's rows: the three likeliest and every party from this share (in tenths of a point) up. */
 const SHOWN_FROM = 25;
 
-export function MunicipalityPage({ locale, facts }: { locale: Lang; facts: CountryFacts }) {
+export function MunicipalityPage({ locale, facts, nav }: { locale: Lang; facts: CountryFacts; /** The nowcast's tab row, which the server draws. */ nav: ReactNode }) {
   const pt = locale === 'pt';
   const [state, setState] = useState<State>({ kind: 'loading' });
 
@@ -87,14 +86,14 @@ export function MunicipalityPage({ locale, facts }: { locale: Lang; facts: Count
     return () => window.cancelAnimationFrame(frame);
   }, [state]);
 
-  if (state.kind === 'ready') return <Ready {...state} facts={facts} locale={locale} />;
+  if (state.kind === 'ready') return <Ready {...state} facts={facts} locale={locale} nav={nav} />;
 
   const back = { href: MUNICIPALITIES_HUB, label: pt ? 'Concelhos' : 'Municipalities', locale };
   if (state.kind === 'loading') {
     const bar = 'bg-field motion-safe:animate-pulse';
     return (
       <main id="main-content" tabIndex={-1} aria-busy="true">
-        <NowcastNav current="concelhos" locale={locale} />
+        {nav}
         <PageHero
           compact
           back={back}
@@ -108,7 +107,7 @@ export function MunicipalityPage({ locale, facts }: { locale: Lang; facts: Count
   const unknown = state.kind === 'unknown';
   return (
     <main id="main-content" tabIndex={-1}>
-      <NowcastNav current="concelhos" locale={locale} />
+      {nav}
       <PageHero
         compact
         back={back}
@@ -123,7 +122,7 @@ export function MunicipalityPage({ locale, facts }: { locale: Lang; facts: Count
   );
 }
 
-function Ready({ file, estimate, facts, locale }: Extract<State, { kind: 'ready' }> & { facts: CountryFacts; locale: Lang }) {
+function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'ready' }> & { facts: CountryFacts; locale: Lang; nav: ReactNode }) {
   const pt = locale === 'pt';
   const { lists } = facts;
   const years = Object.keys(file.history).sort();
@@ -191,7 +190,7 @@ function Ready({ file, estimate, facts, locale }: Extract<State, { kind: 'ready'
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <NowcastNav current="concelhos" locale={locale} />
+      {nav}
       <PageHero
         compact
         back={{ href: MUNICIPALITIES_HUB, label: pt ? 'Concelhos' : 'Municipalities', locale }}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { MunicipalityPage } from '@/components/municipality/MunicipalityPage';
+import { NowcastNav } from '@/components/nowcast/NowcastNav';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { feedAlternates, getOgImageAlt, getOgImageSize, getOgImageUrl, siteTitle, SITE_URL } from '@/lib/metadata';
 import { MUNICIPALITIES_HUB } from '@/lib/municipalities/routes';
@@ -52,7 +53,7 @@ export default async function MunicipalityRoute({ params }: { params: Promise<{ 
       {/* Starts the place's files and writes its canonical before the page's JavaScript has loaded: an async module, so it does not wait for the CSS. */}
       <script type="module" async dangerouslySetInnerHTML={{ __html: municipalityShellScript(language) }} />
       <Header />
-      <MunicipalityPage locale={language} facts={{ elections, lists, country, first }} />
+      <MunicipalityPage locale={language} facts={{ elections, lists, country, first }} nav={<NowcastNav current="concelhos" locale={language} />} />
       <SiteFooter locale={locale} />
     </div>
   );
