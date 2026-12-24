@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Quem votou em quem nas legislativas de 2025' : 'Who voted for whom in Portugal’s 2025 election',
     description: pt
-      ? 'O voto de cada partido por sexo, idade e escolaridade, no país e em cada distrito. Escolhe um grupo e vê como votou.'
-      : 'Each party’s vote by sex, age and education, for the country and every district. Pick a group and see how it voted.',
+      ? 'O voto em cada partido por sexo, idade e escolaridade, no país e em cada distrito. Escolhe um grupo para ver como votou.'
+      : 'Each party’s vote by sex, age and education, across the country and in every district. Pick a group to see how they voted.',
     index: (await loadVoterGroups()) !== null,
   });
 }
@@ -53,7 +53,7 @@ export default async function WhoVotedPage({ params }: { params: Promise<{ local
       <div className="min-h-screen bg-paper">
         <Header />
         <main id="main-content" tabIndex={-1}>
-          <PageHero {...hero} title={pt ? 'Quem votou em quem ainda não está publicado' : 'Who voted for whom is not published yet'} />
+          <PageHero {...hero} title={pt ? 'Os dados de quem votou em quem ainda não estão publicados' : 'The breakdown of who voted for whom is not published yet'} />
           <div className="mx-auto flex max-w-7xl flex-wrap items-start gap-6 px-4 py-10">
             <EmptyStateMark />
             <TextLink href="/eleicoes/legislativas" locale={locale}>{pt ? 'Legislativas de 2025' : 'The 2025 election'}</TextLink>
@@ -70,8 +70,8 @@ export default async function WhoVotedPage({ params }: { params: Promise<{ local
   const start: Group = { sex: ALL, band: (runs.find(r => r.clear && r.list !== winner) ?? runs[0]).from, edu: ALL };
   const groups = smallestGroups(v);
   const source = pt
-    ? 'Resultados oficiais (SGMAI), INE (Censos 2021), sondagem à boca das urnas da Universidade Católica para a RTP e Estudo Eleitoral Português 2024 (ICS). Contas do estimador.pt.'
-    : 'Official results (SGMAI), INE (2021 Census), exit poll by Universidade Católica for RTP and 2024 Portuguese Election Study (ICS). estimador.pt calculations.';
+    ? 'Resultados oficiais (SGMAI), INE (Censos 2021), sondagem à boca das urnas da Universidade Católica para a RTP e Estudo Eleitoral Português 2024 (ICS). Cálculos do estimador.pt.'
+    : 'Official results (SGMAI), INE (2021 Census), Universidade Católica exit poll for RTP and the 2024 Portuguese Election Study (ICS). Calculations by estimador.pt.';
 
   return (
     <div className="min-h-screen bg-paper">
@@ -83,7 +83,7 @@ export default async function WhoVotedPage({ params }: { params: Promise<{ local
             <GroupExplorer v={v} start={start} top={scaleTop(v)} locale={locale} />
             <ChartTable
               caption={pt ? 'Os 36 grupos em todo o país' : 'The 36 groups across the country'}
-              summaryLabel={pt ? 'Ver os 36 grupos como tabela' : 'View the 36 groups as a table'}
+              summaryLabel={pt ? 'Ver os 36 grupos em tabela' : 'View the 36 groups as a table'}
               columns={[pt ? 'Grupo' : 'Group', ...v.parties.map(p => optionName(p, locale)), pt ? 'Não votaram' : 'Did not vote']}
               rows={groups.map(g => {
                 const r = readGroup(v, g);
@@ -100,20 +100,20 @@ export default async function WhoVotedPage({ params }: { params: Promise<{ local
           </section>
 
           <section id="metodo" aria-label={pt ? 'Método' : 'Method'} className="border-t border-ink pt-2">
-            <Disclosure summary={pt ? 'Como fizemos estas contas' : 'How we worked this out'}>
+            <Disclosure summary={pt ? 'Como chegámos a estes números' : 'How we worked this out'}>
               <div className="mt-2 max-w-3xl space-y-3 text-base text-ink">
                 {(pt ? [
-                  'Ninguém sabe em quem votou cada pessoa. Sabemos quantas pessoas de cada sexo, idade e escolaridade vivem em cada distrito, pelos Censos de 2021. Sabemos quantos votos teve cada partido em cada distrito, pelos resultados oficiais. E a sondagem que a Universidade Católica fez para a RTP à porta das assembleias de voto, com 35 022 entrevistas, diz como votou cada idade e cada nível de escolaridade. A tabela desta página respeita tudo isto ao mesmo tempo.',
-                  'Quem ficou em casa não aparece numa sondagem à boca das urnas. Essa parte vem do Estudo Eleitoral Português de 2024, do Instituto de Ciências Sociais.',
-                  `Refizemos a tabela ${formatElectionNumber(400, locale)} vezes com outras amostras possíveis. A margem é o intervalo onde ficaram nove em cada dez dessas tabelas.`,
-                  'A sondagem só foi feita no continente. Nos distritos, nos Açores e na Madeira, juntamos as diferenças entre grupos do continente ao resultado oficial de lá, com margens mais largas. Supomos também que a escolaridade pesa o mesmo em todas as idades: seis inquéritos desde 2009 apoiam essa ideia, mas são pequenos.',
-                  'Contamos cidadãos portugueses com 18 ou mais anos que viviam em Portugal em 2021. Por isso há aqui menos gente a não votar do que na abstenção oficial, que conta todos os inscritos, incluindo muitos que já não vivem cá. Os votos da emigração ficam de fora.',
+                  'Ninguém sabe em quem votou cada pessoa. Os Censos de 2021 dizem quantas pessoas de cada sexo, idade e escolaridade vivem em cada distrito. Os resultados oficiais dão o total de votos de cada partido em cada distrito. A sondagem à boca das urnas da Universidade Católica para a RTP, com 35 022 entrevistas, mostra como se distribuiu o voto por idade e escolaridade. As nossas estimativas respeitam estas três fontes ao mesmo tempo.',
+                  'Quem ficou em casa não aparece numa sondagem à boca das urnas. Esses dados vêm do Estudo Eleitoral Português de 2024, do Instituto de Ciências Sociais.',
+                  `Repetimos o cálculo ${formatElectionNumber(400, locale)} vezes com outras amostras possíveis. A margem é o intervalo que cobre nove em cada dez desses resultados.`,
+                  'A sondagem só foi feita no continente. Nos distritos, nos Açores e na Madeira, aplicamos as diferenças entre grupos do continente ao resultado oficial de cada círculo, com margens mais largas. Supomos também que a escolaridade tem o mesmo peso em todas as idades. Seis inquéritos desde 2009 apoiam essa ideia, mas são pequenos.',
+                  'Contamos cidadãos portugueses com 18 ou mais anos que viviam em Portugal em 2021. Por isso, a percentagem de quem não votou é menor do que a abstenção oficial, que inclui todos os inscritos, muitos dos quais já não vivem no país. Os votos da emigração ficam de fora.',
                 ] : [
-                  'Nobody knows how each person voted. We know how many people of each sex, age and level of education live in each district, from the 2021 Census. We know how many votes each party had in each district, from the official results. And the exit poll that Universidade Católica ran for RTP, with 35,022 interviews, says how each age and each level of education voted. This page’s table agrees with all of it at once.',
-                  'People who stayed at home are not in an exit poll. That part comes from the 2024 Portuguese Election Study, by the Institute of Social Sciences in Lisbon.',
-                  `We made the table ${formatElectionNumber(400, locale)} times over with other possible samples. The margin is the range that held nine in ten of those tables.`,
-                  'The poll covered the mainland only. In the districts, the Azores and Madeira we add the mainland’s gaps between groups to the official result there, with wider margins. We also take education to matter as much at every age: six surveys since 2009 back that, but they are small.',
-                  'We count Portuguese citizens of 18 or over who lived in Portugal in 2021. That is why fewer people stay at home here than in the official turnout, which counts everyone on the electoral roll, many of whom no longer live in the country. Votes from abroad are left out.',
+                  'Nobody knows how any individual voted. The 2021 Census shows how many people of each sex, age and level of education live in each district. The official results give each party’s vote total in each district. The Universidade Católica exit poll for RTP, with 35,022 interviews, shows how voting broke down by age and education. Our estimates match all three sources at once.',
+                  'People who stayed at home do not appear in an exit poll. Those figures come from the 2024 Portuguese Election Study, by the Institute of Social Sciences in Lisbon.',
+                  `We repeated the calculation ${formatElectionNumber(400, locale)} times with other possible samples. The margin is the range that covers nine in ten of those results.`,
+                  'The exit poll covered the mainland only. For the districts, the Azores and Madeira, we apply the mainland differences between groups to the local official result, with wider margins. We also assume education carries the same weight at every age. Six surveys since 2009 support this, but they are small.',
+                  'We count Portuguese citizens aged 18 or over who lived in Portugal in 2021. As a result, the share who did not vote is lower than the official abstention rate, which includes everyone on the electoral roll, many of whom no longer live in the country. Votes from abroad are excluded.',
                 ]).map(p => <p key={p.slice(0, 24)}>{p}</p>)}
               </div>
             </Disclosure>

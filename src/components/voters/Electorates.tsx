@@ -39,7 +39,7 @@ export function Electorates({ v, title, locale }: { v: VoterGroups; title: strin
         <colgroup><col className="w-[5.25rem] sm:w-36" />{heads.map((h, i) => <col key={h} className={i >= v.bands.length ? 'w-[3.4rem] sm:w-24' : ''} />)}</colgroup>
         <thead>
           <tr className="border-b border-ink align-bottom text-xs text-graphite">
-            <th scope="col" className="pb-1 text-left font-normal">{pt ? 'Em 100 votos' : 'Of 100 votes'}</th>
+            <th scope="col" className="pb-1 text-left font-normal">{pt ? 'Em 100 votos' : 'Per 100 votes'}</th>
             {heads.map((h, i) => <th key={h} scope="col" className={`px-0.5 pb-1 text-center font-normal leading-4 ${edge(i)}`}>{h}</th>)}
           </tr>
         </thead>
@@ -47,12 +47,12 @@ export function Electorates({ v, title, locale }: { v: VoterGroups; title: strin
       </table>
       <p className="mt-2 max-w-3xl text-sm text-graphite">
         {pt
-          ? 'A cinzento, o que está acima do total dos votos e fora da margem. Em quem não votou, a conta é em 100 pessoas.'
-          : 'In grey, what is above all votes and beyond the margin. For those who did not vote, the count is out of 100 people.'}
+          ? 'Os valores a cinzento estão acima da linha de todos os votos e fora da margem. Para quem não votou, os números são por cada 100 pessoas.'
+          : 'Shaded figures are above the share for all votes and beyond the margin. For those who did not vote, the figures are out of 100 people.'}
       </p>
       <ChartTable
         caption={pt ? `${title}, com a margem de 90%` : `${title}, with the 90% margin`}
-        summaryLabel={pt ? 'Ver com as margens' : 'View with the margins'}
+        summaryLabel={pt ? 'Ver com margens' : 'View with margins'}
         columns={['', ...heads]}
         rows={[everyone, ...rows].map(r => [optionName(r.list, locale), ...r.parts.map(p => `${whole(p.share, locale)} (${whole(p.low, locale)}–${whole(p.high, locale)})`)])}
         align={['left', ...heads.map(() => 'right' as const)]}

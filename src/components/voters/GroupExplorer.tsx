@@ -49,11 +49,11 @@ export function GroupExplorer({ v, start, top, locale }: { v: VoterGroups; start
 
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-      <section id="grupo" aria-label={pt ? 'O grupo escolhido' : 'The chosen group'} className="min-w-0 border-t border-ink pt-1">
+      <section id="grupo" aria-label={pt ? 'Grupo selecionado' : 'Selected group'} className="min-w-0 border-t border-ink pt-1">
         <div className="flex flex-wrap items-center gap-x-2 text-lg text-ink sm:text-xl">
           <InlineSelect label={pt ? 'Sexo' : 'Sex'} value={group.sex} options={[ALL, ...v.sexes] as Sex[]} words={s => SEX_WORDS[s][locale]} onChange={sex => choose({ ...group, sex })} />
           <InlineSelect label={pt ? 'Idade' : 'Age'} value={group.band} options={[ALL, ...v.bands]} words={b => bandWords(b, locale)} onChange={band => choose({ ...group, band })} />
-          <InlineSelect label={pt ? 'Escolaridade' : 'Schooling'} value={group.edu} options={[ALL, ...v.levels] as Level[]} words={e => LEVEL_WORDS[e][locale]} onChange={edu => choose({ ...group, edu })} />
+          <InlineSelect label={pt ? 'Escolaridade' : 'Education'} value={group.edu} options={[ALL, ...v.levels] as Level[]} words={e => LEVEL_WORDS[e][locale]} onChange={edu => choose({ ...group, edu })} />
           <InlineSelect label={pt ? 'Onde' : 'Where'} value={place} options={v.places} words={p => placeWords(p, locale)} onChange={p => choose(group, p)} />
         </div>
         <p aria-live="polite" className="mt-3 max-w-2xl text-base text-ink">{finding}</p>
@@ -65,7 +65,7 @@ export function GroupExplorer({ v, start, top, locale }: { v: VoterGroups; start
       <section aria-labelledby={id} className="min-w-0">
         <ChannelHead id={id} title={title} />
         <table className="mt-4 w-full table-fixed border-separate border-spacing-0.5">
-          <caption className="sr-only">{pt ? `Quem ficou à frente em cada grupo, ${placeWords(place, 'pt')}` : `Who was ahead in each group, ${placeWords(place, 'en')}`}</caption>
+          <caption className="sr-only">{pt ? `Quem ficou à frente em cada grupo ${placeWords(place, 'pt')}` : `Who led in each group ${placeWords(place, 'en')}`}</caption>
           <colgroup><col className="w-12" />{v.sexes.flatMap(s => v.levels.map(e => <col key={s + e} />))}</colgroup>
           <thead className="text-xs text-graphite">
             <tr>
@@ -91,11 +91,11 @@ export function GroupExplorer({ v, start, top, locale }: { v: VoterGroups; start
         <p className="mt-3 text-base text-ink lg:hidden">
           <span className="font-semibold">{groupName(group, locale)}.</span> {finding}{' '}
           <a href="#grupo" className="font-semibold underline underline-offset-4" onClick={e => { e.preventDefault(); document.getElementById('grupo')?.scrollIntoView(); }}>
-            {pt ? 'Ver todos os votos' : 'See all the votes'}
+            {pt ? 'Ver todos os votos' : 'See all votes'}
           </a>
         </p>
         <p className="mt-2 text-sm text-graphite">
-          {pt ? 'Duas cores no mesmo quadrado: a diferença entre os dois partidos cabe na margem.' : 'Two colours in one square: the gap between the two parties is within the margin.'}
+          {pt ? 'Quando um quadrado tem duas cores, a diferença entre os dois partidos está dentro da margem.' : 'When a square has two colours, the gap between the two parties is within the margin.'}
         </p>
       </section>
     </div>
@@ -142,7 +142,7 @@ function Votes({ reading, place, top, everyone, locale }: { reading: GroupReadin
           <thead>
             <tr className="border-b border-ink align-bottom text-xs text-graphite">
               <th scope="col" className="pb-1 text-left font-normal"><span className="sr-only">{pt ? 'Partido' : 'Party'}</span></th>
-              <th scope="col" className="relative pb-1 font-normal"><span className="absolute bottom-1 right-0 whitespace-nowrap">{pt ? 'Em 100 votos' : 'In 100 votes'}</span></th>
+              <th scope="col" className="relative pb-1 font-normal"><span className="absolute bottom-1 right-0 whitespace-nowrap">{pt ? 'Em 100 votos' : 'Per 100 votes'}</span></th>
               <th scope="col" className="pb-1 pl-3 font-normal"><span className="sr-only">{pt ? 'Margem de 90%' : '90% margin'}</span><Ruler min={0} max={max} minor={10} major={20} labels={[20, 40, 60]} className="!min-w-0" /></th>
               <th scope="col" className="whitespace-nowrap pb-1 text-right font-normal"><NowGlyph /> {where}</th>
             </tr>
@@ -162,14 +162,14 @@ function Votes({ reading, place, top, everyone, locale }: { reading: GroupReadin
             <tr className="border-b border-grid">
               <th scope="row" colSpan={1} className="relative py-1 text-left font-normal text-graphite"><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Swatch list={REST} />{pt ? 'Outros' : 'Others'}</span></th>
               <td className="text-right tabular-nums text-ink">{n.get(REST)}</td>
-              <td className="pl-3 text-xs text-graphite">{pt ? 'com brancos e nulos' : 'with blank and spoilt'}</td>
+              <td className="pl-3 text-xs text-graphite">{pt ? 'inclui brancos e nulos' : 'including blank and spoilt'}</td>
               <td className="text-right tabular-nums text-graphite">{whole(reading.rest.place, locale)}</td>
             </tr>
           </tbody>
         </table>
         <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-graphite">
           <span className="inline-flex items-center gap-1.5"><BandGlyph />{pt ? 'margem de 90%' : '90% margin'}</span>
-          <span className="inline-flex items-center gap-1.5"><NowGlyph />{pt ? `resultado oficial, ${placeWords(place, 'pt')}` : `official result, ${placeWords(place, 'en')}`}</span>
+          <span className="inline-flex items-center gap-1.5"><NowGlyph />{pt ? `resultado oficial ${placeWords(place, 'pt')}` : `official result ${placeWords(place, 'en')}`}</span>
         </p>
       </div>
     </div>

@@ -415,7 +415,7 @@ export default async function ParliamentaryArchivePage({
               {voterGroups && (
                 <p>
                   <TextLink href="/eleicoes/quem-votou-em-quem" locale={locale}>
-                    {pt ? 'Como votou cada idade, sexo e nível de escolaridade' : 'How each age, sex and level of education voted'}<span aria-hidden="true">&nbsp;→</span>
+                    {pt ? 'Quem votou em quem por sexo, idade e escolaridade' : 'Who voted for whom by sex, age and education'}<span aria-hidden="true">&nbsp;→</span>
                   </TextLink>
                 </p>
               )}

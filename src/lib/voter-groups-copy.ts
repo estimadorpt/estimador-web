@@ -19,16 +19,16 @@ export const SEX_WORDS: Record<Sex, Words> = {
   men: { pt: 'Homens', en: 'Men' },
 };
 export const LEVEL_WORDS: Record<Level, Words> = {
-  all: { pt: 'com qualquer escolaridade', en: 'with any schooling' },
-  basic: { pt: 'com o 9.º ano ou menos', en: 'with 9th grade or less' },
-  secondary: { pt: 'com o secundário', en: 'with secondary school' },
+  all: { pt: 'com qualquer escolaridade', en: 'with any level of education' },
+  basic: { pt: 'com o 9.º ano ou menos', en: 'with up to 9 years of schooling' },
+  secondary: { pt: 'com o secundário', en: 'with secondary education' },
   tertiary: { pt: 'com curso superior', en: 'with a degree' },
 };
 /** The same over the grid's columns. */
 export const LEVEL_HEADS: Record<Level, Words> = {
   all: { pt: 'Todos', en: 'All' },
-  basic: { pt: 'Até ao 9.º ano', en: 'Up to 9th grade' },
-  secondary: { pt: '12.º ano', en: '12th grade' },
+  basic: { pt: 'Até ao 9.º ano', en: 'Up to 9th year' },
+  secondary: { pt: '12.º ano', en: '12th year' },
   tertiary: { pt: 'Curso superior', en: 'Degree' },
 };
 
@@ -84,9 +84,9 @@ const inList = (items: string[], and: string) => (items.length < 2 ? items.join(
 function runWords(from: string, to: string, first: string, locale: Locale): string {
   const [start] = ends(from);
   const [, end] = ends(to);
-  if (end == null) return locale === 'pt' ? `a partir dos ${start} anos` : `from ${start}`;
-  if (from === first && to !== first) return locale === 'pt' ? `até aos ${end} anos` : `up to ${end}`;
-  return locale === 'pt' ? `entre os ${start} e os ${end} anos` : `from ${start} to ${end}`;
+  if (end == null) return locale === 'pt' ? `a partir dos ${start} anos` : `among voters aged ${start} or over`;
+  if (from === first && to !== first) return locale === 'pt' ? `até aos ${end} anos` : `among voters aged up to ${end}`;
+  return locale === 'pt' ? `entre os ${start} e os ${end} anos` : `among voters aged ${start} to ${end}`;
 }
 
 interface Run { list: string; second: string; clear: boolean; from: string; to: string }
@@ -130,13 +130,13 @@ export function pageLede(v: VoterGroups, locale: Locale): string {
   const close = runs.filter(r => !r.clear).map(r => {
     const ages = runWords(r.from, r.to, '', locale);
     return pt
-      ? `${ages.charAt(0).toUpperCase()}${ages.slice(1)}, a diferença entre ${art(r.list)} e ${art(r.second)} cabe na margem.`
+      ? `${ages.charAt(0).toUpperCase()}${ages.slice(1)}, a diferença entre ${art(r.list)} e ${art(r.second)} está dentro da margem.`
       : `${ages.charAt(0).toUpperCase()}${ages.slice(1)}, the gap between ${partyName(r.list)} and ${partyName(r.second)} is within the margin.`;
   });
   const first = own.length === 0 ? [] : [pt
     ? `${Art(winner)}, que venceu as eleições de 2025, ficou à frente ${inList(own, 'e')}.`
-    : `${partyName(winner)}, which won the 2025 election, was ahead ${inList(own, 'and')}.`];
-  return [...first, ...close, pt ? 'Escolhe um grupo e vê como votou.' : 'Pick a group and see how it voted.'].join(' ');
+    : `${partyName(winner)}, which won the 2025 election, led ${inList(own, 'and')}.`];
+  return [...first, ...close, pt ? 'Escolhe um grupo para ver como votou.' : 'Pick a group to see how they voted.'].join(' ');
 }
 
 export const whole = (share: number, locale: Locale) => (100 * share < 0.5 ? '<1' : formatElectionNumber(100 * share, locale));
@@ -148,11 +148,11 @@ export function groupFinding(r: GroupReading, locale: Locale): string {
   if (locale === 'pt') {
     return r.clear
       ? `${Art(a.list)} ficou à frente com ${x} dos votos. ${Art(b.list)} teve ${y}.`
-      : `${Art(a.list)} teve ${x} dos votos e ${art(b.list)} ${y}. A diferença cabe na margem.`;
+      : `${Art(a.list)} teve ${x} dos votos e ${art(b.list)} ${y}. A diferença está dentro da margem.`;
   }
   return r.clear
-    ? `${partyName(a.list)} was ahead with ${x} of the votes. ${partyName(b.list)} had ${y}.`
-    : `${partyName(a.list)} had ${x} of the votes and ${partyName(b.list)} ${y}. The gap is within the margin.`;
+    ? `${partyName(a.list)} led with ${x} of the vote. ${partyName(b.list)} took ${y}.`
+    : `${partyName(a.list)} took ${x} of the vote and ${partyName(b.list)} ${y}. The gap is within the margin.`;
 }
 
 /** Who stayed at home, beside the whole place. */
@@ -160,18 +160,18 @@ export function awayWords(r: GroupReading, place: string, locale: Locale): strin
   const { share, low, high, place: all } = r.away;
   const [n, lo, hi, there] = [share, low, high, all].map(x => whole(x, locale));
   const same = hi === lo;
-  const where = place === COUNTRY ? (locale === 'pt' ? 'No país' : 'In the country') : (locale === 'pt' ? 'No conjunto do círculo' : 'In the whole district');
-  if (locale === 'pt') return same ? `Em cada 100 residentes, ${n} não votaram.` : `Em cada 100 destas pessoas, ${n} não votaram (${lo} a ${hi}). ${where} foram ${there}.`;
-  return same ? `Of every 100 residents, ${n} did not vote.` : `Of every 100 of these people, ${n} did not vote (${lo} to ${hi}). ${where} it was ${there}.`;
+  const where = place === COUNTRY ? (locale === 'pt' ? 'No país' : 'Across the country') : (locale === 'pt' ? 'No círculo' : 'Across the district');
+  if (locale === 'pt') return same ? `Em cada 100 residentes, ${n} não votaram.` : `Neste grupo, ${n} em cada 100 pessoas não votaram (${lo} a ${hi}). ${where} foram ${there}.`;
+  return same ? `Of every 100 residents, ${n} did not vote.` : `In this group, ${n} in 100 did not vote (${lo} to ${hi}). ${where}, the figure was ${there}.`;
 }
 
 /** Levels of education in a row, as the end of "todos os grupos entre os 25 e os 44 anos …"; nothing for all of them. */
 const LEVEL_RUN: Record<string, Words> = {
-  basic: { pt: ' com o 9.º ano ou menos', en: ' with 9th grade or less' },
-  secondary: { pt: ' com o secundário', en: ' with secondary school' },
+  basic: { pt: ' com o 9.º ano ou menos', en: ' with up to 9 years of schooling' },
+  secondary: { pt: ' com o secundário', en: ' with secondary education' },
   tertiary: { pt: ' com curso superior', en: ' with a degree' },
   'basic secondary': { pt: ' sem curso superior', en: ' without a degree' },
-  'secondary tertiary': { pt: ' com o secundário ou mais', en: ' with secondary school or more' },
+  'secondary tertiary': { pt: ' com o secundário ou mais', en: ' with at least secondary education' },
 };
 
 /**
@@ -198,7 +198,7 @@ export function gridTitle(v: VoterGroups, place: string, locale: Locale): string
   }));
   const where = place === COUNTRY ? '' : placeWords(place, locale);
   if (!best.list) {
-    return pt ? `Quem ficou à frente em cada grupo${where && ` ${where}`}` : `Who was ahead in each group${where && ` ${where}`}`;
+    return pt ? `Quem ficou à frente em cada grupo${where && ` ${where}`}` : `Who led in each group${where && ` ${where}`}`;
   }
   const levels = LEVEL_RUN[v.levels.slice(best.levels[0], best.levels[1] + 1).join(' ')]?.[locale] ?? '';
   const [from, to] = best.ages.map(i => v.bands[i]);
@@ -208,7 +208,7 @@ export function gridTitle(v: VoterGroups, place: string, locale: Locale): string
       : end == null ? ` aged ${start} or over` : ` aged ${start} to ${end}`;
   const said = pt
     ? `${where ? art(best.list) : Art(best.list)} ficou à frente em todos os grupos${ages}${levels}`
-    : `${partyName(best.list)} was ahead in every group${ages}${levels}`;
+    : `${partyName(best.list)} led in every group${ages}${levels}`;
   return where ? `${where.charAt(0).toUpperCase()}${where.slice(1)}, ${said}` : said;
 }
 
