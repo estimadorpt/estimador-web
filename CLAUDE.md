@@ -944,13 +944,15 @@ test pins a value.
   balance between parties, the same moves in earlier pairs of elections, and the balances in the reader's município
   (`PlaceTransfers`, a second file fetched near the block; it starts at the parish the homepage remembers). The body is
   `WhoSwitched`, the figures `src/lib/vote-transfers.ts`, every word `src/lib/vote-transfers-copy.ts` (headings are rules: the
-  party that keeps the fewest, a loss only when its margin stays clear of zero, "ganhava e agora perde" only when every earlier pair
+  party that keeps the fewest, a loss only when its margin stays clear of zero and never "the largest" (the margins overlap), "ganhava e agora perde" only when every earlier pair
   went the other way). The files, `vote_transfers.json` and `vote_transfers_places.json` beside `nowcast.json`, are written by the
   Mac job (estimador-elections `docs/vote_transfers.md`) **only once the owner allows it: they come from unpublished ERC
   breakdowns. Never commit them by hand, nor a figure from them in a test, a comment or a pull request.** Without the first file
   (`loadVoteTransfers()` is null) the page says it is not published, is noindex, and is out of the tab row, the Resumo link and the
   sitemap; without the second the município block is left out. A bad file stops the release: the loader and `validate-data` share one set of rules, `src/lib/vote-transfers-rules.mjs`.
-  Grey `#c4c4c4` is other lists with blank and null votes, `#8a8a8a` not voting; both always have their name beside them.
+  Grey `#c4c4c4` is other lists with blank and null votes, `#8a8a8a` not voting; both always have their name beside them. A group with fewer than 100 people interviewed in all the
+  polls together has no row in the file (`people`), and the page names those groups. The numbers in "Como testámos" come from
+  estimador-elections `docs/vote_transfers.md` (review of 24 December 2026): change them only with new tests.
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 

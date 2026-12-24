@@ -27,7 +27,7 @@ export interface VoteFlow { from: string; to: string; votes: Range3 }
 export interface PastPair { from: number; to: number; again: Record<string, TransferRow>; net: VoteFlow[] }
 
 export interface VoteTransfers {
-  schema: 1;
+  schema: 2;
   kind: 'vote-transfers';
   run: {
     nowcast: string;
@@ -36,13 +36,15 @@ export interface VoteTransfers {
     /** The election the voters are counted from. */
     previous: string;
     draws: number;
-    /** Per pollster, the share of switchers who name today's party as last time's. */
-    forget: Record<string, number>;
+    /** The share of today's voters taken not to have voted last time: an assumption, no poll fixes it. */
+    new_voters: number;
   };
   /** Today's parties, largest first. */
   parties: string[];
-  surveys: Array<{ house: string; fieldwork_end: string }>;
-  /** Of 100 people in each earlier group who would vote today: whom they choose. */
+  surveys: Array<{ house: string; fieldwork_start: string; fieldwork_end: string }>;
+  /** People the polls interviewed in each earlier group; one with fewer than 100 is left out of the file. */
+  people: Record<string, number>;
+  /** Of 100 people in each of those groups who would vote today: whom they choose. */
   to: Record<string, TransferRow>;
   /** Of 100 people who would choose each party today: what they did last time. */
   from: Record<string, TransferRow>;
@@ -105,6 +107,15 @@ export function pastNet(pair: PastPair, from: string, to: string): Range3 | null
   if (same) return same.votes;
   const other = pair.net.find(n => n.from === to && n.to === from);
   return other ? [-other.votes[0], -other.votes[2], -other.votes[1]] : null;
+}
+
+/** The earlier groups too small in the polls to say where their voters went. */
+export const unaskedGroups = (file: VoteTransfers) => [...file.parties, OTHERS, ABSTAINED].filter(g => !file.to[g]);
+
+/** The largest balance and the others that the same party loses, each with a margin clear of zero. */
+export function clearLosses(file: VoteTransfers): NetFlow[] {
+  const net = partyNet(file);
+  return net.filter(n => n.from === net[0].from && n.points[1] > 0);
 }
 
 /** The three largest parties today, the one that keeps the fewest of its voters first: the order the page draws them in. */

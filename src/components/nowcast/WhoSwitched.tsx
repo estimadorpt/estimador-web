@@ -3,8 +3,8 @@ import { loadPopulationPlaces } from '@/lib/utils/population-data-loader';
 import { formatElectionLongDate, formatElectionNumber } from '@/lib/election-display';
 import { withMinus } from '@/lib/typography';
 import { NOWCAST_DIR } from '@/lib/legislative-nowcast';
-import { ABSTAINED, counts, drawnParties, historyRows, OTHERS, partyNet, PLACES_FILE, TRANSFERS_FILE, type TransferRow, type VoteTransfers } from '@/lib/vote-transfers';
-import { flowLabel, groupName, historyTitle, netTitle, transfersCopy } from '@/lib/vote-transfers-copy';
+import { ABSTAINED, counts, drawnParties, historyRows, OTHERS, partyNet, PLACES_FILE, TRANSFERS_FILE, unaskedGroups, type TransferRow, type VoteTransfers } from '@/lib/vote-transfers';
+import { flowLabel, groupInList, groupName, historyTitle, netTitle, transfersCopy } from '@/lib/vote-transfers-copy';
 import { ChartTable } from '@/components/viz/ChartTable';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { TextLink } from '@/components/brand/TextLink';
@@ -48,12 +48,19 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
   const codes = groups.flatMap(g => g.places.map(([code]) => code));
   const place = codes.includes(DEFAULT_PLACE) ? DEFAULT_PLACE : codes[0];
   const places = groups.length > 0 ? await loadTransferPlaces() : null;
-  const surveys = [...file.surveys].sort((a, b) => a.fieldwork_end.localeCompare(b.fieldwork_end));
-  const houses = [...new Set(surveys.map(s => s.house))].sort((a, b) => a.localeCompare(b, 'pt'));
+  const polls = {
+    n: file.surveys.length,
+    houses: [...new Set(file.surveys.map(s => s.house))].sort((a, b) => a.localeCompare(b, 'pt')),
+    from: long(file.surveys.map(s => s.fieldwork_start).sort()[0]),
+    to: long(file.surveys.map(s => s.fieldwork_end).sort().at(-1)!),
+  };
+  // The fourth drawing: the next party whose voters the polls reached in enough numbers.
+  const fourth = file.parties.slice(3).find(p => file.to[p]);
 
   // The twins: every group and every party, with the range beside each figure.
   const now = [...file.parties, OTHERS];
   const before = [...now, ABSTAINED];
+  const asked = before.filter(g => file.to[g]);
   const twin = (rows: Record<string, TransferRow>, of: readonly string[], columns: readonly string[]) => of.map(g => {
     const parts = counts(rows[g], g);
     return [groupName(g, loc), ...columns.map(c => `${countText(parts[c])} (${rangeText(parts[c].range, locale)})`)];
@@ -70,9 +77,9 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
           to={(
             <>
               <div className="grid gap-x-14 gap-y-10 lg:grid-cols-2">
-                {[...drawn, ABSTAINED].map(g => <HundredVoters key={g} id={`de-${g}`} title={copy.groupTo(g, year)} row={file.to[g]} own={g} columnHead={copy.today} locale={loc} />)}
+                {[...drawn, ...(fourth ? [fourth] : [])].map(g => <HundredVoters key={g} id={`de-${g}`} title={copy.groupTo(g, year)} row={file.to[g]} own={g} columnHead={copy.today} locale={loc} />)}
               </div>
-              <ChartTable caption={copy.twinTo(year)} columns={[copy.inYear(year), ...now.map(c => groupName(c, loc))]} align={right(now.length)} rows={twin(file.to, before, now)} summaryLabel={copy.twinLabel} className="max-w-5xl" />
+              <ChartTable caption={copy.twinTo(year)} columns={[copy.inYear(year), ...now.map(c => groupName(c, loc))]} align={right(now.length)} rows={twin(file.to, asked, now)} summaryLabel={copy.twinLabel} className="max-w-5xl" />
             </>
           )}
           from={(
@@ -85,7 +92,7 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
           )}
         />
         <p className="mt-3 max-w-3xl text-xs leading-[19px] text-graphite">
-          {copy.source(surveys.length, houses, long(surveys[0].fieldwork_end), long(surveys.at(-1)!.fieldwork_end))}
+          {copy.source(polls.n, polls.houses, polls.from, polls.to)}
           <span className="mt-1 flex flex-wrap gap-x-5">
             <a href="#como-estimamos" className="text-ink underline underline-offset-2">{copy.howLink}</a>
             <a href={`/data/${NOWCAST_DIR}/${TRANSFERS_FILE}`} className="text-ink underline underline-offset-2">{copy.download}</a>
@@ -183,7 +190,7 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
             {copy.tests.map(p => <p key={p} className="mb-2 text-base leading-[25px] text-ink">{p}</p>)}
           </Disclosure>
           <Disclosure summary={copy.limitsSummary}>
-            {copy.limits.map(p => <p key={p} className="mb-2 text-base leading-[25px] text-ink">{p}</p>)}
+            {copy.limits(year, polls, unaskedGroups(file).map(g => groupInList(g, loc)), Math.round(100 * file.run.new_voters)).map(p => <p key={p} className="mb-2 text-base leading-[25px] text-ink">{p}</p>)}
           </Disclosure>
           <p className="mt-2"><TextLink href="/eleicoes/proximas-legislativas/metodologia" locale={locale}>{copy.methodLink}</TextLink></p>
         </section>

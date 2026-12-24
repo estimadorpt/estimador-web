@@ -3,7 +3,7 @@
  * carry a figure are rules with a fallback, so they still read right when the estimate moves.
  */
 import { aArt, art, Art, deArt, partyName, type NowcastLocale } from '@/lib/nowcast-copy';
-import { ABSTAINED, drawnParties, hundred, OTHERS, partyNet, pastNet, type VoteFlow, type VoteTransfers } from '@/lib/vote-transfers';
+import { ABSTAINED, clearLosses, drawnParties, hundred, OTHERS, partyNet, pastNet, type VoteFlow, type VoteTransfers } from '@/lib/vote-transfers';
 
 /** "no PS", "na AD". */
 export const inArt = (p: string) => `n${art(p)}`;
@@ -15,6 +15,13 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export function groupName(group: string, locale: NowcastLocale): string {
   if (group === OTHERS) return locale === 'pt' ? 'Outros, brancos e nulos' : 'Others, blank and spoilt';
   if (group === ABSTAINED) return locale === 'pt' ? 'Não votaram' : 'Did not vote';
+  return partyName(group);
+}
+
+/** The group's name inside a sentence's list. */
+export function groupInList(group: string, locale: NowcastLocale): string {
+  if (group === OTHERS) return locale === 'pt' ? 'outros partidos' : 'other parties';
+  if (group === ABSTAINED) return locale === 'pt' ? 'quem não votou' : 'people who did not vote';
   return partyName(group);
 }
 
@@ -34,26 +41,24 @@ export function transfersTitle(file: VoteTransfers, locale: NowcastLocale): stri
     : `Out of 100 ${partyName(party)} voters in ${year}, ${stay} would vote for ${partyName(party)} again and ${next.n} would switch to ${partyName(next.party)}`;
 }
 
-/** The standfirst: what the other large parties keep, then the choice of those who did not vote last time. */
+/** The standfirst: what the other two large parties keep. */
 export function transfersLede(file: VoteTransfers, locale: NowcastLocale): string {
-  const year = file.run.previous.slice(0, 4);
   const pt = locale === 'pt';
   const [a, b] = drawnParties(file).slice(1).map(party => ({ party, stay: hundred(file.to[party], party)[0].n }));
-  const [x, y] = hundred(file.to[ABSTAINED]).filter(p => p.party !== OTHERS);
   return pt
-    ? `${Art(a.party)} mantém ${a.stay} em cada 100 dos seus eleitores e ${art(b.party)} mantém ${b.stay}. Entre quem não votou em ${year} mas votaria hoje, ${x.n} em cada 100 escolheriam ${art(x.party)} e ${y.n}, ${art(y.party)}.`
-    : `${partyName(a.party)} keeps ${a.stay} in 100 of its voters and ${partyName(b.party)} keeps ${b.stay}. Among those who did not vote in ${year} but would vote today, ${x.n} in 100 would choose ${partyName(x.party)} and ${y.n} would choose ${partyName(y.party)}.`;
+    ? `${Art(a.party)} mantém ${a.stay} em cada 100 dos seus eleitores e ${art(b.party)} mantém ${b.stay}.`
+    : `${partyName(a.party)} keeps ${a.stay} in 100 of its voters and ${partyName(b.party)} keeps ${b.stay}.`;
 }
 
-/** The heading over the balances: the largest one, when its margin does not reach zero. */
+/** The heading over the balances: the party that loses most and those it loses to, each beyond its margin. Which of them gains most is not said: the margins overlap. */
 export function netTitle(file: VoteTransfers, locale: NowcastLocale): string {
   const year = file.run.previous.slice(0, 4);
-  const top = partyNet(file, 1)[0];
   const pt = locale === 'pt';
-  if (!top || top.points[1] <= 0) return pt ? `As trocas entre partidos desde ${year}` : `Net exchanges between parties since ${year}`;
+  const losses = clearLosses(file);
+  if (losses.length === 0) return pt ? `As trocas entre partidos desde ${year}` : `Net exchanges between parties since ${year}`;
   return pt
-    ? `A maior perda de votos é ${deArt(top.from)} ${toParty(top.to, 'pt')}`
-    : `The largest net loss is from ${partyName(top.from)} to ${partyName(top.to)}`;
+    ? `${Art(losses[0].from)} perde votos ${andList(losses.map(n => toParty(n.to, 'pt')), 'e')}`
+    : `${partyName(losses[0].from)} is losing votes to ${andList(losses.map(n => partyName(n.to)), 'and')}`;
 }
 
 /** The heading over the past pairs: whether today's largest balance is new, or goes on. */
@@ -85,15 +90,15 @@ export function flowLabel(from: string, to: string, locale: NowcastLocale): stri
   return `${from === ABSTAINED ? 'Abstention' : partyName(from)} to ${to === ABSTAINED ? 'abstention' : partyName(to)}`;
 }
 
-/** What the largest exchange in a município was, or that none stands out. */
+/** One exchange in a município that is larger than its margin, or that none is. Not "the largest": the margins overlap. */
 export function placeSentence(flows: readonly VoteFlow[], locale: NowcastLocale, count: (n: number) => string): string {
   const pt = locale === 'pt';
   const top = [...flows].filter(f => f.votes[1] > 0).sort((a, b) => b.votes[0] - a.votes[0])[0];
   if (!top) return pt ? 'Nenhuma troca ultrapassa a margem neste concelho.' : 'No exchange is larger than its margin in this municipality.';
   const n = count(top.votes[0]);
-  return pt
-    ? `A maior troca foi ${flowLabel(top.from, top.to, 'pt').replace(/^D/, 'd')}, com um saldo de cerca de ${n} votos.`
-    : `The largest exchange was ${flowLabel(top.from, top.to, 'en')}, a balance of about ${n} votes.`;
+  if (top.from === ABSTAINED) return pt ? `${Art(top.to)} ganhou cerca de ${n} votos à abstenção.` : `${partyName(top.to)} gained about ${n} votes from abstention.`;
+  if (top.to === ABSTAINED) return pt ? `${Art(top.from)} perdeu cerca de ${n} votos para a abstenção.` : `${partyName(top.from)} lost about ${n} votes to abstention.`;
+  return pt ? `${Art(top.from)} perdeu cerca de ${n} votos ${toParty(top.to, 'pt')}.` : `${partyName(top.from)} lost about ${n} votes to ${partyName(top.to)}.`;
 }
 
 const andList = (items: readonly string[], and: string) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1)}` : items.join(''));
@@ -128,7 +133,7 @@ const PT = {
   historyCaption: 'Eleitores que ficaram e que mudaram entre os três maiores partidos, em cada 100, de uma eleição para a seguinte.',
   period: (a: number, b: number | null) => (b ? `${a} a ${b}` : `${a} a hoje`),
   placeTitle: (_a: number, b: number) => `As trocas no teu concelho em ${b}`,
-  placeNote: (a: number, b: number, n: number) => `Saldo entre ${a} e ${b}, em votos, nos ${n} concelhos do continente.`,
+  placeNote: (a: number, b: number, n: number) => `Saldo entre ${a} e ${b}, em votos, nos ${n} concelhos do continente. Nestes saldos, a abstenção inclui pessoas que morreram ou fizeram 18 anos entre as duas eleições.`,
   placeCaption: (a: number, b: number) => `Saldo das trocas entre os três maiores partidos e a abstenção no concelho, de ${a} para ${b}, em votos.`,
   votesHead: 'Votos',
   howTitle: 'Como estimamos',
@@ -143,16 +148,20 @@ const PT = {
   withoutCorrection: 'Sem correção',
   testsSummary: 'Como testámos',
   tests: [
+    'Inventámos 81 eleições em que sabemos a resposta certa, com sondagens do mesmo tamanho que as de hoje. As margens incluíram a resposta certa cerca de 9 em cada 10 vezes.',
     'Como o voto é secreto, em Portugal ninguém pode verificar quem mudou. Na Nova Zelândia, cada eleitor marca um partido e um deputado local no mesmo boletim. Os resultados oficiais mostram as combinações.',
-    'Aplicámos o método a sete eleições na Nova Zelândia, de 2002 a 2020, com sondagens simuladas de 1 350 pessoas. Em cada 100 votos, 3 a 4 acabaram no sítio errado. Supor que ninguém divide o voto erra em 20 a 27.',
-    'Nas eleições passadas, usamos também resultados por freguesia. Repetimos o teste com sondagens a esconder até 45% das mudanças. Com resultados por mesa de voto, os votos no sítio errado caíram de 4 para 3 em cada 100, em média.',
+    'Aplicámos o método a sete eleições na Nova Zelândia, de 2002 a 2020, com oito sondagens simuladas de 1 000 pessoas em cada uma. Em cada 100 votos, 1 a 6 acabaram no sítio errado. Supor que ninguém divide o voto erra em 20 a 27.',
+    'Nas eleições passadas, usamos também resultados por freguesia. Na Nova Zelândia, repetimos o teste com resultados de cada mesa de voto e com sondagens a esconder até 45% das mudanças. Em média, 2 em cada 100 votos acabaram no sítio errado, contra 3 só com sondagens. Em cada círculo eleitoral, o saldo entre os partidos ficou dentro da margem 9 em cada 10 vezes.',
   ],
   limitsSummary: 'O que não sabemos',
-  limits: [
-    'Só algumas empresas de sondagens publicam o voto por voto anterior. Cada grupo tem poucas pessoas. Por isso, as margens são largas, sobretudo nos partidos pequenos.',
+  limits: (year: string, polls: { n: number; houses: string[]; from: string; to: string }, small: string[], newVoters: number) => [
+    `Só algumas empresas de sondagens publicam o voto de hoje por voto anterior. Usamos ${polls.n} sondagens de ${polls.houses.length} empresas. As margens são largas, sobretudo nos partidos pequenos.`,
+    ...(small.length > 0 ? [`Juntas, as sondagens entrevistaram menos de 100 pessoas em cada um destes grupos: ${andList(small, 'e')}. Por isso, não mostramos para onde foram as pessoas desses grupos.`] : []),
+    'Os indecisos ficam de fora. Se os indecisos de um partido acabarem por votar nele outra vez, ou por ficar em casa, as perdas desse partido são menores do que mostramos.',
     'Em Portugal, nenhum estudo público mede quantas pessoas que mudaram de partido dizem que já tinham votado no partido de agora. Usamos o que se mediu na Alemanha e nos Países Baixos.',
-    'Quem não votou inclui pessoas que ainda não tinham 18 anos.',
+    `Quem não votou em ${year} inclui pessoas que ainda não tinham 18 anos. Nenhuma sondagem mede bem quantos dos eleitores de hoje não votaram nessas eleições. Assumimos ${newVoters} em cada 100, um valor intermédio entre as duas últimas eleições.`,
     'A estimativa de hoje depende apenas das sondagens, porque as freguesias só têm resultados em dias de eleição.',
+    `Juntamos sondagens de ${polls.from} a ${polls.to}. Se os eleitores começarem a mudar de voto mais depressa, a estimativa leva tempo a mostrá-lo.`,
   ],
   methodLink: 'Ver como fazemos a estimativa',
   resumoLink: (year: string) => `Ver quem mudou de voto desde ${year}`,
@@ -188,7 +197,7 @@ const EN: typeof PT = {
   historyCaption: 'Voters who stayed and who switched between the three largest parties, out of 100, from one election to the next.',
   period: (a, b) => (b ? `${a} to ${b}` : `${a} to today`),
   placeTitle: (_a, b) => `Exchanges in your municipality in ${b}`,
-  placeNote: (a, b, n) => `Balance between ${a} and ${b}, in votes, for the ${n} mainland municipalities.`,
+  placeNote: (a, b, n) => `Balance between ${a} and ${b}, in votes, for the ${n} mainland municipalities. In these balances, abstention includes people who died or turned 18 between the two elections.`,
   placeCaption: (a, b) => `Balance of exchanges between the three largest parties and abstention in the municipality, from ${a} to ${b}, in votes.`,
   votesHead: 'Votes',
   howTitle: 'How we estimate it',
@@ -203,16 +212,20 @@ const EN: typeof PT = {
   withoutCorrection: 'No correction',
   testsSummary: 'How we tested it',
   tests: [
+    'We invented 81 elections where the right answer is known, with polls of the same size as today’s. The margins held the right answer about 9 times in 10.',
     'The vote is secret, so in Portugal nobody can check who switched. In New Zealand, each voter marks a party and a local MP on the same ballot paper. The official results show the combinations.',
-    'We ran the method on seven New Zealand elections, from 2002 to 2020, with simulated polls of 1,350 people. Out of 100 votes, 3 to 4 ended up in the wrong place. Assuming nobody splits the vote gets 20 to 27 wrong.',
-    'For past elections, we also use parish results. We ran the same test with polls whose answers hid up to 45% of the switching. Adding results from every polling place cut votes in the wrong place from 4 to 3 in 100, on average.',
+    'We ran the method on seven New Zealand elections, from 2002 to 2020, with eight simulated polls of 1,000 people in each. Out of 100 votes, 1 to 6 ended up in the wrong place. Assuming nobody splits the vote gets 20 to 27 wrong.',
+    'For past elections, we also use results by parish. In New Zealand, we repeated the test with results from every polling place and with polls that hide up to 45% of the switching. On average, 2 of every 100 votes ended up in the wrong place, against 3 with polls alone. In each electorate, the balance between the parties stayed inside the margin 9 times in 10.',
   ],
   limitsSummary: 'What we do not know',
-  limits: [
-    'Only some pollsters publish the vote by previous vote. Each group has few people. That makes margins wide, above all for small parties.',
+  limits: (year, polls, small, newVoters) => [
+    `Only some polling firms publish today’s vote by the previous vote. We use ${polls.n} polls from ${polls.houses.length} firms. Margins are wide, above all for small parties.`,
+    ...(small.length > 0 ? [`Together, the polls interviewed fewer than 100 people in each of these groups: ${andList(small, 'and')}. So we do not show where the people in those groups went.`] : []),
+    'Undecided people are left out. If a party’s undecided voters end up voting for it again, or staying at home, its losses are smaller than shown.',
     'No public study in Portugal measures how many people who switched party say they had voted for their present party all along. We use what was measured in Germany and the Netherlands.',
-    'People who did not vote include those who were not yet 18.',
+    `People who did not vote in ${year} include those who were not yet 18. No poll gives a good measure of how many of today’s voters did not vote then. We assume ${newVoters} in every 100, a middle value between the last two elections.`,
     'Today’s estimate rests on polls alone, because parishes only have results on election days.',
+    `We combine polls from ${polls.from} to ${polls.to}. If voters start to switch faster, the estimate takes time to show it.`,
   ],
   methodLink: 'See how the estimate works',
   resumoLink: year => `See who has switched since ${year}`,
