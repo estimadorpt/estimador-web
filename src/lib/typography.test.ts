@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MINUS, formatSignedNumber, ordinal, withMinus } from './typography';
+import { MINUS, aPercent, formatSignedNumber, ordinal, withMinus } from './typography';
 
 describe('withMinus', () => {
   it('turns a hyphen before a digit into U+2212', () => {
@@ -49,6 +49,14 @@ describe('ordinal', () => {
   it('writes English suffixes, teens included', () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101].map(n => ordinal(n, 'en'))).toEqual([
       '1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st',
+    ]);
+  });
+});
+
+describe('aPercent', () => {
+  it('takes the article from how the number is read out', () => {
+    expect([1, 8, 10, 11, 12, 18, 46, 78, 80, 85, 89, 90].map(aPercent)).toEqual([
+      'a 1%', 'an 8%', 'a 10%', 'an 11%', 'a 12%', 'an 18%', 'a 46%', 'a 78%', 'an 80%', 'an 85%', 'an 89%', 'a 90%',
     ]);
   });
 });

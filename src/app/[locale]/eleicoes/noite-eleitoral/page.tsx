@@ -5,6 +5,7 @@ import { setRequestLocale } from '@/i18n/request-locale';
 import { loadElectionNight } from '@/lib/utils/data-loader';
 import { countedText, nightClock, nightFinding, nightProblems, nightTitle, nightUrl, NIGHTS, type NightRecord } from '@/lib/election-night';
 import { formatElectionLongDate, formatElectionNumber } from '@/lib/election-display';
+import { aPercent } from '@/lib/typography';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -142,7 +143,7 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
                 <p className="mt-3 text-base text-ink">
                   {pt
                     ? `Em ${record.worstCall.night}, com a AD e o PS quase empatados, a projeção chegou a dar ${n(record.worstCall.chance * 100)}% de hipóteses de vitória ao partido que acabou em 2.º.`
-                    : `In ${record.worstCall.night}, with AD and PS nearly level, the projection at one point gave a ${n(record.worstCall.chance * 100)}% chance of winning to the party that finished second.`}
+                    : `In ${record.worstCall.night}, with AD and PS nearly level, the projection at one point gave ${aPercent(Math.round(record.worstCall.chance * 100))} chance of winning to the party that finished second.`}
                 </p>
               </section>
             )}

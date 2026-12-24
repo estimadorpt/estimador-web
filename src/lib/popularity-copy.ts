@@ -88,8 +88,8 @@ export function presidentsTitle(p: Popularity, locale: Locale): string {
     if (how === 'same') return `${a} tem uma avaliação semelhante à de ${b} no fim do mandato`;
     return `${a} é mais ${how === 'above' ? 'bem' : 'mal'} avaliado do que ${b} no fim do mandato`;
   }
-  if (how === 'same') return `${a} has a similar rating to ${b} at the end of the previous term`;
-  return `${a} is rated ${how === 'above' ? 'better' : 'worse'} than ${b} was at the end of the previous term`;
+  if (how === 'same') return `${a} has a similar rating to ${b}’s on leaving office`;
+  return `${a} is rated ${how === 'above' ? 'better' : 'worse'} than ${b} was on leaving office`;
 }
 
 /** The pollsters' names as they sign their polls. */

@@ -3,6 +3,7 @@
  * Each is a rule with a fallback that still reads right when the polls move; none pins a
  * value. Portuguese reads like a newspaper (PT-PT), English like en-GB.
  */
+import { aPercent } from '@/lib/typography';
 
 export type NowcastLocale = 'pt' | 'en';
 
@@ -278,8 +279,7 @@ export function firstTitle(first: Record<string, number>, locale: NowcastLocale)
   const aPctEn = (p: number) => {
     if (p > 0.99) return 'over a 99%';
     if (p < 0.01) return 'under a 1%';
-    const n = Math.round(p * 100);
-    return `${n === 8 || n === 11 || n === 18 || (n >= 80 && n <= 89) ? 'an' : 'a'} ${n}%`;
+    return aPercent(Math.round(p * 100));
   };
   if (!two || one[1] > 0.99 || two[1] < 0.01) {
     return locale === 'pt'

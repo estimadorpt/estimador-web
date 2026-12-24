@@ -371,6 +371,35 @@ export function liveProblems(night: LiveNight): string[] {
   return problems;
 }
 
+/** What the page holds of the night under way, between one answer of its server and the next. */
+export interface LiveState {
+  /** The last good file. */
+  night: LiveNight | null;
+  /** The last request brought nothing the page can show. */
+  lost: boolean;
+  /** The answer already read, so that the same one is not read again. */
+  text: string;
+}
+export const NO_NIGHT: LiveState = { night: null, lost: false, text: '' };
+
+/** What the page holds after an answer; throws, with the reason, when the answer is not a night it can show. */
+export function afterAnswer(state: LiveState, answer: string, now: number): LiveState {
+  const found = state.lost ? { ...state, lost: false } : state;
+  if (answer === state.text) return found;
+  const file = JSON.parse(answer) as LiveNight;
+  const problems = liveProblems(file);
+  if (problems.length > 0) throw new Error(problems.join('; '));
+  const night = keepSilence(file, now);
+  // A file emptied by the silence is read again at the next turn, when it may be time.
+  const text = night === file ? answer : state.text;
+  // A copy older than the one on the page comes from a cache on the way: the night does not go back.
+  const older = state.night !== null && Date.parse(night.updated) < Date.parse(state.night.updated);
+  return { night: older ? state.night : night, lost: false, text };
+}
+
+/** What the page holds after a request that failed, or whose answer it cannot show: the last good file, and that it may be late. */
+export const afterFailure = (state: LiveState): LiveState => (state.lost ? state : { ...state, lost: true });
+
 function momentProblems(replay: NightReplay): string[] {
   const problems: string[] = [];
   let last = -1;

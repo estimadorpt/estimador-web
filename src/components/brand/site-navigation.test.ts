@@ -69,6 +69,15 @@ describe('site navigation', () => {
     expect(elections?.dropdown?.[0]).toEqual({ href: '/eleicoes/proximas-legislativas', label: pt.elections.navNowcast });
   });
 
+  it('links the voters and the ratings while their files are there', () => {
+    // Without its file each page says it is not published and nothing should link to it (CLAUDE.md).
+    const hrefs = nav('pt').find(item => item.id === 'elections')!.dropdown!.map(link => link.href);
+    const data = (name: string) => path.join(process.cwd(), 'public/data/elections', name);
+    expect(hrefs.includes('/eleicoes/popularidade')).toBe(fs.existsSync(data('popularity.json')));
+    const groups = JSON.parse(fs.readFileSync(data('parliamentary-2025/simulator-groups.json'), 'utf8')) as { precision?: unknown };
+    expect(hrefs.includes('/eleicoes/quem-votou-em-quem')).toBe(Boolean(groups.precision));
+  });
+
   it('lights the section a page belongs to, Liga 2 included', () => {
     const items = nav('pt');
     expect(active(items, '/desporto/liga2/')).toEqual(['sport']);
