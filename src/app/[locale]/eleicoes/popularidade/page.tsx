@@ -35,10 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: PATH,
-    title: pt ? 'Popularidade dos governos e dos líderes desde 2009' : 'How Portugal has rated its leaders since 2009',
+    title: pt ? 'Popularidade dos governos e dos líderes desde 2009' : 'Ratings of Portuguese governments and leaders since 2009',
     description: pt
-      ? 'Como os portugueses avaliam o governo, o Presidente e os líderes dos partidos, juntando todas as sondagens desde 2009.'
-      : 'How the Portuguese rate the government, the President and the party leaders, from every poll since 2009.',
+      ? 'Avaliação do governo, do Presidente e dos líderes partidários a partir de todas as sondagens desde 2009.'
+      : 'Ratings of Portugal’s government, President and party leaders from every poll since 2009.',
     index: (await loadPopularity()) !== null,
   });
 }
@@ -63,7 +63,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
       <div className="min-h-screen bg-paper">
         <Header />
         <main id="main-content" tabIndex={-1}>
-          <PageHero {...hero} title={pt ? 'A popularidade dos líderes ainda não está publicada' : 'The leaders’ ratings are not published yet'} />
+          <PageHero {...hero} title={pt ? 'Os dados de popularidade ainda não foram publicados' : 'Popularity ratings have not been published yet'} />
           <div className="mx-auto flex max-w-7xl flex-wrap items-start gap-6 px-4 py-10">
             <EmptyStateMark />
             <TextLink href="/eleicoes/proximas-legislativas" locale={locale}>{pt ? 'Próximas legislativas' : 'Next election'}</TextLink>
@@ -92,9 +92,9 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
   const yearAgo = `${Number(asked.slice(0, 4)) - 1}${asked.slice(4)}`;
   const range = (r: RatingRow) => (pt ? `${whole(r.good)} em 100, entre ${whole(r.lo)} e ${whole(r.hi)}` : `${whole(r.good)} in 100, between ${whole(r.lo)} and ${whole(r.hi)}`);
   const source = pt
-    ? `Sondagens entregues à ERC até ${formatElectionLongDate(p.to, locale)}. Contas do estimador.pt.`
-    : `Polls filed with the regulator (ERC) up to ${formatElectionLongDate(p.to, locale)}. estimador.pt calculations.`;
-  const months = pt ? ['Mês', 'Quem', 'Avaliam bem', 'Margem'] : ['Month', 'Who', 'Rated well', 'Margin'];
+    ? `Sondagens depositadas na ERC até ${formatElectionLongDate(p.to, locale)}. Cálculos do estimador.pt.`
+    : `Polls filed with the regulator (ERC) up to ${formatElectionLongDate(p.to, locale)}. Calculations by estimador.pt.`;
+  const months = pt ? ['Mês', 'Quem', 'Avaliam bem', 'Margem'] : ['Month', 'Who', 'Rate well', 'Margin'];
   const count = (n: number) => formatElectionNumber(n, locale);
   const [governments, presidents] = [p.governments, p.presidents];
 
@@ -108,11 +108,11 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
             <RatingLines office={governments} elections={p.votes.map(v => v.date)} colour={h => partyColors[h.party as keyof typeof partyColors] ?? BRAND.ink} />
             <p className="mt-2 text-xs leading-[19px] text-graphite">
               {pt
-                ? 'Quantas pessoas em cada 100 avaliam bem o governo, mês a mês, com a margem de 90%. Cada quadrado claro é uma sondagem e cada linha vertical uma eleição. '
-                : 'How many people in 100 rate the government well, month by month, with the 90% margin. Each pale square is a poll and each upright line an election. '}
+                ? 'Número de pessoas em cada 100 que avaliam bem o governo, por mês, com margem de 90%. Cada quadrado claro é uma sondagem e cada linha vertical marca uma eleição. '
+                : 'Number of people in 100 who rate the government well each month, with a 90% margin. Each pale square is a poll and each vertical line marks an election. '}
               {source}
             </p>
-            <ChartTable caption={pt ? 'Os governos, mês a mês' : 'Governments, month by month'} columns={months} rows={monthRows(governments, locale)} align={['left', 'left', 'right', 'right']} />
+            <ChartTable caption={pt ? 'Avaliação mensal dos governos' : 'Monthly government ratings'} columns={months} rows={monthRows(governments, locale)} align={['left', 'left', 'right', 'right']} />
           </section>
 
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-10">
@@ -122,13 +122,13 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
               <RatingRows
                 rows={votes}
                 max={80}
-                heads={pt ? ['Governo', 'De 100', 'Votos (pp)'] : ['Government', 'Of 100', 'Votes (pp)']}
+                heads={pt ? ['Governo', 'Em 100', 'Votos (pp)'] : ['Government', 'In 100', 'Votes (pp)']}
                 readout={r => (pt ? `${range(r)}. Votos: ${r.last} pontos${r.strong ? ', nas sondagens' : ''}.` : `${range(r)}. Votes: ${r.last} points${r.strong ? ', in the polls' : ''}.`)}
               />
               <p className="mt-2 text-xs leading-[19px] text-graphite">
                 {pt
-                  ? 'Votos contados entre os oito maiores partidos, face à eleição anterior. A negrito está o governo atual, com os votos da nossa estimativa. O PSD e o CDS contam juntos, como AD.'
-                  : 'Votes counted among the eight largest parties, against the election before. The government in office is in bold, with the votes of our estimate. PSD and CDS count together, as AD.'}
+                  ? 'A variação nos votos é calculada entre os oito maiores partidos, face à eleição anterior. O governo atual aparece a negrito, com base na nossa estimativa. O PSD e o CDS contam juntos, como AD.'
+                  : 'Vote changes are calculated among the eight largest parties, compared with the previous election. The current government is shown in bold, using our estimate. PSD and CDS are counted together as AD.'}
               </p>
             </section>
             <section aria-labelledby="lideres">
@@ -147,22 +147,22 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
             <ChannelHead id="presidentes" title={presidentsTitle(p, locale)} />
             <div className="mt-4"><RatingLines office={presidents} colour={() => BRAND.muted} /></div>
             <p className="mt-2 text-xs leading-[19px] text-graphite">
-              {pt ? 'Quantas pessoas em cada 100 avaliam bem o Presidente, mês a mês, com a margem de 90%.' : 'How many people in 100 rate the President well, month by month, with the 90% margin.'} {source}
+              {pt ? 'Número de pessoas em cada 100 que avaliam bem o Presidente, por mês, com margem de 90%.' : 'Number of people in 100 who rate the President well each month, with a 90% margin.'} {source}
             </p>
-            <ChartTable caption={pt ? 'Os Presidentes, mês a mês' : 'Presidents, month by month'} columns={months} rows={monthRows(presidents, locale)} align={['left', 'left', 'right', 'right']} />
+            <ChartTable caption={pt ? 'Avaliação mensal dos Presidentes' : 'Monthly presidential ratings'} columns={months} rows={monthRows(presidents, locale)} align={['left', 'left', 'right', 'right']} />
           </section>
 
           <section id="metodo" aria-label={pt ? 'Método' : 'Method'} className="border-t border-ink pt-2">
-            <Disclosure summary={pt ? 'Como juntámos as sondagens' : 'How we put the polls together'}>
+            <Disclosure summary={pt ? 'Como combinamos as sondagens' : 'How we combine the polls'}>
               <div className="mt-2 max-w-3xl space-y-3 text-base text-ink">
                 {(pt ? [
-                  'Cada empresa pergunta à sua maneira: umas usam palavras, de muito bom a muito mau, outras notas de 0 a 10. Contamos quem avalia bem e quem avalia mal. Quem fica a meio ou não responde fica de fora, porque nem todas as empresas dão essa opção.',
-                  'As empresas também não medem ao mesmo nível. Umas dão notas mais altas do que as outras, e há quem dê sempre valores mais perto do meio. O modelo aprende essas diferenças nos meses em que várias perguntaram o mesmo e desconta-as.',
-                  'A margem é de 90%. Nos meses sem sondagens a linha segue a dos meses vizinhos, com uma margem mais larga.',
+                  'Cada empresa faz a pergunta à sua maneira. Umas usam escalas de palavras, de muito bom a muito mau, e outras notas de 0 a 10. Contamos apenas quem avalia bem ou mal. Quem dá uma resposta intermédia ou não responde não entra nas contas, porque nem todas as empresas dão essa opção.',
+                  'Os resultados também variam consoante a empresa. Umas registam avaliações mais altas do que outras, e algumas apresentam sempre valores mais próximos do meio. O modelo estima essas diferenças nos meses em que várias empresas fazem a mesma pergunta e desconta-as.',
+                  'A margem é de 90%. Nos meses sem sondagens, a linha acompanha os meses vizinhos, com uma margem mais larga.',
                 ] : [
-                  'Each pollster asks in its own way: some use words, from very good to very bad, others marks from 0 to 10. We count who rates well and who rates badly. People in the middle, or with no answer, are left out, because not every pollster offers that choice.',
-                  'Pollsters do not measure at the same level either. Some give higher marks than the others, and some always land nearer the middle. The model learns those gaps from the months when several asked the same thing, and takes them out.',
-                  'The margin is 90%. In months without polls the line follows the months around it, with a wider margin.',
+                  'Each pollster asks the question differently. Some use word scales, from very good to very bad, and others use scores from 0 to 10. We count only positive and negative ratings. People who give a neutral answer or do not answer are left out, because not every pollster offers that option.',
+                  'Results also vary by pollster. Some tend to show higher ratings than others, and some consistently sit closer to the middle. The model estimates these differences from months when several pollsters ask the same question, and adjusts for them.',
+                  'The margin is 90%. In months without polls, the line follows the surrounding months, with a wider margin.',
                 ]).map(text => <p key={text.slice(0, 24)}>{text}</p>)}
               </div>
               <ChartTable
