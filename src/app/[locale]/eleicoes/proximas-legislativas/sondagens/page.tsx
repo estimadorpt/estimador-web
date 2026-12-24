@@ -6,7 +6,10 @@ import { setRequestLocale } from '@/i18n/request-locale';
 import { loadLegislativeNowcast, NOWCAST_GAP_PARTIES } from '@/lib/utils/data-loader';
 import { formatElectionDate, formatElectionLongDate, formatElectionShortDate, formatElectionNumber, pollsterDisplayName } from '@/lib/election-display';
 import { onModelBase } from '@/lib/legislative-nowcast';
-import { Art, art, gapTitle, partyName, trendTitle } from '@/lib/nowcast-copy';
+import { Art, art, gapTitle, partyName, pollsterArt, trendTitle } from '@/lib/nowcast-copy';
+import { firmsTitle, pollLogTitle } from '@/lib/nowcast-context';
+import { formatElectionProbability } from '@/lib/election-display';
+import { formatSignedNumber } from '@/lib/typography';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -40,7 +43,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
   const loc = pt ? 'pt' : 'en';
   const nowcast = await loadLegislativeNowcast();
   if (!nowcast.available) notFound();
-  const { file, votes, gaps } = nowcast;
+  const { file, votes, gaps, context } = nowcast;
   const { run, previous, trend } = file;
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
   const shortDate = (iso: string) => formatElectionShortDate(iso, locale);
@@ -64,6 +67,11 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
   const signed = (v: number) => (!Number.isFinite(v) ? '—' : `${v > 0.05 ? '+' : v < -0.05 ? '−' : ''}${dec(Math.abs(v))}`);
   const source = { polls: file.polls.length, from: longDate(firstPoll?.fieldwork_end ?? previous.date), to: longDate(run.last_poll), locale };
   const listParties = ['AD', 'PS', 'CH', 'IL', 'L', 'CDU', 'BE', 'PAN'];
+
+  // What each poll changed when it came in, and the estimate without each firm.
+  const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(pt ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const log = (context?.polls ?? []).map(p => ({ name: pollsterDisplayName(p.pollster), day: day(p.date), date: p.date, change: p.change }));
+  const without = (context?.firms.without ?? []).map(f => ({ name: pollsterDisplayName(f.pollster), polls: f.polls, first: f.first }));
 
   return (
     <div className="min-h-screen bg-paper">
@@ -119,8 +127,57 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
                 ])}
               />
             </div>
-            <NowcastSource {...source} />
+            {!context && <NowcastSource {...source} />}
           </section>
+
+          {context && (
+            <section aria-labelledby="mudancas-titulo" className="max-w-3xl border-t border-ink pt-3">
+              <h2 id="mudancas-titulo" className="text-xl text-ink">{pollLogTitle(log, big3, loc)}</h2>
+              <table className="mt-3 w-full border-collapse text-sm">
+                <caption className="sr-only">{pt ? 'Pontos que a estimativa de cada partido mudou com cada sondagem, da mais recente para a mais antiga.' : 'Points each party’s estimate moved with each poll, latest first.'}</caption>
+                <thead>
+                  <tr className="border-b border-grid text-xs text-graphite">
+                    <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Sondagem (último dia de entrevistas)' : 'Poll (last interview day)'}</th>
+                    {big3.map(p => <th key={p} scope="col" className="w-16 pl-3 text-right font-normal">{partyName(p)}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {log.map(p => (
+                    <tr key={`${p.name}-${p.date}`} className="border-b border-grid">
+                      <th scope="row" className="py-1.5 text-left font-normal text-ink">{p.name} <span className="text-graphite">({shortDate(p.date).replace(/ \d{4}$/, '')})</span></th>
+                      {big3.map(party => <td key={party} className="py-1.5 pl-3 text-right tabular-nums text-ink">{formatSignedNumber(p.change[party] ?? 0, locale, 1)}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-2 text-sm leading-5 text-graphite">{pt ? 'Pontos que a estimativa mudou quando cada sondagem entrou. Uma sondagem muda pouco quando repete o que a mesma empresa já dizia.' : 'Points the estimate moved when each poll came in. A poll changes little when it repeats what the same pollster already said.'}</p>
+            </section>
+          )}
+
+          {context && (
+            <section aria-labelledby="sem-titulo" className="max-w-3xl border-t border-ink pt-3">
+              <h2 id="sem-titulo" className="text-xl text-ink">{firmsTitle({ all: context.firms.all, without }, loc)}</h2>
+              <table className="mt-3 w-full border-collapse text-sm">
+                <caption className="sr-only">{pt ? 'Hipótese de cada partido eleger mais deputados, com todas as empresas e sem cada uma.' : 'Each party’s chance of winning the most seats, with every pollster and without each one.'}</caption>
+                <thead>
+                  <tr className="border-b border-grid text-xs text-graphite">
+                    <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Hipótese de ficar em 1.º' : 'Chance of finishing first'}</th>
+                    {big3.map(p => <th key={p} scope="col" className="w-16 pl-3 text-right font-normal">{partyName(p)}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[{ label: pt ? 'Com todas as empresas' : 'With every pollster', first: context.firms.all.first, bold: true },
+                    ...without.map(f => ({ label: pt ? `Sem ${pollsterArt(f.name)}` : `Without ${f.name}`, first: f.first, bold: false }))].map(row => (
+                    <tr key={row.label} className="border-b border-grid">
+                      <th scope="row" className={`py-1.5 text-left text-ink ${row.bold ? 'font-semibold' : 'font-normal'}`}>{row.label}</th>
+                      {big3.map(p => <td key={p} className={`py-1.5 pl-3 text-right tabular-nums text-ink ${row.bold ? 'font-semibold' : ''}`}>{formatElectionProbability(row.first[p] ?? 0, locale)}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <NowcastSource {...source} />
+            </section>
+          )}
         </div>
       </main>
       <SiteFooter locale={locale} />

@@ -289,6 +289,22 @@ feed(`${NOWCAST}/seat_forecast_simulations.json`, value => {
   }
   return null;
 }, { buildOnly: true });
+// What the export writes beside the estimate (src/nowcast_context.py there). Optional, and only
+// drawn for the run on show (contextProblems in src/lib/nowcast-context.ts): a file of another run
+// is a note, a broken one stops the deploy.
+if (fs.existsSync(path.join(DATA, NOWCAST, 'context.json'))) {
+  feed(`${NOWCAST}/context.json`, value => {
+    if (!isObject(value) || value.schema !== 1 || !isDay(value.run?.as_of)) return 'not schema 1 with its run';
+    const house = seats => isObject(seats) && Math.abs(Object.values(seats).reduce((sum, v) => sum + v, 0) - 230) < 0.5;
+    if (!nonEmptyArray(value.misses) || !value.misses.every(m => isObject(m.miss) && house(m.seats))) return 'misses that do not add up to 230 seats';
+    if (!nonEmptyArray(value.lists) || !value.lists.every(l => nonEmptyArray(l.parties) && house(l.seats))) return 'joint lists that do not add up to 230 seats';
+    if (!nonEmptyArray(value.polls) || !isObject(value.firms?.all?.first) || !nonEmptyArray(value.firms.without)) return 'polls or firms missing';
+    if (!nonEmptyArray(value.governments) || value.governments.filter(g => g.end == null).length !== 1) return 'no government in office';
+    const nowcast = JSON.parse(fs.readFileSync(path.join(DATA, NOWCAST, 'nowcast.json'), 'utf8')).run;
+    if (value.run.id !== nowcast.id) notes.push(`${NOWCAST}/context.json is of ${value.run.as_of}, nowcast.json of ${nowcast.as_of}: its blocks are left out`);
+    return null;
+  });
+}
 feed(`${NOWCAST}/district_forecast.json`, value => (nonEmptyArray(value) ? null : 'empty'));
 feed(`${NOWCAST}/contested_summary.json`, value =>
   isObject(value) && isObject(value.districts) ? null : 'no districts');

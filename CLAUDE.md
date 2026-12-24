@@ -941,6 +941,16 @@ test pins a value.
   never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
   frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
   contested seat in each district, as in the owner's mock of 26 Nov 2026).
+- **What stands behind the estimate** (`context.json`, optional; written beside it by estimador-elections
+  `src/nowcast_context.py`; rules and headings in `src/lib/nowcast-context.ts`, tested on invented figures). The loader
+  gives it to the pages only when it passes `contextProblems` and belongs to the run on show (`run.id`); without it the
+  blocks are left out and nothing else changes. Resumo: the governing party in the polls against its own result, beside
+  the governments since 2009 at the same month (`GovernmentsChart`, drawn on the server, names placed by
+  `label-places.ts`; the one in office ends on the page's own estimate), who can bring a government down
+  (`blockingLine`, any two of the three largest) and how much further off the polls are years before a vote
+  (`distanceLine`). Deputados: today's seats had the polls missed as in 2022, 2024 and 2025 (`MissBands`, hollow squares
+  on the yellow band) and with joint lists. Sondagens: what each of the last twelve polls changed, and first place
+  without each firm.
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 

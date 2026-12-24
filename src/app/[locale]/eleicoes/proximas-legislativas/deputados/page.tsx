@@ -8,12 +8,16 @@ import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber }
 import { emigrationTitle, firstTitle, leadTitle, majoritiesTitle, partyName } from '@/lib/nowcast-copy';
 import { groupLabel } from '@/lib/nowcast-overview';
 import { seatTotal } from '@/lib/nowcast-summary';
+import { listName, listRows, listsTitle, missesInWords, missTitle, wholeSeats } from '@/lib/nowcast-context';
+import { formatElectionProbability } from '@/lib/election-display';
+import { formatSignedNumber } from '@/lib/typography';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { NowcastNav } from '@/components/nowcast/NowcastNav';
-import { NowcastSource, ProbRow } from '@/components/nowcast/parts';
+import { NowcastSource, ProbRow, Swatch } from '@/components/nowcast/parts';
+import { MissBands } from '@/components/nowcast/MissBands';
 import { LeadHistogram } from '@/components/nowcast/LeadHistogram';
 import { ChartTable } from '@/components/viz/ChartTable';
 import { TextLink } from '@/components/brand/TextLink';
@@ -55,7 +59,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const loc = pt ? 'pt' : 'en';
   const nowcast = await loadLegislativeNowcast();
   if (!nowcast.available) notFound();
-  const { file, seats, majorities, otherSums, twoThirds, patterns, leaderChange, patternYears, votes, leadHistogram: leadHist } = nowcast;
+  const { file, seats, majorities, otherSums, twoThirds, patterns, leaderChange, patternYears, votes, leadHistogram: leadHist, context } = nowcast;
   const histOutcomes = leadHist ? [...Object.entries(seats.first).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p), ...(seats.tie > 0 ? ['tie'] : [])] : [];
   const { run, previous } = file;
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
@@ -73,7 +77,11 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const edge = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
   // The emigration table's two columns: the two parties most often first, read from the figures.
   const [firstA, firstB] = ranked.map(([p]) => p);
-
+  // Today's seats had the polls missed by as much as in past elections, and with joint lists.
+  const misses = (context?.misses ?? []).map(m => ({ year: m.year, miss: m.miss, seats: wholeSeats(m.seats) }));
+  const bySeats = [...seats.seats].sort((a, b) => b.seats - a.seats);
+  const lists = context ? listRows(context, seats.seats) : [];
+  const signed = (v: number) => formatSignedNumber(v, locale, 1);
 
   return (
     <div className="min-h-screen bg-paper">
@@ -142,6 +150,55 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
               </table>
             </Disclosure>
           </Block>
+
+          {misses.length > 0 && (
+            <Block note={pt ? 'O que mudaria com os erros de eleições passadas' : 'What past polling misses would change'} title={missTitle(misses, loc)}>
+              <MissBands
+                rows={bySeats.slice(0, 3).map(s => ({ party: s.party, seats: s.seats, lo: seats.range[s.party].lo, hi: seats.range[s.party].hi, misses: misses.map(m => ({ year: m.year, seats: m.seats[s.party] ?? 0 })) }))}
+                locale={locale}
+              />
+              <p className="mt-3 text-sm leading-5 text-graphite">
+                {pt ? 'O erro de cada ano é a distância entre o que este modelo dava dois dias antes da eleição e o resultado: ' : 'Each year’s miss is the gap between what this model had two days before the vote and the result: '}
+                {missesInWords(misses, loc).replace(/^./, c => c.toLowerCase())}
+              </p>
+              <ChartTable
+                caption={pt ? 'Deputados de hoje com o erro das sondagens em eleições passadas' : 'Today’s seats with the polling miss of past elections'}
+                summaryLabel={pt ? 'Ver todos os partidos' : 'See every party'}
+                columns={[pt ? 'Partido' : 'Party', pt ? 'Hoje' : 'Today', ...misses.flatMap(m => (pt ? [`Erro de ${m.year} (pts)`, `Deputados (${m.year})`] : [`${m.year} miss (pts)`, `Seats (${m.year})`]))]}
+                align={['left', ...Array.from({ length: 1 + 2 * misses.length }, () => 'right' as const)]}
+                rows={bySeats.map(s => [partyName(s.party), String(s.seats), ...misses.flatMap(m => [signed(m.miss[s.party] ?? 0), String(m.seats[s.party] ?? 0)])])}
+              />
+            </Block>
+          )}
+
+          {lists.length > 0 && (
+            <Block note={pt ? 'Listas conjuntas' : 'Joint lists'} title={listsTitle(lists, loc)}>
+              <table className="mt-3 w-full border-collapse border-t border-ink text-sm">
+                <caption className="sr-only">{pt ? 'Deputados de cada grupo em listas separadas e numa só lista, e a hipótese de ficar em primeiro.' : 'Each group’s seats on separate lists and on one list, and its chance of finishing first.'}</caption>
+                <thead>
+                  <tr className="border-b border-grid align-bottom text-xs text-graphite">
+                    <th scope="col" className="py-1.5 text-left font-normal"><span className="sr-only">{pt ? 'Partidos' : 'Parties'}</span></th>
+                    <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Separados' : 'Apart'}</th>
+                    <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Juntos' : 'Together'}</th>
+                    <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Em 1.º, juntos' : 'First, together'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lists.map(l => (
+                    <tr key={l.parties.join('+')} className="border-b border-grid">
+                      <th scope="row" className="py-2 text-left font-normal text-ink">
+                        <span className="flex flex-wrap items-center gap-x-1.5">{l.parties.map(p => <Swatch key={p} party={p} />)}<span>{listName(l.parties, loc).replace(/^./, c => c.toUpperCase())}</span></span>
+                      </th>
+                      <td className="pl-3 text-right tabular-nums text-graphite">{l.apart}</td>
+                      <td className="pl-3 text-right font-display text-base font-bold tabular-nums text-ink">{l.together}</td>
+                      <td className="whitespace-nowrap pl-3 text-right tabular-nums text-ink">{formatElectionProbability(l.firstTogether, locale)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-2 text-sm leading-5 text-graphite">{pt ? 'A conta soma os votos que cada partido teria hoje. Uma lista conjunta pode ganhar ou perder eleitores pelo caminho.' : 'This adds up the votes each party would get today. A joint list can win or lose voters along the way.'}</p>
+            </Block>
+          )}
 
           <Block note={pt ? 'Emigração (4 deputados)' : 'Emigration (4 seats)'} title={emigrationTitle(leaderChange, patternYears, loc)}>
             <table className="mt-3 w-full border-collapse border-t border-ink text-sm">

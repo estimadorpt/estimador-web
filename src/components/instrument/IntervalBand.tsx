@@ -15,6 +15,8 @@ export interface IntervalBandProps {
   result?: number | null;
   /** One possible value the reader is looking at: a hollow square, since it has not happened. */
   pick?: number | null;
+  /** Several what-ifs on one band (the seats if the polls missed as in other years): hollow squares too. */
+  picks?: readonly number[];
   /** A dashed reference line (zero, a threshold). */
   reference?: number | null;
   /** A de-emphasised band (mid-table rows). */
@@ -30,7 +32,7 @@ export interface IntervalBandProps {
  * renders on the server and scales with its column. Yellow means this and
  * nothing else on the site.
  */
-export function IntervalBand({ lo, md, hi, min, max, now = null, result = null, pick = null, reference = null, low = false, label, className = '' }: IntervalBandProps) {
+export function IntervalBand({ lo, md, hi, min, max, now = null, result = null, pick = null, picks = [], reference = null, low = false, label, className = '' }: IntervalBandProps) {
   const style = {
     '--lo': onScale(lo, min, max),
     '--hi': onScale(hi, min, max),
@@ -54,6 +56,7 @@ export function IntervalBand({ lo, md, hi, min, max, now = null, result = null, 
       <i />
       {result != null && <u />}
       {pick != null && <em />}
+      {picks.map((p, i) => <em key={i} style={{ '--pick': onScale(p, min, max) } as CSSProperties} />)}
     </span>
   );
 }

@@ -29,7 +29,8 @@ import { compactTrendSeries, noBlocMajorityShare, recentTrendRows, seatSumArithm
 import { PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/legislative-nowcast';
 import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
-import { firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
+import { contextProblems, type NowcastContext } from '@/lib/nowcast-context';
+import { anyTwoReach, firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
 import type { SimulatorData } from '@/lib/simulator/engine';
@@ -203,6 +204,25 @@ export const TWO_THIRDS = 154;
 export const NOWCAST_GAP_PARTIES = ['PS', 'CH', 'AD', 'IL'] as const;
 
 /**
+ * What the export writes beside the estimate (`src/lib/nowcast-context.ts`). Optional: null when the
+ * file is missing, broken or of another run, and the pages then leave its blocks out.
+ */
+async function loadNowcastContext(runId: string): Promise<NowcastContext | null> {
+  let context: unknown;
+  try {
+    context = await loadJsonData<unknown>('context.json', NOWCAST_DIR);
+  } catch {
+    return null;
+  }
+  const problems = contextProblems(context, runId);
+  if (problems.length > 0) {
+    console.warn(`[nowcast] context.json left out: ${problems.join('; ')}`);
+    return null;
+  }
+  return context as NowcastContext;
+}
+
+/**
  * The live legislative nowcast, summarised on the server like the archive:
  * the page gets the file's shares, trend and polls, and from the seat draws
  * (build-only) the most-seats shares, the party seat ranges, one parliament
@@ -228,6 +248,7 @@ export async function loadLegislativeNowcast() {
     const draws = kept.length > 0 ? kept : seatData;
     const order = NOWCAST_HOUSE_ORDER.filter(p => file.parties.includes(p));
     const summary = summariseNowcastSeats(draws, order, 230);
+    const largest = [...summary.seats].sort((a, b) => b.seats - a.seats).slice(0, 3).map(r => r.party);
     const [recentA, recentB] = NOWCAST_EMIGRATION_PATTERNS;
     return {
       available: true as const,
@@ -258,6 +279,9 @@ export async function loadLegislativeNowcast() {
       })(),
       districtForecast,
       contestedSeats,
+      // How often any two of the three largest reach 116, enough to bring a government down.
+      anyTwo: anyTwoReach(draws, largest, majorityThreshold),
+      context: await loadNowcastContext(file.run.id),
     };
   } catch (error) {
     console.error('[nowcast] files missing or unreadable:', error);
