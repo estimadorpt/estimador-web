@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createPageMetadata({
     locale,
     path: PATH,
-    title: pt ? 'Popularidade dos governos e dos líderes desde 2009' : 'Ratings of Portuguese governments and leaders since 2009',
+    title: pt ? 'Popularidade dos governos e dos líderes desde 2009' : 'Portuguese government and leader ratings since 2009',
     description: pt
       ? 'Avaliação do governo, do Presidente e dos líderes partidários a partir de todas as sondagens desde 2009.'
       : 'Ratings of Portugal’s government, President and party leaders from every poll since 2009.',
