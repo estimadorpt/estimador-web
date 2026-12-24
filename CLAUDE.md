@@ -370,12 +370,16 @@ the system changes.
   pages since 23 December 2026, the owner's pick: ink on yellow, no words, a hundred squares with
   one out of line. Yellow as a background exists only there.
   `.github/workflows/social.yml` runs the social scheduler hourly and after each deploy
-  (`scripts/social.mts`, rules in `src/lib/social/`, text from templates over the pages' own loaders,
-  never an LLM): one Liga post per round after its last game, a preview on the day of a game between two
+  (`scripts/social.mts`, rules in `src/lib/social/`, facts from templates over the pages' own loaders,
+  worded by Gemini Neon; Gemini Neon also rewords each draft so posts vary, on the owner's Mac (owner,
+  23 December 2026: "do it locally using Gemini locally"; `scripts/social-reword-mac.sh`, launchd
+  `pt.estimador.social-reword`, `--reword`), kept only when every figure, number word and name is the
+  template's and a second call finds nothing moved, checked again at posting time, else the template goes
+  out: `src/lib/social/rewrite.ts`): one Liga post per round after its last game, a preview on the day of a game between two
   clubs in the same race, a nowcast post per new poll; 09:00 to 22:00 Lisbon, three hours apart, two a
-  day. Each post is a `social` issue; by default it goes out at its time once the owner adds `approved`
-  (`SOCIAL_MODE` approve; veto posts unless the owner closes it or adds `hold`; auto, off;
-  `docs/brand/social-kit.md`).
+  day. Each post is a `social` issue; by default it goes out at its time unless the owner closes it or
+  adds `hold` (owner's choice, 23 December 2026: "Post unless I stop it"; `SOCIAL_MODE` veto; approve waits
+  for his `approved` label; auto, off; `docs/brand/social-kit.md`).
   The scripts keep their own copy of the club names, colours, finding, percentages
   and reading times; `src/lib/football-brand-script.test.ts` holds them to the site's.
 - **Communications**: one line ("Dados e modelos sobre Portugal."), one descriptor and two bios,
