@@ -4,6 +4,9 @@ import { PUBLISHED_ARTICLE_SLUGS } from './published-articles.generated';
 const PUBLIC_ROUTES = new Set([
   '', 'economia', 'economia/metodologia', 'sobre', 'metodologia', 'artigos', 'privacidade',
   'eleicoes/presidenciais', 'eleicoes/legislativas', 'eleicoes/legislativas/mapa', 'eleicoes/arquivo',
+  'eleicoes/proximas-legislativas', 'eleicoes/proximas-legislativas/sondagens', 'eleicoes/proximas-legislativas/deputados',
+  'eleicoes/proximas-legislativas/circulos', 'eleicoes/proximas-legislativas/concelhos', 'eleicoes/proximas-legislativas/metodologia',
+  'eleicoes/simulador', 'eleicoes/metodologia', 'eleicoes/noite-eleitoral',
   'marca', 'artigos/tema',
   'desporto/liga', 'desporto/liga2', 'desporto/liga/jogadores', 'desporto/liga/modelo',
   'desporto/liga/metodologia', 'desporto/liga/dados', 'desporto/liga/2025-26',
@@ -60,6 +63,8 @@ export function analyticsPath(value: string): string {
     const surface = POPULATION_SURFACES.has(parts[1]) ? parts[1] : parts[1] === 'v' ? 'consulta' : '';
     return `/${locale}/populacao/${surface ? `${surface}/` : ''}`;
   }
+  // The municipality a reader opens is often their own, like the parish above: the kind, never the place.
+  if (parts[0] === 'eleicoes' && parts[1] === 'concelho') return `/${locale}/eleicoes/concelho/`;
   // A tag page is a listing, not a piece: keep the kind and drop the tag, so
   // /artigos/tema/<tag>/ never falls into the article-slug branch below.
   if (parts[0] === 'artigos' && parts[1] === 'tema') return `/${locale}/artigos/tema/`;

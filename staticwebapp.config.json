@@ -125,6 +125,22 @@
       "rewrite": "/en/populacao/freguesia/_/index.html"
     },
     {
+      "route": "/pt/eleicoes/concelho/_/index.txt",
+      "rewrite": "/pt/eleicoes/concelho/_/index.txt"
+    },
+    {
+      "route": "/en/eleicoes/concelho/_/index.txt",
+      "rewrite": "/en/eleicoes/concelho/_/index.txt"
+    },
+    {
+      "route": "/pt/eleicoes/concelho/*",
+      "rewrite": "/pt/eleicoes/concelho/_/index.html"
+    },
+    {
+      "route": "/en/eleicoes/concelho/*",
+      "rewrite": "/en/eleicoes/concelho/_/index.html"
+    },
+    {
       "route": "/pt/populacao/v/*",
       "rewrite": "/pt/populacao/consulta/index.html"
     },

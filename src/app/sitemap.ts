@@ -18,6 +18,8 @@ import { POPULATION_PUBLISHED, POPULATION_ROUTES } from '@/lib/config/population
 import { regionSlug } from '@/lib/population/places'
 import { COPY_REVISED, newestDate, sitemapDay } from '@/lib/sitemap-dates'
 import { NOWCAST_DIR } from '@/lib/legislative-nowcast'
+import { municipalityPath } from '@/lib/municipalities/routes'
+import { loadMunicipalityIndex } from '@/lib/utils/municipality-loader'
 
 export const dynamic = 'force-static'
 
@@ -44,6 +46,7 @@ const ROUTE_HINTS: Record<string, { changeFrequency: Frequency; priority: number
   '/eleicoes/proximas-legislativas/sondagens': { changeFrequency: 'daily', priority: 0.8 },
   '/eleicoes/proximas-legislativas/deputados': { changeFrequency: 'daily', priority: 0.8 },
   '/eleicoes/proximas-legislativas/circulos': { changeFrequency: 'daily', priority: 0.7 },
+  '/eleicoes/proximas-legislativas/concelhos': { changeFrequency: 'daily', priority: 0.8 },
   '/eleicoes/proximas-legislativas/metodologia': { changeFrequency: 'daily', priority: 0.6 },
   '/eleicoes/presidenciais': { changeFrequency: 'yearly', priority: 0.7 },
   '/eleicoes/legislativas': { changeFrequency: 'yearly', priority: 0.7 },
@@ -147,6 +150,7 @@ function contentDates({ liga, players }: { liga?: Date; players?: Date }): Recor
     '/eleicoes/proximas-legislativas/sondagens': nowcastDate(),
     '/eleicoes/proximas-legislativas/deputados': nowcastDate(),
     '/eleicoes/proximas-legislativas/circulos': nowcastDate(),
+    '/eleicoes/proximas-legislativas/concelhos': nowcastDate(),
     '/eleicoes/proximas-legislativas/metodologia': nowcastDate(),
     '/desporto/liga/jogo-previsoes': newestDate(liga, fixtures),
     '/desporto/liga/dados': newestDate(liga, fixtures, injuries, scorecard),
@@ -314,6 +318,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch {
     // no population place pages in the sitemap this build
+  }
+
+  // One page per municipality, behind the shell at /eleicoes/concelho/_/ (never listed itself): each
+  // carries the live estimate, so it is dated like the nowcast.
+  try {
+    const { places } = await loadMunicipalityIndex()
+    for (const locale of SITE_LOCALES) {
+      for (const [, , slug] of places) {
+        add(locale, municipalityPath(slug), withDate({ changeFrequency: 'daily' as Frequency, priority: 0.6 }, nowcastDate()))
+      }
+    }
+  } catch {
+    // no municipality pages in the sitemap this build
   }
 
   // Per-match pages for the fixtures currently published (fail soft: skip on error)

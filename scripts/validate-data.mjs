@@ -291,6 +291,56 @@ feed(`${NOWCAST}/district_forecast.json`, value => (nonEmptyArray(value) ? null 
 feed(`${NOWCAST}/contested_summary.json`, value =>
   isObject(value) && isObject(value.districts) ? null : 'no districts');
 
+// ---- elections: the 308 municipalities --------------------------------------
+//
+// municipalities/ holds what does not change between elections (estimador-elections
+// src/election_night/municipality_files.py), one file a place, named by its address;
+// legislative-nowcast/municipalities.json holds today's estimate, written with the
+// nowcast. Shares are tenths of a point of all votes cast.
+
+const MUNICIPALITIES = 'elections/municipalities';
+let municipalities = null;
+feed(`${MUNICIPALITIES}/index.json`, value => {
+  if (!isObject(value) || value.schema !== 1 || !nonEmptyArray(value.places) || !isObject(value.elections)) return 'not a schema 1 index';
+  if (value.places.length !== 308) return `${value.places.length} places, expected 308`;
+  if (new Set(value.places.map(p => p[0])).size !== 308 || new Set(value.places.map(p => p[2])).size !== 308) return 'a code or an address appears twice';
+  if (!value.places.every(p => /^\d{4}$/.test(p[0]) && /^[a-z][a-z0-9-]+$/.test(p[2]))) return 'a code or an address is malformed';
+  municipalities = value;
+  return null;
+});
+if (municipalities) {
+  const last = Object.keys(municipalities.elections).sort().at(-1);
+  const whole = share => Math.abs(share.reduce((sum, v) => sum + v, 0) - 1000) <= 6;
+  for (const [code, , slug] of municipalities.places) {
+    feed(`${MUNICIPALITIES}/${slug}.json`, value => {
+      if (!isObject(value) || value.code !== code) return `is not ${code}`;
+      const years = Object.keys(value.history ?? {});
+      if (years.length !== Object.keys(municipalities.elections).length) return 'an election is missing';
+      const bad = years.find(y => !whole(value.history[y].share) || !value.history[y].first);
+      if (bad) return `${bad} does not add up to 100%`;
+      if (!nonEmptyArray(value.parishes) || !value.parishes.every(p => p[0].startsWith(code) && whole(p[3]))) return 'parishes missing or not adding up';
+      const votes = value.parishes.reduce((sum, p) => sum + p[2], 0);
+      return votes === value.history[last].votes ? null : `parishes hold ${votes} votes, the municipality ${value.history[last].votes}`;
+    });
+  }
+  const extra = fs.readdirSync(path.join(DATA, MUNICIPALITIES)).length - 309;
+  if (extra !== 0) problems.push(`${MUNICIPALITIES}: ${Math.abs(extra)} files ${extra > 0 ? 'too many' : 'missing'}`);
+  // The estimate may lag behind nowcast.json (a job that does not write it yet): the page dates it by its own run, so that is only a warning.
+  feed(`${NOWCAST}/municipalities.json`, value => {
+    if (!isObject(value) || value.schema !== 1 || !isDay(value.run?.as_of) || !isDay(value.run?.last_poll)) return 'not a schema 1 estimate with its run';
+    if (!isObject(value.places) || municipalities.places.some(([code]) => !value.places[code])) return 'a municipality has no estimate';
+    const wrong = Object.entries(value.places).find(([, p]) => {
+      const chances = Object.values(p.first).reduce((sum, v) => sum + v, 0);
+      return chances < 0.97 || chances > 1.01 || p.share.some((v, k) => v < p.low[k] || v > p.high[k]);
+    });
+    return wrong ? `${wrong[0]}: chances or margins out of order` : null;
+  });
+  try {
+    const run = file => JSON.parse(fs.readFileSync(path.join(DATA, NOWCAST, file), 'utf8')).run;
+    if (run('municipalities.json').id !== run('nowcast.json').id) notes.push(`${NOWCAST}/municipalities.json is of ${run('municipalities.json').as_of}, nowcast.json of ${run('nowcast.json').as_of}`);
+  } catch { /* the feeds above say what is wrong */ }
+}
+
 for (const name of ['presidential_forecast.json', 'presidential_trends.json', 'presidential_win_probabilities.json']) {
   feed(`elections/presidential-2026/${name}`, value =>
     nonEmptyArray(value) || isObject(value) ? null : 'empty');
