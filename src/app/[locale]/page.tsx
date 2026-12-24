@@ -21,6 +21,7 @@ import { MysteryBlock } from "@/components/home/MysteryBlock";
 import { ParishBlock } from "@/components/home/ParishBlock";
 import { EconomyPanel } from "@/components/home/EconomyPanel";
 import { ElectionsPanel, type ElectionSnapshot } from "@/components/home/ElectionsPanel";
+import { NightHero } from "@/components/home/NightHero";
 import { NowcastHero } from "@/components/home/NowcastHero";
 import { setRequestLocale } from '@/i18n/request-locale';
 import { CONTAINER_CLASS } from '@/components/brand/Container';
@@ -76,8 +77,8 @@ const MORE = [
  * mode (the shipped setting, src/lib/config/homepage.ts) the live legislative estimate leads
  * as one hundred possible results; then a parish on the map, a football club's season line
  * and today's mystery parish, side by side from 1200px. Without the estimate's files the
- * blocks stand under the masthead with the elections channel after them, and in election mode
- * the configured election leads instead. The economy appears only once it publishes. Every
+ * blocks stand under the masthead with the elections channel after them; in election mode the
+ * configured election leads instead, and on an election's two days the live night does. The economy appears only once it publishes. Every
  * number on the page comes from the loaders; nothing is typed in.
  */
 export default async function HomePage({
@@ -107,8 +108,9 @@ export default async function HomePage({
 
   const snapshot = config.mode === 'election' && config.election ? await electionSnapshot(config.election) : null;
   // Read once for the page: the lead in nowcast mode, else the first block of the
-  // elections channel. A configured election on the lead shows neither.
-  const nowcast = snapshot ? null : await loadLegislativeNowcast();
+  // elections channel. A configured election on the lead shows neither, and an election's
+  // two days allow no figure that comes from polls.
+  const nowcast = snapshot || config.mode === 'night' ? null : await loadLegislativeNowcast();
   const live = nowcast?.available ? nowcast : null;
   const hundred = config.mode === 'nowcast' && live ? await loadNowcastHundred(live) : null;
   const layout = resolveHomepageLayout(config, { electionHasData: id => snapshot?.id === id, nowcastAvailable: hundred !== null });
@@ -129,7 +131,7 @@ export default async function HomePage({
       {/* The shared container (UXD2-14): the rules, the blocks and the
           header's logo start at the same x. */}
       <main id="main-content" tabIndex={-1} className={`${CONTAINER_CLASS} pt-4 outline-none min-[900px]:pt-6`}>
-        {lead ? (
+        {layout.night ? <NightHero locale={lang} /> : lead ? (
           <NowcastHero locale={locale} {...lead} />
         ) : (
           // Without the estimate's finding the page is named by what the site is, with the
@@ -167,7 +169,7 @@ export default async function HomePage({
           {recipes && <MysteryBlock locale={lang} recipes={recipes} />}
         </div>
 
-        {!lead && !current && (
+        {!lead && !current && !layout.night && (
           <div className="mt-10">
             <ElectionsPanel locale={locale} variant="support" elections={ALL_ELECTIONS} current={null} nowcast={nowcast} />
           </div>

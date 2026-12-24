@@ -508,7 +508,9 @@ nowcast's seats when there are any, and one dated finding per archived election)
 preview with `HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build`, and
 `HOMEPAGE_MODE=standard` or `nowcast` the same way): the configured election's lead panel comes first,
 then the same three blocks; an id without published data falls back to the standard layout with a
-build-log warning, and a past election is labelled an archived forecast. Every number on the page
+build-log warning, and a past election is labelled an archived forecast. On an election's two days
+`{ mode: 'night' }` puts the live night in the lead (`NightHero`: what the projection says now, and its
+needle) and takes every figure that comes from polls off the page (see "Election night"). Every number on the page
 comes from the loaders; the blocks' copy is inline in pt and en, `ElectionsPanel`'s lives under `home`
 in `messages/*.json`.
 
@@ -1001,9 +1003,12 @@ parishes still out by size, and Portugal drawn by votes with each parish's surpr
 - **Nothing before 20:00.** Forecasts made from polls may not be published from midnight before the eve of the vote
   until the last polls close, at 20:00 in Lisbon (Lei 10/2000, articles 1 and 10). Until then the live file has no
   moments and the page only says when it opens; `keepSilence` empties one that has them, by the file's clock and by
-  the reader's. The same law covers the live nowcast on the homepage.
+  the reader's.
+- **Before the eve of an election, by midnight**: deploy `HOMEPAGE = { mode: 'night' }` (the same law keeps polls off
+  homepages in those hours) with the address in `live-night.ts` and its host on `/privacidade`; stop the nowcast's job
+  and hold the social posts on the Mac, so that nothing new made from polls goes out before 20:00 on the day.
 - **To rehearse**: run `rehearsal.py` and `live.py` there, serve the folder with CORS and start the site with
-  `NEXT_PUBLIC_NIGHT_URL=http://localhost:… npm run dev`.
+  `NEXT_PUBLIC_NIGHT_URL=http://localhost:… npm run dev` (and `HOMEPAGE_MODE=night` for the homepage).
 
 ### Who voted for whom
 

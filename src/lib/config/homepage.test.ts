@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOMEPAGE, NOWCAST_LAYOUT, STANDARD_LAYOUT, homepageConfig, resolveHomepageLayout } from './homepage';
+import { HOMEPAGE, NIGHT_LAYOUT, NOWCAST_LAYOUT, STANDARD_LAYOUT, homepageConfig, resolveHomepageLayout } from './homepage';
 
 const withData = { electionHasData: () => true };
 const withoutData = { electionHasData: () => false };
@@ -57,10 +57,17 @@ describe('homepage mode', () => {
     expect(resolveHomepageLayout({ mode: 'election', election: 'presidential-2026' }, { ...withData, nowcastAvailable: true }).nowcast).toBeUndefined();
   });
 
+  it('leads with the night, and never with the estimate, on an election’s two days', () => {
+    const layout = resolveHomepageLayout({ mode: 'night' }, { ...withData, nowcastAvailable: true });
+    expect(layout).toEqual(NIGHT_LAYOUT);
+    expect(layout.nowcast).toBeUndefined();
+  });
+
   it('honours the preview override and ignores anything else', () => {
     expect(homepageConfig({ HOMEPAGE_MODE: 'election', HOMEPAGE_ELECTION: 'presidential-2026' })).toEqual({ mode: 'election', election: 'presidential-2026' });
     expect(homepageConfig({ HOMEPAGE_MODE: 'standard' }).mode).toBe('standard');
     expect(homepageConfig({ HOMEPAGE_MODE: 'nowcast' }).mode).toBe('nowcast');
+    expect(homepageConfig({ HOMEPAGE_MODE: 'night' }).mode).toBe('night');
     expect(homepageConfig({ HOMEPAGE_MODE: 'carnival' })).toEqual(HOMEPAGE);
     expect(homepageConfig({})).toEqual(HOMEPAGE);
   });
@@ -79,6 +86,7 @@ describe('homepage mode', () => {
       resolveHomepageLayout({ mode: 'election', election: 'presidential-2026' }, withoutData),
       resolveHomepageLayout({ mode: 'nowcast' }, { ...withData, nowcastAvailable: true }),
       resolveHomepageLayout({ mode: 'nowcast' }, withoutData),
+      resolveHomepageLayout({ mode: 'night' }, withoutData),
     ];
     for (const layout of layouts) {
       expect(layout.lead).not.toBe('economy');
