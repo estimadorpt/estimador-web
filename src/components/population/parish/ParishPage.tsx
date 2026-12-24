@@ -401,7 +401,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
             <a
               href={item.href}
               aria-current={here ? 'location' : undefined}
-              className={`flex min-h-11 items-center border-l-2 px-2 py-1.5 leading-snug lg:pointer-fine:min-h-9 transition-colors duration-150 hover:bg-field hover:text-ink ${here ? 'border-ink font-semibold text-ink' : 'border-transparent'} ${item.group ? 'mt-2 text-xs text-graphite' : 'text-ink'}`}
+              className={`flex min-h-11 items-center px-2 py-1.5 leading-snug lg:pointer-fine:min-h-9 transition-colors duration-150 hover:bg-field hover:text-ink ${here ? 'font-semibold text-ink underline decoration-2 underline-offset-4' : ''} ${item.group ? 'mt-2 text-xs text-graphite' : 'text-ink'}`}
             >
               {item.label}
             </a>

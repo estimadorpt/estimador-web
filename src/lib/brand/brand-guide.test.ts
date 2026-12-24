@@ -47,6 +47,14 @@ describe('the brand guide', () => {
     expect(imported).toEqual([]);
   });
 
+  it('puts no coloured bar beside a name and no thick line at the side or the top of a block', () => {
+    // A narrow mark placed on a scale (`left: …%`) is data, not a bar beside a name.
+    expect(uses(/\bw-(?:0\.5|1|1\.5)\b[^>]{0,120}?backgroundColor/g).filter(use => !use.includes('left:'))).toEqual([]);
+    // The majority's ticks on the parliament bar are marks, not lines of the page.
+    expect(uses(/\bborder-(?:l|r)-(?:[2-9]|\[[2-9])/g).filter(use => !use.startsWith('components/charts/ParliamentBar'))).toEqual([]);
+    expect(uses(/\bborder-t-(?:[3-9]|\[[2-9])/g)).toEqual([]);
+  });
+
   it('draws straight lines between points', () => {
     expect(uses(/curve: ['"](?!linear|step)[a-z-]+['"]|curve(?:MonotoneX|Basis|Cardinal|CatmullRom|Natural)\b/g)).toEqual([]);
   });

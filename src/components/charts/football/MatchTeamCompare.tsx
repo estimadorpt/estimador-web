@@ -14,7 +14,6 @@ export interface FormEntry {
 
 export interface MatchTeamPanel {
   team: string;
-  color: string;
   venue: "H" | "A";
   standing?: ActualStanding;
   strength?: TeamStrength;
@@ -32,13 +31,6 @@ interface MatchTeamCompareProps {
 }
 
 const ordinal = formatOrdinal;
-
-/** A small square beside each result letter; the letter carries the meaning. */
-const RESULT_SQUARE: Record<FormEntry["result"], string> = {
-  W: "bg-ink",
-  D: "bg-stone-400",
-  L: "border border-ink bg-paper",
-};
 
 function num(v: number, pt: boolean, digits = 1): string {
   return formatDecimal(v, pt ? "pt" : "en", digits);
@@ -85,10 +77,9 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
 
   return (
     <div className="min-w-0 border-t border-ink">
-      {/* The club colour is the identity rule beside the name; the bars
-          below are ink, so a red kit never reads as a "bad" bar (UXD3-07). */}
+      {/* The club's square is beside its name; the bars below are ink, so a
+          red kit never reads as a "bad" bar (UXD3-07). */}
       <div className="flex items-center gap-2 py-2.5 border-b border-rule">
-        <i aria-hidden="true" className="h-5 w-1 shrink-0" style={{ backgroundColor: panel.color }} />
         <ClubSquare team={panel.team} />
         <span className="name-cut text-sm text-ink">
           {teamDisplayName(panel.team)}
@@ -132,7 +123,6 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
                   key={`${f.matchday}-${f.opponent}`}
                   className="flex items-center gap-1.5"
                 >
-                  <i aria-hidden="true" className={`h-2 w-2 shrink-0 ${RESULT_SQUARE[f.result]}`} />
                   <span className="text-sm font-semibold text-ink">
                     {L.resultLetters[f.result]}
                   </span>

@@ -175,9 +175,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
     return (
       <li
         key={`${m.matchday}-${m.opponent}`}
-        className={`grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem] ${
-          sel ? "-ml-2 border-l-2 border-ink pl-2" : ""
-        }`}
+        className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem]"
       >
         <span className="text-center text-xs tabular-nums text-stone-600">
           <span className="sr-only">{pt ? "Jornada " : "Matchday "}</span>{m.matchday}

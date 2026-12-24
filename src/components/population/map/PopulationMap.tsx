@@ -909,7 +909,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
               </div>
             )}
             {failed && (
-              <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-3 border-t-2 border-ink bg-paper p-3 text-sm text-ink" role="alert">
+              <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-3 border-t border-ink bg-paper p-3 text-sm text-ink" role="alert">
                 <span>{t.failed}</span>
                 <button type="button" onClick={() => setAttempt(n => n + 1)} className="inline-flex min-h-11 items-center border border-ink bg-paper px-4 font-semibold hover:bg-field">{t.retry}</button>
               </div>

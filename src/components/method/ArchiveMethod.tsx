@@ -53,7 +53,7 @@ function ThreeScales({ trend, locale }: { trend: TrendSeries; locale: string }) 
             <polyline
               key={p}
               points={(trend.parties[p]?.mean ?? []).flatMap((v, i) => (v == null || v < FOUNDED ? [] : [`${X(days[i]).toFixed(2)},${(100 - (v * 100 / top) * 100).toFixed(2)}`])).join(' ')}
-              fill="none" stroke={colour(p)} strokeWidth="2.5" vectorEffect="non-scaling-stroke"
+              fill="none" stroke={colour(p)} strokeWidth="2" vectorEffect="non-scaling-stroke"
             />
           ))}
         </svg>

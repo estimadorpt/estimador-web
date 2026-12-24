@@ -328,7 +328,7 @@ export default async function SeasonReviewPage({
                 )}
               </p>
             </div>
-            <div className="border-t-2 border-stone-400 pt-3">
+            <div className="border-t border-rule pt-3">
               <div className="text-xs font-semibold text-graphite mb-1">
                 {pt ? "Melhor finalização" : "Best finishing"}
               </div>

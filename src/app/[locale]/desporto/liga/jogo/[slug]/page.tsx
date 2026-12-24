@@ -19,7 +19,7 @@ import {
   loadUpcomingFixtures,
   NO_FIXTURES_SLUG,
 } from "@/lib/utils/football-data-loader";
-import { CURRENT_LIGA_SEASON, teamColorOnPaper, teamDisplayName, teamWithArticle, ligaTeamSlugs } from "@/lib/config/football";
+import { CURRENT_LIGA_SEASON, teamDisplayName, teamWithArticle, ligaTeamSlugs } from "@/lib/config/football";
 import { byKickoff } from "@/lib/football-fixtures";
 import { MatchProbabilityHero } from "@/components/charts/football/MatchProbabilityHero";
 import { MatchOutcomeImpact } from "@/components/charts/football/MatchOutcomeImpact";
@@ -173,9 +173,6 @@ export default async function MatchPage({
   }
 
   const { home, away } = fixture;
-  // Club colours as drawn on paper (contrast-checked), for bars and swatches only.
-  const homeColor = teamColorOnPaper(home);
-  const awayColor = teamColorOnPaper(away);
   const isPlayed = !!fixture.played;
 
   const L = {
@@ -208,7 +205,6 @@ export default async function MatchPage({
   const playedKickoffs = kickoffsByPair(gameFixtures);
   const panelFor = (team: string, venue: "H" | "A"): MatchTeamPanel => ({
     team,
-    color: venue === "H" ? homeColor : awayColor,
     venue,
     standing: prediction?.actual_standings?.find(s => s.team === team),
     strength: strengths?.[team],
@@ -233,9 +229,8 @@ export default async function MatchPage({
       .sort((a, b) => b.sar - a.sar)
       .slice(0, 4);
 
-  const squadSide = (team: string, color: string): MatchSquadSide => ({
+  const squadSide = (team: string): MatchSquadSide => ({
     team,
-    color,
     injuries: injuriesFor(team),
     injurySummary: absences.teams.find(t => t.team === team),
     topPlayers: playersFor(team),
@@ -317,8 +312,6 @@ export default async function MatchPage({
           <MatchProbabilityHero
             home={home}
             away={away}
-            homeColor={homeColor}
-            awayColor={awayColor}
             pHome={fixture.p_home}
             pDraw={fixture.p_draw}
             pAway={fixture.p_away}
@@ -355,8 +348,6 @@ export default async function MatchPage({
           <MatchOutcomeImpact
             home={home}
             away={away}
-            homeColor={homeColor}
-            awayColor={awayColor}
             locale={locale}
             scenario={fixture.scenario}
             baseline={scenarios?.next_matchday_scenarios?.baseline ?? null}
@@ -425,8 +416,8 @@ export default async function MatchPage({
         <section>
           <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
             <MatchSquadNews
-              home={squadSide(home, homeColor)}
-              away={squadSide(away, awayColor)}
+              home={squadSide(home)}
+              away={squadSide(away)}
               locale={locale}
               unavailable={unavailable}
               absencesStatus={absences.status}

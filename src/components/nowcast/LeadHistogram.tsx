@@ -47,7 +47,7 @@ export function LeadHistogram({ h, first, tie, locale }: { h: LeadHistogramData;
             </div>
           ))}
         </div>
-        <span aria-hidden="true" className="absolute -top-1 bottom-0 border-l-2 border-dashed border-ink" style={{ left: xPos(0) }} />
+        <span aria-hidden="true" className="absolute -top-1 bottom-0 border-l border-dashed border-ink" style={{ left: xPos(0) }} />
       </div>
       <div className="relative h-5 text-xs tabular-nums text-graphite" aria-hidden="true">
         {ticks.map(t => (

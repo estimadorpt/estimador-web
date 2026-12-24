@@ -51,7 +51,7 @@ export function LastSeatsTable({ rows, locale, shown = 8, caption, votesHeading,
   const sorted = byMargin(rows);
   const head = (
     <thead>
-      <tr className="border-b-2 border-ink text-xs font-semibold text-graphite">
+      <tr className="border-b border-ink text-xs font-semibold text-graphite">
         <th scope="col" className="py-2 pr-3 text-left">{pt ? 'Círculo' : 'District'}</th>
         <th scope="col" className="px-3 py-2 text-right">{pt ? 'Mandatos' : 'Seats'}</th>
         <th scope="col" className="px-3 py-2 text-left">{pt ? 'Último mandato' : 'Last seat'}</th>

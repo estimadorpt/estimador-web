@@ -461,7 +461,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
             <table className="min-w-full border-collapse text-sm tabular-nums">
               <caption className="sr-only">{pt ? 'Votos e deputados por partido, em 2025 e neste cenário' : 'Votes and seats by party, in 2025 and in this scenario'}</caption>
               <thead>
-                <tr className="border-b-2 border-ink text-xs font-semibold text-graphite">
+                <tr className="border-b border-ink text-xs font-semibold text-graphite">
                   <th scope="col" className="py-2 pr-3 text-left">{pt ? 'Partido' : 'Party'}</th>
                   <th scope="col" className="px-2 py-2 text-right">2025 (%)</th>
                   <th scope="col" className="px-2 py-2 text-right">{pt ? 'Cenário (%)' : 'Scenario (%)'}</th>

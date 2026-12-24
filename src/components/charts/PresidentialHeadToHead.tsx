@@ -112,7 +112,7 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
               {formatElectionShortDate(date, locale)}
             </text>
           ))}
-          <path d={line} fill="none" stroke={FURNITURE.text} strokeWidth={2.5} />
+          <path d={line} fill="none" stroke={FURNITURE.text} strokeWidth={2} />
           <Square cx={x(maxT)} cy={y(last)} side={7} fill={last >= 0.5 ? color_a : color_b} />
           {hover != null && (
             <g pointerEvents="none">

@@ -1,6 +1,6 @@
 import { ClubSquare } from '@/components/football/ClubSquare';
 import { Check } from "lucide-react";
-import { OUTCOME_TONES, teamColorOnPaper, teamDisplayName, teamWithArticle } from "@/lib/config/football";
+import { OUTCOME_TONES, teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import { formatKickoff, formatKickoffShort, formatLongDate, formatPercent } from "@/lib/football-format";
 import { kickoffSteps, matchPlayedLine, matchStartedLine } from "@/lib/football-status";
 import { ClockSwitch } from "@/components/football/ClockSwitch";
@@ -8,8 +8,6 @@ import { ClockSwitch } from "@/components/football/ClockSwitch";
 interface MatchProbabilityHeroProps {
   home: string;
   away: string;
-  homeColor: string;
-  awayColor: string;
   pHome: number | null;
   pDraw: number | null;
   pAway: number | null;
@@ -52,8 +50,6 @@ function kickoffLabel(iso: string | null, confirmed: boolean, locale: string): s
 export function MatchProbabilityHero({
   home,
   away,
-  homeColor,
-  awayColor,
   pHome,
   pDraw,
   pAway,
@@ -103,9 +99,9 @@ export function MatchProbabilityHero({
   // club colour is the rule above each club's number (audit UXD2-V06).
   const outcomes = hasProbs
     ? ([
-        { key: "H", p: pHome!, label: labels.homeWin, venue: labels.venueHome, team: home, rule: teamColorOnPaper(home) || homeColor, tone: OUTCOME_TONES.home },
-        { key: "D", p: pDraw!, label: labels.draw, venue: "", team: null, rule: OUTCOME_TONES.draw, tone: OUTCOME_TONES.draw },
-        { key: "A", p: pAway!, label: labels.awayWin, venue: labels.venueAway, team: away, rule: teamColorOnPaper(away) || awayColor, tone: OUTCOME_TONES.away },
+        { key: "H", p: pHome!, label: labels.homeWin, venue: labels.venueHome, team: home, tone: OUTCOME_TONES.home },
+        { key: "D", p: pDraw!, label: labels.draw, venue: "", team: null, tone: OUTCOME_TONES.draw },
+        { key: "A", p: pAway!, label: labels.awayWin, venue: labels.venueAway, team: away, tone: OUTCOME_TONES.away },
       ] as const)
     : [];
 
@@ -227,10 +223,10 @@ export function MatchProbabilityHero({
               return (
                 <div
                   key={o.key}
-                  className="border-t-4 pt-3"
+                  className="border-t pt-3"
                   // The outcome that happened carries the ink rule; the other
                   // two are muted, never below AA (UXD3-03).
-                  style={{ borderColor: isHappened ? "var(--color-ink)" : dimmed ? "var(--color-line)" : o.rule }}
+                  style={{ borderColor: isHappened ? "var(--color-ink)" : "var(--color-rule)" }}
                 >
                   <div className="text-xs font-semibold text-graphite mb-1 break-words">
                     {/* A short bar, the split bar's own segment: a black

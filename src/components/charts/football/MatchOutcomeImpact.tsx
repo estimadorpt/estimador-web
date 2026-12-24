@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { describePp, formatInteger, formatPercent, formatPp, formatShortDate } from "@/lib/football-format";
+import { ClubSquare } from "@/components/football/ClubSquare";
 import { useClockReached } from "@/components/football/ClockSwitch";
 import { matchPlayedAt } from "@/lib/football-status";
-import { OUTCOME_TONES, teamColorOnPaper, teamDisplayName, teamWithArticle } from "@/lib/config/football";
+import { OUTCOME_TONES, teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import { Link } from "@/i18n/routing";
 import { formatObjectiveLabel, type ClubObjective } from "@/lib/football-fixtures";
 import { clubObjective, impactStakes as stakesFor, initialImpactSide, type TeamProbs } from "@/lib/football-scenarios";
@@ -19,8 +20,6 @@ import type {
 interface MatchOutcomeImpactProps {
   home: string;
   away: string;
-  homeColor: string;
-  awayColor: string;
   locale: string;
   /** Conditional block from md*_scenarios.json → next_matchday_scenarios.matches */
   scenario: NextMatchdayScenarioMatch | null;
@@ -45,8 +44,6 @@ interface MatchOutcomeImpactProps {
 export function MatchOutcomeImpact({
   home,
   away,
-  homeColor,
-  awayColor,
   locale,
   scenario,
   baseline,
@@ -249,8 +246,8 @@ export function MatchOutcomeImpact({
     { key: "p_relegation", label: L.relegation },
   ];
   const cards = [
-    { name: home, color: homeColor, standing: homeStanding },
-    { name: away, color: awayColor, standing: awayStanding },
+    { name: home, standing: homeStanding },
+    { name: away, standing: awayStanding },
   ].filter(c => !!c.standing);
 
   return (
@@ -265,7 +262,7 @@ export function MatchOutcomeImpact({
           {cards.map(c => (
             <div key={c.name} className="border-t border-rule pt-3">
               <div className="flex items-center gap-1.5 mb-3">
-                <span aria-hidden="true" className="inline-block w-1 h-4" style={{ backgroundColor: teamColorOnPaper(c.name) || c.color }} />
+                <ClubSquare team={c.name} />
                 <span className="text-sm font-bold text-stone-800">
                   {teamDisplayName(c.name)}
                 </span>

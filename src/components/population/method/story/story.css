@@ -137,7 +137,7 @@
   /* A rule down the text column, in ink beside the scene on show. */
   .mstory-beat {
     padding-left: 1.25rem;
-    border-left: 2px solid var(--color-rule);
+    border-left: 1px solid var(--color-rule);
     transition: border-color 300ms;
   }
   .mstory-beat::after { height: 55vh; }

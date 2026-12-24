@@ -17,7 +17,6 @@ import { formatDecimal, formatLongDate } from "@/lib/football-format";
 
 export interface MatchSquadSide {
   team: string;
-  color: string;
   injuries: InjuryPlayer[];
   injurySummary?: InjuryTeam;
   topPlayers: PlayerSkillEntry[];
@@ -83,8 +82,7 @@ function SideColumn({
   return (
     <div className={`md:row-span-3 md:grid md:grid-rows-subgrid ${className}`}>
       <div className="flex items-center gap-2 py-2.5 border-b border-rule">
-        {/* The club colour as the identity rule; the bars are ink (UXD3-07). */}
-        <i aria-hidden="true" className="h-5 w-1 shrink-0" style={{ backgroundColor: side.color }} />
+        {/* The club's square beside its name; the bars are ink (UXD3-07). */}
         <ClubSquare team={side.team} />
         <span className="name-cut text-sm text-ink">
           {teamDisplayName(side.team)}

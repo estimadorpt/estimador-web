@@ -102,7 +102,7 @@ const QUALITY_COLUMNS: Array<{ name: string; source: QualitySource; meaning: { p
 function Code({ children, label }: { children: string; label: string }) {
   return (
     // A scrollable region: focusable so a keyboard can scroll it, and named so a screen reader says what it holds.
-    <pre role="region" aria-label={label} tabIndex={0} className="scroll-cue overflow-x-auto border-l-2 border-ink bg-field p-4 font-mono text-sm leading-relaxed text-ink [--scroll-cue-ground:var(--color-field)]">
+    <pre role="region" aria-label={label} tabIndex={0} className="scroll-cue overflow-x-auto bg-field p-4 font-mono text-sm leading-relaxed text-ink [--scroll-cue-ground:var(--color-field)]">
       <code>{children}</code>
     </pre>
   );

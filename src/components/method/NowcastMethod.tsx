@@ -305,7 +305,7 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
                 ))}
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
                   <polygon points={[...path(line.high), ...path(line.low).reverse()].join(' ')} fill="var(--color-signal)" />
-                  <polyline points={path(line.mean).join(' ')} fill="none" stroke="#111" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+                  <polyline points={path(line.mean).join(' ')} fill="none" stroke="#111" strokeWidth="2" vectorEffect="non-scaling-stroke" />
                 </svg>
                 {dots.map((d, i) => <i key={i} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 border border-ink bg-paper" style={{ left: `${X(d.t)}%`, top: `${Y(d.v)}%` }} />)}
               </div>

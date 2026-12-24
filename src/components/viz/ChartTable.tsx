@@ -35,7 +35,7 @@ export function ChartTable({ caption, columns, rows, summaryLabel, align, classN
           <thead>
             <tr>
               {columns.map((c, j) => (
-                <th key={c} scope="col" className={`sticky top-0 border-b-2 border-ink bg-paper px-3 py-2 ${textAlign(j)} text-xs font-semibold text-graphite ${j === 0 ? `${labelCell} z-20` : 'z-10'}`}>{c}</th>
+                <th key={c} scope="col" className={`sticky top-0 border-b border-ink bg-paper px-3 py-2 ${textAlign(j)} text-xs font-semibold text-graphite ${j === 0 ? `${labelCell} z-20` : 'z-10'}`}>{c}</th>
               ))}
             </tr>
           </thead>

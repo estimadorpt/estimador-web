@@ -5,7 +5,6 @@ import { Fragment } from "react";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
-  ligaTeamColors,
   ligaTeamSlugs,
   teamDisplayName,
 } from "@/lib/config/football";
@@ -13,7 +12,6 @@ import { positionCodeEn, positionCodePt } from "@/lib/i18n/football-labels";
 import { formatInteger, formatLongDate, formatPosterior, formatSigned } from "@/lib/football-format";
 import { PLAYER_MARKS } from "@/components/charts/football/player-marks";
 import { IntervalBand } from "@/components/instrument";
-import { BRAND } from "@/lib/brand";
 import {
   formatShortDate,
   playerDataCutoffLabel,
@@ -181,7 +179,6 @@ export function PlayerProfile({
     </>
   );
 
-  const color = ligaTeamColors[player.team] ?? BRAND.muted;
   const teamSlug = ligaTeamSlugs[player.team];
   const posLabel =
     (pt ? positionCodePt[player.position] : positionCodeEn[player.position]) ??
@@ -602,7 +599,6 @@ export function PlayerProfile({
     <div>
       {/* Identity */}
       <div className="flex items-start gap-3 mb-6">
-        <div className="w-1.5 self-stretch min-h-[3.5rem]" style={{ backgroundColor: color }} />
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             {/* The headline rank is a goals rank. For a keeper or a defender

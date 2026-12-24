@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
-/** A module: a heavy ink rule on top, a hairline around, square corners, the page's own white. */
+/** A module: an ink rule on top, a hairline around, square corners, the page's own white. */
 export function HomePanel({ children, labelledBy, className = '' }: { children: ReactNode; labelledBy: string; className?: string }) {
   return (
-    <section aria-labelledby={labelledBy} className={`overflow-hidden border border-rule border-t-[3px] border-t-ink bg-paper ${className}`}>
+    <section aria-labelledby={labelledBy} className={`overflow-hidden border border-rule border-t-ink bg-paper ${className}`}>
       {children}
     </section>
   );
