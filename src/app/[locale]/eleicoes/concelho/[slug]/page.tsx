@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const pt = locale === 'pt';
   const title = siteTitle(pt ? 'Próximas legislativas por concelho' : 'Next parliamentary election by municipality');
   const description = pt
-    ? 'Quem ficaria em primeiro em cada um dos 308 concelhos se as legislativas fossem agora, e como cada um vota desde 2009.'
-    : 'Who would come first in each of the 308 municipalities if the election were held now, and how each has voted since 2009.';
+    ? 'Quem ficaria em primeiro em cada um dos 308 concelhos se as legislativas fossem hoje, e como cada um vota desde 2009.'
+    : 'Who would come first in each of the 308 municipalities if the election were held today, and how each has voted since 2009.';
   const image = getOgImageUrl(locale, MUNICIPALITIES_HUB);
   const imageAlt = getOgImageAlt(locale, MUNICIPALITIES_HUB, title);
   return {

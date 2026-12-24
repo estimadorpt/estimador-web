@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: MUNICIPALITIES_HUB,
     title: pt ? 'Próximas legislativas por concelho' : 'Next parliamentary election by municipality',
     description: pt
-      ? 'Quem está à frente em cada um dos 308 concelhos se as legislativas fossem agora, e quem ganhou em 2025.'
-      : 'Who is ahead in each of the 308 municipalities if the election were held now, and who won in 2025.',
+      ? 'Quem ficaria à frente em cada um dos 308 concelhos se as legislativas fossem hoje, e quem ganhou em 2025.'
+      : 'Who would lead in each of the 308 municipalities if the election were held today, and who won in 2025.',
   });
 }
 
@@ -55,7 +55,7 @@ export default async function NowcastMunicipalitiesPage({ params }: { params: Pr
           eyebrow={pt ? 'Próximas legislativas' : 'Next parliamentary election'}
           title={hubTitle(rows, year, lang)}
           lede={hubLede(rows, lang)}
-          meta={estimate ? <span>{pt ? `Estimativa de ${date(estimate.run.as_of)}, com sondagens até ${date(estimate.run.last_poll)}. Sem eleições marcadas.` : `Model estimate of ${date(estimate.run.as_of)}, with polls to ${date(estimate.run.last_poll)}. No election called.`}</span> : undefined}
+          meta={estimate ? <span>{pt ? `Estimativa de ${date(estimate.run.as_of)}, com sondagens até ${date(estimate.run.last_poll)}. Sem eleições marcadas.` : `Model estimate from ${date(estimate.run.as_of)}, with polls up to ${date(estimate.run.last_poll)}. No election called.`}</span> : undefined}
         />
         <div className="mx-auto max-w-7xl px-4 pb-12 pt-2">
           <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[auto_1fr]">
@@ -88,16 +88,16 @@ export default async function NowcastMunicipalitiesPage({ params }: { params: Pr
             )}
           </div>
           <section aria-labelledby="todos" className="mt-12 max-w-5xl">
-            <ChannelHead id="todos" title={pt ? `Os ${rows.length} concelhos, dos que têm mais votos aos que têm menos` : `The ${rows.length} municipalities, from the most votes to the fewest`} />
+            <ChannelHead id="todos" title={pt ? `Os ${rows.length} concelhos por número de votos` : `All ${rows.length} municipalities by votes cast`} />
             <div className="mt-3"><MunicipalityTable rows={rows} year={year} locale={locale} /></div>
           </section>
           <p className="mt-8 max-w-[84ch] text-xs leading-[19px] text-graphite">
             {pt
-              ? `Modelo estimador.pt e resultados oficiais (SGMAI). As percentagens contam todos os votos, com brancos e nulos e sem a emigração. PSD e CDS somados como AD.`
-              : `estimador.pt model and official results (SGMAI). Shares count every vote cast, blank and null included, without the emigration districts. PSD and CDS added up as AD.`}
+              ? `Modelo estimador.pt e resultados oficiais (SGMAI). As percentagens incluem votos em branco e nulos e excluem os círculos da emigração. PSD e CDS aparecem somados como AD.`
+              : `estimador.pt model and official results (SGMAI). Vote shares include blank and null votes and exclude the emigration constituencies. PSD and CDS are combined as AD.`}
             <span className="mt-1 flex flex-wrap gap-x-5">
               <a href={municipalitiesMethodHref(locale)} className="tap-target text-ink underline underline-offset-2">{pt ? 'Como fazemos' : 'How we do it'}</a>
-              {estimate && <a href={MUNICIPALITIES_ESTIMATE} className="tap-target text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>}
+              {estimate && <a href={MUNICIPALITIES_ESTIMATE} className="tap-target text-ink underline underline-offset-2">{pt ? 'Download do JSON' : 'Download JSON'}</a>}
             </span>
           </p>
         </div>

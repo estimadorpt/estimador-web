@@ -50,7 +50,7 @@ export function ParishVote({ code, id, locale }: { code: string; id: string; loc
     return (
       <section ref={block} id={id} data-rail aria-labelledby={`${id}-title`} className={state.kind === 'waiting' ? 'min-h-[26rem]' : ''}>
         <h2 id={`${id}-title`} className={heading}>{pt ? 'Voto nas últimas legislativas' : 'Vote at the last parliamentary election'}</h2>
-        {state.kind === 'none' && <p className="mt-3 text-graphite">{pt ? 'Não foi possível carregar o resultado desta freguesia.' : 'The result of this parish could not be loaded.'}</p>}
+        {state.kind === 'none' && <p className="mt-3 text-graphite">{pt ? 'Não foi possível carregar o resultado desta freguesia.' : 'Could not load the result for this parish.'}</p>}
       </section>
     );
   }
@@ -76,11 +76,11 @@ export function ParishVote({ code, id, locale }: { code: string; id: string; loc
       </h2>
       <p className="mt-2 max-w-3xl text-base leading-6 text-graphite">
         {pt
-          ? `Legislativas de ${year}: votaram ${formatCount(votes, 'pt')} pessoas. É o resultado oficial, não vem da população sintética.`
-          : `Parliamentary election of ${year}: ${formatCount(votes, 'en')} people voted. This is the official count; it does not come from the synthetic population.`}
+          ? `Nas legislativas de ${year} votaram ${formatCount(votes, 'pt')} pessoas. São resultados oficiais, independentes da população sintética.`
+          : `In the ${year} parliamentary election, ${formatCount(votes, 'en')} people voted. These are official results, separate from the synthetic population.`}
       </p>
       <table className="mt-4 w-full max-w-3xl table-fixed border-collapse text-sm">
-        <caption className="sr-only">{pt ? `Percentagem dos votos em ${year} na freguesia, no concelho e no país.` : `Share of the vote in ${year} in the parish, the municipality and the country.`}</caption>
+        <caption className="sr-only">{pt ? `Percentagem de votos em ${year} na freguesia, no concelho e no país.` : `Vote share in ${year} in the parish, municipality and country.`}</caption>
         <colgroup><col className="w-[5rem]" /><col /><col className="w-[4.2rem]" />{!alone && <col className="w-[4.8rem]" />}<col className="w-[3.8rem]" /></colgroup>
         <thead>
           <tr className="border-b border-ink align-bottom text-xs text-graphite">
@@ -105,11 +105,11 @@ export function ParishVote({ code, id, locale }: { code: string; id: string; loc
       </table>
       <p className="mt-2 text-xs leading-[19px] text-graphite">
         {pt
-          ? `SGMAI, legislativas de ${year}. Contam todos os votos: outros partidos tiveram ${percent(others)} e os brancos e nulos ${percent(none)}.`
-          : `SGMAI, ${year} parliamentary election. Every vote counts: other parties had ${percent(others)} and blank and null votes ${percent(none)}.`}
+          ? `SGMAI, legislativas de ${year}. As percentagens incluem todos os votos, com ${percent(others)} para outros partidos e ${percent(none)} em branco e nulos.`
+          : `SGMAI, ${year} parliamentary election. Vote shares include every vote cast, with ${percent(others)} for other parties and ${percent(none)} blank and null.`}
       </p>
       <TextLink external href={municipalityHref(slug, language)}>
-        {pt ? `Quem ficaria em primeiro hoje no concelho: ${file.name}` : `Who would come first today in the municipality: ${file.name}`}
+        {pt ? `Ver a estimativa de hoje para o concelho (${file.name})` : `See today’s estimate for the municipality of ${file.name}`}
       </TextLink>
     </section>
   );

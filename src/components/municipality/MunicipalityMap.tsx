@@ -29,7 +29,7 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
   const [when, setWhen] = useState<When>('now');
   const [chosen, setChosen] = useState<string | null>(null);
   const place = rows.find(r => r.code === chosen);
-  const title: Record<When, string> = { before: year, now: pt ? 'Se fosse agora' : 'If it were now' };
+  const title: Record<When, string> = { before: year, now: pt ? 'Se fosse hoje' : 'If held today' };
 
   const pick = (e: MouseEvent<SVGSVGElement>) => {
     const ctm = e.currentTarget.getScreenCTM();
@@ -82,7 +82,7 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
       <div className="grid gap-x-6 sm:grid-cols-2">{(['before', 'now'] as const).map(map)}</div>
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-graphite">
         {parties.map(p => <span key={p} className="inline-flex items-center gap-1.5"><ListSquare party={p} />{partyName(p)}</span>)}
-        <span>{pt ? 'Mais claro, disputa em aberto' : 'Paler, an open race'}</span>
+        <span>{pt ? 'Mais claro indica disputa em aberto' : 'Paler means an open race'}</span>
       </p>
       <div aria-live="polite" className="mt-3 min-h-[4.5rem] border-t border-rule pt-2 text-sm leading-5 text-ink">
         {place ? (
@@ -90,13 +90,13 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
             <p>
               <span className="font-semibold">{place.name}.</span>{' '}
               {pt
-                ? `Em ${year} ganhou ${art(place.before.party)}, com ${Math.round(place.before.share)}%.${place.now ? ` Hoje ${art(place.now.party)} está à frente: fica em primeiro com ${likely} de probabilidade.` : ''}`
-                : `${partyName(place.before.party)} won in ${year}, with ${Math.round(place.before.share)}%.${place.now ? ` Today ${partyName(place.now.party)} is ahead: its chance of coming first is ${likely}.` : ''}`}
+                ? `Em ${year} ganhou ${art(place.before.party)}, com ${Math.round(place.before.share)}%.${place.now ? ` Hoje ${art(place.now.party)} está à frente e tem ${likely} de hipóteses de ficar em primeiro.` : ''}`
+                : `${partyName(place.before.party)} won in ${year}, with ${Math.round(place.before.share)}%.${place.now ? ` Today ${partyName(place.now.party)} leads. Its chance of coming first is ${likely}.` : ''}`}
             </p>
             <TextLink external href={municipalityHref(place.slug, pt ? 'pt' : 'en')}>{pt ? `Ver ${place.name}` : `See ${place.name}`}</TextLink>
           </>
         ) : (
-          <p className="text-graphite">{pt ? 'Toca num quadrado para ver o concelho.' : 'Tap a square to see the municipality.'}</p>
+          <p className="text-graphite">{pt ? 'Escolhe um concelho no mapa.' : 'Select a municipality on the map.'}</p>
         )}
       </div>
     </div>

@@ -112,7 +112,7 @@ export function MunicipalityPage({ locale, facts, nav }: { locale: Lang; facts: 
         compact
         back={back}
         title={unknown ? (pt ? 'Concelho não encontrado' : 'Municipality not found') : (pt ? 'Não foi possível carregar este concelho' : 'Could not load this municipality')}
-        lede={unknown ? (pt ? 'Este endereço não é de nenhum dos 308 concelhos. Procura pelo nome.' : 'This address does not match any of the 308 municipalities. Search by name.') : (pt ? 'Os dados não chegaram. Tenta outra vez.' : 'The data did not arrive. Try again.')}
+        lede={unknown ? (pt ? 'Este endereço não corresponde a nenhum dos 308 concelhos. Procura pelo nome.' : 'This address does not match any of the 308 municipalities. Search by name.') : (pt ? 'Houve um problema ao obter os dados. Tenta outra vez.' : 'The data failed to load. Try again.')}
         actions={state.kind === 'error' ? <Action onClick={() => void load(state.slug)}>{pt ? 'Tentar outra vez' : 'Try again'}</Action> : undefined}
       />
       <div className="mx-auto flex min-h-[50vh] w-full max-w-7xl flex-col gap-6 px-4 py-6 md:flex-row md:items-start">
@@ -165,20 +165,20 @@ function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'r
     {
       label: pt ? 'Votaram' : 'Voted',
       value: pt
-        ? `${formatCount(now.votes, 'pt')} pessoas, ${Math.round(turnout.residents * 100)} por cada 100 cidadãos adultos que lá vivem`
-        : `${formatCount(now.votes, 'en')} people, ${Math.round(turnout.residents * 100)} for every 100 adult citizens who live there`,
+        ? `${formatCount(now.votes, 'pt')} pessoas, ${Math.round(turnout.residents * 100)} em cada 100 cidadãos adultos residentes`
+        : `${formatCount(now.votes, 'en')} people, ${Math.round(turnout.residents * 100)} in every 100 adult citizens living here`,
     },
     {
-      label: pt ? 'Taxa oficial' : 'Official rate',
+      label: pt ? 'Participação oficial' : 'Official turnout',
       value: extra >= 3
-        ? (pt ? `${Math.round(turnout.roll * 100)}%, porque o caderno eleitoral tem ${extra}% mais nomes do que adultos` : `${Math.round(turnout.roll * 100)}%, because the electoral roll has ${extra}% more names than adults`)
+        ? (pt ? `${Math.round(turnout.roll * 100)}%, porque o caderno eleitoral tem mais ${extra}% de inscritos do que adultos` : `${Math.round(turnout.roll * 100)}%, because the electoral roll has ${extra}% more names than adults`)
         : `${Math.round(turnout.roll * 100)}%`,
     },
     {
-      label: pt ? 'Face ao esperado' : 'Against the expected',
+      label: pt ? 'Face ao esperado' : 'Against expectations',
       value: beyond
-        ? `${beyond} ${pt ? 'do que a sua população sugere' : 'what its population suggests'}`
-        : (pt ? 'o que a sua população sugere' : 'what its population suggests'),
+        ? `${beyond} ${pt ? 'do que a população faria prever' : 'what its population suggests'}`
+        : (pt ? 'perto do que a população faria prever' : 'what its population suggests'),
     },
     {
       label: pt ? 'População parecida' : 'Similar population',
@@ -196,7 +196,7 @@ function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'r
         back={{ href: MUNICIPALITIES_HUB, label: pt ? 'Concelhos' : 'Municipalities', locale }}
         title={race.length > 0 ? municipalityTitle(file, race, locale) : file.name}
         lede={municipalityLede(race, { year: last, first: now.first, share: winnerShare }, locale)}
-        meta={estimate ? <span>{pt ? `Estimativa de ${date(estimate.run.as_of)}, com sondagens até ${date(estimate.run.last_poll)}. Sem eleições marcadas.` : `Model estimate of ${date(estimate.run.as_of)}, with polls to ${date(estimate.run.last_poll)}. No election called.`}</span> : undefined}
+        meta={estimate ? <span>{pt ? `Estimativa de ${date(estimate.run.as_of)}, com sondagens até ${date(estimate.run.last_poll)}. Sem eleições marcadas.` : `Model estimate from ${date(estimate.run.as_of)}, with polls up to ${date(estimate.run.last_poll)}. No election called.`}</span> : undefined}
       />
       <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-1">
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -209,7 +209,7 @@ function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'r
             <section aria-labelledby="desde">
               <ChannelHead id="desde" title={historyTitle(Object.fromEntries(years.map(y => [y, file.history[y].first])), facts.first, locale)} />
               <p className="mt-1 text-sm leading-5 text-graphite">
-                {pt ? 'Votos em cada legislativa. A tracejado, o país. PSD e CDS somados como AD.' : 'Votes at each parliamentary election. Dashed, the country. PSD and CDS added up as AD.'}
+                {pt ? 'Percentagem de votos em cada eleição legislativa. A tracejado está o resultado nacional. PSD e CDS aparecem somados como AD.' : 'Vote share at each parliamentary election. The dashed line shows the national result. PSD and CDS are combined as AD.'}
               </p>
               <div className="mt-2"><HistoryChart lines={lines} dates={dates} name={pt ? `em ${file.name}` : `in ${file.name}`} locale={locale} /></div>
             </section>
@@ -228,11 +228,11 @@ function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'r
         </div>
         <p className="mt-10 max-w-[84ch] text-xs leading-[19px] text-graphite">
           {pt
-            ? 'Modelo estimador.pt e resultados oficiais (SGMAI). As percentagens contam todos os votos, com brancos e nulos e sem a emigração. População dos Censos 2021 (INE).'
-            : 'estimador.pt model and official results (SGMAI). Shares count every vote cast, blank and null included, without the emigration districts. Population from the 2021 Census (INE).'}
+            ? 'Modelo estimador.pt e resultados oficiais (SGMAI). As percentagens incluem votos em branco e nulos e excluem os círculos da emigração. População dos Censos 2021 (INE).'
+            : 'estimador.pt model and official results (SGMAI). Vote shares include blank and null votes and exclude the emigration constituencies. Population from the 2021 Census (INE).'}
           <span className="mt-1 flex flex-wrap gap-x-5">
             <a href={municipalitiesMethodHref(locale)} className="tap-target text-ink underline underline-offset-2">{pt ? 'Como fazemos' : 'How we do it'}</a>
-            <a href={`${MUNICIPALITIES_DATA}/${slugFromPath(window.location.pathname)}.json`} className="tap-target text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>
+            <a href={`${MUNICIPALITIES_DATA}/${slugFromPath(window.location.pathname)}.json`} className="tap-target text-ink underline underline-offset-2">{pt ? 'Download do JSON' : 'Download JSON'}</a>
           </span>
         </p>
         <MunicipalitySearch locale={locale} label={pt ? 'Ver outro concelho' : 'See another municipality'} className="mt-8 max-w-xl" />

@@ -39,7 +39,7 @@ export function municipalityTitle(place: Pick<MunicipalityFile, 'name' | 'distri
   if (a.p >= FAVOURITE || !b) {
     return pt ? `${where}, ${art(a.party)} é ${FEMININE.has(a.party) ? 'favorita' : 'favorito'}` : `${where}, ${partyName(a.party)} is the favourite`;
   }
-  return pt ? `${where}, ${art(a.party)} e ${art(b.party)} disputam o primeiro lugar` : `${where}, ${partyName(a.party)} and ${partyName(b.party)} vie for first place`;
+  return pt ? `${where}, ${art(a.party)} e ${art(b.party)} disputam o primeiro lugar` : `${where}, ${partyName(a.party)} and ${partyName(b.party)} compete for first place`;
 }
 
 /** Whole numbers out of a hundred, rounded as the table under them prints them: they may add up to 99 or 101. */
@@ -55,13 +55,13 @@ export function municipalityLede(race: readonly Chance[], last: { year: string; 
   if (!a) return before;
   if (race[0].p > 0.99) {
     return pt
-      ? `Se as legislativas fossem agora, ${art(a.party)} ficava em primeiro em quase todos os resultados possíveis. ${before}`
-      : `If the election were held now, ${partyName(a.party)} would come first in almost every possible result. ${before}`;
+      ? `Se as legislativas fossem hoje, ${art(a.party)} ficaria em primeiro em quase todos os cenários. ${before}`
+      : `If the election were held today, ${partyName(a.party)} would come first in almost every outcome. ${before}`;
   }
   const rest = others.map(o => (pt ? `${art(o.party)} em ${o.p}` : `${partyName(o.party)} in ${o.p}`));
   return pt
-    ? `Se as legislativas fossem agora, ${and([`${art(a.party)} ficava em primeiro em ${a.p} de cada 100 resultados possíveis`, ...rest], lang)}. ${before}`
-    : `If the election were held now, ${and([`${partyName(a.party)} would come first in ${a.p} of every 100 possible results`, ...rest], lang)}. ${before}`;
+    ? `Se as legislativas fossem hoje, ${and([`${art(a.party)} ficaria em primeiro em ${a.p} de cada 100 cenários`, ...rest], lang)}. ${before}`
+    : `If the election were held today, ${and([`${partyName(a.party)} would come first in ${a.p} out of 100 outcomes`, ...rest], lang)}. ${before}`;
 }
 
 const TIMES: Record<Lang, string[]> = {
@@ -77,15 +77,15 @@ export function historyTitle(first: Record<string, string>, country: Record<stri
   const winners = years.map(y => first[y]);
   const now = winners.at(-1)!;
   if (new Set(winners).size === 1) {
-    if (now === 'AD') return pt ? `Desde ${from} ganha aqui sempre o PSD, com ou sem o CDS` : `The PSD, with or without the CDS, has won here every time since ${from}`;
-    return pt ? `Desde ${from} ganha aqui sempre ${art(now)}` : `${partyName(now)} has won here every time since ${from}`;
+    if (now === 'AD') return pt ? `Desde ${from}, o PSD ganhou sempre aqui, com ou sem o CDS` : `The PSD, with or without the CDS, has won every election here since ${from}`;
+    return pt ? `Desde ${from}, ${art(now)} ganhou sempre aqui` : `${partyName(now)} has won every election here since ${from}`;
   }
   if (years.every(y => first[y] === country[y])) {
-    return pt ? `Desde ${from}, quem ganha aqui ganha o país` : `Since ${from}, whoever wins here wins the country`;
+    return pt ? `Desde ${from}, quem ganha aqui ganha no país` : `Since ${from}, whoever wins here wins nationally`;
   }
   if (!winners.slice(0, -1).includes(now)) {
-    if (now === 'CH') return pt ? `Em ${last} o Chega ganhou aqui pela primeira vez` : `In ${last} Chega won here for the first time`;
-    return pt ? `Em ${last} ganhou ${art(now)}, pela primeira vez desde ${from}` : `In ${last} ${partyName(now)} won here for the first time since ${from}`;
+    if (now === 'CH') return pt ? `Em ${last}, o Chega ganhou aqui pela primeira vez` : `Chega won here for the first time in ${last}`;
+    return pt ? `Em ${last}, ${art(now)} ganhou aqui pela primeira vez desde ${from}` : `${partyName(now)} won here in ${last} for the first time since ${from}`;
   }
   const count = [...new Set(winners)].map(party => ({ party, n: winners.filter(w => w === party).length })).sort((a, b) => b.n - a.n);
   const [a, ...others] = count;
@@ -146,10 +146,10 @@ export function headText(place: Pick<MunicipalityFile, 'name' | 'district'>, lan
   return lang === 'pt'
     ? {
       title: `Próximas legislativas ${where}`,
-      description: `Quem ficaria em primeiro ${where} se as legislativas fossem agora, como o concelho vota desde 2009 e o resultado em cada freguesia.`,
+      description: `Quem ficaria em primeiro ${where} se as legislativas fossem hoje, como o concelho vota desde 2009 e o resultado em cada freguesia.`,
     }
     : {
       title: `Next parliamentary election ${where}`,
-      description: `Who would come first ${where} if the election were held now, how the municipality has voted since 2009 and the result in each parish.`,
+      description: `Who would come first ${where} if the election were held today, how the municipality has voted since 2009 and the result in each parish.`,
     };
 }

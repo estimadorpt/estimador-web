@@ -77,14 +77,14 @@ export function hubTitle(rows: readonly HubRow[], year: string, lang: Lang): str
 export function hubLede(rows: readonly HubRow[], lang: Lang): string {
   const pt = lang === 'pt';
   const now = aheadNow(rows);
-  if (now.length === 0) return pt ? 'Como votou cada concelho desde 2009, freguesia a freguesia.' : 'How each municipality has voted since 2009, parish by parish.';
+  if (now.length === 0) return pt ? 'Como votou cada concelho desde 2009 e o resultado em cada freguesia.' : 'How each municipality has voted since 2009 and the result in each parish.';
   const lead = and(now.map(({ party, places }, i) => {
     if (i > 0) return pt ? `${art(party)} em ${places}` : `${partyName(party)} in ${places}`;
-    return pt ? `${art(party)} ficava à frente em ${places} dos ${rows.length} concelhos` : `${partyName(party)} would lead in ${places} of the ${rows.length} municipalities`;
+    return pt ? `${art(party)} ficaria à frente em ${places} dos ${rows.length} concelhos` : `${partyName(party)} would lead in ${places} of the ${rows.length} municipalities`;
   }), lang);
   const open = rows.filter(r => r.now && r.now.p < CLEAR).length;
-  const tail = open === 0 ? '' : pt ? ` Em ${open} a disputa está em aberto.` : ` In ${open} the race is open.`;
-  return pt ? `Se as legislativas fossem agora, ${lead}.${tail}` : `If the election were held now, ${lead}.${tail}`;
+  const tail = open === 0 ? '' : pt ? ` Em ${open}, a disputa está em aberto.` : ` In ${open} of them, the race is open.`;
+  return pt ? `Se as legislativas fossem hoje, ${lead}.${tail}` : `If the election were held today, ${lead}.${tail}`;
 }
 
 /** The places that have always picked the country's winner: how many, and who leads in them now. */
@@ -98,7 +98,7 @@ export function bellwetherText(rows: readonly HubRow[], from: string, lang: Lang
     return pt ? `${art(party)} está à frente em ${places}` : `${partyName(party)} leads in ${places}`;
   }), lang);
   return {
-    title: pt ? `Em ${always.length} concelhos, quem ganha lá ganha o país desde ${from}` : `In ${always.length} municipalities, whoever wins there has won the country since ${from}`,
-    text: now.length === 0 ? '' : pt ? `Hoje, nesses ${always.length}, ${lead}.` : `Today, of those ${always.length}, ${lead}.`,
+    title: pt ? `Desde ${from}, há ${always.length} concelhos onde quem ganha vence no país` : `${always.length} municipalities have backed the national winner at every election since ${from}`,
+    text: now.length === 0 ? '' : pt ? `Nesses ${always.length} concelhos, hoje ${lead}.` : `Across those ${always.length} municipalities today, ${lead}.`,
   };
 }

@@ -37,8 +37,8 @@ export function EstimateTable({ rows, year, locale }: { rows: readonly EstimateR
       <table className="w-full table-fixed border-collapse text-sm">
         <caption className="sr-only">
           {pt
-            ? `Percentagem estimada de cada partido, a margem onde o resultado cai 9 em 10 vezes, o resultado de ${year} e a probabilidade de ficar em primeiro.`
-            : `Estimated share of each party, the margin that holds the result 9 in 10 times, the ${year} result and the chance of coming first.`}
+            ? `Percentagem estimada de cada partido, a margem que cobre 9 em cada 10 cenários, o resultado de ${year} e as hipóteses de ficar em primeiro.`
+            : `Estimated vote share for each party, the range covering 9 out of 10 outcomes, the ${year} result and the chance of coming first.`}
         </caption>
         <colgroup><col className="w-[4.9rem] sm:w-[6rem]" /><col className="w-[2.9rem] sm:w-[4rem]" /><col /><col className="w-[4.6rem] sm:w-[7rem]" /></colgroup>
         <thead>

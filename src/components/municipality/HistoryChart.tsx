@@ -53,8 +53,8 @@ export function HistoryChart({ lines, dates, name, locale }: { lines: readonly H
     }).join('');
   };
   const label = pt
-    ? `Percentagem dos votos por partido ${name} em cada legislativa desde ${dates[0][0]}, e no país.`
-    : `Share of the vote by party ${name} at every parliamentary election since ${dates[0][0]}, and in the country.`;
+    ? `Percentagem de votos por partido ${name} em cada eleição legislativa desde ${dates[0][0]} e no país.`
+    : `Vote share by party ${name} at each parliamentary election since ${dates[0][0]} and nationally.`;
   const percent = (v: number | null) => (v == null ? '—' : `${formatElectionNumber(v, locale, 1)}%`);
   const wide = namedYears(dates.map((_, i) => x(i)), 7);
   const narrow = namedYears(dates.map((_, i) => x(i)), 13);

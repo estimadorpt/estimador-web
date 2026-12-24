@@ -17,7 +17,7 @@ export function MunicipalityTable({ rows, year, locale }: { rows: readonly HubRo
   const table = (part: readonly HubRow[]) => (
     <table className="w-full table-fixed border-collapse text-sm">
       <caption className="sr-only">
-        {pt ? `Quem ganhou em cada concelho em ${year} e quem está à frente hoje, com a probabilidade de ficar em primeiro.` : `Who won each municipality in ${year} and who is ahead today, with its chance of coming first.`}
+        {pt ? `Quem ganhou em cada concelho em ${year} e quem está à frente hoje, com as hipóteses de ficar em primeiro.` : `Who won each municipality in ${year} and which party leads today, with its chance of coming first.`}
       </caption>
       <colgroup><col /><col className="hidden w-[7rem] sm:table-column" /><col className="w-[7rem] sm:w-[9rem]" />{live && <col className="w-[7.2rem] sm:w-[13rem]" />}</colgroup>
       <thead>
@@ -25,7 +25,7 @@ export function MunicipalityTable({ rows, year, locale }: { rows: readonly HubRo
           <th scope="col" className="pb-1 text-left font-normal">{pt ? 'Concelho' : 'Municipality'}</th>
           <th scope="col" className="hidden pb-1 text-right font-normal sm:table-cell">{pt ? `Votos em ${year}` : `Votes in ${year}`}</th>
           <th scope="col" className="pb-1 pl-2 text-left font-normal sm:pl-10">{pt ? `Ganhou em ${year}` : `Won in ${year}`}</th>
-          {live && <th scope="col" className="pb-1 text-left font-normal sm:pl-10">{pt ? 'À frente hoje, probabilidade' : 'Ahead today, probability'}</th>}
+          {live && <th scope="col" className="pb-1 text-left font-normal sm:pl-10">{pt ? 'À frente hoje e hipóteses' : 'Ahead today and chance'}</th>}
         </tr>
       </thead>
       <tbody>
