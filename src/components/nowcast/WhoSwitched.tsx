@@ -45,6 +45,8 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
   const netTicks = Array.from({ length: netScale.max - netScale.min + 1 }, (_, i) => netScale.min + i).filter(v => v % 2 === 0);
   const history = historyRows(file);
   const groups = await placeGroups();
+  const codes = groups.flatMap(g => g.places.map(([code]) => code));
+  const place = codes.includes(DEFAULT_PLACE) ? DEFAULT_PLACE : codes[0];
   const places = groups.length > 0 ? await loadTransferPlaces() : null;
   const surveys = [...file.surveys].sort((a, b) => a.fieldwork_end.localeCompare(b.fieldwork_end));
   const houses = [...new Set(surveys.map(s => s.house))].sort((a, b) => a.localeCompare(b, 'pt'));
@@ -144,11 +146,11 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
       </div>
 
       <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
-        {places && (
+        {places && place && (
           <section aria-labelledby="concelho-titulo" className="border-t border-ink pt-3">
             <h2 id="concelho-titulo" className="text-xl text-ink">{copy.placeTitle(places.from, places.to)}</h2>
             <p className="mb-3 mt-1 text-sm text-graphite">{copy.placeNote(places.from, places.to, Object.keys(places.places).length)}</p>
-            <PlaceTransfers url={`/data/${NOWCAST_DIR}/${PLACES_FILE}`} groups={groups} initial={DEFAULT_PLACE} locale={loc} caption={copy.placeCaption(places.from, places.to)} headVotes={copy.votesHead} />
+            <PlaceTransfers url={`/data/${NOWCAST_DIR}/${PLACES_FILE}`} groups={groups} initial={place} locale={loc} caption={copy.placeCaption(places.from, places.to)} headVotes={copy.votesHead} />
           </section>
         )}
 
