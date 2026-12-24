@@ -110,6 +110,9 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
       await box.waitFor({ state: 'detached', timeout: 60_000 });
     } catch {
       const toast = await page.locator('[data-testid="toast"]').first().innerText().catch(() => '');
+      // The composer can outlive a post X did take: look on the profile before calling it failed.
+      const url = await findPost(page, text, env);
+      if (url) return { url };
       throw new Error(`X did not take the post${toast ? `: ${toast}` : ''}`);
     }
     return { url: await findPost(page, text, env) ?? `https://x.com/${X_HANDLE}` };
