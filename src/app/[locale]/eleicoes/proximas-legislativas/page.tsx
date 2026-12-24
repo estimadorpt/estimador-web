@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
-import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
+import { loadLegislativeNowcast, loadVoteTransfers } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
 import { trendTitle } from '@/lib/nowcast-copy';
+import { transfersCopy } from '@/lib/vote-transfers-copy';
 import { groupLabel, nowcastOverview } from '@/lib/nowcast-overview';
 import { onModelBase } from '@/lib/legislative-nowcast';
 import { seatTotal } from '@/lib/nowcast-summary';
@@ -41,7 +42,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
   const t = await getTranslations({ locale });
   const pt = locale === 'pt';
   const loc = pt ? 'pt' : 'en';
-  const nowcast = await loadLegislativeNowcast();
+  const [nowcast, transfers] = await Promise.all([loadLegislativeNowcast(), loadVoteTransfers()]);
   const back = { href: '/eleicoes/arquivo', label: t('nav.elections'), locale };
   const eyebrow = pt ? 'Próximas legislativas' : 'Next parliamentary election';
 
@@ -110,7 +111,10 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
             <div className="mt-3">
               <PollingChart series={{ dates: file.trend.dates, parties: file.trend.parties }} voteShareLabel={pt ? '% dos votos' : '% of the vote'} band={{ percent: Math.round(file.trend.interval * 100), hdi: false }} showNote={false} polls={dots} endLabels="party" endValues={votes} />
             </div>
-            <p className="mt-3"><TextLink href={`${PATH}/sondagens`} locale={locale}>{pt ? `Ver as ${count(file.polls.length)} sondagens e cada empresa` : `See all ${count(file.polls.length)} polls and pollsters`}</TextLink></p>
+            <p className="mt-3 flex flex-wrap gap-x-6">
+              <TextLink href={`${PATH}/sondagens`} locale={locale}>{pt ? `Ver as ${count(file.polls.length)} sondagens e cada empresa` : `See all ${count(file.polls.length)} polls and pollsters`}</TextLink>
+              {transfers && <TextLink href={`${PATH}/quem-mudou`} locale={locale}>{transfersCopy(locale).resumoLink(prevYear)}</TextLink>}
+            </p>
           </section>
 
           <section aria-labelledby="governar-titulo" className="max-w-2xl border-t border-ink pt-3">

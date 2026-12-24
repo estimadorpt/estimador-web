@@ -18,6 +18,7 @@ import { POPULATION_PUBLISHED, POPULATION_ROUTES } from '@/lib/config/population
 import { regionSlug } from '@/lib/population/places'
 import { COPY_REVISED, newestDate, sitemapDay } from '@/lib/sitemap-dates'
 import { NOWCAST_DIR } from '@/lib/legislative-nowcast'
+import { loadVoteTransfers } from '@/lib/utils/data-loader'
 
 export const dynamic = 'force-static'
 
@@ -44,6 +45,7 @@ const ROUTE_HINTS: Record<string, { changeFrequency: Frequency; priority: number
   '/eleicoes/proximas-legislativas/sondagens': { changeFrequency: 'daily', priority: 0.8 },
   '/eleicoes/proximas-legislativas/deputados': { changeFrequency: 'daily', priority: 0.8 },
   '/eleicoes/proximas-legislativas/circulos': { changeFrequency: 'daily', priority: 0.7 },
+  '/eleicoes/proximas-legislativas/quem-mudou': { changeFrequency: 'daily', priority: 0.8 },
   '/eleicoes/proximas-legislativas/metodologia': { changeFrequency: 'daily', priority: 0.6 },
   '/eleicoes/presidenciais': { changeFrequency: 'yearly', priority: 0.7 },
   '/eleicoes/legislativas': { changeFrequency: 'yearly', priority: 0.7 },
@@ -146,6 +148,7 @@ function contentDates({ liga, players }: { liga?: Date; players?: Date }): Recor
     '/eleicoes/proximas-legislativas/sondagens': nowcastDate(),
     '/eleicoes/proximas-legislativas/deputados': nowcastDate(),
     '/eleicoes/proximas-legislativas/circulos': nowcastDate(),
+    '/eleicoes/proximas-legislativas/quem-mudou': nowcastDate(),
     '/eleicoes/proximas-legislativas/metodologia': nowcastDate(),
     '/desporto/liga/jogo-previsoes': newestDate(liga, fixtures),
     '/desporto/liga/dados': newestDate(liga, fixtures, injuries, scorecard),
@@ -167,9 +170,11 @@ function contentDates({ liga, players }: { liga?: Date; players?: Date }): Recor
 }
 
 /** Whether a route is published in this locale's sitemap for this build. */
-function listedRoute(route: string, { hasArticles }: { hasArticles: boolean }): boolean {
+function listedRoute(route: string, { hasArticles, hasTransfers }: { hasArticles: boolean; hasTransfers: boolean }): boolean {
   if (HIDDEN_ROUTES.has(route)) return false
   if (!ECONOMY_PUBLISHED && ECONOMY_ROUTES.includes(route)) return false
+  // Noindexed until its file is published (proximas-legislativas/quem-mudou/page.tsx).
+  if (!hasTransfers && route === '/eleicoes/proximas-legislativas/quem-mudou') return false
   // An empty index is noindexed (artigos/page.tsx, artigos/tema/page.tsx).
   if (!hasArticles && (route === '/artigos' || route.startsWith('/artigos/'))) return false
   return true
@@ -241,6 +246,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const withDate = <T extends { changeFrequency: Frequency; priority: number }>(hint: T, date: Date | undefined) =>
     date ? { ...hint, lastModified: date } : hint
 
+  const hasTransfers = (await loadVoteTransfers()) !== null
   const hasArticlesIn = Object.fromEntries(SITE_LOCALES.map(locale => [locale, getMDXArticlesByLocale(locale).length > 0]))
   const articleLocales = new Map<string, string[]>()
   for (const locale of SITE_LOCALES) {
@@ -252,9 +258,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const locale of SITE_LOCALES) {
     const hasArticles = hasArticlesIn[locale]
     for (const route of staticRoutes()) {
-      if (!listedRoute(route, { hasArticles })) continue
+      if (!listedRoute(route, { hasArticles, hasTransfers })) continue
       const hint = ROUTE_HINTS[route] ?? { changeFrequency: 'monthly' as Frequency, priority: 0.5 }
-      const available = SITE_LOCALES.filter(other => listedRoute(route, { hasArticles: hasArticlesIn[other] }))
+      const available = SITE_LOCALES.filter(other => listedRoute(route, { hasArticles: hasArticlesIn[other], hasTransfers }))
       add(locale, route, withDate(hint, dated[route]), available)
     }
 

@@ -788,7 +788,7 @@ public/data/
   elections/
     presidential-2026/          # Presidential archive: 13 files the pages read
     parliamentary-2025/         # Parliamentary archive: 6 files (district forecast, contested summary, house effects, TopoJSON, simulator, simulator groups)
-    legislative-nowcast/        # Live nowcast: nowcast.json, district_forecast.json, contested_summary.json (written by the Mac job)
+    legislative-nowcast/        # Live nowcast: nowcast.json, district_forecast.json, contested_summary.json, and vote_transfers*.json once published (written by the Mac job)
   football/
     liga-2026-27/               # Current season: md*.json + md*_scenarios.json, players, game fixtures, injuries
     liga-2025-26/               # Last season: matchday files + review.json (archive)
@@ -882,7 +882,7 @@ All chart components follow a consistent pattern:
 
 ### Live legislative nowcast
 
-`/eleicoes/proximas-legislativas` and its tabs `/sondagens`, `/deputados`, `/circulos` and `/metodologia` (`src/app/[locale]/eleicoes/proximas-legislativas/`,
+`/eleicoes/proximas-legislativas` and its tabs `/sondagens`, `/deputados`, `/circulos`, `/quem-mudou` (once published) and `/metodologia` (`src/app/[locale]/eleicoes/proximas-legislativas/`,
 copy inline in pt/en; the tab row is `NowcastNav`, `src/components/nowcast/NowcastNav.tsx`, Liga Portugal's look) read
 `loadLegislativeNowcast()` (`data-loader.ts`): `nowcast.json` (run facts and diagnostics, national shares with 50% and 90%
 ranges, the 2025 result over the eight modelled parties, the weekly trend since the election, the polls as published), the
@@ -939,6 +939,18 @@ test pins a value.
   never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
   frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
   contested seat in each district, as in the owner's mock of 26 Nov 2026).
+- **Quem mudou** (`/quem-mudou`, December 2026; owner: "Build it fully"): of 100 voters of each party at the last election, whom
+  they would choose today, and the other way round (`TransferViews`), as squares in the parties' colours with the counts, the
+  balance between parties, the same moves in earlier pairs of elections, and the balances in the reader's município
+  (`PlaceTransfers`, a second file fetched near the block; it starts at the parish the homepage remembers). The body is
+  `WhoSwitched`, the figures `src/lib/vote-transfers.ts`, every word `src/lib/vote-transfers-copy.ts` (headings are rules: the
+  party that keeps the fewest, a loss only when its margin stays clear of zero, "ganhava e agora perde" only when every earlier pair
+  went the other way). The files, `vote_transfers.json` and `vote_transfers_places.json` beside `nowcast.json`, are written by the
+  Mac job (estimador-elections `docs/vote_transfers.md`) **only once the owner allows it: they come from unpublished ERC
+  breakdowns. Never commit them by hand, nor a figure from them in a test, a comment or a pull request.** Without the first file
+  (`loadVoteTransfers()` is null) the page says it is not published, is noindex, and is out of the tab row, the Resumo link and the
+  sitemap; without the second the município block is left out. A bad file stops the release (`validate-data`).
+  Grey `#c4c4c4` is other lists with blank and null votes, `#8a8a8a` not voting; both always have their name beside them.
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 

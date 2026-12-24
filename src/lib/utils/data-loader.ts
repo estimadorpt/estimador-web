@@ -30,6 +30,7 @@ import { PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/legislative-nowcast';
 import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
 import { firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
+import { PLACES_FILE, TRANSFERS_FILE, transferProblems, type PlaceTransfers, type VoteTransfers } from '@/lib/vote-transfers';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
 import type { SimulatorData } from '@/lib/simulator/engine';
@@ -423,3 +424,32 @@ export async function loadSecondRoundData() {
 }
 
 export type SecondRoundArchive = Awaited<ReturnType<typeof loadSecondRoundData>>;
+
+/**
+ * Where the voters of the last election are now (`/eleicoes/proximas-legislativas/quem-mudou`):
+ * the file the daily job writes beside the nowcast when it is told to (`TRANSFERS` in
+ * estimador-elections `scripts/nowcast_daily.sh`). Null while it is not published or when it
+ * fails its checks; the page, its tab and its sitemap entry all read this one answer.
+ */
+export async function loadVoteTransfers(): Promise<VoteTransfers | null> {
+  let file: VoteTransfers;
+  try {
+    file = await loadJsonData<VoteTransfers>(TRANSFERS_FILE, NOWCAST_DIR);
+  } catch {
+    return null; // Not published.
+  }
+  const problems = transferProblems(file);
+  if (problems.length === 0) return file;
+  console.error(`[vote transfers] not drawn: ${problems.join('; ')}`);
+  return null;
+}
+
+/** The municípios' balances for the last pair of elections; the browser fetches the file, the page reads only which places it has. */
+export async function loadTransferPlaces(): Promise<PlaceTransfers | null> {
+  try {
+    const file = await loadJsonData<PlaceTransfers>(PLACES_FILE, NOWCAST_DIR);
+    return file.schema === 1 && file.kind === 'vote-transfers-places' && Object.keys(file.places).length > 0 ? file : null;
+  } catch {
+    return null;
+  }
+}

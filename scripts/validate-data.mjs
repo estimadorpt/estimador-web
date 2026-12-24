@@ -267,6 +267,38 @@ feed(`${NOWCAST}/district_forecast.json`, value => (nonEmptyArray(value) ? null 
 feed(`${NOWCAST}/contested_summary.json`, value =>
   isObject(value) && isObject(value.districts) ? null : 'no districts');
 
+// Who switched (/eleicoes/proximas-legislativas/quem-mudou): written beside the
+// nowcast once it is published. A missing file keeps the page unlisted; a broken
+// one stops the release (transferProblems in src/lib/vote-transfers.ts).
+const isRange = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite) && v[1] <= v[0] && v[0] <= v[2];
+const published = name => fs.existsSync(path.join(DATA, NOWCAST, name));
+if (published('vote_transfers.json')) {
+  feed(`${NOWCAST}/vote_transfers.json`, value => {
+    if (!isObject(value) || value.schema !== 1 || value.kind !== 'vote-transfers') return 'not a schema 1 vote-transfers file';
+    if (![value.run?.as_of, value.run?.last_poll, value.run?.previous].every(isDay)) return 'run dates missing';
+    if (!nonEmptyArray(value.parties) || value.parties.length < 3 || !nonEmptyArray(value.surveys)) return 'no parties or no surveys';
+    const now = [...value.parties, 'OBN'];
+    const before = [...now, 'ABST'];
+    const tables = [['to', value.to, before, now], ['from', value.from, value.parties, before],
+      ...(value.history ?? []).map(h => [`${h.from} to ${h.to}`, h.again, value.parties, now])];
+    for (const [name, rows, groups, columns] of tables) {
+      for (const g of groups) {
+        if (!columns.every(c => isRange(rows?.[g]?.[c]))) return `${name}: ${g} has a figure missing or outside its range`;
+        const total = columns.reduce((sum, c) => sum + rows[g][c][0], 0);
+        if (Math.abs(total - 100) > 1) return `${name}: ${g} adds up to ${total.toFixed(1)}`;
+      }
+    }
+    return Array.isArray(value.net) && value.net.every(n => isRange(n.points)) ? null : 'net: a figure is missing or outside its range';
+  });
+}
+if (published('vote_transfers_places.json')) {
+  feed(`${NOWCAST}/vote_transfers_places.json`, value => {
+    if (!isObject(value) || value.kind !== 'vote-transfers-places' || !isObject(value.places)) return 'not a vote-transfers-places file';
+    const bad = Object.entries(value.places).find(([code, flows]) => !/^\d{4}$/.test(code) || !nonEmptyArray(flows) || !flows.every(f => isRange(f.votes)));
+    return bad ? `${bad[0]}: a balance is missing or outside its range` : null;
+  });
+}
+
 for (const name of ['presidential_forecast.json', 'presidential_trends.json', 'presidential_win_probabilities.json']) {
   feed(`elections/presidential-2026/${name}`, value =>
     nonEmptyArray(value) || isObject(value) ? null : 'empty');
