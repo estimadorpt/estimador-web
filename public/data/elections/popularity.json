@@ -1,0 +1,6617 @@
+{
+ "schema": 1,
+ "to": "2026-11-06",
+ "governments": {
+  "holders": [
+   {
+    "person": "José Sócrates",
+    "party": "PS",
+    "start": "2005-03-12",
+    "end": "2011-06-21",
+    "line": [
+     {
+      "month": "2009-09",
+      "good": 39.6,
+      "lo": 33.1,
+      "hi": 46.4
+     },
+     {
+      "month": "2009-10",
+      "good": 37.8,
+      "lo": 31.0,
+      "hi": 45.0
+     },
+     {
+      "month": "2009-11",
+      "good": 36.0,
+      "lo": 29.5,
+      "hi": 43.1
+     },
+     {
+      "month": "2009-12",
+      "good": 34.3,
+      "lo": 28.5,
+      "hi": 40.7
+     },
+     {
+      "month": "2010-01",
+      "good": 33.6,
+      "lo": 28.2,
+      "hi": 39.5
+     },
+     {
+      "month": "2010-02",
+      "good": 33.5,
+      "lo": 28.4,
+      "hi": 38.9
+     },
+     {
+      "month": "2010-03",
+      "good": 33.6,
+      "lo": 29.2,
+      "hi": 38.3
+     },
+     {
+      "month": "2010-04",
+      "good": 32.3,
+      "lo": 27.6,
+      "hi": 37.5
+     },
+     {
+      "month": "2010-05",
+      "good": 30.9,
+      "lo": 26.2,
+      "hi": 35.9
+     },
+     {
+      "month": "2010-06",
+      "good": 29.2,
+      "lo": 25.2,
+      "hi": 33.6
+     },
+     {
+      "month": "2010-07",
+      "good": 28.6,
+      "lo": 24.1,
+      "hi": 33.5
+     },
+     {
+      "month": "2010-08",
+      "good": 27.6,
+      "lo": 23.1,
+      "hi": 32.6
+     },
+     {
+      "month": "2010-09",
+      "good": 26.5,
+      "lo": 22.3,
+      "hi": 31.2
+     },
+     {
+      "month": "2010-10",
+      "good": 24.8,
+      "lo": 21.2,
+      "hi": 28.8
+     },
+     {
+      "month": "2010-11",
+      "good": 25.2,
+      "lo": 21.1,
+      "hi": 29.8
+     },
+     {
+      "month": "2010-12",
+      "good": 25.3,
+      "lo": 21.0,
+      "hi": 30.1
+     },
+     {
+      "month": "2011-01",
+      "good": 25.2,
+      "lo": 21.0,
+      "hi": 30.0
+     },
+     {
+      "month": "2011-02",
+      "good": 25.2,
+      "lo": 21.1,
+      "hi": 29.6
+     },
+     {
+      "month": "2011-03",
+      "good": 25.4,
+      "lo": 21.4,
+      "hi": 30.0
+     },
+     {
+      "month": "2011-04",
+      "good": 26.0,
+      "lo": 22.3,
+      "hi": 30.1
+     },
+     {
+      "month": "2011-05",
+      "good": 26.1,
+      "lo": 22.5,
+      "hi": 30.2
+     }
+    ]
+   },
+   {
+    "person": "Pedro Passos Coelho",
+    "party": "AD",
+    "start": "2011-06-21",
+    "end": "2015-11-26",
+    "line": [
+     {
+      "month": "2011-07",
+      "good": 53.8,
+      "lo": 46.2,
+      "hi": 61.2
+     },
+     {
+      "month": "2011-08",
+      "good": 52.0,
+      "lo": 45.6,
+      "hi": 58.4
+     },
+     {
+      "month": "2011-09",
+      "good": 48.6,
+      "lo": 43.4,
+      "hi": 54.0
+     },
+     {
+      "month": "2011-10",
+      "good": 46.8,
+      "lo": 41.0,
+      "hi": 52.6
+     },
+     {
+      "month": "2011-11",
+      "good": 44.6,
+      "lo": 38.7,
+      "hi": 50.7
+     },
+     {
+      "month": "2011-12",
+      "good": 42.2,
+      "lo": 36.4,
+      "hi": 48.2
+     },
+     {
+      "month": "2012-01",
+      "good": 39.7,
+      "lo": 34.3,
+      "hi": 45.3
+     },
+     {
+      "month": "2012-02",
+      "good": 37.2,
+      "lo": 32.6,
+      "hi": 42.1
+     },
+     {
+      "month": "2012-03",
+      "good": 34.7,
+      "lo": 29.8,
+      "hi": 40.0
+     },
+     {
+      "month": "2012-04",
+      "good": 32.6,
+      "lo": 27.8,
+      "hi": 37.7
+     },
+     {
+      "month": "2012-05",
+      "good": 30.9,
+      "lo": 26.7,
+      "hi": 35.3
+     },
+     {
+      "month": "2012-06",
+      "good": 29.0,
+      "lo": 24.5,
+      "hi": 33.9
+     },
+     {
+      "month": "2012-07",
+      "good": 27.7,
+      "lo": 23.3,
+      "hi": 32.7
+     },
+     {
+      "month": "2012-08",
+      "good": 26.5,
+      "lo": 22.4,
+      "hi": 31.0
+     },
+     {
+      "month": "2012-09",
+      "good": 25.1,
+      "lo": 21.7,
+      "hi": 28.8
+     },
+     {
+      "month": "2012-10",
+      "good": 24.2,
+      "lo": 21.0,
+      "hi": 27.6
+     },
+     {
+      "month": "2012-11",
+      "good": 23.7,
+      "lo": 20.6,
+      "hi": 27.0
+     },
+     {
+      "month": "2012-12",
+      "good": 23.4,
+      "lo": 20.4,
+      "hi": 26.7
+     },
+     {
+      "month": "2013-01",
+      "good": 23.6,
+      "lo": 20.5,
+      "hi": 26.9
+     },
+     {
+      "month": "2013-02",
+      "good": 22.9,
+      "lo": 20.0,
+      "hi": 26.1
+     },
+     {
+      "month": "2013-03",
+      "good": 21.5,
+      "lo": 19.0,
+      "hi": 24.3
+     },
+     {
+      "month": "2013-04",
+      "good": 20.9,
+      "lo": 18.1,
+      "hi": 23.9
+     },
+     {
+      "month": "2013-05",
+      "good": 20.3,
+      "lo": 17.6,
+      "hi": 23.4
+     },
+     {
+      "month": "2013-06",
+      "good": 21.4,
+      "lo": 18.3,
+      "hi": 24.9
+     },
+     {
+      "month": "2013-07",
+      "good": 22.3,
+      "lo": 19.8,
+      "hi": 25.0
+     },
+     {
+      "month": "2013-08",
+      "good": 22.4,
+      "lo": 18.8,
+      "hi": 26.4
+     },
+     {
+      "month": "2013-09",
+      "good": 22.5,
+      "lo": 18.9,
+      "hi": 26.5
+     },
+     {
+      "month": "2013-10",
+      "good": 22.5,
+      "lo": 19.3,
+      "hi": 26.1
+     },
+     {
+      "month": "2013-11",
+      "good": 23.5,
+      "lo": 20.0,
+      "hi": 27.5
+     },
+     {
+      "month": "2013-12",
+      "good": 25.0,
+      "lo": 21.7,
+      "hi": 28.6
+     },
+     {
+      "month": "2014-01",
+      "good": 24.9,
+      "lo": 21.7,
+      "hi": 28.5
+     },
+     {
+      "month": "2014-02",
+      "good": 24.8,
+      "lo": 21.3,
+      "hi": 28.8
+     },
+     {
+      "month": "2014-03",
+      "good": 25.5,
+      "lo": 22.5,
+      "hi": 28.7
+     },
+     {
+      "month": "2014-04",
+      "good": 25.1,
+      "lo": 21.8,
+      "hi": 28.6
+     },
+     {
+      "month": "2014-05",
+      "good": 24.2,
+      "lo": 20.7,
+      "hi": 28.2
+     },
+     {
+      "month": "2014-06",
+      "good": 23.7,
+      "lo": 20.5,
+      "hi": 27.2
+     },
+     {
+      "month": "2014-07",
+      "good": 23.7,
+      "lo": 20.5,
+      "hi": 27.2
+     },
+     {
+      "month": "2014-08",
+      "good": 24.2,
+      "lo": 20.4,
+      "hi": 28.5
+     },
+     {
+      "month": "2014-09",
+      "good": 24.8,
+      "lo": 20.9,
+      "hi": 29.2
+     },
+     {
+      "month": "2014-10",
+      "good": 25.3,
+      "lo": 21.7,
+      "hi": 29.3
+     },
+     {
+      "month": "2014-11",
+      "good": 24.4,
+      "lo": 20.4,
+      "hi": 29.0
+     },
+     {
+      "month": "2014-12",
+      "good": 23.9,
+      "lo": 19.7,
+      "hi": 28.7
+     },
+     {
+      "month": "2015-01",
+      "good": 23.8,
+      "lo": 19.5,
+      "hi": 28.6
+     },
+     {
+      "month": "2015-02",
+      "good": 23.9,
+      "lo": 19.6,
+      "hi": 28.7
+     },
+     {
+      "month": "2015-03",
+      "good": 24.2,
+      "lo": 19.9,
+      "hi": 29.1
+     },
+     {
+      "month": "2015-04",
+      "good": 25.1,
+      "lo": 20.7,
+      "hi": 30.0
+     },
+     {
+      "month": "2015-05",
+      "good": 26.4,
+      "lo": 22.0,
+      "hi": 31.2
+     },
+     {
+      "month": "2015-06",
+      "good": 28.1,
+      "lo": 24.1,
+      "hi": 32.5
+     },
+     {
+      "month": "2015-07",
+      "good": 26.5,
+      "lo": 22.1,
+      "hi": 31.5
+     },
+     {
+      "month": "2015-08",
+      "good": 25.5,
+      "lo": 20.8,
+      "hi": 30.8
+     },
+     {
+      "month": "2015-09",
+      "good": 24.8,
+      "lo": 19.8,
+      "hi": 30.5
+     },
+     {
+      "month": "2015-10",
+      "good": 24.4,
+      "lo": 18.8,
+      "hi": 31.1
+     },
+     {
+      "month": "2015-11",
+      "good": 24.1,
+      "lo": 18.2,
+      "hi": 31.2
+     }
+    ]
+   },
+   {
+    "person": "António Costa",
+    "party": "PS",
+    "start": "2015-11-26",
+    "end": "2024-04-02",
+    "line": [
+     {
+      "month": "2016-01",
+      "good": 65.1,
+      "lo": 57.5,
+      "hi": 72.1
+     },
+     {
+      "month": "2016-02",
+      "good": 65.4,
+      "lo": 58.6,
+      "hi": 71.6
+     },
+     {
+      "month": "2016-03",
+      "good": 65.6,
+      "lo": 59.2,
+      "hi": 71.5
+     },
+     {
+      "month": "2016-04",
+      "good": 65.7,
+      "lo": 59.5,
+      "hi": 71.4
+     },
+     {
+      "month": "2016-05",
+      "good": 65.6,
+      "lo": 59.5,
+      "hi": 71.3
+     },
+     {
+      "month": "2016-06",
+      "good": 65.2,
+      "lo": 59.1,
+      "hi": 70.8
+     },
+     {
+      "month": "2016-07",
+      "good": 64.8,
+      "lo": 58.8,
+      "hi": 70.4
+     },
+     {
+      "month": "2016-08",
+      "good": 64.8,
+      "lo": 58.8,
+      "hi": 70.3
+     },
+     {
+      "month": "2016-09",
+      "good": 64.9,
+      "lo": 59.1,
+      "hi": 70.4
+     },
+     {
+      "month": "2016-10",
+      "good": 65.5,
+      "lo": 60.1,
+      "hi": 70.6
+     },
+     {
+      "month": "2016-11",
+      "good": 66.6,
+      "lo": 61.9,
+      "hi": 71.1
+     },
+     {
+      "month": "2016-12",
+      "good": 66.2,
+      "lo": 60.8,
+      "hi": 71.3
+     },
+     {
+      "month": "2017-01",
+      "good": 65.7,
+      "lo": 60.0,
+      "hi": 71.1
+     },
+     {
+      "month": "2017-02",
+      "good": 65.4,
+      "lo": 59.5,
+      "hi": 70.9
+     },
+     {
+      "month": "2017-03",
+      "good": 65.4,
+      "lo": 59.4,
+      "hi": 70.9
+     },
+     {
+      "month": "2017-04",
+      "good": 65.3,
+      "lo": 59.2,
+      "hi": 70.8
+     },
+     {
+      "month": "2017-05",
+      "good": 64.5,
+      "lo": 58.4,
+      "hi": 70.2
+     },
+     {
+      "month": "2017-06",
+      "good": 63.9,
+      "lo": 57.7,
+      "hi": 69.7
+     },
+     {
+      "month": "2017-07",
+      "good": 63.2,
+      "lo": 56.9,
+      "hi": 69.1
+     },
+     {
+      "month": "2017-08",
+      "good": 62.6,
+      "lo": 56.1,
+      "hi": 68.6
+     },
+     {
+      "month": "2017-09",
+      "good": 62.2,
+      "lo": 55.4,
+      "hi": 68.5
+     },
+     {
+      "month": "2017-10",
+      "good": 61.8,
+      "lo": 55.5,
+      "hi": 67.8
+     },
+     {
+      "month": "2017-11",
+      "good": 62.6,
+      "lo": 56.7,
+      "hi": 68.2
+     },
+     {
+      "month": "2017-12",
+      "good": 64.9,
+      "lo": 59.7,
+      "hi": 69.9
+     },
+     {
+      "month": "2018-01",
+      "good": 61.9,
+      "lo": 55.7,
+      "hi": 67.7
+     },
+     {
+      "month": "2018-02",
+      "good": 60.3,
+      "lo": 53.3,
+      "hi": 66.9
+     },
+     {
+      "month": "2018-03",
+      "good": 58.7,
+      "lo": 51.7,
+      "hi": 65.4
+     },
+     {
+      "month": "2018-04",
+      "good": 57.7,
+      "lo": 50.1,
+      "hi": 64.8
+     },
+     {
+      "month": "2018-05",
+      "good": 56.6,
+      "lo": 49.2,
+      "hi": 63.7
+     },
+     {
+      "month": "2018-06",
+      "good": 56.0,
+      "lo": 48.3,
+      "hi": 63.4
+     },
+     {
+      "month": "2018-07",
+      "good": 55.4,
+      "lo": 48.0,
+      "hi": 62.6
+     },
+     {
+      "month": "2018-08",
+      "good": 55.1,
+      "lo": 47.4,
+      "hi": 62.6
+     },
+     {
+      "month": "2018-09",
+      "good": 54.8,
+      "lo": 47.5,
+      "hi": 62.0
+     },
+     {
+      "month": "2018-10",
+      "good": 55.0,
+      "lo": 47.4,
+      "hi": 62.3
+     },
+     {
+      "month": "2018-11",
+      "good": 55.2,
+      "lo": 48.0,
+      "hi": 62.1
+     },
+     {
+      "month": "2018-12",
+      "good": 55.9,
+      "lo": 48.8,
+      "hi": 62.8
+     },
+     {
+      "month": "2019-01",
+      "good": 56.7,
+      "lo": 50.3,
+      "hi": 62.9
+     },
+     {
+      "month": "2019-02",
+      "good": 58.5,
+      "lo": 52.7,
+      "hi": 64.0
+     },
+     {
+      "month": "2019-03",
+      "good": 59.0,
+      "lo": 53.3,
+      "hi": 64.5
+     },
+     {
+      "month": "2019-04",
+      "good": 58.8,
+      "lo": 53.5,
+      "hi": 63.9
+     },
+     {
+      "month": "2019-05",
+      "good": 58.0,
+      "lo": 53.9,
+      "hi": 61.9
+     },
+     {
+      "month": "2019-06",
+      "good": 58.1,
+      "lo": 53.6,
+      "hi": 62.4
+     },
+     {
+      "month": "2019-07",
+      "good": 57.2,
+      "lo": 52.8,
+      "hi": 61.4
+     },
+     {
+      "month": "2019-08",
+      "good": 56.1,
+      "lo": 51.5,
+      "hi": 60.5
+     },
+     {
+      "month": "2019-09",
+      "good": 57.4,
+      "lo": 53.1,
+      "hi": 61.5
+     },
+     {
+      "month": "2019-10",
+      "good": 56.0,
+      "lo": 51.4,
+      "hi": 60.5
+     },
+     {
+      "month": "2019-11",
+      "good": 54.8,
+      "lo": 50.1,
+      "hi": 59.5
+     },
+     {
+      "month": "2019-12",
+      "good": 54.7,
+      "lo": 50.1,
+      "hi": 59.3
+     },
+     {
+      "month": "2020-01",
+      "good": 56.9,
+      "lo": 52.6,
+      "hi": 61.2
+     },
+     {
+      "month": "2020-02",
+      "good": 59.6,
+      "lo": 55.7,
+      "hi": 63.3
+     },
+     {
+      "month": "2020-03",
+      "good": 64.4,
+      "lo": 60.9,
+      "hi": 67.8
+     },
+     {
+      "month": "2020-04",
+      "good": 72.1,
+      "lo": 69.0,
+      "hi": 75.0
+     },
+     {
+      "month": "2020-05",
+      "good": 74.0,
+      "lo": 71.0,
+      "hi": 76.8
+     },
+     {
+      "month": "2020-06",
+      "good": 72.4,
+      "lo": 69.0,
+      "hi": 75.6
+     },
+     {
+      "month": "2020-07",
+      "good": 70.1,
+      "lo": 67.0,
+      "hi": 73.0
+     },
+     {
+      "month": "2020-08",
+      "good": 66.7,
+      "lo": 62.8,
+      "hi": 70.4
+     },
+     {
+      "month": "2020-09",
+      "good": 63.2,
+      "lo": 59.7,
+      "hi": 66.6
+     },
+     {
+      "month": "2020-10",
+      "good": 62.0,
+      "lo": 58.4,
+      "hi": 65.6
+     },
+     {
+      "month": "2020-11",
+      "good": 60.5,
+      "lo": 56.9,
+      "hi": 63.9
+     },
+     {
+      "month": "2020-12",
+      "good": 60.6,
+      "lo": 56.9,
+      "hi": 64.3
+     },
+     {
+      "month": "2021-01",
+      "good": 61.9,
+      "lo": 57.9,
+      "hi": 65.8
+     },
+     {
+      "month": "2021-02",
+      "good": 61.1,
+      "lo": 57.3,
+      "hi": 64.8
+     },
+     {
+      "month": "2021-03",
+      "good": 62.1,
+      "lo": 58.4,
+      "hi": 65.7
+     },
+     {
+      "month": "2021-04",
+      "good": 61.3,
+      "lo": 57.8,
+      "hi": 64.7
+     },
+     {
+      "month": "2021-05",
+      "good": 58.6,
+      "lo": 54.8,
+      "hi": 62.3
+     },
+     {
+      "month": "2021-06",
+      "good": 54.2,
+      "lo": 50.0,
+      "hi": 58.3
+     },
+     {
+      "month": "2021-07",
+      "good": 50.1,
+      "lo": 46.2,
+      "hi": 54.0
+     },
+     {
+      "month": "2021-08",
+      "good": 52.3,
+      "lo": 48.0,
+      "hi": 56.6
+     },
+     {
+      "month": "2021-09",
+      "good": 53.0,
+      "lo": 48.4,
+      "hi": 57.6
+     },
+     {
+      "month": "2021-10",
+      "good": 51.3,
+      "lo": 46.8,
+      "hi": 55.9
+     },
+     {
+      "month": "2021-11",
+      "good": 52.1,
+      "lo": 47.9,
+      "hi": 56.3
+     },
+     {
+      "month": "2021-12",
+      "good": 53.7,
+      "lo": 49.4,
+      "hi": 57.9
+     },
+     {
+      "month": "2022-01",
+      "good": 56.2,
+      "lo": 51.3,
+      "hi": 61.0
+     },
+     {
+      "month": "2022-02",
+      "good": 57.2,
+      "lo": 51.5,
+      "hi": 62.7
+     },
+     {
+      "month": "2022-03",
+      "good": 58.1,
+      "lo": 53.1,
+      "hi": 63.0
+     },
+     {
+      "month": "2022-04",
+      "good": 54.9,
+      "lo": 50.6,
+      "hi": 59.2
+     },
+     {
+      "month": "2022-05",
+      "good": 52.5,
+      "lo": 47.9,
+      "hi": 57.1
+     },
+     {
+      "month": "2022-06",
+      "good": 47.6,
+      "lo": 43.3,
+      "hi": 52.0
+     },
+     {
+      "month": "2022-07",
+      "good": 40.9,
+      "lo": 37.6,
+      "hi": 44.2
+     },
+     {
+      "month": "2022-08",
+      "good": 40.2,
+      "lo": 36.6,
+      "hi": 43.9
+     },
+     {
+      "month": "2022-09",
+      "good": 40.4,
+      "lo": 36.8,
+      "hi": 44.0
+     },
+     {
+      "month": "2022-10",
+      "good": 37.7,
+      "lo": 34.2,
+      "hi": 41.4
+     },
+     {
+      "month": "2022-11",
+      "good": 37.4,
+      "lo": 33.8,
+      "hi": 41.0
+     },
+     {
+      "month": "2022-12",
+      "good": 35.4,
+      "lo": 32.1,
+      "hi": 38.7
+     },
+     {
+      "month": "2023-01",
+      "good": 29.8,
+      "lo": 26.8,
+      "hi": 32.9
+     },
+     {
+      "month": "2023-02",
+      "good": 29.7,
+      "lo": 26.2,
+      "hi": 33.5
+     },
+     {
+      "month": "2023-03",
+      "good": 30.1,
+      "lo": 26.7,
+      "hi": 33.8
+     },
+     {
+      "month": "2023-04",
+      "good": 29.0,
+      "lo": 25.7,
+      "hi": 32.5
+     },
+     {
+      "month": "2023-05",
+      "good": 27.6,
+      "lo": 24.3,
+      "hi": 31.2
+     },
+     {
+      "month": "2023-06",
+      "good": 27.9,
+      "lo": 24.0,
+      "hi": 32.2
+     },
+     {
+      "month": "2023-07",
+      "good": 28.2,
+      "lo": 25.2,
+      "hi": 31.5
+     },
+     {
+      "month": "2023-08",
+      "good": 29.8,
+      "lo": 26.2,
+      "hi": 33.6
+     },
+     {
+      "month": "2023-09",
+      "good": 30.2,
+      "lo": 26.8,
+      "hi": 33.8
+     },
+     {
+      "month": "2023-10",
+      "good": 29.3,
+      "lo": 26.0,
+      "hi": 32.9
+     },
+     {
+      "month": "2023-11",
+      "good": 29.2,
+      "lo": 25.8,
+      "hi": 32.7
+     },
+     {
+      "month": "2023-12",
+      "good": 30.2,
+      "lo": 26.5,
+      "hi": 34.1
+     },
+     {
+      "month": "2024-01",
+      "good": 29.7,
+      "lo": 26.3,
+      "hi": 33.4
+     },
+     {
+      "month": "2024-02",
+      "good": 29.9,
+      "lo": 26.2,
+      "hi": 33.9
+     },
+     {
+      "month": "2024-03",
+      "good": 31.8,
+      "lo": 27.4,
+      "hi": 36.7
+     }
+    ]
+   },
+   {
+    "person": "Luís Montenegro",
+    "party": "AD",
+    "start": "2024-04-02",
+    "end": null,
+    "line": [
+     {
+      "month": "2024-04",
+      "good": 41.7,
+      "lo": 36.5,
+      "hi": 47.1
+     },
+     {
+      "month": "2024-05",
+      "good": 42.8,
+      "lo": 38.7,
+      "hi": 47.0
+     },
+     {
+      "month": "2024-06",
+      "good": 45.2,
+      "lo": 41.1,
+      "hi": 49.3
+     },
+     {
+      "month": "2024-07",
+      "good": 49.3,
+      "lo": 45.1,
+      "hi": 53.5
+     },
+     {
+      "month": "2024-08",
+      "good": 51.1,
+      "lo": 45.8,
+      "hi": 56.5
+     },
+     {
+      "month": "2024-09",
+      "good": 53.0,
+      "lo": 48.2,
+      "hi": 57.7
+     },
+     {
+      "month": "2024-10",
+      "good": 51.4,
+      "lo": 47.3,
+      "hi": 55.5
+     },
+     {
+      "month": "2024-11",
+      "good": 50.5,
+      "lo": 46.3,
+      "hi": 54.8
+     },
+     {
+      "month": "2024-12",
+      "good": 51.8,
+      "lo": 46.8,
+      "hi": 56.7
+     },
+     {
+      "month": "2025-01",
+      "good": 53.0,
+      "lo": 49.7,
+      "hi": 56.3
+     },
+     {
+      "month": "2025-02",
+      "good": 53.3,
+      "lo": 49.2,
+      "hi": 57.4
+     },
+     {
+      "month": "2025-03",
+      "good": 50.1,
+      "lo": 47.1,
+      "hi": 53.1
+     },
+     {
+      "month": "2025-04",
+      "good": 47.0,
+      "lo": 43.1,
+      "hi": 50.9
+     },
+     {
+      "month": "2025-05",
+      "good": 45.5,
+      "lo": 40.0,
+      "hi": 51.2
+     },
+     {
+      "month": "2025-06",
+      "good": 44.1,
+      "lo": 38.3,
+      "hi": 50.1
+     },
+     {
+      "month": "2025-07",
+      "good": 42.7,
+      "lo": 37.8,
+      "hi": 47.8
+     },
+     {
+      "month": "2025-08",
+      "good": 41.7,
+      "lo": 37.1,
+      "hi": 46.6
+     },
+     {
+      "month": "2025-09",
+      "good": 40.9,
+      "lo": 36.2,
+      "hi": 45.7
+     },
+     {
+      "month": "2025-10",
+      "good": 42.3,
+      "lo": 38.1,
+      "hi": 46.6
+     },
+     {
+      "month": "2025-11",
+      "good": 40.9,
+      "lo": 36.5,
+      "hi": 45.4
+     },
+     {
+      "month": "2025-12",
+      "good": 39.2,
+      "lo": 35.1,
+      "hi": 43.4
+     },
+     {
+      "month": "2026-01",
+      "good": 39.1,
+      "lo": 33.7,
+      "hi": 44.8
+     },
+     {
+      "month": "2026-02",
+      "good": 39.0,
+      "lo": 33.6,
+      "hi": 44.7
+     },
+     {
+      "month": "2026-03",
+      "good": 38.9,
+      "lo": 34.6,
+      "hi": 43.4
+     },
+     {
+      "month": "2026-04",
+      "good": 36.8,
+      "lo": 33.1,
+      "hi": 40.8
+     },
+     {
+      "month": "2026-05",
+      "good": 35.9,
+      "lo": 32.6,
+      "hi": 39.2
+     },
+     {
+      "month": "2026-06",
+      "good": 33.9,
+      "lo": 30.5,
+      "hi": 37.6
+     },
+     {
+      "month": "2026-07",
+      "good": 32.1,
+      "lo": 28.9,
+      "hi": 35.5
+     },
+     {
+      "month": "2026-08",
+      "good": 33.0,
+      "lo": 29.0,
+      "hi": 37.4
+     },
+     {
+      "month": "2026-09",
+      "good": 34.0,
+      "lo": 31.4,
+      "hi": 36.7
+     },
+     {
+      "month": "2026-10",
+      "good": 34.4,
+      "lo": 32.0,
+      "hi": 37.0
+     },
+     {
+      "month": "2026-11",
+      "good": 34.9,
+      "lo": 30.4,
+      "hi": 39.6
+     }
+    ]
+   }
+  ],
+  "ratings": [
+   {
+    "date": "2009-09-08",
+    "firm": "cesop_ucp",
+    "good": 39.4
+   },
+   {
+    "date": "2009-12-01",
+    "firm": "eurosondagem",
+    "good": 32.8
+   },
+   {
+    "date": "2010-01-12",
+    "firm": "eurosondagem",
+    "good": 34.4
+   },
+   {
+    "date": "2010-02-09",
+    "firm": "eurosondagem",
+    "good": 35.7
+   },
+   {
+    "date": "2010-03-09",
+    "firm": "cesop_ucp",
+    "good": 30.5
+   },
+   {
+    "date": "2010-03-09",
+    "firm": "eurosondagem",
+    "good": 39.2
+   },
+   {
+    "date": "2010-04-13",
+    "firm": "eurosondagem",
+    "good": 37.3
+   },
+   {
+    "date": "2010-05-18",
+    "firm": "eurosondagem",
+    "good": 35.7
+   },
+   {
+    "date": "2010-06-08",
+    "firm": "eurosondagem",
+    "good": 35.0
+   },
+   {
+    "date": "2010-06-21",
+    "firm": "cesop_ucp",
+    "good": 20.9
+   },
+   {
+    "date": "2010-07-06",
+    "firm": "eurosondagem",
+    "good": 34.4
+   },
+   {
+    "date": "2010-08-02",
+    "firm": "eurosondagem",
+    "good": 33.3
+   },
+   {
+    "date": "2010-09-07",
+    "firm": "eurosondagem",
+    "good": 35.1
+   },
+   {
+    "date": "2010-10-12",
+    "firm": "eurosondagem",
+    "good": 32.8
+   },
+   {
+    "date": "2010-10-25",
+    "firm": "cesop_ucp",
+    "good": 13.8
+   },
+   {
+    "date": "2010-11-09",
+    "firm": "eurosondagem",
+    "good": 31.8
+   },
+   {
+    "date": "2010-12-07",
+    "firm": "eurosondagem",
+    "good": 31.6
+   },
+   {
+    "date": "2011-01-11",
+    "firm": "eurosondagem",
+    "good": 30.3
+   },
+   {
+    "date": "2011-02-08",
+    "firm": "eurosondagem",
+    "good": 28.9
+   },
+   {
+    "date": "2011-02-28",
+    "firm": "eurosondagem",
+    "good": 30.2
+   },
+   {
+    "date": "2011-03-30",
+    "firm": "eurosondagem",
+    "good": 29.1
+   },
+   {
+    "date": "2011-04-03",
+    "firm": "cesop_ucp",
+    "good": 21.3
+   },
+   {
+    "date": "2011-05-01",
+    "firm": "cesop_ucp",
+    "good": 21.5
+   },
+   {
+    "date": "2011-05-22",
+    "firm": "cesop_ucp",
+    "good": 19.2
+   },
+   {
+    "date": "2011-07-19",
+    "firm": "eurosondagem",
+    "good": 60.0
+   },
+   {
+    "date": "2011-08-30",
+    "firm": "eurosondagem",
+    "good": 57.9
+   },
+   {
+    "date": "2011-09-11",
+    "firm": "cesop_ucp",
+    "good": 38.4
+   },
+   {
+    "date": "2011-09-27",
+    "firm": "eurosondagem",
+    "good": 54.4
+   },
+   {
+    "date": "2011-10-25",
+    "firm": "eurosondagem",
+    "good": 47.9
+   },
+   {
+    "date": "2011-11-15",
+    "firm": "eurosondagem",
+    "good": 46.3
+   },
+   {
+    "date": "2011-12-13",
+    "firm": "eurosondagem",
+    "good": 43.9
+   },
+   {
+    "date": "2012-01-10",
+    "firm": "eurosondagem",
+    "good": 41.6
+   },
+   {
+    "date": "2012-02-07",
+    "firm": "eurosondagem",
+    "good": 39.1
+   },
+   {
+    "date": "2012-02-12",
+    "firm": "cesop_ucp",
+    "good": 32.9
+   },
+   {
+    "date": "2012-03-13",
+    "firm": "eurosondagem",
+    "good": 36.4
+   },
+   {
+    "date": "2012-04-17",
+    "firm": "eurosondagem",
+    "good": 34.7
+   },
+   {
+    "date": "2012-05-15",
+    "firm": "eurosondagem",
+    "good": 33.6
+   },
+   {
+    "date": "2012-05-28",
+    "firm": "cesop_ucp",
+    "good": 26.4
+   },
+   {
+    "date": "2012-06-12",
+    "firm": "eurosondagem",
+    "good": 30.7
+   },
+   {
+    "date": "2012-07-10",
+    "firm": "eurosondagem",
+    "good": 32.8
+   },
+   {
+    "date": "2012-08-14",
+    "firm": "eurosondagem",
+    "good": 32.2
+   },
+   {
+    "date": "2012-09-13",
+    "firm": "eurosondagem",
+    "good": 33.3
+   },
+   {
+    "date": "2012-09-17",
+    "firm": "cesop_ucp",
+    "good": 17.1
+   },
+   {
+    "date": "2012-10-09",
+    "firm": "eurosondagem",
+    "good": 32.9
+   },
+   {
+    "date": "2012-10-13",
+    "firm": "pitagorica",
+    "good": 18.5
+   },
+   {
+    "date": "2012-11-13",
+    "firm": "eurosondagem",
+    "good": 32.7
+   },
+   {
+    "date": "2012-11-16",
+    "firm": "pitagorica",
+    "good": 18.2
+   },
+   {
+    "date": "2012-12-11",
+    "firm": "eurosondagem",
+    "good": 32.2
+   },
+   {
+    "date": "2012-12-18",
+    "firm": "pitagorica",
+    "good": 17.5
+   },
+   {
+    "date": "2013-01-08",
+    "firm": "eurosondagem",
+    "good": 29.8
+   },
+   {
+    "date": "2013-01-25",
+    "firm": "pitagorica",
+    "good": 21.8
+   },
+   {
+    "date": "2013-02-05",
+    "firm": "eurosondagem",
+    "good": 31.2
+   },
+   {
+    "date": "2013-02-24",
+    "firm": "pitagorica",
+    "good": 20.3
+   },
+   {
+    "date": "2013-03-05",
+    "firm": "eurosondagem",
+    "good": 31.2
+   },
+   {
+    "date": "2013-03-11",
+    "firm": "cesop_ucp",
+    "good": 18.1
+   },
+   {
+    "date": "2013-03-24",
+    "firm": "pitagorica",
+    "good": 12.9
+   },
+   {
+    "date": "2013-04-10",
+    "firm": "eurosondagem",
+    "good": 29.5
+   },
+   {
+    "date": "2013-04-20",
+    "firm": "pitagorica",
+    "good": 15.8
+   },
+   {
+    "date": "2013-05-08",
+    "firm": "eurosondagem",
+    "good": 29.0
+   },
+   {
+    "date": "2013-05-28",
+    "firm": "pitagorica",
+    "good": 12.5
+   },
+   {
+    "date": "2013-06-04",
+    "firm": "eurosondagem",
+    "good": 28.6
+   },
+   {
+    "date": "2013-07-02",
+    "firm": "pitagorica",
+    "good": 17.7
+   },
+   {
+    "date": "2013-07-10",
+    "firm": "eurosondagem",
+    "good": 27.3
+   },
+   {
+    "date": "2013-07-28",
+    "firm": "pitagorica",
+    "good": 21.0
+   },
+   {
+    "date": "2013-07-29",
+    "firm": "cesop_ucp",
+    "good": 18.1
+   },
+   {
+    "date": "2013-07-31",
+    "firm": "eurosondagem",
+    "good": 26.9
+   },
+   {
+    "date": "2013-09-11",
+    "firm": "eurosondagem",
+    "good": 28.4
+   },
+   {
+    "date": "2013-10-08",
+    "firm": "eurosondagem",
+    "good": 27.3
+   },
+   {
+    "date": "2013-10-19",
+    "firm": "pitagorica",
+    "good": 17.2
+   },
+   {
+    "date": "2013-11-05",
+    "firm": "eurosondagem",
+    "good": 26.9
+   },
+   {
+    "date": "2013-12-10",
+    "firm": "eurosondagem",
+    "good": 26.2
+   },
+   {
+    "date": "2013-12-15",
+    "firm": "pitagorica",
+    "good": 28.1
+   },
+   {
+    "date": "2014-01-15",
+    "firm": "eurosondagem",
+    "good": 26.2
+   },
+   {
+    "date": "2014-01-24",
+    "firm": "pitagorica",
+    "good": 23.8
+   },
+   {
+    "date": "2014-02-12",
+    "firm": "eurosondagem",
+    "good": 26.3
+   },
+   {
+    "date": "2014-03-01",
+    "firm": "pitagorica",
+    "good": 25.5
+   },
+   {
+    "date": "2014-03-12",
+    "firm": "eurosondagem",
+    "good": 26.0
+   },
+   {
+    "date": "2014-03-30",
+    "firm": "pitagorica",
+    "good": 24.3
+   },
+   {
+    "date": "2014-04-09",
+    "firm": "eurosondagem",
+    "good": 27.3
+   },
+   {
+    "date": "2014-04-14",
+    "firm": "cesop_ucp",
+    "good": 21.5
+   },
+   {
+    "date": "2014-05-07",
+    "firm": "eurosondagem",
+    "good": 28.0
+   },
+   {
+    "date": "2014-06-01",
+    "firm": "pitagorica",
+    "good": 21.3
+   },
+   {
+    "date": "2014-06-05",
+    "firm": "eurosondagem",
+    "good": 25.0
+   },
+   {
+    "date": "2014-07-09",
+    "firm": "eurosondagem",
+    "good": 27.7
+   },
+   {
+    "date": "2014-07-31",
+    "firm": "pitagorica",
+    "good": 19.5
+   },
+   {
+    "date": "2014-08-06",
+    "firm": "eurosondagem",
+    "good": 29.3
+   },
+   {
+    "date": "2014-09-09",
+    "firm": "eurosondagem",
+    "good": 31.0
+   },
+   {
+    "date": "2014-10-07",
+    "firm": "eurosondagem",
+    "good": 28.3
+   },
+   {
+    "date": "2014-10-13",
+    "firm": "cesop_ucp",
+    "good": 23.6
+   },
+   {
+    "date": "2014-11-11",
+    "firm": "eurosondagem",
+    "good": 28.0
+   },
+   {
+    "date": "2014-12-10",
+    "firm": "eurosondagem",
+    "good": 27.6
+   },
+   {
+    "date": "2015-01-14",
+    "firm": "eurosondagem",
+    "good": 28.0
+   },
+   {
+    "date": "2015-02-11",
+    "firm": "eurosondagem",
+    "good": 27.9
+   },
+   {
+    "date": "2015-03-10",
+    "firm": "eurosondagem",
+    "good": 27.3
+   },
+   {
+    "date": "2015-04-15",
+    "firm": "eurosondagem",
+    "good": 28.1
+   },
+   {
+    "date": "2015-05-12",
+    "firm": "eurosondagem",
+    "good": 29.2
+   },
+   {
+    "date": "2015-06-09",
+    "firm": "eurosondagem",
+    "good": 30.2
+   },
+   {
+    "date": "2015-06-16",
+    "firm": "cesop_ucp",
+    "good": 32.9
+   },
+   {
+    "date": "2015-07-07",
+    "firm": "eurosondagem",
+    "good": 29.2
+   },
+   {
+    "date": "2015-08-04",
+    "firm": "eurosondagem",
+    "good": 28.8
+   },
+   {
+    "date": "2015-09-02",
+    "firm": "eurosondagem",
+    "good": 28.2
+   },
+   {
+    "date": "2015-11-03",
+    "firm": "eurosondagem",
+    "good": 27.9
+   },
+   {
+    "date": "2016-01-06",
+    "firm": "eurosondagem",
+    "good": 60.0
+   },
+   {
+    "date": "2016-02-10",
+    "firm": "eurosondagem",
+    "good": 60.3
+   },
+   {
+    "date": "2016-03-09",
+    "firm": "eurosondagem",
+    "good": 61.3
+   },
+   {
+    "date": "2016-04-13",
+    "firm": "eurosondagem",
+    "good": 61.3
+   },
+   {
+    "date": "2016-05-11",
+    "firm": "eurosondagem",
+    "good": 62.4
+   },
+   {
+    "date": "2016-06-07",
+    "firm": "eurosondagem",
+    "good": 59.4
+   },
+   {
+    "date": "2016-07-06",
+    "firm": "eurosondagem",
+    "good": 58.5
+   },
+   {
+    "date": "2016-08-02",
+    "firm": "eurosondagem",
+    "good": 58.5
+   },
+   {
+    "date": "2016-09-14",
+    "firm": "eurosondagem",
+    "good": 57.8
+   },
+   {
+    "date": "2016-10-12",
+    "firm": "eurosondagem",
+    "good": 57.9
+   },
+   {
+    "date": "2016-11-09",
+    "firm": "eurosondagem",
+    "good": 62.3
+   },
+   {
+    "date": "2016-11-22",
+    "firm": "cesop_ucp",
+    "good": 71.3
+   },
+   {
+    "date": "2016-12-14",
+    "firm": "eurosondagem",
+    "good": 61.5
+   },
+   {
+    "date": "2017-01-11",
+    "firm": "eurosondagem",
+    "good": 59.6
+   },
+   {
+    "date": "2017-02-08",
+    "firm": "eurosondagem",
+    "good": 58.8
+   },
+   {
+    "date": "2017-03-08",
+    "firm": "eurosondagem",
+    "good": 60.9
+   },
+   {
+    "date": "2017-04-05",
+    "firm": "eurosondagem",
+    "good": 63.0
+   },
+   {
+    "date": "2017-05-10",
+    "firm": "eurosondagem",
+    "good": 58.9
+   },
+   {
+    "date": "2017-06-07",
+    "firm": "eurosondagem",
+    "good": 59.6
+   },
+   {
+    "date": "2017-07-05",
+    "firm": "eurosondagem",
+    "good": 57.9
+   },
+   {
+    "date": "2017-08-02",
+    "firm": "eurosondagem",
+    "good": 57.1
+   },
+   {
+    "date": "2017-10-11",
+    "firm": "eurosondagem",
+    "good": 51.9
+   },
+   {
+    "date": "2017-11-15",
+    "firm": "eurosondagem",
+    "good": 50.2
+   },
+   {
+    "date": "2017-12-04",
+    "firm": "aximage",
+    "good": 84.8
+   },
+   {
+    "date": "2017-12-12",
+    "firm": "eurosondagem",
+    "good": 49.6
+   },
+   {
+    "date": "2018-01-17",
+    "firm": "eurosondagem",
+    "good": 50.2
+   },
+   {
+    "date": "2018-03-14",
+    "firm": "eurosondagem",
+    "good": 52.6
+   },
+   {
+    "date": "2018-05-09",
+    "firm": "eurosondagem",
+    "good": 51.4
+   },
+   {
+    "date": "2018-07-11",
+    "firm": "eurosondagem",
+    "good": 51.5
+   },
+   {
+    "date": "2018-09-12",
+    "firm": "eurosondagem",
+    "good": 50.3
+   },
+   {
+    "date": "2018-11-14",
+    "firm": "eurosondagem",
+    "good": 49.7
+   },
+   {
+    "date": "2019-01-09",
+    "firm": "eurosondagem",
+    "good": 49.2
+   },
+   {
+    "date": "2019-02-21",
+    "firm": "ics_iscte",
+    "good": 61.4
+   },
+   {
+    "date": "2019-03-14",
+    "firm": "eurosondagem",
+    "good": 58.9
+   },
+   {
+    "date": "2019-04-11",
+    "firm": "eurosondagem",
+    "good": 58.3
+   },
+   {
+    "date": "2019-05-03",
+    "firm": "ics_iscte",
+    "good": 59.5
+   },
+   {
+    "date": "2019-05-12",
+    "firm": "ics_iscte",
+    "good": 58.9
+   },
+   {
+    "date": "2019-05-19",
+    "firm": "pitagorica",
+    "good": 56.2
+   },
+   {
+    "date": "2019-06-06",
+    "firm": "eurosondagem",
+    "good": 60.7
+   },
+   {
+    "date": "2019-06-27",
+    "firm": "ics_iscte",
+    "good": 56.2
+   },
+   {
+    "date": "2019-07-11",
+    "firm": "eurosondagem",
+    "good": 61.7
+   },
+   {
+    "date": "2019-07-14",
+    "firm": "pitagorica",
+    "good": 57.4
+   },
+   {
+    "date": "2019-08-24",
+    "firm": "pitagorica",
+    "good": 53.5
+   },
+   {
+    "date": "2019-09-05",
+    "firm": "ics_iscte",
+    "good": 57.5
+   },
+   {
+    "date": "2019-09-11",
+    "firm": "intercampus",
+    "good": 65.0
+   },
+   {
+    "date": "2019-10-28",
+    "firm": "intercampus",
+    "good": 56.6
+   },
+   {
+    "date": "2019-11-26",
+    "firm": "intercampus",
+    "good": 53.1
+   },
+   {
+    "date": "2019-12-17",
+    "firm": "intercampus",
+    "good": 49.4
+   },
+   {
+    "date": "2020-01-09",
+    "firm": "eurosondagem",
+    "good": 61.5
+   },
+   {
+    "date": "2020-01-24",
+    "firm": "intercampus",
+    "good": 52.6
+   },
+   {
+    "date": "2020-02-05",
+    "firm": "ics_iscte",
+    "good": 62.4
+   },
+   {
+    "date": "2020-02-06",
+    "firm": "eurosondagem",
+    "good": 61.9
+   },
+   {
+    "date": "2020-02-17",
+    "firm": "intercampus",
+    "good": 48.6
+   },
+   {
+    "date": "2020-03-05",
+    "firm": "eurosondagem",
+    "good": 61.2
+   },
+   {
+    "date": "2020-03-19",
+    "firm": "intercampus",
+    "good": 65.1
+   },
+   {
+    "date": "2020-03-21",
+    "firm": "pitagorica",
+    "good": 62.3
+   },
+   {
+    "date": "2020-04-02",
+    "firm": "eurosondagem",
+    "good": 61.9
+   },
+   {
+    "date": "2020-04-14",
+    "firm": "intercampus",
+    "good": 86.3
+   },
+   {
+    "date": "2020-04-26",
+    "firm": "pitagorica",
+    "good": 80.3
+   },
+   {
+    "date": "2020-05-07",
+    "firm": "eurosondagem",
+    "good": 63.2
+   },
+   {
+    "date": "2020-05-09",
+    "firm": "intercampus",
+    "good": 84.5
+   },
+   {
+    "date": "2020-05-24",
+    "firm": "pitagorica",
+    "good": 82.9
+   },
+   {
+    "date": "2020-06-04",
+    "firm": "eurosondagem",
+    "good": 63.0
+   },
+   {
+    "date": "2020-06-13",
+    "firm": "intercampus",
+    "good": 79.4
+   },
+   {
+    "date": "2020-07-02",
+    "firm": "eurosondagem",
+    "good": 62.6
+   },
+   {
+    "date": "2020-07-08",
+    "firm": "aximage",
+    "good": 68.7
+   },
+   {
+    "date": "2020-07-13",
+    "firm": "intercampus",
+    "good": 73.5
+   },
+   {
+    "date": "2020-07-18",
+    "firm": "cesop_ucp",
+    "good": 77.7
+   },
+   {
+    "date": "2020-08-11",
+    "firm": "intercampus",
+    "good": 70.0
+   },
+   {
+    "date": "2020-09-09",
+    "firm": "intercampus",
+    "good": 70.6
+   },
+   {
+    "date": "2020-09-10",
+    "firm": "eurosondagem",
+    "good": 61.5
+   },
+   {
+    "date": "2020-09-15",
+    "firm": "aximage",
+    "good": 57.8
+   },
+   {
+    "date": "2020-09-24",
+    "firm": "ics_iscte",
+    "good": 53.3
+   },
+   {
+    "date": "2020-10-08",
+    "firm": "eurosondagem",
+    "good": 61.1
+   },
+   {
+    "date": "2020-10-11",
+    "firm": "intercampus",
+    "good": 66.6
+   },
+   {
+    "date": "2020-10-26",
+    "firm": "aximage",
+    "good": 60.0
+   },
+   {
+    "date": "2020-11-05",
+    "firm": "eurosondagem",
+    "good": 59.7
+   },
+   {
+    "date": "2020-11-16",
+    "firm": "intercampus",
+    "good": 61.0
+   },
+   {
+    "date": "2020-11-25",
+    "firm": "ics_iscte",
+    "good": 54.9
+   },
+   {
+    "date": "2020-11-26",
+    "firm": "aximage",
+    "good": 60.7
+   },
+   {
+    "date": "2020-12-10",
+    "firm": "eurosondagem",
+    "good": 58.4
+   },
+   {
+    "date": "2020-12-18",
+    "firm": "intercampus",
+    "good": 60.5
+   },
+   {
+    "date": "2020-12-22",
+    "firm": "aximage",
+    "good": 60.3
+   },
+   {
+    "date": "2021-01-07",
+    "firm": "intercampus",
+    "good": 68.9
+   },
+   {
+    "date": "2021-01-14",
+    "firm": "eurosondagem",
+    "good": 59.4
+   },
+   {
+    "date": "2021-02-11",
+    "firm": "eurosondagem",
+    "good": 68.0
+   },
+   {
+    "date": "2021-02-13",
+    "firm": "intercampus",
+    "good": 54.1
+   },
+   {
+    "date": "2021-02-20",
+    "firm": "aximage",
+    "good": 60.2
+   },
+   {
+    "date": "2021-03-04",
+    "firm": "eurosondagem",
+    "good": 56.5
+   },
+   {
+    "date": "2021-03-10",
+    "firm": "intercampus",
+    "good": 64.7
+   },
+   {
+    "date": "2021-03-27",
+    "firm": "aximage",
+    "good": 69.6
+   },
+   {
+    "date": "2021-04-08",
+    "firm": "eurosondagem",
+    "good": 60.7
+   },
+   {
+    "date": "2021-04-13",
+    "firm": "intercampus",
+    "good": 60.4
+   },
+   {
+    "date": "2021-04-13",
+    "firm": "ics_iscte",
+    "good": 59.0
+   },
+   {
+    "date": "2021-04-25",
+    "firm": "aximage",
+    "good": 71.4
+   },
+   {
+    "date": "2021-05-11",
+    "firm": "intercampus",
+    "good": 60.5
+   },
+   {
+    "date": "2021-05-13",
+    "firm": "eurosondagem",
+    "good": 62.1
+   },
+   {
+    "date": "2021-05-30",
+    "firm": "aximage",
+    "good": 60.3
+   },
+   {
+    "date": "2021-06-03",
+    "firm": "eurosondagem",
+    "good": 50.9
+   },
+   {
+    "date": "2021-06-16",
+    "firm": "intercampus",
+    "good": 54.7
+   },
+   {
+    "date": "2021-07-08",
+    "firm": "eurosondagem",
+    "good": 50.5
+   },
+   {
+    "date": "2021-07-12",
+    "firm": "aximage",
+    "good": 52.9
+   },
+   {
+    "date": "2021-07-15",
+    "firm": "cesop_ucp",
+    "good": 34.4
+   },
+   {
+    "date": "2021-07-29",
+    "firm": "eurosondagem",
+    "good": 39.8
+   },
+   {
+    "date": "2021-08-19",
+    "firm": "eurosondagem",
+    "good": 54.1
+   },
+   {
+    "date": "2021-08-20",
+    "firm": "intercampus",
+    "good": 54.7
+   },
+   {
+    "date": "2021-09-23",
+    "firm": "intercampus",
+    "good": 60.0
+   },
+   {
+    "date": "2021-10-21",
+    "firm": "eurosondagem",
+    "good": 52.2
+   },
+   {
+    "date": "2021-10-31",
+    "firm": "aximage",
+    "good": 43.0
+   },
+   {
+    "date": "2021-11-01",
+    "firm": "ics_iscte",
+    "good": 47.7
+   },
+   {
+    "date": "2021-11-11",
+    "firm": "intercampus",
+    "good": 53.0
+   },
+   {
+    "date": "2021-12-14",
+    "firm": "intercampus",
+    "good": 48.3
+   },
+   {
+    "date": "2021-12-20",
+    "firm": "ics_iscte",
+    "good": 57.0
+   },
+   {
+    "date": "2022-01-10",
+    "firm": "intercampus",
+    "good": 61.6
+   },
+   {
+    "date": "2022-03-07",
+    "firm": "ics_iscte",
+    "good": 69.9
+   },
+   {
+    "date": "2022-04-18",
+    "firm": "aximage",
+    "good": 62.5
+   },
+   {
+    "date": "2022-04-24",
+    "firm": "pitagorica",
+    "good": 50.9
+   },
+   {
+    "date": "2022-05-15",
+    "firm": "intercampus",
+    "good": 59.6
+   },
+   {
+    "date": "2022-06-14",
+    "firm": "intercampus",
+    "good": 52.2
+   },
+   {
+    "date": "2022-07-04",
+    "firm": "pitagorica",
+    "good": 34.6
+   },
+   {
+    "date": "2022-07-10",
+    "firm": "aximage",
+    "good": 44.9
+   },
+   {
+    "date": "2022-07-11",
+    "firm": "intercampus",
+    "good": 44.4
+   },
+   {
+    "date": "2022-07-15",
+    "firm": "cesop_ucp",
+    "good": 21.5
+   },
+   {
+    "date": "2022-08-10",
+    "firm": "intercampus",
+    "good": 45.4
+   },
+   {
+    "date": "2022-08-10",
+    "firm": "pitagorica",
+    "good": 31.1
+   },
+   {
+    "date": "2022-09-15",
+    "firm": "intercampus",
+    "good": 42.0
+   },
+   {
+    "date": "2022-09-18",
+    "firm": "ics_iscte",
+    "good": 46.2
+   },
+   {
+    "date": "2022-09-24",
+    "firm": "aximage",
+    "good": 38.5
+   },
+   {
+    "date": "2022-10-17",
+    "firm": "pitagorica",
+    "good": 26.3
+   },
+   {
+    "date": "2022-10-22",
+    "firm": "intercampus",
+    "good": 40.8
+   },
+   {
+    "date": "2022-11-17",
+    "firm": "pitagorica",
+    "good": 37.3
+   },
+   {
+    "date": "2022-11-20",
+    "firm": "intercampus",
+    "good": 38.2
+   },
+   {
+    "date": "2022-12-14",
+    "firm": "intercampus",
+    "good": 39.7
+   },
+   {
+    "date": "2022-12-15",
+    "firm": "pitagorica",
+    "good": 29.3
+   },
+   {
+    "date": "2022-12-15",
+    "firm": "ics_iscte",
+    "good": 43.9
+   },
+   {
+    "date": "2023-01-11",
+    "firm": "intercampus",
+    "good": 26.0
+   },
+   {
+    "date": "2023-01-14",
+    "firm": "aximage",
+    "good": 25.3
+   },
+   {
+    "date": "2023-01-17",
+    "firm": "pitagorica",
+    "good": 18.5
+   },
+   {
+    "date": "2023-02-10",
+    "firm": "intercampus",
+    "good": 24.6
+   },
+   {
+    "date": "2023-03-15",
+    "firm": "intercampus",
+    "good": 28.1
+   },
+   {
+    "date": "2023-03-20",
+    "firm": "ics_iscte",
+    "good": 31.2
+   },
+   {
+    "date": "2023-04-12",
+    "firm": "intercampus",
+    "good": 26.5
+   },
+   {
+    "date": "2023-04-14",
+    "firm": "aximage",
+    "good": 27.7
+   },
+   {
+    "date": "2023-05-28",
+    "firm": "ics_iscte",
+    "good": 25.9
+   },
+   {
+    "date": "2023-05-31",
+    "firm": "intercampus",
+    "good": 19.7
+   },
+   {
+    "date": "2023-07-06",
+    "firm": "intercampus",
+    "good": 28.7
+   },
+   {
+    "date": "2023-07-11",
+    "firm": "aximage",
+    "good": 32.5
+   },
+   {
+    "date": "2023-07-15",
+    "firm": "cesop_ucp",
+    "good": 14.0
+   },
+   {
+    "date": "2023-08-11",
+    "firm": "intercampus",
+    "good": 28.8
+   },
+   {
+    "date": "2023-09-14",
+    "firm": "intercampus",
+    "good": 28.8
+   },
+   {
+    "date": "2023-09-25",
+    "firm": "ics_iscte",
+    "good": 29.5
+   },
+   {
+    "date": "2023-10-23",
+    "firm": "intercampus",
+    "good": 22.5
+   },
+   {
+    "date": "2023-10-24",
+    "firm": "aximage",
+    "good": 30.9
+   },
+   {
+    "date": "2023-11-17",
+    "firm": "intercampus",
+    "good": 21.6
+   },
+   {
+    "date": "2023-11-27",
+    "firm": "ics_iscte",
+    "good": 28.6
+   },
+   {
+    "date": "2023-12-21",
+    "firm": "intercampus",
+    "good": 30.0
+   },
+   {
+    "date": "2024-01-20",
+    "firm": "intercampus",
+    "good": 24.9
+   },
+   {
+    "date": "2024-01-25",
+    "firm": "ics_iscte",
+    "good": 27.2
+   },
+   {
+    "date": "2024-02-10",
+    "firm": "intercampus",
+    "good": 21.5
+   },
+   {
+    "date": "2024-02-29",
+    "firm": "duplimetrica",
+    "good": 38.0
+   },
+   {
+    "date": "2024-03-01",
+    "firm": "duplimetrica",
+    "good": 39.8
+   },
+   {
+    "date": "2024-03-02",
+    "firm": "duplimetrica",
+    "good": 39.4
+   },
+   {
+    "date": "2024-03-03",
+    "firm": "duplimetrica",
+    "good": 40.0
+   },
+   {
+    "date": "2024-03-04",
+    "firm": "duplimetrica",
+    "good": 40.0
+   },
+   {
+    "date": "2024-03-05",
+    "firm": "duplimetrica",
+    "good": 41.1
+   },
+   {
+    "date": "2024-03-07",
+    "firm": "duplimetrica",
+    "good": 41.1
+   },
+   {
+    "date": "2024-04-23",
+    "firm": "intercampus",
+    "good": 36.6
+   },
+   {
+    "date": "2024-05-18",
+    "firm": "cesop_ucp",
+    "good": 38.5
+   },
+   {
+    "date": "2024-05-20",
+    "firm": "intercampus",
+    "good": 38.1
+   },
+   {
+    "date": "2024-06-04",
+    "firm": "intercampus",
+    "good": 49.9
+   },
+   {
+    "date": "2024-06-30",
+    "firm": "ics_iscte",
+    "good": 32.0
+   },
+   {
+    "date": "2024-07-13",
+    "firm": "cesop_ucp",
+    "good": 45.7
+   },
+   {
+    "date": "2024-07-26",
+    "firm": "intercampus",
+    "good": 56.3
+   },
+   {
+    "date": "2024-09-04",
+    "firm": "intercampus",
+    "good": 62.6
+   },
+   {
+    "date": "2024-10-10",
+    "firm": "intercampus",
+    "good": 45.1
+   },
+   {
+    "date": "2024-10-23",
+    "firm": "cesop_ucp",
+    "good": 54.0
+   },
+   {
+    "date": "2024-11-19",
+    "firm": "aximage",
+    "good": 48.4
+   },
+   {
+    "date": "2024-11-27",
+    "firm": "intercampus",
+    "good": 47.7
+   },
+   {
+    "date": "2025-01-05",
+    "firm": "pitagorica",
+    "good": 66.0
+   },
+   {
+    "date": "2025-01-20",
+    "firm": "ics_iscte",
+    "good": 48.0
+   },
+   {
+    "date": "2025-01-26",
+    "firm": "intercampus",
+    "good": 40.6
+   },
+   {
+    "date": "2025-01-26",
+    "firm": "pitagorica",
+    "good": 68.1
+   },
+   {
+    "date": "2025-01-28",
+    "firm": "aximage",
+    "good": 48.9
+   },
+   {
+    "date": "2025-02-27",
+    "firm": "pitagorica",
+    "good": 65.3
+   },
+   {
+    "date": "2025-03-06",
+    "firm": "pitagorica",
+    "good": 63.2
+   },
+   {
+    "date": "2025-03-08",
+    "firm": "aximage",
+    "good": 40.9
+   },
+   {
+    "date": "2025-03-10",
+    "firm": "intercampus",
+    "good": 36.3
+   },
+   {
+    "date": "2025-03-17",
+    "firm": "ics_iscte",
+    "good": 52.2
+   },
+   {
+    "date": "2025-03-26",
+    "firm": "cesop_ucp",
+    "good": 47.5
+   },
+   {
+    "date": "2025-03-29",
+    "firm": "pitagorica",
+    "good": 61.5
+   },
+   {
+    "date": "2025-04-08",
+    "firm": "aximage",
+    "good": 40.0
+   },
+   {
+    "date": "2025-04-14",
+    "firm": "ics_iscte",
+    "good": 35.3
+   },
+   {
+    "date": "2025-04-21",
+    "firm": "pitagorica",
+    "good": 59.4
+   },
+   {
+    "date": "2025-07-18",
+    "firm": "intercampus",
+    "good": 39.8
+   },
+   {
+    "date": "2025-08-14",
+    "firm": "intercampus",
+    "good": 39.5
+   },
+   {
+    "date": "2025-09-05",
+    "firm": "aximage",
+    "good": 34.4
+   },
+   {
+    "date": "2025-10-26",
+    "firm": "intercampus",
+    "good": 39.6
+   },
+   {
+    "date": "2025-10-27",
+    "firm": "aximage",
+    "good": 53.3
+   },
+   {
+    "date": "2025-11-19",
+    "firm": "intercampus",
+    "good": 39.5
+   },
+   {
+    "date": "2025-12-12",
+    "firm": "cesop_ucp",
+    "good": 34.7
+   },
+   {
+    "date": "2025-12-16",
+    "firm": "intercampus",
+    "good": 32.6
+   },
+   {
+    "date": "2026-03-03",
+    "firm": "aximage",
+    "good": 45.2
+   },
+   {
+    "date": "2026-03-08",
+    "firm": "ics_iscte",
+    "good": 38.3
+   },
+   {
+    "date": "2026-04-14",
+    "firm": "intercampus",
+    "good": 27.0
+   },
+   {
+    "date": "2026-04-15",
+    "firm": "aximage",
+    "good": 43.2
+   },
+   {
+    "date": "2026-05-07",
+    "firm": "aximage",
+    "good": 43.0
+   },
+   {
+    "date": "2026-05-14",
+    "firm": "intercampus",
+    "good": 32.7
+   },
+   {
+    "date": "2026-05-19",
+    "firm": "aximage",
+    "good": 36.3
+   },
+   {
+    "date": "2026-05-24",
+    "firm": "ics_iscte",
+    "good": 31.1
+   },
+   {
+    "date": "2026-06-16",
+    "firm": "intercampus",
+    "good": 25.5
+   },
+   {
+    "date": "2026-06-25",
+    "firm": "aximage",
+    "good": 41.1
+   },
+   {
+    "date": "2026-07-10",
+    "firm": "cesop_ucp",
+    "good": 21.7
+   },
+   {
+    "date": "2026-07-14",
+    "firm": "intercampus",
+    "good": 29.9
+   },
+   {
+    "date": "2026-07-21",
+    "firm": "aximage",
+    "good": 28.4
+   },
+   {
+    "date": "2026-09-04",
+    "firm": "pitagorica",
+    "good": 37.6
+   },
+   {
+    "date": "2026-09-12",
+    "firm": "pitagorica",
+    "good": 37.2
+   },
+   {
+    "date": "2026-09-14",
+    "firm": "intercampus",
+    "good": 20.3
+   },
+   {
+    "date": "2026-09-15",
+    "firm": "aximage",
+    "good": 28.7
+   },
+   {
+    "date": "2026-09-18",
+    "firm": "pitagorica",
+    "good": 37.2
+   },
+   {
+    "date": "2026-09-26",
+    "firm": "pitagorica",
+    "good": 36.2
+   },
+   {
+    "date": "2026-10-03",
+    "firm": "pitagorica",
+    "good": 37.2
+   },
+   {
+    "date": "2026-10-07",
+    "firm": "aximage",
+    "good": 33.0
+   },
+   {
+    "date": "2026-10-10",
+    "firm": "pitagorica",
+    "good": 36.6
+   },
+   {
+    "date": "2026-10-12",
+    "firm": "intercampus",
+    "good": 28.7
+   },
+   {
+    "date": "2026-10-16",
+    "firm": "pitagorica",
+    "good": 37.6
+   },
+   {
+    "date": "2026-10-23",
+    "firm": "pitagorica",
+    "good": 35.5
+   },
+   {
+    "date": "2026-10-25",
+    "firm": "ics_iscte",
+    "good": 19.8
+   },
+   {
+    "date": "2026-10-30",
+    "firm": "pitagorica",
+    "good": 34.4
+   },
+   {
+    "date": "2026-11-06",
+    "firm": "pitagorica",
+    "good": 34.7
+   }
+  ],
+  "firms": [
+   {
+    "firm": "aximage",
+    "ratings": 33
+   },
+   {
+    "firm": "cesop_ucp",
+    "ratings": 27
+   },
+   {
+    "firm": "duplimetrica",
+    "ratings": 7
+   },
+   {
+    "firm": "eurosondagem",
+    "ratings": 124
+   },
+   {
+    "firm": "ics_iscte",
+    "ratings": 26
+   },
+   {
+    "firm": "intercampus",
+    "ratings": 68
+   },
+   {
+    "firm": "pitagorica",
+    "ratings": 46
+   }
+  ]
+ },
+ "votes": [
+  {
+   "date": "2011-06-05",
+   "party": "PS",
+   "change": -8.7,
+   "person": "José Sócrates",
+   "good": 26.1,
+   "lo": 22.5,
+   "hi": 30.2
+  },
+  {
+   "date": "2015-10-04",
+   "party": "AD",
+   "change": -13.1,
+   "person": "Pedro Passos Coelho",
+   "good": 24.4,
+   "lo": 18.8,
+   "hi": 31.1
+  },
+  {
+   "date": "2019-10-06",
+   "party": "PS",
+   "change": 4.5,
+   "person": "António Costa",
+   "good": 56.0,
+   "lo": 51.4,
+   "hi": 60.5
+  },
+  {
+   "date": "2022-01-30",
+   "party": "PS",
+   "change": 3.4,
+   "person": "António Costa",
+   "good": 56.2,
+   "lo": 51.3,
+   "hi": 61.0
+  },
+  {
+   "date": "2024-03-10",
+   "party": "PS",
+   "change": -12.8,
+   "person": "António Costa",
+   "good": 31.8,
+   "lo": 27.4,
+   "hi": 36.7
+  },
+  {
+   "date": "2025-05-18",
+   "party": "AD",
+   "change": 3.2,
+   "person": "Luís Montenegro",
+   "good": 45.5,
+   "lo": 40.0,
+   "hi": 51.2
+  }
+ ],
+ "presidents": {
+  "holders": [
+   {
+    "person": "Aníbal Cavaco Silva",
+    "party": null,
+    "start": "2006-03-09",
+    "end": "2016-03-09",
+    "line": [
+     {
+      "month": "2009-09",
+      "good": 73.4,
+      "lo": 67.9,
+      "hi": 78.2
+     },
+     {
+      "month": "2009-10",
+      "good": 71.0,
+      "lo": 65.9,
+      "hi": 75.5
+     },
+     {
+      "month": "2009-11",
+      "good": 69.7,
+      "lo": 64.9,
+      "hi": 74.2
+     },
+     {
+      "month": "2009-12",
+      "good": 69.3,
+      "lo": 64.4,
+      "hi": 73.8
+     },
+     {
+      "month": "2010-01",
+      "good": 70.3,
+      "lo": 65.7,
+      "hi": 74.5
+     },
+     {
+      "month": "2010-02",
+      "good": 71.2,
+      "lo": 66.7,
+      "hi": 75.2
+     },
+     {
+      "month": "2010-03",
+      "good": 72.8,
+      "lo": 68.5,
+      "hi": 76.7
+     },
+     {
+      "month": "2010-04",
+      "good": 73.3,
+      "lo": 69.0,
+      "hi": 77.2
+     },
+     {
+      "month": "2010-05",
+      "good": 72.4,
+      "lo": 68.0,
+      "hi": 76.5
+     },
+     {
+      "month": "2010-06",
+      "good": 71.4,
+      "lo": 66.7,
+      "hi": 75.7
+     },
+     {
+      "month": "2010-07",
+      "good": 70.7,
+      "lo": 65.9,
+      "hi": 75.1
+     },
+     {
+      "month": "2010-08",
+      "good": 70.1,
+      "lo": 64.8,
+      "hi": 74.8
+     },
+     {
+      "month": "2010-09",
+      "good": 69.8,
+      "lo": 64.7,
+      "hi": 74.4
+     },
+     {
+      "month": "2010-10",
+      "good": 69.6,
+      "lo": 64.7,
+      "hi": 74.0
+     },
+     {
+      "month": "2010-11",
+      "good": 69.1,
+      "lo": 64.1,
+      "hi": 73.7
+     },
+     {
+      "month": "2010-12",
+      "good": 68.2,
+      "lo": 63.1,
+      "hi": 72.9
+     },
+     {
+      "month": "2011-01",
+      "good": 66.3,
+      "lo": 61.2,
+      "hi": 71.1
+     },
+     {
+      "month": "2011-02",
+      "good": 64.3,
+      "lo": 59.5,
+      "hi": 68.9
+     },
+     {
+      "month": "2011-03",
+      "good": 62.7,
+      "lo": 57.8,
+      "hi": 67.3
+     },
+     {
+      "month": "2011-04",
+      "good": 60.8,
+      "lo": 55.5,
+      "hi": 65.9
+     },
+     {
+      "month": "2011-05",
+      "good": 60.5,
+      "lo": 55.3,
+      "hi": 65.6
+     },
+     {
+      "month": "2011-06",
+      "good": 60.9,
+      "lo": 55.0,
+      "hi": 66.4
+     },
+     {
+      "month": "2011-07",
+      "good": 61.1,
+      "lo": 55.3,
+      "hi": 66.6
+     },
+     {
+      "month": "2011-08",
+      "good": 59.5,
+      "lo": 53.5,
+      "hi": 65.1
+     },
+     {
+      "month": "2011-09",
+      "good": 57.7,
+      "lo": 52.2,
+      "hi": 62.9
+     },
+     {
+      "month": "2011-10",
+      "good": 55.5,
+      "lo": 50.2,
+      "hi": 60.6
+     },
+     {
+      "month": "2011-11",
+      "good": 53.5,
+      "lo": 48.3,
+      "hi": 58.7
+     },
+     {
+      "month": "2011-12",
+      "good": 50.4,
+      "lo": 44.9,
+      "hi": 55.8
+     },
+     {
+      "month": "2012-01",
+      "good": 46.6,
+      "lo": 41.4,
+      "hi": 51.9
+     },
+     {
+      "month": "2012-02",
+      "good": 41.7,
+      "lo": 36.6,
+      "hi": 46.9
+     },
+     {
+      "month": "2012-03",
+      "good": 38.8,
+      "lo": 33.8,
+      "hi": 44.2
+     },
+     {
+      "month": "2012-04",
+      "good": 37.0,
+      "lo": 32.1,
+      "hi": 42.1
+     },
+     {
+      "month": "2012-05",
+      "good": 36.7,
+      "lo": 31.7,
+      "hi": 41.9
+     },
+     {
+      "month": "2012-06",
+      "good": 35.9,
+      "lo": 31.1,
+      "hi": 41.1
+     },
+     {
+      "month": "2012-07",
+      "good": 34.9,
+      "lo": 29.9,
+      "hi": 40.2
+     },
+     {
+      "month": "2012-08",
+      "good": 34.0,
+      "lo": 28.8,
+      "hi": 39.5
+     },
+     {
+      "month": "2012-09",
+      "good": 33.0,
+      "lo": 28.3,
+      "hi": 38.1
+     },
+     {
+      "month": "2012-10",
+      "good": 32.2,
+      "lo": 27.5,
+      "hi": 37.3
+     },
+     {
+      "month": "2012-11",
+      "good": 31.4,
+      "lo": 26.8,
+      "hi": 36.4
+     },
+     {
+      "month": "2012-12",
+      "good": 30.9,
+      "lo": 26.6,
+      "hi": 35.5
+     },
+     {
+      "month": "2013-01",
+      "good": 31.4,
+      "lo": 27.1,
+      "hi": 36.1
+     },
+     {
+      "month": "2013-02",
+      "good": 31.6,
+      "lo": 27.0,
+      "hi": 36.5
+     },
+     {
+      "month": "2013-03",
+      "good": 31.1,
+      "lo": 26.7,
+      "hi": 35.9
+     },
+     {
+      "month": "2013-04",
+      "good": 30.8,
+      "lo": 26.5,
+      "hi": 35.4
+     },
+     {
+      "month": "2013-05",
+      "good": 30.0,
+      "lo": 26.1,
+      "hi": 34.3
+     },
+     {
+      "month": "2013-06",
+      "good": 30.2,
+      "lo": 26.1,
+      "hi": 34.6
+     },
+     {
+      "month": "2013-07",
+      "good": 30.8,
+      "lo": 27.0,
+      "hi": 34.9
+     },
+     {
+      "month": "2013-08",
+      "good": 31.6,
+      "lo": 27.0,
+      "hi": 36.5
+     },
+     {
+      "month": "2013-09",
+      "good": 32.3,
+      "lo": 27.9,
+      "hi": 37.0
+     },
+     {
+      "month": "2013-10",
+      "good": 32.8,
+      "lo": 28.6,
+      "hi": 37.4
+     },
+     {
+      "month": "2013-11",
+      "good": 33.8,
+      "lo": 29.5,
+      "hi": 38.4
+     },
+     {
+      "month": "2013-12",
+      "good": 35.8,
+      "lo": 31.4,
+      "hi": 40.6
+     },
+     {
+      "month": "2014-01",
+      "good": 36.9,
+      "lo": 32.4,
+      "hi": 41.8
+     },
+     {
+      "month": "2014-02",
+      "good": 37.2,
+      "lo": 32.4,
+      "hi": 42.2
+     },
+     {
+      "month": "2014-03",
+      "good": 36.9,
+      "lo": 32.5,
+      "hi": 41.6
+     },
+     {
+      "month": "2014-04",
+      "good": 37.7,
+      "lo": 32.8,
+      "hi": 43.0
+     },
+     {
+      "month": "2014-05",
+      "good": 37.8,
+      "lo": 32.7,
+      "hi": 43.2
+     },
+     {
+      "month": "2014-06",
+      "good": 37.3,
+      "lo": 32.3,
+      "hi": 42.6
+     },
+     {
+      "month": "2014-07",
+      "good": 37.7,
+      "lo": 32.7,
+      "hi": 43.0
+     },
+     {
+      "month": "2014-08",
+      "good": 38.0,
+      "lo": 32.5,
+      "hi": 43.8
+     },
+     {
+      "month": "2014-09",
+      "good": 38.1,
+      "lo": 32.7,
+      "hi": 43.9
+     },
+     {
+      "month": "2014-10",
+      "good": 37.6,
+      "lo": 32.2,
+      "hi": 43.3
+     },
+     {
+      "month": "2014-11",
+      "good": 36.6,
+      "lo": 31.3,
+      "hi": 42.3
+     },
+     {
+      "month": "2014-12",
+      "good": 35.5,
+      "lo": 30.3,
+      "hi": 41.2
+     },
+     {
+      "month": "2015-01",
+      "good": 34.5,
+      "lo": 29.3,
+      "hi": 40.0
+     },
+     {
+      "month": "2015-02",
+      "good": 33.2,
+      "lo": 28.2,
+      "hi": 38.7
+     },
+     {
+      "month": "2015-03",
+      "good": 32.0,
+      "lo": 27.0,
+      "hi": 37.4
+     },
+     {
+      "month": "2015-04",
+      "good": 31.1,
+      "lo": 26.3,
+      "hi": 36.5
+     },
+     {
+      "month": "2015-05",
+      "good": 31.0,
+      "lo": 26.1,
+      "hi": 36.4
+     },
+     {
+      "month": "2015-06",
+      "good": 31.2,
+      "lo": 26.2,
+      "hi": 36.7
+     },
+     {
+      "month": "2015-07",
+      "good": 31.4,
+      "lo": 26.3,
+      "hi": 37.1
+     },
+     {
+      "month": "2015-08",
+      "good": 31.4,
+      "lo": 26.0,
+      "hi": 37.4
+     },
+     {
+      "month": "2015-09",
+      "good": 31.5,
+      "lo": 26.0,
+      "hi": 37.5
+     },
+     {
+      "month": "2015-10",
+      "good": 31.2,
+      "lo": 25.4,
+      "hi": 37.7
+     },
+     {
+      "month": "2015-11",
+      "good": 31.0,
+      "lo": 25.3,
+      "hi": 37.4
+     },
+     {
+      "month": "2015-12",
+      "good": 31.0,
+      "lo": 25.5,
+      "hi": 37.0
+     },
+     {
+      "month": "2016-01",
+      "good": 30.9,
+      "lo": 25.3,
+      "hi": 37.1
+     },
+     {
+      "month": "2016-02",
+      "good": 30.4,
+      "lo": 23.9,
+      "hi": 37.9
+     }
+    ]
+   },
+   {
+    "person": "Marcelo Rebelo de Sousa",
+    "party": null,
+    "start": "2016-03-09",
+    "end": "2026-03-09",
+    "line": [
+     {
+      "month": "2016-03",
+      "good": 89.8,
+      "lo": 86.2,
+      "hi": 92.5
+     },
+     {
+      "month": "2016-04",
+      "good": 91.4,
+      "lo": 88.9,
+      "hi": 93.4
+     },
+     {
+      "month": "2016-05",
+      "good": 92.7,
+      "lo": 90.7,
+      "hi": 94.3
+     },
+     {
+      "month": "2016-06",
+      "good": 93.3,
+      "lo": 91.6,
+      "hi": 94.8
+     },
+     {
+      "month": "2016-07",
+      "good": 93.9,
+      "lo": 92.3,
+      "hi": 95.2
+     },
+     {
+      "month": "2016-08",
+      "good": 94.1,
+      "lo": 92.5,
+      "hi": 95.4
+     },
+     {
+      "month": "2016-09",
+      "good": 94.6,
+      "lo": 93.1,
+      "hi": 95.7
+     },
+     {
+      "month": "2016-10",
+      "good": 94.8,
+      "lo": 93.5,
+      "hi": 95.9
+     },
+     {
+      "month": "2016-11",
+      "good": 94.9,
+      "lo": 93.6,
+      "hi": 96.0
+     },
+     {
+      "month": "2016-12",
+      "good": 94.9,
+      "lo": 93.6,
+      "hi": 95.9
+     },
+     {
+      "month": "2017-01",
+      "good": 94.7,
+      "lo": 93.4,
+      "hi": 95.8
+     },
+     {
+      "month": "2017-02",
+      "good": 94.4,
+      "lo": 92.9,
+      "hi": 95.6
+     },
+     {
+      "month": "2017-03",
+      "good": 94.4,
+      "lo": 92.9,
+      "hi": 95.6
+     },
+     {
+      "month": "2017-04",
+      "good": 94.4,
+      "lo": 93.0,
+      "hi": 95.6
+     },
+     {
+      "month": "2017-05",
+      "good": 94.4,
+      "lo": 93.0,
+      "hi": 95.6
+     },
+     {
+      "month": "2017-06",
+      "good": 94.3,
+      "lo": 92.8,
+      "hi": 95.5
+     },
+     {
+      "month": "2017-07",
+      "good": 94.1,
+      "lo": 92.6,
+      "hi": 95.3
+     },
+     {
+      "month": "2017-08",
+      "good": 94.0,
+      "lo": 92.4,
+      "hi": 95.3
+     },
+     {
+      "month": "2017-09",
+      "good": 94.0,
+      "lo": 92.3,
+      "hi": 95.3
+     },
+     {
+      "month": "2017-10",
+      "good": 94.0,
+      "lo": 92.4,
+      "hi": 95.2
+     },
+     {
+      "month": "2017-11",
+      "good": 93.9,
+      "lo": 92.3,
+      "hi": 95.1
+     },
+     {
+      "month": "2017-12",
+      "good": 93.9,
+      "lo": 92.4,
+      "hi": 95.2
+     },
+     {
+      "month": "2018-01",
+      "good": 94.1,
+      "lo": 92.6,
+      "hi": 95.3
+     },
+     {
+      "month": "2018-02",
+      "good": 94.2,
+      "lo": 92.7,
+      "hi": 95.4
+     },
+     {
+      "month": "2018-03",
+      "good": 94.2,
+      "lo": 92.7,
+      "hi": 95.4
+     },
+     {
+      "month": "2018-04",
+      "good": 94.0,
+      "lo": 92.5,
+      "hi": 95.3
+     },
+     {
+      "month": "2018-05",
+      "good": 93.7,
+      "lo": 92.0,
+      "hi": 95.0
+     },
+     {
+      "month": "2018-06",
+      "good": 93.1,
+      "lo": 91.3,
+      "hi": 94.6
+     },
+     {
+      "month": "2018-07",
+      "good": 92.4,
+      "lo": 90.5,
+      "hi": 94.0
+     },
+     {
+      "month": "2018-08",
+      "good": 91.8,
+      "lo": 89.6,
+      "hi": 93.6
+     },
+     {
+      "month": "2018-09",
+      "good": 91.1,
+      "lo": 88.8,
+      "hi": 93.0
+     },
+     {
+      "month": "2018-10",
+      "good": 90.4,
+      "lo": 88.0,
+      "hi": 92.4
+     },
+     {
+      "month": "2018-11",
+      "good": 89.9,
+      "lo": 87.4,
+      "hi": 91.9
+     },
+     {
+      "month": "2018-12",
+      "good": 89.1,
+      "lo": 86.5,
+      "hi": 91.3
+     },
+     {
+      "month": "2019-01",
+      "good": 88.3,
+      "lo": 85.7,
+      "hi": 90.5
+     },
+     {
+      "month": "2019-02",
+      "good": 87.5,
+      "lo": 84.8,
+      "hi": 89.8
+     },
+     {
+      "month": "2019-03",
+      "good": 87.3,
+      "lo": 84.5,
+      "hi": 89.6
+     },
+     {
+      "month": "2019-04",
+      "good": 87.3,
+      "lo": 84.7,
+      "hi": 89.6
+     },
+     {
+      "month": "2019-05",
+      "good": 87.7,
+      "lo": 85.3,
+      "hi": 89.7
+     },
+     {
+      "month": "2019-06",
+      "good": 88.0,
+      "lo": 85.5,
+      "hi": 90.0
+     },
+     {
+      "month": "2019-07",
+      "good": 88.6,
+      "lo": 86.4,
+      "hi": 90.5
+     },
+     {
+      "month": "2019-08",
+      "good": 89.3,
+      "lo": 87.0,
+      "hi": 91.1
+     },
+     {
+      "month": "2019-09",
+      "good": 90.3,
+      "lo": 88.3,
+      "hi": 92.0
+     },
+     {
+      "month": "2019-10",
+      "good": 90.8,
+      "lo": 88.7,
+      "hi": 92.5
+     },
+     {
+      "month": "2019-11",
+      "good": 90.8,
+      "lo": 88.8,
+      "hi": 92.6
+     },
+     {
+      "month": "2019-12",
+      "good": 90.6,
+      "lo": 88.6,
+      "hi": 92.4
+     },
+     {
+      "month": "2020-01",
+      "good": 90.3,
+      "lo": 88.4,
+      "hi": 91.9
+     },
+     {
+      "month": "2020-02",
+      "good": 89.9,
+      "lo": 88.1,
+      "hi": 91.5
+     },
+     {
+      "month": "2020-03",
+      "good": 89.1,
+      "lo": 87.2,
+      "hi": 90.7
+     },
+     {
+      "month": "2020-04",
+      "good": 88.9,
+      "lo": 87.2,
+      "hi": 90.3
+     },
+     {
+      "month": "2020-05",
+      "good": 89.2,
+      "lo": 87.4,
+      "hi": 90.8
+     },
+     {
+      "month": "2020-06",
+      "good": 89.4,
+      "lo": 87.5,
+      "hi": 91.1
+     },
+     {
+      "month": "2020-07",
+      "good": 88.9,
+      "lo": 86.7,
+      "hi": 90.7
+     },
+     {
+      "month": "2020-08",
+      "good": 88.3,
+      "lo": 86.0,
+      "hi": 90.4
+     },
+     {
+      "month": "2020-09",
+      "good": 87.6,
+      "lo": 85.3,
+      "hi": 89.5
+     },
+     {
+      "month": "2020-10",
+      "good": 87.5,
+      "lo": 85.3,
+      "hi": 89.5
+     },
+     {
+      "month": "2020-11",
+      "good": 87.7,
+      "lo": 85.6,
+      "hi": 89.6
+     },
+     {
+      "month": "2020-12",
+      "good": 87.7,
+      "lo": 85.8,
+      "hi": 89.4
+     },
+     {
+      "month": "2021-01",
+      "good": 88.2,
+      "lo": 86.3,
+      "hi": 89.8
+     },
+     {
+      "month": "2021-02",
+      "good": 88.4,
+      "lo": 86.3,
+      "hi": 90.2
+     },
+     {
+      "month": "2021-03",
+      "good": 88.8,
+      "lo": 86.8,
+      "hi": 90.6
+     },
+     {
+      "month": "2021-04",
+      "good": 88.9,
+      "lo": 86.8,
+      "hi": 90.7
+     },
+     {
+      "month": "2021-05",
+      "good": 88.7,
+      "lo": 86.5,
+      "hi": 90.6
+     },
+     {
+      "month": "2021-06",
+      "good": 88.2,
+      "lo": 85.7,
+      "hi": 90.3
+     },
+     {
+      "month": "2021-07",
+      "good": 87.6,
+      "lo": 85.0,
+      "hi": 89.8
+     },
+     {
+      "month": "2021-08",
+      "good": 87.1,
+      "lo": 84.3,
+      "hi": 89.5
+     },
+     {
+      "month": "2021-09",
+      "good": 86.2,
+      "lo": 83.0,
+      "hi": 88.8
+     },
+     {
+      "month": "2021-10",
+      "good": 85.0,
+      "lo": 81.7,
+      "hi": 87.8
+     },
+     {
+      "month": "2021-11",
+      "good": 84.0,
+      "lo": 80.4,
+      "hi": 87.0
+     },
+     {
+      "month": "2021-12",
+      "good": 83.2,
+      "lo": 79.4,
+      "hi": 86.4
+     },
+     {
+      "month": "2022-01",
+      "good": 82.7,
+      "lo": 78.3,
+      "hi": 86.4
+     },
+     {
+      "month": "2022-02",
+      "good": 82.3,
+      "lo": 77.5,
+      "hi": 86.2
+     },
+     {
+      "month": "2022-03",
+      "good": 81.8,
+      "lo": 77.1,
+      "hi": 85.8
+     },
+     {
+      "month": "2022-04",
+      "good": 81.4,
+      "lo": 77.0,
+      "hi": 85.1
+     },
+     {
+      "month": "2022-05",
+      "good": 80.8,
+      "lo": 76.6,
+      "hi": 84.4
+     },
+     {
+      "month": "2022-06",
+      "good": 79.6,
+      "lo": 75.6,
+      "hi": 83.1
+     },
+     {
+      "month": "2022-07",
+      "good": 77.6,
+      "lo": 73.9,
+      "hi": 81.0
+     },
+     {
+      "month": "2022-08",
+      "good": 76.1,
+      "lo": 72.2,
+      "hi": 79.6
+     },
+     {
+      "month": "2022-09",
+      "good": 74.7,
+      "lo": 70.6,
+      "hi": 78.4
+     },
+     {
+      "month": "2022-10",
+      "good": 73.0,
+      "lo": 68.3,
+      "hi": 77.2
+     },
+     {
+      "month": "2022-11",
+      "good": 71.5,
+      "lo": 66.7,
+      "hi": 75.9
+     },
+     {
+      "month": "2022-12",
+      "good": 70.2,
+      "lo": 65.5,
+      "hi": 74.5
+     },
+     {
+      "month": "2023-01",
+      "good": 69.1,
+      "lo": 64.2,
+      "hi": 73.5
+     },
+     {
+      "month": "2023-02",
+      "good": 68.6,
+      "lo": 63.5,
+      "hi": 73.3
+     },
+     {
+      "month": "2023-03",
+      "good": 68.3,
+      "lo": 63.4,
+      "hi": 72.9
+     },
+     {
+      "month": "2023-04",
+      "good": 67.7,
+      "lo": 62.6,
+      "hi": 72.3
+     },
+     {
+      "month": "2023-05",
+      "good": 67.6,
+      "lo": 62.4,
+      "hi": 72.3
+     },
+     {
+      "month": "2023-06",
+      "good": 67.3,
+      "lo": 61.7,
+      "hi": 72.5
+     },
+     {
+      "month": "2023-07",
+      "good": 67.1,
+      "lo": 61.9,
+      "hi": 72.0
+     },
+     {
+      "month": "2023-08",
+      "good": 66.8,
+      "lo": 61.6,
+      "hi": 71.7
+     },
+     {
+      "month": "2023-09",
+      "good": 65.3,
+      "lo": 60.3,
+      "hi": 70.0
+     },
+     {
+      "month": "2023-10",
+      "good": 62.1,
+      "lo": 57.2,
+      "hi": 66.7
+     },
+     {
+      "month": "2023-11",
+      "good": 59.4,
+      "lo": 54.4,
+      "hi": 64.2
+     },
+     {
+      "month": "2023-12",
+      "good": 57.1,
+      "lo": 52.1,
+      "hi": 62.0
+     },
+     {
+      "month": "2024-01",
+      "good": 57.0,
+      "lo": 52.0,
+      "hi": 61.8
+     },
+     {
+      "month": "2024-02",
+      "good": 57.3,
+      "lo": 52.4,
+      "hi": 62.0
+     },
+     {
+      "month": "2024-03",
+      "good": 55.4,
+      "lo": 49.9,
+      "hi": 60.8
+     },
+     {
+      "month": "2024-04",
+      "good": 53.5,
+      "lo": 48.4,
+      "hi": 58.6
+     },
+     {
+      "month": "2024-05",
+      "good": 49.8,
+      "lo": 45.1,
+      "hi": 54.5
+     },
+     {
+      "month": "2024-06",
+      "good": 50.4,
+      "lo": 45.3,
+      "hi": 55.5
+     },
+     {
+      "month": "2024-07",
+      "good": 51.5,
+      "lo": 46.0,
+      "hi": 56.9
+     },
+     {
+      "month": "2024-08",
+      "good": 53.2,
+      "lo": 47.1,
+      "hi": 59.2
+     },
+     {
+      "month": "2024-09",
+      "good": 54.9,
+      "lo": 49.0,
+      "hi": 60.7
+     },
+     {
+      "month": "2024-10",
+      "good": 55.4,
+      "lo": 49.8,
+      "hi": 60.8
+     },
+     {
+      "month": "2024-11",
+      "good": 56.2,
+      "lo": 50.7,
+      "hi": 61.5
+     },
+     {
+      "month": "2024-12",
+      "good": 56.9,
+      "lo": 51.2,
+      "hi": 62.4
+     },
+     {
+      "month": "2025-01",
+      "good": 57.6,
+      "lo": 52.7,
+      "hi": 62.3
+     },
+     {
+      "month": "2025-02",
+      "good": 57.9,
+      "lo": 52.8,
+      "hi": 62.9
+     },
+     {
+      "month": "2025-03",
+      "good": 57.5,
+      "lo": 52.6,
+      "hi": 62.3
+     },
+     {
+      "month": "2025-04",
+      "good": 57.8,
+      "lo": 52.6,
+      "hi": 62.9
+     },
+     {
+      "month": "2025-05",
+      "good": 57.3,
+      "lo": 51.0,
+      "hi": 63.3
+     },
+     {
+      "month": "2025-06",
+      "good": 56.7,
+      "lo": 50.1,
+      "hi": 63.1
+     },
+     {
+      "month": "2025-07",
+      "good": 56.2,
+      "lo": 49.8,
+      "hi": 62.3
+     },
+     {
+      "month": "2025-08",
+      "good": 55.7,
+      "lo": 49.6,
+      "hi": 61.6
+     },
+     {
+      "month": "2025-09",
+      "good": 55.8,
+      "lo": 50.1,
+      "hi": 61.5
+     },
+     {
+      "month": "2025-10",
+      "good": 57.1,
+      "lo": 51.9,
+      "hi": 62.2
+     },
+     {
+      "month": "2025-11",
+      "good": 58.1,
+      "lo": 52.6,
+      "hi": 63.4
+     },
+     {
+      "month": "2025-12",
+      "good": 59.1,
+      "lo": 53.2,
+      "hi": 64.8
+     },
+     {
+      "month": "2026-01",
+      "good": 59.6,
+      "lo": 52.2,
+      "hi": 66.5
+     },
+     {
+      "month": "2026-02",
+      "good": 60.0,
+      "lo": 51.7,
+      "hi": 67.8
+     },
+     {
+      "month": "2026-03",
+      "good": 60.4,
+      "lo": 51.4,
+      "hi": 68.8
+     }
+    ]
+   },
+   {
+    "person": "António José Seguro",
+    "party": null,
+    "start": "2026-03-09",
+    "end": null,
+    "line": [
+     {
+      "month": "2026-04",
+      "good": 76.9,
+      "lo": 71.8,
+      "hi": 81.2
+     },
+     {
+      "month": "2026-05",
+      "good": 76.2,
+      "lo": 71.7,
+      "hi": 80.2
+     },
+     {
+      "month": "2026-06",
+      "good": 76.6,
+      "lo": 72.4,
+      "hi": 80.3
+     },
+     {
+      "month": "2026-07",
+      "good": 76.1,
+      "lo": 71.9,
+      "hi": 79.8
+     },
+     {
+      "month": "2026-08",
+      "good": 75.7,
+      "lo": 71.5,
+      "hi": 79.4
+     },
+     {
+      "month": "2026-09",
+      "good": 75.3,
+      "lo": 72.0,
+      "hi": 78.3
+     },
+     {
+      "month": "2026-10",
+      "good": 74.9,
+      "lo": 71.7,
+      "hi": 77.9
+     },
+     {
+      "month": "2026-11",
+      "good": 74.5,
+      "lo": 69.6,
+      "hi": 78.8
+     }
+    ]
+   }
+  ],
+  "ratings": [
+   {
+    "date": "2009-09-07",
+    "firm": "marktest",
+    "good": 81.8
+   },
+   {
+    "date": "2009-09-21",
+    "firm": "marktest",
+    "good": 80.7
+   },
+   {
+    "date": "2009-10-15",
+    "firm": "aximage",
+    "good": 45.6
+   },
+   {
+    "date": "2009-10-24",
+    "firm": "marktest",
+    "good": 74.4
+   },
+   {
+    "date": "2009-11-03",
+    "firm": "eurosondagem",
+    "good": 52.6
+   },
+   {
+    "date": "2009-11-06",
+    "firm": "aximage",
+    "good": 63.0
+   },
+   {
+    "date": "2009-11-19",
+    "firm": "marktest",
+    "good": 73.7
+   },
+   {
+    "date": "2009-12-01",
+    "firm": "eurosondagem",
+    "good": 54.3
+   },
+   {
+    "date": "2009-12-10",
+    "firm": "aximage",
+    "good": 63.5
+   },
+   {
+    "date": "2010-01-11",
+    "firm": "aximage",
+    "good": 69.8
+   },
+   {
+    "date": "2010-01-12",
+    "firm": "eurosondagem",
+    "good": 56.9
+   },
+   {
+    "date": "2010-01-23",
+    "firm": "marktest",
+    "good": 74.1
+   },
+   {
+    "date": "2010-02-05",
+    "firm": "aximage",
+    "good": 67.7
+   },
+   {
+    "date": "2010-02-09",
+    "firm": "eurosondagem",
+    "good": 58.8
+   },
+   {
+    "date": "2010-02-21",
+    "firm": "marktest",
+    "good": 70.5
+   },
+   {
+    "date": "2010-03-09",
+    "firm": "eurosondagem",
+    "good": 59.9
+   },
+   {
+    "date": "2010-03-09",
+    "firm": "aximage",
+    "good": 78.2
+   },
+   {
+    "date": "2010-03-21",
+    "firm": "marktest",
+    "good": 78.0
+   },
+   {
+    "date": "2010-04-08",
+    "firm": "aximage",
+    "good": 78.6
+   },
+   {
+    "date": "2010-04-13",
+    "firm": "eurosondagem",
+    "good": 63.1
+   },
+   {
+    "date": "2010-04-25",
+    "firm": "marktest",
+    "good": 80.0
+   },
+   {
+    "date": "2010-05-07",
+    "firm": "aximage",
+    "good": 70.2
+   },
+   {
+    "date": "2010-05-18",
+    "firm": "eurosondagem",
+    "good": 65.4
+   },
+   {
+    "date": "2010-05-20",
+    "firm": "marktest",
+    "good": 75.1
+   },
+   {
+    "date": "2010-06-08",
+    "firm": "eurosondagem",
+    "good": 66.5
+   },
+   {
+    "date": "2010-06-20",
+    "firm": "marktest",
+    "good": 71.2
+   },
+   {
+    "date": "2010-07-04",
+    "firm": "aximage",
+    "good": 66.7
+   },
+   {
+    "date": "2010-07-06",
+    "firm": "eurosondagem",
+    "good": 67.3
+   },
+   {
+    "date": "2010-07-26",
+    "firm": "marktest",
+    "good": 70.7
+   },
+   {
+    "date": "2010-08-02",
+    "firm": "eurosondagem",
+    "good": 68.8
+   },
+   {
+    "date": "2010-09-07",
+    "firm": "eurosondagem",
+    "good": 68.9
+   },
+   {
+    "date": "2010-09-17",
+    "firm": "marktest",
+    "good": 69.2
+   },
+   {
+    "date": "2010-10-04",
+    "firm": "aximage",
+    "good": 72.4
+   },
+   {
+    "date": "2010-10-12",
+    "firm": "eurosondagem",
+    "good": 66.8
+   },
+   {
+    "date": "2010-10-24",
+    "firm": "marktest",
+    "good": 66.0
+   },
+   {
+    "date": "2010-11-09",
+    "firm": "eurosondagem",
+    "good": 67.9
+   },
+   {
+    "date": "2010-11-19",
+    "firm": "marktest",
+    "good": 72.8
+   },
+   {
+    "date": "2010-12-07",
+    "firm": "aximage",
+    "good": 74.6
+   },
+   {
+    "date": "2010-12-07",
+    "firm": "eurosondagem",
+    "good": 68.9
+   },
+   {
+    "date": "2011-01-06",
+    "firm": "aximage",
+    "good": 66.6
+   },
+   {
+    "date": "2011-01-11",
+    "firm": "eurosondagem",
+    "good": 64.1
+   },
+   {
+    "date": "2011-02-03",
+    "firm": "aximage",
+    "good": 65.0
+   },
+   {
+    "date": "2011-02-08",
+    "firm": "eurosondagem",
+    "good": 62.1
+   },
+   {
+    "date": "2011-02-23",
+    "firm": "marktest",
+    "good": 62.7
+   },
+   {
+    "date": "2011-02-28",
+    "firm": "eurosondagem",
+    "good": 62.4
+   },
+   {
+    "date": "2011-03-07",
+    "firm": "aximage",
+    "good": 68.0
+   },
+   {
+    "date": "2011-03-23",
+    "firm": "marktest",
+    "good": 58.3
+   },
+   {
+    "date": "2011-03-30",
+    "firm": "eurosondagem",
+    "good": 61.2
+   },
+   {
+    "date": "2011-03-30",
+    "firm": "aximage",
+    "good": 55.0
+   },
+   {
+    "date": "2011-04-17",
+    "firm": "marktest",
+    "good": 43.1
+   },
+   {
+    "date": "2011-05-02",
+    "firm": "aximage",
+    "good": 50.5
+   },
+   {
+    "date": "2011-05-10",
+    "firm": "marktest",
+    "good": 56.9
+   },
+   {
+    "date": "2011-05-31",
+    "firm": "marktest",
+    "good": 54.9
+   },
+   {
+    "date": "2011-06-28",
+    "firm": "eurosondagem",
+    "good": 69.6
+   },
+   {
+    "date": "2011-07-08",
+    "firm": "aximage",
+    "good": 71.4
+   },
+   {
+    "date": "2011-07-19",
+    "firm": "eurosondagem",
+    "good": 69.4
+   },
+   {
+    "date": "2011-08-30",
+    "firm": "eurosondagem",
+    "good": 68.9
+   },
+   {
+    "date": "2011-09-10",
+    "firm": "aximage",
+    "good": 57.2
+   },
+   {
+    "date": "2011-09-23",
+    "firm": "marktest",
+    "good": 51.8
+   },
+   {
+    "date": "2011-09-27",
+    "firm": "eurosondagem",
+    "good": 66.1
+   },
+   {
+    "date": "2011-10-05",
+    "firm": "aximage",
+    "good": 53.5
+   },
+   {
+    "date": "2011-10-22",
+    "firm": "marktest",
+    "good": 43.1
+   },
+   {
+    "date": "2011-10-25",
+    "firm": "eurosondagem",
+    "good": 68.4
+   },
+   {
+    "date": "2011-11-10",
+    "firm": "aximage",
+    "good": 48.8
+   },
+   {
+    "date": "2011-11-15",
+    "firm": "eurosondagem",
+    "good": 69.5
+   },
+   {
+    "date": "2011-11-19",
+    "firm": "marktest",
+    "good": 54.3
+   },
+   {
+    "date": "2011-12-08",
+    "firm": "aximage",
+    "good": 46.8
+   },
+   {
+    "date": "2011-12-13",
+    "firm": "eurosondagem",
+    "good": 67.6
+   },
+   {
+    "date": "2012-01-06",
+    "firm": "aximage",
+    "good": 51.2
+   },
+   {
+    "date": "2012-01-10",
+    "firm": "eurosondagem",
+    "good": 65.0
+   },
+   {
+    "date": "2012-01-22",
+    "firm": "marktest",
+    "good": 38.4
+   },
+   {
+    "date": "2012-02-04",
+    "firm": "aximage",
+    "good": 27.7
+   },
+   {
+    "date": "2012-02-07",
+    "firm": "eurosondagem",
+    "good": 57.9
+   },
+   {
+    "date": "2012-02-17",
+    "firm": "marktest",
+    "good": 27.9
+   },
+   {
+    "date": "2012-03-07",
+    "firm": "aximage",
+    "good": 26.6
+   },
+   {
+    "date": "2012-03-13",
+    "firm": "eurosondagem",
+    "good": 54.1
+   },
+   {
+    "date": "2012-04-05",
+    "firm": "aximage",
+    "good": 25.0
+   },
+   {
+    "date": "2012-04-17",
+    "firm": "eurosondagem",
+    "good": 53.4
+   },
+   {
+    "date": "2012-04-20",
+    "firm": "marktest",
+    "good": 26.0
+   },
+   {
+    "date": "2012-05-15",
+    "firm": "eurosondagem",
+    "good": 51.2
+   },
+   {
+    "date": "2012-05-24",
+    "firm": "marktest",
+    "good": 34.5
+   },
+   {
+    "date": "2012-06-06",
+    "firm": "aximage",
+    "good": 30.7
+   },
+   {
+    "date": "2012-06-12",
+    "firm": "eurosondagem",
+    "good": 50.2
+   },
+   {
+    "date": "2012-06-22",
+    "firm": "marktest",
+    "good": 33.6
+   },
+   {
+    "date": "2012-07-10",
+    "firm": "eurosondagem",
+    "good": 50.8
+   },
+   {
+    "date": "2012-07-20",
+    "firm": "marktest",
+    "good": 27.8
+   },
+   {
+    "date": "2012-08-14",
+    "firm": "eurosondagem",
+    "good": 52.0
+   },
+   {
+    "date": "2012-09-06",
+    "firm": "aximage",
+    "good": 35.0
+   },
+   {
+    "date": "2012-09-13",
+    "firm": "eurosondagem",
+    "good": 54.0
+   },
+   {
+    "date": "2012-09-20",
+    "firm": "marktest",
+    "good": 19.5
+   },
+   {
+    "date": "2012-10-04",
+    "firm": "aximage",
+    "good": 25.9
+   },
+   {
+    "date": "2012-10-09",
+    "firm": "eurosondagem",
+    "good": 52.1
+   },
+   {
+    "date": "2012-11-06",
+    "firm": "aximage",
+    "good": 22.4
+   },
+   {
+    "date": "2012-11-13",
+    "firm": "eurosondagem",
+    "good": 53.0
+   },
+   {
+    "date": "2012-12-07",
+    "firm": "aximage",
+    "good": 23.1
+   },
+   {
+    "date": "2012-12-11",
+    "firm": "eurosondagem",
+    "good": 52.8
+   },
+   {
+    "date": "2012-12-18",
+    "firm": "pitagorica",
+    "good": 16.3
+   },
+   {
+    "date": "2013-01-08",
+    "firm": "eurosondagem",
+    "good": 54.2
+   },
+   {
+    "date": "2013-01-09",
+    "firm": "aximage",
+    "good": 28.0
+   },
+   {
+    "date": "2013-01-21",
+    "firm": "marktest",
+    "good": 24.4
+   },
+   {
+    "date": "2013-02-05",
+    "firm": "eurosondagem",
+    "good": 56.2
+   },
+   {
+    "date": "2013-02-08",
+    "firm": "aximage",
+    "good": 28.3
+   },
+   {
+    "date": "2013-03-05",
+    "firm": "eurosondagem",
+    "good": 52.6
+   },
+   {
+    "date": "2013-03-24",
+    "firm": "pitagorica",
+    "good": 19.1
+   },
+   {
+    "date": "2013-04-10",
+    "firm": "eurosondagem",
+    "good": 50.9
+   },
+   {
+    "date": "2013-04-20",
+    "firm": "pitagorica",
+    "good": 21.9
+   },
+   {
+    "date": "2013-05-08",
+    "firm": "eurosondagem",
+    "good": 49.1
+   },
+   {
+    "date": "2013-05-10",
+    "firm": "aximage",
+    "good": 24.7
+   },
+   {
+    "date": "2013-05-28",
+    "firm": "pitagorica",
+    "good": 17.1
+   },
+   {
+    "date": "2013-05-30",
+    "firm": "marktest",
+    "good": 21.8
+   },
+   {
+    "date": "2013-06-04",
+    "firm": "eurosondagem",
+    "good": 47.9
+   },
+   {
+    "date": "2013-06-07",
+    "firm": "aximage",
+    "good": 21.5
+   },
+   {
+    "date": "2013-07-02",
+    "firm": "pitagorica",
+    "good": 18.3
+   },
+   {
+    "date": "2013-07-10",
+    "firm": "eurosondagem",
+    "good": 45.8
+   },
+   {
+    "date": "2013-07-11",
+    "firm": "aximage",
+    "good": 26.9
+   },
+   {
+    "date": "2013-07-18",
+    "firm": "marktest",
+    "good": 23.2
+   },
+   {
+    "date": "2013-07-28",
+    "firm": "pitagorica",
+    "good": 25.0
+   },
+   {
+    "date": "2013-07-31",
+    "firm": "eurosondagem",
+    "good": 48.0
+   },
+   {
+    "date": "2013-09-03",
+    "firm": "aximage",
+    "good": 29.5
+   },
+   {
+    "date": "2013-09-11",
+    "firm": "eurosondagem",
+    "good": 49.5
+   },
+   {
+    "date": "2013-09-19",
+    "firm": "marktest",
+    "good": 26.1
+   },
+   {
+    "date": "2013-10-08",
+    "firm": "eurosondagem",
+    "good": 51.1
+   },
+   {
+    "date": "2013-10-19",
+    "firm": "pitagorica",
+    "good": 21.6
+   },
+   {
+    "date": "2013-10-25",
+    "firm": "marktest",
+    "good": 24.0
+   },
+   {
+    "date": "2013-11-05",
+    "firm": "eurosondagem",
+    "good": 52.6
+   },
+   {
+    "date": "2013-11-09",
+    "firm": "aximage",
+    "good": 26.6
+   },
+   {
+    "date": "2013-11-21",
+    "firm": "marktest",
+    "good": 21.6
+   },
+   {
+    "date": "2013-12-09",
+    "firm": "aximage",
+    "good": 37.6
+   },
+   {
+    "date": "2013-12-10",
+    "firm": "eurosondagem",
+    "good": 54.0
+   },
+   {
+    "date": "2013-12-15",
+    "firm": "pitagorica",
+    "good": 26.4
+   },
+   {
+    "date": "2014-01-10",
+    "firm": "aximage",
+    "good": 35.7
+   },
+   {
+    "date": "2014-01-15",
+    "firm": "eurosondagem",
+    "good": 55.0
+   },
+   {
+    "date": "2014-01-24",
+    "firm": "pitagorica",
+    "good": 28.6
+   },
+   {
+    "date": "2014-02-12",
+    "firm": "eurosondagem",
+    "good": 56.1
+   },
+   {
+    "date": "2014-02-12",
+    "firm": "aximage",
+    "good": 34.9
+   },
+   {
+    "date": "2014-03-01",
+    "firm": "pitagorica",
+    "good": 20.8
+   },
+   {
+    "date": "2014-03-11",
+    "firm": "aximage",
+    "good": 39.2
+   },
+   {
+    "date": "2014-03-12",
+    "firm": "eurosondagem",
+    "good": 58.5
+   },
+   {
+    "date": "2014-03-30",
+    "firm": "pitagorica",
+    "good": 19.7
+   },
+   {
+    "date": "2014-04-09",
+    "firm": "eurosondagem",
+    "good": 57.1
+   },
+   {
+    "date": "2014-04-12",
+    "firm": "aximage",
+    "good": 37.4
+   },
+   {
+    "date": "2014-05-05",
+    "firm": "aximage",
+    "good": 35.6
+   },
+   {
+    "date": "2014-05-07",
+    "firm": "eurosondagem",
+    "good": 55.9
+   },
+   {
+    "date": "2014-06-01",
+    "firm": "pitagorica",
+    "good": 22.2
+   },
+   {
+    "date": "2014-06-05",
+    "firm": "eurosondagem",
+    "good": 53.5
+   },
+   {
+    "date": "2014-07-07",
+    "firm": "aximage",
+    "good": 35.8
+   },
+   {
+    "date": "2014-07-09",
+    "firm": "eurosondagem",
+    "good": 56.7
+   },
+   {
+    "date": "2014-07-31",
+    "firm": "pitagorica",
+    "good": 24.8
+   },
+   {
+    "date": "2014-08-06",
+    "firm": "eurosondagem",
+    "good": 55.2
+   },
+   {
+    "date": "2014-09-03",
+    "firm": "aximage",
+    "good": 38.2
+   },
+   {
+    "date": "2014-09-09",
+    "firm": "eurosondagem",
+    "good": 55.1
+   },
+   {
+    "date": "2014-10-04",
+    "firm": "aximage",
+    "good": 36.7
+   },
+   {
+    "date": "2014-10-07",
+    "firm": "eurosondagem",
+    "good": 53.9
+   },
+   {
+    "date": "2014-11-10",
+    "firm": "aximage",
+    "good": 32.6
+   },
+   {
+    "date": "2014-11-11",
+    "firm": "eurosondagem",
+    "good": 52.1
+   },
+   {
+    "date": "2014-12-04",
+    "firm": "aximage",
+    "good": 31.2
+   },
+   {
+    "date": "2014-12-10",
+    "firm": "eurosondagem",
+    "good": 51.3
+   },
+   {
+    "date": "2015-01-12",
+    "firm": "aximage",
+    "good": 32.0
+   },
+   {
+    "date": "2015-01-14",
+    "firm": "eurosondagem",
+    "good": 49.4
+   },
+   {
+    "date": "2015-02-08",
+    "firm": "aximage",
+    "good": 29.1
+   },
+   {
+    "date": "2015-02-11",
+    "firm": "eurosondagem",
+    "good": 49.1
+   },
+   {
+    "date": "2015-03-06",
+    "firm": "aximage",
+    "good": 26.4
+   },
+   {
+    "date": "2015-03-10",
+    "firm": "eurosondagem",
+    "good": 45.3
+   },
+   {
+    "date": "2015-04-08",
+    "firm": "aximage",
+    "good": 23.0
+   },
+   {
+    "date": "2015-04-15",
+    "firm": "eurosondagem",
+    "good": 44.2
+   },
+   {
+    "date": "2015-05-10",
+    "firm": "aximage",
+    "good": 26.0
+   },
+   {
+    "date": "2015-05-12",
+    "firm": "eurosondagem",
+    "good": 45.0
+   },
+   {
+    "date": "2015-06-04",
+    "firm": "aximage",
+    "good": 27.3
+   },
+   {
+    "date": "2015-06-09",
+    "firm": "eurosondagem",
+    "good": 45.8
+   },
+   {
+    "date": "2015-07-07",
+    "firm": "eurosondagem",
+    "good": 47.6
+   },
+   {
+    "date": "2015-07-16",
+    "firm": "aximage",
+    "good": 29.4
+   },
+   {
+    "date": "2015-08-04",
+    "firm": "eurosondagem",
+    "good": 48.3
+   },
+   {
+    "date": "2015-09-02",
+    "firm": "eurosondagem",
+    "good": 49.1
+   },
+   {
+    "date": "2015-09-07",
+    "firm": "aximage",
+    "good": 28.9
+   },
+   {
+    "date": "2015-11-03",
+    "firm": "eurosondagem",
+    "good": 45.6
+   },
+   {
+    "date": "2015-12-02",
+    "firm": "aximage",
+    "good": 29.9
+   },
+   {
+    "date": "2015-12-09",
+    "firm": "eurosondagem",
+    "good": 42.1
+   },
+   {
+    "date": "2016-01-06",
+    "firm": "eurosondagem",
+    "good": 40.2
+   },
+   {
+    "date": "2016-01-06",
+    "firm": "aximage",
+    "good": 31.7
+   },
+   {
+    "date": "2016-01-31",
+    "firm": "aximage",
+    "good": 28.9
+   },
+   {
+    "date": "2016-02-10",
+    "firm": "eurosondagem",
+    "good": 40.1
+   },
+   {
+    "date": "2016-03-09",
+    "firm": "eurosondagem",
+    "good": 39.6
+   },
+   {
+    "date": "2016-04-03",
+    "firm": "aximage",
+    "good": 93.4
+   },
+   {
+    "date": "2016-04-13",
+    "firm": "eurosondagem",
+    "good": 84.5
+   },
+   {
+    "date": "2016-05-09",
+    "firm": "aximage",
+    "good": 96.2
+   },
+   {
+    "date": "2016-05-11",
+    "firm": "eurosondagem",
+    "good": 85.0
+   },
+   {
+    "date": "2016-06-01",
+    "firm": "aximage",
+    "good": 95.1
+   },
+   {
+    "date": "2016-06-07",
+    "firm": "eurosondagem",
+    "good": 83.7
+   },
+   {
+    "date": "2016-07-06",
+    "firm": "eurosondagem",
+    "good": 84.0
+   },
+   {
+    "date": "2016-07-17",
+    "firm": "aximage",
+    "good": 96.7
+   },
+   {
+    "date": "2016-08-02",
+    "firm": "eurosondagem",
+    "good": 84.8
+   },
+   {
+    "date": "2016-09-05",
+    "firm": "aximage",
+    "good": 96.7
+   },
+   {
+    "date": "2016-09-14",
+    "firm": "eurosondagem",
+    "good": 84.2
+   },
+   {
+    "date": "2016-10-03",
+    "firm": "aximage",
+    "good": 96.9
+   },
+   {
+    "date": "2016-10-12",
+    "firm": "eurosondagem",
+    "good": 86.3
+   },
+   {
+    "date": "2016-11-01",
+    "firm": "aximage",
+    "good": 96.8
+   },
+   {
+    "date": "2016-11-09",
+    "firm": "eurosondagem",
+    "good": 83.8
+   },
+   {
+    "date": "2016-12-04",
+    "firm": "aximage",
+    "good": 96.8
+   },
+   {
+    "date": "2016-12-14",
+    "firm": "eurosondagem",
+    "good": 85.9
+   },
+   {
+    "date": "2017-01-09",
+    "firm": "aximage",
+    "good": 96.9
+   },
+   {
+    "date": "2017-01-11",
+    "firm": "eurosondagem",
+    "good": 84.2
+   },
+   {
+    "date": "2017-02-08",
+    "firm": "eurosondagem",
+    "good": 83.1
+   },
+   {
+    "date": "2017-03-06",
+    "firm": "aximage",
+    "good": 95.2
+   },
+   {
+    "date": "2017-03-08",
+    "firm": "eurosondagem",
+    "good": 82.9
+   },
+   {
+    "date": "2017-04-04",
+    "firm": "aximage",
+    "good": 95.8
+   },
+   {
+    "date": "2017-04-05",
+    "firm": "eurosondagem",
+    "good": 86.0
+   },
+   {
+    "date": "2017-05-08",
+    "firm": "aximage",
+    "good": 95.2
+   },
+   {
+    "date": "2017-05-10",
+    "firm": "eurosondagem",
+    "good": 89.0
+   },
+   {
+    "date": "2017-06-07",
+    "firm": "eurosondagem",
+    "good": 88.2
+   },
+   {
+    "date": "2017-06-11",
+    "firm": "aximage",
+    "good": 94.8
+   },
+   {
+    "date": "2017-07-05",
+    "firm": "eurosondagem",
+    "good": 87.8
+   },
+   {
+    "date": "2017-07-11",
+    "firm": "aximage",
+    "good": 94.0
+   },
+   {
+    "date": "2017-08-02",
+    "firm": "eurosondagem",
+    "good": 88.2
+   },
+   {
+    "date": "2017-08-30",
+    "firm": "aximage",
+    "good": 93.4
+   },
+   {
+    "date": "2017-10-11",
+    "firm": "eurosondagem",
+    "good": 90.7
+   },
+   {
+    "date": "2017-10-17",
+    "firm": "aximage",
+    "good": 93.5
+   },
+   {
+    "date": "2017-11-06",
+    "firm": "aximage",
+    "good": 91.2
+   },
+   {
+    "date": "2017-11-15",
+    "firm": "eurosondagem",
+    "good": 90.3
+   },
+   {
+    "date": "2017-12-04",
+    "firm": "aximage",
+    "good": 92.5
+   },
+   {
+    "date": "2017-12-12",
+    "firm": "eurosondagem",
+    "good": 89.2
+   },
+   {
+    "date": "2018-01-09",
+    "firm": "aximage",
+    "good": 94.8
+   },
+   {
+    "date": "2018-01-17",
+    "firm": "eurosondagem",
+    "good": 89.8
+   },
+   {
+    "date": "2018-02-06",
+    "firm": "aximage",
+    "good": 94.1
+   },
+   {
+    "date": "2018-03-05",
+    "firm": "aximage",
+    "good": 95.2
+   },
+   {
+    "date": "2018-03-14",
+    "firm": "eurosondagem",
+    "good": 89.9
+   },
+   {
+    "date": "2018-04-12",
+    "firm": "aximage",
+    "good": 94.7
+   },
+   {
+    "date": "2018-05-09",
+    "firm": "eurosondagem",
+    "good": 89.0
+   },
+   {
+    "date": "2018-05-09",
+    "firm": "aximage",
+    "good": 94.7
+   },
+   {
+    "date": "2018-06-12",
+    "firm": "aximage",
+    "good": 92.8
+   },
+   {
+    "date": "2018-07-11",
+    "firm": "eurosondagem",
+    "good": 89.7
+   },
+   {
+    "date": "2018-07-16",
+    "firm": "aximage",
+    "good": 90.1
+   },
+   {
+    "date": "2018-09-02",
+    "firm": "aximage",
+    "good": 88.3
+   },
+   {
+    "date": "2018-09-12",
+    "firm": "eurosondagem",
+    "good": 89.4
+   },
+   {
+    "date": "2018-10-03",
+    "firm": "aximage",
+    "good": 87.6
+   },
+   {
+    "date": "2018-11-12",
+    "firm": "aximage",
+    "good": 87.1
+   },
+   {
+    "date": "2018-11-14",
+    "firm": "eurosondagem",
+    "good": 91.1
+   },
+   {
+    "date": "2018-12-11",
+    "firm": "aximage",
+    "good": 87.1
+   },
+   {
+    "date": "2019-01-07",
+    "firm": "aximage",
+    "good": 81.4
+   },
+   {
+    "date": "2019-01-09",
+    "firm": "eurosondagem",
+    "good": 91.6
+   },
+   {
+    "date": "2019-02-10",
+    "firm": "aximage",
+    "good": 73.5
+   },
+   {
+    "date": "2019-02-21",
+    "firm": "ics_iscte",
+    "good": 93.4
+   },
+   {
+    "date": "2019-03-13",
+    "firm": "aximage",
+    "good": 79.3
+   },
+   {
+    "date": "2019-03-14",
+    "firm": "eurosondagem",
+    "good": 88.5
+   },
+   {
+    "date": "2019-04-01",
+    "firm": "aximage",
+    "good": 77.3
+   },
+   {
+    "date": "2019-04-11",
+    "firm": "eurosondagem",
+    "good": 89.6
+   },
+   {
+    "date": "2019-05-03",
+    "firm": "ics_iscte",
+    "good": 94.8
+   },
+   {
+    "date": "2019-05-08",
+    "firm": "aximage",
+    "good": 79.3
+   },
+   {
+    "date": "2019-05-19",
+    "firm": "pitagorica",
+    "good": 88.9
+   },
+   {
+    "date": "2019-06-06",
+    "firm": "eurosondagem",
+    "good": 89.3
+   },
+   {
+    "date": "2019-06-19",
+    "firm": "aximage",
+    "good": 78.3
+   },
+   {
+    "date": "2019-07-11",
+    "firm": "eurosondagem",
+    "good": 89.7
+   },
+   {
+    "date": "2019-07-14",
+    "firm": "pitagorica",
+    "good": 92.0
+   },
+   {
+    "date": "2019-07-15",
+    "firm": "aximage",
+    "good": 83.3
+   },
+   {
+    "date": "2019-07-27",
+    "firm": "aximage",
+    "good": 83.5
+   },
+   {
+    "date": "2019-08-24",
+    "firm": "pitagorica",
+    "good": 87.0
+   },
+   {
+    "date": "2019-09-05",
+    "firm": "eurosondagem",
+    "good": 91.3
+   },
+   {
+    "date": "2019-09-08",
+    "firm": "aximage",
+    "good": 86.1
+   },
+   {
+    "date": "2019-09-11",
+    "firm": "intercampus",
+    "good": 92.6
+   },
+   {
+    "date": "2019-10-28",
+    "firm": "intercampus",
+    "good": 92.8
+   },
+   {
+    "date": "2019-11-21",
+    "firm": "eurosondagem",
+    "good": 90.4
+   },
+   {
+    "date": "2019-11-26",
+    "firm": "intercampus",
+    "good": 89.5
+   },
+   {
+    "date": "2019-12-17",
+    "firm": "intercampus",
+    "good": 89.9
+   },
+   {
+    "date": "2020-01-09",
+    "firm": "eurosondagem",
+    "good": 91.1
+   },
+   {
+    "date": "2020-01-12",
+    "firm": "aximage",
+    "good": 87.2
+   },
+   {
+    "date": "2020-01-24",
+    "firm": "intercampus",
+    "good": 87.6
+   },
+   {
+    "date": "2020-02-05",
+    "firm": "ics_iscte",
+    "good": 95.3
+   },
+   {
+    "date": "2020-02-06",
+    "firm": "eurosondagem",
+    "good": 91.7
+   },
+   {
+    "date": "2020-02-17",
+    "firm": "intercampus",
+    "good": 87.8
+   },
+   {
+    "date": "2020-02-18",
+    "firm": "aximage",
+    "good": 85.4
+   },
+   {
+    "date": "2020-03-05",
+    "firm": "eurosondagem",
+    "good": 93.1
+   },
+   {
+    "date": "2020-03-10",
+    "firm": "aximage",
+    "good": 83.5
+   },
+   {
+    "date": "2020-03-19",
+    "firm": "intercampus",
+    "good": 81.5
+   },
+   {
+    "date": "2020-03-25",
+    "firm": "marktest",
+    "good": 85.0
+   },
+   {
+    "date": "2020-04-01",
+    "firm": "marktest",
+    "good": 83.7
+   },
+   {
+    "date": "2020-04-02",
+    "firm": "eurosondagem",
+    "good": 92.9
+   },
+   {
+    "date": "2020-04-08",
+    "firm": "marktest",
+    "good": 86.7
+   },
+   {
+    "date": "2020-04-14",
+    "firm": "intercampus",
+    "good": 91.7
+   },
+   {
+    "date": "2020-04-15",
+    "firm": "marktest",
+    "good": 86.5
+   },
+   {
+    "date": "2020-04-22",
+    "firm": "marktest",
+    "good": 84.1
+   },
+   {
+    "date": "2020-04-26",
+    "firm": "pitagorica",
+    "good": 87.0
+   },
+   {
+    "date": "2020-04-29",
+    "firm": "marktest",
+    "good": 90.5
+   },
+   {
+    "date": "2020-05-07",
+    "firm": "eurosondagem",
+    "good": 92.7
+   },
+   {
+    "date": "2020-05-07",
+    "firm": "marktest",
+    "good": 87.4
+   },
+   {
+    "date": "2020-05-09",
+    "firm": "intercampus",
+    "good": 89.6
+   },
+   {
+    "date": "2020-05-24",
+    "firm": "pitagorica",
+    "good": 88.0
+   },
+   {
+    "date": "2020-06-04",
+    "firm": "eurosondagem",
+    "good": 93.5
+   },
+   {
+    "date": "2020-06-08",
+    "firm": "aximage",
+    "good": 89.9
+   },
+   {
+    "date": "2020-06-13",
+    "firm": "intercampus",
+    "good": 87.0
+   },
+   {
+    "date": "2020-07-02",
+    "firm": "eurosondagem",
+    "good": 94.1
+   },
+   {
+    "date": "2020-07-08",
+    "firm": "aximage",
+    "good": 73.5
+   },
+   {
+    "date": "2020-07-13",
+    "firm": "intercampus",
+    "good": 89.0
+   },
+   {
+    "date": "2020-08-11",
+    "firm": "intercampus",
+    "good": 87.9
+   },
+   {
+    "date": "2020-09-09",
+    "firm": "intercampus",
+    "good": 83.8
+   },
+   {
+    "date": "2020-09-10",
+    "firm": "eurosondagem",
+    "good": 94.0
+   },
+   {
+    "date": "2020-09-15",
+    "firm": "aximage",
+    "good": 75.3
+   },
+   {
+    "date": "2020-09-24",
+    "firm": "ics_iscte",
+    "good": 85.9
+   },
+   {
+    "date": "2020-10-08",
+    "firm": "eurosondagem",
+    "good": 93.2
+   },
+   {
+    "date": "2020-10-11",
+    "firm": "intercampus",
+    "good": 85.0
+   },
+   {
+    "date": "2020-10-26",
+    "firm": "aximage",
+    "good": 73.2
+   },
+   {
+    "date": "2020-11-05",
+    "firm": "eurosondagem",
+    "good": 94.1
+   },
+   {
+    "date": "2020-11-16",
+    "firm": "intercampus",
+    "good": 78.2
+   },
+   {
+    "date": "2020-11-25",
+    "firm": "ics_iscte",
+    "good": 89.1
+   },
+   {
+    "date": "2020-11-26",
+    "firm": "aximage",
+    "good": 89.2
+   },
+   {
+    "date": "2020-12-10",
+    "firm": "eurosondagem",
+    "good": 93.0
+   },
+   {
+    "date": "2020-12-13",
+    "firm": "pitagorica",
+    "good": 90.8
+   },
+   {
+    "date": "2020-12-18",
+    "firm": "intercampus",
+    "good": 79.0
+   },
+   {
+    "date": "2020-12-20",
+    "firm": "pitagorica",
+    "good": 88.9
+   },
+   {
+    "date": "2020-12-22",
+    "firm": "aximage",
+    "good": 74.7
+   },
+   {
+    "date": "2020-12-27",
+    "firm": "pitagorica",
+    "good": 88.7
+   },
+   {
+    "date": "2021-01-03",
+    "firm": "pitagorica",
+    "good": 91.5
+   },
+   {
+    "date": "2021-01-07",
+    "firm": "intercampus",
+    "good": 83.2
+   },
+   {
+    "date": "2021-01-10",
+    "firm": "pitagorica",
+    "good": 88.7
+   },
+   {
+    "date": "2021-01-14",
+    "firm": "eurosondagem",
+    "good": 88.8
+   },
+   {
+    "date": "2021-01-18",
+    "firm": "pitagorica",
+    "good": 89.9
+   },
+   {
+    "date": "2021-02-11",
+    "firm": "eurosondagem",
+    "good": 92.8
+   },
+   {
+    "date": "2021-02-13",
+    "firm": "intercampus",
+    "good": 83.4
+   },
+   {
+    "date": "2021-02-20",
+    "firm": "aximage",
+    "good": 79.1
+   },
+   {
+    "date": "2021-03-04",
+    "firm": "eurosondagem",
+    "good": 95.7
+   },
+   {
+    "date": "2021-03-10",
+    "firm": "intercampus",
+    "good": 87.2
+   },
+   {
+    "date": "2021-03-27",
+    "firm": "aximage",
+    "good": 80.9
+   },
+   {
+    "date": "2021-04-08",
+    "firm": "eurosondagem",
+    "good": 94.0
+   },
+   {
+    "date": "2021-04-13",
+    "firm": "ics_iscte",
+    "good": 91.6
+   },
+   {
+    "date": "2021-04-13",
+    "firm": "intercampus",
+    "good": 82.0
+   },
+   {
+    "date": "2021-04-25",
+    "firm": "aximage",
+    "good": 87.7
+   },
+   {
+    "date": "2021-05-11",
+    "firm": "intercampus",
+    "good": 86.1
+   },
+   {
+    "date": "2021-05-13",
+    "firm": "eurosondagem",
+    "good": 89.5
+   },
+   {
+    "date": "2021-05-30",
+    "firm": "aximage",
+    "good": 87.5
+   },
+   {
+    "date": "2021-06-03",
+    "firm": "eurosondagem",
+    "good": 88.3
+   },
+   {
+    "date": "2021-06-16",
+    "firm": "intercampus",
+    "good": 84.9
+   },
+   {
+    "date": "2021-07-08",
+    "firm": "eurosondagem",
+    "good": 89.3
+   },
+   {
+    "date": "2021-07-12",
+    "firm": "aximage",
+    "good": 75.3
+   },
+   {
+    "date": "2021-07-29",
+    "firm": "eurosondagem",
+    "good": 91.0
+   },
+   {
+    "date": "2021-08-19",
+    "firm": "eurosondagem",
+    "good": 91.1
+   },
+   {
+    "date": "2021-08-20",
+    "firm": "intercampus",
+    "good": 83.0
+   },
+   {
+    "date": "2021-09-23",
+    "firm": "intercampus",
+    "good": 84.4
+   },
+   {
+    "date": "2021-10-21",
+    "firm": "eurosondagem",
+    "good": 91.3
+   },
+   {
+    "date": "2021-10-31",
+    "firm": "aximage",
+    "good": 72.4
+   },
+   {
+    "date": "2021-11-11",
+    "firm": "intercampus",
+    "good": 78.0
+   },
+   {
+    "date": "2021-12-13",
+    "firm": "aximage",
+    "good": 78.0
+   },
+   {
+    "date": "2021-12-14",
+    "firm": "intercampus",
+    "good": 77.5
+   },
+   {
+    "date": "2022-04-18",
+    "firm": "aximage",
+    "good": 80.3
+   },
+   {
+    "date": "2022-05-15",
+    "firm": "intercampus",
+    "good": 80.7
+   },
+   {
+    "date": "2022-06-14",
+    "firm": "intercampus",
+    "good": 81.5
+   },
+   {
+    "date": "2022-07-04",
+    "firm": "pitagorica",
+    "good": 72.2
+   },
+   {
+    "date": "2022-07-10",
+    "firm": "aximage",
+    "good": 71.8
+   },
+   {
+    "date": "2022-07-11",
+    "firm": "intercampus",
+    "good": 74.6
+   },
+   {
+    "date": "2022-08-10",
+    "firm": "pitagorica",
+    "good": 67.4
+   },
+   {
+    "date": "2022-08-10",
+    "firm": "intercampus",
+    "good": 77.0
+   },
+   {
+    "date": "2022-09-15",
+    "firm": "intercampus",
+    "good": 74.2
+   },
+   {
+    "date": "2022-09-18",
+    "firm": "ics_iscte",
+    "good": 83.3
+   },
+   {
+    "date": "2022-09-24",
+    "firm": "aximage",
+    "good": 66.2
+   },
+   {
+    "date": "2022-10-22",
+    "firm": "intercampus",
+    "good": 63.1
+   },
+   {
+    "date": "2022-11-20",
+    "firm": "intercampus",
+    "good": 63.0
+   },
+   {
+    "date": "2022-12-14",
+    "firm": "intercampus",
+    "good": 62.1
+   },
+   {
+    "date": "2022-12-15",
+    "firm": "pitagorica",
+    "good": 66.3
+   },
+   {
+    "date": "2023-01-11",
+    "firm": "intercampus",
+    "good": 64.0
+   },
+   {
+    "date": "2023-01-14",
+    "firm": "aximage",
+    "good": 56.2
+   },
+   {
+    "date": "2023-02-10",
+    "firm": "intercampus",
+    "good": 59.2
+   },
+   {
+    "date": "2023-03-15",
+    "firm": "intercampus",
+    "good": 63.0
+   },
+   {
+    "date": "2023-03-20",
+    "firm": "ics_iscte",
+    "good": 79.0
+   },
+   {
+    "date": "2023-04-12",
+    "firm": "intercampus",
+    "good": 63.1
+   },
+   {
+    "date": "2023-04-14",
+    "firm": "aximage",
+    "good": 54.3
+   },
+   {
+    "date": "2023-05-28",
+    "firm": "ics_iscte",
+    "good": 82.4
+   },
+   {
+    "date": "2023-05-31",
+    "firm": "intercampus",
+    "good": 53.6
+   },
+   {
+    "date": "2023-07-06",
+    "firm": "intercampus",
+    "good": 56.6
+   },
+   {
+    "date": "2023-07-11",
+    "firm": "aximage",
+    "good": 66.2
+   },
+   {
+    "date": "2023-08-11",
+    "firm": "intercampus",
+    "good": 70.5
+   },
+   {
+    "date": "2023-09-14",
+    "firm": "intercampus",
+    "good": 64.7
+   },
+   {
+    "date": "2023-09-25",
+    "firm": "ics_iscte",
+    "good": 80.1
+   },
+   {
+    "date": "2023-10-05",
+    "firm": "aximage",
+    "good": 53.1
+   },
+   {
+    "date": "2023-10-23",
+    "firm": "intercampus",
+    "good": 53.6
+   },
+   {
+    "date": "2023-10-24",
+    "firm": "aximage",
+    "good": 56.4
+   },
+   {
+    "date": "2023-11-17",
+    "firm": "intercampus",
+    "good": 47.9
+   },
+   {
+    "date": "2023-11-23",
+    "firm": "aximage",
+    "good": 52.9
+   },
+   {
+    "date": "2023-12-21",
+    "firm": "intercampus",
+    "good": 43.5
+   },
+   {
+    "date": "2023-12-23",
+    "firm": "aximage",
+    "good": 38.4
+   },
+   {
+    "date": "2024-01-20",
+    "firm": "intercampus",
+    "good": 41.5
+   },
+   {
+    "date": "2024-01-25",
+    "firm": "ics_iscte",
+    "good": 70.1
+   },
+   {
+    "date": "2024-02-10",
+    "firm": "intercampus",
+    "good": 50.3
+   },
+   {
+    "date": "2024-02-20",
+    "firm": "duplimetrica",
+    "good": 65.5
+   },
+   {
+    "date": "2024-02-23",
+    "firm": "duplimetrica",
+    "good": 66.7
+   },
+   {
+    "date": "2024-02-24",
+    "firm": "duplimetrica",
+    "good": 66.0
+   },
+   {
+    "date": "2024-02-25",
+    "firm": "duplimetrica",
+    "good": 66.7
+   },
+   {
+    "date": "2024-02-26",
+    "firm": "duplimetrica",
+    "good": 64.5
+   },
+   {
+    "date": "2024-04-03",
+    "firm": "aximage",
+    "good": 56.1
+   },
+   {
+    "date": "2024-04-23",
+    "firm": "intercampus",
+    "good": 52.3
+   },
+   {
+    "date": "2024-05-13",
+    "firm": "duplimetrica",
+    "good": 45.5
+   },
+   {
+    "date": "2024-05-15",
+    "firm": "marktest",
+    "good": 36.9
+   },
+   {
+    "date": "2024-05-20",
+    "firm": "intercampus",
+    "good": 31.6
+   },
+   {
+    "date": "2024-05-22",
+    "firm": "aximage",
+    "good": 34.8
+   },
+   {
+    "date": "2024-06-04",
+    "firm": "intercampus",
+    "good": 36.6
+   },
+   {
+    "date": "2024-06-07",
+    "firm": "marktest",
+    "good": 45.2
+   },
+   {
+    "date": "2024-07-08",
+    "firm": "aximage",
+    "good": 41.1
+   },
+   {
+    "date": "2024-07-26",
+    "firm": "intercampus",
+    "good": 41.5
+   },
+   {
+    "date": "2024-09-04",
+    "firm": "intercampus",
+    "good": 56.7
+   },
+   {
+    "date": "2024-10-05",
+    "firm": "aximage",
+    "good": 47.9
+   },
+   {
+    "date": "2024-10-10",
+    "firm": "intercampus",
+    "good": 45.9
+   },
+   {
+    "date": "2024-11-19",
+    "firm": "aximage",
+    "good": 51.7
+   },
+   {
+    "date": "2024-11-27",
+    "firm": "intercampus",
+    "good": 47.7
+   },
+   {
+    "date": "2025-01-05",
+    "firm": "pitagorica",
+    "good": 55.2
+   },
+   {
+    "date": "2025-01-20",
+    "firm": "ics_iscte",
+    "good": 71.0
+   },
+   {
+    "date": "2025-01-26",
+    "firm": "intercampus",
+    "good": 43.4
+   },
+   {
+    "date": "2025-01-28",
+    "firm": "aximage",
+    "good": 52.7
+   },
+   {
+    "date": "2025-02-27",
+    "firm": "pitagorica",
+    "good": 57.3
+   },
+   {
+    "date": "2025-03-08",
+    "firm": "aximage",
+    "good": 48.3
+   },
+   {
+    "date": "2025-03-10",
+    "firm": "intercampus",
+    "good": 39.3
+   },
+   {
+    "date": "2025-03-29",
+    "firm": "pitagorica",
+    "good": 56.8
+   },
+   {
+    "date": "2025-04-08",
+    "firm": "aximage",
+    "good": 53.9
+   },
+   {
+    "date": "2025-04-14",
+    "firm": "ics_iscte",
+    "good": 71.4
+   },
+   {
+    "date": "2025-04-21",
+    "firm": "pitagorica",
+    "good": 54.6
+   },
+   {
+    "date": "2025-07-18",
+    "firm": "intercampus",
+    "good": 46.1
+   },
+   {
+    "date": "2025-08-14",
+    "firm": "intercampus",
+    "good": 41.9
+   },
+   {
+    "date": "2025-09-05",
+    "firm": "aximage",
+    "good": 40.2
+   },
+   {
+    "date": "2025-10-10",
+    "firm": "pitagorica",
+    "good": 52.6
+   },
+   {
+    "date": "2025-10-26",
+    "firm": "intercampus",
+    "good": 46.2
+   },
+   {
+    "date": "2025-10-27",
+    "firm": "aximage",
+    "good": 54.9
+   },
+   {
+    "date": "2025-11-17",
+    "firm": "ics_iscte",
+    "good": 68.9
+   },
+   {
+    "date": "2025-11-19",
+    "firm": "intercampus",
+    "good": 47.9
+   },
+   {
+    "date": "2025-12-16",
+    "firm": "intercampus",
+    "good": 49.5
+   },
+   {
+    "date": "2025-12-19",
+    "firm": "pitagorica",
+    "good": 58.3
+   },
+   {
+    "date": "2026-03-08",
+    "firm": "ics_iscte",
+    "good": 74.4
+   },
+   {
+    "date": "2026-04-14",
+    "firm": "intercampus",
+    "good": 72.3
+   },
+   {
+    "date": "2026-04-15",
+    "firm": "aximage",
+    "good": 81.2
+   },
+   {
+    "date": "2026-05-14",
+    "firm": "intercampus",
+    "good": 70.7
+   },
+   {
+    "date": "2026-05-24",
+    "firm": "ics_iscte",
+    "good": 74.5
+   },
+   {
+    "date": "2026-06-16",
+    "firm": "intercampus",
+    "good": 73.0
+   },
+   {
+    "date": "2026-06-25",
+    "firm": "aximage",
+    "good": 79.3
+   },
+   {
+    "date": "2026-07-14",
+    "firm": "intercampus",
+    "good": 69.5
+   },
+   {
+    "date": "2026-07-21",
+    "firm": "aximage",
+    "good": 72.4
+   },
+   {
+    "date": "2026-09-04",
+    "firm": "pitagorica",
+    "good": 77.5
+   },
+   {
+    "date": "2026-09-12",
+    "firm": "pitagorica",
+    "good": 76.7
+   },
+   {
+    "date": "2026-09-14",
+    "firm": "intercampus",
+    "good": 59.3
+   },
+   {
+    "date": "2026-09-15",
+    "firm": "aximage",
+    "good": 67.1
+   },
+   {
+    "date": "2026-09-18",
+    "firm": "pitagorica",
+    "good": 75.8
+   },
+   {
+    "date": "2026-09-26",
+    "firm": "pitagorica",
+    "good": 74.7
+   },
+   {
+    "date": "2026-10-03",
+    "firm": "pitagorica",
+    "good": 75.6
+   },
+   {
+    "date": "2026-10-07",
+    "firm": "aximage",
+    "good": 69.0
+   },
+   {
+    "date": "2026-10-10",
+    "firm": "pitagorica",
+    "good": 77.5
+   },
+   {
+    "date": "2026-10-12",
+    "firm": "intercampus",
+    "good": 63.3
+   },
+   {
+    "date": "2026-10-16",
+    "firm": "pitagorica",
+    "good": 77.5
+   },
+   {
+    "date": "2026-10-23",
+    "firm": "pitagorica",
+    "good": 77.8
+   },
+   {
+    "date": "2026-10-25",
+    "firm": "ics_iscte",
+    "good": 72.4
+   },
+   {
+    "date": "2026-10-30",
+    "firm": "pitagorica",
+    "good": 73.3
+   },
+   {
+    "date": "2026-11-06",
+    "firm": "pitagorica",
+    "good": 68.9
+   }
+  ],
+  "firms": [
+   {
+    "firm": "aximage",
+    "ratings": 138
+   },
+   {
+    "firm": "duplimetrica",
+    "ratings": 6
+   },
+   {
+    "firm": "eurosondagem",
+    "ratings": 129
+   },
+   {
+    "firm": "ics_iscte",
+    "ratings": 17
+   },
+   {
+    "firm": "intercampus",
+    "ratings": 67
+   },
+   {
+    "firm": "marktest",
+    "ratings": 44
+   },
+   {
+    "firm": "pitagorica",
+    "ratings": 43
+   }
+  ]
+ },
+ "leaders": [
+  {
+   "person": "José Luís Carneiro",
+   "party": "PS",
+   "month": "2026-10",
+   "good": 40.0,
+   "lo": 36.3,
+   "hi": 43.9,
+   "before": 43.6,
+   "ratings": 22
+  },
+  {
+   "person": "André Ventura",
+   "party": "CH",
+   "month": "2026-10",
+   "good": 37.9,
+   "lo": 34.3,
+   "hi": 41.7,
+   "before": 34.2,
+   "ratings": 43
+  },
+  {
+   "person": "Luís Montenegro",
+   "party": "AD",
+   "month": "2026-10",
+   "good": 33.3,
+   "lo": 29.9,
+   "hi": 36.9,
+   "before": 46.6,
+   "ratings": 37
+  },
+  {
+   "person": "Mariana Leitão",
+   "party": "IL",
+   "month": "2026-10",
+   "good": 32.5,
+   "lo": 29.0,
+   "hi": 36.1,
+   "before": 36.0,
+   "ratings": 20
+  },
+  {
+   "person": "Inês Sousa Real",
+   "party": "PAN",
+   "month": "2026-10",
+   "good": 26.7,
+   "lo": 23.6,
+   "hi": 30.0,
+   "before": 27.4,
+   "ratings": 34
+  },
+  {
+   "person": "Nuno Melo",
+   "party": "CDS",
+   "month": "2026-10",
+   "good": 23.8,
+   "lo": 21.0,
+   "hi": 26.9,
+   "before": 27.0,
+   "ratings": 36
+  },
+  {
+   "person": "José Manuel Pureza",
+   "party": "BE",
+   "month": "2026-10",
+   "good": 19.2,
+   "lo": 16.8,
+   "hi": 21.8,
+   "before": null,
+   "ratings": 15
+  },
+  {
+   "person": "Paulo Raimundo",
+   "party": "CDU",
+   "month": "2026-10",
+   "good": 18.4,
+   "lo": 16.1,
+   "hi": 21.0,
+   "before": 19.4,
+   "ratings": 34
+  }
+ ]
+}

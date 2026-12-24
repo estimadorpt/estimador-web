@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { popularityProblems } from '../src/lib/popularity-rules.mjs';
 import { placeProblems, transferProblems } from '../src/lib/vote-transfers-rules.mjs';
 
 const WARN_ONLY = process.argv.includes('--warn');
@@ -405,6 +406,10 @@ if (municipalities) {
 for (const [name, check] of [['vote_transfers.json', transferProblems], ['vote_transfers_places.json', placeProblems]]) {
   if (fs.existsSync(path.join(DATA, NOWCAST, name))) feed(`${NOWCAST}/${name}`, value => check(value).join('; ') || null);
 }
+
+// How governments, Presidents and leaders are rated (/eleicoes/popularidade), from
+// estimador-elections src/popularity.py.
+feed('elections/popularity.json', value => popularityProblems(value).join('; ') || null);
 
 for (const name of ['presidential_forecast.json', 'presidential_trends.json', 'presidential_win_probabilities.json']) {
   feed(`elections/presidential-2026/${name}`, value =>

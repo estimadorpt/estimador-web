@@ -3,10 +3,11 @@
  * The file is estimador-elections `src/popularity.py`'s: of 100 people who judge a government or a
  * person well or badly, how many judge well, one level a month from every firm's polls.
  *
- * It rests on figures the site publishes only on the owner's word: while the file is not there the
- * page says so, is noindex and is linked from nowhere. Never commit it, nor a figure from it; the
- * tests run on invented ones.
+ * On the site since the owner's yes of 24 December 2026. Without the file the page says so, is
+ * noindex and is linked from nowhere. The tests run on invented figures.
  */
+export { popularityProblems } from './popularity-rules.mjs';
+
 export interface Margin { good: number; lo: number; hi: number }
 export interface Level extends Margin { month: string }
 export interface Holder { person: string; party: string | null; start: string; end: string | null; line: Level[] }
@@ -26,27 +27,6 @@ export interface Popularity {
   votes: VoteRating[];
   presidents: Office;
   leaders: LeaderRating[];
-}
-
-const sound = (m: Margin) => 0 <= m.lo && m.lo <= m.good && m.good <= m.hi && m.hi <= 100;
-
-/** What is wrong with a file; empty when the page can draw it. */
-export function popularityProblems(p: Popularity): string[] {
-  const out: string[] = [];
-  if (p.schema !== 1) return [`schema ${p.schema}, not 1`];
-  if (!/^\d{4}-\d\d-\d\d$/.test(p.to)) out.push(`to: ${p.to}`);
-  for (const [name, office] of [['governments', p.governments], ['presidents', p.presidents]] as const) {
-    if (office.holders.length < 2) out.push(`${name}: fewer than two`);
-    office.holders.forEach((h, i) => {
-      if (h.line.length === 0 || !h.line.every(sound)) out.push(`${name}: ${h.person} has a level out of its margin or none`);
-      if ((h.end === null) !== (i === office.holders.length - 1)) out.push(`${name}: ${h.person} ${h.end === null ? 'has no end' : 'has left'}`);
-      if (h.line.some((l, k) => k > 0 && l.month <= h.line[k - 1].month)) out.push(`${name}: ${h.person}'s months are out of order`);
-    });
-    if (office.ratings.some(r => !(r.good >= 0 && r.good <= 100))) out.push(`${name}: a rating outside 0 to 100`);
-  }
-  if (!p.votes.length || !p.votes.every(v => sound(v) && Number.isFinite(v.change))) out.push('votes');
-  if (!p.leaders.length || !p.leaders.every(sound)) out.push('leaders');
-  return out;
 }
 
 /** Whoever is in office, and whoever was before. */
