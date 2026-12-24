@@ -14,16 +14,20 @@ import {
 import {
   BLANK_NULL, MAX_GROUP_MOVES, decodeGroupMoves, encodeGroupMoves, isGroupData, runGroupScenario, type GroupData, type GroupMove,
 } from '@/lib/simulator/groups';
+import { inSeatOrder, seatRank } from '@/lib/simulator/hemicycle';
+import { jointKey, listParties } from '@/lib/simulator/lists';
+import { TODAY, applyRules, decodeRules, joinLists, sameRules, withRules, type RuledResult, type Rules } from '@/lib/simulator/rules';
 import { BLANK_MOVE, GroupMovesPanel } from './GroupMovesPanel';
-import { Hemicycle, SEAT_ORDER } from './Hemicycle';
+import { Hemicycle } from './Hemicycle';
 import { LastSeatsTable, type LastSeatRow } from './LastSeatsTable';
 import { PartySliders } from './PartySliders';
-import { CirclePanel, RingKey, SeatMap } from './SeatMap';
+import { RulesPanel } from './RulesPanel';
+import { CirclePanel, LeftKey, RingKey, SeatMap } from './SeatMap';
 import { listColor, listName, type Locale } from './copy';
 import { useSettled } from './use-settled';
 import styles from './Simulator.module.css';
 import { circleName } from '@/lib/simulator/circle-names';
-import { LABEL_SIZE, SEAT_MAP, circleChanges } from '@/lib/simulator/seat-map';
+import { LABEL_SIZE, SEAT_MAP, circleChanges, nationalRow } from '@/lib/simulator/seat-map';
 
 const MAJORITY = 116;
 const TOTAL_SEATS = 230;
@@ -66,8 +70,8 @@ function SeatStrip({ seats }: { seats: Record<string, number> }) {
   let x = 0;
   return (
     <svg viewBox={`0 0 ${TOTAL_SEATS} 10`} preserveAspectRatio="none" className="block h-2.5 w-full" aria-hidden="true" focusable="false">
-      {SEAT_ORDER.map(list => {
-        const n = seats[list] ?? 0;
+      {inSeatOrder(seats).map(list => {
+        const n = seats[list];
         const r = <rect key={list} x={x} y={0} width={n} height={10} fill={listColor(list)} />;
         x += n;
         return r;
@@ -77,18 +81,49 @@ function SeatStrip({ seats }: { seats: Record<string, number> }) {
   );
 }
 
+/** What a national circle does: the deputies it gives each list, and the votes that elect nobody with it and without it. */
+function NationalCircle({ result, without, locale }: { result: RuledResult; without: number; locale: Locale }) {
+  const pt = locale === 'pt';
+  const { seats, won } = result.compensation!;
+  const lists = Object.keys(won).sort((a, b) => won[b] - won[a] || seatRank(a) - seatRank(b));
+  return (
+    <div>
+      <p className="border-b border-ink pb-1 text-xs font-semibold text-graphite">
+        {pt ? `Quem elege os ${seats} do círculo nacional` : `Who wins the ${seats} national seats`}
+      </p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm tabular-nums">
+        {lists.map(p => (
+          <li key={p} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span aria-hidden="true" className="inline-block h-2.5 w-2.5" style={{ backgroundColor: listColor(p) }} />
+            <span className="text-ink">{listName(p, locale)}</span>
+            <span className="font-bold text-ink">{formatElectionNumber(won[p], locale)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-ink">
+        {pt
+          ? `Com ele, ${formatElectionPercent(result.unrepresented.share, locale)} dos votos não elegem ninguém. Sem ele, seriam ${formatElectionPercent(without, locale)}.`
+          : `With it, ${formatElectionPercent(result.unrepresented.share, locale)} of the votes elect nobody. Without it, ${formatElectionPercent(without, locale)} would.`}
+      </p>
+    </div>
+  );
+}
+
 /**
  * "Mover votos": the reader changes the 2025 vote, by party (a share per list) or by group
  * (a share of a group of voters, abstainers included), and the parliament beside the controls
- * follows. `anchorId` is the page section's id: a shared scenario link scrolls there, and
+ * follows. Under either, "Mudar as regras" counts those votes with a national circle or with
+ * joint lists. `anchorId` is the page section's id: a shared scenario link scrolls there, and
  * going back to 2025 leaves it in the address.
  */
-export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
+export function MoveVotes({ data, locale, anchorId, groupsMethodHref, rulesMethodHref }: {
   data: SimulatorData;
   locale: Locale;
   anchorId?: string;
   /** The methodology's section on the group mode, linked under the group controls. */
   groupsMethodHref?: string;
+  /** The methodology's section on the national circle and joint lists, linked under those controls. */
+  rulesMethodHref?: string;
 }) {
   const pt = locale === 'pt';
   const base2025 = useMemo(() => presetShares(data, '2025'), [data]);
@@ -97,6 +132,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
   const [groups, setGroups] = useState<GroupData | null>(null);
   const [groupsFailed, setGroupsFailed] = useState(false);
   const [groupMoves, setGroupMoves] = useState<GroupMove[]>([BLANK_MOVE]);
+  const [rules, setRules] = useState<Rules>(TODAY);
   const [view, setView] = useState<View>('parliament');
   const [circle, setCircle] = useState<string | null>(null);
   const groupOptions = useMemo(() => [...data.movable, ...data.fixed, data.others, BLANK_NULL, ABSTENTION], [data]);
@@ -117,13 +153,12 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
         setMode('groups');
         const moves = decodeGroupMoves(g, groupOptions);
         setGroupMoves(moves.length ? moves : [BLANK_MOVE]);
-      } else {
-        const fromHash = decodeShares(hash, data);
-        if (fromHash) {
-          setMode('parties');
-          setShares(fromHash);
-        }
+      } else if (isScenarioHash(hash)) {
+        // A link with rules alone is 2025's vote under those rules.
+        setMode('parties');
+        setShares(decodeShares(hash, data) ?? presetShares(data, '2025'));
       }
+      setRules(decodeRules(hash));
       // A scenario link replaces the section's anchor, so bring the section into view.
       if (anchorId && isScenarioHash(hash)) document.getElementById(anchorId)?.scrollIntoView();
     };
@@ -153,9 +188,9 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
   }, [mode, groups, groupsFailed, data]);
 
   const activeMoves = groupMoves.filter(m => m.share > 0 && m.from !== m.to);
-  const ownHash = mode === 'groups'
+  const ownHash = withRules(mode === 'groups'
     ? (activeMoves.length ? `#g=${encodeGroupMoves(activeMoves)}` : '')
-    : encodeShares(data, shares);
+    : encodeShares(data, shares), rules);
   // Browsers limit how often the address may change (Safari: 100 times in 30 seconds), and a
   // dragged slider changes it on every step: write it once the scenario has settled.
   const settledHash = useSettled(ownHash, SETTLE_MS);
@@ -167,7 +202,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
     } catch { /* the address is a convenience */ }
   }, [settledHash, ownHash, loaded, anchorId]);
 
-  const base = useMemo(() => runScenario(data, presetVotes(data, '2025')), [data]);
+  const base2025Result = useMemo(() => runScenario(data, presetVotes(data, '2025')), [data]);
   const partyResult = useMemo(() => runScenario(data, sharesToVotes(data, shares)), [data, shares]);
   // The file's shape was checked when it arrived; a scenario that still fails shows the same
   // message as a failed fetch instead of taking the section down.
@@ -181,14 +216,27 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
   }, [data, groups, groupMoves]);
   const groupResult = groupRun.result;
   const groupsUnavailable = groupsFailed || groupRun.failed;
-  // Until the group file is in, the groups show 2025's result.
-  const result: ScenarioResult = mode === 'groups' ? groupResult ?? base : partyResult;
+  // The votes, before any rule changes. Until the group file is in, the groups show 2025's.
+  const votes: ScenarioResult = mode === 'groups' ? groupResult ?? base2025Result : partyResult;
+  const result = useMemo(() => applyRules(data, votes, rules), [data, votes, rules]);
+  // What the scenario is compared with: 2025, with the parties of a joint list added up.
+  const base = useMemo(() => joinLists(base2025Result, rules.joint), [base2025Result, rules.joint]);
+  // The votes that elect nobody without the national circle, for the sentence that compares.
+  const withoutNational = useMemo(() => applyRules(data, votes, { ...rules, national: 0 }).unrepresented, [data, votes, rules]);
 
   const pct = (v: number) => formatElectionPercent(v, locale);
   const num = (v: number) => formatElectionNumber(v, locale);
   const signed = (v: number) => formatSignedNumber(v, locale);
   const seatsOf = (r: ScenarioResult, list: string) => r.totals[list] ?? 0;
-  const partyRows = [...data.movable, ...data.fixed];
+  // One row a list: a joint list in its first party's place, its parties' shares added up.
+  const joinedAs = (party: string) => {
+    const group = rules.joint.find(g => g.includes(party));
+    return group ? jointKey(group) : party;
+  };
+  const lists = Array.from(new Set([...data.movable, ...data.fixed].map(p => joinedAs(p))));
+  const shareOf = (r: ScenarioResult, list: string) => listParties(list).reduce((a, p) => a + (r.national[p] ?? 0), 0);
+  // The small lists' seats together, for the row and the slider that hold their votes together.
+  const othersSeats = Object.entries(result.totals).reduce((a, [p, n]) => a + (lists.includes(p) ? 0 : n), 0);
 
   const changedCircles = result.circles
     .map((c, i) => ({ name: c.name, diff: circleChanges(c, base.circles[i]) }))
@@ -207,16 +255,17 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
     const d = seatsOf(result, p) - seatsOf(base, p);
     return `${listName(p, locale)} ${num(seatsOf(result, p))}${d ? ` (${signed(d)})` : ''}`;
   };
-  const shown = SEAT_ORDER.filter(p => seatsOf(result, p) > 0 || seatsOf(base, p) > 0);
-  const summary = `${pt ? 'Deputados neste cenário' : 'Seats in this scenario'}, ${partyRows.filter(p => seatsOf(result, p) > 0 || seatsOf(base, p) > 0).map(seatText).join(', ')}.`;
+  const shown = inSeatOrder(result.totals, base.totals);
+  const summary = `${pt ? 'Deputados neste cenário' : 'Seats in this scenario'}, ${shown.map(seatText).join(', ')}.`;
   const settledSummary = useSettled(summary, SETTLE_MS);
   const changes = shown.filter(p => seatsOf(result, p) !== seatsOf(base, p));
 
-  const changed = mode === 'groups' ? activeMoves.length > 0 : !sameShares(shares, base2025);
+  const changed = !sameRules(rules, TODAY) || (mode === 'groups' ? activeMoves.length > 0 : !sameShares(shares, base2025));
   // Back to 2025 in both modes, so the other mode does not keep a scenario the reader thinks is gone.
   const reset = () => {
     setGroupMoves([BLANK_MOVE]);
     setShares(base2025);
+    setRules(TODAY);
   };
   const presetOptions = [
     { value: '2025', label: '2025' },
@@ -237,7 +286,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
   // its height is held to a share of the screen, so the controls stay near it.
   const mapFrame = {
     '--seat-map-min': `${Math.ceil((SEAT_MAP.width * 12) / LABEL_SIZE)}px`,
-    '--seat-map-ratio': `${(SEAT_MAP.width / SEAT_MAP.height).toFixed(4)}`,
+    '--seat-map-ratio': `${(SEAT_MAP.width / (rules.national > 0 ? nationalRow(rules.national).height : SEAT_MAP.height)).toFixed(4)}`,
   } as CSSProperties;
   const legend = (
     <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm tabular-nums">
@@ -255,6 +304,20 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
     </ul>
   );
 
+  const changeList = (
+    <ul className="divide-y divide-grid text-sm tabular-nums">
+      {changedCircles.map(c => (
+        <li key={c.name} className="flex flex-wrap gap-x-3 py-1.5">
+          <span className="min-w-[7.5rem] font-semibold text-ink">{circleName(c.name, locale)}</span>
+          <span className="text-ink">{c.diff.map(x => `${listName(x.list, locale)} ${signed(x.d)}`).join(', ')}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const nationalCircle = result.compensation
+    && <NationalCircle result={result} without={withoutNational.share} locale={locale} />;
+
   // Seat sums and the circles that change: under the parliament from 1024px, after the controls on a phone.
   const details = (
     <>
@@ -264,11 +327,14 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
         </p>
         <ul className="divide-y divide-grid">
           {BLOCS.map(b => {
-            const now = b.lists.reduce((a, p) => a + seatsOf(result, p), 0);
-            const before = b.lists.reduce((a, p) => a + seatsOf(base, p), 0);
+            // A joint list counts whole, so a sum names every party that comes with it.
+            const own = lists.filter(l => listParties(l).some(p => b.lists.includes(p)));
+            const parties = Array.from(new Set([...b.lists, ...own.flatMap(listParties)]));
+            const now = own.reduce((a, l) => a + seatsOf(result, l), 0);
+            const before = own.reduce((a, l) => a + seatsOf(base, l), 0);
             return (
               <li key={b.key} className="flex min-h-10 items-center justify-between gap-3 text-sm tabular-nums">
-                <span className="min-w-0 text-ink">{b.lists.map(p => listName(p, locale)).join(' + ')}</span>
+                <span className="min-w-0 text-ink">{parties.map(p => listName(p, locale)).join(' + ')}</span>
                 <span className="flex items-center gap-3">
                   <span className="text-right">
                     <span className="font-bold text-ink">{num(now)}</span>
@@ -285,24 +351,21 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
         </p>
       </div>
 
-      <div>
-        <p className="border-b border-ink pb-1 text-xs font-semibold text-graphite">{pt ? 'Onde mudam os deputados' : 'Where seats change'}</p>
-        {changedCircles.length === 0 ? (
-          <p className="py-2 text-sm text-graphite">{pt ? 'Nenhum deputado muda face a 2025.' : 'No seat changes from 2025.'}</p>
-        ) : (
-          <ul className="divide-y divide-grid text-sm tabular-nums">
-            {changedCircles.map(c => (
-              <li key={c.name} className="flex flex-wrap gap-x-3 py-1.5">
-                <span className="min-w-[7.5rem] font-semibold text-ink">{circleName(c.name, locale)}</span>
-                <span className="text-ink">{c.diff.map(x => `${listName(x.list, locale)} ${signed(x.d)}`).join(', ')}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {nationalCircle}
+
+      {result.compensation ? (
+        // Every circle gives up seats to the national one, so the list of changes is long: it folds.
+        <Disclosure summary={pt ? 'O que muda em cada círculo' : 'What changes in each district'}>{changeList}</Disclosure>
+      ) : (
+        <div>
+          <p className="border-b border-ink pb-1 text-xs font-semibold text-graphite">{pt ? 'Onde mudam os deputados' : 'Where seats change'}</p>
+          {changedCircles.length === 0
+            ? <p className="py-2 text-sm text-graphite">{pt ? 'Nenhum deputado muda face a 2025.' : 'No seat changes from 2025.'}</p>
+            : changeList}
+        </div>
+      )}
     </>
   );
-
 
   return (
     <div className="space-y-6">
@@ -332,7 +395,9 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
           <div className={`space-y-5 ${view === 'parliament' ? 'lg:sticky lg:top-20' : 'xl:sticky xl:top-20'}`}>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <p className="text-xs font-semibold text-graphite">{pt ? 'Com estes votos' : 'With these votes'}</p>
+                <p className="text-xs font-semibold text-graphite">{sameRules(rules, TODAY)
+                  ? (pt ? 'Com estes votos' : 'With these votes')
+                  : (pt ? 'Com estes votos e estas regras' : 'With these votes and these rules')}</p>
                 <ChoiceGroup
                   label={pt ? 'Ver os deputados' : 'Show the seats'}
                   options={[
@@ -356,12 +421,19 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
                       <RingKey />
                       {pt ? 'O contorno preto marca os deputados que mudam de partido face a 2025.' : 'A black outline marks each seat that changes party from 2025.'}
                     </p>
+                    {result.compensation && (
+                      <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-graphite">
+                        <LeftKey />
+                        {pt ? 'Os quadrados vazios são os lugares que cada círculo perde para o nacional.' : 'Hollow squares are the seats each district gives up to the national one.'}
+                      </p>
+                    )}
                     <p className="mt-1 text-balance text-center text-xs text-graphite">
                       {pt ? 'A posição do quadrado dentro do círculo eleitoral não indica onde se votou.' : 'A square’s position inside a district does not show where votes were cast.'}
                     </p>
                   </div>
                   <div className="mt-4 xl:mt-0">
                     <CirclePanel result={result} base={base} selected={circle} onSelect={setCircle} locale={locale} />
+                    {nationalCircle && <div className="mt-5 hidden lg:block">{nationalCircle}</div>}
                   </div>
                 </div>
               )}
@@ -416,17 +488,18 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
               <PartySliders
                 lists={data.movable}
                 others={data.others}
+                joint={rules.joint}
                 shares={shares}
                 base={base2025}
-                seats={result.totals}
+                seats={{ ...result.totals, [data.others]: othersSeats }}
                 seatsBase={base.totals}
                 onChange={(list, v) => setShares(s => setShare(data, s, list, v))}
                 locale={locale}
               />
               <p className="max-w-[68ch] text-sm text-graphite">
                 {pt
-                  ? 'Quando um partido sobe, os outros descem na proporção do que têm. O JPP mantém o deputado da Madeira e as outras listas não elegem.'
-                  : 'When one party rises, the others fall in proportion to their share. JPP keeps its 2025 seat in Madeira and other lists win no seats.'}
+                  ? 'Quando um partido sobe, os outros descem na proporção do que têm. O JPP mantém a votação de 2025 na Madeira e as outras listas só elegem num círculo nacional.'
+                  : 'When one party rises, the others fall in proportion to their share. JPP keeps its 2025 vote in Madeira, and other lists win seats only in a national district.'}
                 {preset && preset !== '2025' && (pt
                   ? ` As percentagens nacionais de ${preset} aplicam-se à geografia de 2025, pelo que o parlamento difere do de ${preset}.`
                   : ` The ${preset} national shares are applied to 2025 district geography, so they do not reproduce the ${preset} parliament.`)}
@@ -440,6 +513,8 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
               </Disclosure>
             </div>
           )}
+
+          <div className="mt-8"><RulesPanel rules={rules} onChange={setRules} locale={locale} methodHref={rulesMethodHref} /></div>
 
           {/* On a phone the parliament is above the controls: this line keeps its changes in
               view while the reader works below it. */}
@@ -470,19 +545,19 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref }: {
                 </tr>
               </thead>
               <tbody>
-                {[...partyRows, data.others].map(p => {
+                {[...lists, data.others].map(p => {
                   const isOthers = p === data.others;
                   const isFixed = data.fixed.includes(p);
-                  const now = seatsOf(result, p);
+                  const now = isOthers ? othersSeats : seatsOf(result, p);
                   const before = seatsOf(base, p);
                   return (
                     <tr key={p} className="border-b border-grid">
                       <th scope="row" className="py-2 pr-3 text-left font-semibold text-ink">{listName(p, locale)}</th>
-                      <td className="px-2 py-2 text-right text-graphite">{isFixed ? '—' : pct(base.national[p])}</td>
-                      <td className="px-2 py-2 text-right">{isFixed ? '—' : pct(result.national[p])}</td>
+                      <td className="px-2 py-2 text-right text-graphite">{isFixed ? '—' : pct(shareOf(base, p))}</td>
+                      <td className="px-2 py-2 text-right">{isFixed ? '—' : pct(shareOf(result, p))}</td>
                       <td className="px-2 py-2 text-right text-graphite">{isOthers ? '—' : num(before)}</td>
                       <td className="py-2 pl-2 text-right font-semibold">
-                        {isOthers ? '—' : <>{num(now)}{now !== before && <span className="ml-1 font-normal">({signed(now - before)})</span>}</>}
+                        {isOthers && now === 0 ? '—' : <>{num(now)}{now !== before && <span className="ml-1 font-normal">({signed(now - before)})</span>}</>}
                       </td>
                     </tr>
                   );

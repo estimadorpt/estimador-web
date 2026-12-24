@@ -16,7 +16,8 @@ import { MoveVotes } from '@/components/simulator/MoveVotes';
 
 /**
  * The seat simulator ("Mover votos") on a page of its own: the official 2025 result by circle,
- * which the reader changes, party by party or group by group, and the parliament that follows.
+ * which the reader changes, party by party or group by group, or counts under other rules (a
+ * national circle, joint lists), and the parliament that follows.
  * It is a tool on the 2025 count, not a forecast and not the live estimate: the page says so
  * in its lede, the card's badge and its source line. The last seats stay on the 2025 archive
  * (`/eleicoes/legislativas#ultimos-mandatos`), which forwards old scenario links here.
@@ -32,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Simulador de mandatos das legislativas' : 'Parliamentary seat simulator',
     description: pt
-      ? 'Muda a percentagem de cada partido ou o voto de grupos de eleitores e vê os 230 deputados pelo método de Hondt, a partir de 2025.'
-      : 'Change each party’s share or a voter group’s vote and see the 230 seats by D’Hondt, district by district, from the 2025 result.',
+      ? 'Muda o voto de cada partido ou grupo de eleitores, junta partidos numa lista ou cria um círculo nacional, e vê os 230 deputados.'
+      : 'Move votes between parties or voter groups, join parties in one list or add a national district, and see the 230 seats that follow.',
   });
 }
 
@@ -55,7 +56,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
           compact
           back={{ href: '/eleicoes/arquivo', label: t('nav.elections'), locale }}
           eyebrow={t('elections.navSimulator')}
-          title={pt ? 'Muda o voto de 2025 e vê os 230 deputados' : 'Change the 2025 vote and see the 230 seats'}
+          title={pt ? 'Muda o voto de 2025 ou as regras e vê os 230 deputados' : 'Change the 2025 vote or the rules and see the 230 seats'}
           lede={pt
             ? `Parte do resultado oficial de ${electionDate} e reparte os deputados pelo método de Hondt, círculo a círculo. Estas contas não têm margem de erro.`
             : `Starts from the official result of ${electionDate} and allocates seats by the D’Hondt method, district by district. These figures carry no margin of error.`}
@@ -77,6 +78,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
               data={simulator}
               locale={pt ? 'pt' : 'en'}
               groupsMethodHref={electionMethodHref('simulatorGroups', locale)}
+              rulesMethodHref={electionMethodHref('simulatorRules', locale)}
             />
           </DataCard>
 

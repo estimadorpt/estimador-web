@@ -3,6 +3,7 @@
 import { formatElectionNumber, formatElectionPercent } from '@/lib/election-display';
 import { formatSignedNumber } from '@/lib/typography';
 import { OTHERS_MAX_SHARE, PARTY_MAX_SHARE, type Shares } from '@/lib/simulator/engine';
+import { jointKey } from '@/lib/simulator/lists';
 import { listColor, listName, type Locale } from './copy';
 import styles from './Simulator.module.css';
 
@@ -10,16 +11,20 @@ import styles from './Simulator.module.css';
  * "Por partido": one slider per list for its national share. Moving one moves the others in
  * proportion (setShare). Each row carries its own seats, so a reader sees what a slider does
  * without looking away: the reader's value is the hollow square on the rule, 2025's the black
- * one under it.
+ * one under it. Parties in a joint list keep their own sliders; the list's seats stand on its
+ * first party's row and the others say whom they run with.
  */
-export function PartySliders({ lists, others, shares, base, seats, seatsBase, onChange, locale }: {
+export function PartySliders({ lists, others, joint, shares, base, seats, seatsBase, onChange, locale }: {
   /** The movable parties, in the archive's order. */
   lists: string[];
-  /** The other lists' key (a slider, no seats). */
+  /** The other lists' key (a slider; seats only with a national circle). */
   others: string;
+  /** The joint lists of the scenario. */
+  joint: string[][];
   shares: Shares;
   /** 2025's shares, for the marker. */
   base: Shares;
+  /** Seats per list, joint lists under their own keys, and the same for 2025. */
   seats: Record<string, number>;
   seatsBase: Record<string, number>;
   onChange: (list: string, share: number) => void;
@@ -43,8 +48,10 @@ export function PartySliders({ lists, others, shares, base, seats, seatsBase, on
           // A party the others' moves pushed past its range (zero every other one) widens its
           // slider, so the thumb and the printed share never disagree.
           const max = Math.max(isOthers ? OTHERS_MAX_SHARE : PARTY_MAX_SHARE, Math.ceil(value * 10) / 10);
-          const now = seats[list] ?? 0;
-          const d = now - (seatsBase[list] ?? 0);
+          const group = joint.find(g => g.includes(list));
+          const key = group ? jointKey(group) : list;
+          const now = seats[key] ?? 0;
+          const d = now - (seatsBase[key] ?? 0);
           const id = `share-${list}`;
           return (
             <li key={list} className="grid grid-cols-[5.75rem_minmax(0,1fr)_3.75rem_3.75rem] items-center gap-x-3 border-b border-grid sm:grid-cols-[7rem_minmax(0,1fr)_4rem_4.5rem]">
@@ -68,8 +75,10 @@ export function PartySliders({ lists, others, shares, base, seats, seatsBase, on
               </div>
               <span className="text-right text-base font-semibold tabular-nums text-ink">{pct(value)}</span>
               <span className="text-right tabular-nums">
-                {isOthers ? (
+                {isOthers && now === 0 ? (
                   <span className="text-graphite">—</span>
+                ) : group && group[0] !== list ? (
+                  <span className="text-xs text-graphite">{pt ? 'com' : 'with'} {listName(group[0], locale)}</span>
                 ) : (
                   <>
                     <span className="text-base font-bold text-ink">{num(now)}</span>

@@ -43,6 +43,8 @@ export const ELECTION_METHOD_ANCHORS = {
   simulator: { pt: 'o-simulador-mover-votos', en: 'the-move-votes-simulator' },
   /** "Por grupo de eleitores": the simulator's group mode (Censos 2021 groups, EEP 2024 gaps). */
   simulatorGroups: { pt: 'mover-votos-por-grupos', en: 'moving-votes-by-group' },
+  /** "Mudar as regras": joint lists and the national circle. */
+  simulatorRules: { pt: 'mudar-as-regras-do-simulador', en: 'changing-the-simulator-s-rules' },
 } as const;
 
 export function electionMethodHref(section: keyof typeof ELECTION_METHOD_ANCHORS, locale: string): string {
@@ -54,7 +56,7 @@ export function electionMethodHref(section: keyof typeof ELECTION_METHOD_ANCHORS
  * src/content/methodology/eleicoes/. The /metodologia hub keeps the old
  * #eleicoes and #segunda-volta-2026 anchors on its elections row.
  */
-export const ELECTION_METHODOLOGY_REVISED = '2026-12-22';
+export const ELECTION_METHODOLOGY_REVISED = '2026-12-24';
 
 export function electionMethodologySource(locale: string): string {
   const file = (l: string) => path.join(process.cwd(), 'src/content/methodology/eleicoes', `${l}.mdx`);

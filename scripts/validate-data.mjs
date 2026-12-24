@@ -209,6 +209,12 @@ feed('elections/parliamentary-2025/simulator.json', value => {
   if (!value.circles.every(c => isObject(c.votes) && isObject(c.lastSeat) && typeof c.lastSeat.list === 'string')) {
     return 'a circle without votes or a last seat';
   }
+  // The national circle takes its seats from the others by registered voters, and counts each small list on its own.
+  const domestic = value.circles.filter(c => !c.fixed);
+  const unregistered = domestic.find(c => !(Number.isInteger(c.registered) && c.registered > 0));
+  if (unregistered) return `${unregistered.name}: no registered voters`;
+  const small = Object.values(isObject(value.small) ? value.small : {}).reduce((sum, v) => sum + v, 0);
+  if (small !== domestic.reduce((sum, c) => sum + c.votes[value.others], 0)) return 'the small lists do not add up to the other lists';
   return nonEmptyArray(value.movable) && isObject(value.presets) ? null : 'no movable lists or presets';
 });
 // "Por grupos": the 2025 result in the 20 domestic circles split by sex, age

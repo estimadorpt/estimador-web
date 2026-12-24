@@ -9,7 +9,7 @@
  * it and holds the pure helpers, so they are tested without a DOM.
  */
 import layout from './seat-map-layout.json';
-import { SEAT_ORDER } from './hemicycle';
+import { seatRank } from './hemicycle';
 
 export interface SeatMapLabel {
   x: number;
@@ -41,6 +41,21 @@ export const SEAT_MAP_CIRCLES = layout.circles as unknown as Record<string, Seat
 export const SEAT_MAP_COAST: string = layout.coast;
 /** The emigration row: its heading's baseline and width, and the rule above it. */
 export const SEAT_MAP_EMIGRATION = layout.emigration as { x: number; y: number; w: number; rule: number };
+
+/** The national circle's row: where its seats start, how many go in one line and how far apart (the emigration's step). */
+const NATIONAL_ROW = { x: 99, perLine: 19, step: 8.4 };
+
+/**
+ * The row a scenario with a national circle adds under the emigration's, in the same hand: a
+ * rule, a heading and one dot per seat. `height` is the frame's, which grows to hold it.
+ */
+export function nationalRow(seats: number): { rule: number; label: { x: number; y: number }; dots: Array<[number, number]>; height: number } {
+  const down = SEAT_MAP_EMIGRATION.y - SEAT_MAP_EMIGRATION.rule + 10;
+  const label = { x: SEAT_MAP_EMIGRATION.x, y: SEAT_MAP_EMIGRATION.y + down };
+  const { x, perLine, step } = NATIONAL_ROW;
+  const dots = Array.from({ length: seats }, (_, i): [number, number] => [x + (i % perLine) * step, label.y - 3.5 + Math.floor(i / perLine) * step]);
+  return { rule: SEAT_MAP_EMIGRATION.rule + down, label, dots, height: SEAT_MAP.height + down + Math.max(0, Math.ceil(seats / perLine) - 1) * step };
+}
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 
@@ -105,9 +120,6 @@ export function nearestSeat(x: number, y: number, circles: Record<string, SeatMa
   return bestD <= reach ? best : null;
 }
 
-/** A list's place in the parliament's left-to-right order; lists outside it come last. */
-const rank = (p: string) => (SEAT_ORDER.includes(p) ? SEAT_ORDER.indexOf(p) : SEAT_ORDER.length);
-
 /**
  * A circle's seats in the order the map fills its dots, like a tally: the list with most seats
  * first (the parliament's left-to-right order between equals), each with its list and whether
@@ -115,7 +127,7 @@ const rank = (p: string) => (SEAT_ORDER.includes(p) ? SEAT_ORDER.indexOf(p) : SE
  * map rings them.
  */
 export function circleSeats(won: Record<string, number>, before: Record<string, number>): Array<{ list: string; gained: boolean }> {
-  const order = Object.keys(won).sort((a, b) => won[b] - won[a] || rank(a) - rank(b) || a.localeCompare(b));
+  const order = Object.keys(won).sort((a, b) => won[b] - won[a] || seatRank(a) - seatRank(b) || a.localeCompare(b));
   const out: Array<{ list: string; gained: boolean }> = [];
   for (const list of order) {
     const n = won[list] ?? 0;
@@ -130,5 +142,5 @@ export function circleChanges(now: { won: Record<string, number> }, before: { wo
   return Array.from(new Set([...Object.keys(before.won), ...Object.keys(now.won)]))
     .map(list => ({ list, d: (now.won[list] ?? 0) - (before.won[list] ?? 0) }))
     .filter(x => x.d !== 0)
-    .sort((a, b) => b.d - a.d || rank(a.list) - rank(b.list));
+    .sort((a, b) => b.d - a.d || seatRank(a.list) - seatRank(b.list));
 }

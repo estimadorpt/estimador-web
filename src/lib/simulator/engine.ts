@@ -15,6 +15,8 @@
  *    they are many lists, and none came near a seat in 2025;
  * 4. the two emigration circles keep their 2025 result: blend swing was never fitted there.
  *
+ * rules.ts counts the same votes again with joint lists or a national circle.
+ *
  * Pure functions, no DOM: the page's client component and the tests both call them.
  */
 
@@ -23,6 +25,8 @@ export interface SimulatorCircle {
   seats: number;
   /** An emigration circle: kept at its 2025 result. */
   fixed: boolean;
+  /** Registered voters in 2025, what the law shares the seats by (domestic circles only). */
+  registered?: number;
   /** 2025 valid votes per list (movable parties, JPP, OUT). */
   votes: Record<string, number>;
   seats2025: Record<string, number>;
@@ -48,6 +52,8 @@ export interface SimulatorData {
   fixed: string[];
   /** The key of every other list together. */
   others: string;
+  /** What is inside the other lists: each one's votes in the domestic circles in 2025, the largest first. */
+  small: Record<string, number>;
   seats2025: Record<string, number>;
   circles: SimulatorCircle[];
   /** Domestic national shares of the movable lists and the other lists, per past election. */
@@ -310,9 +316,12 @@ export function decodeShares(hash: string, data: SimulatorData): Shares | null {
   return out[data.others] > OTHERS_MAX_SHARE ? setShare(data, out, data.others, OTHERS_MAX_SHARE) : out;
 }
 
-/** A fragment that holds a scenario (the shares' `s=` or the group moves' `g=`), as opposed to a plain anchor such as `#mover-votos`. */
+/**
+ * A fragment that holds a scenario, as opposed to a plain anchor such as `#mover-votos`: the
+ * shares (`s=`), the group moves (`g=`) or the rules (`c=` and `l=`, rules.ts).
+ */
 export function isScenarioHash(hash: string): boolean {
-  return /(?:^#?|&)[sg]=/.test(hash);
+  return /(?:^#?|&)[sgcl]=/.test(hash);
 }
 
 /**
