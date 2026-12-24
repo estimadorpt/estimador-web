@@ -33,6 +33,7 @@ import { firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PA
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
 import type { SimulatorData } from '@/lib/simulator/engine';
+import { NIGHT_DIR, type NightRecord, type NightReplay } from '@/lib/election-night';
 
 // Load data from the public directory
 export async function loadJsonData<T>(filename: string, subdirectory?: string): Promise<T> {
@@ -171,6 +172,12 @@ export async function loadSimulatorData(): Promise<SimulatorData | null> {
     console.warn('[elections] simulator.json could not be read; the last-seat and simulator sections are left out.', error);
     return null;
   }
+}
+
+/** The replayed election night and the errors of five replayed nights; validate-data requires both files. */
+export async function loadElectionNight(): Promise<{ replay: NightReplay; record: NightRecord }> {
+  const [replay, record] = await Promise.all([loadJsonData<NightReplay>('replay-2025.json', NIGHT_DIR), loadJsonData<NightRecord>('record.json', NIGHT_DIR)]);
+  return { replay, record };
 }
 
 /**

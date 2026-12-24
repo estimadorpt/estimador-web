@@ -33,6 +33,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   // The seat simulator moved to its own page; the archive kept the last seats and a link.
   '/eleicoes/legislativas': '2026-12-22',
   '/eleicoes/simulador': '2026-12-22',
+  '/eleicoes/noite-eleitoral': '2026-12-24',
 };
 
 /** The later of the dates given (any may be missing); undefined when none is. */

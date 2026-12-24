@@ -317,6 +317,11 @@
       "statusCode": 301
     },
     {
+      "route": "/eleicoes/noite-eleitoral",
+      "redirect": "/pt/eleicoes/noite-eleitoral/",
+      "statusCode": 301
+    },
+    {
       "route": "/populacao",
       "redirect": "/pt/populacao/",
       "statusCode": 301
