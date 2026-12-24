@@ -360,10 +360,11 @@ export function keepSilence(night: LiveNight, now: number): LiveNight {
 const lisbonMinute = (time: string) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' }).format(new Date(time));
 
-/** What stops a live file from being shown: the page then keeps the last good one. */
-export function liveProblems(night: LiveNight): string[] {
+/** What stops a live file from being shown: the page then keeps the last good one. `election`: the vote it must be about. */
+export function liveProblems(night: LiveNight, election: string | null = null): string[] {
   if (night?.order !== 'live' || !Array.isArray(night.moments)) return ['this is not a live night'];
   const problems = momentProblems(night);
+  if (election && night.election !== election) problems.push(`it is about the vote of ${night.election}`);
   if ([night.opens, night.updated].some(time => Number.isNaN(Date.parse(time)))) problems.push('no opening time, or none of its own');
   // Nothing made from polls may be read before the last polls close, at 20:00 in Lisbon on the day of the vote.
   else if (lisbonMinute(night.opens) < `${night.election} 20:00`) problems.push('it opens before the last polls close');
@@ -383,11 +384,11 @@ export interface LiveState {
 export const NO_NIGHT: LiveState = { night: null, lost: false, text: '' };
 
 /** What the page holds after an answer; throws, with the reason, when the answer is not a night it can show. */
-export function afterAnswer(state: LiveState, answer: string, now: number): LiveState {
+export function afterAnswer(state: LiveState, answer: string, now: number, election: string | null = null): LiveState {
   const found = state.lost ? { ...state, lost: false } : state;
   if (answer === state.text) return found;
   const file = JSON.parse(answer) as LiveNight;
-  const problems = liveProblems(file);
+  const problems = liveProblems(file, election);
   if (problems.length > 0) throw new Error(problems.join('; '));
   const night = keepSilence(file, now);
   // A file emptied by the silence is read again at the next turn, when it may be time.

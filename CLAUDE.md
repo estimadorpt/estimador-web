@@ -996,7 +996,8 @@ parishes still out by size, and Portugal drawn by votes with each parish's surpr
   between elections) is the folder that holds `live.json`, `live-map.json` and `live-parishes.json`, written through
   the night by `src/election_night/live.py`. With it set, the page opens on "Em direto", asks again every 30 seconds
   (`useLiveNight`, one request for the whole page) and stays on the latest moment until the reader goes back to an
-  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so. The
+  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so; one
+  about a vote on another day than `ELECTION`, set beside the address, fails too (what a rehearsal left there). The
   host must allow the site's origin (CORS), send an ETag and not cache for more than a few seconds. The address is
   built into the page, so setting it is a deploy: do it in the days before, and name the host on `/privacidade` in
   the same change, because every reader's browser asks it directly.

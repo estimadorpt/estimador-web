@@ -123,6 +123,9 @@ describe('a night under way', () => {
     expect(liveProblems(under({ last: {} }))).toHaveLength(1);
     expect(liveProblems(under({ seats: 99 })).length).toBeGreaterThan(0);
     expect(liveProblems(under({ updated: '' }))).toHaveLength(1);
+    // Left on the host by a rehearsal of another vote.
+    expect(liveProblems(under(), '2025-05-18')).toEqual([]);
+    expect(liveProblems(under(), '2029-10-07')).toEqual(['it is about the vote of 2025-05-18']);
     const [first] = structuredClone(night.moments);
     delete first.lead['PS-CH'];
     expect(liveProblems(under({ moments: [first] }))).toHaveLength(1);
@@ -159,6 +162,7 @@ describe('a night under way', () => {
     it('refuses an answer it cannot show, with the reason', () => {
       expect(() => afterAnswer(first, '<html>', now)).toThrow();
       expect(() => afterAnswer(first, answer({ seats: 99 }), now)).toThrow('seats do not add up');
+      expect(() => afterAnswer(NO_NIGHT, answer(), now, '2029-10-07')).toThrow('about the vote of 2025-05-18');
     });
 
     it('does not go back to an older copy', () => {

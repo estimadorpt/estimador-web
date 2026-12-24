@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { LIVE_NIGHT_URL } from '@/lib/config/live-night';
+import { LIVE_NIGHT_ELECTION, LIVE_NIGHT_URL } from '@/lib/config/live-night';
 import { afterAnswer, afterFailure, NO_NIGHT, type LiveState } from '@/lib/election-night';
 
 /** How often the page asks for news while someone is looking at it. */
@@ -15,7 +15,8 @@ let timer: ReturnType<typeof setInterval> | undefined;
 const listeners = new Set<() => void>();
 
 function tell(next: LiveState) {
-  if (next === state) return;
+  // An answer that comes after everyone has left is no one's.
+  if (next === state || listeners.size === 0) return;
   state = next;
   listeners.forEach(listener => listener());
 }
@@ -27,7 +28,7 @@ async function ask() {
     // `no-cache` asks the server whether the file moved: an unchanged one costs a header.
     const response = await fetch(`${LIVE_NIGHT_URL}/live.json`, { cache: 'no-cache', signal: AbortSignal.timeout(GIVE_UP_MS) });
     if (!response.ok) throw new Error(String(response.status));
-    tell(afterAnswer(state, await response.text(), Date.now()));
+    tell(afterAnswer(state, await response.text(), Date.now(), LIVE_NIGHT_ELECTION));
   } catch (error) {
     console.warn('election night:', error);
     tell(afterFailure(state));
