@@ -9,11 +9,18 @@
  *       scheduler would do. Reads the ledger only when GITHUB_TOKEN is set.
  *   npx tsx scripts/social.mts --tick
  *       The same, then does it: drafts, redrafts, drops and posts.
+ *   npx tsx scripts/social.mts --reword
+ *       On the owner's Mac (scripts/social-reword-mac.sh, hourly): asks Gemini
+ *       Neon to reword each open draft that has no rewrite yet, and writes the
+ *       words that pass the checks into its issue. The scheduler posts them if
+ *       they still pass at posting time; otherwise the template goes out.
  *
  * Env: GITHUB_TOKEN, GITHUB_REPOSITORY (owner/name), SOCIAL_MODE
  * (off|approve|veto|auto), SOCIAL_APPROVER (default bernardocaldas),
- * SOCIAL_RUN_URL (the workflow run, where the cards are attached), and the
- * networks' secrets (scripts/lib/social-networks.mjs).
+ * SOCIAL_RUN_URL (the workflow run, where the cards are attached), the
+ * networks' secrets (scripts/lib/social-networks.mjs) and, for --reword
+ * and --rewrite, the agy CLI and SOCIAL_LLM_MODEL (scripts/lib/social-rewrite.mts).
+ *   --rewrite   in a dry run, also ask the model for each post's rewrite.
  */
 
 import fs from 'node:fs';
@@ -26,19 +33,23 @@ import { afterRoundPost, duelPosts } from '@/lib/social/liga';
 import { nowcastPost } from '@/lib/social/nowcast';
 import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
 import { readNetworkRecord, postingLine } from '@/lib/social/record';
-import { parseMode, plan, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
+import { checkRewrite, recentText, RECENT_POSTS, withWords } from '@/lib/social/rewrite';
+import { markerLine, parseMode, plan, readMarker, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
 import type { LigaPrediction } from '@/types/football';
 import { loadForecast, renderMatchdayCard, CARD_HEIGHT as LIGA_CARD_HEIGHT } from './lib/liga-social-card.mjs';
 import { renderNowcastCard, NOWCAST_CARD_HEIGHT } from './lib/nowcast-social-card.mjs';
 import { CARD_WIDTH } from './lib/og-cards.mjs';
 import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
+import { rewriteModel, rewritePost } from './lib/social-rewrite.mts';
+import { teamDisplayName } from '@/lib/config/football';
+import { partyName } from '@/lib/nowcast-copy';
 
 /** The mode when the SOCIAL_MODE variable is not set. */
-// Approve until the owner chooses otherwise (repository variable SOCIAL_MODE=veto or auto).
-const DEFAULT_MODE: SocialMode = 'approve';
+// The owner's choice (23 December 2026, "Post unless I stop it"): posts go out at their time unless
+// he closes the issue or adds `hold`. The repository variable SOCIAL_MODE overrides it.
+const DEFAULT_MODE: SocialMode = 'veto';
 const SITE = 'https://estimador.pt';
 const LABEL = 'social';
-const MARKER = /<!-- social-post: (\{.*\}) -->\s*$/;
 const BOT = 'github-actions[bot]';
 /** The freshness check's issue (.github/workflows/site-freshness.yml): while it is open, nothing is drafted or posted. */
 const STALE_ALERT_TITLE = 'estimador.pt has stopped updating';
@@ -49,6 +60,7 @@ const args = process.argv.slice(2);
 const arg = (name: string) => { const i = args.indexOf(name); return i === -1 ? null : args[i + 1]; };
 const has = (name: string) => args.includes(name);
 const tick = has('--tick');
+const rewordRun = has('--reword');
 const now = arg('--at') ? Date.parse(arg('--at')!) : Date.now();
 const mode = parseMode(process.env.SOCIAL_MODE, DEFAULT_MODE);
 const approver = process.env.SOCIAL_APPROVER || 'bernardocaldas';
@@ -98,10 +110,11 @@ function readLedger(issues: Issue[]): LedgerEntry[] {
   const entries: LedgerEntry[] = [];
   for (const issue of issues) {
     // The marker is the body's last line, written here; a hand-edited one that no longer parses is skipped.
-    const match = MARKER.exec((issue.body ?? '').trimEnd());
-    if (!match || issue.user?.login !== BOT) continue;
-    let marker;
-    try { marker = JSON.parse(match[1]); } catch { console.log(`#${issue.number}: its marker does not parse; skipped.`); continue; }
+    if (issue.user?.login !== BOT) continue;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const marker = readMarker(issue.body ?? '') as any;
+    if (marker === undefined) continue;
+    if (marker === null) { console.log(`#${issue.number}: its marker does not parse; skipped.`); continue; }
     if (issue.title !== `Social post: ${marker.id}`) continue;
     const labels = new Set(issue.labels.map(l => l.name));
     const scheduled = marker.v === 2;
@@ -119,6 +132,7 @@ function readLedger(issues: Issue[]): LedgerEntry[] {
       keys: Array.isArray(marker.keys) ? marker.keys : [],
       hold: labels.has('hold'),
       approved: labels.has('approved'),
+      words: Array.isArray(marker.words) ? marker.words.map(String) : undefined,
     });
   }
   return entries;
@@ -148,6 +162,9 @@ async function staleAlertOpen(): Promise<boolean> {
 
 /* --------------------------------------------------------------- data --- */
 
+/** Every club, party and pollster the data know: a rewrite may name only those its template names. */
+const entities = new Set<string>();
+
 /** A file as the live site serves it, or null when the site does not answer. */
 async function liveJson(sitePath: string) {
   if (has('--no-live-check')) return undefined;
@@ -168,12 +185,14 @@ function previousForecast(dir: string, matchday: number): LigaPrediction | null 
 /** The posts the data make now, by kind, and the kinds whose data matched the live site. */
 async function candidates(handledPolls: Set<string>): Promise<{ posts: SocialPost[]; evaluated: Set<string>; notes: string[] }> {
   const posts: SocialPost[] = [];
+  entities.clear();
   const evaluated = new Set<string>();
   const notes: string[] = [];
 
   const liga = await loadLigaData();
   if (liga.prediction) {
     const prediction = liga.prediction as LigaPrediction;
+    for (const row of prediction.table) entities.add(teamDisplayName(row.team));
     const file = `md${String(liga.matchday).padStart(2, '0')}.json`;
     const live = await liveJson(`/data/football/liga-${prediction.season}/${file}`);
     if (live === undefined || live?.timestamp === prediction.timestamp) {
@@ -190,6 +209,8 @@ async function candidates(handledPolls: Set<string>): Promise<{ posts: SocialPos
 
   const nowcast = await loadLegislativeNowcast();
   if (nowcast.available) {
+    for (const party of nowcast.file.parties) entities.add(partyName(party));
+    for (const poll of nowcast.file.polls) entities.add(poll.pollster);
     const live = await liveJson('/data/elections/legislative-nowcast/nowcast.json');
     if (live === undefined || live?.run?.id === nowcast.file.run.id) {
       const overview = nowcastOverview(nowcast, 'pt');
@@ -217,11 +238,14 @@ async function renderPostCard(post: SocialPost, scale = 2): Promise<{ png: Buffe
 
 /* -------------------------------------------------------------- texts --- */
 
-function marker(post: SocialPost, hash: string, postAt: number) {
-  return JSON.stringify({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys });
+interface Rewrite { paragraphs: string[] | null; note: string }
+
+function marker(post: SocialPost, hash: string, postAt: number, words: string[] | null) {
+  return markerLine({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys, ...(words ? { words } : {}) });
 }
 
-function issueBody(post: SocialPost, hash: string, postAt: number): string {
+function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: Rewrite | null): string {
+  const post = rewrite?.paragraphs ? withWords(template, rewrite.paragraphs) : template;
   const when = mode === 'approve'
     ? `**Ready from ${lisbon(postAt)} (Lisbon).** Add the \`approved\` label to post it to Bluesky and X; close the issue to drop it.`
     : `**Goes out ${lisbon(postAt)} (Lisbon)** to Bluesky and X, unless you close this issue or add the \`hold\` label.`;
@@ -236,9 +260,12 @@ function issueBody(post: SocialPost, hash: string, postAt: number): string {
     '**Bluesky**', '```text', fitTo('bluesky', post), '```',
     '**X**', '```text', fitTo('x', post), '```',
     '**Full text** (LinkedIn or anywhere by hand)', '```text', fullText(post), '```',
+    ...(rewrite?.paragraphs
+      ? [`Text ${rewrite.note}, checked against the template's figures and names. The template, which goes out instead if a check fails at posting time:`, '```text', fitTo('x', template), '```']
+      : rewrite ? [`Template text: ${rewrite.note}.`] : ['Template text. A reworded version may replace it within the hour (Gemini Neon, run on the owner\'s Mac); the template goes out if it does not.']),
     `${card} Alt text: ${post.alt}`,
     '',
-    `<!-- social-post: ${marker(post, hash, postAt)} -->`,
+    marker(template, hash, postAt, rewrite?.paragraphs ?? null),
   ].join('\n');
 }
 
@@ -280,9 +307,16 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
     await github('POST', `/issues/${entry.number}/labels`, { labels: ['hold'] });
     return;
   }
+  // The words the draft showed, when they still pass every check against the template (same hash, same facts).
+  if (entry.words) {
+    // Without the names (a loader that did not load), the name check could not see a swapped club or party.
+    const problems = entities.size ? checkRewrite(post, entry.words, entities) : ['no club, party or pollster names were loaded'];
+    if (problems.length === 0) post = withWords(post, entry.words);
+    else console.log(`#${entry.number}: its rewrite fails a check (${problems.join('; ')}); the template goes out.`);
+  }
   const card = await renderPostCard(post);
   const small = card && card.png.length > BLUESKY_MAX_BYTES ? await renderPostCard(post, 1) : card;
-  const networks: Array<[string, () => Promise<{ url?: string; skipped?: string }>]> = [
+  const networks: Array<['Bluesky' | 'X', () => Promise<{ url?: string; skipped?: string }>]> = [
     ['Bluesky', () => postToBluesky({ text: fitTo('bluesky', post), png: small?.png ?? null, alt: post.alt, aspect: small?.aspect, link: post.link })],
     ['X', () => postToX({ text: fitTo('x', post), png: card?.png ?? null, alt: post.alt })],
   ];
@@ -293,7 +327,7 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
     try {
       const configured = network === 'X' ? configuredNetworks().x : configuredNetworks().bluesky;
       // Recorded before the call, so a run that dies half-way never leads to a second post.
-      if (configured) await github('POST', `/issues/${entry.number}/comments`, { body: postingLine(network as 'Bluesky' | 'X') });
+      if (configured) await github('POST', `/issues/${entry.number}/comments`, { body: postingLine(network) });
       const result = await send();
       const line = result.url ? `- ${network}: ${result.url}` : `- ${network}: skipped, ${result.skipped}`;
       lines.push(line);
@@ -325,6 +359,46 @@ const CLOSE_WHY: Record<string, string> = {
   'no-slot': 'Dropped: the figures changed and no posting slot was left before the post stopped being timely.',
 };
 
+/** The texts of the last posts of a kind, for a rewrite to differ from. */
+function recentOf(ledger: LedgerEntry[], post: SocialPost): string[] {
+  return ledger
+    .filter(e => e.kind === post.kind && e.id !== post.id && e.words && (e.open || e.outcome === 'posted'))
+    .sort((a, b) => b.number - a.number)
+    .slice(0, RECENT_POSTS)
+    .map(e => recentText({ paragraphs: e.words!.map(text => ({ text, drop: null })), link: '' }));
+}
+
+/**
+ * The lines only the scheduler's own run knows (the mode's "when" line, the link
+ * to the run with the card), taken from the body it wrote.
+ */
+function keepRunLines(body: string, written: string): string {
+  const old = written.split('\n');
+  const card = old.find(l => l.startsWith('The card is in') || l.startsWith('No card:'));
+  return body.split('\n').map((line, i) => (i === 0 ? old[0] : card && (line.startsWith('The card is in') || line.startsWith('No card:')) ? card : line)).join('\n');
+}
+
+/**
+ * --reword: each open draft whose figures are still the data's and which has no
+ * rewrite gets one. The issue is read again just before it is written, so a
+ * redraft made meanwhile by the scheduler is never overwritten.
+ */
+async function reword(list: Candidate[], ledger: LedgerEntry[]) {
+  for (const { post, hash } of list) {
+    const entry = ledger.find(e => e.open && e.scheduled && e.id === post.id);
+    if (!entry || entry.hash !== hash || entry.words || entry.postAt === undefined) continue;
+    if (entry.postAt - now < 15 * 60_000) { console.log(`#${entry.number}: due within 15 minutes; left as the template.`); continue; }
+    const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
+    console.log(`#${entry.number} ${post.id}: ${rewrite.note}`);
+    if (!rewrite.paragraphs) continue;
+    const fresh = await github('GET', `/issues/${entry.number}`) as Issue;
+    const marker = readMarker(fresh.body ?? '') as { hash?: string; words?: unknown } | null | undefined;
+    if (fresh.state !== 'open' || marker?.hash !== hash || marker.words) { console.log(`#${entry.number}: changed meanwhile; not written.`); continue; }
+    await github('PATCH', `/issues/${entry.number}`, { body: keepRunLines(issueBody(post, hash, entry.postAt, rewrite), fresh.body ?? '') });
+    console.log(`#${entry.number}: reworded.`);
+  }
+}
+
 async function execute(actions: Action[]) {
   const networks = configuredNetworks();
   // Until a network has its secrets nothing could go out, so nothing is drafted
@@ -339,13 +413,13 @@ async function execute(actions: Action[]) {
       if (action.type === 'create') {
         const issue = await github('POST', '/issues', {
           title: `Social post: ${action.post.id}`,
-          body: issueBody(action.post, action.hash, action.postAt),
+          body: issueBody(action.post, action.hash, action.postAt, null),
           labels: [LABEL],
           ...(mode === 'auto' ? {} : { assignees: [approver] }),
         }) as Issue;
         console.log(`Drafted #${issue.number} ${action.post.id} for ${lisbon(action.postAt)}`);
       } else if (action.type === 'update') {
-        await github('PATCH', `/issues/${action.entry.number}`, { body: issueBody(action.post, action.hash, action.postAt) });
+        await github('PATCH', `/issues/${action.entry.number}`, { body: issueBody(action.post, action.hash, action.postAt, null) });
         await github('POST', `/issues/${action.entry.number}/comments`, { body: `The figures changed, so the text above is new and the post moved to ${lisbon(action.postAt)} (Lisbon).` });
         console.log(`Redrafted #${action.entry.number} ${action.post.id} for ${lisbon(action.postAt)}`);
       } else if (action.type === 'close') {
@@ -367,7 +441,8 @@ async function execute(actions: Action[]) {
 
 async function main() {
   const withGitHub = Boolean(process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY);
-  if (tick && !withGitHub) throw new Error('--tick needs GITHUB_TOKEN and GITHUB_REPOSITORY');
+  if ((tick || rewordRun) && !withGitHub) throw new Error('--tick and --reword need GITHUB_TOKEN and GITHUB_REPOSITORY');
+  if (tick && rewordRun) throw new Error('--tick and --reword are separate runs');
   console.log(`Mode: ${mode}. Now: ${lisbon(now)} (Lisbon).`);
   if (mode === 'off') return;
   if (withGitHub && await staleAlertOpen()) {
@@ -398,6 +473,10 @@ async function main() {
   for (const { post } of list) {
     console.log(`\n=== ${post.id} (${post.kind}), from ${lisbon(Date.parse(post.notBefore))} to ${lisbon(Date.parse(post.expiresAt))}\n${post.why}`);
     console.log(`--- Bluesky\n${fitTo('bluesky', post)}\n--- X\n${fitTo('x', post)}\n--- alt\n${post.alt}`);
+    if (has('--rewrite')) {
+      const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
+      console.log(`--- rewrite (${rewriteModel()}): ${rewrite.note}${rewrite.paragraphs ? `\n${fitTo('x', withWords(post, rewrite.paragraphs))}` : ''}`);
+    }
     if (outDir) {
       const card = await renderPostCard(post);
       if (card) {
@@ -406,6 +485,8 @@ async function main() {
       }
     }
   }
+
+  if (rewordRun) { await reword(list, ledger); return; }
 
   const actions = plan({ candidates: list, ledger, now, mode, evaluated });
   console.log(`\nPlan (${actions.length}):`);

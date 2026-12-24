@@ -8,6 +8,25 @@ import { canPublishAt, lisbonClock, nextSlot, PER_DAY, SETTLE_MS, SPACING_MS } f
 import type { SocialPost } from './post';
 
 /**
+ * The ledger marker is the issue body's last line, an HTML comment holding JSON. A model's
+ * words go into it, so `<`, `>` and `&` are written as JSON escapes: no text can close the
+ * comment early, and JSON.parse reads them back unchanged.
+ */
+export function markerLine(data: Record<string, unknown>): string {
+  const json = JSON.stringify(data).replace(/[<>&]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  return `<!-- social-post: ${json} -->`;
+}
+
+const MARKER = /<!-- social-post: (\{.*\}) -->\s*$/;
+
+/** The marker's data, or undefined when there is none, or null when it does not parse. */
+export function readMarker(body: string): Record<string, unknown> | null | undefined {
+  const match = MARKER.exec(body.trimEnd());
+  if (!match) return undefined;
+  try { return JSON.parse(match[1]) as Record<string, unknown>; } catch { return null; }
+}
+
+/**
  * off: nothing is drafted or posted.
  * approve: a draft goes out only once the approver adds the `approved` label.
  * veto: a draft goes out at its time unless the approver closed it or added `hold`.
@@ -38,6 +57,8 @@ export interface LedgerEntry {
   keys: string[];
   hold: boolean;
   approved: boolean;
+  /** The reworded paragraphs the draft shows (rewrite.ts), when a model rewrote it. */
+  words?: string[];
 }
 
 export interface Candidate {
