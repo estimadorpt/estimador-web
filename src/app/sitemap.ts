@@ -20,7 +20,7 @@ import { COPY_REVISED, newestDate, sitemapDay } from '@/lib/sitemap-dates'
 import { NOWCAST_DIR } from '@/lib/legislative-nowcast'
 import { municipalityPath } from '@/lib/municipalities/routes'
 import { loadMunicipalityIndex } from '@/lib/utils/municipality-loader'
-import { loadVoterGroups, loadVoteTransfers } from '@/lib/utils/data-loader'
+import { loadPopularity, loadVoterGroups, loadVoteTransfers } from '@/lib/utils/data-loader'
 
 export const dynamic = 'force-static'
 
@@ -58,6 +58,7 @@ const ROUTE_HINTS: Record<string, { changeFrequency: Frequency; priority: number
   '/eleicoes/simulador': { changeFrequency: 'yearly', priority: 0.7 },
   '/eleicoes/noite-eleitoral': { changeFrequency: 'yearly', priority: 0.7 },
   '/eleicoes/quem-votou-em-quem': { changeFrequency: 'yearly', priority: 0.7 },
+  '/eleicoes/popularidade': { changeFrequency: 'monthly', priority: 0.7 },
   '/artigos': { changeFrequency: 'weekly', priority: 0.7 },
   '/sobre': { changeFrequency: 'monthly', priority: 0.5 },
   '/metodologia': { changeFrequency: 'monthly', priority: 0.5 },
@@ -179,10 +180,11 @@ function contentDates({ liga, players }: { liga?: Date; players?: Date }): Recor
 
 /** Pages that are noindex until the file they draw is published. */
 async function waitingRoutes(): Promise<ReadonlySet<string>> {
-  const [transfers, groups] = await Promise.all([loadVoteTransfers(), loadVoterGroups()])
+  const [transfers, groups, popularity] = await Promise.all([loadVoteTransfers(), loadVoterGroups(), loadPopularity()])
   return new Set([
     ...(transfers ? [] : ['/eleicoes/proximas-legislativas/quem-mudou']),
     ...(groups ? [] : ['/eleicoes/quem-votou-em-quem']),
+    ...(popularity ? [] : ['/eleicoes/popularidade']),
   ])
 }
 

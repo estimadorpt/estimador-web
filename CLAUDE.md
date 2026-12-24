@@ -178,6 +178,7 @@ the paths below omit it.
 /eleicoes/presidenciais/           → Presidential 2026 forecast (archive)
 /eleicoes/legislativas/            → Parliamentary 2025 forecast (archive)
 /eleicoes/legislativas/mapa/       → District map (parliamentary 2025)
+/eleicoes/popularidade/            → How governments, Presidents and leaders have been rated since 2009 (unlisted until its file is there)
 /eleicoes/quem-votou-em-quem/      → How each sex, age and level of education voted in 2025 (unlisted until its file has margins)
 /eleicoes/simulador/               → Seat simulator ("Mover votos", "Mudar as regras") on the official 2025 result
 /artigos/                          → Articles (hidden from the chrome until a locale publishes one)
@@ -1024,6 +1025,18 @@ votes come from, in grey where a share is above everyone's by more than the marg
   90% (`CLEAR`).
 - People are Portuguese citizens of 18 or more living in Portugal in 2021, so fewer stay at home here than in the
   official turnout, which counts everyone registered.
+
+### How governments and leaders are rated
+
+`/eleicoes/popularidade` (`src/components/popularity/`, rules in `src/lib/popularity.ts`, every sentence that depends on a
+figure in `popularity-copy.ts`, both tested on invented figures) draws the governments since 2009 and the three Presidents
+as one line a month (`RatingLines`: the margin in a pale tint of the line, each poll a light square, an upright line on
+each election day), each government's rating beside what its party's vote did next, with the one in office in its place,
+and the party leaders today and a year before (`RatingRows`). The measure is how many of 100 people who rate somebody well
+or badly rate them well. The file, `public/data/elections/popularity.json`, is written by estimador-elections
+`src/popularity.py` from the released ERC ratings, and **is published only on the owner's word: never commit it, nor a
+figure from it in a test, a comment or a pull request.** While it is not there `loadPopularity()` is null and the page
+says it is not published, is noindex, is out of the sitemap and has no links.
 
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one grey ramp by the size of the deviation, the sign printed, ink text at 4.5:1 or more on every cell, `election-heatmap.test.ts` sweeps them)

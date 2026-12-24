@@ -37,6 +37,7 @@ import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
 import type { SimulatorData } from '@/lib/simulator/engine';
 import type { GroupData } from '@/lib/simulator/groups';
+import { popularityProblems, type Popularity } from '@/lib/popularity';
 import { voterGroups, type VoterGroups } from '@/lib/voter-groups';
 import { NIGHT_DIR, type NightRecord, type NightReplay } from '@/lib/election-night';
 
@@ -503,21 +504,28 @@ export type SecondRoundArchive = Awaited<ReturnType<typeof loadSecondRoundData>>
  * estimador-elections `scripts/nowcast_daily.sh`). Null while it is not published or when it
  * fails its checks; the page, its tab and its sitemap entry all read this one answer.
  */
-export const loadVoteTransfers = () => loadTransferFile<VoteTransfers>(TRANSFERS_FILE, transferProblems);
+export const loadVoteTransfers = () => optionalFile<VoteTransfers>(TRANSFERS_FILE, NOWCAST_DIR, transferProblems);
 
 /** The municípios' balances for the last pair of elections; the browser fetches the file, the page reads only which places it has. */
-export const loadTransferPlaces = () => loadTransferFile<PlaceTransfers>(PLACES_FILE, placeProblems);
+export const loadTransferPlaces = () => optionalFile<PlaceTransfers>(PLACES_FILE, NOWCAST_DIR, placeProblems);
 
-async function loadTransferFile<T>(name: string, check: (file: T) => string[]): Promise<T | null> {
+/**
+ * How governments, Presidents and party leaders have been rated (`/eleicoes/popularidade`). Null while
+ * the file is not published; the page, its links and its sitemap entry all read this one answer.
+ */
+export const loadPopularity = () => optionalFile<Popularity>('popularity.json', 'elections', popularityProblems);
+
+/** A file the site may be without: null while it is not there, or when it fails its checks. */
+async function optionalFile<T>(name: string, dir: string, check: (file: T) => string[]): Promise<T | null> {
   let problems: string[];
   try {
-    const file = await loadJsonData<T>(name, NOWCAST_DIR);
+    const file = await loadJsonData<T>(name, dir);
     problems = check(file);
     if (problems.length === 0) return file;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; // Not published.
     problems = [String(error)];
   }
-  console.error(`[vote transfers] ${name} not drawn: ${problems.join('; ')}`);
+  console.error(`[data] ${name} not drawn: ${problems.join('; ')}`);
   return null;
 }

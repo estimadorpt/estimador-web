@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
-import { loadLegislativeNowcast, loadVoteTransfers } from '@/lib/utils/data-loader';
+import { loadLegislativeNowcast, loadPopularity, loadVoteTransfers } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
 import { trendTitle } from '@/lib/nowcast-copy';
 import { transfersCopy } from '@/lib/vote-transfers-copy';
@@ -94,6 +94,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
   const age = Math.floor(governments.find(g => g.now)?.months ?? 0);
   const signed = (v: number | null) => (v == null ? '—' : formatSignedNumber(v, locale, 1));
   const followed = whatFollowed(governments, loc);
+  const rated = (await loadPopularity()) !== null;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -165,6 +166,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
                   ? 'Média das empresas em cada trimestre, com os votos contados entre os oito maiores partidos. O PSD e o CDS contam juntos, como AD.'
                   : 'Average of the pollsters in each quarter, with votes counted among the eight largest parties. PSD and CDS count together, as AD.'}
               </p>
+              {rated && <TextLink href="/eleicoes/popularidade" locale={locale}>{pt ? 'Como foi avaliado cada governo desde 2009' : 'How each government has been rated since 2009'}</TextLink>}
             </section>
           )}
 

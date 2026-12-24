@@ -338,6 +338,11 @@
       "statusCode": 301
     },
     {
+      "route": "/eleicoes/popularidade",
+      "redirect": "/pt/eleicoes/popularidade/",
+      "statusCode": 301
+    },
+    {
       "route": "/eleicoes/noite-eleitoral",
       "redirect": "/pt/eleicoes/noite-eleitoral/",
       "statusCode": 301

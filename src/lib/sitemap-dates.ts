@@ -35,6 +35,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/eleicoes/simulador': '2026-12-22',
   '/eleicoes/noite-eleitoral': '2026-12-24',
   '/eleicoes/quem-votou-em-quem': '2026-12-24',
+  '/eleicoes/popularidade': '2026-12-24',
 };
 
 /** The later of the dates given (any may be missing); undefined when none is. */
