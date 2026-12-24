@@ -346,11 +346,21 @@ export function heldSentence(night: LiveNight, locale: NowcastLocale): string | 
     : `${n} parishes are waiting to be confirmed and are not in the projection yet, because their figures do not look right: ${list}.`;
 }
 
+/**
+ * The law's silence (Lei 10/2000): what rests on polls shows only once the last ones have closed. The file
+ * holds no moments before that; one left over from a rehearsal, or written too early, is emptied here, by its
+ * own clock and by the reader's.
+ */
+export function keepSilence(night: LiveNight, now: number): LiveNight {
+  const opens = Date.parse(night.opens);
+  return now >= opens && Date.parse(night.updated) >= opens ? night : { ...night, moments: [] };
+}
+
 /** What stops a live file from being shown: the page then keeps the last good one. */
 export function liveProblems(night: LiveNight): string[] {
   if (night?.order !== 'live' || !Array.isArray(night.moments)) return ['this is not a live night'];
   const problems = momentProblems(night);
-  if (Number.isNaN(Date.parse(night.opens))) problems.push('no opening time');
+  if ([night.opens, night.updated].some(time => Number.isNaN(Date.parse(time)))) problems.push('no opening time, or none of its own');
   if (!NIGHT_ROWS.every(party => night.last?.[party])) problems.push('the election before is missing a list');
   return problems;
 }
@@ -361,13 +371,21 @@ function momentProblems(replay: NightReplay): string[] {
   for (const m of replay.moments ?? []) {
     if (!(m.at > last)) problems.push(`moment ${m.at} is out of order`);
     last = m.at;
-    const rows = Object.values(m.parties);
+    const rows = Object.values(m.parties ?? {});
     if (rows.reduce((sum, r) => sum + r.seats, 0) !== replay.seats) problems.push(`moment ${m.at}: seats do not add up to ${replay.seats}`);
     if (!rows.every(r => r.low <= r.share + 1e-9 && r.share <= r.high + 1e-9)) problems.push(`moment ${m.at}: a share outside its own margin`);
     if (m.at > 0 && !rows.every(r => typeof r.count === 'number')) problems.push(`moment ${m.at}: no count`);
+    if (!needleHolds(m.lead)) problems.push(`moment ${m.at}: a pair the needle needs is missing or out of order`);
   }
   return problems;
 }
+
+/** The needle can turn to any two of the three largest, in votes or in seats. */
+const needleHolds = (lead: NightMoment['lead'] | undefined) =>
+  ['PS-AD', 'PS-CH', 'AD-CH'].every(pair => (['votes', 'seats'] as const).every(view => {
+    const row = lead?.[pair]?.[view];
+    return row?.length === 4 && row.every(Number.isFinite) && row[0] <= row[1] && row[1] <= row[2];
+  }));
 
 /** What stops the page from being published with a past night's file (also checked by scripts/validate-data.mjs). */
 export function nightProblems(replay: NightReplay): string[] {

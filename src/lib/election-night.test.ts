@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  countedText, firstSentence, heldSentence, leadRange, leadText, lisbonTime, liveProblems, liveTitle, mostSurprising, needlePairs, needleReading, NIGHT_ROWS, NIGHTS, nightClock, nightFinding, nightProblems, nightReference, nightRows, nightTitle, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
+  countedText, firstSentence, heldSentence, keepSilence, leadRange, leadText, lisbonTime, liveProblems, liveTitle, mostSurprising, needlePairs, needleReading, NIGHT_ROWS, NIGHTS, nightClock, nightFinding, nightProblems, nightReference, nightRows, nightTitle, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
   type LiveNight, type NightLead, type NightMoment, type NightParishes, type NightReplay,
 } from './election-night';
 
@@ -116,6 +116,18 @@ describe('a night under way', () => {
     expect(liveProblems(night as LiveNight)).toEqual(['this is not a live night']);
     expect(liveProblems(under({ last: {} }))).toHaveLength(1);
     expect(liveProblems(under({ seats: 99 })).length).toBeGreaterThan(0);
+    expect(liveProblems(under({ updated: '' }))).toHaveLength(1);
+    const [first] = structuredClone(night.moments);
+    delete first.lead['PS-CH'];
+    expect(liveProblems(under({ moments: [first] }))).toHaveLength(1);
+  });
+
+  it('shows nothing before the polls close, by the file’s clock or by the reader’s', () => {
+    const after = Date.parse('2029-10-07T20:30:00+01:00');
+    expect(keepSilence(under(), after + 3_600_000).moments).toHaveLength(2);
+    expect(keepSilence(under(), after - 3_600_000).moments).toEqual([]);
+    // Left over from a rehearsal in the week before.
+    expect(keepSilence(under({ updated: '2029-10-03T21:00:00+01:00' }), after).moments).toEqual([]);
   });
 });
 

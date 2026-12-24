@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChoiceGroup } from '@/components/brand/Choice';
 import { MarkLoading } from '@/components/brand/MarkLoading';
 import { ProbBar } from '@/components/instrument';
@@ -64,14 +64,17 @@ export function NightReplay({ years, first, start, locale, record, method }: {
   const pairs = useMemo(() => needlePairs(moments), [moments]);
   const following = live && i == null;
 
+  /** The night asked for last: a slower answer to an earlier choice does not take its place. */
+  const asked = useRef('');
   const choose = (chosen: string) => {
-    const open = () => { setPicked(chosen); setPlaying(false); setI(null); };
+    asked.current = chosen;
+    const open = () => { if (asked.current === chosen) { setPicked(chosen); setPlaying(false); setI(null); } };
     setFailed(null);
     if (chosen === LIVE || nights[chosen]) { open(); return; }
     fetch(nightUrl(Number(chosen)))
       .then(response => (response.ok ? (response.json() as Promise<Replay>) : Promise.reject(new Error(String(response.status)))))
       .then(night => { setNights(have => ({ ...have, [chosen]: night })); open(); })
-      .catch(() => setFailed(chosen));
+      .catch(() => { if (asked.current === chosen) setFailed(chosen); });
   };
 
   useEffect(() => {

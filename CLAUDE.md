@@ -982,10 +982,13 @@ parishes still out by size, and Portugal drawn by votes with each parish's surpr
   the night by `src/election_night/live.py`. With it set, the page opens on "Em direto", asks again every 30 seconds
   (`useLiveNight`, one request for the whole page) and stays on the latest moment until the reader goes back to an
   earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so. The
-  host must allow the site's origin (CORS), send an ETag and not cache for more than a few seconds.
+  host must allow the site's origin (CORS), send an ETag and not cache for more than a few seconds. The address is
+  built into the page, so setting it is a deploy: do it in the days before, and name the host on `/privacidade` in
+  the same change, because every reader's browser asks it directly.
 - **Nothing before 20:00.** Forecasts made from polls may not be published from midnight before the eve of the vote
   until the last polls close, at 20:00 in Lisbon (Lei 10/2000, articles 1 and 10). Until then the live file has no
-  moments and the page only says when it opens. The same law covers the live nowcast on the homepage.
+  moments and the page only says when it opens; `keepSilence` empties one that has them, by the file's clock and by
+  the reader's. The same law covers the live nowcast on the homepage.
 - **To rehearse**: run `rehearsal.py` and `live.py` there, serve the folder with CORS and start the site with
   `NEXT_PUBLIC_NIGHT_URL=http://localhost:… npm run dev`.
 
