@@ -119,8 +119,8 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
             {changed && <>
               <p className="mt-2 max-w-[80ch] text-sm leading-[21px] text-ink">
                 {pt
-                  ? `A partir da estimativa de ${formatElectionLongDate(changed, locale)}, passámos a medir o desvio de cada empresa de sondagens num partido apenas face às que já perguntaram por ele. Com as mesmas sondagens, o Chega fica com menos 0,7 pontos e o PS com mais 0,3.`
-                  : `From the ${formatElectionLongDate(changed, locale)} estimate onwards, we measure each pollster’s lean on a party only against the firms that have asked about it. With the same polls, Chega is 0.7 points lower and PS 0.3 points higher.`}
+                  ? `A partir da estimativa de ${formatElectionLongDate(changed, locale)}, passámos a medir o desvio de cada empresa de sondagens num partido apenas face às que já perguntaram por ele. Com as mesmas sondagens, o Chega perde cerca de 0,7 pontos e o PS ganha cerca de 0,3.`
+                  : `From the ${formatElectionLongDate(changed, locale)} estimate onwards, we measure each pollster’s lean on a party only against the firms that have asked about it. With the same polls, Chega loses about 0.7 points and PS gains about 0.3.`}
               </p>
               <TextLink href={`/eleicoes/proximas-legislativas/metodologia#${pt ? 'o-desvio-de-cada-empresa' : 'pollster-leans'}`} locale={locale}>{pt ? 'Como medimos o desvio de cada empresa' : 'How we measure each pollster’s lean'}</TextLink>
             </>}

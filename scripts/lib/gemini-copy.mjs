@@ -25,11 +25,21 @@ const words = text => holes(text).reduce((rest, hole) => rest.replace(hole, ' ')
 const figures = text => (words(text).match(/\d+/g) ?? []).sort();
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
+/** Every place that holds `old` is changed at once, so a repeated one must be a whole text between quotes each time. */
+function everywhereWhole(old, source) {
+  const pieces = source.split(old);
+  return pieces.length === 2 || pieces.slice(1).every((after, i) => {
+    const quote = pieces[i].at(-1);
+    return ['\'', '"', '`'].includes(quote) && after[0] === quote;
+  });
+}
+
 /** Why a change cannot go into `source`, the file's text, or null. */
 export function copyProblem({ old, new: text }, source) {
   if (typeof old !== 'string' || typeof text !== 'string' || !old.trim() || !text.trim()) return 'not a change: "old" and "new" must both hold text';
   const at = source.indexOf(old);
   if (at < 0) return '"old" is not in the file as written';
+  if (!everywhereWhole(old, source)) return '"old" is in the file more than once, inside other text: copy more of the text around it';
   if (!same(holes(old), holes(text))) return 'the ${…} parts are not the same';
   if (!same(figures(old), figures(text))) return 'the figures are not the same';
   const quote = source[at - 1];

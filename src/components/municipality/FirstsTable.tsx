@@ -13,8 +13,8 @@ export function FirstsTable({ firsts, before, places, year, locale }: { firsts: 
       <table className="w-full table-fixed border-collapse text-sm">
         <caption className="sr-only">
           {pt
-            ? `Em quantos concelhos cada partido está à frente, a margem que cobre 9 em cada 10 cenários e quantos ganhou em ${year}.`
-            : `How many municipalities each party leads in, the range covering 9 out of 10 outcomes and how many it won in ${year}.`}
+            ? `Em quantos concelhos cada partido está à frente, a margem que cobre 9 em cada 10 resultados possíveis e quantos ganhou em ${year}.`
+            : `How many municipalities each party leads in, the range covering 9 out of 10 possible results and how many it won in ${year}.`}
         </caption>
         <colgroup><col className="w-[5rem]" /><col className="w-[4rem]" /><col /><col className="w-[3.2rem]" /></colgroup>
         <thead>

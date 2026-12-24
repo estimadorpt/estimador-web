@@ -38,20 +38,20 @@ describe('the page of all municipalities', () => {
   });
   it('says what changed since the last election', () => {
     expect(hubTitle(rows, '2025', 'pt')).toBe('A AD ganhou em 2 concelhos em 2025. Hoje está à frente em 1');
-    expect(hubLede(rows, 'pt')).toContain('Em 1 a disputa está em aberto.');
+    expect(hubLede(rows, 'pt')).toContain('Se as legislativas fossem hoje, a AD ficaria à frente em 1 dos 3 concelhos, o PS em 1 e o LISTA em 1. Em 1, a disputa está em aberto.');
   });
   it('marks the places that always picked the winner', () => {
     expect(rows.filter(r => r.bellwether).map(r => r.name)).toEqual(['Vila Um']);
     expect(bellwetherText(rows, '2022', 'pt')).toBeNull();
     const more = rows.map(r => ({ ...r, bellwether: r.code !== '3101' }));
     expect(bellwetherText(more, '2022', 'pt')).toEqual({
-      title: 'Em 2 concelhos, quem ganha lá ganha o país desde 2022',
-      text: 'Hoje, nesses 2, a AD está à frente em 1 e o PS em 1.',
+      title: 'Há 2 concelhos que votaram sempre em quem ganhou no país desde 2022',
+      text: 'Nesses 2 concelhos, hoje a AD está à frente em 1 e o PS em 1.',
     });
   });
   it('still reads without an estimate', () => {
     const bare = hubRows(index, files, null);
     expect(hubTitle(bare, '2025', 'pt')).toBe('A AD ganhou em 2 dos 3 concelhos em 2025');
-    expect(hubLede(bare, 'pt')).toBe('Como votou cada concelho desde 2009, freguesia a freguesia.');
+    expect(hubLede(bare, 'pt')).toBe('Como votou cada concelho desde 2009 e o resultado em cada freguesia.');
   });
 });

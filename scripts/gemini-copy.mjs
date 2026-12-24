@@ -35,7 +35,11 @@ const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const jsonIn = text => JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 
 /** The voice rules, as CLAUDE.md states them. */
-const voice = read('CLAUDE.md').match(/- \*\*Communications\*\*[\s\S]*?(?=\n- \*\*Licences\*\*)/)[0];
+const [voice] = read('CLAUDE.md').match(/- \*\*Communications\*\*[\s\S]*?(?=\n- \*\*Licences\*\*)/) ?? [];
+if (!voice) {
+  console.error('CLAUDE.md no longer has the "Communications" point just before "Licences", which holds the voice rules');
+  process.exit(1);
+}
 
 function printed(file) {
   const diff = execFileSync('git', ['-C', ROOT, 'diff', '-U4', `${base}...HEAD`, '--', file], { encoding: 'utf8', maxBuffer: 1 << 28 });

@@ -148,8 +148,8 @@ describe('its words', () => {
   it('says which ages other parties than the winner led', () => {
     expect(ageRuns(v).map(r => `${r.list} ${r.from} ${r.to}`)).toEqual(['AD 18-24 18-24', 'CH 25-34 35-44', 'AD 45-54 65+']);
     expect(pageTitle(v, 'pt')).toBe('O Chega ganhou entre os 25 e os 44 anos');
-    expect(pageTitle(v, 'en')).toBe('Chega won from 25 to 44');
-    expect(pageLede(v, 'pt')).toBe('A AD, que venceu as eleições de 2025, ficou à frente entre os 18 e os 24 anos e a partir dos 45 anos. Escolhe um grupo e vê como votou.');
+    expect(pageTitle(v, 'en')).toBe('Chega won among voters aged 25 to 44');
+    expect(pageLede(v, 'pt')).toBe('A AD, que venceu as eleições de 2025, ficou à frente entre os 18 e os 24 anos e a partir dos 45 anos. Escolhe um grupo para ver como votou.');
   });
 
   it('never calls a lead within the margin a win', () => {
@@ -157,9 +157,9 @@ describe('its words', () => {
     near.precision!.first = near.precision!.first.map(row => row.map(x => Math.min(x, 0.8)));
     const w = voterGroups(near)!;
     expect(pageTitle(w, 'pt')).toBe('Quem votou em quem nas legislativas de 2025');
-    expect(pageLede(w, 'pt')).toMatch(/^Entre os 18 e os 24 anos, a diferença entre a AD e o PS cabe na margem\./);
-    expect(groupFinding(readGroup(w, { sex: ALL, band: '25-34', edu: ALL } as Group), 'pt')).toMatch(/A diferença cabe na margem\.$/);
-    expect(gridTitle(w, COUNTRY, 'en')).toBe('Who was ahead in each group');
+    expect(pageLede(w, 'pt')).toMatch(/^Entre os 18 e os 24 anos, a diferença entre a AD e o PS está dentro da margem\./);
+    expect(groupFinding(readGroup(w, { sex: ALL, band: '25-34', edu: ALL } as Group), 'pt')).toMatch(/A diferença está dentro da margem\.$/);
+    expect(gridTitle(w, COUNTRY, 'en')).toBe('Who led in each group');
   });
 
   it('heads the grid with its largest block, the winner’s own last', () => {
@@ -169,7 +169,7 @@ describe('its words', () => {
     young.precision!.first = young.precision!.first.map(row => row.map((x, p) => (PARTIES[p] === 'AD' ? Math.min(x, 0.8) : x)));
     const w = voterGroups(young)!;
     expect(gridTitle(w, COUNTRY, 'pt')).toBe('O Chega ficou à frente em todos os grupos entre os 25 e os 44 anos sem curso superior');
-    expect(gridTitle(w, COUNTRY, 'en')).toBe('Chega was ahead in every group aged 25 to 44 without a degree');
+    expect(gridTitle(w, COUNTRY, 'en')).toBe('Chega led in every group aged 25 to 44 without a degree');
     expect(gridTitle(v, 'Guarda', 'pt')).toMatch(/^No distrito da Guarda, a AD ficou à frente/);
   });
 
@@ -180,6 +180,6 @@ describe('its words', () => {
     expect(placeWords('Setúbal', 'pt')).toBe('no distrito de Setúbal');
     expect(placeWords('Madeira', 'en')).toBe('in Madeira');
     expect(electorateTitle(v, 'pt')).toMatch(/^Em cada 100 votos do (PS|Chega), \d+ vieram de pessoas /);
-    expect(awayWords(readGroup(v, { sex: ALL, band: '25-34', edu: ALL } as Group), COUNTRY, 'pt')).toMatch(/^Em cada 100 destas pessoas, \d+ não votaram \(\d+ a \d+\)\. No país foram \d+\.$/);
+    expect(awayWords(readGroup(v, { sex: ALL, band: '25-34', edu: ALL } as Group), COUNTRY, 'pt')).toMatch(/^Neste grupo, \d+ em cada 100 pessoas não votaram \(\d+ a \d+\)\. No país foram \d+\.$/);
   });
 });

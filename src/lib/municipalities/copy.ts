@@ -55,13 +55,13 @@ export function municipalityLede(race: readonly Chance[], last: { year: string; 
   if (!a) return before;
   if (race[0].p > 0.99) {
     return pt
-      ? `Se as legislativas fossem hoje, ${art(a.party)} ficaria em primeiro em quase todos os cenários. ${before}`
-      : `If the election were held today, ${partyName(a.party)} would come first in almost every outcome. ${before}`;
+      ? `Se as legislativas fossem hoje, ${art(a.party)} ficaria em primeiro em quase todos os resultados possíveis. ${before}`
+      : `If the election were held today, ${partyName(a.party)} would come first in almost every possible result. ${before}`;
   }
   const rest = others.map(o => (pt ? `${art(o.party)} em ${o.p}` : `${partyName(o.party)} in ${o.p}`));
   return pt
-    ? `Se as legislativas fossem hoje, ${and([`${art(a.party)} ficaria em primeiro em ${a.p} de cada 100 cenários`, ...rest], lang)}. ${before}`
-    : `If the election were held today, ${and([`${partyName(a.party)} would come first in ${a.p} out of 100 outcomes`, ...rest], lang)}. ${before}`;
+    ? `Se as legislativas fossem hoje, ${and([`${art(a.party)} ficaria em primeiro em ${a.p} de cada 100 resultados possíveis`, ...rest], lang)}. ${before}`
+    : `If the election were held today, ${and([`${partyName(a.party)} would come first in ${a.p} out of 100 possible results`, ...rest], lang)}. ${before}`;
 }
 
 const TIMES: Record<Lang, string[]> = {

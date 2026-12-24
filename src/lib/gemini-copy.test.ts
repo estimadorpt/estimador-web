@@ -17,6 +17,11 @@ describe('a change of text sent back by Gemini', () => {
     expect(change('Em 2025 o partido teve 30 deputados', '30 deputados em 2025 — um recorde')).toMatch(/dash/);
     expect(change('Em 2025 o partido teve 30 deputados', '')).toMatch(/not a change/);
   });
+  it('is refused when the file holds the same words twice, unless each is a text of its own', () => {
+    const twice = "['Votos', 'Votos por partido', 'Ver', 'Ver']";
+    expect(copyProblem({ old: 'Votos', new: 'Percentagem' }, twice)).toMatch(/more than once/);
+    expect(copyProblem({ old: 'Ver', new: 'Abrir' }, twice)).toBeNull();
+  });
   it('reads a part with braces of its own whole', () => {
     expect(holes('a ${x ? `${y}` : { z: 1 }} b ${w}')).toEqual(['${w}', '${x ? `${y}` : { z: 1 }}']);
   });

@@ -38,7 +38,7 @@ describe('what we forecast and what happened', () => {
 
   it('says so when every result was within its margin', () => {
     const forecasts = [forecast([line(10, 8, 12, 9), line(5, 4, 6, 6)])];
-    expect(recordTitle(forecasts, 'pt')).toBe('Os 2 resultados ficaram dentro das nossas margens');
+    expect(recordTitle(forecasts, 'pt')).toBe('Todos os 2 resultados ficaram dentro das nossas margens');
     expect(recordTitle(forecasts, 'en')).toBe('All 2 results fell within our margins');
   });
 

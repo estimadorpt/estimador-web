@@ -56,20 +56,20 @@ describe('historyTitle', () => {
     expect(bySeats(CH).map(r => r.party)).toEqual(['CH', 'PS', 'AD']);
     expect([leaderOf(PS), leaderOf(CH), leaderOf(TIE)]).toEqual(['PS', 'CH', null]);
     const later = estimate('2030-01-12', { PS: 91, CH: 79, AD: 60 });
-    expect(historyTitle([later, PS], 'pt')).toBe('O PS está à frente nas 2 estimativas que publicámos desde 2 de janeiro de 2030');
-    expect(historyTitle([later, CH, PS], 'pt')).toBe('O PS está à frente em 2 das 3 estimativas que publicámos desde 2 de janeiro de 2030');
-    expect(historyTitle([later, CH, PS], 'en')).toBe('PS leads in 2 of the 3 estimates we have published since 2 January 2030');
+    expect(historyTitle([later, PS], 'pt')).toBe('O PS liderou todas as 2 estimativas publicadas desde 2 de janeiro de 2030');
+    expect(historyTitle([later, CH, PS], 'pt')).toBe('O PS liderou 2 das 3 estimativas publicadas desde 2 de janeiro de 2030');
+    expect(historyTitle([later, CH, PS], 'en')).toBe('PS has led in 2 of the 3 estimates published since 2 January 2030');
   });
   it('names no one when no party led more than half, and fits a single estimate', () => {
     expect(historyTitle([CH, PS], 'pt')).toBe('As 2 estimativas publicadas desde 2 de janeiro de 2030');
-    expect(historyTitle([TIE], 'en')).toBe('The estimate of 9 January 2030');
+    expect(historyTitle([TIE], 'en')).toBe('The 9 January 2030 estimate');
     expect(historyTitle([PS], 'pt')).toBe('A estimativa de 2 de janeiro de 2030');
   });
 });
 
 describe('citation', () => {
   it('says whose estimate it is, on what day, from which polls and with what margin', () => {
-    expect(citation(CH, 'pt')).toBe('Se as legislativas fossem a 5 de janeiro de 2030, o Chega elegeria 85 deputados (entre 77 e 94), o PS 75 (entre 67 e 84) e a AD 70 (entre 62 e 79). Estimativa do estimador.pt com 12 sondagens, a última de 5 de janeiro de 2030, e margens de 90%.');
-    expect(citation(PS, 'en')).toBe('If Portugal had voted on 2 January 2030, PS would have won 90 seats (82 to 99), Chega 80 (72 to 89) and AD 60 (52 to 69). An estimador.pt estimate from 12 polls, the last of 2 January 2030, with 90% margins.');
+    expect(citation(CH, 'pt')).toBe('Se as legislativas fossem a 5 de janeiro de 2030, o Chega elegeria 85 deputados (entre 77 e 94), o PS 75 (entre 67 e 84) e a AD 70 (entre 62 e 79). Estimativa do estimador.pt baseada em 12 sondagens, a última de 5 de janeiro de 2030, com margens de 90%.');
+    expect(citation(PS, 'en')).toBe('If Portugal had voted on 2 January 2030, PS would have won 90 seats (82 to 99), Chega 80 (72 to 89) and AD 60 (52 to 69). Estimate by estimador.pt based on 12 polls, the latest from 2 January 2030, with 90% margins.');
   });
 });

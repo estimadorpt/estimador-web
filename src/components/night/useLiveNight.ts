@@ -42,6 +42,7 @@ async function ask() {
       if (night === file) text = now;
       // A copy older than the one on the page comes from a cache on the way: the night does not go back.
       if (!state.night || Date.parse(night.updated) >= Date.parse(state.night.updated)) tell({ night, lost: false });
+      else if (state.lost) tell({ ...state, lost: false });
     } else if (state.lost) tell({ ...state, lost: false });
   } catch (error) {
     console.warn('election night:', error);

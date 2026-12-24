@@ -2,12 +2,14 @@ import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PageHero } from '@/components/PageHero';
 import { Action } from '@/components/brand/Action';
+import { TextLink } from '@/components/brand/TextLink';
 import { ForecastRecord } from '@/components/ForecastRecord';
 import { createPageMetadata } from '@/lib/metadata';
 import { partyColors } from '@/lib/config/colors';
 import { OFFICIAL_RESULTS, PRESIDENTIAL_2026, PRESIDENTIAL_2026_SECOND_ROUND_DATE, PRESIDENTIAL_2026_VOTES, PARLIAMENTARY_2025, PARLIAMENTARY_2025_FORECAST_CUTOFF, PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
 import { formatElectionLongDate, formatElectionProbability, PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { likeliestWinner, mostSeats, partyWithArticle } from '@/lib/election-findings';
+import { NIGHTS } from '@/lib/election-night';
 import { runoffLines, seatLines, trendLines, type PastForecast } from '@/lib/forecast-record';
 import { loadSecondRoundData, loadPresidentialData, loadForecastData } from '@/lib/utils/data-loader';
 import { setRequestLocale } from '@/i18n/request-locale';
@@ -139,6 +141,11 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
             </div>
           ))}
         </div>
+        <p className="mt-4 text-sm">
+          <TextLink href="/eleicoes/noite-eleitoral" locale={locale}>
+            {pt ? `Rever as noites eleitorais de ${NIGHTS.at(-1)} a ${NIGHTS[0]}` : `Replay the election nights from ${NIGHTS.at(-1)} to ${NIGHTS[0]}`}
+          </TextLink>
+        </p>
       </section>
 
       {record.length > 0 && <ForecastRecord id="resultados" forecasts={record} locale={pt ? 'pt' : 'en'} />}

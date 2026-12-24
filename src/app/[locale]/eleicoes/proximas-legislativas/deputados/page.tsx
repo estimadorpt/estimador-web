@@ -158,7 +158,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                 locale={locale}
               />
               <p className="mt-3 text-sm leading-5 text-graphite">
-                {pt ? 'O erro de cada ano é a diferença entre a estimativa dois dias antes da eleição e o resultado; ' : 'Each year’s miss is the gap between the estimate two days before the vote and the result; '}
+                {pt ? 'O erro de cada ano é a diferença entre o que este modelo estimaria dois dias antes da eleição e o resultado; ' : 'Each year’s miss is the gap between what this model would have estimated two days before the vote and the result; '}
                 {missesInWords(misses, loc).replace(/^./, c => c.toLowerCase())}
               </p>
               <ChartTable

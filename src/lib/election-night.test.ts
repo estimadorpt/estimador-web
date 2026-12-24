@@ -37,16 +37,16 @@ describe('the replayed night', () => {
   it('states the leading party the count misjudged most', () => {
     const finding = nightFinding(night, 0.01)!;
     expect(finding.party).toBe('CH');
-    expect(nightTitle(finding, 'pt')).toBe('Com 1% dos votos contados, a contagem dava 32% ao Chega. A projeção dizia 42% e o resultado foi 43%');
-    expect(nightTitle(finding, 'en')).toBe('With 1% of the votes counted, the count had Chega on 32%. The projection said 42% and the result was 43%');
+    expect(nightTitle(finding, 'pt')).toBe('Com 1% dos votos apurados, a contagem dava 32% ao Chega. A projeção apontava para 42% e o resultado foi 43%');
+    expect(nightTitle(finding, 'en')).toBe('With 1% of the vote in, the count put Chega on 32%. The projection pointed to 42% and the result was 43%');
     expect(nightFinding(night, 0)).toBeNull();
   });
 
   it('says who comes first and never claims certainty', () => {
-    expect(firstSentence(night.moments[0], 'pt')).toBe('O Chega elege mais deputados em 70 de cada 100 resultados possíveis, a AD em 20.');
-    expect(firstSentence(night.moments[0], 'en')).toBe('Chega wins the most seats in 70 of every 100 possible results, AD in 20.');
+    expect(firstSentence(night.moments[0], 'pt')).toBe('O Chega elege mais deputados em 70 de cada 100 resultados possíveis, e a AD em 20.');
+    expect(firstSentence(night.moments[0], 'en')).toBe('Chega wins the most seats in 70 out of 100 possible results, and AD in 20.');
     expect(firstSentence(night.moments[1], 'pt')).toBe('O Chega elege mais deputados em mais de 99 de cada 100 resultados possíveis.');
-    expect(firstSentence(night.moments[2], 'pt')).toBe('Com tudo contado, o Chega foi quem elegeu mais deputados: 43.');
+    expect(firstSentence(night.moments[2], 'pt')).toBe('Com todos os votos apurados, foi o Chega quem elegeu mais deputados, 43.');
   });
 
   it('prints the share counted, and the time where it is known', () => {
@@ -57,12 +57,12 @@ describe('the replayed night', () => {
 
   it('reads surprises from the counted parishes only', () => {
     expect(surpriseTally(parishes, 'CH', 2)).toEqual({ above: 1, of: 2, points: (40 * 100 - 20 * 300) / 400 / 10 });
-    expect(surpriseSentence(parishes, 'CH', 2, 'pt')).toBe('O Chega ficou acima do esperado em 1 das 2 freguesias contadas. Somadas, dão-lhe 0,5 pontos abaixo do que se esperava delas.');
-    expect(surpriseSentence(parishes, 'CH', 0, 'pt')).toBe('Ainda não chegou nenhuma freguesia.');
+    expect(surpriseSentence(parishes, 'CH', 2, 'pt')).toBe('O Chega ficou acima do esperado em 1 das 2 freguesias apuradas. No conjunto, fica 0,5 pontos abaixo do previsto.');
+    expect(surpriseSentence(parishes, 'CH', 0, 'pt')).toBe('Ainda não há freguesias apuradas.');
     expect(parishReadout(parishes, 0, 'CH', 'pt')).toBe('20,0% do Chega, esperavam-se 16,0%');
     const two: NightParishes = { ...parishes, parties: ['CH', 'AD'], share: { ...parishes.share, AD: [100, 100, 100] }, surprise: { CH: [40, -20, 1], AD: [-30, -30, -30] } };
     expect(mostSurprising(two)).toBe('AD');
-    expect(surpriseSentence(two, 'AD', 2, 'pt', { AD: 'PSD+CDS' })).toBe('PSD+CDS ficou acima do esperado em 0 das 2 freguesias contadas. Somadas, dão-lhe 3,0 pontos abaixo do que se esperava delas.');
+    expect(surpriseSentence(two, 'AD', 2, 'pt', { AD: 'PSD+CDS' })).toBe('PSD+CDS ficou acima do esperado em 0 das 2 freguesias apuradas. No conjunto, fica 3,0 pontos abaixo do previsto.');
   });
 
   it('finds the square under a tap', () => {
@@ -84,12 +84,18 @@ describe('a night under way', () => {
     ...night, result: undefined, order: 'live', last, absent: [], opens: '2029-10-07T20:00:00+01:00', updated: '2029-10-07T20:21:10+00:00', held: [], moments: night.moments.slice(0, 2), ...more,
   });
 
+  it('is not shown when it would open before the last polls close', () => {
+    const early = (opens: string) => liveProblems(under({ election: '2029-10-07', opens })).filter(problem => problem.includes('polls close'));
+    expect(early('2029-10-07T20:00:00+01:00')).toEqual([]);
+    expect(early('2029-10-07T19:00:00+01:00')).toHaveLength(1);
+    expect(early('2029-10-07T20:00:00+02:00')).toHaveLength(1);
+  });
   it('says when it opens, then what the projection says now', () => {
-    expect(liveTitle(under({ moments: [] }), 'pt')).toBe('A projeção abre às 20h00, quando fecham as últimas urnas');
+    expect(liveTitle(under({ moments: [] }), 'pt')).toBe('A projeção começa às 20h00, quando fecham as últimas urnas');
     expect(liveTitle(under({ moments: night.moments.slice(0, 1) }), 'pt')).toBe('As urnas fecharam. As sondagens dão 43 deputados ao Chega, 31 à AD e 26 ao PS');
-    expect(liveTitle(under(), 'pt')).toBe('Com 1% dos votos contados, a projeção dá 42 deputados ao Chega, 34 à AD e 24 ao PS');
-    expect(liveTitle(under(), 'en')).toBe('With 1% of the votes counted, the projection gives Chega 42 seats, AD 34 and PS 24');
-    expect(liveTitle(under({ moments: night.moments, names: { AD: 'PSD+CDS' } }), 'pt')).toBe('Com todas as freguesias contadas, o resultado dá 43 deputados ao Chega, 33 a PSD+CDS e 24 ao PS');
+    expect(liveTitle(under(), 'pt')).toBe('Com 1% dos votos apurados, a projeção dá 42 deputados ao Chega, 34 à AD e 24 ao PS');
+    expect(liveTitle(under(), 'en')).toBe('With 1% of the vote in, the projection gives Chega 42 seats, AD 34 and PS 24');
+    expect(liveTitle(under({ moments: night.moments, names: { AD: 'PSD+CDS' } }), 'pt')).toBe('Com todas as freguesias apuradas, o resultado dá 43 deputados ao Chega, 33 a PSD+CDS e 24 ao PS');
   });
 
   it('gives times on the clock of mainland Portugal, summer and winter', () => {
@@ -106,8 +112,8 @@ describe('a night under way', () => {
   it('names the parishes that wait to be confirmed, the first five of them', () => {
     const held = (n: number) => under({ held: Array.from({ length: n }, (_, k) => ({ parish: `P${k}, Fafe`, why: 'unlike' as const })) });
     expect(heldSentence(held(0), 'pt')).toBeNull();
-    expect(heldSentence(held(1), 'pt')).toBe('Uma freguesia espera confirmação e ainda não entra na projeção, porque os números não parecem certos: P0 (Fafe).');
-    expect(heldSentence(held(7), 'en')).toBe('7 parishes are waiting to be confirmed and are not in the projection yet, because their figures do not look right: P0 (Fafe), P1 (Fafe), P2 (Fafe), P3 (Fafe), P4 (Fafe) and 2 more.');
+    expect(heldSentence(held(1), 'pt')).toBe('Deixámos P0 (Fafe) de fora da projeção. Os números desta freguesia não parecem certos e aguardam confirmação.');
+    expect(heldSentence(held(7), 'en')).toBe('We have left 7 parishes out of the projection for now because their figures do not look right and await confirmation. Those held back are P0 (Fafe), P1 (Fafe), P2 (Fafe), P3 (Fafe), P4 (Fafe) and 2 more.');
   });
 
   it('is refused when it is another file, or its figures do not hold', () => {

@@ -31,7 +31,7 @@ describe('the title', () => {
     expect(municipalityTitle(porto, race({ PS: 0.55, AD: 0.42, CH: 0.03 }), 'pt')).toBe('No Porto, o PS e a AD disputam o primeiro lugar');
     expect(municipalityTitle(viana, race({ AD: 0.8, CH: 0.2 }), 'pt')).toBe('Em Viana do Castelo, a AD é favorita');
     expect(municipalityTitle(viana, race({ CH: 0.98, PS: 0.02 }), 'pt')).toBe('Em Viana do Castelo, o Chega ficaria em primeiro');
-    expect(municipalityTitle(porto, race({ PS: 0.55, AD: 0.42, CH: 0.03 }), 'en')).toBe('In Porto, PS and AD vie for first place');
+    expect(municipalityTitle(porto, race({ PS: 0.55, AD: 0.42, CH: 0.03 }), 'en')).toBe('In Porto, PS and AD compete for first place');
   });
   it('names another list by its own name', () => {
     const got = chances({ share: [], low: [], high: [], first: { CH: 0.43, OTH: 0.36, AD: 0.21 } }, 'JPP');
@@ -43,11 +43,11 @@ describe('the standfirst', () => {
   it('counts out of a hundred, rounded as the table under it prints them', () => {
     const r = race({ PS: 0.424, CH: 0.354, AD: 0.222 });
     expect(municipalityLede(r, { year: '2025', first: 'AD', share: 347 }, 'pt'))
-      .toBe('Se as legislativas fossem agora, o PS ficava em primeiro em 42 de cada 100 resultados possíveis, o Chega em 35 e a AD em 22. Em 2025 ganhou a AD, com 35%.');
+      .toBe('Se as legislativas fossem hoje, o PS ficaria em primeiro em 42 de cada 100 resultados possíveis, o Chega em 35 e a AD em 22. Em 2025 ganhou a AD, com 35%.');
   });
   it('says almost every result when there is no race', () => {
     expect(municipalityLede(race({ CH: 0.996, PS: 0.004 }), { year: '2025', first: 'CH', share: 432 }, 'en'))
-      .toBe('If the election were held now, Chega would come first in almost every possible result. Chega won in 2025, with 43%.');
+      .toBe('If the election were held today, Chega would come first in almost every possible result. Chega won in 2025, with 43%.');
   });
 });
 
@@ -55,11 +55,11 @@ describe('the history', () => {
   const country = { 2009: 'PS', 2011: 'AD', 2015: 'AD', 2019: 'PS', 2022: 'PS', 2024: 'AD', 2025: 'AD' };
   const won = (list: string) => Object.fromEntries(Object.keys(country).map((y, i) => [y, list.split(' ')[i]]));
   it('names a stronghold, a bellwether, a first time and a mixed record', () => {
-    expect(historyTitle(won('AD AD AD AD AD AD AD'), country, 'pt')).toBe('Desde 2009 ganha aqui sempre o PSD, com ou sem o CDS');
-    expect(historyTitle(won('PS PS PS PS PS PS PS'), country, 'pt')).toBe('Desde 2009 ganha aqui sempre o PS');
-    expect(historyTitle({ ...country }, country, 'pt')).toBe('Desde 2009, quem ganha aqui ganha o país');
-    expect(historyTitle(won('CDU CDU PS PS PS PS CH'), country, 'pt')).toBe('Em 2025 o Chega ganhou aqui pela primeira vez');
-    expect(historyTitle(won('PS PS PS PS PS PS AD'), country, 'pt')).toBe('Em 2025 ganhou a AD, pela primeira vez desde 2009');
+    expect(historyTitle(won('AD AD AD AD AD AD AD'), country, 'pt')).toBe('Desde 2009, o PSD ganhou sempre aqui, com ou sem o CDS');
+    expect(historyTitle(won('PS PS PS PS PS PS PS'), country, 'pt')).toBe('Desde 2009, o PS ganhou sempre aqui');
+    expect(historyTitle({ ...country }, country, 'pt')).toBe('Desde 2009, quem ganha aqui ganha no país');
+    expect(historyTitle(won('CDU CDU PS PS PS PS CH'), country, 'pt')).toBe('Em 2025, o Chega ganhou aqui pela primeira vez');
+    expect(historyTitle(won('PS PS PS PS PS PS AD'), country, 'pt')).toBe('Em 2025, a AD ganhou aqui pela primeira vez desde 2009');
     expect(historyTitle(won('AD AD AD PS PS AD AD'), country, 'pt')).toBe('Desde 2009, a AD ganhou aqui cinco vezes e o PS duas');
     expect(historyTitle(won('PS AD PS PS PS CH CH'), country, 'en')).toBe('Since 2009, PS has won here four times, Chega twice and AD once');
   });

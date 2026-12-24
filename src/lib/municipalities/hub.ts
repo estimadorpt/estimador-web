@@ -98,7 +98,7 @@ export function bellwetherText(rows: readonly HubRow[], from: string, lang: Lang
     return pt ? `${art(party)} está à frente em ${places}` : `${partyName(party)} leads in ${places}`;
   }), lang);
   return {
-    title: pt ? `Desde ${from}, há ${always.length} concelhos onde quem ganha vence no país` : `${always.length} municipalities have backed the national winner at every election since ${from}`,
+    title: pt ? `Há ${always.length} concelhos que votaram sempre em quem ganhou no país desde ${from}` : `${always.length} municipalities have backed the national winner at every election since ${from}`,
     text: now.length === 0 ? '' : pt ? `Nesses ${always.length} concelhos, hoje ${lead}.` : `Across those ${always.length} municipalities today, ${lead}.`,
   };
 }

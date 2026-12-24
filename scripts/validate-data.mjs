@@ -382,7 +382,7 @@ if (municipalities) {
       return votes === value.history[last].votes ? null : `parishes hold ${votes} votes, the municipality ${value.history[last].votes}`;
     });
   }
-  const extra = fs.readdirSync(path.join(DATA, MUNICIPALITIES)).length - 309;
+  const extra = fs.readdirSync(path.join(DATA, MUNICIPALITIES)).filter(name => name.endsWith('.json')).length - 309;
   if (extra !== 0) problems.push(`${MUNICIPALITIES}: ${Math.abs(extra)} files ${extra > 0 ? 'too many' : 'missing'}`);
   // The estimate may lag behind nowcast.json (a job that does not write it yet): the page dates it by its own run, so that is only a warning.
   feed(`${NOWCAST}/municipalities.json`, value => {
@@ -409,7 +409,7 @@ for (const [name, check] of [['vote_transfers.json', transferProblems], ['vote_t
 
 // How governments, Presidents and leaders are rated (/eleicoes/popularidade), from
 // estimador-elections src/popularity.py.
-feed('elections/popularity.json', value => popularityProblems(value).join('; ') || null);
+if (fs.existsSync(path.join(DATA, 'elections/popularity.json'))) feed('elections/popularity.json', value => popularityProblems(value).join('; ') || null);
 
 for (const name of ['presidential_forecast.json', 'presidential_trends.json', 'presidential_win_probabilities.json']) {
   feed(`elections/presidential-2026/${name}`, value =>

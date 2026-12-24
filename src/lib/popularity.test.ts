@@ -74,32 +74,32 @@ describe('its sentences', () => {
   it('sets the government in office beside the one before', () => {
     const p = invented();
     expect(governmentTitle(p, 'pt')).toBe('O governo de Prata está tão mal avaliado como o de Alves quando saiu');
-    expect(governmentTitle(p, 'en')).toBe('Prata’s government is rated as poorly as Alves’s was when it left');
+    expect(governmentTitle(p, 'en')).toBe('Prata’s government is rated as poorly as Alves’s when it left office');
     p.governments.holders[1].line.push(level('2021-07', 60));
     expect(governmentTitle(p, 'pt')).toBe('O governo de Prata está mais bem avaliado do que o de Alves quando saiu');
     p.governments.holders[1].line.push(level('2021-08', 20));
-    expect(governmentTitle(p, 'en')).toBe('Prata’s government is rated worse than Alves’s was when it left');
+    expect(governmentTitle(p, 'en')).toBe('Prata’s government is rated worse than Alves’s when it left office');
   });
 
   it('says the scale once, and the year before when it moved', () => {
     const p = invented();
-    expect(governmentLede(p, 'pt')).toBe('De cada 100 pessoas que avaliam o governo, bem ou mal, 43 avaliam bem. Há um ano eram 60.');
+    expect(governmentLede(p, 'pt')).toBe('Em cada 100 pessoas que fazem uma avaliação positiva ou negativa do governo, 43 avaliam-no bem. Há um ano eram 60.');
     p.governments.holders[1].line.push(level('2021-07', 44));
-    expect(governmentLede(p, 'en')).toBe('Of every 100 people who judge the government, well or badly, 44 judge it well.');
+    expect(governmentLede(p, 'en')).toBe('Out of every 100 people who give the government a positive or negative rating, 44 rate it well.');
   });
 
   it('states the rule of the votes only while it holds', () => {
-    expect(votesTitle(invented(), 'pt')).toBe('Os governos avaliados abaixo de 40 perderam votos, os outros ganharam');
-    expect(votesLede(invented(), 'pt')).toContain('São só três eleições.');
-    expect(votesTitle(invented({ votes: [vote('a', 55, -1), vote('b', 48, 1)] }), 'en')).toBe('The government’s rating and the next vote');
+    expect(votesTitle(invented(), 'pt')).toBe('Os governos avaliados abaixo de 40 perderam votos e os restantes ganharam');
+    expect(votesLede(invented(), 'pt')).toContain('Avaliação de cada governo no mês da eleição e o que o partido do primeiro-ministro ganhou ou perdeu em votos. São apenas três eleições.');
+    expect(votesTitle(invented({ votes: [vote('a', 55, -1), vote('b', 48, 1)] }), 'en')).toBe('Government ratings and votes at the next election');
   });
 
   it('names the leaders and the Presidents', () => {
     const p = invented();
-    expect(leadersTitle(p, 'pt')).toBe('Nenhum líder partidário tem mais avaliações boas do que más');
-    expect(leadersLede(p, 'pt')).toBe('A maior mudança num ano foi a de Prata: de 52 para 38.');
+    expect(leadersTitle(p, 'pt')).toBe('Nenhum líder partidário tem mais avaliações positivas do que negativas');
+    expect(leadersLede(p, 'pt')).toBe('Prata teve a maior variação num ano, passando de 52 para 38.');
     p.leaders.push({ ...level('2021-06', 61), person: 'Eva Dias', party: 'BE', before: 60, ratings: 8 });
-    expect(leadersTitle(p, 'en')).toBe('Eva Dias is the best rated party leader');
+    expect(leadersTitle(p, 'en')).toBe('Eva Dias is the highest-rated party leader');
     expect(presidentsTitle(p, 'pt')).toBe('Vale é mais bem avaliado do que Melo no fim do mandato');
     expect(shortName('Marcelo Rebelo de Sousa')).toBe('Marcelo');
   });

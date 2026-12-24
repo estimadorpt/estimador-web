@@ -234,14 +234,14 @@ export function firstSentence(moment: NightMoment, locale: NowcastLocale, names?
   const who = (party: string) => names?.[party] ?? (pt ? art(party) : partyName(party));
   if (moment.at === 1) {
     const won = moment.parties[lead.party].seats;
-    return pt ? `Com todos os votos apurados, ${who(lead.party)} venceu em deputados, com ${won}.` : `With all votes counted, ${who(lead.party)} won the most seats, with ${won}.`;
+    return pt ? `Com todos os votos apurados, foi ${who(lead.party)} quem elegeu mais deputados, ${won}.` : `With all votes counted, ${who(lead.party)} won the most seats, with ${won}.`;
   }
   const out = (p: number) => Math.min(99, Math.max(1, Math.round(p * 100)));
-  if (lead.p > 0.99) return pt ? `${Who(lead.party)} elege mais deputados em mais de 99 de cada 100 cenários.` : `${Who(lead.party)} wins the most seats in more than 99 out of 100 scenarios.`;
+  if (lead.p > 0.99) return pt ? `${Who(lead.party)} elege mais deputados em mais de 99 de cada 100 resultados possíveis.` : `${Who(lead.party)} wins the most seats in more than 99 out of 100 possible results.`;
   const second = next && next.p >= 0.01 ? (pt ? `, e ${who(next.party)} em ${out(next.p)}` : `, and ${who(next.party)} in ${out(next.p)}`) : '';
   return pt
-    ? `${Who(lead.party)} elege mais deputados em ${out(lead.p)} de cada 100 cenários${second}.`
-    : `${Who(lead.party)} wins the most seats in ${out(lead.p)} out of 100 scenarios${second}.`;
+    ? `${Who(lead.party)} elege mais deputados em ${out(lead.p)} de cada 100 resultados possíveis${second}.`
+    : `${Who(lead.party)} wins the most seats in ${out(lead.p)} out of 100 possible results${second}.`;
 }
 
 /** Of the parishes counted, those where a party did better than expected, and by how much overall. */
@@ -356,11 +356,17 @@ export function keepSilence(night: LiveNight, now: number): LiveNight {
   return now >= opens && Date.parse(night.updated) >= opens ? night : { ...night, moments: [] };
 }
 
+/** An instant as Lisbon's date and time, "2026-01-18 20:00". */
+const lisbonMinute = (time: string) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' }).format(new Date(time));
+
 /** What stops a live file from being shown: the page then keeps the last good one. */
 export function liveProblems(night: LiveNight): string[] {
   if (night?.order !== 'live' || !Array.isArray(night.moments)) return ['this is not a live night'];
   const problems = momentProblems(night);
   if ([night.opens, night.updated].some(time => Number.isNaN(Date.parse(time)))) problems.push('no opening time, or none of its own');
+  // Nothing made from polls may be read before the last polls close, at 20:00 in Lisbon on the day of the vote.
+  else if (lisbonMinute(night.opens) < `${night.election} 20:00`) problems.push('it opens before the last polls close');
   if (!NIGHT_ROWS.every(party => night.last?.[party])) problems.push('the election before is missing a list');
   return problems;
 }

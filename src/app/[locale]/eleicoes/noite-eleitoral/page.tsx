@@ -96,13 +96,13 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
       ['Antes da noite', 'Cada freguesia parte de uma expectativa baseada na última eleição, ajustada pelas sondagens e pelas europeias ou presidenciais entretanto realizadas.'],
       ['Fecha uma freguesia', 'Comparamos o resultado com o previsto para aquela freguesia. A diferença é a surpresa.'],
       ['A surpresa espalha-se', 'Essa diferença ajusta a estimativa das freguesias por apurar, com maior peso nas vizinhas, nas do mesmo concelho e nas que têm perfil parecido em idade, escolaridade, dimensão e voto anterior. A força desse efeito foi medida em eleições passadas.'],
-      ['Somam-se os votos', 'Juntamos os votos já apurados às estimativas do que falta, em 4 000 cenários possíveis, e distribuímos os deputados de cada distrito pelo método de Hondt.'],
+      ['Somam-se os votos', 'Juntamos os votos já apurados às estimativas do que falta, em 4 000 resultados possíveis, e distribuímos os deputados de cada distrito pelo método de Hondt.'],
     ]
     : [
       ['Before the night', 'Each parish starts with a baseline from the last election, adjusted for opinion polls and any European or presidential election held since.'],
       ['A parish reports', 'We compare the result with what was expected. The difference is the surprise.'],
       ['The surprise spreads', 'It updates the uncounted parishes, with more weight on neighbours, the same municipality and places with a similar profile in age, education, size and past vote. The strength of that link was measured in earlier elections.'],
-      ['The votes add up', 'We combine the votes already counted with estimates for the rest across 4,000 possible scenarios, then allocate each district’s seats using the D’Hondt method.'],
+      ['The votes add up', 'We combine the votes already counted with estimates for the rest across 4,000 possible results, then allocate each district’s seats using the D’Hondt method.'],
     ];
 
   return (
