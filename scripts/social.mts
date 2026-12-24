@@ -25,12 +25,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { teamDisplayName } from '@/lib/config/football';
+import { partyName } from '@/lib/nowcast-copy';
 import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
 import { loadLigaData, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
 import { nowcastOverview } from '@/lib/nowcast-overview';
 import { pollOutlet } from '@/lib/nowcast-polls';
 import { afterRoundPost, duelPosts } from '@/lib/social/liga';
 import { nowcastPost } from '@/lib/social/nowcast';
+import { gateOnOpening, OPENING } from '@/lib/social/opening';
 import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
 import { readNetworkRecord, postingLine } from '@/lib/social/record';
 import { checkRewrite, recentText, RECENT_POSTS, withWords } from '@/lib/social/rewrite';
@@ -41,8 +44,6 @@ import { renderNowcastCard, NOWCAST_CARD_HEIGHT } from './lib/nowcast-social-car
 import { CARD_WIDTH } from './lib/og-cards.mjs';
 import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
 import { rewriteModel, rewritePost } from './lib/social-rewrite.mts';
-import { teamDisplayName } from '@/lib/config/football';
-import { partyName } from '@/lib/nowcast-copy';
 
 /** The mode when the SOCIAL_MODE variable is not set. */
 // The owner's choice (23 December 2026, "Post unless I stop it"): posts go out at their time unless
@@ -262,8 +263,10 @@ function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: 
     '**Full text** (LinkedIn or anywhere by hand)', '```text', fullText(post), '```',
     ...(rewrite?.paragraphs
       ? [`Text ${rewrite.note}, checked against the template's figures and names. The template, which goes out instead if a check fails at posting time:`, '```text', fitTo('x', template), '```']
-      : rewrite ? [`Template text: ${rewrite.note}.`] : ['Template text. A reworded version may replace it within the hour (Gemini Neon, run on the owner\'s Mac); the template goes out if it does not.']),
-    `${card} Alt text: ${post.alt}`,
+      : rewrite ? [`Template text: ${rewrite.note}.`]
+        : post.kind === 'opening' ? ['The text you approved, word for word: it is never reworded.']
+          : ['Template text. A reworded version may replace it within the hour (Gemini Neon, run on the owner\'s Mac); the template goes out if it does not.']),
+    post.alt ? `${card} Alt text: ${post.alt}` : card,
     '',
     marker(template, hash, postAt, rewrite?.paragraphs ?? null),
   ].join('\n');
@@ -386,6 +389,8 @@ function keepRunLines(body: string, written: string): string {
 async function reword(list: Candidate[], ledger: LedgerEntry[]) {
   for (const { post, hash } of list) {
     const entry = ledger.find(e => e.open && e.scheduled && e.id === post.id);
+    // The opening post's words are the owner's own, never reworded.
+    if (post.kind === 'opening') continue;
     if (!entry || entry.hash !== hash || entry.words || entry.postAt === undefined) continue;
     if (entry.postAt - now < 15 * 60_000) { console.log(`#${entry.number}: due within 15 minutes; left as the template.`); continue; }
     const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
@@ -457,8 +462,11 @@ async function main() {
   }
   // Polls a post named, or a person stopped: never posted again.
   const handled = new Set(ledger.filter(e => e.kind === 'nowcast' && (e.outcome === 'posted' || e.outcome === 'stopped')).flatMap(e => e.keys));
-  const { posts, evaluated, notes } = await candidates(handled);
-  for (const note of notes) console.log(note);
+  const found = await candidates(handled);
+  for (const note of found.notes) console.log(note);
+  // Nothing goes out before the opening post (src/lib/social/opening.ts).
+  const { posts, evaluated, note: gate } = gateOnOpening(found, ledger, OPENING, now);
+  if (gate) console.log(gate);
 
   // A post that cannot fit a network is left out (and logged), never allowed to stop the others.
   const list: Candidate[] = posts.flatMap(post => {
@@ -473,7 +481,7 @@ async function main() {
   for (const { post } of list) {
     console.log(`\n=== ${post.id} (${post.kind}), from ${lisbon(Date.parse(post.notBefore))} to ${lisbon(Date.parse(post.expiresAt))}\n${post.why}`);
     console.log(`--- Bluesky\n${fitTo('bluesky', post)}\n--- X\n${fitTo('x', post)}\n--- alt\n${post.alt}`);
-    if (has('--rewrite')) {
+    if (has('--rewrite') && post.kind !== 'opening') {
       const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
       console.log(`--- rewrite (${rewriteModel()}): ${rewrite.note}${rewrite.paragraphs ? `\n${fitTo('x', withWords(post, rewrite.paragraphs))}` : ''}`);
     }

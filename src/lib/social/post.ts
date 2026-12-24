@@ -11,7 +11,7 @@
  */
 import { createHash } from 'node:crypto';
 
-export type SocialKind = 'liga-round' | 'liga-duel' | 'nowcast';
+export type SocialKind = 'liga-round' | 'liga-duel' | 'nowcast' | 'opening';
 
 /**
  * One paragraph. `drop` orders what goes when a network's limit is short:
