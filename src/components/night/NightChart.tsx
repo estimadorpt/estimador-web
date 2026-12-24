@@ -1,10 +1,9 @@
 import { ChartTable } from '@/components/viz/ChartTable';
 import { partyColors } from '@/lib/config/colors';
-import { countedText, NIGHT_LEADERS, onNight, type NightReplay } from '@/lib/election-night';
+import { countedText, NIGHT_LEADERS, nightClock, nightName, onNight, type NightReplay, type NightView } from '@/lib/election-night';
 import { formatElectionNumber } from '@/lib/election-display';
 import { spreadLabels } from '@/lib/home-liga';
-import { partyName, type NowcastLocale } from '@/lib/nowcast-copy';
-import type { NightView } from './NightTable';
+import type { NowcastLocale } from '@/lib/nowcast-copy';
 
 /** The plot's height in pixels, and the closest two names at the lines' ends may sit. */
 const PLOT = 330;
@@ -13,14 +12,15 @@ const colour = (party: string) => partyColors[party as keyof typeof partyColors]
 
 /**
  * The three leading parties through the night: the plain count as squares, the projection as a line with
- * its 90% margin as a tint of the same colour, and the final result as a dash. The time axis is the share
- * of the votes counted, with more room for the start, and the ink line is the moment the slider is on.
+ * its 90% margin as a tint of the same colour, and the final result as a dash. The axis is the share of the
+ * votes counted, and the ink line is the moment the slider is on.
  */
 export function NightChart({ replay, now, view, ticks, locale }: { replay: NightReplay; now: number; view: NightView; ticks: readonly number[]; locale: NowcastLocale }) {
   const pt = locale === 'pt';
   const votes = view === 'votes';
   const { moments, result } = replay;
   const f = (v: number) => formatElectionNumber(v, locale, votes ? 1 : 0);
+  const name = (party: string) => nightName(replay, party);
   const read = (k: number, party: string) => {
     const r = moments[k].parties[party];
     return votes ? { mid: r.share * 100, low: r.low * 100, high: r.high * 100, count: r.count == null ? null : r.count * 100 } : { mid: r.seats, low: r.seatsLow, high: r.seatsHigh, count: null };
@@ -64,7 +64,7 @@ export function NightChart({ replay, now, view, ticks, locale }: { replay: Night
             <path d={`M${x(moments[now].at).toFixed(2)} 0V100`} stroke="var(--color-ink)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
           </svg>
           {NIGHT_LEADERS.map((party, k) => (
-            <span key={party} className="absolute left-full ml-2 -translate-y-1/2 whitespace-nowrap text-sm font-bold text-ink" style={{ top: `${labels[k].toFixed(2)}%` }}>{partyName(party)} {f(final(party))}</span>
+            <span key={party} className="absolute left-full ml-2 -translate-y-1/2 whitespace-nowrap text-sm font-bold text-ink" style={{ top: `${labels[k].toFixed(2)}%` }}>{name(party)} {f(final(party))}</span>
           ))}
         </div>
       </div>
@@ -76,8 +76,8 @@ export function NightChart({ replay, now, view, ticks, locale }: { replay: Night
       </figcaption>
       <ChartTable
         caption={votes ? (pt ? 'Contagem e projeção ao longo da noite, em % dos votos' : 'Count and projection through the night, % of votes') : pt ? 'Deputados projetados ao longo da noite' : 'Projected seats through the night'}
-        columns={[pt ? 'Votos contados' : 'Votes counted', ...NIGHT_LEADERS.flatMap(p => [...(votes ? [pt ? `${partyName(p)}, contagem` : `${partyName(p)}, count`] : []), pt ? `${partyName(p)}, projeção` : `${partyName(p)}, projection`, pt ? `${partyName(p)}, margem` : `${partyName(p)}, margin`])]}
-        rows={moments.map((m, k) => [countedText(m.at, locale), ...NIGHT_LEADERS.flatMap(p => { const r = read(k, p); return [...(votes ? [r.count == null ? '—' : f(r.count)] : []), f(r.mid), `${f(r.low)}–${f(r.high)}`]; })])}
+        columns={[pt ? 'Votos contados' : 'Votes counted', ...NIGHT_LEADERS.flatMap(p => [...(votes ? [pt ? `${name(p)}, contagem` : `${name(p)}, count`] : []), pt ? `${name(p)}, projeção` : `${name(p)}, projection`, pt ? `${name(p)}, margem` : `${name(p)}, margin`])]}
+        rows={moments.map((m, k) => [[nightClock(m, locale), countedText(m.at, locale)].filter(Boolean).join(', '), ...NIGHT_LEADERS.flatMap(p => { const r = read(k, p); return [...(votes ? [r.count == null ? '—' : f(r.count)] : []), f(r.mid), `${f(r.low)}–${f(r.high)}`]; })])}
       />
     </figure>
   );

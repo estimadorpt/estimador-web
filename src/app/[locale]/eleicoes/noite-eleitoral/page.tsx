@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { loadElectionNight } from '@/lib/utils/data-loader';
-import { countedText, nightFinding, nightProblems, nightTitle, type NightRecord } from '@/lib/election-night';
+import { countedText, nightClock, nightFinding, nightProblems, nightTitle, nightUrl, NIGHTS, type NightRecord } from '@/lib/election-night';
 import { formatElectionLongDate, formatElectionNumber } from '@/lib/election-display';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
@@ -12,15 +12,15 @@ import { TextLink } from '@/components/brand/TextLink';
 import { NightReplay } from '@/components/night/NightReplay';
 
 /**
- * A past election night replayed: what the count said, what the projection would have said and what
+ * Past election nights replayed: what the count said, what the projection would have said and what
  * happened, moment by moment. The projection is estimador-elections `src/election_night`; its files are
  * `public/data/elections/election-night/`.
  */
 const PATH = '/eleicoes/noite-eleitoral';
-/** The moment the page opens on, and the one its title is about. */
-const OPENS_AT = 0.01;
+/** The first count of a night, at 20:00: the moment the page opens on, and the one its title is about. */
+const OPENS_AT = 0.08;
 /** The shares counted that the record is shown at. */
-const SHOWN = [0.01, 0.05, 0.1, 0.2, 0.5];
+const SHOWN = [0.05, 0.1, 0.2, 0.5];
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Projeção de noite eleitoral' : 'Election night projection',
     description: pt
-      ? 'A noite de 18 de maio de 2025 repetida: a contagem, a projeção do estimador.pt e o resultado, da primeira freguesia à última.'
-      : 'The night of 18 May 2025 replayed: the count, the estimador.pt projection and the result, from the first parish to the last.',
+      ? 'Quatro noites eleitorais repetidas: quem ganhava e por quanto na projeção do estimador.pt, da primeira contagem à última freguesia.'
+      : 'Four election nights replayed: who was winning and by how much in the estimador.pt projection, from the first count to the last parish.',
   });
 }
 
@@ -82,7 +82,8 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
   if (problems.length > 0 || !finding) throw new Error(`election night: ${problems.join('; ') || 'no finding'}`);
   const date = formatElectionLongDate(replay.election, locale);
   const n = (v: number, digits = 0) => formatElectionNumber(v, locale, digits);
-  const first = record.at.indexOf(OPENS_AT);
+  const first = record.at.indexOf(SHOWN[0]);
+  const { clock } = record;
   const nights = record.nights.map(String);
   const nightList = `${nights.slice(0, -1).join(', ')}${pt ? ' e ' : ' and '}${nights.at(-1)}`;
   const steps = pt
@@ -111,63 +112,74 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
           lede={pt
             ? 'As freguesias pequenas chegam primeiro e não votam como as grandes. A projeção compara cada freguesia contada com o que se esperava dela e corrige as que faltam.'
             : 'Small parishes report first and do not vote like large ones. The projection compares each parish counted with what was expected of it and corrects the ones still out.'}
-          meta={<span>{pt ? `Legislativas de ${date}, repetidas do primeiro voto ao último.` : `Parliamentary election of ${date}, replayed from the first vote to the last.`}</span>}
+          meta={<span>{pt ? `Legislativas de ${date}.` : `Parliamentary election of ${date}.`}</span>}
         />
         <div className="mx-auto max-w-7xl px-4 pb-12">
-          <NightReplay replay={replay} start={OPENS_AT} locale={loc}>
-            <section aria-labelledby="noite-provas" className="min-w-0 border-t border-ink pt-3">
-              <h2 id="noite-provas" className="text-xl text-ink">
-                {pt
-                  ? `Com ${countedText(OPENS_AT, locale)} dos votos, a projeção erra ${n(record.methods.projection[first], 1)} pontos e a contagem ${n(record.methods.count[first], 1)}`
-                  : `With ${countedText(OPENS_AT, locale)} of the votes, the projection is ${n(record.methods.projection[first], 1)} points off and the count ${n(record.methods.count[first], 1)}`}
-              </h2>
-              <p className="mt-1 text-sm text-graphite">{pt ? `Maior erro entre os partidos grandes, em pontos, em média nas noites de ${nightList}.` : `Largest error among the big parties, in points, averaged over the nights of ${nightList}.`}</p>
-              <RecordTable record={record} pt={pt} locale={locale} />
-              <p className="mt-3 text-base text-ink">
-                {pt
-                  ? `Em ${record.worstCall.night}, com a AD e o PS quase empatados, a projeção chegou a dar ${n(record.worstCall.chance * 100)}% de hipóteses ao partido que acabou em 2.º. Nas outras quatro noites acertou no vencedor desde as primeiras freguesias.`
-                  : `In ${record.worstCall.night}, with AD and PS nearly tied, the projection at one point gave a ${n(record.worstCall.chance * 100)}% chance to the party that finished second. On the other four nights it had the winner right from the first parishes.`}
-              </p>
-            </section>
-          </NightReplay>
-
-          <div className="mt-12 grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
-            <section aria-labelledby="noite-metodo" className="min-w-0 border-t border-ink pt-3">
-              <h2 id="noite-metodo" className="text-xl text-ink">{pt ? 'Como se faz a projeção' : 'How the projection is made'}</h2>
-              <ol className="mt-3 border-t border-ink">
-                {steps.map(([name, text], k) => (
-                  <li key={name} className="grid grid-cols-[1.75rem_minmax(0,1fr)] border-b border-grid py-3 text-base text-ink">
-                    <span className="font-bold tabular-nums">{k + 1}</span>
-                    <span><strong className="font-semibold">{name}.</strong> {text}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          <section aria-labelledby="noite-limites" className="min-w-0 border-t border-ink pt-3">
-            <h2 id="noite-limites" className="text-xl text-ink">{pt ? 'O que falta saber' : 'What is still unknown'}</h2>
-            <ul className="mt-2 space-y-2 text-base text-ink">
-              <li>{pt
-                ? 'Ninguém guardou a ordem em que as freguesias chegaram. A desta página é simulada, das pequenas para as grandes, e fica a menos de meio ponto das contagens noticiadas às 20h14 e às 21h00.'
-                : 'Nobody kept the order in which the parishes reported. The one here is simulated, small to large, and lands within half a point of the counts reported at 20:14 and 21:00.'}</li>
-              <li>{pt
-                ? 'A largura da margem foi acertada nestas mesmas cinco noites, por isso a próxima pode correr pior.'
-                : 'The width of the margin was set on these same five nights, so the next one may go worse.'}</li>
-              <li>{pt
-                ? 'A projeção não usa sondagens à boca das urnas. Os 4 deputados da emigração são contados dias depois e não entram.'
-                : 'The projection uses no exit polls. The 4 emigration seats are counted days later and are left out.'}</li>
-            </ul>
-            <p className="mt-6 text-xs leading-[19px] text-graphite">
-              {pt
-                ? 'Modelo estimador.pt, com os resultados oficiais por freguesia (SGMAI), os Censos 2021 (INE) e as sondagens publicadas até dois dias antes de cada eleição. Percentagens sobre todos os votos, com brancos e nulos, sem a emigração.'
-                : 'estimador.pt model, with the official results by parish (SGMAI), the 2021 Census (INE) and the polls published up to two days before each election. Shares of all votes cast, blank and spoilt included, without emigration.'}
-              <span className="mt-1 flex flex-wrap gap-x-5">
-                <a href="/data/elections/election-night/replay-2025.json" className="text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>
-                <a href="/data/elections/election-night/replay-2025-parishes.json" className="text-ink underline underline-offset-2">{pt ? 'Freguesias (JSON)' : 'Parishes (JSON)'}</a>
-              </span>
-            </p>
-            <p className="mt-4"><TextLink href="/eleicoes/proximas-legislativas" locale={locale}>{pt ? 'Estimativa para as próximas legislativas' : 'Estimate for the next parliamentary election'}</TextLink></p>
-          </section>
-          </div>
+          <NightReplay
+            years={NIGHTS}
+            first={replay}
+            start={OPENS_AT}
+            locale={loc}
+            record={(
+              <section aria-labelledby="noite-provas" className="min-w-0 border-t border-ink pt-3">
+                <h2 id="noite-provas" className="text-xl text-ink">
+                  {pt
+                    ? `Com ${countedText(SHOWN[0], locale)} dos votos, a projeção erra ${n(record.methods.projection[first], 1)} pontos e a contagem ${n(record.methods.count[first], 1)}`
+                    : `With ${countedText(SHOWN[0], locale)} of the votes, the projection is ${n(record.methods.projection[first], 1)} points off and the count ${n(record.methods.count[first], 1)}`}
+                </h2>
+                <p className="mt-1 text-sm text-graphite">{pt ? `Maior erro entre os partidos grandes, em pontos, em média nas noites de ${nightList}.` : `Largest error among the big parties, in points, averaged over the nights of ${nightList}.`}</p>
+                <RecordTable record={record} pt={pt} locale={locale} />
+                <p className="mt-3 text-base text-ink">
+                  {pt
+                    ? `Em 2019, a única noite de que se sabem as horas, a projeção das ${nightClock({ time: clock.time[0] }, loc)} falhava por ${n(clock.projection[0], 1)} pontos e a contagem por ${n(clock.count[0], 1)}. Havia ${countedText(clock.counted[0], locale)} dos votos contados.`
+                    : `In 2019, the only night whose timing is known, the projection at ${clock.time[0]} was ${n(clock.projection[0], 1)} points off and the count ${n(clock.count[0], 1)}, with ${countedText(clock.counted[0], locale)} of the votes counted.`}
+                </p>
+                <p className="mt-3 text-base text-ink">
+                  {pt
+                    ? `Em ${record.worstCall.night}, com a AD e o PS quase empatados, a projeção chegou a dar ${n(record.worstCall.chance * 100)}% de hipóteses ao partido que acabou em 2.º.`
+                    : `In ${record.worstCall.night}, with AD and PS nearly tied, the projection at one point gave a ${n(record.worstCall.chance * 100)}% chance to the party that finished second.`}
+                </p>
+              </section>
+            )}
+            method={(
+              <>
+                <section aria-labelledby="noite-metodo" className="min-w-0 border-t border-ink pt-3">
+                  <h2 id="noite-metodo" className="text-xl text-ink">{pt ? 'Como se faz a projeção' : 'How the projection is made'}</h2>
+                  <ol className="mt-3 border-t border-ink">
+                    {steps.map(([name, text], k) => (
+                      <li key={name} className="grid grid-cols-[1.75rem_minmax(0,1fr)] border-b border-grid py-3 text-base text-ink">
+                        <span className="font-bold tabular-nums">{k + 1}</span>
+                        <span><strong className="font-semibold">{name}.</strong> {text}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <section aria-labelledby="noite-limites" className="min-w-0 border-t border-ink pt-3">
+                  <h2 id="noite-limites" className="text-xl text-ink">{pt ? 'O que falta saber' : 'What is still unknown'}</h2>
+                  <ul className="mt-2 space-y-2 text-base text-ink">
+                    <li>{pt
+                      ? 'Em 2019 as freguesias chegam à hora a que chegaram, reconstruída a partir dos totais de cada distrito guardados de cinco em cinco minutos. Das outras noites ninguém guardou a ordem: é simulada, das pequenas para as grandes, e bate certo com as contagens noticiadas em 2024 e 2025 com meio ponto de diferença.'
+                      : 'In 2019 the parishes come in at the time they did, rebuilt from district totals saved every five minutes. Nobody kept the order on the other nights: it is simulated, small to large, and agrees with the counts reported in the news in 2024 and 2025 to within half a point.'}</li>
+                    <li>{pt
+                      ? 'A largura da margem foi acertada nestas mesmas cinco noites, por isso a próxima pode correr pior.'
+                      : 'The width of the margin was set on these same five nights, so the next one may go worse.'}</li>
+                    <li>{pt
+                      ? 'A projeção não usa sondagens à boca das urnas. Em 2019 e 2022, PSD e CDS concorreram separados e aparecem somados.'
+                      : 'The projection uses no exit polls. In 2019 and 2022 PSD and CDS stood apart and are shown added up.'}</li>
+                  </ul>
+                  <p className="mt-6 text-xs leading-[19px] text-graphite">
+                    {pt
+                      ? 'Modelo estimador.pt, com os resultados oficiais por freguesia (SGMAI), os Censos 2021 (INE) e as sondagens publicadas até dois dias antes de cada eleição. As horas de 2019 vêm do registo de Nuno Moniz (UCI Machine Learning Repository, CC BY 4.0). Percentagens sobre todos os votos, com brancos e nulos, sem a emigração.'
+                      : 'estimador.pt model, with the official results by parish (SGMAI), the 2021 Census (INE) and the polls published up to two days before each election. The times of 2019 come from Nuno Moniz’s record (UCI Machine Learning Repository, CC BY 4.0). Shares of all votes cast, blank and spoilt included, without emigration.'}
+                    <span className="mt-1 flex flex-wrap gap-x-5">
+                      {NIGHTS.map(year => <a key={year} href={nightUrl(year)} className="text-ink underline underline-offset-2">{year} (JSON)</a>)}
+                    </span>
+                  </p>
+                  <p className="mt-4"><TextLink href="/eleicoes/proximas-legislativas" locale={locale}>{pt ? 'Estimativa para as próximas legislativas' : 'Estimate for the next parliamentary election'}</TextLink></p>
+                </section>
+              </>
+            )}
+          />
         </div>
       </main>
       <SiteFooter locale={locale} />

@@ -7,8 +7,8 @@ import { ChartTable } from '@/components/viz/ChartTable';
 import { BRAND } from '@/lib/brand';
 import { partyColors } from '@/lib/config/colors';
 import { formatElectionNumber, formatElectionSigned } from '@/lib/election-display';
-import { NIGHT_PARISHES_URL, parishAt, parishReadout, surpriseSentence, surpriseTally, type NightParishes } from '@/lib/election-night';
-import { partyName, type NowcastLocale } from '@/lib/nowcast-copy';
+import { mostSurprising, nightName, nightParishesUrl, parishAt, parishReadout, surpriseSentence, surpriseTally, type NightParishes, type NightReplay } from '@/lib/election-night';
+import type { NowcastLocale } from '@/lib/nowcast-copy';
 
 /** A surprise of this many tenths of a point, or more, takes the full colour. */
 const FULL = 80;
@@ -21,25 +21,28 @@ const colour = (party: string) => partyColors[party as keyof typeof partyColors]
  * where it did worse in grey, and pale while it is still to be counted. The country is drawn by votes, so
  * the night can be seen filling in: the small places of the interior first, Lisbon and Porto last.
  */
-export function SurpriseMap({ counted, total, locale }: { counted: number; total: number; locale: NowcastLocale }) {
+export function SurpriseMap({ year, names, counted, total, locale }: { year: number; names?: NightReplay['names']; counted: number; total: number; locale: NowcastLocale }) {
   const pt = locale === 'pt';
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const near = useNear(section, '600px');
   const [data, setData] = useState<NightParishes | null>(null);
   const [failed, setFailed] = useState(false);
-  const [party, setParty] = useState('CH');
+  const [picked, setPicked] = useState<string | null>(null);
   const [chosen, setChosen] = useState(-1);
+
+  const party = useMemo(() => picked ?? (data ? mostSurprising(data) : ''), [picked, data]);
+  const name = (p: string) => nightName({ names }, p);
 
   useEffect(() => {
     if (!near || data || failed) return;
     let gone = false;
-    fetch(NIGHT_PARISHES_URL)
+    fetch(nightParishesUrl(year))
       .then(response => (response.ok ? (response.json() as Promise<NightParishes>) : Promise.reject(new Error(String(response.status)))))
       .then(parishes => { if (!gone) setData(parishes); })
       .catch(() => { if (!gone) setFailed(true); });
     return () => { gone = true; };
-  }, [near, data, failed]);
+  }, [near, data, failed, year]);
 
   const paint = useCallback(() => {
     const element = canvas.current;
@@ -93,7 +96,7 @@ export function SurpriseMap({ counted, total, locale }: { counted: number; total
   const n = (v: number) => formatElectionNumber(v, locale);
   const place = data && chosen >= 0 ? `${data.name[chosen]}, ${data.district[data.in[chosen]]}` : null;
   const reading = data && chosen >= 0
-    ? data.order[chosen] >= counted ? (pt ? 'Ainda por contar.' : 'Not counted yet.') : `${parishReadout(data, chosen, party, locale)}.`
+    ? data.order[chosen] >= counted ? (pt ? 'Ainda por contar.' : 'Not counted yet.') : `${parishReadout(data, chosen, party, locale, names)}.`
     : null;
 
   return (
@@ -104,10 +107,10 @@ export function SurpriseMap({ counted, total, locale }: { counted: number; total
         className="mt-3"
         label={pt ? 'Partido' : 'Party'}
         value={party}
-        onChange={setParty}
-        options={['AD', 'PS', 'CH', 'IL', 'L'].map(p => ({ value: p, label: partyName(p) }))}
+        onChange={setPicked}
+        options={(data?.parties ?? ['AD', 'PS', 'CH']).map(p => ({ value: p, label: name(p) }))}
       />
-      <p className="mt-3 min-h-[72px] text-base text-ink sm:min-h-12">{data ? surpriseSentence(data, party, counted, locale) : failed ? (pt ? 'O mapa não carregou. Tenta recarregar a página.' : 'The map did not load. Try reloading the page.') : ' '}</p>
+      <p className="mt-3 min-h-[72px] text-base text-ink sm:min-h-12">{data ? surpriseSentence(data, party, counted, locale, names) : failed ? (pt ? 'O mapa não carregou. Tenta recarregar a página.' : 'The map did not load. Try reloading the page.') : ' '}</p>
       <div className="grid gap-x-8 gap-y-3 sm:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="relative w-full max-w-[420px]" style={{ aspectRatio: '383.6 / 656.1' }}>
           <canvas
@@ -126,7 +129,7 @@ export function SurpriseMap({ counted, total, locale }: { counted: number; total
         </div>
         <div className="min-w-0 text-sm text-ink">
           <ul className="space-y-1.5 text-xs text-graphite">
-            <li className="flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ background: colour(party) }} />{pt ? 'acima do esperado' : 'above expected'}</li>
+            <li className="flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ background: party ? colour(party) : undefined }} />{pt ? 'acima do esperado' : 'above expected'}</li>
             <li className="flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 bg-graphite" />{pt ? 'abaixo do esperado' : 'below expected'}</li>
             <li className="flex items-center gap-1.5"><i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 bg-grid" />{pt ? 'por contar' : 'still to count'}</li>
             <li>{pt ? 'Mais cor, maior surpresa.' : 'The stronger the colour, the larger the surprise.'}</li>
@@ -139,7 +142,7 @@ export function SurpriseMap({ counted, total, locale }: { counted: number; total
       {data && (
         <ChartTable
           caption={pt ? 'Diferença entre o voto e o esperado nas freguesias contadas, em pontos, por distrito' : 'Vote minus expected in the parishes counted, in points, by district'}
-          columns={[pt ? 'Distrito' : 'District', ...data.parties.map(partyName)]}
+          columns={[pt ? 'Distrito' : 'District', ...data.parties.map(name)]}
           rows={districts.map(d => [d.name, ...d.tallies.map(t => (t.of ? formatElectionSigned(t.points, locale, 1) : '—'))])}
         />
       )}

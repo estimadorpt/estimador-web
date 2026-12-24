@@ -226,25 +226,27 @@ feed('elections/parliamentary-2025/simulator-groups.json', value => {
   return bad ? `${bad.name}: expected ${rows} rows of ${value.options.length} counts` : null;
 });
 
-// ---- elections: the replayed election night ---------------------------------
+// ---- elections: the replayed election nights --------------------------------
 //
 // Written by estimador-elections src/election_night/export_web.py. The rules of
 // nightProblems in src/lib/election-night.ts, and columns of one length.
 
 const NIGHT = 'elections/election-night';
-feed(`${NIGHT}/replay-2025.json`, value => {
-  if (!isObject(value) || !nonEmptyArray(value.moments) || !isObject(value.result)) return 'no moments or no result';
-  const held = rows => Object.values(rows).reduce((sum, r) => sum + r.seats, 0);
-  if (held(value.result) !== value.seats) return `the result holds ${held(value.result)} seats, not ${value.seats}`;
-  const wrong = value.moments.find((m, i) => held(m.parties) !== value.seats || (i > 0 && !(m.at > value.moments[i - 1].at)) || (m.at > 0 && !Object.values(m.parties).every(r => Number.isFinite(r.count))));
-  if (wrong) return `moment ${wrong.at}: seats, order or count`;
-  return value.moments.at(-1).at === 1 ? null : 'the night does not end with every vote counted';
-});
-feed(`${NIGHT}/replay-2025-parishes.json`, value => {
-  if (!isObject(value) || !nonEmptyArray(value.code) || !nonEmptyArray(value.parties)) return 'no parishes';
-  const columns = [value.name, value.in, value.x, value.y, value.order, value.votes, ...value.parties.flatMap(p => [value.share?.[p], value.surprise?.[p]])];
-  return columns.every(c => Array.isArray(c) && c.length === value.code.length) ? null : 'columns of different lengths';
-});
+for (const year of [2025, 2024, 2022, 2019]) {
+  feed(`${NIGHT}/replay-${year}.json`, value => {
+    if (!isObject(value) || !nonEmptyArray(value.moments) || !isObject(value.result)) return 'no moments or no result';
+    const held = rows => Object.values(rows).reduce((sum, r) => sum + r.seats, 0);
+    if (held(value.result) !== value.seats) return `the result holds ${held(value.result)} seats, not ${value.seats}`;
+    const wrong = value.moments.find((m, i) => held(m.parties) !== value.seats || (i > 0 && !(m.at > value.moments[i - 1].at)) || (m.at > 0 && !Object.values(m.parties).every(r => Number.isFinite(r.count))) || !isObject(m.lead));
+    if (wrong) return `moment ${wrong.at}: seats, order, count or lead`;
+    return value.moments.at(-1).at === 1 ? null : 'the night does not end with every vote counted';
+  });
+  feed(`${NIGHT}/replay-${year}-parishes.json`, value => {
+    if (!isObject(value) || !nonEmptyArray(value.code) || !nonEmptyArray(value.parties)) return 'no parishes';
+    const columns = [value.name, value.in, value.x, value.y, value.order, value.votes, ...value.parties.flatMap(p => [value.share?.[p], value.surprise?.[p]])];
+    return columns.every(c => Array.isArray(c) && c.length === value.code.length) ? null : 'columns of different lengths';
+  });
+}
 feed(`${NIGHT}/record.json`, value => {
   if (!isObject(value) || !nonEmptyArray(value.at) || !isObject(value.methods)) return 'no methods';
   return [value.hold, value.seats, ...Object.values(value.methods)].every(c => Array.isArray(c) && c.length === value.at.length) ? null : 'columns of different lengths';

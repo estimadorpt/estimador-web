@@ -1,31 +1,43 @@
 /**
  * The election night page's files and what is read from them (`public/data/elections/election-night/`,
- * written by estimador-elections `src/election_night/export_web.py`): one past night replayed moment
- * by moment, every parish with its surprise, and the errors of five replayed nights.
+ * written by estimador-elections `src/election_night/export_web.py`): past nights replayed moment by
+ * moment, every parish with its surprise, and the errors of the replayed nights.
  */
 import type { NowcastLocale } from '@/lib/nowcast-copy';
 import { aArt, art, Art, deArt, partyName } from '@/lib/nowcast-copy';
 import { formatElectionNumber } from '@/lib/election-display';
 
 export const NIGHT_DIR = 'elections/election-night';
-export const NIGHT_PARISHES_URL = `/data/${NIGHT_DIR}/replay-2025-parishes.json`;
+/** The nights on the page, the latest first; the page opens on it. */
+export const NIGHTS = [2025, 2024, 2022, 2019] as const;
+export type NightYear = (typeof NIGHTS)[number];
+export const nightUrl = (year: number) => `/data/${NIGHT_DIR}/replay-${year}.json`;
+export const nightParishesUrl = (year: number) => `/data/${NIGHT_DIR}/replay-${year}-parishes.json`;
 
 /** Shares are of all votes cast, blank and spoilt included, as the official count prints them. */
 export interface NightParty {
   share: number; low: number; high: number;
   seats: number; seatsLow: number; seatsHigh: number;
-  /** Chance of winning most seats. */
+  /** Chance of winning most seats, second most, and 116 or more. */
   first: number;
+  second: number;
+  majority: number;
   /** The plain count so far, and what those same parishes were expected to give; absent before the first parish. */
   count?: number;
   expected?: number;
 }
 export interface NightSize { from: number; to: number | null; parishes: number; counted: number }
+/** How far ahead the second party of a pair is: low, mean and high of the 90% range, and its chance of being ahead. */
+export type NightLead = [low: number, mid: number, high: number, chance: number];
 export interface NightMoment {
   /** Share of the votes counted, 0 to 1. */
   at: number;
+  /** The time on the night, where it is known: "20:10". */
+  time?: string;
   parishes: number;
   parties: Record<string, NightParty>;
+  /** By pair, "PS-AD": the second party's lead over the first, in points of the vote and in seats. */
+  lead: Record<string, { votes: NightLead; seats: NightLead }>;
   sizes: NightSize[];
 }
 export interface NightReplay {
@@ -34,6 +46,10 @@ export interface NightReplay {
   parishes: number;
   /** Seats decided by these parishes; emigration's four are counted days later. */
   seats: number;
+  /** `clock`: the parishes come in at the time they did; `simulated`: nobody kept their order. */
+  order: 'clock' | 'simulated';
+  /** What a party stood as that year, where it differs: PSD and CDS had lists of their own until 2022. */
+  names?: Record<string, string>;
   result: Record<string, { share: number; seats: number }>;
   moments: NightMoment[];
 }
@@ -49,12 +65,15 @@ export interface NightRecord {
   seats: number[];
   /** The most any replay gave a party that did not win. */
   worstCall: { night: number; counted: number; chance: number };
+  /** The one night whose timing is known, 2019, at some of its times: largest error on the two big parties. */
+  clock: { time: string[]; counted: number[]; count: number[]; regression: number[]; projection: number[] };
 }
 /** Every parish, in columns; shares and surprises in tenths of a point. */
 export interface NightParishes {
   frame: [number, number];
   /** A parish is a square of side `unit` times the square root of its votes. */
   unit: number;
+  /** The five largest parties of that night. */
   parties: string[];
   code: string[];
   name: string[];
@@ -74,15 +93,78 @@ export const NIGHT_LEADERS = ['AD', 'PS', 'CH'] as const;
 /** The table's rows, largest first; "others" closes it. */
 export const NIGHT_ROWS = ['AD', 'PS', 'CH', 'IL', 'L', 'CDU', 'BE', 'PAN', 'OTH'] as const;
 
-/** A moment's place on the night's axis: early moments get room, since that is when the count misleads. */
+/** A moment's place on the night's axis, which is the share of the votes counted. */
 export function onNight(at: number): number {
-  return Math.cbrt(Math.min(1, Math.max(0, at)));
+  return Math.min(1, Math.max(0, at));
+}
+
+/** A party's name on a night: "PSD+CDS" for AD in the years they stood apart. */
+export const nightName = (replay: Pick<NightReplay, 'names'>, party: string) => replay.names?.[party] ?? partyName(party);
+
+// --- the needle ---
+
+/** The parties that can come first, as they sit in parliament: the needle leans to the side of the one ahead. */
+const LEFT_TO_RIGHT = ['PS', 'AD', 'CH'];
+export type NightPair = readonly [left: string, right: string];
+/** A new party takes a side of the dial only when it is this much likelier to win, or this many seats ahead. */
+const TAKES_OVER = { chance: 0.05, seats: 4 } as const;
+
+/**
+ * The two parties the needle stands between at each moment: the two likeliest to win most seats. The
+ * pair is read forwards, as it would be on the night, and holds until another party is clearly ahead of
+ * one of the two, so the dial's sides do not flicker.
+ */
+export function needlePairs(moments: readonly NightMoment[]): NightPair[] {
+  let pair: string[] = [];
+  return moments.map(m => {
+    const row = (p: string) => m.parties[p];
+    const better = (a: string, b: string) => row(b).first - row(a).first || row(b).seats - row(a).seats;
+    const ranked = [...LEFT_TO_RIGHT].sort(better);
+    if (pair.length === 0) pair = ranked.slice(0, 2);
+    const out = ranked.find(p => !pair.includes(p))!;
+    const weaker = [...pair].sort(better)[1];
+    const gain = row(out).first - row(weaker).first;
+    if (gain > TAKES_OVER.chance || (gain >= 0 && row(out).seats - row(weaker).seats >= TAKES_OVER.seats)) pair = pair.map(p => (p === weaker ? out : p));
+    const [left, right] = [...pair].sort((a, b) => LEFT_TO_RIGHT.indexOf(a) - LEFT_TO_RIGHT.indexOf(b));
+    return [left, right] as const;
+  });
+}
+
+export type NightView = 'votes' | 'seats';
+/** The needle at one moment: positive leans right. `count` is the plain count's own lead, in votes only. */
+export interface NeedleReading { low: number; mid: number; high: number; /** The right-hand party's chance of being ahead. */ chance: number; count: number | null }
+
+export function needleReading(moment: NightMoment, [left, right]: NightPair, view: NightView): NeedleReading {
+  const [low, mid, high, chance] = moment.lead[`${left}-${right}`][view];
+  const [a, b] = [moment.parties[left].count, moment.parties[right].count];
+  return { low, mid, high, chance, count: view === 'votes' && a != null && b != null ? (b - a) * 100 : null };
+}
+
+/** Who leads and by how much: "AD +8,7", "PS +24", or a tie. */
+export function leadText(value: number, [left, right]: readonly [string, string], view: NightView, locale: NowcastLocale): string {
+  const digits = view === 'votes' ? 1 : 0;
+  const size = formatElectionNumber(Math.abs(value), locale, digits);
+  if (Number(Math.abs(value).toFixed(digits)) === 0) return locale === 'pt' ? 'Empate' : 'Tie';
+  return `${value > 0 ? right : left} +${size}`;
+}
+
+/** The 90% range of the lead: "entre 6,4 e 11,0", with both ends named when it crosses a tie. */
+export function leadRange(r: NeedleReading, names: readonly [string, string], view: NightView, locale: NowcastLocale): string {
+  const [from, to] = r.low < 0 && r.high > 0
+    ? [r.low, r.high].map(v => leadText(v, names, view, locale))
+    : [r.low, r.high].sort((a, b) => Math.abs(a) - Math.abs(b)).map(v => formatElectionNumber(Math.abs(v), locale, view === 'votes' ? 1 : 0));
+  return locale === 'pt' ? `entre ${from} e ${to}` : `between ${from} and ${to}`;
 }
 
 /** "menos de 1%", "1%", "2,5%", "10%": the share of the votes counted. */
 export function countedText(at: number, locale: string): string {
   const pct = at * 100;
   return `${formatElectionNumber(pct, locale, pct > 0 && pct < 1 ? 1 : 0)}%`;
+}
+
+/** The time of a moment on the night, where it is known: "21h30", "21:30". */
+export function nightClock(moment: Pick<NightMoment, 'time'>, locale: NowcastLocale): string | null {
+  return moment.time ? (locale === 'pt' ? moment.time.replace(':', 'h') : moment.time) : null;
 }
 
 export interface NightFinding { party: string; at: number; count: number; projection: number; result: number }
@@ -109,22 +191,25 @@ export function nightTitle(f: NightFinding, locale: NowcastLocale): string {
     : `With ${counted} of the votes counted, the count had ${partyName(f.party)} on ${count}. The projection said ${projection} and the result was ${result}`;
 }
 
-/** Who the projection has first, in words: "A AD fica em 1.º em 90 de cada 100 resultados possíveis". */
-export function firstSentence(moment: NightMoment, locale: NowcastLocale): string {
+/** Who the projection has first, in words: "A AD elege mais deputados em 90 de cada 100 resultados possíveis". */
+export function firstSentence(moment: NightMoment, locale: NowcastLocale, names?: NightReplay['names']): string {
   const ranked = Object.entries(moment.parties).map(([party, row]) => ({ party, p: row.first })).sort((a, b) => b.p - a.p);
   const [lead, next] = ranked;
   if (!lead) return '';
   const pt = locale === 'pt';
+  // "PSD+CDS" takes no article; the parties' own names do in Portuguese.
+  const Who = (party: string) => names?.[party] ?? (pt ? Art(party) : partyName(party));
+  const who = (party: string) => names?.[party] ?? (pt ? art(party) : partyName(party));
   if (moment.at === 1) {
     const won = moment.parties[lead.party].seats;
-    return pt ? `Com tudo contado, ${art(lead.party)} foi quem elegeu mais deputados: ${won}.` : `With everything counted, ${partyName(lead.party)} won the most seats: ${won}.`;
+    return pt ? `Com tudo contado, ${who(lead.party)} foi quem elegeu mais deputados: ${won}.` : `With everything counted, ${who(lead.party)} won the most seats: ${won}.`;
   }
   const out = (p: number) => Math.min(99, Math.max(1, Math.round(p * 100)));
-  if (lead.p > 0.99) return pt ? `${Art(lead.party)} elege mais deputados em mais de 99 de cada 100 resultados possíveis.` : `${partyName(lead.party)} wins the most seats in more than 99 of every 100 possible results.`;
-  const second = next && next.p >= 0.01 ? (pt ? `, ${art(next.party)} em ${out(next.p)}` : `, ${partyName(next.party)} in ${out(next.p)}`) : '';
+  if (lead.p > 0.99) return pt ? `${Who(lead.party)} elege mais deputados em mais de 99 de cada 100 resultados possíveis.` : `${Who(lead.party)} wins the most seats in more than 99 of every 100 possible results.`;
+  const second = next && next.p >= 0.01 ? (pt ? `, ${who(next.party)} em ${out(next.p)}` : `, ${who(next.party)} in ${out(next.p)}`) : '';
   return pt
-    ? `${Art(lead.party)} elege mais deputados em ${out(lead.p)} de cada 100 resultados possíveis${second}.`
-    : `${partyName(lead.party)} wins the most seats in ${out(lead.p)} of every 100 possible results${second}.`;
+    ? `${Who(lead.party)} elege mais deputados em ${out(lead.p)} de cada 100 resultados possíveis${second}.`
+    : `${Who(lead.party)} wins the most seats in ${out(lead.p)} of every 100 possible results${second}.`;
 }
 
 /** Of the parishes counted, those where a party did better than expected, and by how much overall. */
@@ -141,8 +226,14 @@ export function surpriseTally(parishes: NightParishes, party: string, counted: n
   return { above, of, points: votes > 0 ? sum / votes / 10 : 0 };
 }
 
+/** The party whose vote strayed most from what was expected of it over the whole night: the one the map opens on. */
+export function mostSurprising(parishes: NightParishes): string {
+  const size = (party: string) => Math.abs(surpriseTally(parishes, party, Infinity).points);
+  return parishes.parties.reduce((best, party) => (size(party) > size(best) ? party : best));
+}
+
 /** What the map says of a party at a moment. */
-export function surpriseSentence(parishes: NightParishes, party: string, counted: number, locale: NowcastLocale): string {
+export function surpriseSentence(parishes: NightParishes, party: string, counted: number, locale: NowcastLocale, names?: NightReplay['names']): string {
   const { above, of, points } = surpriseTally(parishes, party, counted);
   const pt = locale === 'pt';
   if (of === 0) return pt ? 'Ainda não chegou nenhuma freguesia.' : 'No parish has reported yet.';
@@ -150,18 +241,18 @@ export function surpriseSentence(parishes: NightParishes, party: string, counted
   const size = formatElectionNumber(Math.abs(points), locale, 1);
   const way = pt ? (points >= 0 ? 'acima' : 'abaixo') : points >= 0 ? 'above' : 'below';
   return pt
-    ? `${Art(party)} ficou acima do esperado em ${n(above)} das ${n(of)} freguesias contadas. Somadas, dão-lhe ${size} pontos ${way} do que se esperava delas.`
-    : `${partyName(party)} did better than expected in ${n(above)} of the ${n(of)} parishes counted. Together they put it ${size} points ${way} what was expected of them.`;
+    ? `${names?.[party] ?? Art(party)} ficou acima do esperado em ${n(above)} das ${n(of)} freguesias contadas. Somadas, dão-lhe ${size} pontos ${way} do que se esperava delas.`
+    : `${names?.[party] ?? partyName(party)} did better than expected in ${n(above)} of the ${n(of)} parishes counted. Together they put it ${size} points ${way} what was expected of them.`;
 }
 
 /** One parish: what it gave a party and what was expected of it. */
-export function parishReadout(parishes: NightParishes, i: number, party: string, locale: NowcastLocale): string {
+export function parishReadout(parishes: NightParishes, i: number, party: string, locale: NowcastLocale, names?: NightReplay['names']): string {
   const share = parishes.share[party][i] / 10;
   const expected = share - parishes.surprise[party][i] / 10;
   const f = (v: number) => `${formatElectionNumber(Math.max(0, v), locale, 1)}%`;
   return locale === 'pt'
-    ? `${f(share)} ${deArt(party)}, esperavam-se ${f(expected)}`
-    : `${partyName(party)} ${f(share)}, expected ${f(expected)}`;
+    ? `${f(share)} ${names?.[party] ? `de ${names[party]}` : deArt(party)}, esperavam-se ${f(expected)}`
+    : `${names?.[party] ?? partyName(party)} ${f(share)}, expected ${f(expected)}`;
 }
 
 /** The square under a point of the drawing, or the nearest within `reach` units; -1 when none is. */

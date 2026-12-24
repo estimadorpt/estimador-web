@@ -1,11 +1,9 @@
 import { Fragment } from 'react';
 import { IntervalBand, Ruler } from '@/components/instrument';
 import { Swatch } from '@/components/nowcast/parts';
-import { NIGHT_ROWS, type NightMoment, type NightReplay } from '@/lib/election-night';
+import { NIGHT_ROWS, nightName, type NightMoment, type NightReplay, type NightView } from '@/lib/election-night';
 import { formatElectionNumber } from '@/lib/election-display';
-import { partyName, type NowcastLocale } from '@/lib/nowcast-copy';
-
-export type NightView = 'votes' | 'seats';
+import type { NowcastLocale } from '@/lib/nowcast-copy';
 
 const SCALE = {
   votes: { min: 0, max: 46, minor: 2, major: 10, labels: [0, 10, 20, 30, 40] },
@@ -15,12 +13,13 @@ const SCALE = {
 const DRAWN = { votes: 5, seats: 9 } as const;
 
 /** Every party at one moment: the count so far, the projection with its margin, and the final result. */
-export function NightTable({ moment, result, view, locale }: { moment: NightMoment; result: NightReplay['result']; view: NightView; locale: NowcastLocale }) {
+export function NightTable({ moment, replay, view, locale }: { moment: NightMoment; replay: Pick<NightReplay, 'result' | 'names'>; view: NightView; locale: NowcastLocale }) {
   const pt = locale === 'pt';
+  const { result } = replay;
   const { minor, major, labels, ...scale } = SCALE[view];
   const votes = view === 'votes';
   const f = (v: number) => formatElectionNumber(v, locale, votes ? 1 : 0);
-  const name = (party: string) => (party === 'OTH' ? (pt ? 'Outros' : 'Others') : partyName(party));
+  const name = (party: string) => (party === 'OTH' ? (pt ? 'Outros' : 'Others') : nightName(replay, party));
   const head = 'pb-1 text-right font-normal';
   const ruler = <Ruler {...scale} minor={minor} major={major} labels={[...labels]} unit={votes ? '%' : ''} />;
   return (

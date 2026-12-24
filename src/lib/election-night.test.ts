@@ -2,15 +2,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  countedText, firstSentence, nightFinding, nightProblems, nightTitle, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
-  type NightMoment, type NightParishes, type NightReplay,
+  countedText, firstSentence, leadRange, leadText, mostSurprising, needlePairs, needleReading, NIGHTS, nightClock, nightFinding, nightProblems, nightTitle, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
+  type NightLead, type NightMoment, type NightParishes, type NightReplay,
 } from './election-night';
 
 const read = <T,>(name: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/elections/election-night', name), 'utf8')) as T;
-const party = (share: number, first = 0, count?: number) => ({ share, low: share - 0.01, high: share + 0.01, seats: Math.round(share * 100), seatsLow: 0, seatsHigh: 100, first, ...(count == null ? {} : { count, expected: count }) });
-const moment = (at: number, parties: NightMoment['parties']): NightMoment => ({ at, parishes: at * 100, parties, sizes: [] });
+const party = (share: number, first = 0, count?: number) => ({ share, low: share - 0.01, high: share + 0.01, seats: Math.round(share * 100), seatsLow: 0, seatsHigh: 100, first, second: 0, majority: 0, ...(count == null ? {} : { count, expected: count }) });
+/** A pair's lead as the files hold it, here straight from the two shares. */
+const lead = (parties: NightMoment['parties'], left: string, right: string) => {
+  const by = (parties[right].share - parties[left].share) * 100;
+  const row: NightLead = [by - 2, by, by + 2, by > 0 ? 0.9 : 0.1];
+  return { votes: row, seats: row };
+};
+const moment = (at: number, parties: NightMoment['parties']): NightMoment => ({
+  at, parishes: at * 100, parties, sizes: [],
+  lead: { 'PS-AD': lead(parties, 'PS', 'AD'), 'PS-CH': lead(parties, 'PS', 'CH'), 'AD-CH': lead(parties, 'AD', 'CH') },
+});
 const night: NightReplay = {
-  election: '2025-05-18', previous: '2024-03-10', parishes: 100, seats: 100,
+  election: '2025-05-18', previous: '2024-03-10', parishes: 100, seats: 100, order: 'simulated',
   result: { AD: { share: 0.33, seats: 33 }, PS: { share: 0.24, seats: 24 }, CH: { share: 0.43, seats: 43 } },
   moments: [
     moment(0, { AD: party(0.31, 0.2), PS: party(0.26, 0.1), CH: party(0.43, 0.7) }),
@@ -40,11 +49,10 @@ describe('the replayed night', () => {
     expect(firstSentence(night.moments[2], 'pt')).toBe('Com tudo contado, o Chega foi quem elegeu mais deputados: 43.');
   });
 
-  it('prints the share counted and gives the start more room', () => {
+  it('prints the share counted, and the time where it is known', () => {
     expect([0, 0.002, 0.01, 0.5, 1].map(at => countedText(at, 'pt'))).toEqual(['0%', '0,2%', '1%', '50%', '100%']);
-    expect(onNight(0)).toBe(0);
-    expect(onNight(1)).toBe(1);
-    expect(onNight(0.01)).toBeGreaterThan(0.2);
+    expect([-1, 0, 0.25, 1, 2].map(onNight)).toEqual([0, 0, 0.25, 1, 1]);
+    expect([nightClock({ time: '20:10' }, 'pt'), nightClock({ time: '20:10' }, 'en'), nightClock({}, 'pt')]).toEqual(['20h10', '20:10', null]);
   });
 
   it('reads surprises from the counted parishes only', () => {
@@ -52,6 +60,9 @@ describe('the replayed night', () => {
     expect(surpriseSentence(parishes, 'CH', 2, 'pt')).toBe('O Chega ficou acima do esperado em 1 das 2 freguesias contadas. Somadas, dão-lhe 0,5 pontos abaixo do que se esperava delas.');
     expect(surpriseSentence(parishes, 'CH', 0, 'pt')).toBe('Ainda não chegou nenhuma freguesia.');
     expect(parishReadout(parishes, 0, 'CH', 'pt')).toBe('20,0% do Chega, esperavam-se 16,0%');
+    const two: NightParishes = { ...parishes, parties: ['CH', 'AD'], share: { ...parishes.share, AD: [100, 100, 100] }, surprise: { CH: [40, -20, 1], AD: [-30, -30, -30] } };
+    expect(mostSurprising(two)).toBe('AD');
+    expect(surpriseSentence(two, 'AD', 2, 'pt', { AD: 'PSD+CDS' })).toBe('PSD+CDS ficou acima do esperado em 0 das 2 freguesias contadas. Somadas, dão-lhe 3,0 pontos abaixo do que se esperava delas.');
   });
 
   it('finds the square under a tap', () => {
@@ -67,13 +78,61 @@ describe('the replayed night', () => {
   });
 });
 
-describe('the published files', () => {
-  const replay = read<NightReplay>('replay-2025.json');
-  const map = read<NightParishes>('replay-2025-parishes.json');
+describe('the needle', () => {
+  /** Chances of coming first and seats of PS, AD and CH, moment by moment. */
+  const pairs = (rows: [ps: number[], ad: number[], ch: number[]][]) => needlePairs(rows.map(([ps, ad, ch], i) => {
+    const row = ([first, seats]: number[]) => ({ ...party(0.3, first), seats });
+    return moment(i / rows.length, { PS: row(ps), AD: row(ad), CH: row(ch) });
+  })).map(p => p.join('-'));
+
+  it('stands between the two parties likeliest to win, left to right as they sit in parliament', () => {
+    expect(needlePairs(night.moments)[0]).toEqual(['AD', 'CH']);
+    expect(pairs([[[0.2, 70], [0.8, 85], [0, 50]]])).toEqual(['PS-AD']);
+  });
+
+  it('changes sides only when the third party is clearly ahead of one of the two', () => {
+    // Nobody but AD can still win: the order of the other two is read from their seats.
+    expect(pairs([
+      [[0.2, 70], [0.8, 85], [0, 50]],
+      [[0, 58], [1, 88], [0, 60]],
+      [[0, 58], [1, 88], [0, 62]],
+      [[0, 60], [1, 88], [0, 61]],
+      [[0.3, 74], [0.4, 78], [0.33, 75]],
+      [[0.25, 74], [0.4, 78], [0.35, 75]],
+    ])).toEqual(['PS-AD', 'PS-AD', 'AD-CH', 'AD-CH', 'AD-CH', 'AD-CH']);
+  });
+
+  it('reads the lead, its margin and the count', () => {
+    const reading = needleReading(night.moments[1], ['AD', 'CH'], 'votes');
+    expect(reading.mid).toBeCloseTo(8);
+    expect(reading.count).toBeCloseTo(-11);
+    expect(needleReading(night.moments[0], ['AD', 'CH'], 'votes').count).toBeNull();
+    expect(needleReading(night.moments[1], ['AD', 'CH'], 'seats').count).toBeNull();
+  });
+
+  it('says who leads, by how much and between what', () => {
+    const say = (low: number, mid: number, high: number, locale: 'pt' | 'en' = 'pt', view: 'votes' | 'seats' = 'votes') => [
+      leadText(mid, ['PS', 'AD'], view, locale), leadRange({ low, mid, high, chance: 0.5, count: null }, ['PS', 'AD'], view, locale),
+    ];
+    expect(say(6.4, 8.7, 11)).toEqual(['AD +8,7', 'entre 6,4 e 11,0']);
+    expect(say(-7.2, -4.7, -2.1)).toEqual(['PS +4,7', 'entre 2,1 e 7,2']);
+    expect(say(-1, 0.4, 1.8)).toEqual(['AD +0,4', 'entre PS +1,0 e AD +1,8']);
+    expect(say(-1, 0.02, 1.1, 'en')).toEqual(['Tie', 'between PS +1.0 and AD +1.1']);
+    expect(say(12, 24, 37, 'pt', 'seats')).toEqual(['AD +24', 'entre 12 e 37']);
+  });
+});
+
+describe.each(NIGHTS)('the published files of %i', year => {
+  const replay = read<NightReplay>(`replay-${year}.json`);
+  const map = read<NightParishes>(`replay-${year}-parishes.json`);
 
   it('pass the page’s own checks', () => {
     expect(nightProblems(replay)).toEqual([]);
-    expect(nightFinding(replay, 0.01)).not.toBeNull();
+    expect(needlePairs(replay.moments)).toHaveLength(replay.moments.length);
+  });
+
+  it('name the time of every moment of a night whose timing is known, and of no other', () => {
+    expect(replay.moments.filter(m => m.at > 0).every(m => Boolean(m.time) === (replay.order === 'clock'))).toBe(true);
   });
 
   it('keep every parish inside the drawing, in one order of publication', () => {
