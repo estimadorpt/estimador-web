@@ -63,6 +63,9 @@ function subscribe(listener: () => void) {
     if (listeners.size > 0) return;
     clearInterval(timer);
     document.removeEventListener('visibilitychange', ask);
+    // Whoever comes back later starts from what the night says then.
+    state = NOTHING;
+    text = '';
   };
 }
 

@@ -11,3 +11,8 @@
  *   NEXT_PUBLIC_NIGHT_URL=http://localhost:8030 npm run dev
  */
 export const LIVE_NIGHT_URL: string | null = process.env.NEXT_PUBLIC_NIGHT_URL?.replace(/\/+$/, '') || null;
+
+// A rehearsal's address, or any plain http one, never reaches the readers.
+if (process.env.NODE_ENV === 'production' && LIVE_NIGHT_URL && !LIVE_NIGHT_URL.startsWith('https://')) {
+  throw new Error(`the live night's address must be https: ${LIVE_NIGHT_URL}`);
+}

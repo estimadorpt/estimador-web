@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Action } from '@/components/brand/Action';
 import { ChoiceGroup } from '@/components/brand/Choice';
 import { MarkLoading } from '@/components/brand/MarkLoading';
 import { ProbBar } from '@/components/instrument';
@@ -152,7 +153,7 @@ export function NightReplay({ years, first, start, locale, record, method }: {
       <div className="sticky top-[60px] z-20 -mx-4 mt-4 border-b border-rule bg-paper px-4 pt-3">
         <div className="flex min-h-11 items-center justify-between gap-x-4">
           <p className="min-w-0 leading-5 text-ink"><span className="fig text-lg font-bold">{words}</span><span className="text-sm text-graphite max-sm:block sm:ml-2.5">{moment.at === 0 ? (pt ? 'só com as sondagens' : 'polls only') : parishes}</span></p>
-          {last > 0 && <button type="button" onClick={play} className="min-h-11 shrink-0 border border-ink bg-ink px-4 text-sm font-semibold leading-none text-paper hover:bg-ink-dark">{action}</button>}
+          {last > 0 && <Action onClick={play} className="shrink-0">{action}</Action>}
         </div>
         <input
           type="range"

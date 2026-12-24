@@ -33,12 +33,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Projeção de noite eleitoral' : 'Election night projection',
     description: pt
-      ? 'Quatro noites eleitorais repetidas: quem ganhava e por quanto na projeção do estimador.pt, da primeira contagem à última freguesia.'
-      : 'Four election nights replayed: who was winning and by how much in the estimador.pt projection, from the first count to the last parish.',
+      ? `${NIGHTS.length} noites eleitorais repetidas: quem ganhava e por quanto na projeção do estimador.pt, da primeira contagem à última freguesia.`
+      : `${NIGHTS.length} election nights replayed: who was winning and by how much in the estimador.pt projection, from the first count to the last parish.`,
   });
 }
 
-function RecordTable({ record, pt, locale }: { record: NightRecord; pt: boolean; locale: string }) {
+function RecordTable({ record, seats, pt, locale }: { record: NightRecord; seats: number; pt: boolean; locale: string }) {
   const at = SHOWN.map(share => record.at.indexOf(share));
   const f = (v: number) => formatElectionNumber(v, locale, 1);
   const rows: Array<{ name: string; values: number[]; strong?: boolean }> = [
@@ -64,7 +64,7 @@ function RecordTable({ record, pt, locale }: { record: NightRecord; pt: boolean;
             </tr>
           ))}
           <tr>
-            <th scope="row" className="py-2 text-left font-normal text-graphite">{pt ? 'Deputados no partido errado, em 226' : 'Seats in the wrong party, of 226'}</th>
+            <th scope="row" className="py-2 text-left font-normal text-graphite">{pt ? `Deputados no partido errado, em ${seats}` : `Seats in the wrong party, of ${seats}`}</th>
             {at.map((k, j) => <td key={SHOWN[j]} className="py-2 text-right tabular-nums text-graphite">{f(record.seats[k])}</td>)}
           </tr>
         </tbody>
@@ -79,7 +79,7 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
   const pt = locale === 'pt';
   const loc = pt ? 'pt' : 'en';
   const { replay, record } = await loadElectionNight();
-  const problems = nightProblems(replay);
+  const problems = [...nightProblems(replay), ...SHOWN.filter(share => !record.at.includes(share)).map(share => `the record has nothing at ${share} of the votes`)];
   const finding = nightFinding(replay, OPENS_AT);
   if (problems.length > 0 || !finding) throw new Error(`election night: ${problems.join('; ') || 'no finding'}`);
   const date = formatElectionLongDate(replay.election, locale);
@@ -133,7 +133,7 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
                     : `With ${countedText(SHOWN[0], locale)} of the votes, the projection is ${n(record.methods.projection[first], 1)} points off and the count ${n(record.methods.count[first], 1)}`}
                 </h2>
                 <p className="mt-1 text-sm text-graphite">{pt ? `Maior erro entre os partidos grandes, em pontos, em média nas noites de ${nightList}.` : `Largest error among the big parties, in points, averaged over the nights of ${nightList}.`}</p>
-                <RecordTable record={record} pt={pt} locale={locale} />
+                <RecordTable record={record} seats={replay.seats} pt={pt} locale={locale} />
                 <p className="mt-3 text-base text-ink">
                   {pt
                     ? `Em 2019, a única noite de que se sabem as horas, a projeção das ${nightClock({ time: clock.time[0] }, loc)} falhava por ${n(clock.projection[0], 1)} pontos e a contagem por ${n(clock.count[0], 1)}. Havia ${countedText(clock.counted[0], locale)} dos votos contados.`
@@ -166,8 +166,8 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
                       ? 'Em 2019 as freguesias chegam à hora a que chegaram, reconstruída a partir dos totais de cada distrito guardados de cinco em cinco minutos. Das outras noites ninguém guardou a ordem: é simulada, das pequenas para as grandes, e bate certo com as contagens noticiadas em 2024 e 2025 com meio ponto de diferença.'
                       : 'In 2019 the parishes come in at the time they did, rebuilt from district totals saved every five minutes. Nobody kept the order on the other nights: it is simulated, small to large, and agrees with the counts reported in the news in 2024 and 2025 to within half a point.'}</li>
                     <li>{pt
-                      ? 'A largura da margem foi acertada nestas mesmas cinco noites, por isso a próxima pode correr pior.'
-                      : 'The width of the margin was set on these same five nights, so the next one may go worse.'}</li>
+                      ? `A largura da margem foi acertada nestas mesmas ${nights.length} noites, por isso a próxima pode correr pior.`
+                      : `The width of the margin was set on these same ${nights.length} nights, so the next one may go worse.`}</li>
                     <li>{pt
                       ? 'Nas noites já passadas não entram sondagens à boca das urnas. Em 2019 e 2022, PSD e CDS concorreram separados e aparecem somados.'
                       : 'The past nights use no exit polls. In 2019 and 2022 PSD and CDS stood apart and are shown added up.'}</li>
