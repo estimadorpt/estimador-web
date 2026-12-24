@@ -24,7 +24,7 @@ const fixture = (over: Partial<VoteTransfers> = {}): VoteTransfers => ({
     { from: 'PS', to: 'AD', points: [-4, -6, -2] },
     { from: 'AD', to: 'CH', points: [1, -1, 3] },
   ],
-  if_nobody_forgot: {},
+  if_nobody_forgot: { AD: { AD: 70 }, PS: { PS: 85 }, CH: { CH: 92 } },
   history: [{ from: 2025, to: 2029, again: { AD: row({ AD: 90, PS: 10 }), PS: row({ PS: 90, AD: 10 }), CH: row({ CH: 100 }) }, net: [{ from: 'PS', to: 'AD', votes: [500, 200, 800] }] }],
   ...over,
 });
@@ -42,6 +42,8 @@ describe('the vote-transfer file', () => {
     const pair = f.history![0];
     expect(transferProblems({ ...f, history: [{ ...pair, net: undefined as never }] })).toEqual(['2025 to 2029: a balance is missing or outside its range']);
     expect(transferProblems({ ...f, history: [null as never] })).toEqual(['history: a pair without its years']);
+    expect(transferProblems({ ...f, history: {} as never })).toEqual(['history: not a list']);
+    expect(transferProblems({ ...f, if_nobody_forgot: { AD: { AD: 70 } } })).toEqual(['if_nobody_forgot: a party has no figure']);
   });
 
   it('draws one hundred whole people, the own party first and the others last', () => {

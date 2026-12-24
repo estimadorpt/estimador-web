@@ -21,7 +21,7 @@ const good = {
   to: { AD: row(70, 15, 10, 5), PS: row(10, 80, 5, 5), CH: row(5, 5, 85, 5), OBN: row(30, 30, 30, 10), ABST: row(30, 40, 25, 5) },
   from: { AD: row(70, 10, 5, 5, 10), PS: row(10, 70, 5, 5, 10), CH: row(10, 10, 60, 5, 15) },
   net: [],
-  if_nobody_forgot: {},
+  if_nobody_forgot: { AD: { AD: 70 }, PS: { PS: 85 }, CH: { CH: 92 } },
 } satisfies VoteTransfers;
 const places = { schema: 1, kind: 'vote-transfers-places', from: 2025, to: 2029, places: { '1106': [{ from: 'AD', to: 'PS', votes: [10, -5, 30] }] } };
 

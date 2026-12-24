@@ -34,6 +34,8 @@ export function transferProblems(file) {
   const before = [...now, 'ABST'];
   const problems = [...rowProblems('to', file.to, before, now), ...rowProblems('from', file.from, file.parties, before)];
   if (!Array.isArray(file.net) || !file.net.every(n => isRange(n?.points))) problems.push('net: a figure is missing or outside its range');
+  if (!file.parties.every(p => Number.isFinite(file.if_nobody_forgot?.[p]?.[p]))) problems.push('if_nobody_forgot: a party has no figure');
+  if (!Array.isArray(file.history ?? [])) return [...problems, 'history: not a list'];
   for (const pair of file.history ?? []) {
     if (!isObject(pair) || !Number.isInteger(pair.from) || !Number.isInteger(pair.to)) return [...problems, 'history: a pair without its years'];
     const name = `${pair.from} to ${pair.to}`;
