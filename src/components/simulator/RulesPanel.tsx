@@ -40,11 +40,11 @@ export function RulesPanel({ rules, onChange, locale, methodHref }: {
       <h3 id="simulator-rules" className="text-lg font-bold text-ink">{pt ? 'Mudar as regras' : 'Change the rules'}</h3>
       <div className="mt-3 space-y-4">
         <div>
-          <span aria-hidden="true" className={labelClass}>{pt ? 'Deputados de um círculo nacional' : 'Seats in a national district'}</span>
+          <span aria-hidden="true" className={labelClass}>{pt ? 'Deputados no círculo nacional' : 'Seats in a national district'}</span>
           <ChoiceGroup
-            label={pt ? 'Deputados de um círculo nacional' : 'Seats in a national district'}
+            label={pt ? 'Deputados no círculo nacional' : 'Seats in a national district'}
             options={[
-              { value: '0', label: pt ? 'Não há' : 'None' },
+              { value: '0', label: pt ? 'Nenhum' : 'None' },
               ...NATIONAL_SIZES.map(n => ({ value: String(n), label: formatElectionNumber(n, locale) })),
             ]}
             value={String(rules.national)}
@@ -52,8 +52,8 @@ export function RulesPanel({ rules, onChange, locale, methodHref }: {
           />
           <p className="mt-2 max-w-[68ch] text-sm text-graphite">
             {pt
-              ? 'Um círculo nacional soma os votos de todo o país e dá lugares a quem elegeu menos do que os votos pediam. Os lugares saem dos outros círculos. Em 2024, o BE propôs 10, a IL 30 e o Livre 37.'
-              : 'A national district adds up the votes of the whole country and gives seats to lists that won fewer than their votes called for. Those seats come out of the other districts. In 2024 BE proposed 10, IL 30 and Livre 37.'}
+              ? 'Um círculo nacional soma os votos de todo o país e atribui deputados às listas que elegeram menos do que a sua votação daria. Esses lugares saem dos outros círculos. Em 2024, o BE propôs 10, a IL 30 e o Livre 37.'
+              : 'A national district pools votes across the country and awards seats to lists that won fewer than their share of the vote would give them. Those seats come out of the other districts. In 2024, BE proposed 10, IL 30 and Livre 37.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-x-8 gap-y-4">
@@ -72,13 +72,13 @@ export function RulesPanel({ rules, onChange, locale, methodHref }: {
         </div>
         <p className="max-w-[68ch] text-sm text-graphite">
           {pt
-            ? 'Uma lista conjunta soma os votos dos seus partidos em cada círculo. Ninguém muda de voto por isso.'
-            : 'A joint list adds up its parties’ votes in every district. Nobody changes their vote because of it.'}
+            ? 'Uma lista conjunta soma os votos dos seus partidos em cada círculo. O cálculo assume que nenhum eleitor muda de voto.'
+            : 'A joint list combines its parties’ votes in each district. The calculation assumes no one changes their vote.'}
           {methodHref && (
             <>
               {' '}
               <Link href={methodHref} locale={locale} className="font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
-                {pt ? 'Como se fazem estas contas' : 'How these counts are made'}
+                {pt ? 'Como fazemos estas contas' : 'How we count the seats'}
               </Link>
             </>
           )}

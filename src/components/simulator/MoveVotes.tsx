@@ -89,7 +89,7 @@ function NationalCircle({ result, without, locale }: { result: RuledResult; with
   return (
     <div>
       <p className="border-b border-ink pb-1 text-xs font-semibold text-graphite">
-        {pt ? `Quem elege os ${seats} do círculo nacional` : `Who wins the ${seats} national seats`}
+        {pt ? `Quem elege os ${seats} deputados do círculo nacional` : `Who wins the ${seats} national seats`}
       </p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm tabular-nums">
         {lists.map(p => (
@@ -102,8 +102,8 @@ function NationalCircle({ result, without, locale }: { result: RuledResult; with
       </ul>
       <p className="mt-2 text-sm text-ink">
         {pt
-          ? `Com ele, ${formatElectionPercent(result.unrepresented.share, locale)} dos votos não elegem ninguém. Sem ele, seriam ${formatElectionPercent(without, locale)}.`
-          : `With it, ${formatElectionPercent(result.unrepresented.share, locale)} of the votes elect nobody. Without it, ${formatElectionPercent(without, locale)} would.`}
+          ? `Com o círculo nacional, ${formatElectionPercent(result.unrepresented.share, locale)} dos votos não elegem nenhum deputado. Sem ele, seriam ${formatElectionPercent(without, locale)}.`
+          : `With the national district, ${formatElectionPercent(result.unrepresented.share, locale)} of votes win no seat. Without it, the share would be ${formatElectionPercent(without, locale)}.`}
       </p>
     </div>
   );
@@ -424,7 +424,7 @@ export function MoveVotes({ data, locale, anchorId, groupsMethodHref, rulesMetho
                     {result.compensation && (
                       <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-graphite">
                         <LeftKey />
-                        {pt ? 'Os quadrados vazios são os lugares que cada círculo perde para o nacional.' : 'Hollow squares are the seats each district gives up to the national one.'}
+                        {pt ? 'Os quadrados vazios marcam os lugares que cada círculo perde para o círculo nacional.' : 'Hollow squares mark the seats each district loses to the national district.'}
                       </p>
                     )}
                     <p className="mt-1 text-balance text-center text-xs text-graphite">

@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Simulador de mandatos das legislativas' : 'Parliamentary seat simulator',
     description: pt
-      ? 'Muda o voto de cada partido ou grupo de eleitores, junta partidos numa lista ou cria um círculo nacional, e vê os 230 deputados.'
-      : 'Move votes between parties or voter groups, join parties in one list or add a national district, and see the 230 seats that follow.',
+      ? 'Muda o voto por partido ou grupo de eleitores, testa listas conjuntas ou um círculo nacional e vê como ficam os 230 deputados.'
+      : 'Move votes by party or voter group, test joint lists or a national district, and see who wins the 230 seats.',
   });
 }
 
@@ -91,7 +91,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
             {voterGroups && (
               <li>
                 <TextLink href="/eleicoes/quem-votou-em-quem" locale={locale}>
-                  {pt ? 'Como votou cada idade, sexo e nível de escolaridade em 2025' : 'How each age, sex and level of education voted in 2025'}
+                  {pt ? 'O voto em 2025 por sexo, idade e escolaridade' : 'The 2025 vote by sex, age and education'}
                 </TextLink>
               </li>
             )}

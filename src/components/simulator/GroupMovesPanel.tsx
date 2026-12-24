@@ -216,8 +216,8 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
         <div className="mt-1 max-w-[68ch] space-y-2 text-sm text-graphite">
           <p>
             {pt
-              ? 'Os grupos representam cidadãos portugueses residentes com 18 ou mais anos (Censos 2021), ajustados ao resultado oficial de 2025 em cada círculo. O voto de cada idade e escolaridade vem da sondagem à boca das urnas da Universidade Católica para a RTP, com 35 022 entrevistas, e quem não votou do Estudo Eleitoral Português 2024. A Madeira e os Açores usam o perfil do continente.'
-              : 'Groups cover resident Portuguese citizens aged 18 and over (2021 Census), scaled to the official 2025 result in each district. How each age and level of education voted comes from Universidade Católica’s exit poll for RTP, with 35,022 interviews, and who stayed at home from the 2024 Portuguese Election Study. Madeira and the Azores use the mainland profile.'}
+              ? 'Os grupos correspondem aos cidadãos portugueses residentes com 18 ou mais anos nos Censos 2021, ajustados ao resultado oficial de 2025 em cada círculo. O voto por sexo, idade e escolaridade vem da sondagem à boca das urnas da Universidade Católica para a RTP, com 35 022 entrevistas. A abstenção vem do Estudo Eleitoral Português 2024. A Madeira e os Açores usam o perfil do continente.'
+              : 'The groups cover resident Portuguese citizens aged 18 and over from the 2021 Census, adjusted to the official 2025 result in each district. Voting by sex, age and education comes from Universidade Católica’s exit poll for RTP, with 35,022 interviews. Abstention comes from the 2024 Portuguese Election Study. Madeira and the Azores use the mainland profile.'}
           </p>
           <p>
             {pt
