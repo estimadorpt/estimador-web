@@ -6,6 +6,8 @@
  * says so, and stays out of the tab row, the sitemap and search engines.
  */
 
+export { placeProblems, transferProblems } from './vote-transfers-rules.mjs';
+
 export const TRANSFERS_FILE = 'vote_transfers.json';
 export const PLACES_FILE = 'vote_transfers_places.json';
 
@@ -56,35 +58,6 @@ export interface PlaceTransfers {
   to: number;
   /** By município (INE's four digits): the balance between the three largest parties and abstention. */
   places: Record<string, VoteFlow[]>;
-}
-
-const isRange = (v: unknown): v is Range3 =>
-  Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'number' && Number.isFinite(x)) && v[1] <= v[0] && v[0] <= v[2];
-const isDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-
-function rowProblems(name: string, rows: Record<string, TransferRow> | undefined, groups: readonly string[], columns: readonly string[]): string[] {
-  if (!rows) return [`${name}: missing`];
-  return groups.flatMap(g => {
-    const row = rows[g];
-    if (!row) return [`${name}: no ${g}`];
-    if (!columns.every(c => isRange(row[c]))) return [`${name}: ${g} has a figure missing or outside its range`];
-    const total = columns.reduce((sum, c) => sum + row[c][0], 0);
-    return Math.abs(total - 100) > 1 ? [`${name}: ${g} adds up to ${total.toFixed(1)}`] : [];
-  });
-}
-
-/** What is wrong with the file; empty when the page can draw it (`scripts/validate-data.mjs` applies the same rules). */
-export function transferProblems(file: VoteTransfers): string[] {
-  if (file?.schema !== 1 || file.kind !== 'vote-transfers') return ['not a schema 1 vote-transfers file'];
-  if (!isDay(file.run?.as_of) || !isDay(file.run?.last_poll) || !isDay(file.run?.previous)) return ['run dates missing'];
-  if (!Array.isArray(file.parties) || file.parties.length < 3) return ['no parties'];
-  if (!Array.isArray(file.surveys) || file.surveys.length === 0) return ['no surveys'];
-  const now = [...file.parties, OTHERS];
-  const before = [...now, ABSTAINED];
-  const problems = [...rowProblems('to', file.to, before, now), ...rowProblems('from', file.from, file.parties, before)];
-  if (!Array.isArray(file.net) || !file.net.every(n => isRange(n.points))) problems.push('net: a figure is missing or outside its range');
-  for (const pair of file.history ?? []) problems.push(...rowProblems(`${pair.from} to ${pair.to}`, pair.again, file.parties, now));
-  return problems;
 }
 
 export interface Part { party: string; n: number; range: Range3 }

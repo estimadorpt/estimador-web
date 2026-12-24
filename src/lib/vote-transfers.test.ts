@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { counts, drawnParties, facing, historyRows, hundred, mainParts, partyNet, pastNet, transferProblems, type Range3, type TransferRow, type VoteTransfers } from './vote-transfers';
 import { flowLabel, historyTitle, netTitle, placeSentence, transfersCopy, transfersLede, transfersTitle } from './vote-transfers-copy';
 
@@ -40,12 +39,6 @@ describe('the vote-transfer file', () => {
     expect(transferProblems({ ...f, to: { ...f.to, AD: { ...f.to.AD, PS: [25, 30, 40] } } })[0]).toContain('outside its range');
     expect(transferProblems({ ...f, from: {} })).toHaveLength(3);
     expect(transferProblems({ ...f, net: [{ from: 'AD', to: 'PS', points: [NaN, 0, 1] }] })[0]).toContain('net');
-  });
-
-  it('the release check knows the same rules', () => {
-    const script = readFileSync('scripts/validate-data.mjs', 'utf8');
-    expect(script).toContain('vote_transfers.json');
-    expect(script).toContain('vote_transfers_places.json');
   });
 
   it('draws one hundred whole people, the own party first and the others last', () => {

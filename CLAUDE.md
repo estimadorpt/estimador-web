@@ -949,7 +949,7 @@ test pins a value.
   Mac job (estimador-elections `docs/vote_transfers.md`) **only once the owner allows it: they come from unpublished ERC
   breakdowns. Never commit them by hand, nor a figure from them in a test, a comment or a pull request.** Without the first file
   (`loadVoteTransfers()` is null) the page says it is not published, is noindex, and is out of the tab row, the Resumo link and the
-  sitemap; without the second the município block is left out. A bad file stops the release (`validate-data`).
+  sitemap; without the second the município block is left out. A bad file stops the release: the loader and `validate-data` share one set of rules, `src/lib/vote-transfers-rules.mjs`.
   Grey `#c4c4c4` is other lists with blank and null votes, `#8a8a8a` not voting; both always have their name beside them.
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).

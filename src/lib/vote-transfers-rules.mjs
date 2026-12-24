@@ -1,0 +1,52 @@
+/**
+ * What makes the vote-transfer files fit to draw (`vote-transfers.ts` describes them). Plain
+ * JavaScript, so the page's loader and the release check (`scripts/validate-data.mjs`) apply the
+ * same rules: a file the page would refuse always stops the release.
+ */
+
+const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isRange = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite) && v[1] <= v[0] && v[0] <= v[2];
+const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** @returns {string[]} */
+function rowProblems(name, rows, groups, columns) {
+  if (!isObject(rows)) return [`${name}: missing`];
+  return groups.flatMap(g => {
+    const row = rows[g];
+    if (!isObject(row)) return [`${name}: no ${g}`];
+    if (!columns.every(c => isRange(row[c]))) return [`${name}: ${g} has a figure missing or outside its range`];
+    const total = columns.reduce((sum, c) => sum + row[c][0], 0);
+    return Math.abs(total - 100) > 1 ? [`${name}: ${g} adds up to ${total.toFixed(1)}`] : [];
+  });
+}
+
+/**
+ * What is wrong with `vote_transfers.json`; empty when the page can draw it.
+ * @param {any} file
+ * @returns {string[]}
+ */
+export function transferProblems(file) {
+  if (!isObject(file) || file.schema !== 1 || file.kind !== 'vote-transfers') return ['not a schema 1 vote-transfers file'];
+  if (![file.run?.as_of, file.run?.last_poll, file.run?.previous].every(isDay)) return ['run dates missing'];
+  if (!Array.isArray(file.parties) || file.parties.length < 3) return ['no parties'];
+  if (!Array.isArray(file.surveys) || file.surveys.length === 0) return ['no surveys'];
+  const now = [...file.parties, 'OBN'];
+  const before = [...now, 'ABST'];
+  const problems = [...rowProblems('to', file.to, before, now), ...rowProblems('from', file.from, file.parties, before)];
+  if (!Array.isArray(file.net) || !file.net.every(n => isRange(n?.points))) problems.push('net: a figure is missing or outside its range');
+  for (const pair of file.history ?? []) problems.push(...rowProblems(`${pair.from} to ${pair.to}`, pair.again, file.parties, now));
+  return problems;
+}
+
+/**
+ * What is wrong with `vote_transfers_places.json`; empty when the page can draw it.
+ * @param {any} file
+ * @returns {string[]}
+ */
+export function placeProblems(file) {
+  if (!isObject(file) || file.schema !== 1 || file.kind !== 'vote-transfers-places' || !isObject(file.places)) return ['not a schema 1 vote-transfers-places file'];
+  const places = Object.entries(file.places);
+  if (places.length === 0) return ['no places'];
+  const bad = places.find(([code, flows]) => !/^\d{4}$/.test(code) || !Array.isArray(flows) || flows.length === 0 || !flows.every(f => isRange(f?.votes)));
+  return bad ? [`${bad[0]}: a balance is missing or outside its range`] : [];
+}

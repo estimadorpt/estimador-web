@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PARISH_PREFERENCE_KEY } from '@/lib/home-parish';
-import { facing, type PlaceTransfers as PlacesFile } from '@/lib/vote-transfers';
+import { facing, placeProblems, type PlaceTransfers as PlacesFile } from '@/lib/vote-transfers';
 import { flowLabel, placeSentence } from '@/lib/vote-transfers-copy';
 import type { NowcastLocale } from '@/lib/nowcast-copy';
 import { useNear } from '@/components/home/useNear';
@@ -34,7 +34,7 @@ export function PlaceTransfers({ url, groups, initial, locale, caption, headVote
     setFailed(false);
     fetch(url)
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<PlacesFile>; })
-      .then(data => { if (live) setFile(data); })
+      .then(data => { if (placeProblems(data).length > 0) throw new Error('not the places file'); if (live) setFile(data); })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [near, url, attempt]);
