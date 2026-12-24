@@ -6,6 +6,7 @@ import { setRequestLocale } from '@/i18n/request-locale';
 import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate } from '@/lib/election-display';
 import { Art, art, partyName } from '@/lib/nowcast-copy';
+import { outsideLine } from '@/lib/nowcast-context';
 import { districtRows, districtsTitle } from '@/lib/nowcast-districts';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
@@ -82,6 +83,9 @@ export default async function NowcastDistrictsPage({ params }: { params: Promise
                 ? `O resultado mais provável é o mais frequente em cada círculo face a ${prevYear}. Nos maiores há outros quase tão frequentes, pelo que os círculos não somam o total nacional. Em aberto indica a probabilidade de cada partido eleger pelo menos mais um deputado, ou menos um, do que o seu valor mais provável.`
                 : `Most likely is each district’s most frequent outcome against ${prevYear}. In larger districts other outcomes are almost as frequent, so the rows do not add up to the national estimate. Open shows each party’s chance of winning at least one seat more or fewer than its own most likely count.`}
             </p>
+            {nowcast.context?.outside?.map(party => (
+              <p key={party.party} className="mt-3 max-w-[78ch] text-sm leading-5 text-graphite">{outsideLine(party, loc)}</p>
+            ))}
             <NowcastSource polls={file.polls.length} from={longDate(firstPoll?.fieldwork_end ?? previous.date)} to={longDate(run.last_poll)} locale={locale} note={pt ? 'Sem os 4 deputados da emigração.' : 'Excludes the 4 emigration seats.'} />
           </section>
         </div>

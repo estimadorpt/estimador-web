@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   blockingLine, contextProblems, distanceLine, firmsTitle, governmentLines, governmentsTitle, listName, listRows, listsTitle,
-  missesInWords, missTitle, mostOftenFirst, pollLogTitle, spread, whatFollowed, wholeSeats, type ContextGovernment, type NowcastContext,
+  missesInWords, missTitle, mostOftenFirst, outsideLine, pollLogTitle, spread, whatFollowed, wholeSeats, type ContextGovernment, type NowcastContext,
 } from './nowcast-context';
 
 /** Made-up figures throughout: the live file changes with every poll. */
@@ -89,6 +89,21 @@ describe('poll by poll', () => {
     expect(pollLogTitle([{ ...polls[1], change: { AD: -1.8 } }], ['AD'], 'pt')).toContain('tirou 1,8 pontos à AD');
     expect(pollLogTitle(polls, ['PS', 'CH'], 'en')).toBe('The poll that moved the estimate most was CESOP–Católica’s of 1 de maio, which took PS up 1.0 points');
     expect(pollLogTitle(polls.slice(0, 1), ['PS', 'CH'], 'pt')).toBe('As últimas sondagens quase não mexeram na estimativa');
+  });
+});
+
+describe('a seat the polls do not see', () => {
+  const party = { party: 'XYZ', circle: 'Madeira', year: 2025, had: 1, keeps: [{ part: 1, wins: 0.854, from: { PS: 0.1, CH: 0.2, AD: 0.56 } }, { part: 0.75, wins: 0.004, from: { AD: 0.004 } }] };
+  it('says how often it would be won again, and at whose expense', () => {
+    expect(outsideLine(party, 'pt')).toBe('O XYZ, que elegeu 1 deputado em 2025 (Madeira), não aparece nas sondagens e fica fora desta estimativa. Com a mesma percentagem de votos, voltaria a elegê-lo em 85 de cada 100 resultados possíveis, a maior parte das vezes à custa da AD. Com três quartos dessa percentagem, em menos de 1.');
+    expect(outsideLine(party, 'en')).toBe('XYZ, which won 1 seat in 2025 (Madeira), does not appear in the polls and is left out of this estimate. With the same share of the vote it would win it again in 85 of 100 possible results, most often at AD’s expense. With three quarters of that share, in under 1.');
+  });
+  it('names nobody when no party is the usual loser', () => {
+    expect(outsideLine({ ...party, keeps: [{ part: 1, wins: 0.5, from: { PS: 0.2, CH: 0.2, AD: 0.1 } }] }, 'pt')).toMatch(/em 50 de cada 100 resultados possíveis\.$/);
+  });
+  it('is optional in the file, and checked when it is there', () => {
+    expect(contextProblems({ ...file(), outside: [party] }, 'run')).toEqual([]);
+    expect(contextProblems({ ...file(), outside: [{ ...party, keeps: [] }] }, 'run')).toEqual(['outside']);
   });
 });
 

@@ -9,7 +9,7 @@
  * belongs to the run on show, and without it the pages leave these blocks out. Headings are
  * rules over the figures, as in `nowcast-copy.ts`; nothing here pins a value.
  */
-import { aArt, art, partyName, points, pollsterArt, type NowcastLocale } from '@/lib/nowcast-copy';
+import { aArt, Art, art, deArt, partyName, points, pollsterArt, type NowcastLocale } from '@/lib/nowcast-copy';
 import { roundToTotal } from '@/lib/nowcast-summary';
 
 type ByParty = Record<string, number>;
@@ -37,6 +37,14 @@ export interface ContextGovernment {
   next: number | null;
   next_first: boolean | null;
 }
+/** A party with a seat that no poll asks about: how often it would win it again with this much of its last share. */
+export interface ContextOutside {
+  party: string;
+  circle: string;
+  year: number;
+  had: number;
+  keeps: Array<{ part: number; wins: number; from: ByParty }>;
+}
 export interface ContextDistance { days: [number, number]; error: number; elections: number; cases: number }
 export interface NowcastContext {
   schema: 1;
@@ -45,6 +53,8 @@ export interface NowcastContext {
   lists: ContextList[];
   polls: ContextPoll[];
   firms: ContextFirms;
+  /** Absent from files written before 24 December 2026. */
+  outside?: ContextOutside[];
   governments: ContextGovernment[];
   distance: ContextDistance[];
 }
@@ -67,6 +77,8 @@ export function contextProblems(value: unknown, runId: string): string[] {
   if (!c.lists?.length || !c.lists.every(l => l.parties?.length > 1 && finite(l.first_apart) && finite(l.first_together) && whole(l.seats))) problems.push('lists');
   if (!c.polls?.length || !c.polls.every(p => p.pollster && p.date && numbers(p.change))) problems.push('polls');
   if (!numbers(c.firms?.all?.first) || !c.firms?.without?.length || !c.firms.without.every(f => f.pollster && numbers(f.first)) || !numbers(c.firms.measured?.shares)) problems.push('firms');
+  const kept = (k: ContextOutside['keeps'][number]) => finite(k.part) && finite(k.wins) && k.from != null;
+  if (c.outside != null && !(Array.isArray(c.outside) && c.outside.every(o => o.party && o.circle && finite(o.had) && o.keeps?.length > 0 && o.keeps.every(kept)))) problems.push('outside');
   const inOffice = c.governments?.filter(g => g.end == null) ?? [];
   if (inOffice.length !== 1 || !c.governments!.every(g => finite(g.months) && Array.isArray(g.quarters))) problems.push('governments');
   if (!Array.isArray(c.distance) || !c.distance.every(d => d.days?.length === 2 && finite(d.error))) problems.push('distance');
@@ -187,6 +199,35 @@ export function pollLogTitle(polls: ReadonlyArray<{ name: string; day: string; c
   if (!pt) return `The poll that moved the estimate most was ${top.p.name}’s of ${top.p.day}, which took ${partyName(top.party)} ${top.by < 0 ? 'down' : 'up'} ${size} points`;
   const of = pollsterArt(top.p.name).startsWith('o ') ? 'do' : 'da';
   return `A sondagem que mais mexeu na estimativa foi a ${of} ${top.p.name} de ${top.p.day}, que ${top.by < 0 ? 'tirou' : 'deu'} ${size} ${size === '1,0' ? 'ponto' : 'pontos'} ${aArt(top.party)}`;
+}
+
+// --- a seat the polls do not see ---------------------------------------------------------
+
+/** "85 de cada 100 resultados possíveis", never 0 or 100 for what is only rare or likely. */
+function ofHundred(share: number, pt: boolean): string {
+  if (share > 0 && share < 0.01) return pt ? 'menos de 1' : 'under 1';
+  if (share < 1 && share > 0.99) return pt ? 'mais de 99' : 'over 99';
+  return String(Math.round(100 * share));
+}
+
+/** What a party the model leaves out would change if it kept its votes, and with three quarters of them. */
+export function outsideLine(party: ContextOutside, locale: NowcastLocale): string {
+  const pt = locale === 'pt';
+  const whole = party.keeps.find(k => k.part === 1);
+  const part = party.keeps.find(k => k.part === 0.75);
+  const intro = pt
+    ? `${Art(party.party)}, que elegeu ${party.had} ${party.had === 1 ? 'deputado' : 'deputados'} em ${party.year} (${party.circle}), não aparece nas sondagens e fica fora desta estimativa.`
+    : `${partyName(party.party)}, which won ${party.had} ${party.had === 1 ? 'seat' : 'seats'} in ${party.year} (${party.circle}), does not appear in the polls and is left out of this estimate.`;
+  if (!whole) return intro;
+  // Whose seat it would be, when one party is the usual answer.
+  const [first] = Object.entries(whole.from).sort((a, b) => b[1] - a[1]);
+  const lost = Object.values(whole.from).reduce((sum, x) => sum + x, 0);
+  const at = first && first[1] > 0.5 * lost ? (pt ? `, a maior parte das vezes à custa ${deArt(first[0])}` : `, most often at ${partyName(first[0])}’s expense`) : '';
+  const again = pt
+    ? `Com a mesma percentagem de votos, voltaria a ${party.had === 1 ? 'elegê-lo' : 'eleger pelo menos um'} em ${ofHundred(whole.wins, pt)} de cada 100 resultados possíveis${at}.`
+    : `With the same share of the vote it would win ${party.had === 1 ? 'it' : 'at least one'} again in ${ofHundred(whole.wins, pt)} of 100 possible results${at}.`;
+  const less = !part ? '' : pt ? ` Com três quartos dessa percentagem, em ${ofHundred(part.wins, pt)}.` : ` With three quarters of that share, in ${ofHundred(part.wins, pt)}.`;
+  return `${intro} ${again}${less}`;
 }
 
 // --- without each firm -------------------------------------------------------------------

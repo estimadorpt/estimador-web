@@ -616,6 +616,41 @@
    ]
   }
  },
+ "outside": [
+  {
+   "party": "JPP",
+   "circle": "Madeira",
+   "year": 2025,
+   "of": 6,
+   "had": 1,
+   "share": 12.9,
+   "keeps": [
+    {
+     "part": 1.0,
+     "wins": 0.85,
+     "from": {
+      "PS": 0.106,
+      "CH": 0.245,
+      "AD": 0.498
+     }
+    },
+    {
+     "part": 0.75,
+     "wins": 0.0525,
+     "from": {
+      "PS": 0.006,
+      "CH": 0.013,
+      "AD": 0.034
+     }
+    },
+    {
+     "part": 0.5,
+     "wins": 0.0,
+     "from": {}
+    }
+   ]
+  }
+ ],
  "governments": [
   {
    "name": "Sócrates II",

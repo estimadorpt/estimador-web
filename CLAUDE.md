@@ -942,6 +942,8 @@ test pins a value.
   never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
   frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
   contested seat in each district, as in the owner's mock of 26 Nov 2026).
+  Under the table, what JPP's Madeira seat would change (`outsideLine`, from `context.json` → `outside`): no poll asks
+  about JPP, so the model leaves it out.
 - **What stands behind the estimate** (`context.json`, optional; written beside it by estimador-elections
   `src/nowcast_context.py`; rules and headings in `src/lib/nowcast-context.ts`, tested on invented figures). The loader
   gives it to the pages only when it passes `contextProblems` and belongs to the run on show (`run.id`); without it the
