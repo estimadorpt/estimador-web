@@ -10,7 +10,7 @@
  * scheduler wrote, and the scheduler uses them at posting time if they still pass.
  *
  * Env: SOCIAL_AGY (default `agy`), SOCIAL_LLM_MODEL (default gemini-4-neon-xhigh),
- * SOCIAL_LLM_TIMEOUT (seconds per call, default 900).
+ * SOCIAL_LLM_TIMEOUT (seconds per call, default 600).
  */
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ import { checkRewrite, REWRITE_SCHEMA, rewriteRequest, VERIFY_SCHEMA, verifyRequ
 
 export const rewriteModel = () => process.env.SOCIAL_LLM_MODEL || 'gemini-4-neon-xhigh';
 const agy = () => process.env.SOCIAL_AGY || 'agy';
-const timeoutSeconds = () => Number(process.env.SOCIAL_LLM_TIMEOUT) || 900;
+const timeoutSeconds = () => Number(process.env.SOCIAL_LLM_TIMEOUT) || 600;
 
 /** The first JSON object in a reply, fenced or not. */
 export function jsonIn(reply: string): unknown {

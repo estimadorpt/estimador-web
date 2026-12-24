@@ -17,9 +17,17 @@ main() {
   WT="${SOCIAL_REWORD_WORKTREE:-$HOME/code/estimador-web-social}"
   LOCK="/tmp/pt.estimador.social-reword.lock"
 
-  # One run at a time: a slow Gemini call can outlast the hour.
-  if ! mkdir "$LOCK" 2>/dev/null; then echo "$(date -u +%FT%TZ) another run holds $LOCK"; exit 0; fi
-  trap 'rmdir "$LOCK"' EXIT
+  # One run at a time: a slow Gemini call can outlast the hour. The lock holds the
+  # run's process id, so a run that was killed (sleep, crash, launchd) does not
+  # leave a lock that skips every later run.
+  if ! mkdir "$LOCK" 2>/dev/null; then
+    HOLDER=$(cat "$LOCK/pid" 2>/dev/null || true)
+    if [ -n "$HOLDER" ] && kill -0 "$HOLDER" 2>/dev/null; then echo "$(date -u +%FT%TZ) run $HOLDER still going"; exit 0; fi
+    echo "$(date -u +%FT%TZ) taking over a stale lock (${HOLDER:-no pid})"
+    rm -rf "$LOCK" && mkdir "$LOCK"
+  fi
+  echo $$ > "$LOCK/pid"
+  trap 'rm -rf "$LOCK"' EXIT
 
   echo "$(date -u +%FT%TZ) start"
   git -C "$REPO" fetch --quiet origin main

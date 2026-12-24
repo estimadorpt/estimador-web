@@ -65,6 +65,8 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/pt.estimador.social-rewo
 
 Registos: `~/Library/Logs/estimador-social-reword.log` e `.err.log`.
 
+O job corre, de hora a hora, o código que estiver em `origin/main` (e as dependências do `package-lock.json`) com o token do `gh` do dono, que pode tudo o que a conta pode. Quem faz merge em `main` faz correr código no Mac do dono.
+
 ## Perfis: texto
 
 Nome: **estimador.pt**. Bio (X, Bluesky): a `bio.pt` de `descriptor.json`. Sobre (LinkedIn): o `descriptor`, em português e em inglês. Link: https://estimador.pt/pt/. O nome do dono não entra na bio.
