@@ -7,6 +7,10 @@
  * Until the ledger shows it posted, the scheduler drafts nothing else: with a text
  * it drafts this post alone, with none it drafts nothing. Its words are never
  * reworded. Once it has gone out it stays here as the record.
+ *
+ * Stopping it (closing its issue) keeps everything else waiting, on purpose: the
+ * accounts reopen only with a text the owner wants out. A new text needs a new id,
+ * never one used before, since the ledger knows each id once.
  */
 import type { SocialPost } from './post';
 
