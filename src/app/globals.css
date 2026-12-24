@@ -555,9 +555,6 @@
     border: 1px solid var(--color-rule);
   }
 
-  /* Soft fields: one leading decorative colour per page, mixed towards paper so
-     text stays pine and the field never competes with data. */
-
   /* Party colour classes */
   .text-ps { color: var(--ps-color); }
   .text-ad { color: var(--ad-color); }
@@ -655,6 +652,14 @@ svg [aria-label="tip"] path { filter: none; }
 .square-range:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+/* Forced colours drop the line's background: draw it in the system's text colour. */
+@media (forced-colors: active) {
+  .square-range::-webkit-slider-runnable-track { forced-color-adjust: none; background: CanvasText; }
+  .square-range::-moz-range-track { forced-color-adjust: none; background: CanvasText; }
+  .square-range::-webkit-slider-thumb { background: Canvas; border-color: CanvasText; }
+  .square-range::-moz-range-thumb { background: Canvas; border-color: CanvasText; }
 }
 
 /* Phones. Unlayered on purpose: it must beat the text-sm / text-[15px]
