@@ -115,7 +115,9 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
       if (url) return { url };
       throw new Error(`X did not take the post${toast ? `: ${toast}` : ''}`);
     }
-    return { url: await findPost(page, text, env) ?? `https://x.com/${X_HANDLE}` };
+    const url = await findPost(page, text, env);
+    if (!url) console.log(`Posted to X; its address could not be read, so the profile's stands in.`);
+    return { url: url ?? `https://x.com/${X_HANDLE}` };
   } finally {
     await context.close();
   }
@@ -132,15 +134,20 @@ async function addAltText(page, alt) {
   await field.waitFor({ state: 'detached', timeout: 15_000 });
 }
 
-/** The address of the profile's newest post that starts like `text`, or null. */
+/**
+ * The address of the profile's newest post whose words are the post's, link
+ * aside (X prints a link shortened), or null. The whole body must match: posts
+ * of one template share their opening, never their figures, and X refuses a
+ * second post with the same text, so a match is this post.
+ */
 async function findPost(page, text, env) {
-  const start = normalise(text).slice(0, 60);
+  const start = normalise(text.replace(/https?:\/\/\S+/g, ''));
   try {
     await page.goto(`${base(env)}/${X_HANDLE}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
     await page.locator('article [data-testid="tweetText"]').first().waitFor({ timeout: 30_000 });
     for (const article of await page.locator('article').all()) {
       const words = normalise(await article.locator('[data-testid="tweetText"]').first().innerText().catch(() => ''));
-      if (!words.startsWith(start)) continue;
+      if (!start || !words.startsWith(start)) continue;
       const href = await article.locator('a[href*="/status/"]:has(time)').first().getAttribute('href').catch(() => null);
       if (href) return new URL(new URL(href, base(env)).pathname, 'https://x.com').href;
     }

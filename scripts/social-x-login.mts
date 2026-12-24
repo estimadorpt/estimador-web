@@ -17,8 +17,8 @@ import { OPENING, openingPost } from '@/lib/social/opening';
 import { openXBrowser, postToXBrowser, SIGNED_IN_MARK, signedInAs, X_HANDLE, xProfile } from './lib/social-x-browser.mjs';
 
 async function main() {
-  const shot = process.argv[process.argv.indexOf('--try') + 1];
   if (process.argv.includes('--try')) {
+    const shot = process.argv[process.argv.indexOf('--try') + 1];
     if (!shot || !OPENING) throw new Error('--try needs a screenshot path and an opening post');
     const result = await postToXBrowser({ text: fitTo('x', openingPost(OPENING, Date.now())), png: null, alt: '', dryRun: shot });
     console.log(result);
