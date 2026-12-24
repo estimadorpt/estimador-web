@@ -152,8 +152,8 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
 
       <section className="mt-8 max-w-3xl border-t border-rule pt-6 text-sm leading-relaxed text-ink-muted">
         <p>{pt
-          ? 'O modelo de futebol, com muitos mais resultados, tem uma avaliação completa.'
-          : 'The football model, with many more results, has a full evaluation.'}</p>
+          ? 'O modelo de futebol conta com muitos mais resultados e tem uma avaliação completa.'
+          : 'The football model has many more results and a full evaluation.'}</p>
         <div className="mt-2 flex flex-wrap gap-x-6">
           <Action href="/eleicoes/metodologia" locale={locale} variant="text" arrow>{pt ? 'Metodologia das eleições' : 'Election methodology'}</Action>
           <Action href="/desporto/liga/modelo" locale={locale} variant="text" arrow>{pt ? 'Avaliação do modelo de futebol' : 'Football model evaluation'}</Action>

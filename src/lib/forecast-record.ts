@@ -69,6 +69,6 @@ export function recordCount(forecasts: readonly PastForecast[]): { inside: numbe
 
 export function recordTitle(forecasts: readonly PastForecast[], locale: NowcastLocale): string {
   const { inside, total } = recordCount(forecasts);
-  if (inside === total) return locale === 'pt' ? `Os ${total} resultados ficaram dentro das nossas margens` : `All ${total} results fell within our margins`;
+  if (inside === total) return locale === 'pt' ? `Todos os ${total} resultados ficaram dentro das nossas margens` : `All ${total} results fell within our margins`;
   return locale === 'pt' ? `${inside} dos ${total} resultados ficaram dentro das nossas margens` : `${inside} of the ${total} results fell within our margins`;
 }

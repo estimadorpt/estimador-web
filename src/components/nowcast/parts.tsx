@@ -119,7 +119,7 @@ export function NowcastSource({ polls, from, to, note, locale }: { polls: number
       {note ? ` ${note}` : ''}
       <span className="mt-1 flex flex-wrap gap-x-5">
         <a href={`${base}/eleicoes/proximas-legislativas/metodologia/`} className="text-ink underline underline-offset-2">{pt ? 'Como fazemos' : 'How we do it'}</a>
-        <a href={`${base}/eleicoes/proximas-legislativas/historico/`} className="text-ink underline underline-offset-2">{pt ? 'Citar e ver as anteriores' : 'Cite it and see earlier ones'}</a>
+        <a href={`${base}/eleicoes/proximas-legislativas/historico/`} className="text-ink underline underline-offset-2">{pt ? 'Estimativas anteriores e como citar' : 'Past estimates and how to cite'}</a>
         <a href="/data/elections/legislative-nowcast/nowcast.json" className="text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>
       </span>
     </p>

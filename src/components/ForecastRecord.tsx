@@ -20,14 +20,14 @@ export function ForecastRecord({ id, forecasts, locale }: { id: string; forecast
   const { expected } = recordCount(forecasts);
   const day = (iso: string) => formatElectionLongDate(iso, locale);
   const names: Record<PastForecast['id'], string> = {
-    'parliamentary-2025': pt ? 'Legislativas de 2025, deputados' : 'Parliamentary election of 2025, seats',
-    'presidential-2026-first': pt ? 'Presidenciais de 2026, 1.ª volta' : 'Presidential election of 2026, first round',
-    'presidential-2026-second': pt ? 'Presidenciais de 2026, 2.ª volta' : 'Presidential election of 2026, runoff',
+    'parliamentary-2025': pt ? 'Deputados nas legislativas de 2025' : 'Seats in the 2025 parliamentary election',
+    'presidential-2026-first': pt ? '1.ª volta das presidenciais de 2026' : 'First round of the 2026 presidential election',
+    'presidential-2026-second': pt ? '2.ª volta das presidenciais de 2026' : 'Second round of the 2026 presidential election',
   };
   const count = (f: PastForecast) => {
-    if (f.independent < f.rows.length) return pt ? 'As duas percentagens somam 100 e contam como um resultado.' : 'The two shares add up to 100 and count as one result.';
+    if (f.independent < f.rows.length) return pt ? 'As duas percentagens somam 100% e contam como um só resultado.' : 'The two vote shares add up to 100% and count as one result.';
     const inside = f.rows.filter(isInside).length;
-    return pt ? `A margem apanhou ${inside} dos ${f.rows.length} resultados.` : `The margin held ${inside} of the ${f.rows.length} results.`;
+    return pt ? `${inside} dos ${f.rows.length} resultados ficaram dentro das margens.` : `${inside} of the ${f.rows.length} results fell within their margins.`;
   };
   const block = (f: PastForecast) => {
     const { reference, ...scale } = SCALES[f.id];
@@ -38,11 +38,11 @@ export function ForecastRecord({ id, forecasts, locale }: { id: string; forecast
       <div key={f.id}>
         <h3 className="text-lg text-ink">{names[f.id]}</h3>
         <p className="mt-1 text-sm text-graphite">
-          {pt ? `Previsão de ${day(f.cutoff)}, votação a ${day(f.date)}.` : `Forecast of ${day(f.cutoff)}, vote on ${day(f.date)}.`} {count(f)}
+          {pt ? `Previsão de ${day(f.cutoff)}, votação a ${day(f.date)}.` : `Forecast from ${day(f.cutoff)}, vote on ${day(f.date)}.`} {count(f)}
         </p>
         <table className="mt-3 w-full table-fixed border-collapse text-sm">
           <caption className="sr-only">
-            {pt ? `${names[f.id]}: o que previmos, a margem de 90% e o resultado oficial.` : `${names[f.id]}: our forecast, its 90% margin and the official result.`}
+            {pt ? `${names[f.id]}, com a nossa previsão, a margem de 90% e o resultado oficial.` : `${names[f.id]}, with our forecast, the 90% margin and the official result.`}
           </caption>
           <colgroup><col className="w-[8.4rem] sm:w-[11rem]" /><col className="w-[3.2rem]" /><col /><col className="w-[4rem]" /></colgroup>
           <thead>
@@ -81,8 +81,8 @@ export function ForecastRecord({ id, forecasts, locale }: { id: string; forecast
       <h2 id={id} className="section-head text-xl">{recordTitle(forecasts, locale)}</h2>
       <p className="mt-2 max-w-3xl text-base leading-[25px] text-ink">
         {pt
-          ? `Com margens de 90%, seriam de esperar cerca de ${expected}. O modelo das legislativas de 2025 não reservava margem para um erro novo das sondagens. O da estimativa atual reserva, e as suas margens são mais largas.`
-          : `With 90% margins, about ${expected} would be expected. The 2025 parliamentary model left no margin for a new polling error. The model behind today’s estimate does, and its margins are wider.`}
+          ? `Com margens de 90%, seriam de esperar cerca de ${expected}. O modelo das legislativas de 2025 não deixava folga para um novo erro das sondagens. O modelo da estimativa atual já tem isso em conta, pelo que as suas margens são mais largas.`
+          : `With 90% margins, we would expect about ${expected}. The 2025 parliamentary model left no room for a new polling error. The model behind today’s estimate allows for one, so its margins are wider.`}
       </p>
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-graphite">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block w-7"><IntervalBand lo={2} md={5} hi={8} min={0} max={10} className="!min-w-0" /></span>{pt ? 'margem de 90%' : '90% margin'}</span>
@@ -95,7 +95,7 @@ export function ForecastRecord({ id, forecasts, locale }: { id: string; forecast
       <p className="mt-4 max-w-3xl text-xs leading-[19px] text-graphite">
         {pt
           ? 'Previsões arquivadas do estimador.pt e resultados oficiais (SGMAI), em percentagem dos votos válidos nas presidenciais. O JPP, que elegeu 1 deputado em 2025, não estava no modelo.'
-          : 'Archived estimador.pt forecasts and official results (SGMAI), in per cent of the valid vote for the presidential rounds. JPP, which won 1 seat in 2025, was not in the model.'}
+          : 'Archived estimador.pt forecasts and official results (SGMAI), as a percentage of the valid vote for the presidential rounds. JPP, which won 1 seat in 2025, was not in the model.'}
       </p>
     </section>
   );

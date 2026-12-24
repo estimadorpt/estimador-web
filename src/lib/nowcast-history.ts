@@ -69,11 +69,11 @@ export function historyTitle(estimates: readonly PastEstimate[], locale: Nowcast
   }
   const [party, times] = [...led].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
   const since = formatElectionLongDate(estimates[n - 1].date, locale);
-  if (n === 1) return pt ? `A estimativa de ${since}` : `The estimate of ${since}`;
+  if (n === 1) return pt ? `A estimativa de ${since}` : `The ${since} estimate`;
   if (!party || 2 * times <= n) return pt ? `As ${n} estimativas publicadas desde ${since}` : `The ${n} estimates published since ${since}`;
   const count = formatElectionNumber(n, locale);
-  if (times === n) return pt ? `${Art(party)} está à frente nas ${count} estimativas que publicámos desde ${since}` : `${partyName(party)} leads in all ${count} estimates we have published since ${since}`;
-  return pt ? `${Art(party)} está à frente em ${times} das ${count} estimativas que publicámos desde ${since}` : `${partyName(party)} leads in ${times} of the ${count} estimates we have published since ${since}`;
+  if (times === n) return pt ? `${Art(party)} liderou todas as ${count} estimativas publicadas desde ${since}` : `${partyName(party)} has led in all ${count} estimates published since ${since}`;
+  return pt ? `${Art(party)} liderou ${times} das ${count} estimativas publicadas desde ${since}` : `${partyName(party)} has led in ${times} of the ${count} estimates published since ${since}`;
 }
 
 /** The first estimate with a party's leans measured only against the firms that asked about it, when older ones were made the other way. */
@@ -90,6 +90,6 @@ export function citation(e: PastEstimate, locale: NowcastLocale): string {
   const date = formatElectionLongDate(e.date, locale);
   const last = formatElectionLongDate(e.last_poll, locale);
   return pt
-    ? `Se as legislativas fossem a ${date}, ${art(a.party)} elegeria ${a.seats[0]} deputados (${range(a)}), ${art(b.party)} ${b.seats[0]} (${range(b)}) e ${art(c.party)} ${c.seats[0]} (${range(c)}). Estimativa do estimador.pt com ${e.polls} sondagens, a última de ${last}, e margens de 90%.`
-    : `If Portugal had voted on ${date}, ${partyName(a.party)} would have won ${a.seats[0]} seats (${range(a)}), ${partyName(b.party)} ${b.seats[0]} (${range(b)}) and ${partyName(c.party)} ${c.seats[0]} (${range(c)}). An estimador.pt estimate from ${e.polls} polls, the last of ${last}, with 90% margins.`;
+    ? `Se as legislativas fossem a ${date}, ${art(a.party)} elegeria ${a.seats[0]} deputados (${range(a)}), ${art(b.party)} ${b.seats[0]} (${range(b)}) e ${art(c.party)} ${c.seats[0]} (${range(c)}). Estimativa do estimador.pt baseada em ${e.polls} sondagens, a última de ${last}, com margens de 90%.`
+    : `If Portugal had voted on ${date}, ${partyName(a.party)} would have won ${a.seats[0]} seats (${range(a)}), ${partyName(b.party)} ${b.seats[0]} (${range(b)}) and ${partyName(c.party)} ${c.seats[0]} (${range(c)}). Estimate by estimador.pt based on ${e.polls} polls, the latest from ${last}, with 90% margins.`;
 }

@@ -56,7 +56,7 @@ export function PastEstimates({ estimates, before, sinceYear, locale }: {
     <section ref={section} aria-labelledby="estimativa-titulo" className="grid gap-x-12 gap-y-6 border-t border-ink pt-3 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)]">
       <div>
         <h2 id="estimativa-titulo" className="flex flex-wrap items-center gap-x-2 text-xl text-ink">
-          {pt ? 'Estimativa de' : 'Estimate of'}{' '}
+          {pt ? 'Estimativa de' : 'Estimate from'}{' '}
           <InlineSelect label={pt ? 'Data da estimativa' : 'Date of the estimate'} value={e.date} options={estimates.map(x => x.date)} words={d => formatElectionLongDate(d, locale)} onChange={choose} />
         </h2>
         <div className="mt-3" aria-live="polite">
@@ -65,14 +65,14 @@ export function PastEstimates({ estimates, before, sinceYear, locale }: {
         <SeatKey locale={locale} />
       </div>
       <div className="lg:border-l lg:border-rule lg:pl-6">
-        <h3 className="text-lg text-ink">{pt ? 'Para citar' : 'To cite'}</h3>
+        <h3 className="text-lg text-ink">{pt ? 'Como citar' : 'How to cite'}</h3>
         <p className="mt-2 max-w-[60ch] select-all text-base leading-[25px] text-ink">{citation(e, locale)}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Action onClick={() => void copy()}>{pt ? 'Copiar frase e link' : 'Copy text and link'}</Action>
-          <ShareLink title={pt ? `Estimativa de ${formatElectionLongDate(e.date, locale)}` : `Estimate of ${formatElectionLongDate(e.date, locale)}`} hash={`#${e.date}`} locale={locale} />
+          <Action onClick={() => void copy()}>{pt ? 'Copiar texto e link' : 'Copy text and link'}</Action>
+          <ShareLink title={pt ? `Estimativa de ${formatElectionLongDate(e.date, locale)}` : `Estimate from ${formatElectionLongDate(e.date, locale)}`} hash={`#${e.date}`} locale={locale} />
         </div>
         <p role="status" className="mt-2 min-h-5 text-sm text-graphite">
-          {copied === 'copied' ? (pt ? 'Frase copiada.' : 'Text copied.') : copied === 'failed' ? (pt ? 'Não deu para copiar. Seleciona a frase.' : 'Could not copy. Select the text.') : ''}
+          {copied === 'copied' ? (pt ? 'Texto e link copiados.' : 'Text and link copied.') : copied === 'failed' ? (pt ? 'Não foi possível copiar. Seleciona o texto.' : 'Could not copy. Select the text.') : ''}
         </p>
       </div>
     </section>

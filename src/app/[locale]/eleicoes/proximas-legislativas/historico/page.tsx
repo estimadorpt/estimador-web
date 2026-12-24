@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: HISTORY_PATH,
     title: pt ? 'Estimativas publicadas para as legislativas' : 'Published estimates for the next election',
     description: pt
-      ? 'Todas as estimativas de deputados e votos para as próximas legislativas, dia a dia, com link permanente, frase para citar e ficheiro CSV.'
-      : 'Every estimate of seats and votes for Portugal’s next parliamentary election, date by date, with a permanent link, a quote and a CSV file.',
+      ? 'Todas as estimativas publicadas de deputados e votos para as próximas legislativas, com link permanente, texto para citar e ficheiro CSV.'
+      : 'Every published estimate of seats and votes for Portugal’s next parliamentary election, with a permanent link, a citation and a CSV file.',
   });
 }
 
@@ -69,7 +69,7 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
         <PageHero
           {...hero}
           title={historyTitle(estimates, locale)}
-          lede={pt ? 'Escolhe uma data para veres a estimativa desse dia. O link que copiares mostra sempre os mesmos números.' : 'Pick a date to see that day’s estimate. The link you copy always shows the same figures.'}
+          lede={pt ? 'Guardamos cada estimativa na data em que foi publicada, com um link que mostra sempre os mesmos números.' : 'We keep every estimate under the date it was published, with a link that always shows the same figures.'}
         />
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
           <PastEstimates estimates={estimates} before={PARLIAMENTARY_2025_SEATS} sinceYear="2025" locale={locale} />
@@ -105,33 +105,33 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
               </table>
             </div>
             <ChartTable
-              caption={pt ? 'Votos em cada estimativa, em percentagem' : 'Votes in every estimate, in per cent'}
-              summaryLabel={pt ? 'Ver os votos' : 'View the votes'}
+              caption={pt ? 'Percentagem de votos em cada estimativa' : 'Percentage of votes in every estimate'}
+              summaryLabel={pt ? 'Ver os votos' : 'View votes'}
               columns={[pt ? 'Data' : 'Date', ...parties.map(partyName)]}
               align={['left', ...parties.map(() => 'right' as const)]}
               rows={estimates.map(e => [day(e.date), ...parties.map(p => (e.parties[p] ? `${dec(e.parties[p].votes[0])} (${dec(e.parties[p].votes[1])}–${dec(e.parties[p].votes[2])})` : '—'))])}
             />
             <p className="mt-4 text-xs leading-[19px] text-graphite">
               {pt
-                ? 'Modelo estimador.pt. As margens têm 90% de probabilidade e os votos contam apenas os oito maiores partidos.'
-                : 'estimador.pt model. The margins hold 90% of the results and votes count only the eight largest parties.'}
+                ? 'Modelo estimador.pt. As margens têm 90% de probabilidade e as percentagens de votos incluem apenas os oito maiores partidos.'
+                : 'estimador.pt model. Margins represent a 90% probability and vote shares include only the eight largest parties.'}
             </p>
             {changed && <>
               <p className="mt-2 max-w-[80ch] text-sm leading-[21px] text-ink">
                 {pt
-                  ? `A partir da estimativa de ${formatElectionLongDate(changed, locale)}, o desvio de cada empresa num partido mede-se só face às empresas que já perguntaram por ele. Com as mesmas sondagens, o Chega fica com menos 0,7 pontos e o PS com mais 0,3.`
-                  : `From the estimate of ${formatElectionLongDate(changed, locale)} on, a pollster’s lean on a party is measured only against the firms that have asked about it. With the same polls, Chega is 0.7 points lower and PS 0.3 higher.`}
+                  ? `A partir da estimativa de ${formatElectionLongDate(changed, locale)}, passámos a medir o desvio de cada empresa de sondagens num partido apenas face às que já perguntaram por ele. Com as mesmas sondagens, o Chega fica com menos 0,7 pontos e o PS com mais 0,3.`
+                  : `From the ${formatElectionLongDate(changed, locale)} estimate onwards, we measure each pollster’s lean on a party only against the firms that have asked about it. With the same polls, Chega is 0.7 points lower and PS 0.3 points higher.`}
               </p>
               <TextLink href={`/eleicoes/proximas-legislativas/metodologia#${pt ? 'o-desvio-de-cada-empresa' : 'pollster-leans'}`} locale={locale}>{pt ? 'Como medimos o desvio de cada empresa' : 'How we measure each pollster’s lean'}</TextLink>
             </>}
           </section>
 
           <section aria-labelledby="dados-titulo" className="max-w-3xl border-t border-ink pt-3">
-            <h2 id="dados-titulo" className="text-xl text-ink">{pt ? 'Os dados em CSV' : 'The data as CSV'}</h2>
+            <h2 id="dados-titulo" className="text-xl text-ink">{pt ? 'Dados em CSV' : 'Data in CSV'}</h2>
             <p className="mt-2 text-base leading-[25px] text-ink">
               {pt
-                ? 'O ficheiro tem uma linha por data e partido: os deputados, os votos, as margens de 90% e a probabilidade de eleger mais deputados. Cresce com cada estimativa. Podes usá-lo com atribuição e sem fins comerciais (CC BY-NC 4.0).'
-                : 'The file has one line per date and party: seats, votes, their 90% margins and the chance of winning the most seats. It grows with every estimate. You can use it with attribution, for non-commercial purposes (CC BY-NC 4.0).'}
+                ? 'O ficheiro tem uma linha por data e partido, com deputados, votos, margens de 90% e a probabilidade de eleger mais deputados. Atualizamos os dados a cada nova estimativa. Podes usá-lo com atribuição e sem fins comerciais (CC BY-NC 4.0).'
+                : 'The file has one row per date and party, with seats, votes, 90% margins and the chance of winning the most seats. We update it with every new estimate. You can use it for non-commercial purposes with attribution (CC BY-NC 4.0).'}
             </p>
             <p className="mt-2 flex flex-wrap gap-x-6">
               <a href={HISTORY_CSV} download="estimador-legislativas.csv" className="inline-flex min-h-11 items-center text-base font-semibold text-ink underline underline-offset-4">{pt ? 'Descarregar CSV' : 'Download CSV'}</a>
