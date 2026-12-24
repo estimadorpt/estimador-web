@@ -82,12 +82,9 @@ const LOGO_FILES: ReadonlyArray<readonly [string, Copy]> = [
 ];
 
 const KIT: ReadonlyArray<readonly [string, string, Copy]> = [
-  ['branding/avatar-1024-forest.png', '1024 × 1024', ['Avatar branco sobre tinta', 'Avatar in white on ink']],
-  ['branding/avatar-1024-paper.png', '1024 × 1024', ['Avatar a tinta sobre branco', 'Avatar in ink on white']],
-  ['images/brand/banner-1500x500.png', '1500 × 500', ['Cabeçalho para X e Bluesky', 'Header for X and Bluesky']],
-  ['branding/banner-1500x500-dark.png', '1500 × 500', ['Cabeçalho sobre tinta', 'Header on ink']],
-  ['branding/linkedin-cover-light.png', '1584 × 396', ['Capa para LinkedIn', 'LinkedIn cover']],
-  ['branding/linkedin-cover-dark.png', '1584 × 396', ['Capa para LinkedIn sobre tinta', 'LinkedIn cover on ink']],
+  ['branding/profile-picture-1024.png', '1024 × 1024', ['Imagem de perfil, símbolo a tinta sobre amarelo', 'Profile picture, mark in ink on yellow']],
+  ['branding/profile-header-1500x600.png', '1500 × 600', ['Cabeçalho para X e Bluesky', 'Header for X and Bluesky']],
+  ['branding/linkedin-cover-2256x420.png', '2256 × 420', ['Capa para LinkedIn', 'LinkedIn cover']],
   ['branding/linkedin-post-light.png', '1200 × 1200', ['Publicação quadrada', 'Square post']],
   ['branding/linkedin-post-dark.png', '1200 × 1200', ['Publicação quadrada sobre tinta', 'Square post on ink']],
   ['branding/post-1600x900-light.png', '1600 × 900', ['Publicação 16:9', '16:9 post']],
@@ -249,13 +246,13 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
             </Part>
             <Part title={pt ? 'Regras' : 'Rules'}>
               <Rules items={pt ? [
-                <>O amarelo (<code className="font-mono text-[13px]">--color-signal</code>, #ffd400) marca a margem do modelo e nada mais. Nunca se usa como destaque, botão, aviso ou cor de clube. A versão atenuada (<code className="font-mono text-[13px]">--color-signal-low</code>) é a mesma banda com menos peso.</>,
+                <>O amarelo (<code className="font-mono text-[13px]">--color-signal</code>, #ffd400) marca a margem do modelo e nada mais. Nunca se usa como destaque, botão, aviso ou cor de clube. Fora do site, é também o fundo dos perfis de X e LinkedIn. A versão atenuada (<code className="font-mono text-[13px]">--color-signal-low</code>) é a mesma banda com menos peso.</>,
                 'A leitura nunca depende só do amarelo (contraste 1,4:1 sobre branco). As tampas a tinta, a mediana e o intervalo impresso ao lado transmitem o mesmo. Em cores forçadas, a banda desenha-se em CanvasText.',
                 'Uma banda traz sempre o intervalo escrito ao lado ou na tabela gémea («82, 72–91»). Sem números, a banda seria apenas decoração.',
                 'Não se desenham bandas quando a dispersão não representa incerteza do modelo. Os gráficos de título e despromoção da Liga não as levam, porque a variação entre blocos de 500 simulações não é uma margem de erro.',
                 'A população sintética nunca leva banda, porque resulta de uma só execução. Traz o traço só e a nota de que as pessoas são inventadas antes do primeiro número.',
               ] : [
-                <>The yellow (<code className="font-mono text-[13px]">--color-signal</code>, #ffd400) marks the model’s margin and nothing else. It is never used for highlights, buttons, warnings or club colours. The low version (<code className="font-mono text-[13px]">--color-signal-low</code>) is the same band with less weight.</>,
+                <>The yellow (<code className="font-mono text-[13px]">--color-signal</code>, #ffd400) marks the model’s margin and nothing else. It is never used for highlights, buttons, warnings or club colours. Outside the site, it is also the background of the X and LinkedIn profiles. The low version (<code className="font-mono text-[13px]">--color-signal-low</code>) is the same band with less weight.</>,
                 'Meaning never relies on yellow alone (1.4:1 contrast on white). The ink caps, the median tick and the printed range convey the same information. In forced colours, the band is drawn in CanvasText.',
                 'A band always has its range written beside it or in the table twin (“82, 72–91”). Without numbers, a band is mere decoration.',
                 'No bands are drawn when the spread does not measure model uncertainty. The Liga title and relegation charts have none, because variation across 500-simulation blocks is not a margin of error.',
@@ -283,7 +280,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   <LogoHorizontal size={24} tone="paper" />
                 </div>
               </Specimen>
-              <Specimen name={pt ? 'O símbolo' : 'The mark'} code="<Mark />, <MarkSmall />" note={pt ? 'Abaixo de 24 px usa-se o símbolo reduzido (32 × 32), com hastes mais curtas e banda mais alta, pensado para favicon e avatares.' : 'Below 24px, use the small mark (32 × 32). It has shorter whiskers and a taller band, built for favicons and avatars.'}>
+              <Specimen name={pt ? 'O símbolo' : 'The mark'} code="<Mark />, <MarkSmall />" note={pt ? 'Abaixo de 24 px usa-se o símbolo reduzido (32 × 32), com hastes mais curtas e banda mais alta, pensado para favicon e ícones de app.' : 'Below 24px, use the small mark (32 × 32). It has shorter whiskers and a taller band, built for favicons and app icons.'}>
                 <div className="flex flex-wrap items-end gap-8">
                   <Mark height={48} color={BRAND.ink} />
                   <Mark height={24} color={BRAND.ink} />
