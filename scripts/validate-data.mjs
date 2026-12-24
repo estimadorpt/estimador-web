@@ -327,6 +327,24 @@ if (fs.existsSync(path.join(DATA, NOWCAST, 'context.json'))) {
     return null;
   });
 }
+// Every estimate published so far (src/nowcast_history.py there; historyProblems in src/lib/nowcast-history.ts),
+// and the same figures as a CSV to download: one line a date and party.
+if (fs.existsSync(path.join(DATA, NOWCAST, 'history.json'))) {
+  feed(`${NOWCAST}/history.json`, value => {
+    if (!isObject(value) || value.schema !== 1 || !nonEmptyArray(value.estimates)) return 'not a schema 1 history';
+    let lines = 0;
+    for (const [i, e] of value.estimates.entries()) {
+      const rows = Object.values(e.parties ?? {});
+      const add = which => rows.reduce((sum, r) => sum + r[which][0], 0);
+      if (!isDay(e.date) || (i > 0 && e.date <= value.estimates[i - 1].date)) return `${e.date} is out of order`;
+      if (add('seats') !== 230 || Math.abs(add('votes') - 100) > 0.05) return `${e.date} does not add up`;
+      if (rows.some(r => [r.seats, r.votes].some(([v, low, high]) => !(low <= v && v <= high)))) return `${e.date} has a figure outside its margin`;
+      lines += rows.length;
+    }
+    const csv = fs.readFileSync(path.join(DATA, NOWCAST, 'history.csv'), 'utf8').trim().split('\n').length - 1;
+    return csv === lines ? null : `history.csv has ${csv} lines, history.json ${lines}`;
+  });
+}
 feed(`${NOWCAST}/district_forecast.json`, value => (nonEmptyArray(value) ? null : 'empty'));
 feed(`${NOWCAST}/contested_summary.json`, value =>
   isObject(value) && isObject(value.districts) ? null : 'no districts');

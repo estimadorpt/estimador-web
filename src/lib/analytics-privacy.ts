@@ -6,7 +6,7 @@ const PUBLIC_ROUTES = new Set([
   'eleicoes/presidenciais', 'eleicoes/legislativas', 'eleicoes/legislativas/mapa', 'eleicoes/arquivo',
   'eleicoes/proximas-legislativas', 'eleicoes/proximas-legislativas/sondagens', 'eleicoes/proximas-legislativas/deputados',
   'eleicoes/proximas-legislativas/circulos', 'eleicoes/proximas-legislativas/concelhos', 'eleicoes/proximas-legislativas/quem-mudou',
-  'eleicoes/proximas-legislativas/metodologia',
+  'eleicoes/proximas-legislativas/historico', 'eleicoes/proximas-legislativas/metodologia',
   'eleicoes/simulador', 'eleicoes/metodologia', 'eleicoes/noite-eleitoral', 'eleicoes/quem-votou-em-quem',
   'marca', 'artigos/tema',
   'desporto/liga', 'desporto/liga2', 'desporto/liga/jogadores', 'desporto/liga/modelo',

@@ -30,6 +30,7 @@ import { PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
 import { NOWCAST_DIR, nowcastProblems, seatSum, type NowcastFile } from '@/lib/legislative-nowcast';
 import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
 import { contextProblems, type NowcastContext } from '@/lib/nowcast-context';
+import { historyProblems, newestFirst, type NowcastHistory, type PastEstimate } from '@/lib/nowcast-history';
 import { anyTwoReach, firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
 import { placeProblems, PLACES_FILE, TRANSFERS_FILE, transferProblems, type PlaceTransfers, type VoteTransfers } from '@/lib/vote-transfers';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
@@ -295,6 +296,39 @@ export async function loadLegislativeNowcast() {
     console.error('[nowcast] files missing or unreadable:', error);
     return { available: false as const };
   }
+}
+
+/**
+ * Every estimate published so far, newest first, for the page that cites them. Today's comes from the
+ * figures the other pages print, so this one never lags or contradicts them; the past ones from
+ * `history.json`, left out when it is missing or fails its checks. Null when there is no estimate.
+ */
+export async function loadNowcastHistory(): Promise<PastEstimate[] | null> {
+  const nowcast = await loadLegislativeNowcast();
+  if (!nowcast.available) return null;
+  const { file: { run, national }, seats, votes } = nowcast;
+  const points = (share: number) => Math.round(1000 * share) / 10;
+  const today: PastEstimate = {
+    date: run.as_of,
+    last_poll: run.last_poll,
+    polls: run.polls_since_previous,
+    run: run.id,
+    parties: Object.fromEntries(national.map(r => [r.party, {
+      seats: [seats.seats.find(s => s.party === r.party)?.seats ?? 0, Math.round(seats.range[r.party].lo), Math.round(seats.range[r.party].hi)],
+      votes: [votes[r.party], points(r.lo90), points(r.hi90)],
+      most_seats: seats.first[r.party] ?? 0,
+    }])),
+  };
+  let past: PastEstimate[] = [];
+  try {
+    const file = await loadJsonData<NowcastHistory>('history.json', NOWCAST_DIR);
+    const problems = historyProblems(file);
+    if (problems.length > 0) throw new Error(problems.join('; '));
+    past = file.estimates;
+  } catch (error) {
+    console.warn('[nowcast] the past estimates are left out:', error);
+  }
+  return newestFirst(past, today);
 }
 
 /** Parliaments the method page lets the reader count. */

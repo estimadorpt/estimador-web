@@ -172,6 +172,7 @@ the paths below omit it.
 /economia/metodologia/             → Economy methodology
 /eleicoes/proximas-legislativas/   → Live legislative nowcast (no election date; updated by the Mac job)
 /eleicoes/proximas-legislativas/concelhos/ → The same estimate in each municipality (+ /eleicoes/concelho/{code})
+/eleicoes/proximas-legislativas/historico/ → Every estimate published, to cite and download (#2026-12-22 opens a date)
 /eleicoes/noite-eleitoral/         → Election nights replayed, and the live one when there is one (see "Election night")
 /eleicoes/arquivo/                 → How to read the archived election forecasts
 /eleicoes/presidenciais/           → Presidential 2026 forecast (archive)
@@ -952,6 +953,11 @@ test pins a value.
   (`distanceLine`). Deputados: today's seats had the polls missed as in 2022, 2024 and 2025 (`MissBands`, hollow squares
   on the yellow band) and with joint lists. Sondagens: what each of the last twelve polls changed, and first place
   without each firm.
+- **Published estimates** (`/historico`, linked from every tab's source line, not in the tab row): every estimate the site has
+  shown, one a date, with a link that keeps its figures (`#2026-12-22`), a sentence to copy and `history.csv` to download.
+  `history.json` and the CSV hold what the page printed (estimador-elections `src/nowcast_history.py`, written by the job; it
+  picks up from the git log any date it lacks), and today's row always comes from the live figures (`loadNowcastHistory`). The
+  heading and the sentence are rules in `src/lib/nowcast-history.ts`; `validate-data` checks both files.
 - **Quem mudou** (`/quem-mudou`, December 2026; owner: "Build it fully"): of 100 voters of each party at the last election, whom
   they would choose today, and the other way round (`TransferViews`), as squares in the parties' colours with the counts, the
   balance between parties, the same moves in earlier pairs of elections, and the balances in the reader's município
