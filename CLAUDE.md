@@ -377,9 +377,9 @@ the system changes.
   template's and a second call finds nothing moved, checked again at posting time, else the template goes
   out: `src/lib/social/rewrite.ts`): one Liga post per round after its last game, a preview on the day of a game between two
   clubs in the same race, a nowcast post per new poll; 09:00 to 22:00 Lisbon, three hours apart, two a
-  day. Each post is a `social` issue; by default it goes out at its time once the owner adds `approved`
-  (`SOCIAL_MODE` approve; veto posts unless the owner closes it or adds `hold`; auto, off;
-  `docs/brand/social-kit.md`).
+  day. Each post is a `social` issue; by default it goes out at its time unless the owner closes it or
+  adds `hold` (owner's choice, 23 December 2026: "Post unless I stop it"; `SOCIAL_MODE` veto; approve waits
+  for his `approved` label; auto, off; `docs/brand/social-kit.md`).
   The scripts keep their own copy of the club names, colours, finding, percentages
   and reading times; `src/lib/football-brand-script.test.ts` holds them to the site's.
 - **Communications**: one line ("Dados e modelos sobre Portugal."), one descriptor and two bios,

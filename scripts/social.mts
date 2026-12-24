@@ -45,8 +45,9 @@ import { teamDisplayName } from '@/lib/config/football';
 import { partyName } from '@/lib/nowcast-copy';
 
 /** The mode when the SOCIAL_MODE variable is not set. */
-// Approve until the owner chooses otherwise (repository variable SOCIAL_MODE=veto or auto).
-const DEFAULT_MODE: SocialMode = 'approve';
+// The owner's choice (23 December 2026, "Post unless I stop it"): posts go out at their time unless
+// he closes the issue or adds `hold`. The repository variable SOCIAL_MODE overrides it.
+const DEFAULT_MODE: SocialMode = 'veto';
 const SITE = 'https://estimador.pt';
 const LABEL = 'social';
 const BOT = 'github-actions[bot]';
