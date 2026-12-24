@@ -134,7 +134,7 @@ const PT = {
   howTitle: 'Como estimamos',
   how: (year: string) => [
     `O resultado oficial de ${year} e a nossa estimativa de hoje são dois totais fixos. Várias sondagens perguntam também em quem cada pessoa votou em ${year}. Essas respostas ligam um total ao outro.`,
-    'Em cada concelho, ajustamos as ligações nacionais aos resultados oficiais das suas freguesias.',
+    'Nas eleições passadas, a tabela nacional combina as sondagens com os resultados oficiais de cada freguesia do continente. Em cada concelho, ajustamos as ligações nacionais aos resultados oficiais das suas freguesias.',
   ],
   memorySummary: 'Quando as respostas escondem mudanças',
   memory: (year: string) => `Muitas pessoas que mudaram de partido dizem nas sondagens que já tinham votado no partido de agora. Na Alemanha e nos Países Baixos, estudos que entrevistam as mesmas pessoas duas vezes mostram que isso esconde entre um quarto e metade das mudanças. Corrigimos esse efeito. Sem essa correção, mais eleitores de ${year} pareceriam ficar no mesmo partido.`,
@@ -145,12 +145,14 @@ const PT = {
   tests: [
     'Como o voto é secreto, em Portugal ninguém pode verificar quem mudou. Na Nova Zelândia, cada eleitor marca um partido e um deputado local no mesmo boletim. Os resultados oficiais mostram as combinações.',
     'Aplicámos o método a sete eleições na Nova Zelândia, de 2002 a 2020, com sondagens simuladas de 1 350 pessoas. Em cada 100 votos, 3 a 4 acabaram no sítio errado. Supor que ninguém divide o voto erra em 20 a 27.',
+    'Nas eleições passadas, usamos também resultados por freguesia. Repetimos o teste com sondagens a esconder até 45% das mudanças. Com resultados por mesa de voto, os votos no sítio errado caíram de 4 para 3 em cada 100, em média.',
   ],
   limitsSummary: 'O que não sabemos',
   limits: [
     'Só algumas empresas de sondagens publicam o voto por voto anterior. Cada grupo tem poucas pessoas. Por isso, as margens são largas, sobretudo nos partidos pequenos.',
     'Em Portugal, nenhum estudo público mede quantas pessoas que mudaram de partido dizem que já tinham votado no partido de agora. Usamos o que se mediu na Alemanha e nos Países Baixos.',
     'Quem não votou inclui pessoas que ainda não tinham 18 anos.',
+    'A estimativa de hoje depende apenas das sondagens, porque as freguesias só têm resultados em dias de eleição.',
   ],
   methodLink: 'Ver como fazemos a estimativa',
   resumoLink: (year: string) => `Ver quem mudou de voto desde ${year}`,
@@ -192,7 +194,7 @@ const EN: typeof PT = {
   howTitle: 'How we estimate it',
   how: year => [
     `The official ${year} result and our estimate for today are two fixed totals. Several polls also ask how people voted in ${year}. Those answers link one total to the other.`,
-    'For each municipality, we fit the national links to the official results of its parishes.',
+    'For past elections, the national table combines the polls with the official results of every mainland parish. In each municipality, we then adjust the national links to match the official results of its parishes.',
   ],
   memorySummary: 'When answers hide switching',
   memory: year => `Many people who switched party tell pollsters they had voted for their present party all along. Studies in Germany and the Netherlands that interview the same people twice show this hides between a quarter and a half of switching. We correct for it. Without that correction, more ${year} voters would appear to stay with the same party.`,
@@ -203,12 +205,14 @@ const EN: typeof PT = {
   tests: [
     'The vote is secret, so in Portugal nobody can check who switched. In New Zealand, each voter marks a party and a local MP on the same ballot paper. The official results show the combinations.',
     'We ran the method on seven New Zealand elections, from 2002 to 2020, with simulated polls of 1,350 people. Out of 100 votes, 3 to 4 ended up in the wrong place. Assuming nobody splits the vote gets 20 to 27 wrong.',
+    'For past elections, we also use parish results. We ran the same test with polls whose answers hid up to 45% of the switching. Adding results from every polling place cut votes in the wrong place from 4 to 3 in 100, on average.',
   ],
   limitsSummary: 'What we do not know',
   limits: [
     'Only some pollsters publish the vote by previous vote. Each group has few people. That makes margins wide, above all for small parties.',
     'No public study in Portugal measures how many people who switched party say they had voted for their present party all along. We use what was measured in Germany and the Netherlands.',
     'People who did not vote include those who were not yet 18.',
+    'Today’s estimate rests on polls alone, because parishes only have results on election days.',
   ],
   methodLink: 'See how the estimate works',
   resumoLink: year => `See who has switched since ${year}`,

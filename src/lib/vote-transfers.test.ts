@@ -39,6 +39,9 @@ describe('the vote-transfer file', () => {
     expect(transferProblems({ ...f, to: { ...f.to, AD: { ...f.to.AD, PS: [25, 30, 40] } } })[0]).toContain('outside its range');
     expect(transferProblems({ ...f, from: {} })).toHaveLength(3);
     expect(transferProblems({ ...f, net: [{ from: 'AD', to: 'PS', points: [NaN, 0, 1] }] })[0]).toContain('net');
+    const pair = f.history![0];
+    expect(transferProblems({ ...f, history: [{ ...pair, net: undefined as never }] })).toEqual(['2025 to 2029: a balance is missing or outside its range']);
+    expect(transferProblems({ ...f, history: [null as never] })).toEqual(['history: a pair without its years']);
   });
 
   it('draws one hundred whole people, the own party first and the others last', () => {

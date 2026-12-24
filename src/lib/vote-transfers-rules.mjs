@@ -34,7 +34,12 @@ export function transferProblems(file) {
   const before = [...now, 'ABST'];
   const problems = [...rowProblems('to', file.to, before, now), ...rowProblems('from', file.from, file.parties, before)];
   if (!Array.isArray(file.net) || !file.net.every(n => isRange(n?.points))) problems.push('net: a figure is missing or outside its range');
-  for (const pair of file.history ?? []) problems.push(...rowProblems(`${pair.from} to ${pair.to}`, pair.again, file.parties, now));
+  for (const pair of file.history ?? []) {
+    if (!isObject(pair) || !Number.isInteger(pair.from) || !Number.isInteger(pair.to)) return [...problems, 'history: a pair without its years'];
+    const name = `${pair.from} to ${pair.to}`;
+    problems.push(...rowProblems(name, pair.again, file.parties, now));
+    if (!Array.isArray(pair.net) || !pair.net.every(f => isRange(f?.votes))) problems.push(`${name}: a balance is missing or outside its range`);
+  }
   return problems;
 }
 
