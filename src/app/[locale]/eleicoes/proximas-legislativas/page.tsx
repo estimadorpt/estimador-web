@@ -149,13 +149,13 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
               <h2 id="governos-titulo" className="text-xl text-ink">{governmentsTitle(governments, loc)}</h2>
               <p className="mb-4 mt-1 text-sm text-graphite">
                 {pt
-                  ? 'Pontos que o partido do primeiro-ministro tinha nas sondagens a mais ou a menos do que na eleição que o levou ao governo. O quadrado preto é o que teve na eleição seguinte.'
-                  : 'Points the prime minister’s party stood above or below the result that put it in office. The black square is what it got at the next election.'}
+                  ? 'Pontos nas sondagens acima ou abaixo do resultado com que o partido do primeiro-ministro chegou ao governo. O quadrado preto marca o resultado na eleição seguinte.'
+                  : 'How many points the prime minister’s party polled above or below the result that put it in office. The black square shows its result at the next election.'}
               </p>
               <GovernmentsChart lines={governments} locale={locale} />
               {followed && <p className="mt-3 text-base leading-6 text-ink">{followed}</p>}
               <ChartTable
-                caption={pt ? 'O partido de cada governo nas sondagens, face à sua eleição' : 'Each governing party in the polls, against its own election'}
+                caption={pt ? 'O partido de cada governo nas sondagens face ao resultado com que chegou ao governo' : 'Each governing party in the polls relative to the result that put it in office'}
                 summaryLabel={pt ? 'Ver tabela' : 'View table'}
                 columns={pt ? ['Governo', 'Partido', 'Meses', `Ao fim de ${age} meses`, 'Eleição seguinte'] : ['Government', 'Party', 'Months', `After ${age} months`, 'Next election']}
                 align={['left', 'left', 'right', 'right', 'right']}
@@ -163,8 +163,8 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
               />
               <p className="mt-3 text-xs leading-[19px] text-graphite">
                 {pt
-                  ? 'Média das empresas em cada trimestre, com os votos contados entre os oito maiores partidos. O PSD e o CDS contam juntos, como AD.'
-                  : 'Average of the pollsters in each quarter, with votes counted among the eight largest parties. PSD and CDS count together, as AD.'}
+                  ? 'Média das empresas de sondagens por trimestre, repartindo os votos pelos oito maiores partidos. O PSD e o CDS entram somados como AD.'
+                  : 'Quarterly average across pollsters, with vote shares split among the eight largest parties. PSD and CDS are combined as AD.'}
               </p>
               {rated && <TextLink href="/eleicoes/popularidade" locale={locale}>{pt ? 'Como foi avaliado cada governo desde 2009' : 'How each government has been rated since 2009'}</TextLink>}
             </section>

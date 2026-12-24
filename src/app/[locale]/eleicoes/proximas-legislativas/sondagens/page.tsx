@@ -134,10 +134,10 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
             <section aria-labelledby="mudancas-titulo" className="max-w-3xl border-t border-ink pt-3">
               <h2 id="mudancas-titulo" className="text-xl text-ink">{pollLogTitle(log, big3, loc)}</h2>
               <table className="mt-3 w-full border-collapse text-sm">
-                <caption className="sr-only">{pt ? 'Pontos que a estimativa de cada partido mudou com cada sondagem, da mais recente para a mais antiga.' : 'Points each party’s estimate moved with each poll, latest first.'}</caption>
+                <caption className="sr-only">{pt ? 'Variação em pontos da estimativa de cada partido com cada sondagem, da mais recente para a mais antiga.' : 'How many points each party’s estimate moved with each poll, latest first.'}</caption>
                 <thead>
                   <tr className="border-b border-grid text-xs text-graphite">
-                    <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Sondagem (último dia de entrevistas)' : 'Poll (last interview day)'}</th>
+                    <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Sondagem (último dia de entrevistas)' : 'Poll (last day of interviews)'}</th>
                     {big3.map(p => <th key={p} scope="col" className="w-16 pl-3 text-right font-normal">{partyName(p)}</th>)}
                   </tr>
                 </thead>
@@ -150,7 +150,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
                   ))}
                 </tbody>
               </table>
-              <p className="mt-2 text-sm leading-5 text-graphite">{pt ? 'Pontos que a estimativa mudou quando cada sondagem entrou. Uma sondagem muda pouco quando repete o que a mesma empresa já dizia.' : 'Points the estimate moved when each poll came in. A poll changes little when it repeats what the same pollster already said.'}</p>
+              <p className="mt-2 text-sm leading-5 text-graphite">{pt ? 'Quantos pontos a estimativa mudou à entrada de cada sondagem. Uma sondagem tem pouco efeito quando repete o que a mesma empresa já mostrava.' : 'How many points the estimate moved when each poll was added. A poll makes little difference when it repeats what the same pollster was already finding.'}</p>
             </section>
           )}
 
@@ -158,7 +158,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
             <section aria-labelledby="sem-titulo" className="max-w-3xl border-t border-ink pt-3">
               <h2 id="sem-titulo" className="text-xl text-ink">{firmsTitle({ all: context.firms.all, without }, loc)}</h2>
               <table className="mt-3 w-full border-collapse text-sm">
-                <caption className="sr-only">{pt ? 'Hipótese de cada partido eleger mais deputados, com todas as empresas e sem cada uma.' : 'Each party’s chance of winning the most seats, with every pollster and without each one.'}</caption>
+                <caption className="sr-only">{pt ? 'Hipótese de cada partido eleger mais deputados com todas as empresas e retirando uma de cada vez.' : 'Each party’s chance of winning the most seats with all pollsters and leaving out one at a time.'}</caption>
                 <thead>
                   <tr className="border-b border-grid text-xs text-graphite">
                     <th scope="col" className="py-1.5 text-left font-normal">{pt ? 'Hipótese de ficar em 1.º' : 'Chance of finishing first'}</th>
@@ -166,7 +166,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
                   </tr>
                 </thead>
                 <tbody>
-                  {[{ label: pt ? 'Com todas as empresas' : 'With every pollster', first: context.firms.all.first, bold: true },
+                  {[{ label: pt ? 'Com todas as empresas' : 'With all pollsters', first: context.firms.all.first, bold: true },
                     ...without.map(f => ({ label: pt ? `Sem ${pollsterArt(f.name)}` : `Without ${f.name}`, first: f.first, bold: false }))].map(row => (
                     <tr key={row.label} className="border-b border-grid">
                       <th scope="row" className={`py-1.5 text-left text-ink ${row.bold ? 'font-semibold' : 'font-normal'}`}>{row.label}</th>

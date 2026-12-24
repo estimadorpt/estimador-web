@@ -152,17 +152,17 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
           </Block>
 
           {misses.length > 0 && (
-            <Block note={pt ? 'O que mudaria com os erros de eleições passadas' : 'What past polling misses would change'} title={missTitle(misses, loc)}>
+            <Block note={pt ? 'Erros das sondagens em eleições passadas' : 'Past polling misses'} title={missTitle(misses, loc)}>
               <MissBands
                 rows={bySeats.slice(0, 3).map(s => ({ party: s.party, seats: s.seats, lo: seats.range[s.party].lo, hi: seats.range[s.party].hi, misses: misses.map(m => ({ year: m.year, seats: m.seats[s.party] ?? 0 })) }))}
                 locale={locale}
               />
               <p className="mt-3 text-sm leading-5 text-graphite">
-                {pt ? 'O erro de cada ano é a distância entre o que este modelo dava dois dias antes da eleição e o resultado: ' : 'Each year’s miss is the gap between what this model had two days before the vote and the result: '}
+                {pt ? 'O erro de cada ano é a diferença entre a estimativa dois dias antes da eleição e o resultado; ' : 'Each year’s miss is the gap between the estimate two days before the vote and the result; '}
                 {missesInWords(misses, loc).replace(/^./, c => c.toLowerCase())}
               </p>
               <ChartTable
-                caption={pt ? 'Deputados de hoje com o erro das sondagens em eleições passadas' : 'Today’s seats with the polling miss of past elections'}
+                caption={pt ? 'Deputados hoje aplicando o erro das sondagens de eleições passadas' : 'Today’s seats under the polling misses of past elections'}
                 summaryLabel={pt ? 'Ver todos os partidos' : 'See every party'}
                 columns={[pt ? 'Partido' : 'Party', pt ? 'Hoje' : 'Today', ...misses.flatMap(m => (pt ? [`Erro de ${m.year} (pts)`, `Deputados (${m.year})`] : [`${m.year} miss (pts)`, `Seats (${m.year})`]))]}
                 align={['left', ...Array.from({ length: 1 + 2 * misses.length }, () => 'right' as const)]}
@@ -174,13 +174,13 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
           {lists.length > 0 && (
             <Block note={pt ? 'Listas conjuntas' : 'Joint lists'} title={listsTitle(lists, loc)}>
               <table className="mt-3 w-full border-collapse border-t border-ink text-sm">
-                <caption className="sr-only">{pt ? 'Deputados de cada grupo em listas separadas e numa só lista, e a hipótese de ficar em primeiro.' : 'Each group’s seats on separate lists and on one list, and its chance of finishing first.'}</caption>
+                <caption className="sr-only">{pt ? 'Deputados de cada grupo em listas separadas ou numa só lista e hipótese de ficar em primeiro.' : 'Each group’s seats on separate lists or a single list, and its chance of finishing first.'}</caption>
                 <thead>
                   <tr className="border-b border-grid align-bottom text-xs text-graphite">
                     <th scope="col" className="py-1.5 text-left font-normal"><span className="sr-only">{pt ? 'Partidos' : 'Parties'}</span></th>
                     <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Separados' : 'Apart'}</th>
                     <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Juntos' : 'Together'}</th>
-                    <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Em 1.º, juntos' : 'First, together'}</th>
+                    <th scope="col" className="pl-3 text-right font-normal">{pt ? 'Em 1.º juntos' : 'First if together'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,7 +196,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                   ))}
                 </tbody>
               </table>
-              <p className="mt-2 text-sm leading-5 text-graphite">{pt ? 'A conta soma os votos que cada partido teria hoje. Uma lista conjunta pode ganhar ou perder eleitores pelo caminho.' : 'This adds up the votes each party would get today. A joint list can win or lose voters along the way.'}</p>
+              <p className="mt-2 text-sm leading-5 text-graphite">{pt ? 'O cálculo soma os votos que cada partido teria hoje. Uma lista conjunta pode ganhar ou perder eleitores.' : 'This adds up the votes each party would win today. A joint list could gain or lose voters.'}</p>
             </Block>
           )}
 

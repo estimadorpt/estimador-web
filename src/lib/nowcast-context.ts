@@ -107,23 +107,23 @@ export function missTitle(misses: ReadonlyArray<{ year: number; seats: ByParty }
   if (!first) return pt ? 'Se as sondagens falharem' : 'If the polls miss';
   const years = (ys: readonly number[]) => list(ys.map(String), pt ? 'ou' : 'or');
   if (others.length === 0) {
-    if (first[0] === 'tie') return pt ? `Se as sondagens falharem como em ${years(first[1])}, há um empate no primeiro lugar` : `If the polls miss as in ${years(first[1])}, first place is a tie`;
-    return pt ? `Se as sondagens falharem como em ${years(first[1])}, ${art(first[0])} fica em primeiro na mesma` : `If the polls miss as in ${years(first[1])}, ${partyName(first[0])} still finishes first`;
+    if (first[0] === 'tie') return pt ? `Se as sondagens falharem como em ${years(first[1])}, há empate no primeiro lugar` : `If the polls miss as in ${years(first[1])}, first place is a tie`;
+    return pt ? `Se as sondagens falharem como em ${years(first[1])}, ${art(first[0])} mantém o primeiro lugar` : `If the polls miss as in ${years(first[1])}, ${partyName(first[0])} still finishes first`;
   }
   const one = ([party, ys]: [string, number[]], opens: boolean) => {
-    if (pt) return `${opens ? `Se as sondagens falharem como em ${years(ys)}` : `como em ${years(ys)}`}, ${party === 'tie' ? 'há um empate' : opens ? `${art(party)} fica em primeiro` : `fica ${art(party)}`}`;
-    return `${opens ? `If the polls miss as in ${years(ys)}` : `as in ${years(ys)}`}, ${party === 'tie' ? 'it is a tie' : opens ? `${partyName(party)} finishes first` : `${partyName(party)} does`}`;
+    if (pt) return `${opens ? `Se as sondagens falharem como em ${years(ys)}` : `como em ${years(ys)}`}, ${party === 'tie' ? 'há um empate' : opens ? `${art(party)} fica em primeiro` : `fica em primeiro ${art(party)}`}`;
+    return `${opens ? `If the polls miss as in ${years(ys)}` : `as in ${years(ys)}`}, ${party === 'tie' ? 'it is a tie' : opens ? `${partyName(party)} finishes first` : `${partyName(party)} finishes first`}`;
   };
   return [one(first, true), ...others.map(o => one(o, false))].join('; ');
 }
 
-/** The largest miss of each year in words: "Em 2022 o PS teve mais 6 pontos do que o modelo dava e em 2025 o Chega mais 4." */
+/** The largest miss of each year in words: "Em 2022 o PS teve mais 6 pontos do que o modelo estimava e em 2025 o Chega mais 4." */
 export function missesInWords(misses: ReadonlyArray<{ year: number; miss: ByParty }>, locale: NowcastLocale): string {
   const pt = locale === 'pt';
   const each = misses.map(({ year, miss }, i) => {
     const [party, by] = Object.entries(miss).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-    if (pt) return `em ${year} ${art(party)} ${i === 0 ? 'teve ' : ''}${by > 0 ? 'mais' : 'menos'} ${points(by, 'pt')}${i === 0 ? ' do que o modelo dava' : ''}`;
-    return `in ${year} ${partyName(party)} got ${points(by, 'en')} ${by > 0 ? 'more' : 'less'}${i === 0 ? ' than the model had' : ''}`;
+    if (pt) return `em ${year} ${art(party)} ${i === 0 ? 'teve ' : ''}${by > 0 ? 'mais' : 'menos'} ${points(by, 'pt')}${i === 0 ? ' do que o modelo estimava' : ''}`;
+    return `in ${year} ${partyName(party)} got ${points(by, 'en')} ${by > 0 ? 'more' : 'less'}${i === 0 ? ' than the model estimated' : ''}`;
   });
   return `${cap(list(each, pt ? 'e' : 'and'))}.`;
 }
@@ -177,12 +177,12 @@ export function listsTitle(rows: readonly ListRow[], locale: NowcastLocale): str
   const pt = locale === 'pt';
   const best = [...rows].sort((a, b) => (b.together - b.apart) - (a.together - a.apart))[0];
   const gain = best ? best.together - best.apart : 0;
-  if (!best || gain < 2) return pt ? 'Listas conjuntas quase não mudariam os deputados' : 'Joint lists would hardly change the seats';
+  if (!best || gain < 2) return pt ? 'Listas conjuntas quase não mudariam o número de deputados' : 'Joint lists would hardly change the seat count';
   const name = cap(listName(best.parties, locale));
   const plural = !(best.parties.length >= 5 && best.parties.includes('PS'));
   return pt
-    ? `${name} numa só lista ${plural ? 'elegeriam' : 'elegeria'} mais ${gain} deputados com os mesmos votos`
-    : `${name} on a single list would win ${gain} more seats with the same votes`;
+    ? `${name} ${plural ? 'elegeriam' : 'elegeria'} mais ${gain} deputados numa só lista com os mesmos votos`
+    : `${name} would win ${gain} more seats on a single list with the same votes`;
 }
 
 // --- poll by poll ------------------------------------------------------------------------
@@ -194,9 +194,9 @@ export function pollLogTitle(polls: ReadonlyArray<{ name: string; day: string; c
   const top = moves[0];
   if (!top || Math.abs(top.by) < 0.3) return pt ? 'As últimas sondagens quase não mexeram na estimativa' : 'The latest polls hardly moved the estimate';
   const size = Math.abs(top.by).toFixed(1).replace('.', pt ? ',' : '.');
-  if (!pt) return `The poll that moved the estimate most was ${top.p.name}’s of ${top.p.day}, which took ${partyName(top.party)} ${top.by < 0 ? 'down' : 'up'} ${size} points`;
+  if (!pt) return `${top.p.name}’s ${top.p.day} poll moved the estimate most, taking ${partyName(top.party)} ${top.by < 0 ? 'down' : 'up'} ${size} points`;
   const of = pollsterArt(top.p.name).startsWith('o ') ? 'do' : 'da';
-  return `A sondagem que mais mexeu na estimativa foi a ${of} ${top.p.name} de ${top.p.day}, que ${top.by < 0 ? 'tirou' : 'deu'} ${size} ${size === '1,0' ? 'ponto' : 'pontos'} ${aArt(top.party)}`;
+  return `A sondagem ${of} ${top.p.name} de ${top.p.day} ${top.by < 0 ? 'tirou' : 'deu'} ${size} ${size === '1,0' ? 'ponto' : 'pontos'} ${aArt(top.party)} e foi a que mais mexeu na estimativa`;
 }
 
 // --- a seat the polls do not see ---------------------------------------------------------
@@ -214,8 +214,8 @@ export function outsideLine(party: ContextOutside, locale: NowcastLocale): strin
   const whole = party.keeps.find(k => k.part === 1);
   const part = party.keeps.find(k => k.part === 0.75);
   const intro = pt
-    ? `${Art(party.party)}, que elegeu ${party.had} ${party.had === 1 ? 'deputado' : 'deputados'} em ${party.year} (${party.circle}), não aparece nas sondagens e fica fora desta estimativa.`
-    : `${partyName(party.party)}, which won ${party.had} ${party.had === 1 ? 'seat' : 'seats'} in ${party.year} (${party.circle}), does not appear in the polls and is left out of this estimate.`;
+    ? `${Art(party.party)} elegeu ${party.had} ${party.had === 1 ? 'deputado' : 'deputados'} em ${party.year} (${party.circle}), mas não aparece nas sondagens e não entra nesta estimativa.`
+    : `${partyName(party.party)} won ${party.had} ${party.had === 1 ? 'seat' : 'seats'} in ${party.year} (${party.circle}), but does not appear in the polls and is excluded from this estimate.`;
   if (!whole) return intro;
   // Whose seat it would be, when one party is the usual answer.
   const [first] = Object.entries(whole.from).sort((a, b) => b[1] - a[1]);
@@ -223,7 +223,7 @@ export function outsideLine(party: ContextOutside, locale: NowcastLocale): strin
   const at = first && first[1] > 0.5 * lost ? (pt ? `, a maior parte das vezes à custa ${deArt(first[0])}` : `, most often at ${partyName(first[0])}’s expense`) : '';
   const again = pt
     ? `Com a mesma percentagem de votos, voltaria a ${party.had === 1 ? 'elegê-lo' : 'eleger pelo menos um'} em ${ofHundred(whole.wins, pt)} de cada 100 resultados possíveis${at}.`
-    : `With the same share of the vote it would win ${party.had === 1 ? 'it' : 'at least one'} again in ${ofHundred(whole.wins, pt)} of 100 possible results${at}.`;
+    : `With the same vote share, it would win ${party.had === 1 ? 'it' : 'at least one'} again in ${ofHundred(whole.wins, pt)} out of 100 possible results${at}.`;
   const less = !part ? '' : pt ? ` Com três quartos dessa percentagem, em ${ofHundred(part.wins, pt)}.` : ` With three quarters of that share, in ${ofHundred(part.wins, pt)}.`;
   return `${intro} ${again}${less}`;
 }
@@ -240,11 +240,11 @@ export function firmsTitle(firms: { all: { first: ByParty }; without: ReadonlyAr
   const pt = locale === 'pt';
   const now = mostOftenFirst(firms.all.first);
   const others = firms.without.map(f => ({ name: f.name, leads: mostOftenFirst(f.first) })).filter(f => f.leads !== now);
-  if (others.length === 0) return pt ? `Sem qualquer uma das empresas, ${art(now)} continuaria à frente` : `Leave out any one pollster and ${partyName(now)} would still be ahead`;
+  if (others.length === 0) return pt ? `Retirando qualquer uma das empresas, ${art(now)} continuaria à frente` : `Leave out any one pollster and ${partyName(now)} would still be ahead`;
   const same = others.every(o => o.leads === others[0].leads);
   const names = others.map(o => (pt ? `sem ${pollsterArt(o.name)}` : `without ${o.name}`));
-  if (same) return pt ? `${cap(list(names, 'ou'))}, quem estaria à frente era ${art(others[0].leads)}` : `${cap(list(names, 'or'))}, ${partyName(others[0].leads)} would be ahead`;
-  return pt ? 'Quem está à frente depende das empresas que se contam' : 'Who is ahead depends on which pollsters are counted';
+  if (same) return pt ? `${cap(list(names, 'ou'))}, ${art(others[0].leads)} passaria para a frente` : `${cap(list(names, 'or'))}, ${partyName(others[0].leads)} would be ahead`;
+  return pt ? 'Quem está à frente depende das empresas incluídas' : 'Who leads depends on which pollsters are included';
 }
 
 // --- the last governments ----------------------------------------------------------------
@@ -295,14 +295,14 @@ export function governmentsTitle(lines: readonly GovernmentLine[], locale: Nowca
   const now = lines.find(l => l.now);
   const others = lines.filter(l => !l.now && l.same != null);
   const months = now ? Math.floor(now.months) : 0;
-  if (!now || others.length < 2 || months < 2) return pt ? 'O partido do governo nas sondagens, governo a governo' : 'The governing party in the polls, government by government';
+  if (!now || others.length < 2 || months < 2) return pt ? 'O partido do governo nas sondagens' : 'The governing party in the polls';
   const down = now.end < 0;
-  if (Math.abs(now.end) < 1) return pt ? `Ao fim de ${months} meses, ${art(now.party)} está perto do resultado que levou ao governo` : `After ${months} months, ${partyName(now.party)} is close to the result that put it in office`;
+  if (Math.abs(now.end) < 1) return pt ? `Ao fim de ${months} meses, ${art(now.party)} está perto do resultado com que chegou ao governo` : `After ${months} months, ${partyName(now.party)} is close to the result that put it in office`;
   const beyond = others.filter(o => (down ? o.same! < now.end : o.same! > now.end)).sort((a, b) => Math.abs(b.same!) - Math.abs(a.same!));
   const verb = pt ? (down ? 'perdido' : 'ganho') : (down ? 'lost' : 'gained');
   if (beyond.length === 0) {
     const since = lines.map(l => l.label.slice(-4)).sort()[0];
-    return pt ? `Nenhum governo desde ${since} tinha ${verb} tanto ao fim de ${months} meses` : `No government since ${since} had ${verb} as much after ${months} months`;
+    return pt ? `Nenhum governo desde ${since} tinha ${verb} tanto nas sondagens ao fim de ${months} meses` : `No government since ${since} had ${verb} as much in the polls after ${months} months`;
   }
   if (beyond.length <= 2) {
     // The year only where the same person led more than one government.
@@ -312,10 +312,10 @@ export function governmentsTitle(lines: readonly GovernmentLine[], locale: Nowca
       return `${pt ? 'de ' : ''}${person}${twice ? `${pt ? ' em ' : ' in '}${b.label.slice(-4)}` : ''}`;
     });
     return pt
-      ? `Ao fim de ${months} meses, só ${beyond.length === 1 ? 'o governo' : 'os governos'} ${list(who, 'e')} ${beyond.length === 1 ? 'tinha' : 'tinham'} ${verb} mais`
-      : `After ${months} months, only the ${beyond.length === 1 ? 'government' : 'governments'} of ${list(who, 'and')} had ${verb} more`;
+      ? `Só ${beyond.length === 1 ? 'o governo' : 'os governos'} ${list(who, 'e')} ${beyond.length === 1 ? 'tinha' : 'tinham'} ${verb} mais nas sondagens ao fim de ${months} meses`
+      : `Only the ${beyond.length === 1 ? 'government' : 'governments'} of ${list(who, 'and')} had ${verb} more in the polls after ${months} months`;
   }
-  return pt ? `Ao fim de ${months} meses, ${beyond.length} dos ${others.length} governos anteriores tinham ${verb} mais` : `After ${months} months, ${beyond.length} of the ${others.length} governments before it had ${verb} more`;
+  return pt ? `Ao fim de ${months} meses, ${beyond.length} dos ${others.length} governos anteriores tinham ${verb} mais nas sondagens` : `After ${months} months, ${beyond.length} of the ${others.length} earlier governments had ${verb} more in the polls`;
 }
 
 /** How the governments that had lost more by now ended: one sentence, facts only. */
@@ -342,8 +342,8 @@ export function distanceLine(distance: readonly ContextDistance[], locale: Nowca
   if (!near || !far || far.error <= near.error) return pt ? 'A margem é para uma eleição hoje.' : 'The margin is for a vote today.';
   const n = (v: number) => v.toFixed(1).replace('.', pt ? ',' : '.');
   return pt
-    ? `A margem é para uma eleição hoje. Nas últimas ${near.elections === 6 ? 'seis' : near.elections} legislativas, as sondagens das duas semanas finais falharam cada grande partido por ${n(near.error)} pontos em média, e as de um a dois anos antes por ${n(far.error)}.`
-    : `The margin is for a vote today. In the last ${near.elections === 6 ? 'six' : near.elections} elections, polls from the final two weeks missed each large party by ${n(near.error)} points on average, and those from one to two years before by ${n(far.error)}.`;
+    ? `A margem é para uma eleição hoje. Nas últimas ${near.elections === 6 ? 'seis' : near.elections} legislativas, as sondagens das duas últimas semanas tiveram um erro médio de ${n(near.error)} pontos por grande partido, contra ${n(far.error)} nas de um a dois anos antes.`
+    : `The margin is for a vote today. In the last ${near.elections === 6 ? 'six' : near.elections} elections, polls in the final two weeks missed each major party by an average of ${n(near.error)} points, compared with ${n(far.error)} one to two years before the vote.`;
 }
 
 /** Any two of the three largest against 116: who can bring a government down. */
@@ -351,6 +351,6 @@ export function blockingLine(share: number, locale: NowcastLocale): string {
   const pt = locale === 'pt';
   const often = share >= 0.995 ? (pt ? 'sempre' : 'every time') : pt ? `em ${Math.round(100 * share)}% dos casos` : `in ${Math.round(100 * share)}% of cases`;
   return pt
-    ? `Um governo cai com 116 votos contra, e quaisquer dois dos três maiores partidos chegam lá ${often}.`
-    : `A government falls with 116 votes against it, and any two of the three largest parties get there ${often}.`;
+    ? `Um governo cai com 116 votos contra. Quaisquer dois dos três maiores partidos chegam a esse número ${often}.`
+    : `A government falls with 116 votes against it. Any two of the three largest parties reach that number ${often}.`;
 }
