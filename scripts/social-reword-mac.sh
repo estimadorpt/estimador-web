@@ -31,8 +31,9 @@ main() {
 
   echo "$(date -u +%FT%TZ) start"
   git -C "$REPO" fetch --quiet origin main
-  if [ ! -d "$WT" ]; then git -C "$REPO" worktree add --detach "$WT" FETCH_HEAD; fi
-  git -C "$WT" checkout --quiet --detach FETCH_HEAD
+  # FETCH_HEAD belongs to each worktree; origin/main is shared by them all.
+  if [ ! -d "$WT" ]; then git -C "$REPO" worktree add --detach "$WT" origin/main; fi
+  git -C "$WT" checkout --quiet --detach origin/main
 
   cd "$WT"
   STAMP=node_modules/.package-lock.sha
