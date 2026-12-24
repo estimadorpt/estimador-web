@@ -2,15 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChoiceGroup } from '@/components/brand/Choice';
+import { MarkLoading } from '@/components/brand/MarkLoading';
 import { ProbBar } from '@/components/instrument';
-import { countedText, firstSentence, needlePairs, needleReading, nightClock, nightUrl, onNight, type NightReplay as Replay, type NightView } from '@/lib/election-night';
-import { formatElectionNumber } from '@/lib/election-display';
+import { LIVE_NIGHT_URL } from '@/lib/config/live-night';
+import { countedText, firstSentence, heldSentence, isLive, lisbonTime, needlePairs, needleReading, nightClock, nightParishesUrl, nightUrl, onNight, type NightReplay as Replay, type NightView } from '@/lib/election-night';
+import { formatElectionLongDate, formatElectionNumber } from '@/lib/election-display';
 import type { NowcastLocale } from '@/lib/nowcast-copy';
 import { Chances } from './Chances';
 import { Needle } from './Needle';
 import { NightChart } from './NightChart';
 import { NightTable } from './NightTable';
 import { SurpriseMap } from './SurpriseMap';
+import { useLiveNight } from './useLiveNight';
 
 /** The slider's track in steps, so the thumb sits where the chart puts that moment. */
 const TRACK = 1000;
@@ -18,11 +21,14 @@ const TRACK = 1000;
 const STEP_MS = 800;
 const TICKS = [0, 0.1, 0.25, 0.5, 0.75, 1];
 const BLOCK = 'min-w-0 border-t border-ink pt-3';
+const LIVE = 'live';
+const LIVE_MAP = { places: `${LIVE_NIGHT_URL}/live-map.json`, figures: `${LIVE_NIGHT_URL}/live-parishes.json` };
 
 /**
  * Election nights, from the first parishes to the last. The reader picks a night and moves through it with
  * a slider or lets it play; the needle, the chances, the table, the chart, the map and what is still out
- * follow the same moment.
+ * follow the same moment. A night under way comes first and stays on its latest moment as parishes come in,
+ * until the reader goes back to an earlier one.
  */
 export function NightReplay({ years, first, start, locale, record, method }: {
   /** The nights on offer; the first one's file comes with the page, the others are fetched when chosen. */
@@ -35,30 +41,37 @@ export function NightReplay({ years, first, start, locale, record, method }: {
   method: ReactNode;
 }) {
   const pt = locale === 'pt';
-  const [year, setYear] = useState(years[0]);
-  const [nights, setNights] = useState<Record<number, Replay>>({ [years[0]]: first });
-  const [failed, setFailed] = useState<number | null>(null);
-  const [i, setI] = useState(() => Math.max(0, first.moments.findIndex(m => m.at === start)));
+  /** The night the reader picked; until then a live night, when there is one, and the first of the past ones. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const [nights, setNights] = useState<Record<string, Replay>>({ [years[0]]: first });
+  const [failed, setFailed] = useState<string | null>(null);
+  /** The moment shown; null is the latest, which a live night stays on. */
+  const [i, setI] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [view, setView] = useState<NightView>('votes');
+  const { night: tonight, lost } = useLiveNight();
+  const started = tonight != null && tonight.moments.length > 0;
   // Until a chosen night arrives, the one on the page stays.
-  const shown = nights[year] ? year : Number(Object.keys(nights).find(y => nights[Number(y)] === first));
-  const replay = nights[shown];
+  const wanted = picked ?? (started ? LIVE : String(years[0]));
+  const shown = wanted === LIVE && !started ? String(years[0]) : wanted;
+  const live = shown === LIVE;
+  const replay: Replay = live ? tonight : nights[shown];
   const { moments } = replay;
-  const now = Math.min(i, moments.length - 1);
-  const moment = moments[now];
   const last = moments.length - 1;
+  const opening = live ? last : Math.max(0, picked ? moments.findIndex(m => m.at > 0) : moments.findIndex(m => m.at === start));
+  const now = Math.min(i ?? opening, last);
+  const moment = moments[now];
   const pairs = useMemo(() => needlePairs(moments), [moments]);
+  const following = live && i == null;
 
   const choose = (chosen: string) => {
-    const next = Number(chosen);
-    const open = (night: Replay) => { setYear(next); setPlaying(false); setI(night.moments.findIndex(m => m.at > 0)); };
+    const open = () => { setPicked(chosen); setPlaying(false); setI(null); };
     setFailed(null);
-    if (nights[next]) { open(nights[next]); return; }
-    fetch(nightUrl(next))
+    if (chosen === LIVE || nights[chosen]) { open(); return; }
+    fetch(nightUrl(Number(chosen)))
       .then(response => (response.ok ? (response.json() as Promise<Replay>) : Promise.reject(new Error(String(response.status)))))
-      .then(night => { setNights(have => ({ ...have, [next]: night })); open(night); })
-      .catch(() => setFailed(next));
+      .then(night => { setNights(have => ({ ...have, [chosen]: night })); open(); })
+      .catch(() => setFailed(chosen));
   };
 
   useEffect(() => {
@@ -66,7 +79,8 @@ export function NightReplay({ years, first, start, locale, record, method }: {
     const timer = setInterval(() => setI(k => Math.min(last, k + 1)), STEP_MS);
     return () => clearInterval(timer);
   }, [playing, last]);
-  useEffect(() => { if (now === last) setPlaying(false); }, [now, last]);
+  // The end of a played night, and the live one's latest moment once the reader reaches it.
+  useEffect(() => { if (i != null && i >= last) { setPlaying(false); if (live) setI(null); } }, [i, last, live]);
 
   const goTo = useCallback((position: number) => {
     const at = position / TRACK;
@@ -85,9 +99,13 @@ export function NightReplay({ years, first, start, locale, record, method }: {
   };
   const play = () => {
     if (playing) { setPlaying(false); return; }
-    if (now === last) setI(0);
+    if (live && !following) { setI(null); return; }
+    setI(now === last ? 0 : now);
     setPlaying(true);
   };
+  const action = playing ? (pt ? 'Parar' : 'Stop')
+    : !live ? (pt ? 'Ver a noite' : 'Play the night')
+    : following ? (pt ? 'Rever a noite' : 'Replay the night') : pt ? 'Voltar ao direto' : 'Back to live';
 
   const n = (v: number) => formatElectionNumber(v, locale);
   const counted = countedText(moment.at, locale);
@@ -98,23 +116,40 @@ export function NightReplay({ years, first, start, locale, record, method }: {
     ? pt ? `Mais de ${n(from)} inscritos` : `Over ${n(from)} voters`
     : from === 0 ? (pt ? `Até ${n(to)} inscritos` : `Up to ${n(to)} voters`) : pt ? `De ${n(from)} a ${n(to)}` : `${n(from)} to ${n(to)}`);
   const pair = pairs[now];
-  const [left, right] = pair.map(p => (view === 'votes' ? replay.result[p].share * 100 : replay.result[p].seats));
+  const [left, right] = pair.map(p => (!replay.result ? 0 : view === 'votes' ? replay.result[p].share * 100 : replay.result[p].seats));
+  const waiting = isLive(replay) ? heldSentence(replay, locale) : null;
 
+  // On a live night the page waits for its first answer rather than open on another year.
+  if (LIVE_NIGHT_URL && !tonight && !lost) {
+    return <p role="status" className="flex min-h-[60vh] items-start gap-3 text-base text-ink"><MarkLoading height={24} />{pt ? 'A carregar a noite eleitoral.' : 'Loading the election night.'}</p>;
+  }
   return (
     <div>
+      {tonight && !started && (
+        <p className="mb-5 max-w-2xl border-l border-ink pl-3 text-base text-ink">
+          {pt
+            ? `A noite de ${formatElectionLongDate(tonight.election, locale)} aparece aqui às ${lisbonTime(tonight.opens, locale)} de Lisboa. A lei não deixa publicar antes nada que venha de sondagens. Até lá, vê como correram as noites anteriores.`
+            : `The night of ${formatElectionLongDate(tonight.election, locale)} appears here at ${lisbonTime(tonight.opens, locale)}, Lisbon time. Portuguese law forbids publishing anything based on polls before then. Until it opens, see how earlier nights went.`}
+        </p>
+      )}
+      {LIVE_NIGHT_URL && lost && (
+        <p role="status" className="mb-5 max-w-2xl border-l border-ink pl-3 text-base text-ink">
+          {tonight?.updated
+            ? pt ? `Sem ligação aos resultados. Estes são os das ${lisbonTime(tonight.updated, locale)}, e tentamos outra vez a cada meio minuto.` : `No connection to the results. These are from ${lisbonTime(tonight.updated, locale)}, and we try again every half minute.`
+            : pt ? 'A noite em direto não carregou. Tentamos outra vez a cada meio minuto.' : 'The live night did not load. We try again every half minute.'}
+        </p>
+      )}
       <ChoiceGroup
         label={pt ? 'Noite eleitoral' : 'Election night'}
-        value={String(shown)}
+        value={shown}
         onChange={choose}
-        options={years.map(y => ({ value: String(y), label: String(y) }))}
+        options={[...(started ? [{ value: LIVE, label: pt ? 'Em direto' : 'Live' }] : []), ...years.map(y => ({ value: String(y), label: String(y) }))]}
       />
       <p role="status" className={failed ? 'mt-2 text-sm text-ink' : 'sr-only'}>{failed ? (pt ? `A noite de ${failed} não carregou. Tenta outra vez.` : `The night of ${failed} did not load. Try again.`) : ''}</p>
       <div className="sticky top-[60px] z-20 -mx-4 mt-4 border-b border-rule bg-paper px-4 pt-3">
         <div className="flex min-h-11 items-center justify-between gap-x-4">
           <p className="min-w-0 leading-5 text-ink"><span className="fig text-lg font-bold">{words}</span><span className="text-sm text-graphite max-sm:block sm:ml-2.5">{moment.at === 0 ? (pt ? 'só com as sondagens' : 'polls only') : parishes}</span></p>
-          <button type="button" onClick={play} className="min-h-11 shrink-0 border border-ink bg-ink px-4 text-sm font-semibold leading-none text-paper hover:bg-ink-dark">
-            {playing ? (pt ? 'Parar' : 'Stop') : pt ? 'Ver a noite' : 'Play the night'}
-          </button>
+          {last > 0 && <button type="button" onClick={play} className="min-h-11 shrink-0 border border-ink bg-ink px-4 text-sm font-semibold leading-none text-paper hover:bg-ink-dark">{action}</button>}
         </div>
         <input
           type="range"
@@ -148,7 +183,7 @@ export function NightReplay({ years, first, start, locale, record, method }: {
             />
           </div>
           <div className="mt-4">
-            <Needle reading={needleReading(moment, pair, view)} pair={pair} result={right - left} view={view} replay={replay} scene={`${shown} ${pair.join()} ${view}`} locale={locale} />
+            <Needle reading={needleReading(moment, pair, view)} pair={pair} result={replay.result ? right - left : null} view={view} replay={replay} scene={`${shown} ${pair.join()} ${view}`} locale={locale} />
           </div>
         </section>
         <section aria-labelledby="noite-hipoteses" className={`${BLOCK} lg:col-start-2 lg:row-start-2`}>
@@ -180,13 +215,21 @@ export function NightReplay({ years, first, start, locale, record, method }: {
               ? 'As aldeias acabam de contar mais cedo e não votam como as cidades. Uma surpresa nas aldeias diz pouco sobre as cidades, e a projeção conta com isso.'
               : 'Villages finish counting sooner and do not vote like the cities. A surprise in the villages says little about the cities, which the projection takes into account.'}
           </p>
+          {waiting && <p className="mt-3 text-base text-ink">{waiting}</p>}
         </section>
         <section aria-labelledby="noite-grafico" className={BLOCK}>
           <h2 id="noite-grafico" className="text-xl text-ink">{view === 'votes' ? (pt ? 'A noite em votos' : 'The night in votes') : pt ? 'A noite em deputados' : 'The night in seats'}</h2>
           <NightChart replay={replay} now={now} view={view} ticks={TICKS} locale={locale} />
         </section>
         <div className="min-w-0">{record}</div>
-        <SurpriseMap key={shown} year={shown} names={replay.names} counted={moment.parishes} total={replay.parishes} locale={locale} />
+        <SurpriseMap
+          key={shown}
+          files={live ? LIVE_MAP : { figures: nightParishesUrl(Number(shown)) }}
+          version={isLive(replay) ? replay.updated ?? '' : shown}
+          names={replay.names}
+          counted={moment.units ?? moment.parishes}
+          locale={locale}
+        />
         <div className="grid min-w-0 gap-y-10">{method}</div>
       </div>
     </div>

@@ -1,7 +1,8 @@
 /**
  * The election night page's files and what is read from them (`public/data/elections/election-night/`,
  * written by estimador-elections `src/election_night/export_web.py`): past nights replayed moment by
- * moment, every parish with its surprise, and the errors of the replayed nights.
+ * moment, every parish with its surprise, and the errors of the replayed nights. A night under way comes
+ * in the same shape from `src/election_night/live.py` (see `src/lib/config/live-night.ts`).
  */
 import type { NowcastLocale } from '@/lib/nowcast-copy';
 import { aArt, art, Art, deArt, partyName } from '@/lib/nowcast-copy';
@@ -35,23 +36,43 @@ export interface NightMoment {
   /** The time on the night, where it is known: "20:10". */
   time?: string;
   parishes: number;
+  /** On a live night, how many of the map's squares the projection has taken in: its map is the model's, with
+   * the parishes merged in 2013 drawn as one, and leaves out those still to be confirmed. */
+  units?: number;
   parties: Record<string, NightParty>;
   /** By pair, "PS-AD": the second party's lead over the first, in points of the vote and in seats. */
   lead: Record<string, { votes: NightLead; seats: NightLead }>;
   sizes: NightSize[];
 }
+/** What an election gave each list. */
+export type NightOutcome = Record<string, { share: number; seats: number }>;
 export interface NightReplay {
   election: string;
   previous: string;
   parishes: number;
   /** Seats decided by these parishes; emigration's four are counted days later. */
   seats: number;
-  /** `clock`: the parishes come in at the time they did; `simulated`: nobody kept their order. */
-  order: 'clock' | 'simulated';
+  /** `clock`: the parishes come in at the time they did; `simulated`: nobody kept their order; `live`: now. */
+  order: 'clock' | 'simulated' | 'live';
   /** What a party stood as that year, where it differs: PSD and CDS had lists of their own until 2022. */
   names?: Record<string, string>;
-  result: Record<string, { share: number; seats: number }>;
+  /** Absent while the night is under way. */
+  result?: NightOutcome;
   moments: NightMoment[];
+}
+/** A night under way. */
+export interface LiveNight extends NightReplay {
+  order: 'live';
+  /** What each list had at the election before. */
+  last: NightOutcome;
+  /** Parties with no list of their own this time. */
+  absent: string[];
+  /** When the last polls close. Until then nothing made from polls may be published, so there is no moment. */
+  opens: string;
+  /** When the official count last moved, by the official site's own clock. */
+  updated: string | null;
+  /** Parishes left out of the projection until their figures are confirmed. */
+  held: Array<{ parish: string; why: 'name' | 'sum' | 'unlike' }>;
 }
 export interface NightRecord {
   nights: number[];
@@ -97,6 +118,17 @@ export const NIGHT_ROWS = ['AD', 'PS', 'CH', 'IL', 'L', 'CDU', 'BE', 'PAN', 'OTH
 export function onNight(at: number): number {
   return Math.min(1, Math.max(0, at));
 }
+
+/** The night is happening, and its file grows. */
+export const isLive = (night: NightReplay): night is LiveNight => night.order === 'live';
+
+/** What the projection is read against: the night's own result, or the election before while there is none. */
+export function nightReference(night: NightReplay): { by: 'result' | 'previous'; outcome: NightOutcome } {
+  return night.result ? { by: 'result', outcome: night.result } : { by: 'previous', outcome: isLive(night) ? night.last : {} };
+}
+
+/** The table's rows on this night: a party inside another's list has none of its own. */
+export const nightRows = (night: NightReplay) => NIGHT_ROWS.filter(party => !(isLive(night) && night.absent.includes(party)));
 
 /** A party's name on a night: "PSD+CDS" for AD in the years they stood apart. */
 export const nightName = (replay: Pick<NightReplay, 'names'>, party: string) => replay.names?.[party] ?? partyName(party);
@@ -175,7 +207,7 @@ export function nightFinding(replay: NightReplay, at: number): NightFinding | nu
   if (!moment) return null;
   const found = NIGHT_LEADERS.flatMap(party => {
     const row = moment.parties[party];
-    const result = replay.result[party]?.share;
+    const result = replay.result?.[party]?.share;
     return row?.count == null || result == null ? [] : [{ party, at, count: row.count * 100, projection: row.share * 100, result: result * 100 }];
   });
   return found.sort((a, b) => Math.abs(b.count - b.result) - Math.abs(a.count - a.result))[0] ?? null;
@@ -266,8 +298,64 @@ export function parishAt(parishes: NightParishes, x: number, y: number, reach: n
   return best;
 }
 
-/** What stops the page from being published with this file (also checked by scripts/validate-data.mjs). */
-export function nightProblems(replay: NightReplay): string[] {
+// --- a night under way ---
+
+const LISBON = 'Europe/Lisbon';
+/** "20h00", "20:00": an instant on the clock of mainland Portugal. */
+export function lisbonTime(instant: string, locale: NowcastLocale): string {
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: LISBON, hour: '2-digit', minute: '2-digit' }).format(new Date(instant));
+  return locale === 'pt' ? time.replace(':', 'h') : time;
+}
+
+/** The page's title on a live night: when it opens, what the polls give, or what the projection says now. */
+export function liveTitle(night: LiveNight, locale: NowcastLocale): string {
+  const pt = locale === 'pt';
+  const moment = night.moments.at(-1);
+  if (!moment) {
+    const at = lisbonTime(night.opens, locale);
+    return pt ? `A projeção abre às ${at}, quando fecham as últimas urnas` : `The projection opens at ${at}, when the last polls close`;
+  }
+  const three = Object.entries(moment.parties).sort(([, a], [, b]) => b.seats - a.seats || b.share - a.share).slice(0, 3);
+  const [a, b, c] = three.map(([party, row], k) => {
+    const name = night.names?.[party];
+    if (pt) return `${row.seats}${k ? '' : ' deputados'} ${name ? `a ${name}` : aArt(party)}`;
+    return `${name ?? partyName(party)} ${row.seats}${k ? '' : ' seats'}`;
+  });
+  const seats = pt ? `${a}, ${b} e ${c}` : `${a}, ${b} and ${c}`;
+  if (moment.at === 0) return pt ? `As urnas fecharam. As sondagens dão ${seats}` : `The polls have closed. Opinion polls give ${seats}`;
+  if (moment.at === 1) return pt ? `Com todas as freguesias contadas, o resultado dá ${seats}` : `With every parish counted, the result gives ${seats}`;
+  const counted = countedText(moment.at, locale);
+  return pt ? `Com ${counted} dos votos contados, a projeção dá ${seats}` : `With ${counted} of the votes counted, the projection gives ${seats}`;
+}
+
+/** The most parishes named one by one. */
+const NAMED = 5;
+/** Which parishes wait to be confirmed, and why; null when there are none. */
+export function heldSentence(night: LiveNight, locale: NowcastLocale): string | null {
+  const n = night.held.length;
+  if (n === 0) return null;
+  const pt = locale === 'pt';
+  const names = night.held.slice(0, NAMED).map(h => h.parish.replace(/, (.*)$/, ' ($1)'));
+  const more = n - names.length;
+  const list = `${names.join(', ')}${more > 0 ? (pt ? ` e mais ${more}` : ` and ${more} more`) : ''}`;
+  if (pt) return n === 1
+    ? `Uma freguesia espera confirmação e ainda não entra na projeção, porque os números não parecem certos: ${list}.`
+    : `${n} freguesias esperam confirmação e ainda não entram na projeção, porque os números não parecem certos: ${list}.`;
+  return n === 1
+    ? `One parish is waiting to be confirmed and is not in the projection yet, because its figures do not look right: ${list}.`
+    : `${n} parishes are waiting to be confirmed and are not in the projection yet, because their figures do not look right: ${list}.`;
+}
+
+/** What stops a live file from being shown: the page then keeps the last good one. */
+export function liveProblems(night: LiveNight): string[] {
+  if (night?.order !== 'live' || !Array.isArray(night.moments)) return ['this is not a live night'];
+  const problems = momentProblems(night);
+  if (Number.isNaN(Date.parse(night.opens))) problems.push('no opening time');
+  if (!NIGHT_ROWS.every(party => night.last?.[party])) problems.push('the election before is missing a list');
+  return problems;
+}
+
+function momentProblems(replay: NightReplay): string[] {
   const problems: string[] = [];
   let last = -1;
   for (const m of replay.moments ?? []) {
@@ -278,7 +366,13 @@ export function nightProblems(replay: NightReplay): string[] {
     if (!rows.every(r => r.low <= r.share + 1e-9 && r.share <= r.high + 1e-9)) problems.push(`moment ${m.at}: a share outside its own margin`);
     if (m.at > 0 && !rows.every(r => typeof r.count === 'number')) problems.push(`moment ${m.at}: no count`);
   }
-  if ((replay.moments ?? []).length < 2 || last !== 1) problems.push('the night does not end with every vote counted');
+  return problems;
+}
+
+/** What stops the page from being published with a past night's file (also checked by scripts/validate-data.mjs). */
+export function nightProblems(replay: NightReplay): string[] {
+  const problems = momentProblems(replay);
+  if ((replay.moments ?? []).length < 2 || replay.moments.at(-1)?.at !== 1) problems.push('the night does not end with every vote counted');
   if (Object.values(replay.result ?? {}).reduce((sum, r) => sum + r.seats, 0) !== replay.seats) problems.push('the result does not hold every seat');
   return problems;
 }

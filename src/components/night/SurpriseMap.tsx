@@ -7,7 +7,7 @@ import { ChartTable } from '@/components/viz/ChartTable';
 import { BRAND } from '@/lib/brand';
 import { partyColors } from '@/lib/config/colors';
 import { formatElectionNumber, formatElectionSigned } from '@/lib/election-display';
-import { mostSurprising, nightName, nightParishesUrl, parishAt, parishReadout, surpriseSentence, surpriseTally, type NightParishes, type NightReplay } from '@/lib/election-night';
+import { mostSurprising, nightName, parishAt, parishReadout, surpriseSentence, surpriseTally, type NightParishes, type NightReplay } from '@/lib/election-night';
 import type { NowcastLocale } from '@/lib/nowcast-copy';
 
 /** A surprise of this many tenths of a point, or more, takes the full colour. */
@@ -15,19 +15,32 @@ const FULL = 80;
 /** How far from a square a tap still finds it, in pixels. */
 const REACH = 14;
 const colour = (party: string) => partyColors[party as keyof typeof partyColors];
+const load = (url: string) => fetch(url, { cache: 'no-cache' })
+  .then(response => (response.ok ? (response.json() as Promise<Partial<NightParishes>>) : Promise.reject(new Error(String(response.status)))));
 
 /**
  * Every parish as a square the size of its votes, where a party did better than expected in its colour,
  * where it did worse in grey, and pale while it is still to be counted. The country is drawn by votes, so
  * the night can be seen filling in: the small places of the interior first, Lisbon and Porto last.
  */
-export function SurpriseMap({ year, names, counted, total, locale }: { year: number; names?: NightReplay['names']; counted: number; total: number; locale: NowcastLocale }) {
+export function SurpriseMap({ files, version, names, counted, locale }: {
+  /** Where each parish is drawn, and what it gave: one file for a past night, two for a live one, whose places do not change. */
+  files: { places?: string; figures: string };
+  /** Changes when the figures do: a live night's are fetched again. */
+  version: string;
+  names?: NightReplay['names'];
+  /** How many of the squares have been taken in, in the order they came. */
+  counted: number;
+  locale: NowcastLocale;
+}) {
   const pt = locale === 'pt';
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const near = useNear(section, '600px');
   const [data, setData] = useState<NightParishes | null>(null);
   const [failed, setFailed] = useState(false);
+  const held = useRef<Partial<NightParishes> | null>(null);
+  const { places, figures } = files;
   const [picked, setPicked] = useState<string | null>(null);
   const [chosen, setChosen] = useState(-1);
 
@@ -35,14 +48,18 @@ export function SurpriseMap({ year, names, counted, total, locale }: { year: num
   const name = (p: string) => nightName({ names }, p);
 
   useEffect(() => {
-    if (!near || data || failed) return;
+    if (!near) return;
     let gone = false;
-    fetch(nightParishesUrl(year))
-      .then(response => (response.ok ? (response.json() as Promise<NightParishes>) : Promise.reject(new Error(String(response.status)))))
-      .then(parishes => { if (!gone) setData(parishes); })
+    Promise.all([places && !held.current ? load(places) : held.current, load(figures)])
+      .then(([where, now]) => {
+        if (gone) return;
+        held.current = where;
+        setFailed(false);
+        setData({ ...where, ...now } as NightParishes);
+      })
       .catch(() => { if (!gone) setFailed(true); });
     return () => { gone = true; };
-  }, [near, data, failed, year]);
+  }, [near, places, figures, version]);
 
   const paint = useCallback(() => {
     const element = canvas.current;
@@ -94,6 +111,7 @@ export function SurpriseMap({ year, names, counted, total, locale }: { year: num
   }, [data, counted]);
 
   const n = (v: number) => formatElectionNumber(v, locale);
+  const total = data?.x.length ?? 0;
   const place = data && chosen >= 0 ? `${data.name[chosen]}, ${data.district[data.in[chosen]]}` : null;
   const reading = data && chosen >= 0
     ? data.order[chosen] >= counted ? (pt ? 'Ainda por contar.' : 'Not counted yet.') : `${parishReadout(data, chosen, party, locale, names)}.`
@@ -116,7 +134,7 @@ export function SurpriseMap({ year, names, counted, total, locale }: { year: num
           <canvas
             ref={canvas}
             role="img"
-            aria-label={pt ? `Mapa de Portugal desenhado por votos, com ${n(counted)} de ${n(total)} freguesias contadas. A tabela por distrito tem as mesmas surpresas.` : `Map of Portugal drawn by votes, with ${n(counted)} of ${n(total)} parishes counted. The table by district holds the same surprises.`}
+            aria-label={`${pt ? 'Mapa de Portugal desenhado por votos' : 'Map of Portugal drawn by votes'}${data ? (pt ? `, com ${n(counted)} de ${n(total)} freguesias contadas. A tabela por distrito tem as mesmas surpresas` : `, with ${n(counted)} of ${n(total)} parishes counted. The table by district holds the same surprises`) : ''}.`}
             onClick={event => {
               if (!data) return;
               const box = event.currentTarget.getBoundingClientRect();

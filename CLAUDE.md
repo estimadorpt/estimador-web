@@ -171,6 +171,8 @@ the paths below omit it.
 /economia/                         → Economy (in preparation; noindex while unpublished)
 /economia/metodologia/             → Economy methodology
 /eleicoes/proximas-legislativas/   → Live legislative nowcast (no election date; updated by the Mac job)
+/eleicoes/proximas-legislativas/concelhos/ → The same estimate in each municipality (+ /eleicoes/concelho/{code})
+/eleicoes/noite-eleitoral/         → Election nights replayed, and the live one when there is one (see "Election night")
 /eleicoes/arquivo/                 → How to read the archived election forecasts
 /eleicoes/presidenciais/           → Presidential 2026 forecast (archive)
 /eleicoes/legislativas/            → Parliamentary 2025 forecast (archive)
@@ -941,6 +943,26 @@ test pins a value.
   contested seat in each district, as in the owner's mock of 26 Nov 2026).
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
+
+### Election night
+
+`/eleicoes/noite-eleitoral` (`src/components/night/`, helpers and texts in `src/lib/election-night.ts`) shows the
+estimador-elections projection (`src/election_night`, method in `docs/election_night.md` there) moment by moment: the
+needle (who wins and by how much, in votes or seats), each party's chances, the count against the projection, the
+parishes still out by size, and Portugal drawn by votes with each parish's surprise. The four past nights are
+`public/data/elections/election-night/replay-{year}.json` and `-parishes.json`, written by its `export_web.py`.
+
+- **A live night** comes from outside the static export: `LIVE_NIGHT_URL` (`src/lib/config/live-night.ts`, null
+  between elections) is the folder that holds `live.json`, `live-map.json` and `live-parishes.json`, written through
+  the night by `src/election_night/live.py`. With it set, the page opens on "Em direto", asks again every 30 seconds
+  (`useLiveNight`, one request for the whole page) and stays on the latest moment until the reader goes back to an
+  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so. The
+  host must allow the site's origin (CORS), send an ETag and not cache for more than a few seconds.
+- **Nothing before 20:00.** Forecasts made from polls may not be published from midnight before the eve of the vote
+  until the last polls close, at 20:00 in Lisbon (Lei 10/2000, articles 1 and 10). Until then the live file has no
+  moments and the page only says when it opens. The same law covers the live nowcast on the homepage.
+- **To rehearse**: run `rehearsal.py` and `live.py` there, serve the folder with CORS and start the site with
+  `NEXT_PUBLIC_NIGHT_URL=http://localhost:… npm run dev`.
 
 ### Election Chart Components (`src/components/charts/`)
 - **HouseEffects.tsx**: Custom HTML/CSS matrix with no hover tooltip (an exception to the hover-tip rule above): each cell's `title` and the `<ChartTable>` twin carry the exact values; the cell colours come from `src/lib/election-heatmap.ts` (one grey ramp by the size of the deviation, the sign printed, ink text at 4.5:1 or more on every cell, `election-heatmap.test.ts` sweeps them)

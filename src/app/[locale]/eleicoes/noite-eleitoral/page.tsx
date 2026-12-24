@@ -9,6 +9,8 @@ import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { TextLink } from '@/components/brand/TextLink';
+import { LIVE_NIGHT_URL } from '@/lib/config/live-night';
+import { LiveHero } from '@/components/night/LiveHero';
 import { NightReplay } from '@/components/night/NightReplay';
 
 /**
@@ -86,6 +88,9 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
   const { clock } = record;
   const nights = record.nights.map(String);
   const nightList = `${nights.slice(0, -1).join(', ')}${pt ? ' e ' : ' and '}${nights.at(-1)}`;
+  const lede = pt
+    ? 'As freguesias pequenas chegam primeiro e não votam como as grandes. A projeção compara cada freguesia contada com o que se esperava dela e corrige as que faltam.'
+    : 'Small parishes report first and do not vote like large ones. The projection compares each parish counted with what was expected of it and corrects the ones still out.';
   const steps = pt
     ? [
       ['Antes da noite', 'Cada freguesia tem um valor esperado: o voto da última eleição, mudado pelas sondagens e pelas europeias ou presidenciais que houve entretanto.'],
@@ -104,16 +109,16 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
     <div className="min-h-screen bg-paper">
       <Header />
       <main id="main-content" tabIndex={-1}>
-        <PageHero
-          compact
-          back={{ href: '/eleicoes/arquivo', label: t('nav.elections'), locale }}
-          eyebrow={pt ? 'Noite eleitoral' : 'Election night'}
-          title={nightTitle(finding, loc)}
-          lede={pt
-            ? 'As freguesias pequenas chegam primeiro e não votam como as grandes. A projeção compara cada freguesia contada com o que se esperava dela e corrige as que faltam.'
-            : 'Small parishes report first and do not vote like large ones. The projection compares each parish counted with what was expected of it and corrects the ones still out.'}
-          meta={<span>{pt ? `Legislativas de ${date}.` : `Parliamentary election of ${date}.`}</span>}
-        />
+        {LIVE_NIGHT_URL ? <LiveHero back={t('nav.elections')} lede={lede} locale={loc} /> : (
+          <PageHero
+            compact
+            back={{ href: '/eleicoes/arquivo', label: t('nav.elections'), locale }}
+            eyebrow={pt ? 'Noite eleitoral' : 'Election night'}
+            title={nightTitle(finding, loc)}
+            lede={lede}
+            meta={<span>{pt ? `Legislativas de ${date}.` : `Parliamentary election of ${date}.`}</span>}
+          />
+        )}
         <div className="mx-auto max-w-7xl px-4 pb-12">
           <NightReplay
             years={NIGHTS}
@@ -164,8 +169,8 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
                       ? 'A largura da margem foi acertada nestas mesmas cinco noites, por isso a próxima pode correr pior.'
                       : 'The width of the margin was set on these same five nights, so the next one may go worse.'}</li>
                     <li>{pt
-                      ? 'A projeção não usa sondagens à boca das urnas. Em 2019 e 2022, PSD e CDS concorreram separados e aparecem somados.'
-                      : 'The projection uses no exit polls. In 2019 and 2022 PSD and CDS stood apart and are shown added up.'}</li>
+                      ? 'Nas noites já passadas não entram sondagens à boca das urnas. Em 2019 e 2022, PSD e CDS concorreram separados e aparecem somados.'
+                      : 'The past nights use no exit polls. In 2019 and 2022 PSD and CDS stood apart and are shown added up.'}</li>
                   </ul>
                   <p className="mt-6 text-xs leading-[19px] text-graphite">
                     {pt

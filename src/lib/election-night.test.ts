@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  countedText, firstSentence, leadRange, leadText, mostSurprising, needlePairs, needleReading, NIGHTS, nightClock, nightFinding, nightProblems, nightTitle, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
-  type NightLead, type NightMoment, type NightParishes, type NightReplay,
+  countedText, firstSentence, heldSentence, leadRange, leadText, lisbonTime, liveProblems, liveTitle, mostSurprising, needlePairs, needleReading, NIGHT_ROWS, NIGHTS, nightClock, nightFinding, nightProblems, nightReference, nightRows, nightTitle, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
+  type LiveNight, type NightLead, type NightMoment, type NightParishes, type NightReplay,
 } from './election-night';
 
 const read = <T,>(name: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/elections/election-night', name), 'utf8')) as T;
@@ -75,6 +75,47 @@ describe('the replayed night', () => {
     expect(nightProblems(night)).toEqual([]);
     expect(nightProblems({ ...night, moments: [night.moments[1], night.moments[0]] }).length).toBeGreaterThan(0);
     expect(nightProblems({ ...night, seats: 99 }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('a night under way', () => {
+  const last = Object.fromEntries(NIGHT_ROWS.map(p => [p, { share: 0.1, seats: 10 }]));
+  const under = (more: Partial<LiveNight> = {}): LiveNight => ({
+    ...night, result: undefined, order: 'live', last, absent: [], opens: '2029-10-07T20:00:00+01:00', updated: '2029-10-07T20:21:10+00:00', held: [], moments: night.moments.slice(0, 2), ...more,
+  });
+
+  it('says when it opens, then what the projection says now', () => {
+    expect(liveTitle(under({ moments: [] }), 'pt')).toBe('A projeção abre às 20h00, quando fecham as últimas urnas');
+    expect(liveTitle(under({ moments: night.moments.slice(0, 1) }), 'pt')).toBe('As urnas fecharam. As sondagens dão 43 deputados ao Chega, 31 à AD e 26 ao PS');
+    expect(liveTitle(under(), 'pt')).toBe('Com 1% dos votos contados, a projeção dá 42 deputados ao Chega, 34 à AD e 24 ao PS');
+    expect(liveTitle(under(), 'en')).toBe('With 1% of the votes counted, the projection gives Chega 42 seats, AD 34 and PS 24');
+    expect(liveTitle(under({ moments: night.moments, names: { AD: 'PSD+CDS' } }), 'pt')).toBe('Com todas as freguesias contadas, o resultado dá 43 deputados ao Chega, 33 a PSD+CDS e 24 ao PS');
+  });
+
+  it('gives times on the clock of mainland Portugal, summer and winter', () => {
+    expect([lisbonTime('2029-10-07T20:21:10+00:00', 'pt'), lisbonTime('2027-01-31T20:21:10+00:00', 'en')]).toEqual(['21h21', '20:21']);
+  });
+
+  it('is read against the election before, and leaves out a party inside another’s list', () => {
+    expect(nightReference(night).by).toBe('result');
+    expect(nightReference(under())).toEqual({ by: 'previous', outcome: last });
+    expect(nightRows(under({ absent: ['IL'] }))).toEqual(NIGHT_ROWS.filter(p => p !== 'IL'));
+    expect(nightRows(night)).toEqual(NIGHT_ROWS);
+  });
+
+  it('names the parishes that wait to be confirmed, the first five of them', () => {
+    const held = (n: number) => under({ held: Array.from({ length: n }, (_, k) => ({ parish: `P${k}, Fafe`, why: 'unlike' as const })) });
+    expect(heldSentence(held(0), 'pt')).toBeNull();
+    expect(heldSentence(held(1), 'pt')).toBe('Uma freguesia espera confirmação e ainda não entra na projeção, porque os números não parecem certos: P0 (Fafe).');
+    expect(heldSentence(held(7), 'en')).toBe('7 parishes are waiting to be confirmed and are not in the projection yet, because their figures do not look right: P0 (Fafe), P1 (Fafe), P2 (Fafe), P3 (Fafe), P4 (Fafe) and 2 more.');
+  });
+
+  it('is refused when it is another file, or its figures do not hold', () => {
+    expect(liveProblems(under())).toEqual([]);
+    expect(liveProblems(under({ moments: [] }))).toEqual([]);
+    expect(liveProblems(night as LiveNight)).toEqual(['this is not a live night']);
+    expect(liveProblems(under({ last: {} }))).toHaveLength(1);
+    expect(liveProblems(under({ seats: 99 })).length).toBeGreaterThan(0);
   });
 });
 
