@@ -37,7 +37,7 @@ export function PopulationSectionNav({ current, locale }: { current: PopulationP
                 href={item.href}
                 locale={locale}
                 aria-current={item.key === active ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center border-b-2 text-[15px] text-ink transition-colors duration-150 ${item.key === active ? 'border-ink font-semibold' : 'border-transparent hover:border-rule'}`}
+                className={`inline-flex min-h-11 items-center border-b-2 text-base text-ink transition-colors duration-150 ${item.key === active ? 'border-ink font-semibold' : 'border-transparent hover:border-rule'}`}
               >
                 {pt ? item.pt : item.en}
               </Link>

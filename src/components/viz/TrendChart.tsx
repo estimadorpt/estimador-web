@@ -59,19 +59,19 @@ export function TrendChart({ series, format = v => String(v), xLabel, yLabel, he
         Plot.gridY({ stroke: FURNITURE.grid, strokeOpacity: 1 }),
         Plot.ruleY([yMin ?? 0], { stroke: FURNITURE.grid }),
       ];
-      if (reference) marks.push(Plot.ruleY([reference.value], { stroke: FURNITURE.axis, strokeDasharray: '2 4' }), Plot.text([reference], { x: rows[0].x, y: 'value', text: 'label', dy: -6, textAnchor: 'start', fill: FURNITURE.textMuted, fontSize: 11 }));
+      if (reference) marks.push(Plot.ruleY([reference.value], { stroke: FURNITURE.axis, strokeDasharray: '2 4' }), Plot.text([reference], { x: rows[0].x, y: 'value', text: 'label', dy: -6, textAnchor: 'start', fill: FURNITURE.textMuted, fontSize: 12 }));
       for (const s of series) {
         const name = s.name;
         marks.push(Plot.areaY(rows.filter(r => r.series === name && r.lo != null && r.hi != null), { x: 'x', y1: 'lo', y2: 'hi', fill: 'color', fillOpacity: 0.12 }));
-        marks.push(Plot.lineY(rows.filter(r => r.series === name && !r.projected), { x: 'x', y: 'y', stroke: 'color', strokeWidth: 2, curve: 'monotone-x' }));
+        marks.push(Plot.lineY(rows.filter(r => r.series === name && !r.projected), { x: 'x', y: 'y', stroke: 'color', strokeWidth: 2 }));
         const projected = rows.filter(r => r.series === name && r.projected);
         if (projected.length) {
           const firstProjected = rows.filter(r => r.series === name).findIndex(r => r.projected);
           const withAnchor = rows.filter(r => r.series === name).slice(Math.max(0, firstProjected - 1));
-          marks.push(Plot.lineY(withAnchor, { x: 'x', y: 'y', stroke: 'color', strokeWidth: 2, strokeDasharray: '4 4', curve: 'monotone-x' }));
+          marks.push(Plot.lineY(withAnchor, { x: 'x', y: 'y', stroke: 'color', strokeWidth: 2, strokeDasharray: '4 4' }));
         }
       }
-      marks.push(Plot.dot(last, { x: 'x', y: 'y', r: 4.5, fill: 'color', stroke: FURNITURE.surface, strokeWidth: 2 }));
+      marks.push(Plot.dot(last, { x: 'x', y: 'y', r: 4, fill: 'color', symbol: 'square' }));
       marks.push(Plot.text(last, { x: 'x', y: 'y', text: d => format(d.y), dx: 10, textAnchor: 'start', fill: FURNITURE.text, fontWeight: 700, fontSize: 12 }));
       marks.push(Plot.tip(rows, Plot.pointerX({ x: 'x', y: 'y', stroke: 'color', title: d => `${d.series}: ${format(d.y)}${d.lo != null ? ` (${format(d.lo)}–${format(d.hi as number)})` : ''}` })));
       marks.push(Plot.crosshairX(rows, { x: 'x', y: 'y', stroke: FURNITURE.axis, textFill: FURNITURE.text, textStroke: FURNITURE.surface }));

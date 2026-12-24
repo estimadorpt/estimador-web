@@ -86,7 +86,7 @@ export async function HealthScoreTile({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="text-2xl md:text-3xl font-bold tabular-nums"
+              className="text-xl font-bold tabular-nums"
               style={{ color: vColor }}
             >
               {verdictWord}
@@ -102,7 +102,7 @@ export async function HealthScoreTile({
 
           {/* Component breakdown */}
           <div className="mt-5 border-t border-grid pt-4">
-            <div className="text-[12px] font-semibold text-graphite mb-3">
+            <div className="text-xs font-semibold text-graphite mb-3">
               {t('healthComposedOf')}
             </div>
 
@@ -113,7 +113,7 @@ export async function HealthScoreTile({
                   <span className="font-semibold tabular-nums text-ink">
                     {fmtScore(components?.activity_subscore)}
                   </span>
-                  <span className="text-[11px] tabular-nums text-stone-400">
+                  <span className="text-xs tabular-nums text-stone-400">
                     {activityWeightPct}%
                   </span>
                 </dd>
@@ -125,7 +125,7 @@ export async function HealthScoreTile({
                   <span className="font-semibold tabular-nums text-ink">
                     {fmtScore(components?.downside_subscore)}
                   </span>
-                  <span className="text-[11px] tabular-nums text-stone-400">
+                  <span className="text-xs tabular-nums text-stone-400">
                     {downsideWeightPct}%
                   </span>
                 </dd>
@@ -143,7 +143,7 @@ export async function HealthScoreTile({
               </div>
             </dl>
 
-            <p className="mt-3 text-[11px] leading-relaxed text-stone-400">
+            <p className="mt-3 text-xs leading-relaxed text-stone-400">
               {t('healthBlendNote', {
                 activity: blendActivityPct,
                 downside: blendDownsidePct,

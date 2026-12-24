@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ChartTable } from '@/components/viz/ChartTable';
+import { Square } from '@/components/viz/Square';
 import { FURNITURE } from '@/components/viz/theme';
 import { PresidentialPollsData } from '@/types';
 import { credibleIntervalLabel, formatElectionDate, formatElectionLongDate, formatElectionNumber, formatElectionPercent, formatElectionShortDate, pollsterDisplayName } from '@/lib/election-display';
@@ -189,25 +190,25 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block max-w-full" role="img"
         aria-label={`${pt ? 'Apoio estimado ao longo do tempo' : 'Estimated support over time'}, ${summary}`}
         onPointerDown={onPointer} onPointerMove={onPointer} onPointerLeave={onLeave} style={{ touchAction: 'pan-y' }}>
-        {Array.from({ length: Math.floor((yMax - yMin) / .1 + 1e-9) + 1 }, (_, index) => Math.round((yMin + index * .1) * 10) / 10).map(tick => <g key={tick}><line x1={margin.left} x2={xEnd} y1={y(tick)} y2={y(tick)} stroke={FURNITURE.grid} /><text x={margin.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill={FURNITURE.textMuted}>{formatElectionPercent(tick, locale, 0)}</text></g>)}
+        {Array.from({ length: Math.floor((yMax - yMin) / .1 + 1e-9) + 1 }, (_, index) => Math.round((yMin + index * .1) * 10) / 10).map(tick => <g key={tick}><line x1={margin.left} x2={xEnd} y1={y(tick)} y2={y(tick)} stroke={FURNITURE.grid} /><text x={margin.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill={FURNITURE.textMuted}>{formatElectionPercent(tick, locale, 0)}</text></g>)}
         {tickDates.map((date, index) => <g key={date.toISOString()}><line x1={x(date)} x2={x(date)} y1={height - margin.bottom} y2={height - margin.bottom + 5} stroke={FURNITURE.axis} /><text x={x(date)} y={height - margin.bottom + 22} textAnchor={index === 0 ? 'start' : index === tickDates.length - 1 ? 'end' : 'middle'} fontSize={12} fill={FURNITURE.textMuted}>{formatElectionShortDate(date, locale)}</text></g>)}
         {candidates.map(([name, c]) => <g key={`band-${name}`}>
           {bothBands && <path d={areaPath(points(c.ci_95), points(c.ci_05))} fill={c.color} opacity=".12" />}
           <path d={areaPath(points(c.ci_75), points(c.ci_25))} fill={c.color} opacity={bothBands ? '.28' : '.16'} />
         </g>)}
-        {showPolls && candidates.map(([name, c]) => visiblePolls.filter(poll => typeof poll[name] === 'number').map((poll, index) => <circle key={`${name}-${poll.date}-${index}`} cx={x(new Date(`${poll.date}T12:00:00Z`))} cy={y(poll[name] as number)} r={phone ? 2.5 : 3} fill={c.color} opacity=".6"><title>{`${name}, ${pollsterDisplayName(poll.pollster)}, ${fmt(poll[name] as number)}, ${formatElectionShortDate(poll.date, locale)}`}</title></circle>))}
+        {showPolls && candidates.map(([name, c]) => visiblePolls.filter(poll => typeof poll[name] === 'number').map((poll, index) => <g key={`${name}-${poll.date}-${index}`}><Square cx={x(new Date(`${poll.date}T12:00:00Z`))} cy={y(poll[name] as number)} side={phone ? 4.4 : 5.2} fill={c.color} opacity=".6" /><title>{`${name}, ${pollsterDisplayName(poll.pollster)}, ${fmt(poll[name] as number)}, ${formatElectionShortDate(poll.date, locale)}`}</title></g>))}
         {candidates.map(([name, c]) => <path key={`line-${name}`} d={linePath(points(c.mean.slice(0, dates.length)))} fill="none" stroke={c.color} strokeWidth={phone ? 2 : 2.5} strokeLinecap="round"><title>{name}</title></path>)}
         {labels.map((label, i) => {
           const top = labelCentres[i] - label.height / 2;
           return <g key={`label-${label.name}`}>
             <path d={`M ${xEnd + 3} ${label.lineY} L ${xEnd + 9} ${labelCentres[i]} L ${xEnd + 12} ${labelCentres[i]}`} fill="none" stroke={label.color} strokeWidth="1.5" />
-            <text x={xEnd + 16} y={top} fontSize={phone ? 11 : 12} fill={FURNITURE.text}>
+            <text x={xEnd + 16} y={top} fontSize={12} fill={FURNITURE.text}>
               {label.nameLines.map((line, j) => <tspan key={`n${j}`} x={xEnd + 16} dy={j === 0 ? LABEL_LINE - 3 : LABEL_LINE} fontWeight={700}>{line}</tspan>)}
               {label.figures.map((line, j) => <tspan key={`f${j}`} x={xEnd + 16} dy={LABEL_LINE} fill={j === 0 ? FURNITURE.text : FURNITURE.textMuted} className="tabular-nums">{line}</tspan>)}
             </text>
           </g>;
         })}
-        {tipIndex != null && <g pointerEvents="none"><line x1={tipX} x2={tipX} y1={margin.top} y2={height - margin.bottom} stroke={FURNITURE.text} strokeDasharray="3,3" />{candidates.map(([name, c]) => <circle key={`tip-${name}`} cx={tipX} cy={y(c.mean[tipIndex])} r="4" fill={c.color} stroke={FURNITURE.surface} strokeWidth="1.5" />)}</g>}
+        {tipIndex != null && <g pointerEvents="none"><line x1={tipX} x2={tipX} y1={margin.top} y2={height - margin.bottom} stroke={FURNITURE.text} strokeDasharray="3,3" />{candidates.map(([name, c]) => <Square key={`tip-${name}`} cx={tipX} cy={y(c.mean[tipIndex])} side={7} fill={c.color} />)}</g>}
       </svg>
       {tipIndex != null && (
         <div aria-hidden="true" className="pointer-events-none absolute top-2 z-10 max-w-[17rem] border border-rule bg-paper px-3 py-2 text-xs text-ink"
@@ -217,7 +218,7 @@ export function PresidentialTrendChart({ trends, polls, cutoffDate, height = 400
         </div>
       )}
     </div>
-    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted"><span>{pt ? 'A linha mostra a média.' : 'The line shows the mean.'}</span><span>{pt ? `${bothBands ? 'A faixa escura mostra o' : 'A faixa mostra o'} ${band50.charAt(0).toLowerCase()}${band50.slice(1)}.` : `${bothBands ? 'The darker band shows the' : 'The band shows the'} ${band50}.`}</span>{bothBands && <span>{pt ? `A faixa clara mostra o ${band90.charAt(0).toLowerCase()}${band90.slice(1)}.` : `The lighter band shows the ${band90}.`}</span>}{showPolls && <span>{pt ? 'Cada ponto é uma sondagem.' : 'Each dot is a poll.'}</span>}</div>
+    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted"><span>{pt ? 'A linha mostra a média.' : 'The line shows the mean.'}</span><span>{pt ? `${bothBands ? 'A faixa escura mostra o' : 'A faixa mostra o'} ${band50.charAt(0).toLowerCase()}${band50.slice(1)}.` : `${bothBands ? 'The darker band shows the' : 'The band shows the'} ${band50}.`}</span>{bothBands && <span>{pt ? `A faixa clara mostra o ${band90.charAt(0).toLowerCase()}${band90.slice(1)}.` : `The lighter band shows the ${band90}.`}</span>}{showPolls && <span>{pt ? 'Cada quadrado é uma sondagem.' : 'Each square is a poll.'}</span>}</div>
     <ChartTable caption={pt ? 'Apoio estimado por candidato e data' : 'Estimated support by candidate and date'} summaryLabel={seriesSummary} columns={[pt ? 'Data' : 'Date', pt ? 'Candidato' : 'Candidate', pt ? 'Média' : 'Mean', 'P25', 'P75', 'P5', 'P95']} rows={rows} />
     {showPolls && visiblePolls.length > 0 && (
       <ChartTable caption={pt ? 'Sondagens no gráfico' : 'Polls plotted'} summaryLabel={pt ? `Ver as ${formatElectionNumber(visiblePolls.length, locale)} sondagens` : `View all ${formatElectionNumber(visiblePolls.length, locale)} polls`} columns={[pt ? 'Data' : 'Date', pt ? 'Empresa' : 'Pollster', pt ? 'Amostra' : 'Sample', ...pollColumns]} rows={visiblePolls.map(poll => [formatElectionDate(poll.date, locale), pollsterDisplayName(poll.pollster), typeof poll.sample_size === 'number' ? formatElectionNumber(poll.sample_size, locale) : '—', ...pollColumns.map(name => typeof poll[name] === 'number' ? fmt(poll[name] as number) : '—')])} />

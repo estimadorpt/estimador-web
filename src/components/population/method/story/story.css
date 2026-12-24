@@ -37,7 +37,7 @@
   overflow: hidden;
   padding: 6px 0;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
   color: var(--color-graphite);
 }
@@ -59,7 +59,7 @@
   min-height: 44px;
   margin-bottom: -1px;
   border-bottom: 3px solid transparent;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
   color: var(--color-graphite);
   text-decoration: none;
@@ -92,7 +92,7 @@
 .mstory-beat p { margin: 0 0 .75rem; }
 .mstory-beat a { text-decoration: underline; text-underline-offset: 4px; }
 .mstory-beat :is(h2, h3) { margin: 0 0 .75rem; }
-.mstory-beat h2 { font-size: 25px; line-height: 30px; }
+.mstory-beat h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
 /* A ruler link lands its heading just under the drawing (html's scroll-padding-top adds 5rem to this). */
 .mstory-beat :is(h2, h3) { scroll-margin-top: calc(var(--mstory-h) + 81px); }
 
@@ -137,7 +137,7 @@
   /* A rule down the text column, in ink beside the scene on show. */
   .mstory-beat {
     padding-left: 1.25rem;
-    border-left: 2px solid var(--color-rule);
+    border-left: 1px solid var(--color-rule);
     transition: border-color 300ms;
   }
   .mstory-beat::after { height: 55vh; }

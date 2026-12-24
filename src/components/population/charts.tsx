@@ -151,7 +151,7 @@ export function AgeColumns({ cells, locale, height = 200, hint = true }: {
           return (
             <g key={tick}>
               <line x1={left} x2={width} y1={y} y2={y} stroke={FURNITURE.grid} />
-              <text x={left - 6} y={y + 4} textAnchor="end" fontSize="11" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{pct(tick)}</text>
+              <text x={left - 6} y={y + 4} textAnchor="end" fontSize="12" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{pct(tick)}</text>
             </g>
           );
         })}
@@ -170,7 +170,7 @@ export function AgeColumns({ cells, locale, height = 200, hint = true }: {
                 // The last label ("90+") would overhang the right edge when centred: end-align it there.
                 const centre = x + bar / 2;
                 const end = centre + 14 > width;
-                return <text x={end ? width - 1 : centre} y={height - 8} textAnchor={end ? 'end' : 'middle'} fontSize="11" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{cell.labels[0].split('–')[0]}</text>;
+                return <text x={end ? width - 1 : centre} y={height - 8} textAnchor={end ? 'end' : 'middle'} fontSize="12" fill={FURNITURE.axis} fontFamily={FURNITURE.font}>{cell.labels[0].split('–')[0]}</text>;
               })()}
             </g>
           );
@@ -197,7 +197,7 @@ const GRID = { full: 'max-w-[220px] gap-[5px]', compact: 'max-w-[170px] gap-1' }
 function DotCell({ fill, guessed, slot = false }: { fill?: string; guessed: boolean; slot?: boolean }) {
   return (
     <span className="relative block aspect-square w-full">
-      {fill && <span className="absolute inset-px rounded-full" style={{ backgroundColor: fill }} />}
+      {fill && <span className="absolute inset-0" style={{ backgroundColor: fill }} />}
       {guessed
         ? <span className="absolute -inset-[2px] border-[1.5px] border-ink" />
         : slot && <span className="absolute inset-0 border border-grid" />}
@@ -253,8 +253,8 @@ export function HundredPeople({ cells, locale, unit = 'people', guess, ink = fal
   const dots = counts.flatMap((count, i) => Array.from({ length: count }, () => i));
   const colour = (series: number) => (ink ? (series === 0 ? BRAND.ink : DEEMPHASIS) : SERIES[series] ?? DEEMPHASIS);
   const each = unit === 'people'
-    ? (locale === 'pt' ? 'Cada ponto representa cerca de 1 pessoa em cada 100.' : 'Each dot represents about 1 person in 100.')
-    : (locale === 'pt' ? 'Cada ponto representa cerca de 1 agregado em cada 100.' : 'Each dot represents about 1 household in 100.');
+    ? (locale === 'pt' ? 'Cada quadrado representa cerca de 1 pessoa em cada 100.' : 'Each square represents about 1 person in 100.')
+    : (locale === 'pt' ? 'Cada quadrado representa cerca de 1 agregado em cada 100.' : 'Each square represents about 1 household in 100.');
   const yours = guess === undefined ? null : Math.min(100, Math.max(0, Math.round(guess)));
   const guessWords = yours === null ? '' : locale === 'pt' ? `O teu palpite é ${yours} em 100` : `Your guess is ${yours} in 100`;
   return (
@@ -265,7 +265,7 @@ export function HundredPeople({ cells, locale, unit = 'people', guess, ink = fal
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-graphite">
         {published.map((cell, i) => (
           <li key={cell.values.join('|')} className="flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colour(i) }} aria-hidden="true" />
+            <span className="inline-block h-2.5 w-2.5" style={{ backgroundColor: colour(i) }} aria-hidden="true" />
             {cell.labels.at(-1)} <strong className="tabular-nums text-ink">{cell.display}</strong>
           </li>
         ))}

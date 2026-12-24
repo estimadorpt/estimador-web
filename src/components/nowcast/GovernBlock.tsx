@@ -26,7 +26,7 @@ export function GovernBlock({ nowcast, locale, heading: Heading, headingId, head
   return (
     <>
       <Heading id={headingId} className={headingClassName}>{title}</Heading>
-      <p className="mb-2 mt-3 text-[12.5px] text-graphite">{pt ? 'Os 230 deputados, da esquerda para a direita' : 'The 230 seats, left to right'}</p>
+      <p className="mb-2 mt-3 text-xs text-graphite">{pt ? 'Os 230 deputados, da esquerda para a direita' : 'The 230 seats, left to right'}</p>
       <ParliamentBar
         seats={house}
         majority={majorityThreshold}

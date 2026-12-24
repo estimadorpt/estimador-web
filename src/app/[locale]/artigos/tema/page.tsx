@@ -90,7 +90,7 @@ export default async function TopicsPage({
                   locale={locale}
                   className="group flex items-baseline justify-between gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
-                  <span className="text-base font-medium text-ink group-hover:text-ink">
+                  <span className="text-base font-semibold text-ink group-hover:text-ink">
                     {group.label}
                   </span>
                   <span className="text-xs tabular-nums text-graphite">

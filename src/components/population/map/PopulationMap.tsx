@@ -21,7 +21,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Disclosure } from '@/components/viz/Disclosure';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, FocusEvent as ReactFocusEvent } from 'react';
 import { interpolateZoom } from 'd3';
-import { ArrowRight, ChevronLeft, ChevronRight, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { CHOICE_GROUP_CLASS, ChoiceCheck, choiceClass } from '@/components/brand/Choice';
 import { MarkLoading } from '@/components/brand/MarkLoading';
 import { BandPatterns, BandSwatch, bandFill, hatchTransform } from './band-hatch';
@@ -775,14 +775,14 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-rule px-3 py-1.5 sm:px-4">
           <nav aria-label={t.breadcrumb} className="flex min-w-0 items-center gap-1">
             <button type="button" onClick={up} disabled={view.level === 'country'} aria-label={t.up} className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink hover:bg-field disabled:hidden">
-              <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             </button>
             <ol className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm">
               {crumbs.map((crumb, index) => {
                 const last = index === crumbs.length - 1;
                 return (
                   <li key={crumb.label + index} className="flex min-w-0 items-center gap-1">
-                    {index > 0 && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-graphite" />}
+                    {index > 0 && <span aria-hidden="true" className="shrink-0 text-graphite">/</span>}
                     {last
                       ? <span aria-current="location" className="truncate font-bold text-ink">{crumb.label}</span>
                       : <button type="button" onClick={() => goTo(crumb.view)} className="inline-flex min-h-11 items-center truncate text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">{crumb.label}</button>}
@@ -792,7 +792,6 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
             </ol>
           </nav>
           <button type="button" onClick={() => { void random(); }} className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-ink hover:bg-field">
-            <Shuffle aria-hidden="true" className="h-4 w-4" />
             {t.random}
           </button>
         </div>
@@ -802,7 +801,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
           // island tappable on a phone (UXM3V-01). Rendered from the first paint on this region,
           // so the map does not move when it arrives.
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule px-3 py-1.5 sm:px-4">
-            <span aria-hidden="true" className="text-[12px] text-graphite">{t.islands}</span>
+            <span aria-hidden="true" className="text-xs text-graphite">{t.islands}</span>
             {/* A choice in place: the site's choice boxes, the framed group in ink and checked. */}
             <div role="group" aria-label={t.islandGroups} className={CHOICE_GROUP_CLASS}>
               {AZORES_GROUPS.map(item => (
@@ -904,36 +903,36 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
               </div>
             )}
             {countryShapes && loadingLevel && (
-              <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-2 bg-field px-1 text-[12px] text-graphite" role="status">
+              <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-2 bg-field px-1 text-xs text-graphite" role="status">
                 <MarkLoading height={12} color="var(--color-ink)" />
                 {t.loadingLevel}
               </div>
             )}
             {failed && (
-              <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-3 border-t-2 border-ink bg-paper p-3 text-sm text-ink" role="alert">
+              <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-3 border-t border-ink bg-paper p-3 text-sm text-ink" role="alert">
                 <span>{t.failed}</span>
-                <button type="button" onClick={() => setAttempt(n => n + 1)} className="inline-flex min-h-11 items-center border border-rule bg-paper px-4 font-semibold hover:bg-field">{t.retry}</button>
+                <button type="button" onClick={() => setAttempt(n => n + 1)} className="inline-flex min-h-11 items-center border border-ink bg-paper px-4 font-semibold hover:bg-field">{t.retry}</button>
               </div>
             )}
 
             {/* Locator: where the current view sits in the country */}
             {countryShapes && view.level !== 'country' && !compact && (
-              <button type="button" onClick={() => goTo(COUNTRY)} className="absolute bottom-3 left-3 border border-rule bg-paper p-1.5 hover:border-ink" aria-label="Portugal">
+              <button type="button" onClick={() => goTo(COUNTRY)} className="absolute bottom-3 left-3 border border-ink bg-paper p-1.5 hover:bg-field" aria-label="Portugal">
                 <Locator countryShapes={countryShapes} region={currentRegion} landId={`${uid}-land`} />
               </button>
             )}
 
             {/* Zoom controls */}
-            <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden border border-rule bg-paper" role="group" aria-label={t.controls}>
+            <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden border border-ink bg-paper" role="group" aria-label={t.controls}>
               <button type="button" onClick={() => zoomBy(1.6)} disabled={!canZoomIn} aria-label={t.zoomIn} className="inline-flex h-11 w-11 items-center justify-center text-ink hover:bg-field disabled:opacity-30">
-                <Plus aria-hidden="true" className="h-5 w-5" />
+                <span aria-hidden="true" className="text-xl leading-none">+</span>
               </button>
-              <button type="button" onClick={zoomOut} disabled={!canZoomOut} aria-label={t.zoomOut} className="inline-flex h-11 w-11 items-center justify-center border-t border-rule text-ink hover:bg-field disabled:opacity-30">
-                <Minus aria-hidden="true" className="h-5 w-5" />
+              <button type="button" onClick={zoomOut} disabled={!canZoomOut} aria-label={t.zoomOut} className="inline-flex h-11 w-11 items-center justify-center border-t border-ink text-ink hover:bg-field disabled:opacity-30">
+                <span aria-hidden="true" className="text-xl leading-none">−</span>
               </button>
               {manual && (
-                <button type="button" onClick={() => setManual(null)} aria-label={t.reset} className="inline-flex h-11 w-11 items-center justify-center border-t border-rule text-ink hover:bg-field">
-                  <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                <button type="button" onClick={() => setManual(null)} aria-label={t.reset} className="inline-flex h-11 w-11 items-center justify-center border-t border-ink text-ink hover:bg-field">
+                  <span aria-hidden="true" className="tnum text-sm font-semibold">1×</span>
                 </button>
               )}
             </div>
@@ -945,8 +944,8 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
             <div ref={readoutRef} className="sm:min-h-[9.5rem]">
               {readout?.kind === 'parish' ? (
                 <>
-                  <p className="text-[12px] text-graphite">{t.parish}</p>
-                  <p className="mt-1 text-xl font-bold leading-tight text-ink">{readout.name}</p>
+                  <p className="text-xs text-graphite">{t.parish}</p>
+                  <p className="mt-1 text-lg font-bold leading-tight text-ink">{readout.name}</p>
                   {readout.parish && (
                     <>
                       <p className="mt-1 text-sm text-graphite">{t.concelho(readout.parish.municipalityName)}</p>
@@ -958,12 +957,12 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                     </>
                   )}
                   <div className="mt-1">{parishAction(readout.code, onSelectParish ? t.choose : t.open)}</div>
-                  {preview?.code === readout.code && preview.touch && <p className="text-[12px] text-graphite">{t.tapAgain}</p>}
+                  {preview?.code === readout.code && preview.touch && <p className="text-xs text-graphite">{t.tapAgain}</p>}
                 </>
               ) : readout ? (
                 <>
-                  <p className="text-[12px] text-graphite">{readout.kind === 'region' ? t.region(readout.code) : t.municipality}</p>
-                  <p className="mt-1 text-xl font-bold leading-tight text-ink">{readout.name}</p>
+                  <p className="text-xs text-graphite">{readout.kind === 'region' ? t.region(readout.code) : t.municipality}</p>
+                  <p className="mt-1 text-lg font-bold leading-tight text-ink">{readout.name}</p>
                   {readout.kind === 'municipality' && places && (
                     <p className="mt-1 text-sm text-graphite">{regionTitle(regionOfMunicipality(readout.code), regionName(regionOfMunicipality(readout.code)) ?? '', locale)}</p>
                   )}
@@ -971,8 +970,8 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                 </>
               ) : (
                 <>
-                  <p className="text-[12px] text-graphite">{view.level === 'country' ? t.map : view.level === 'region' ? t.region(view.region) : t.municipality}</p>
-                  <p className="mt-1 text-xl font-bold leading-tight text-ink">{here}</p>
+                  <p className="text-xs text-graphite">{view.level === 'country' ? t.map : view.level === 'region' ? t.region(view.region) : t.municipality}</p>
+                  <p className="mt-1 text-lg font-bold leading-tight text-ink">{here}</p>
                   <p className="mt-2 text-sm text-graphite">{hint}</p>
                 </>
               )}
@@ -981,8 +980,8 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
             {/* The band fills exist only once a município's parishes are drawn; before that the legend would explain nothing on screen. */}
             {view.level === 'municipality' ? (
               <div>
-                <p className="mb-1.5 text-[12px] text-graphite">{t.legendTitle}</p>
-                <ul className="flex flex-col gap-1.5 text-[12.5px] text-ink">
+                <p className="mb-1.5 text-xs text-graphite">{t.legendTitle}</p>
+                <ul className="flex flex-col gap-1.5 text-xs text-ink">
                   {[...SIZE_BAND_ORDER].reverse().map(band => (
                     <li key={band} className="flex items-center gap-2">
                       <BandSwatch band={band} />
@@ -992,10 +991,10 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                 </ul>
               </div>
             ) : (
-              <p className="text-[12px] leading-relaxed text-graphite">{t.legendLater}</p>
+              <p className="text-xs leading-relaxed text-graphite">{t.legendLater}</p>
             )}
 
-            <p className="mt-auto text-[12px] leading-relaxed text-graphite">
+            <p className="mt-auto text-xs leading-relaxed text-graphite">
               {t.source}{' '}
               {view.level === 'country' ? t.insets : currentRegion === 'madeira' ? t.selvagens : ''}
             </p>
@@ -1011,7 +1010,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
               <p className="mb-2 text-sm font-bold text-ink">
                 {view.level === 'country' ? t.listCountry : view.level === 'region' ? t.listRegion(regionTitle(view.region, here, locale)) : t.listMunicipality(here)}
               </p>
-              {children.kind === 'parish' && <p className="mb-2 text-[12px] text-graphite">{t.residents}, {t.ine}.</p>}
+              {children.kind === 'parish' && <p className="mb-2 text-xs text-graphite">{t.residents}, {t.ine}.</p>}
               <ul className={children.kind === 'parish'
                 ? 'grid max-h-[28rem] grid-cols-1 gap-x-6 overflow-auto @md:grid-cols-2 @3xl:grid-cols-3'
                 // Choice boxes share their 1px borders (CHOICE_GROUP_CLASS's offsets), in columns.
@@ -1022,7 +1021,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                       {onSelectParish
                         ? <button type="button" onClick={() => chooseParish(parish.code)} className="min-h-11 text-left text-ink underline underline-offset-4">{parish.name}</button>
                         : <a href={parishHref(parish.code, locale)} className="inline-flex min-h-11 items-center text-ink underline underline-offset-4">{parish.name}</a>}
-                      <span className="shrink-0 text-right text-[12px] text-graphite">
+                      <span className="shrink-0 text-right text-xs text-graphite">
                         {SIZE_BAND_COPY[parish.sizeBand] ? t.band(parish.sizeBand) : ''}{parish.level === 'municipality' ? `, ${t.fallback}` : ''}
                         <span className="block tabular-nums">{formatCount(parish.censusPopulation, locale)} {t.residents.toLowerCase()}</span>
                       </span>
@@ -1035,7 +1034,7 @@ export function PopulationMap({ locale, initialRegion, focusParish, onSelectPari
                       <button
                         type="button"
                         onClick={() => goTo(children.kind === 'region' ? { level: 'region', region: item.code } : { level: 'municipality', region: regionOfMunicipality(item.code), municipality: item.code })}
-                        className={choiceClass(false, 'w-full justify-start text-left font-medium')}
+                        className={choiceClass(false, 'w-full justify-start text-left font-semibold')}
                       >
                         {item.name}
                       </button>
@@ -1069,10 +1068,10 @@ function BandLine({ parish, t, locale, note }: { parish: Parish; t: (typeof copy
       </div>
       {known && note && (
         <Disclosure summary={t.bandWhy}>
-          <p className="pb-1 text-[12.5px] leading-relaxed text-graphite">{note}</p>
+          <p className="pb-1 text-xs leading-relaxed text-graphite">{note}</p>
         </Disclosure>
       )}
-      {fallback && <p className="text-[12.5px] leading-relaxed text-graphite">{t.fallbackLong(parish.municipalityName)}</p>}
+      {fallback && <p className="text-xs leading-relaxed text-graphite">{t.fallbackLong(parish.municipalityName)}</p>}
     </div>
   );
 }

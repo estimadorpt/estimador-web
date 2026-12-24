@@ -111,11 +111,11 @@ export async function OfficialQuarterlyTile({
     >
       {/* Headline: deliberately SMALLER than a hero tile, muted stone tone. */}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-[12px] font-semibold text-graphite">
+        <span className="text-xs font-semibold text-graphite">
           {t('officialPoint')}
         </span>
         <span
-          className="text-2xl md:text-3xl font-bold tabular-nums"
+          className="text-xl font-bold tabular-nums"
           style={{ color: pointColor }}
         >
           {fmtSignedPct(point)}
@@ -141,7 +141,7 @@ export async function OfficialQuarterlyTile({
       {/* Implied YoY: nowcast q/q plus the three published prior quarters. */}
       {isNum(data?.implied_yoy?.point_yoy) && (
         <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[12px] font-semibold text-graphite">
+          <span className="text-xs font-semibold text-graphite">
             {t('officialImpliedYoy')}
           </span>
           <span className="text-lg font-bold tabular-nums text-ink">
@@ -149,7 +149,7 @@ export async function OfficialQuarterlyTile({
           </span>
           <span className="text-xs text-stone-400">{t('yoy')}</span>
           {Array.isArray(data?.implied_yoy?.ci_80) && (
-            <span className="text-[11px] tabular-nums text-stone-400">
+            <span className="text-xs tabular-nums text-stone-400">
               {t('officialBand80')}: {fmtSignedPct(data.implied_yoy!.ci_80![0], 1)}…
               {fmtSignedPct(data.implied_yoy!.ci_80![1], 1)}
             </span>
@@ -161,14 +161,14 @@ export async function OfficialQuarterlyTile({
       {haveBand && (
         <div className="mt-4">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[12px] font-semibold text-graphite">
+            <span className="text-xs font-semibold text-graphite">
               {t('officialBand95')}
             </span>
             {calibrated && (
               <LabelBadge tone="teal">{t('officialCalibrated')}</LabelBadge>
             )}
             {data?.band_shape === 'asymmetric' && (
-              <span className="text-[11px] text-stone-400">
+              <span className="text-xs text-stone-400">
                 {t('officialAsymmetric')}
               </span>
             )}
@@ -233,7 +233,7 @@ export async function OfficialQuarterlyTile({
               x={xAt(ci95lo!)}
               y={trackY + 26}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fill={COLORS.stone}
               className="tabular-nums"
             >
@@ -243,7 +243,7 @@ export async function OfficialQuarterlyTile({
               x={xAt(ci95hi!)}
               y={trackY + 26}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fill={COLORS.stone}
               className="tabular-nums"
             >
@@ -252,7 +252,7 @@ export async function OfficialQuarterlyTile({
           </svg>
 
           {/* legend: 80% vs 95% band, exact values */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-[11px] text-graphite">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-graphite">
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="inline-block w-3 h-3"
@@ -278,7 +278,7 @@ export async function OfficialQuarterlyTile({
       {/* Member-weights strip: who carries the combination, drawn to scale. */}
       {data?.combo_weights && Object.keys(data.combo_weights).length > 0 && (
         <div className="mt-5 border-t border-grid pt-4">
-          <h3 className="text-[12px] font-semibold text-graphite mb-2">
+          <h3 className="text-xs font-semibold text-graphite mb-2">
             {t('officialWeightsTitle')}
           </h3>
           {(() => {
@@ -311,7 +311,7 @@ export async function OfficialQuarterlyTile({
                   })}
                 </div>
                 {/* labelled chips: name · weight · member point */}
-                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-graphite">
+                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-graphite">
                   {all.map((m) => {
                     const w = data.combo_weights?.[m.id];
                     const pt = data.combo_member_points?.[m.id];
@@ -321,7 +321,7 @@ export async function OfficialQuarterlyTile({
                           className="inline-block w-2.5 h-2.5"
                           style={{ backgroundColor: m.color }}
                         />
-                        <span className="font-medium text-graphite">
+                        <span className="font-semibold text-graphite">
                           {m.nameKey ? t(m.nameKey) : m.id}
                         </span>
                         <span className="tabular-nums">
@@ -336,7 +336,7 @@ export async function OfficialQuarterlyTile({
                     );
                   })}
                 </ul>
-                <p className="mt-1.5 text-[11px] text-stone-400">
+                <p className="mt-1.5 text-xs text-stone-400">
                   {t('officialWeightsNote', { model: data?.model ?? '—' })}
                 </p>
               </>
@@ -346,7 +346,7 @@ export async function OfficialQuarterlyTile({
       )}
 
       {/* Vintage line (how much of the quarter's data is in). */}
-      <p className="mt-4 text-[11px] text-stone-400">
+      <p className="mt-4 text-xs text-stone-400">
         {t('officialVintage', {
           position: data?.position ?? '—',
           pct: Math.round((data?.pct_complete ?? 0) * 100),
@@ -359,7 +359,7 @@ export async function OfficialQuarterlyTile({
         (isNum(data.post_selection_tracking.scored) ||
           data.post_selection_tracking.status) && (
           <p
-            className="mt-1.5 text-[11px] text-stone-400"
+            className="mt-1.5 text-xs text-stone-400"
             title={data.post_selection_tracking.detail}
           >
             {t('officialPostSelection', {
@@ -377,7 +377,7 @@ export async function OfficialQuarterlyTile({
       {Array.isArray(data?.sector_composites) &&
         data.sector_composites.length > 0 && (
           <div className="mt-5 border-t border-grid pt-4">
-            <h3 className="text-[12px] font-semibold text-graphite mb-2.5">
+            <h3 className="text-xs font-semibold text-graphite mb-2.5">
               {t('officialSectorsTitle')}
             </h3>
             <SectorComposites
@@ -387,7 +387,7 @@ export async function OfficialQuarterlyTile({
                 return key ? t(key) : name || '—';
               }}
             />
-            <p className="mt-2.5 text-[11px] text-stone-400">
+            <p className="mt-2.5 text-xs text-stone-400">
               {t('officialSectorsNote')}
             </p>
           </div>

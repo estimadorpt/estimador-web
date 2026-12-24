@@ -60,7 +60,7 @@ describe('every surface that showed the grade shows the size band and its note',
   it('the parish page: the band, its note and the error beside its band’s median', () => {
     const page = source('src/components/population/parish/ParishPage.tsx');
     // The rewritten notes do not repeat the band (DECISIONS §28): the site's label always heads them.
-    expect(page).toContain('<b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>');
+    expect(page).toContain('<b className="text-base">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>');
     // The band's note is said once, in "how to read this page".
     expect(source('src/components/population/parish/how-to-read.ts')).toContain('bandNote(meta.size_bands, place.sizeBand, locale)');
     expect(page).toContain('parishError(place.error, place.sizeBand, meta.size_bands, locale)');

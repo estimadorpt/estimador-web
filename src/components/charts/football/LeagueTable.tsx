@@ -1,6 +1,7 @@
 "use client";
 
-import { ligaTeamSlugs, teamColorOnPaper, teamLogoSrc, teamDisplayName } from "@/lib/config/football";
+import { ClubSquare } from '@/components/football/ClubSquare';
+import { ligaTeamSlugs, teamDisplayName } from "@/lib/config/football";
 import type { ActualStanding, TeamStanding, TeamDelta } from "@/types/football";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -34,7 +35,7 @@ export function ClubChooser({
   const sorted = [...teams].sort((a, b) => teamDisplayName(a).localeCompare(teamDisplayName(b), "pt"));
   return (
     <span className="flex min-w-0 flex-col gap-1 text-left">
-      <label htmlFor={id} className="text-[12px] font-semibold text-graphite">{label}</label>
+      <label htmlFor={id} className="text-xs font-semibold text-graphite">{label}</label>
       <select
         id={id}
         value={value}
@@ -99,15 +100,14 @@ interface LeagueTableProps {
 
 /**
  * A change since the previous forecast: signed in text ("+26 pp", U+2212),
- * coloured only as a repeat, and said in words for screen readers
+ * never coloured, and said in words for screen readers
  * (audit A11Y-V03: "51% 26" was all an arrow and a colour left).
  */
-function Delta({ value, invert = false, since, locale }: { value: number; invert?: boolean; since: string; locale: string }) {
+function Delta({ value, since, locale }: { value: number; since: string; locale: string }) {
   // value is in percentage points (TeamDelta); formatPp takes 0–1.
   if (Math.abs(value) < 1) return null;
-  const good = invert ? value < 0 : value > 0;
   return (
-    <span className={`ml-1 block text-[11px] font-semibold tabular-nums sm:inline ${good ? "text-emerald-700" : "text-red-700"}`}>
+    <span className="ml-1 block text-xs tabular-nums text-graphite sm:inline">
       <span aria-hidden="true">{formatPp(value / 100, locale)}</span>
       <span className="sr-only">, {describePp(value / 100, locale, since)}</span>
     </span>
@@ -203,12 +203,12 @@ export function LeagueTable({
       <div tabIndex={0} role="region" aria-label={pt ? "Classificação prevista" : "Predicted table"} className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-[12px] text-graphite sm:hidden">
+            <tr className="text-left text-xs text-graphite sm:hidden">
               <th className="py-1 pr-2" colSpan={2}><span className="sr-only">{labels.team}</span></th>
               <th className="px-2 py-1 text-center" colSpan={3}>{pt ? "Previsão" : "Forecast"}</th>
             </tr>
             {hasActual && (
-              <tr className="hidden text-left text-[12px] text-graphite sm:table-row">
+              <tr className="hidden text-left text-xs text-graphite sm:table-row">
                 <th className="py-1 pr-2" colSpan={2}><span className="sr-only">{labels.team}</span></th>
                 {/* True at any instant, also once the next round is played (FR3-07). */}
                 <th className="px-2 py-1 text-center" colSpan={2}>
@@ -222,30 +222,30 @@ export function LeagueTable({
               </tr>
             )}
             <tr className="border-b border-ink text-left align-bottom">
-              <th scope="col" className="w-7 py-2 pr-1 font-medium text-stone-500">#</th>
-              <th scope="col" className="py-2 pr-2 font-medium">{labels.team}</th>
+              <th scope="col" className="w-7 py-2 pr-1 font-semibold text-stone-500">#</th>
+              <th scope="col" className="py-2 pr-2 font-semibold">{labels.team}</th>
               {hasActual && (
                 <>
-                  <th scope="col" className="hidden px-2 py-2 text-right text-xs font-medium text-stone-500 sm:table-cell">{labels.played ?? "J"}</th>
-                  <th scope="col" className="hidden px-2 py-2 text-right text-xs font-medium sm:table-cell">
+                  <th scope="col" className="hidden px-2 py-2 text-right text-xs font-semibold text-stone-500 sm:table-cell">{labels.played ?? "J"}</th>
+                  <th scope="col" className="hidden px-2 py-2 text-right text-xs font-semibold sm:table-cell">
                     <abbr title={pt ? "Pontos" : "Points"} className="no-underline">{labels.actualPoints ?? "Pts"}</abbr>
                   </th>
                 </>
               )}
-              <th scope="col" className={`px-2 py-2 text-right font-medium sm:px-3 ${hasActual ? "sm:border-l sm:border-rule" : ""}`}>
+              <th scope="col" className={`px-2 py-2 text-right font-semibold sm:px-3 ${hasActual ? "sm:border-l sm:border-rule" : ""}`}>
                 <abbr aria-hidden="true" title={labels.meanPoints} className="no-underline sm:hidden">{pt ? "Prev." : "Pred."}</abbr>
                 <span className="sr-only sm:not-sr-only">{labels.meanPoints}</span>
               </th>
               {hasBands && (
-                <th scope="col" className="hidden w-[26%] px-3 py-2 text-xs font-medium text-graphite md:table-cell">
+                <th scope="col" className="hidden w-[26%] px-3 py-2 text-xs font-semibold text-graphite md:table-cell">
                   {pt ? `${bandLabel} atuais e finais` : "Current and final points"}
                   <Ruler min={0} max={bandMax} minor={5} major={20} labels={bandLabels} />
                 </th>
               )}
-              <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell">{labels.goalDifference}</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">{labels.championship}</th>
-              <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell">{labels.top3}</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">
+              <th scope="col" className="hidden px-3 py-2 text-right font-semibold sm:table-cell">{labels.goalDifference}</th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold sm:px-3">{labels.championship}</th>
+              <th scope="col" className="hidden px-3 py-2 text-right font-semibold sm:table-cell">{labels.top3}</th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold sm:px-3">
                 <span aria-hidden="true" className="sm:hidden">{pt ? "Desp." : "Rel."}</span>
                 <span className="sr-only sm:not-sr-only">{labels.relegation}</span>
               </th>
@@ -254,7 +254,7 @@ export function LeagueTable({
           <tbody>
             {compact && skippedBefore > 0 && (
               <tr aria-hidden="true">
-                <td colSpan={99} className="py-1 text-center text-[11px] text-stone-500">
+                <td colSpan={99} className="py-1 text-center text-xs text-stone-500">
                   {pt
                     ? `${skippedBefore} ${skippedBefore === 1 ? "clube acima" : "clubes acima"}`
                     : `${skippedBefore} ${skippedBefore === 1 ? "club above" : "clubs above"}`}
@@ -263,7 +263,6 @@ export function LeagueTable({
             )}
             {visibleData.map(team => {
               const i = data.indexOf(team);
-              const color = teamColorOnPaper(team.team);
               const interval = intervals?.[team.team];
               // Despromoção is 17th or 18th: an ink rule above the 17th; the
               // 16th plays off and is not counted, as the footnote says
@@ -277,15 +276,11 @@ export function LeagueTable({
               // ("Sp. Braga", "Santa Clara"), wrapping when it must (PUB3-11).
               const name = (
                 <>
-                  {teamLogoSrc(team.team) ? (
-                    <img src={teamLogoSrc(team.team)} alt="" width={20} height={20} loading="lazy" decoding="async" className="h-5 w-5 shrink-0 object-contain" />
-                  ) : (
-                    <i aria-hidden="true" className="h-5 w-1 shrink-0" style={{ backgroundColor: color }} />
-                  )}
+                  <ClubSquare team={team.team} />
                   <span className="leading-tight text-ink">
-                    <span className="block font-medium">{teamDisplayName(team.team)}</span>
+                    <span className="block font-semibold">{teamDisplayName(team.team)}</span>
                     {actual && (
-                      <span className="inline-block text-[11px] tabular-nums text-graphite sm:hidden">
+                      <span className="inline-block text-xs tabular-nums text-graphite sm:hidden">
                         {formatInteger(actual.points, locale)} {pt ? (actual.points === 1 ? "ponto" : "pontos") : actual.points === 1 ? "point" : "points"}
                       </span>
                     )}
@@ -320,7 +315,7 @@ export function LeagueTable({
                   <td className={`px-2 py-2.5 text-right font-semibold tabular-nums sm:px-3 ${hasActual ? "sm:border-l sm:border-rule" : ""}`}>
                     {formatDecimal(team.mean_pts, locale, 1)}
                     {interval && (
-                      <div className="text-[11px] font-normal tabular-nums text-stone-500">
+                      <div className="text-xs font-normal tabular-nums text-stone-500">
                         <span className="sr-only">{pt ? "90% das simulações entre " : "90% of simulations between "}</span>
                         {bandRange(interval)}
                       </div>
@@ -340,17 +335,17 @@ export function LeagueTable({
                   </td>
                   <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{formatPercent(team.p_top3, locale)}</td>
                   <td className="px-2 py-2.5 text-right tabular-nums sm:px-3">
-                    <span className={team.p_relegation > 0.1 ? "font-semibold text-red-700" : team.p_relegation > 0 ? "text-ink" : "text-stone-500"}>
+                    <span className={team.p_relegation > 0.1 ? "font-semibold text-ink" : team.p_relegation > 0 ? "text-ink" : "text-stone-500"}>
                       {formatPercent(team.p_relegation, locale)}
                     </span>
-                    {deltas?.[team.team] && <Delta value={deltas[team.team].p_relegation_delta} invert since={since} locale={locale} />}
+                    {deltas?.[team.team] && <Delta value={deltas[team.team].p_relegation_delta} since={since} locale={locale} />}
                   </td>
                 </tr>
               );
             })}
             {compact && skippedAfter > 0 && (
               <tr aria-hidden="true">
-                <td colSpan={99} className="py-1 text-center text-[11px] text-stone-500">
+                <td colSpan={99} className="py-1 text-center text-xs text-stone-500">
                   {pt
                     ? `${skippedAfter} ${skippedAfter === 1 ? "clube abaixo" : "clubes abaixo"}`
                     : `${skippedAfter} ${skippedAfter === 1 ? "club below" : "clubs below"}`}
@@ -372,7 +367,7 @@ export function LeagueTable({
       )}
 
       {/* What the relegation column counts (audit M-07): the play-off place is not in it. */}
-      <p className="mt-3 text-[11px] leading-relaxed text-stone-500">
+      <p className="mt-3 text-xs leading-relaxed text-stone-500">
         {pt
           ? "A despromoção conta o 17.º e o 18.º lugares; o 16.º vai ao play-off e não entra aqui."
           : "Relegation counts 17th and 18th; 16th goes to the play-off and is not counted."}
@@ -381,14 +376,14 @@ export function LeagueTable({
       {/* Legend + the calibration claim, next to the thing it is a claim about. */}
       {hasBands && (
         <div className="mt-3 hidden max-w-3xl md:block">
-          <p className="text-[12px] text-graphite">
+          <p className="text-xs text-graphite">
             <ReadingRule locale={locale} variant="short" marks={['now', 'band']} />
             <span className="ml-[18px] whitespace-nowrap">{pt ? "traço a negro, a mediana" : "black tick, the median"}</span>
           </p>
         </div>
       )}
       {hasBands && (
-        <p className="mt-1.5 hidden max-w-3xl text-[11px] leading-relaxed text-stone-500 sm:block">
+        <p className="mt-1.5 hidden max-w-3xl text-xs leading-relaxed text-stone-500 sm:block">
           {pt
             ? `O intervalo cobre 90% das ${formatInteger(nSims, locale)} simulações.`
             : `The range covers 90% of the ${formatInteger(nSims, locale)} simulations.`}{" "}

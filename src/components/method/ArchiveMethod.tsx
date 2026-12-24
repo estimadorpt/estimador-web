@@ -39,13 +39,13 @@ function ThreeScales({ trend, locale }: { trend: TrendSeries; locale: string }) 
       title={pt ? 'Tendência nacional de AD, PS e Chega, 2009–2025 (%)' : 'National trend for AD, PS and Chega, 2009–2025 (%)'}
       source={pt ? 'Estimativa central de 16 de maio de 2025. As barras em baixo medem cada escala de tempo no mesmo eixo. A série da AD soma PSD e CDS nos anos em que foram separados.' : 'Central estimate from 16 May 2025. Each bar below shows one time scale on the same axis. AD combines PSD and CDS in years when they stood apart.'}
     >
-      <p className="mb-2 flex flex-wrap gap-x-4 text-[13px] text-ink">
+      <p className="mb-2 flex flex-wrap gap-x-4 text-sm text-ink">
         {TREND_PARTIES.map(p => <span key={p} className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="h-0.5 w-4" style={{ background: colour(p) }} />{partyName(p)}</span>)}
       </p>
       <div className="relative ml-8 h-[220px] md:h-[260px]" aria-hidden="true">
         {Array.from({ length: top / 10 + 1 }, (_, i) => i * 10).map(g => (
           <span key={g} className={`absolute inset-x-0 border-t ${g === 0 ? 'border-ink' : 'border-grid'}`} style={{ top: `${100 - (g / top) * 100}%` }}>
-            <span className="absolute -left-8 -top-[9px] text-[12px] leading-[18px] text-graphite tnum">{g}%</span>
+            <span className="absolute -left-8 -top-[9px] text-xs leading-[18px] text-graphite tnum">{g}%</span>
           </span>
         ))}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
@@ -53,17 +53,17 @@ function ThreeScales({ trend, locale }: { trend: TrendSeries; locale: string }) 
             <polyline
               key={p}
               points={(trend.parties[p]?.mean ?? []).flatMap((v, i) => (v == null || v < FOUNDED ? [] : [`${X(days[i]).toFixed(2)},${(100 - (v * 100 / top) * 100).toFixed(2)}`])).join(' ')}
-              fill="none" stroke={colour(p)} strokeWidth="2.5" vectorEffect="non-scaling-stroke"
+              fill="none" stroke={colour(p)} strokeWidth="2" vectorEffect="non-scaling-stroke"
             />
           ))}
         </svg>
       </div>
       <div className="relative ml-8 h-6" aria-hidden="true">
-        {years.map(y => <span key={y} className="absolute top-1 -translate-x-1/2 text-[12px] text-graphite tnum" style={{ left: `${X(Date.parse(`${y}-01-01`))}%` }}>{y}</span>)}
+        {years.map(y => <span key={y} className="absolute top-1 -translate-x-1/2 text-xs text-graphite tnum" style={{ left: `${X(Date.parse(`${y}-01-01`))}%` }}>{y}</span>)}
       </div>
       <ul className="ml-8 mt-2 space-y-2">
         {scales.map(s => (
-          <li key={s.text} className="flex items-center gap-3 text-[14px] leading-5 text-ink">
+          <li key={s.text} className="flex items-center gap-3 text-sm leading-5 text-ink">
             <i aria-hidden="true" className="h-2.5 shrink-0 bg-ink" style={{ width: `${(s.length / (t1 - t0)) * 100}%`, minWidth: 2 }} />
             <span>{s.text}</span>
           </li>
@@ -92,8 +92,8 @@ function Pairs({ pairs, locale }: { pairs: Array<{ candidate_a: string; candidat
         <tbody>
           {shown.slice(0, 6).map(p => (
             <tr key={`${p.candidate_a}${p.candidate_b}`} className="border-b border-grid">
-              <th scope="row" className="py-2 pr-3 text-left text-[15px] font-normal leading-5 text-ink">{p.candidate_a} {pt ? 'e' : 'and'} {p.candidate_b}</th>
-              <td className="fig whitespace-nowrap py-2 text-right text-[17px] text-ink">{formatElectionProbability(p.probability, locale)}</td>
+              <th scope="row" className="py-2 pr-3 text-left text-base font-normal leading-5 text-ink">{p.candidate_a} {pt ? 'e' : 'and'} {p.candidate_b}</th>
+              <td className="fig whitespace-nowrap py-2 text-right text-base text-ink">{formatElectionProbability(p.probability, locale)}</td>
               <td className="w-[110px] py-2 pl-3 md:w-[250px]"><span className="md:hidden"><ProbBar p={p.probability} width={100} /></span><span className="hidden md:block"><ProbBar p={p.probability} width={236} /></span></td>
             </tr>
           ))}
@@ -125,12 +125,12 @@ function RunoffShare({ runoff, locale }: { runoff: RunoffSimulations; locale: st
       <div className="relative h-[180px] border-b border-ink" aria-hidden="true">
         {bins.map(b => <i key={b.x} className="absolute bottom-0 border-x border-paper bg-ink" style={{ left: onScale(b.x, from, to), width: `${100 / (to - from)}%`, height: `${(b.n / most) * 88}%` }} />)}
         <span className="absolute inset-y-0 border-l border-dashed border-ink" style={{ left: onScale(50, from, to) }} />
-        <span className="absolute top-0 pl-2 text-[13px] leading-[18px] text-ink" style={{ left: onScale(50, from, to) }}>{pt ? 'mais de 50% ganha' : 'over 50% wins'}</span>
+        <span className="absolute top-0 pl-2 text-sm leading-[18px] text-ink" style={{ left: onScale(50, from, to) }}>{pt ? 'mais de 50% ganha' : 'over 50% wins'}</span>
       </div>
       <div className="relative h-6" aria-hidden="true">
-        {ticks.map(v => <span key={v} className="absolute top-1 -translate-x-1/2 text-[12px] text-graphite tnum" style={{ left: onScale(v, from, to) }}>{v}%</span>)}
+        {ticks.map(v => <span key={v} className="absolute top-1 -translate-x-1/2 text-xs text-graphite tnum" style={{ left: onScale(v, from, to) }}>{v}%</span>)}
       </div>
-      <p className="mt-3 text-[15px] leading-[22px] text-ink">
+      <p className="mt-3 text-base leading-[22px] text-ink">
         {pt ? <>O voto válido passou os 50% em <b>{formatElectionProbability(leader.winShare, locale)}</b> das {total} simulações, proporção que deu a probabilidade de vitória.</> : <>The valid vote share passed 50% in <b>{formatElectionProbability(leader.winShare, locale)}</b> of the {total} simulations, giving the win probability.</>}
       </p>
       <ChartTable
@@ -229,11 +229,11 @@ export function ArchiveMethod({ simulations, trend, pairs, runoff, locale }: {
 
       <div className="mt-14">
         <section aria-labelledby="as-tres" className="mb-14 border-t border-ink pt-6">
-          <h2 id="as-tres" className="mb-5 text-[24px] leading-[30px] text-ink">{pt ? 'As três previsões' : 'The three forecasts'}</h2>
+          <h2 id="as-tres" className="section-head mb-5 text-xl text-ink">{pt ? 'As três previsões' : 'The three forecasts'}</h2>
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
             {runs.map(r => (
               <div key={r.name}>
-                <h3 className="mb-2 text-[17px] text-ink">{r.name}</h3>
+                <h3 className="mb-2 text-base text-ink">{r.name}</h3>
                 <Register items={r.facts} />
                 <p className="mt-2"><TextLink href={r.href} locale={locale}>{pt ? 'Ver previsão arquivada' : 'View archived forecast'}<span className="sr-only">: {r.name}</span></TextLink></p>
               </div>

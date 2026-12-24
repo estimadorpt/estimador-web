@@ -30,7 +30,7 @@ export function PartySliders({ lists, others, shares, base, seats, seatsBase, on
   const num = (v: number) => formatElectionNumber(v, locale);
   return (
     <div>
-      <div className="grid grid-cols-[5.75rem_minmax(0,1fr)_3.75rem_3.75rem] items-end gap-x-3 border-b border-ink pb-1 text-[12px] font-semibold text-graphite sm:grid-cols-[7rem_minmax(0,1fr)_4rem_4.5rem]">
+      <div className="grid grid-cols-[5.75rem_minmax(0,1fr)_3.75rem_3.75rem] items-end gap-x-3 border-b border-ink pb-1 text-xs font-semibold text-graphite sm:grid-cols-[7rem_minmax(0,1fr)_4rem_4.5rem]">
         <span>{pt ? 'Lista' : 'List'}</span>
         <span>{pt ? 'Voto nacional' : 'National vote'}</span>
         <span className="text-right">%</span>
@@ -48,7 +48,7 @@ export function PartySliders({ lists, others, shares, base, seats, seatsBase, on
           const id = `share-${list}`;
           return (
             <li key={list} className="grid grid-cols-[5.75rem_minmax(0,1fr)_3.75rem_3.75rem] items-center gap-x-3 border-b border-grid sm:grid-cols-[7rem_minmax(0,1fr)_4rem_4.5rem]">
-              <label htmlFor={id} className="flex min-h-11 items-center gap-2 text-[15px] font-medium leading-tight text-ink">
+              <label htmlFor={id} className="flex min-h-11 items-center gap-2 text-base font-semibold leading-tight text-ink">
                 <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0" style={{ backgroundColor: listColor(list) }} />
                 {listName(list, locale)}
               </label>
@@ -62,18 +62,18 @@ export function PartySliders({ lists, others, shares, base, seats, seatsBase, on
                   value={value * 100}
                   onChange={e => onChange(list, Number(e.target.value) / 100)}
                   aria-valuetext={pct(value)}
-                  className={styles.range}
+                  className="square-range"
                 />
                 <span aria-hidden="true" className={styles.marker} style={{ ['--at' as string]: Math.min(1, (base[list] ?? 0) / max) }} />
               </div>
-              <span className="text-right text-[15px] font-semibold tabular-nums text-ink">{pct(value)}</span>
+              <span className="text-right text-base font-semibold tabular-nums text-ink">{pct(value)}</span>
               <span className="text-right tabular-nums">
                 {isOthers ? (
                   <span className="text-graphite">—</span>
                 ) : (
                   <>
-                    <span className="text-[17px] font-bold text-ink">{num(now)}</span>
-                    {d !== 0 && <span className="ml-1 text-[13px] font-semibold text-ink">{formatSignedNumber(d, locale)}</span>}
+                    <span className="text-base font-bold text-ink">{num(now)}</span>
+                    {d !== 0 && <span className="ml-1 text-sm font-semibold text-ink">{formatSignedNumber(d, locale)}</span>}
                   </>
                 )}
               </span>

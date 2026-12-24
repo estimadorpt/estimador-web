@@ -128,17 +128,17 @@ export function DistrictSummary({ districtData, contestedData, closeLeadNote, he
                             className="w-3 h-3"
                             style={{ backgroundColor: partyColors[party as keyof typeof partyColors] }}
                           />
-                          <span className="text-sm font-medium">
+                          <span className="text-sm font-semibold">
                             {partyNames[party as keyof typeof partyNames] || party}
                           </span>
                         </div>
                         <div className="ml-5 text-xs text-graphite">
                           {gainProb > SEAT_CHANGE_SHOWN && (
-                            <span className="text-green-700">{t("seatGain", { pct: formatElectionNumber(gainProb * 100, locale) })}</span>
+                            <span className="text-ink">{t("seatGain", { pct: formatElectionNumber(gainProb * 100, locale) })}</span>
                           )}
                           {gainProb > SEAT_CHANGE_SHOWN && loseProb > SEAT_CHANGE_SHOWN && <span>, </span>}
                           {loseProb > SEAT_CHANGE_SHOWN && (
-                            <span className="text-red-700">{t("seatLoss", { pct: formatElectionNumber(loseProb * 100, locale) })}</span>
+                            <span className="text-ink">{t("seatLoss", { pct: formatElectionNumber(loseProb * 100, locale) })}</span>
                           )}
                         </div>
                       </div>
@@ -174,8 +174,8 @@ export function DistrictSummary({ districtData, contestedData, closeLeadNote, he
                 <div key={party}>
                   {/* The count in ink, the party's colour as a swatch beside
                       its name: colour belongs to the data, never to text. */}
-                  <div className="disp text-[28px] leading-8 text-ink tabular-nums">{wins}</div>
-                  <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                  <div className="disp text-xl text-ink tabular-nums">{wins}</div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <span aria-hidden="true" className="inline-block size-3 shrink-0" style={{ backgroundColor: color }} />
                     {partyNames[party as keyof typeof partyNames] || party}
                   </div>
@@ -189,18 +189,18 @@ export function DistrictSummary({ districtData, contestedData, closeLeadNote, he
       </div>
 
       {/* Summary Stats */}
-      <div className="border-t border-ink pt-3">
+      <div className="border-t border-rule pt-3">
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <div className="text-2xl font-bold text-ink tabular-nums">{districtData.length}</div>
+            <div className="text-xl font-bold text-ink tabular-nums">{districtData.length}</div>
             <div className="text-sm text-graphite">{t("totalDistricts")}</div>
           </div>
           <div>
-            <div className="text-2xl font-bold text-ink tabular-nums">{contestedDistricts.length}</div>
+            <div className="text-xl font-bold text-ink tabular-nums">{contestedDistricts.length}</div>
             <div className="text-sm text-graphite">{t("seatsInPlay")}</div>
           </div>
           <div>
-            <div className="text-2xl font-bold text-ink tabular-nums">{belowThreshold.length}</div>
+            <div className="text-xl font-bold text-ink tabular-nums">{belowThreshold.length}</div>
             <div className="text-sm text-graphite">{t("belowThreshold")}</div>
           </div>
         </div>

@@ -37,7 +37,7 @@ export function ParliamentBar({ seats, majority, label, majorityLabel, locale }:
   return (
     <figure className="m-0" role="img" aria-label={label}>
       <div className="relative pb-2 pt-6">
-        <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-[12.5px] leading-4 text-ink" style={{ left: majorityAt }} aria-hidden="true">
+        <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs leading-4 text-ink" style={{ left: majorityAt }} aria-hidden="true">
           {majorityLabel}
         </span>
         <div className="flex h-11 w-full overflow-hidden" aria-hidden="true">
@@ -48,7 +48,7 @@ export function ParliamentBar({ seats, majority, label, majorityLabel, locale }:
               style={{ width: share(s.seats), background: partyColors[s.party as keyof typeof partyColors] }}
             >
               {s.seats >= LABEL_MIN_SEATS && (
-                <span className="px-0.5 text-center text-[12.5px] font-semibold leading-4" style={{ color: textOn(partyColors[s.party as keyof typeof partyColors] ?? '#5e5e5e') }}>
+                <span className="px-0.5 text-center text-xs font-semibold leading-4" style={{ color: textOn(partyColors[s.party as keyof typeof partyColors] ?? '#5e5e5e') }}>
                   {partyName(s.party)}<br />{s.seats.toLocaleString(locale === 'en' ? 'en-GB' : 'pt-PT')}
                 </span>
               )}
@@ -60,7 +60,7 @@ export function ParliamentBar({ seats, majority, label, majorityLabel, locale }:
         <span className="absolute bottom-0 h-2 w-0 -translate-x-px border-l-2 border-ink" style={{ left: majorityAt }} aria-hidden="true" />
       </div>
       {narrow.length > 0 && (
-        <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] leading-4 text-graphite" aria-hidden="true">
+        <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-4 text-graphite" aria-hidden="true">
           {narrow.map(s => (
             <span key={s.party} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <i className="inline-block h-2.5 w-2.5" style={{ background: partyColors[s.party as keyof typeof partyColors] }} />

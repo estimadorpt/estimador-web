@@ -46,7 +46,7 @@ export async function FoodBasketStory({
             <span key={i}>
               <span className="text-stone-400">{pickText(locale, a?.label)}</span>{' '}
               <span className="font-bold">{fmtSignedPctLoc(a?.yoy_pct, locale, 1)}</span>{' '}
-              <span className="text-[11px] text-stone-400">
+              <span className="text-xs text-stone-400">
                 ({fmtMonthLoc(a?.period, locale)})
               </span>
             </span>
@@ -57,7 +57,7 @@ export async function FoodBasketStory({
       {/* tracked items: diverging y/y bars + 5y cumulative column */}
       {items.length > 0 && (
         <div>
-          <div className="grid grid-cols-[7rem_1fr_3.4rem_3.4rem] items-center gap-2 mb-1 text-[12px] font-semibold text-graphite">
+          <div className="grid grid-cols-[7rem_1fr_3.4rem_3.4rem] items-center gap-2 mb-1 text-xs font-semibold text-graphite">
             <span />
             <span />
             <span className="text-right">{t('yoy')}</span>
@@ -106,7 +106,7 @@ export async function FoodBasketStory({
             })}
           </ul>
           {items[0]?.period && (
-            <p className="mt-1.5 text-[11px] text-stone-400">
+            <p className="mt-1.5 text-xs text-stone-400">
               {t('foodItemsPeriod', { month: fmtMonthLoc(items[0].period, locale) })}
             </p>
           )}
@@ -117,7 +117,7 @@ export async function FoodBasketStory({
       {cum?.rows && cum.rows.length > 0 && (
         <div className="mt-4 border-t border-grid pt-3">
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className="text-[12px] font-semibold text-graphite">
+            <span className="text-xs font-semibold text-graphite">
               {t('foodCumTitle', { years: cum.window_years ?? 5 })}
             </span>
             {cum.badge && (

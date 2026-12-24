@@ -85,7 +85,7 @@ export default async function MapPage({
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-10">
             {/* Map */}
             <section aria-labelledby="map-title" className="min-w-0 lg:col-span-2">
-              <h2 id="map-title" className="border-b border-ink pb-2 text-[19px] leading-6 text-ink">{t('map.portugalForecasts')}</h2>
+              <h2 id="map-title" className="section-head text-lg leading-6 text-ink">{t('map.portugalForecasts')}</h2>
               <div className="mt-4">
                 <MapPageClient districtForecast={districtForecast} />
               </div>
@@ -94,7 +94,7 @@ export default async function MapPage({
             {/* Sidebar */}
             <div className="min-w-0 space-y-10">
               <section aria-labelledby="map-stats">
-                <h2 id="map-stats" className="border-b border-ink pb-2 text-[19px] leading-6 text-ink">{t('map.generalStats')}</h2>
+                <h2 id="map-stats" className="section-head text-lg leading-6 text-ink">{t('map.generalStats')}</h2>
                 <MapStats districtForecast={districtForecast} t={t} locale={locale} />
               </section>
 
@@ -143,7 +143,7 @@ function MapStats({ districtForecast, t, locale }: { districtForecast: DistrictF
       <ul className="mt-2">
         {sortedParties.map(([party, count]) => (
           <li key={party} className="flex items-center justify-between border-b border-grid py-2">
-            <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
               <span aria-hidden="true" className="inline-block size-3" style={{ backgroundColor: partyColors[party] ?? '#bdbdbd' }} />
               {party}
             </span>

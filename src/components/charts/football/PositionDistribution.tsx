@@ -39,7 +39,7 @@ export function PositionDistribution({ probs, teamColor, locale }: PositionDistr
             title={`${ordinal(position, locale)}: ${pctLabel(prob)}`}
           >
             {/* Position label */}
-            <div className="w-10 text-right text-xs font-medium text-graphite tabular-nums">
+            <div className="w-10 text-right text-xs font-semibold text-graphite tabular-nums">
               {ordinal(position, locale)}
             </div>
 
@@ -65,7 +65,7 @@ export function PositionDistribution({ probs, teamColor, locale }: PositionDistr
         );
       })}
     </div>
-    <div aria-hidden="true" className="mt-1 flex items-center gap-2 text-[11px] tabular-nums text-graphite">
+    <div aria-hidden="true" className="mt-1 flex items-center gap-2 text-xs tabular-nums text-graphite">
       <div className="w-10" />
       <div className="relative h-4 flex-1">
         {[0, 25, 50, 75, 100].map(tick => (

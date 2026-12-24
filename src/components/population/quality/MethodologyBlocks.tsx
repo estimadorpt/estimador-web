@@ -28,7 +28,7 @@ export function methodologyBlocks({ locale, meta, release, ineResidents = null }
   return {
     // Every h2 gets an anchor from its own text, so other pages can link to a section.
     h2: ({ children }: { children?: ReactNode }) => (
-      <h2 id={headingSlug(children)} className="mb-3 mt-12 border-b border-ink pb-2 text-[26px] leading-7 text-ink">{children}</h2>
+      <h2 id={headingSlug(children)} className="section-head mb-3 mt-12 text-xl text-ink">{children}</h2>
     ),
     // Step 3's gap between the generated total and INE's (MR2-V02), inline in the list item.
     AllocationGap: () => (ineResidents === null ? null : (
@@ -64,15 +64,15 @@ export function methodologyBlocks({ locale, meta, release, ineResidents = null }
             <div key={row.field} id={methodologyFieldAnchor(row.field)} className="grid gap-1 py-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4">
               <dt className="text-ink">
                 <span className="font-semibold">{FIELD_LABEL[row.field]?.[locale] ?? row.field}</span>
-                <span className="block text-[12px] text-graphite">{KIND_LABEL[row.kind][locale]}</span>
+                <span className="block text-xs text-graphite">{KIND_LABEL[row.kind][locale]}</span>
               </dt>
               <dd className="leading-relaxed text-ink">
                 {row.column
                   ? <code className="mr-1.5 text-xs text-ink">{row.column}</code>
-                  : <span className="mr-1.5 text-[12px] text-graphite">{pt ? 'Sem coluna própria.' : 'No file column.'}</span>}
+                  : <span className="mr-1.5 text-xs text-graphite">{pt ? 'Sem coluna própria.' : 'No file column.'}</span>}
                 {row.rule[locale]}
                 {row.caveat && (
-                  <span role="note" className="mt-2 block border-l-2 border-ink pl-3 text-[13px] text-ink">
+                  <span role="note" className="mt-2 block border-l border-ink pl-3 text-sm text-ink">
                     <b className="font-semibold">{pt ? `Nota sobre «${RECIPE_COPY.household_type.short.pt}». ` : `Note on “${RECIPE_COPY.household_type.short.en}”. `}</b>{row.caveat[locale]}
                   </span>
                 )}

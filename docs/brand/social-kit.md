@@ -18,9 +18,9 @@ São os ficheiros que estão nos perfis de X (@estimadorpt) e LinkedIn desde 23 
 
 | Ficheiro | Tamanho | Onde |
 | --- | --- | --- |
-| `linkedin-post-light.png`, `linkedin-post-dark.png` | 1200 × 1200 | Modelo quadrado para anúncios |
+| `linkedin-post-light.png` | 1200 × 1200 | Modelo quadrado para anúncios |
 | `post-1600x900-light.png` | 1600 × 900 | Modelo 16:9 |
-| `story-1080x1920-light.png`, `story-1080x1920-dark.png` | 1080 × 1920 | Stories |
+| `story-1080x1920-light.png` | 1080 × 1920 | Stories |
 | `public/data/football/liga-*/social/mdNN.png` | 1200 × 675 | Cartão de jornada, por `node scripts/generate-social-images.mjs` |
 
 ## Logótipos (compatibilidade)

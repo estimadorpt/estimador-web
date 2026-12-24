@@ -25,7 +25,7 @@ export function LabelBadge({
   return (
     <span
       title={title}
-      className={`inline-block text-[12px] font-semibold ${TONE_CLASSES[tone]}`}
+      className={`inline-block text-xs font-semibold ${TONE_CLASSES[tone]}`}
     >
       {children}
     </span>

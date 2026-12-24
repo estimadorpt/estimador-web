@@ -49,16 +49,13 @@ export function SecondRoundWinnerCards({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12" data-testid="winner-cards">
       {/* Candidate A Card */}
-      <div className="min-w-0 border-t border-line">
-        <div
-          className="mt-5 h-1 w-8"
-          style={{ backgroundColor: candidateA.color }}
-        />
+      <div className="min-w-0 border-t border-rule">
         <div className="py-4">
-          <h3 className="text-lg text-ink mb-1">
+          <h3 className="flex items-center gap-2 text-lg text-ink mb-1">
+            <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: candidateA.color }} />
             {candidateA.name}
           </h3>
-          <ProbabilityFigure probability={candidateA.win_probability} locale={locale} className="block text-4xl md:text-5xl text-ink tabular-nums font-display font-extrabold mb-2" />
+          <ProbabilityFigure probability={candidateA.win_probability} locale={locale} className="block text-2xl text-ink tabular-nums font-display font-bold mb-2" />
           <div className="text-xs text-graphite mb-4">
             {translations.winProbability}
           </div>
@@ -71,7 +68,7 @@ export function SecondRoundWinnerCards({
               <div className="text-xs text-graphite">
                 {translations.validVoteShare}
               </div>
-              <div className="text-[11px] text-graphite">
+              <div className="text-xs text-graphite">
                 {translations.intervalLabel}. {translations.validVotesNote}.
               </div>
             </div>
@@ -80,16 +77,13 @@ export function SecondRoundWinnerCards({
       </div>
 
       {/* Candidate B Card */}
-      <div className="min-w-0 border-t border-line">
-        <div
-          className="mt-5 h-1 w-8"
-          style={{ backgroundColor: candidateB.color }}
-        />
+      <div className="min-w-0 border-t border-rule">
         <div className="py-4">
-          <h3 className="text-lg text-ink mb-1">
+          <h3 className="flex items-center gap-2 text-lg text-ink mb-1">
+            <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: candidateB.color }} />
             {candidateB.name}
           </h3>
-          <ProbabilityFigure probability={candidateB.win_probability} locale={locale} className="block text-4xl md:text-5xl text-ink tabular-nums font-display font-extrabold mb-2" />
+          <ProbabilityFigure probability={candidateB.win_probability} locale={locale} className="block text-2xl text-ink tabular-nums font-display font-bold mb-2" />
           <div className="text-xs text-graphite mb-4">
             {translations.winProbability}
           </div>
@@ -102,7 +96,7 @@ export function SecondRoundWinnerCards({
               <div className="text-xs text-graphite">
                 {translations.validVoteShare}
               </div>
-              <div className="text-[11px] text-graphite">
+              <div className="text-xs text-graphite">
                 {translations.intervalLabel}. {translations.validVotesNote}.
               </div>
             </div>

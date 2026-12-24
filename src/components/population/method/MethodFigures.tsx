@@ -49,11 +49,11 @@ function Frame({ id, title, lede, note, children, twin }: { id?: string; title: 
   return (
     <figure id={id} className="not-prose my-8 min-w-0 border-t border-ink pt-3 font-sans">
       <figcaption className="mb-5">
-        <span className="block text-[17px] font-semibold leading-6 text-ink">{title}</span>
-        {lede && <span className="mt-1 block max-w-[68ch] text-[14px] leading-5 text-graphite">{lede}</span>}
+        <span className="block text-base font-semibold leading-6 text-ink">{title}</span>
+        {lede && <span className="mt-1 block max-w-[68ch] text-sm leading-5 text-graphite">{lede}</span>}
       </figcaption>
       {children}
-      {note && <p className="mb-0 mt-5 max-w-[68ch] text-[12.5px] leading-[18px] text-graphite">{note}</p>}
+      {note && <p className="mb-0 mt-5 max-w-[68ch] text-xs leading-[18px] text-graphite">{note}</p>}
       {twin}
     </figure>
   );
@@ -62,7 +62,7 @@ function Frame({ id, title, lede, note, children, twin }: { id?: string; title: 
 /** The four age colours, named, with the heights children take. */
 function AgeKey({ locale }: { locale: Locale }) {
   return (
-    <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1 pl-0 text-[12.5px] text-graphite" aria-label={locale === 'pt' ? 'Cores das idades' : 'Age colours'}>
+    <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1 pl-0 text-xs text-graphite" aria-label={locale === 'pt' ? 'Cores das idades' : 'Age colours'}>
       {AGE_BANDS[locale].map((band, i) => (
         <li key={band} className="m-0 inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="inline-block size-2.5" style={{ background: SERIES[i] }} />
@@ -79,7 +79,7 @@ function Home({ ages, state, weight, prior, maxWeight, label }: { ages: number[]
   return (
     <li className="m-0 flex w-[74px] flex-col items-center gap-1">
       <HouseGlyph ages={ages} state={state} />
-      <span className={`text-center text-[11px] leading-[14px] tabular-nums ${state === 'masked' || state === 'faded' ? 'text-graphite' : 'text-ink'}`}>
+      <span className={`text-center text-xs leading-[14px] tabular-nums ${state === 'masked' || state === 'faded' ? 'text-graphite' : 'text-ink'}`}>
         {ages.join(', ')}
       </span>
       {weight !== undefined && maxWeight !== undefined && (
@@ -88,7 +88,7 @@ function Home({ ages, state, weight, prior, maxWeight, label }: { ages: number[]
           {prior !== undefined && <span className="absolute top-0 block h-[12px] w-[1.5px] bg-graphite" style={{ left: (prior / maxWeight) * barMax }} />}
         </span>
       )}
-      {label && <span className="text-[11px] leading-[14px] text-graphite">{label}</span>}
+      {label && <span className="text-xs leading-[14px] text-graphite">{label}</span>}
     </li>
   );
 }
@@ -104,10 +104,10 @@ function TableBars({ title, labels, target, before, after, locale }: { title: st
   const at = (v: number) => `${(v / max) * 100}%`;
   return (
     <div className="min-w-0">
-      <p className="mb-2 text-[13px] font-semibold text-ink">{title}</p>
+      <p className="mb-2 text-sm font-semibold text-ink">{title}</p>
       <ul className="m-0 list-none space-y-2.5 pl-0">
         {labels.map((label, i) => (
-          <li key={label} className="m-0 grid grid-cols-[5.5rem_minmax(0,1fr)_2rem] items-center gap-2 text-[12.5px]">
+          <li key={label} className="m-0 grid grid-cols-[5.5rem_minmax(0,1fr)_2rem] items-center gap-2 text-xs">
             <span className="text-ink">{label}</span>
             <span className="relative block h-[18px] border-l border-ink">
               {before && <span className="absolute left-0 top-[2px] block h-[5px]" style={{ width: at(before[i]), background: DEEMPHASIS }} />}
@@ -118,7 +118,7 @@ function TableBars({ title, labels, target, before, after, locale }: { title: st
           </li>
         ))}
       </ul>
-      <p className="mb-0 mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-graphite">
+      <p className="mb-0 mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-graphite">
         <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="inline-block size-2 bg-ink" />{pt ? 'tabela (número à direita)' : 'table (number on right)'}</span>
         {before && <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="inline-block h-1 w-3" style={{ background: DEEMPHASIS }} />{pt ? 'antes' : 'before'}</span>}
         <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="inline-block h-1.5 w-3 bg-ink" />{before ? (pt ? 'depois' : 'after') : (pt ? 'escolhidos' : 'chosen')}</span>
@@ -130,11 +130,11 @@ function TableBars({ title, labels, target, before, after, locale }: { title: st
 /** The parish's two invented tables, as tables. */
 function ParishTables({ locale }: { locale: Locale }) {
   const pt = locale === 'pt';
-  const th = 'border-b border-ink py-1 text-[12px] font-semibold text-graphite';
+  const th = 'border-b border-ink py-1 text-xs font-semibold text-graphite';
   const td = 'border-b border-grid py-1';
   const table = (caption: string, head: [string, string], labels: readonly string[], values: readonly number[], total: string) => (
-    <table className="w-full border-collapse text-[13px] tabular-nums">
-      <caption className="mb-1 text-left text-[13px] font-semibold text-ink">{caption}</caption>
+    <table className="w-full border-collapse text-sm tabular-nums">
+      <caption className="mb-1 text-left text-sm font-semibold text-ink">{caption}</caption>
       <thead><tr><th scope="col" className={`${th} text-left`}>{head[0]}</th><th scope="col" className={`${th} text-right`}>{head[1]}</th></tr></thead>
       <tbody>
         {labels.map((label, i) => (
@@ -154,7 +154,7 @@ function ParishTables({ locale }: { locale: Locale }) {
 
 function Arrow({ children }: { children: ReactNode }) {
   return (
-    <p className="my-4 flex items-center gap-2 text-[13px] text-graphite">
+    <p className="my-4 flex items-center gap-2 text-sm text-graphite">
       <svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true" focusable="false" className="shrink-0"><path d="M7 0 V20 M1 14 L7 20 L13 14" stroke={BRAND.ink} strokeWidth="1.5" fill="none" /></svg>
       <span>{children}</span>
     </p>
@@ -172,7 +172,7 @@ const isElderAlone = (ages: number[]) => ages.length === 1 && ageBand(ages[0]) =
 /** The question as the two tables leave it: the margins known, the inside not. */
 function CrossTable({ locale }: { locale: Locale }) {
   const pt = locale === 'pt';
-  const th = 'border-b border-ink px-2 py-1 text-right text-[12px] font-semibold text-graphite';
+  const th = 'border-b border-ink px-2 py-1 text-right text-xs font-semibold text-graphite';
   const td = 'border-b border-grid px-2 py-1 text-right';
   const unknown = <><span aria-hidden="true" className="font-bold text-graphite">?</span><span className="sr-only">{pt ? 'desconhecido' : 'unknown'}</span></>;
   const rows: Array<[string, ReactNode, ReactNode, number]> = [
@@ -180,11 +180,11 @@ function CrossTable({ locale }: { locale: Locale }) {
     [pt ? 'Não vivem sozinhas' : 'Do not live alone', unknown, unknown, TARGET_PEOPLE - ALONE],
   ];
   return (
-    <table className="mt-6 w-full max-w-[30rem] border-collapse text-[13px] tabular-nums">
-      <caption className="mb-1 text-left text-[13px] font-semibold text-ink">{pt ? `Quantas das ${ELDERS} pessoas com 65 ou mais anos vivem sozinhas?` : `How many of the ${ELDERS} people aged 65 or over live alone?`}</caption>
+    <table className="mt-6 w-full max-w-[30rem] border-collapse text-sm tabular-nums">
+      <caption className="mb-1 text-left text-sm font-semibold text-ink">{pt ? `Quantas das ${ELDERS} pessoas com 65 ou mais anos vivem sozinhas?` : `How many of the ${ELDERS} people aged 65 or over live alone?`}</caption>
       <thead>
         <tr>
-          <th scope="col" className="border-b border-ink py-1 pl-0 pr-2 text-left text-[12px] font-semibold text-graphite"><span className="sr-only">{pt ? 'Pessoas' : 'People'}</span></th>
+          <th scope="col" className="border-b border-ink py-1 pl-0 pr-2 text-left text-xs font-semibold text-graphite"><span className="sr-only">{pt ? 'Pessoas' : 'People'}</span></th>
           <th scope="col" className={th}>{pt ? '65 ou mais' : '65 or over'}</th>
           <th scope="col" className={th}>{pt ? 'Menos de 65' : 'Under 65'}</th>
           <th scope="col" className={`${th} pr-0`}>Total</th>
@@ -240,7 +240,7 @@ export function FigureWhy({ locale }: { locale: Locale }) {
       <CrossTable locale={locale} />
       {ways.map(w => (
         <div key={w.key} className="mt-6">
-          <p className="mb-2 text-[13px] text-ink"><span className="font-semibold">{w.name}</span>{pt ? `, ${aloneIn(w.homes)} com 65 ou mais anos a viver sozinhas` : `, ${aloneIn(w.homes)} aged 65 or over living alone`}</p>
+          <p className="mb-2 text-sm text-ink"><span className="font-semibold">{w.name}</span>{pt ? `, ${aloneIn(w.homes)} com 65 ou mais anos a viver sozinhas` : `, ${aloneIn(w.homes)} aged 65 or over living alone`}</p>
           <Pool label={pt ? `${w.name}, com as ${TARGET_HOUSEHOLDS} casas e as idades de cada morador; o telhado escuro marca pessoas de 65 ou mais anos a viver sozinhas` : `${w.name}, showing the ${TARGET_HOUSEHOLDS} homes and their ages; a filled roof marks someone aged 65 or over living alone`}>
             {w.homes.map((ages, i) => <Home key={i} ages={ages} state={isElderAlone(ages) ? 'chosen' : 'plain'} label={isElderAlone(ages) ? (pt ? 'sozinha, 65+' : 'alone, 65+') : undefined} />)}
           </Pool>
@@ -315,7 +315,7 @@ export function FigureAnswer({ locale }: { locale: Locale }) {
         <rect x={x(real) - 5} y={ry - 5} width={10} height={10} fill={BRAND.ink} stroke={BRAND.paper} strokeWidth={1.5} />
         <rect x={x(generated) - 1} y={ry - 13} width={2} height={18} fill={BRAND.ink} />
       </svg>
-      <ul className="m-0 mt-3 list-none space-y-1 pl-0 text-[13px] text-ink">
+      <ul className="m-0 mt-3 list-none space-y-1 pl-0 text-sm text-ink">
         <li className="m-0 flex items-center gap-2">
           <span aria-hidden="true" className="inline-flex w-[26px] shrink-0 justify-center"><span className="inline-block size-2.5 bg-ink" /></span>
           <span>{pt ? 'Freguesia inicial: ' : 'Starting parish: '}<b className="tabular-nums">{real}</b></span>
@@ -338,7 +338,7 @@ export function FigureLearn({ locale }: { locale: Locale }) {
     ? [['Homem', '44 anos', 'Secundário', 'Empregado'], ['Mulher', '41 anos', 'Licenciatura', 'Empregada'], ['Homem']]
     : [['Man', '44', 'Secondary', 'Employed'], ['Woman', '41', 'Degree', 'Employed'], ['Man']];
   const options = AGE_BANDS[locale].map((band, i) => [band, [0.66, 0.24, 0.08, 0.02][i]] as [string, number]);
-  const box = 'inline-flex min-h-8 items-center border border-rule px-2 text-[13px] text-ink';
+  const box = 'inline-flex min-h-8 items-center border border-rule px-2 text-sm text-ink';
   return (
     <Frame
       id="figura-aprender"
@@ -354,7 +354,7 @@ export function FigureLearn({ locale }: { locale: Locale }) {
         <ol className="m-0 list-none space-y-2 pl-0" aria-label={pt ? 'Agregado, pessoa a pessoa' : 'Household, person by person'}>
           {rows.map((row, i) => (
             <li key={i} className="m-0 flex flex-wrap items-center gap-1.5">
-              <span className="w-full text-[12.5px] text-graphite sm:w-[4.5rem]">{pt ? `Pessoa ${i + 1}` : `Person ${i + 1}`}</span>
+              <span className="w-full text-xs text-graphite sm:w-[4.5rem]">{pt ? `Pessoa ${i + 1}` : `Person ${i + 1}`}</span>
               {row.map((value, j) => (
                 <span key={j} className="inline-flex items-center gap-1.5">
                   <span className={box}>{value}</span>
@@ -366,16 +366,16 @@ export function FigureLearn({ locale }: { locale: Locale }) {
           ))}
         </ol>
         <div className="border-l border-ink pl-4">
-          <p className="mb-2 text-[13px] font-semibold text-ink">{pt ? 'Idade provável da pessoa 3, depois das duas primeiras' : 'Likely age of person 3, given the first two'}</p>
+          <p className="mb-2 text-sm font-semibold text-ink">{pt ? 'Idade provável da pessoa 3, depois das duas primeiras' : 'Likely age of person 3, given the first two'}</p>
           <ul className="m-0 list-none space-y-1.5 pl-0">
             {options.map(([band, p], i) => (
-              <li key={band} className="m-0 grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-[12.5px] text-ink">
+              <li key={band} className="m-0 grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-xs text-ink">
                 <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="inline-block size-2.5" style={{ background: SERIES[i] }} />{band}</span>
                 <span className="block h-[7px] bg-ink" style={{ width: `${p * 100}%`, minWidth: 2 }} />
               </li>
             ))}
           </ul>
-          <p className="mb-0 mt-2 text-[12px] leading-4 text-graphite">
+          <p className="mb-0 mt-2 text-xs leading-4 text-graphite">
             {pt ? 'O caso mais provável é um filho. Como o modelo sorteia com estas probabilidades, gera com frequência uma criança e, noutras vezes, outra pessoa.' : 'A child is the likeliest outcome. Drawing from these probabilities, the model often produces a child and occasionally someone else.'}
           </p>
         </div>
@@ -444,7 +444,7 @@ export function FigureTilt({ locale }: { locale: Locale }) {
       <Pool label={pt ? `Os ${EX.kept.length} candidatos restantes e o peso de cada um` : `The ${EX.kept.length} remaining candidates and their weights`}>
         {EX.kept.map((ages, i) => <Home key={i} ages={ages} weight={EX.after[i]} prior={prior} maxWeight={maxW} />)}
       </Pool>
-      <p className="mb-0 mt-3 text-[12px] text-graphite">
+      <p className="mb-0 mt-3 text-xs text-graphite">
         <span aria-hidden="true" className="mr-1 inline-block h-1 w-6 align-middle bg-ink" />{pt ? 'peso após o ajuste; o traço fino marca o peso inicial, igual para todos' : 'weight after fitting; the thin tick marks the equal starting weight'}
       </p>
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
@@ -522,16 +522,16 @@ export function FigureCollective({ locale }: { locale: Locale }) {
         <ul aria-label={pt ? 'Agregados escolhidos' : 'Chosen households'} className="m-0 flex list-none flex-wrap gap-x-1.5 gap-y-4 pl-0">
           {chosen.map((ages, i) => <Home key={i} ages={ages} state="chosen" />)}
         </ul>
-        <span aria-hidden="true" className="px-1 pb-6 text-[22px] leading-none text-ink">+</span>
+        <span aria-hidden="true" className="px-1 pb-6 text-lg leading-none text-ink">+</span>
         <ul aria-label={pt ? 'Lar' : 'Care home'} className="m-0 list-none pl-0">
           <li className="m-0 flex flex-col items-center gap-1">
             <HouseGlyph ages={CARE_HOME.map(p => p.age)} kind="collective" state="chosen" />
-            <span className="text-[11px] leading-[14px] tabular-nums text-ink">{CARE_HOME.map(p => p.age).join(', ')}</span>
-            <span className="text-[11px] font-semibold leading-[14px] text-ink">{pt ? 'lar' : 'care home'}</span>
+            <span className="text-xs leading-[14px] tabular-nums text-ink">{CARE_HOME.map(p => p.age).join(', ')}</span>
+            <span className="text-xs font-semibold leading-[14px] text-ink">{pt ? 'lar' : 'care home'}</span>
           </li>
         </ul>
       </div>
-      <dl className="mt-6 grid gap-2 border-t border-grid pt-3 text-[13px]">
+      <dl className="mt-6 grid gap-2 border-t border-grid pt-3 text-sm">
         {fields.map(([field, how, mark]) => (
           <div key={field} className="grid grid-cols-[1rem_minmax(0,1fr)] items-baseline gap-x-2 sm:grid-cols-[1rem_minmax(0,13rem)_minmax(0,1fr)]">
             <span aria-hidden="true" className={`${mark} translate-y-[2px]`} />
@@ -576,20 +576,20 @@ export function FigurePublish({ locale, release }: { locale: Locale; release: Po
         ? 'Colunas e origens do dicionário desta versão. A freguesia de exemplo é inventada.'
         : 'Columns and origins from this release’s dictionary. The example parish is invented.'}
     >
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{pt ? 'Colunas publicadas e origem' : 'Published columns and origin'}</caption>
         <thead>
           <tr className="border-b border-ink">
-            <th scope="col" className="py-1 pr-3 text-left text-[12px] font-semibold text-graphite">{pt ? 'Coluna (ficheiro)' : 'Column (file)'}</th>
-            <th scope="col" className="py-1 text-left text-[12px] font-semibold text-graphite">{pt ? 'Origem' : 'Origin'}</th>
+            <th scope="col" className="py-1 pr-3 text-left text-xs font-semibold text-graphite">{pt ? 'Coluna (ficheiro)' : 'Column (file)'}</th>
+            <th scope="col" className="py-1 text-left text-xs font-semibold text-graphite">{pt ? 'Origem' : 'Origin'}</th>
           </tr>
         </thead>
         <tbody>
           {columns.map(c => (
             <tr key={`${c.table}.${c.name}`} className="border-b border-grid align-baseline">
               <th scope="row" className="py-1.5 pr-3 text-left font-normal">
-                <code className="break-all text-[12.5px] text-ink">{c.name}</code>{' '}
-                <span className="text-[12px] text-graphite">({c.table === 'persons' ? (pt ? 'pessoas' : 'persons') : (pt ? 'agregados' : 'households')})</span>
+                <code className="break-all text-xs text-ink">{c.name}</code>{' '}
+                <span className="text-xs text-graphite">({c.table === 'persons' ? (pt ? 'pessoas' : 'persons') : (pt ? 'agregados' : 'households')})</span>
               </th>
               <td className="py-1.5 text-ink">
                 <b className="mr-1.5 font-semibold tabular-nums">{c.provenance}</b>
@@ -607,7 +607,7 @@ export function FigurePublish({ locale, release }: { locale: Locale; release: Po
           </tr>
         </tbody>
       </table>
-      <p className="mb-0 mt-5 border-l-2 border-ink pl-3 text-[14px] text-ink">
+      <p className="mb-0 mt-5 border-l border-ink pl-3 text-sm text-ink">
         {pt
           ? <>Com {people(residents, pt)}, a freguesia de exemplo cai no escalão de <b className="font-semibold">menos de 500 habitantes</b>, onde o erro típico é maior.</>
           : <>With {residents} residents, the example parish falls in the <b className="font-semibold">under 500 residents</b> bracket, where typical errors are largest.</>}

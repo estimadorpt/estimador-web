@@ -125,10 +125,10 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
             </p>
 
             <section aria-labelledby="estado-title" className="space-y-6">
-              <h2 id="estado-title" className="border-b border-ink pb-2 text-[26px] leading-7 text-ink md:text-[28px] md:leading-8">
+              <h2 id="estado-title" className="section-head text-xl text-ink">
                 {pt ? 'Critérios de publicação' : 'Publication gates'}
               </h2>
-              <div role="note" className="max-w-3xl border-l-2 border-ink pl-4 text-sm leading-relaxed text-ink">
+              <div role="note" className="max-w-3xl border-l border-ink pl-3 text-sm leading-relaxed text-ink">
                 <p className="mb-1 font-semibold">{pt ? 'Uma única execução do modelo' : 'A single model run'}</p>
                 <p>
                   {pt
@@ -176,12 +176,12 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                 </StatusItem>
               </div>
               <div className="border-t border-rule pt-3">
-                <h3 className="text-[19px] leading-6 text-ink">{pt ? 'Requisitos exigidos para publicar' : 'Requirements for publication'}</h3>
+                <h3 className="text-lg leading-6 text-ink">{pt ? 'Requisitos exigidos para publicar' : 'Requirements for publication'}</h3>
                 <p className="mt-1 text-sm text-graphite">{pt ? `Da ficha do modelo da versão ${POPULATION_RELEASE}.` : `From the release ${POPULATION_RELEASE} model card.`}</p>
                 <ul className="mt-4 space-y-2.5">
                   {RELEASE_GATES.map(gate => (
-                    <li key={gate.en} className="flex gap-2.5 text-[15px] leading-relaxed text-ink">
-                      <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
+                    <li key={gate.en} className="flex gap-2.5 text-base leading-relaxed text-ink">
+                      <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-ink" />
                       <span>{gate[locale]}</span>
                     </li>
                   ))}
@@ -249,16 +249,16 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                   : 'The error is larger in small parishes because each resident carries more weight in every table.'}
               </p>
               <div id="tabelas" className="mt-8 border-t border-rule pt-3">
-                <h3 className="text-[19px] leading-6 text-ink">{pt ? 'Tabelas usadas no ajuste' : 'Tables used in the fit'}</h3>
+                <h3 className="text-lg leading-6 text-ink">{pt ? 'Tabelas usadas no ajuste' : 'Tables used in the fit'}</h3>
                 <div className={SCORED_ONLY_TABLES.length > 0 ? 'mt-3 grid gap-6 md:grid-cols-2' : 'mt-3'}>
                   <div>
-                    <p className="text-[12px] text-graphite">{pt ? 'Ajustadas e avaliadas' : 'Fitted and scored'}</p>
+                    <p className="text-xs text-graphite">{pt ? 'Ajustadas e avaliadas' : 'Fitted and scored'}</p>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink">
                       {FITTED_TABLES.map(item => <li key={item.en}>{item[locale]}</li>)}
                     </ul>
                   </div>
                   {SCORED_ONLY_TABLES.length > 0 && <div>
-                    <p className="text-[12px] text-graphite">{pt ? 'Apenas avaliadas' : 'Scored only'}</p>
+                    <p className="text-xs text-graphite">{pt ? 'Apenas avaliadas' : 'Scored only'}</p>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink">
                       {SCORED_ONLY_TABLES.map(item => <li key={item.en}>{item[locale]}</li>)}
                     </ul>
@@ -295,17 +295,17 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                   const measured = entry?.person_srmse_median;
                   const spread = entry?.run_to_run_spread;
                   return (
-                    <div key={band} className="flex flex-col border-t border-ink pt-3 md:row-span-4 md:grid md:grid-rows-subgrid">
-                      <QualityBadge kind={band} locale={locale} className="self-start justify-self-start text-[15px]" />
+                    <div key={band} className="flex flex-col border-t border-rule pt-3 md:row-span-4 md:grid md:grid-rows-subgrid">
+                      <QualityBadge kind={band} locale={locale} className="self-start justify-self-start text-base" />
                       <div className="mt-3">
-                        <p className="fig text-3xl text-ink">{formatCount(meta.counts.size_bands?.[band] ?? 0, locale)}</p>
+                        <p className="fig text-xl text-ink">{formatCount(meta.counts.size_bands?.[band] ?? 0, locale)}</p>
                         <p className="text-sm text-graphite">{pt ? 'freguesias' : 'parishes'}</p>
                       </div>
                       <p className="mt-4 text-sm leading-relaxed text-ink">{bandNote(meta.size_bands, band, locale)}</p>
                       <dl className="mt-3 grid grid-cols-2 gap-x-4 border-t border-grid pt-3 text-sm leading-relaxed text-graphite">
                         <div>
                           <dt>{pt ? 'Erro típico (mediana)' : 'Typical error (median)'}</dt>
-                          <dd className="fig mt-0.5 text-xl text-ink">{measured ? formatErrorPercent(measured.median, locale) : '—'}</dd>
+                          <dd className="fig mt-0.5 text-lg text-ink">{measured ? formatErrorPercent(measured.median, locale) : '—'}</dd>
                           <dd className="mt-0.5">
                             {measured
                               ? (pt
@@ -316,7 +316,7 @@ export default async function PopulationQuality({ params }: { params: Promise<{ 
                         </div>
                         <div>
                           <dt>{pt ? 'Variação entre treinos' : 'Variation between trainings'}</dt>
-                          <dd className="fig mt-0.5 text-xl text-ink">{spread ? errorPoints(spread.median, locale).digits : '—'}</dd>
+                          <dd className="fig mt-0.5 text-lg text-ink">{spread ? errorPoints(spread.median, locale).digits : '—'}</dd>
                           <dd className="mt-0.5">
                             {spread
                               ? (pt

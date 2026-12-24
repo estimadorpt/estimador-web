@@ -118,13 +118,13 @@ export async function LabourTile({
     >
       {/* headline: UR level + verdict chip */}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-4xl md:text-5xl font-display font-extrabold tabular-nums leading-none text-ink">
+        <span className="text-2xl font-display font-bold tabular-nums text-ink">
           {fmtPctValue(ur?.level_pct, 1)}
         </span>
         <span className="text-sm text-graphite">{t('labourUrLabel')}</span>
         <StatusBadge kind="reading" label={t('badgeReading')} title={t('badgeReadingDef')} />
         <span
-          className={`inline-block text-[12px] font-semibold text-graphite px-1.5 py-0.5 ${verdictClasses}`}
+          className={`inline-block text-xs font-semibold text-graphite px-1.5 py-0.5 ${verdictClasses}`}
         >
           {verdictWord}
         </span>
@@ -146,11 +146,11 @@ export async function LabourTile({
       {/* 3m changes + expectations — divider grid, no cards */}
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-px bg-stone-200 border border-rule">
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('labourUr3m')}
           </div>
           <div
-            className="text-2xl font-display font-extrabold tabular-nums mt-0.5"
+            className="text-xl font-display font-bold tabular-nums mt-0.5"
             style={{ color: unemploymentChangeColor(ur?.change_3m_pp) }}
           >
             {fmtSignedPpValue(ur?.change_3m_pp, 1, locale)}
@@ -168,16 +168,16 @@ export async function LabourTile({
         </div>
 
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('labourIefp3m')}
           </div>
           <div
-            className="text-2xl font-display font-extrabold tabular-nums mt-0.5"
+            className="text-xl font-display font-bold tabular-nums mt-0.5"
             style={{ color: unemploymentChangeColor(iefp?.change_3m_persons) }}
           >
             {fmtSignedInt(iefp?.change_3m_persons, locale)}
           </div>
-          <div className="text-[11px] text-stone-400 mt-0.5">{t('labourPersons')}</div>
+          <div className="text-xs text-stone-400 mt-0.5">{t('labourPersons')}</div>
           <div className="mt-1">
             <AsOfBadge
               date={iefp?.change_as_of}
@@ -191,11 +191,11 @@ export async function LabourTile({
         </div>
 
         <div className="bg-paper p-3">
-          <div className="text-[12px] font-semibold text-graphite">
+          <div className="text-xs font-semibold text-graphite">
             {t('labourEmpExp')}
           </div>
           <div
-            className="text-2xl font-display font-extrabold tabular-nums mt-0.5"
+            className="text-xl font-display font-bold tabular-nums mt-0.5"
             style={{
               color: isNum(emp?.value)
                 ? (emp.value as number) >= 0
@@ -206,7 +206,7 @@ export async function LabourTile({
           >
             {fmtSignedNum(emp?.value, 1)}
           </div>
-          <div className="text-[11px] text-stone-400 mt-0.5">{t('labourEmpExpUnits')}</div>
+          <div className="text-xs text-stone-400 mt-0.5">{t('labourEmpExpUnits')}</div>
           <div className="mt-1">
             <AsOfBadge
               date={emp?.date}

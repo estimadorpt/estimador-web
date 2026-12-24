@@ -40,7 +40,7 @@ export function FitBars({ rows, caption, columns, noteColumn, max }: {
           <li key={row.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[220px_minmax(0,1fr)_64px]">
             <span className="min-w-0 text-sm font-semibold text-ink">
               {row.label}
-              {row.note && <span className="block text-[12px] font-normal text-graphite">{row.note}</span>}
+              {row.note && <span className="block text-xs font-normal text-graphite">{row.note}</span>}
             </span>
             {/* An ink bar on the shared scale rule, no track (ProbBar). */}
             <BarMark fraction={Math.max(0.015, row.value / top)} className="order-3 col-span-2 sm:order-none sm:col-span-1" />

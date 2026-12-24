@@ -48,7 +48,7 @@ export async function TourismStory({
       locale={locale}
     >
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-4xl font-display font-extrabold tabular-nums leading-none text-ink">
+        <span className="text-2xl font-display font-bold tabular-nums text-ink">
           {fmtIntLoc(total?.value, locale)}
         </span>
         <span className="text-sm text-graphite">

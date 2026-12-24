@@ -28,17 +28,17 @@ export async function EconomyPanel({ locale, economy, state, article }: { locale
       <div className="min-w-0 p-5 md:p-6">
         <div>
           <Kicker status={live ? undefined : tSections(preparing ? 'preparingSection' : 'pausedSection')}>{t('economyKicker')}</Kicker>
-          <h2 id="home-economy-title" className="mt-2 text-xl md:text-[1.5rem] md:leading-[1.2]">{live ? t('economyTitleLive') : t('economyTitlePaused')}</h2>
+          <h2 id="home-economy-title" className="mt-2 text-xl">{live ? t('economyTitleLive') : t('economyTitlePaused')}</h2>
         </div>
         {live ? (
           <>
-            <p className="mt-2 text-[15px] font-semibold text-ink">{t('economyFinding', { pulse: fmtSignedPctValue(pulse, 1), recession: fmtProbPct(recession, 0) })}</p>
+            <p className="mt-2 text-base font-semibold text-ink">{t('economyFinding', { pulse: fmtSignedPctValue(pulse, 1), recession: fmtProbPct(recession, 0) })}</p>
             <div className="mt-1.5"><HomeEconomyFreshness asOf={economy?.as_of} vintageDate={economy?.vintage_date} locale={locale} /></div>
             <div className="mt-4"><Action href="/economia" locale={locale} variant="secondary" arrow>{t('economyAction')}</Action></div>
           </>
         ) : (
           <>
-            <p className="mt-2 text-[14px] leading-relaxed text-graphite">{t('economyPausedText')}</p>
+            <p className="mt-2 text-sm leading-relaxed text-graphite">{t('economyPausedText')}</p>
             <div className="mt-3"><Action href="/economia#compreender" locale={locale} variant="secondary" arrow className="whitespace-nowrap">{t('economyMethodsAction')}</Action></div>
             {preparing
               ? <Status tone="paused">{t('economyPreparingStatus')}</Status>
@@ -46,7 +46,7 @@ export async function EconomyPanel({ locale, economy, state, article }: { locale
           </>
         )}
         {article && (
-          <p className="mt-3 text-[13px] text-graphite">
+          <p className="mt-3 text-sm text-graphite">
             {t('moreArticle')}, <Link href={`/artigos/${article.slug}`} locale={locale} className="font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{article.title}</Link>
           </p>
         )}

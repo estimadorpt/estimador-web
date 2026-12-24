@@ -23,12 +23,12 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
     // Articles put the title in the page header, but the standalone pages
     // (about, methodology, privacy) open their MDX with one.
     h1: ({ children }) => (
-      <h1 className="text-3xl md:text-4xl text-ink mb-6">
+      <h1 className="text-2xl text-ink mb-6">
         {children}
       </h1>
     ),
     h2: ({ children }) => (
-      <h2 className="text-2xl text-ink mt-12 mb-3">
+      <h2 className="section-head text-xl text-ink mt-12 mb-3">
         {children}
       </h2>
     ),
@@ -38,7 +38,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
       </h3>
     ),
     h4: ({ children }) => (
-      <h4 className="font-sans text-[12px] font-semibold text-graphite mt-8 mb-2">
+      <h4 className="font-sans text-xs font-semibold text-graphite mt-8 mb-2">
         {children}
       </h4>
     ),
@@ -50,7 +50,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
     em: ({ children }) => <em className="italic">{children}</em>,
     hr: () => <hr className="my-10 border-0 border-t border-rule" />,
     blockquote: ({ children }) => (
-      <blockquote className="my-6 border-l-2 border-ink pl-5 text-graphite [&>p]:mb-2 [&>p:last-child]:mb-0">
+      <blockquote className="my-6 border-l border-ink pl-3 text-graphite [&>p]:mb-2 [&>p:last-child]:mb-0">
         {children}
       </blockquote>
     ),
@@ -62,7 +62,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
       // break-word, not anywhere: a table cell keeps its code whole and the
       // table scrolls in its own region instead of splitting every key.
       return (
-        <code className="bg-field px-1 font-mono text-[0.85em] text-ink break-words">
+        <code className="bg-field px-1 font-mono text-sm text-ink break-words">
           {children}
         </code>
       );
@@ -80,7 +80,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
     ),
     table: ({ children }) => <MdxTable>{children}</MdxTable>,
     th: ({ children }) => (
-      <th className="border-b border-ink px-3 py-2 text-left text-[12px] font-semibold text-graphite">
+      <th className="border-b border-ink px-3 py-2 text-left text-xs font-semibold text-graphite">
         {children}
       </th>
     ),

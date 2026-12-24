@@ -1,19 +1,17 @@
 "use client";
 
+import { ClubSquare } from '@/components/football/ClubSquare';
 import { Fragment } from "react";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
-  ligaTeamColors,
   ligaTeamSlugs,
   teamDisplayName,
-  teamLogoSrc,
 } from "@/lib/config/football";
 import { positionCodeEn, positionCodePt } from "@/lib/i18n/football-labels";
 import { formatInteger, formatLongDate, formatPosterior, formatSigned } from "@/lib/football-format";
 import { PLAYER_MARKS } from "@/components/charts/football/player-marks";
 import { IntervalBand } from "@/components/instrument";
-import { BRAND } from "@/lib/brand";
 import {
   formatShortDate,
   playerDataCutoffLabel,
@@ -181,7 +179,6 @@ export function PlayerProfile({
     </>
   );
 
-  const color = ligaTeamColors[player.team] ?? BRAND.muted;
   const teamSlug = ligaTeamSlugs[player.team];
   const posLabel =
     (pt ? positionCodePt[player.position] : positionCodeEn[player.position]) ??
@@ -456,24 +453,24 @@ export function PlayerProfile({
   const positionSection =
     pr && prEntry ? (
       <section className="mb-10">
-        <h2 className="text-xs font-bold text-stone-500 mb-1">
+        <h2 className="section-head text-xl text-ink mb-1">
           {posCopy[pr.kind].title}
         </h2>
         {pr.meta.seasons.length > 0 && (
-          <p className="text-[11px] text-stone-500 mb-2">
+          <p className="text-xs text-stone-500 mb-2">
             {pt
               ? `Épocas ${pr.meta.seasons[0]} a ${pr.meta.seasons[pr.meta.seasons.length - 1]}`
               : `Seasons ${pr.meta.seasons[0]} to ${pr.meta.seasons[pr.meta.seasons.length - 1]}`}
           </p>
         )}
         <div className="flex items-baseline gap-2 mb-1 flex-wrap">
-          <span className="text-4xl font-bold tabular-nums text-stone-900">
+          <span className="text-2xl font-bold tabular-nums text-stone-900">
             {prEntry.value === null ? noData : sar(prEntry.value)}
           </span>
           <span className="text-sm text-stone-500">{posCopy[pr.kind].unit}</span>
         </div>
         {prEntry.rank !== null && pr.peers.length > 0 && (
-          <p className="text-[12px] text-graphite">
+          <p className="text-xs text-graphite">
             {t.posRank(prEntry.rank, pr.peers.length)}
           </p>
         )}
@@ -520,7 +517,7 @@ export function PlayerProfile({
                 />
               )}
             </div>
-            <div className="flex justify-between text-[11px] tabular-nums text-stone-500">
+            <div className="flex justify-between text-xs tabular-nums text-stone-500">
               <span>{sar(prDomain.min)}</span>
               <span>
                 {prEntry.lo !== null && prEntry.hi !== null
@@ -531,7 +528,7 @@ export function PlayerProfile({
             </div>
             <div className="flex items-center gap-1.5 mt-1">
               <span className="w-px h-3" style={{ backgroundColor: TRACK }} />
-              <span className="text-[11px] text-stone-500">
+              <span className="text-xs text-stone-500">
                 {t.others(pr.peers.filter((p) => p.value !== null && p.key !== prEntry.key).length)}
               </span>
             </div>
@@ -552,20 +549,20 @@ export function PlayerProfile({
           <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
             {prEntry.shots !== null && (
               <div>
-                <div className="text-[12px] text-graphite">
+                <div className="text-xs text-graphite">
                   {t.posShots}
                 </div>
-                <div className="text-lg font-bold tabular-nums text-stone-900">
+                <div className="text-base font-bold tabular-nums text-stone-900">
                   {int(prEntry.shots)}
                 </div>
               </div>
             )}
             {prEntry.raw !== null && (
               <div>
-                <div className="text-[12px] text-graphite">
+                <div className="text-xs text-graphite">
                   {t.posRaw}
                 </div>
-                <div className="text-lg font-bold tabular-nums text-stone-900">
+                <div className="text-base font-bold tabular-nums text-stone-900">
                   {sar(prEntry.raw, 1)}
                 </div>
               </div>
@@ -578,7 +575,7 @@ export function PlayerProfile({
   /** Shown to keepers and defenders when no position metric is published. */
   const suppressedSection = (
     <section className="mb-10">
-      <h2 className="text-xs font-bold text-stone-500 mb-2">
+      <h2 className="section-head text-xl text-ink mb-2">
         {t.suppressedTitle}
       </h2>
       <p className="text-sm text-stone-600 leading-relaxed max-w-2xl">
@@ -590,10 +587,10 @@ export function PlayerProfile({
       <Link
         href="/desporto/liga/jogadores"
         locale={locale}
-        className="mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-ink underline underline-offset-4 hover:text-ink-dark"
+        className="mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-ink underline underline-offset-4 hover:text-ink-dark"
       >
         {t.hub}
-        <ArrowRight aria-hidden="true" className="w-3 h-3" />
+        <ArrowRight aria-hidden="true" className="w-4 h-4" />
       </Link>
     </section>
   );
@@ -602,7 +599,6 @@ export function PlayerProfile({
     <div>
       {/* Identity */}
       <div className="flex items-start gap-3 mb-6">
-        <div className="w-1.5 self-stretch min-h-[3.5rem]" style={{ backgroundColor: color }} />
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             {/* The headline rank is a goals rank. For a keeper or a defender
@@ -610,37 +606,27 @@ export function PlayerProfile({
                 suppressed along with the number itself. */}
             {showGoalsSar && (
               <>
-                <span className="text-[12px] font-semibold text-ink">
+                <span className="text-xs font-semibold text-ink">
                   {t.rank}
                 </span>
-                <span className="text-[12px] text-graphite">
+                <span className="text-xs text-graphite">
                   {t.ofN}
                 </span>
               </>
             )}
             {injury && (
-              <span className="text-[12px] font-semibold text-red-700">
+              <span className="text-xs font-semibold text-ink">
                 {t.out}
               </span>
             )}
           </div>
           {showName && (
-            <h1 className="text-2xl sm:text-3xl text-ink">
+            <h1 className="text-xl text-ink">
               {player.player}
             </h1>
           )}
           <div className="flex items-center gap-1.5 mt-1 text-sm text-stone-500">
-            {teamLogoSrc(player.team) && (
-              <img
-                src={teamLogoSrc(player.team)}
-                alt=""
-                width={16}
-                height={16}
-                loading="lazy"
-                decoding="async"
-                className="w-4 h-4 object-contain"
-              />
-            )}
+            <ClubSquare team={player.team} />
             <span>{teamDisplayName(player.team)},</span>
             <span>{posLabel}</span>
           </div>
@@ -648,8 +634,8 @@ export function PlayerProfile({
       </div>
 
       {injury && (
-        <div className="border-l-2 border-red-400 pl-3 py-1 mb-6 text-sm">
-          <span className="font-semibold text-red-700">{t.out}</span>
+        <div className="border-l border-ink pl-3 py-1 mb-6 text-sm">
+          <span className="font-semibold text-ink">{t.out}</span>
           {injuryReason ? <span className="text-stone-600">: {injuryReason}</span> : null}
           {injury.expected_return ? (
             <span className="text-stone-500">
@@ -667,14 +653,14 @@ export function PlayerProfile({
       {/* The goals-only metric — suppressed where it is degenerate */}
       {showGoalsSar && (
       <section className="mb-10">
-        <h2 className="text-xs font-bold text-stone-500 mb-1">
+        <h2 className="section-head text-xl text-ink mb-1">
           {t.metricTitle}
         </h2>
         {cutoffLabel && (
-          <p className="text-[11px] text-stone-500 mb-2">{cutoffLabel}</p>
+          <p className="text-xs text-stone-500 mb-2">{cutoffLabel}</p>
         )}
         <div className="flex items-baseline gap-2 mb-1">
-          <span className="text-4xl font-bold tabular-nums text-stone-900">
+          <span className="text-2xl font-bold tabular-nums text-stone-900">
             {sar(sarValue)}
           </span>
           <span className="text-sm text-stone-500">{t.metricName}</span>
@@ -703,7 +689,7 @@ export function PlayerProfile({
               <IntervalBand lo={lo} md={sarValue} hi={hi} min={0} max={maxHi} />
             </div>
           </div>
-          <div className="flex justify-between text-[11px] tabular-nums text-stone-500">
+          <div className="flex justify-between text-xs tabular-nums text-stone-500">
             <span>{sar(0)}</span>
             <span>
               {sar(lo)} {pt ? "a" : "to"} {sar(hi)}, {t.interval}
@@ -712,7 +698,7 @@ export function PlayerProfile({
           </div>
           <div className="flex items-center gap-1.5 mt-1">
             <span className="w-px h-3" style={{ backgroundColor: TRACK }} />
-            <span className="text-[11px] text-stone-500">
+            <span className="text-xs text-stone-500">
               {t.others(ranked.filter(p => p.sar !== null && p.slug !== player.slug).length)}
             </span>
           </div>
@@ -733,9 +719,9 @@ export function PlayerProfile({
 
       {/* Raw record. The two derived columns are goals-model outputs, so they
           go with it when it is suppressed. */}
-      <section className="mb-10 border-t border-stone-200 pt-5">
+      <section className="mb-10 border-t border-rule pt-5">
       {cutoffLabel && (
-        <p className="mb-3 text-[11px] text-stone-500">
+        <p className="mb-3 text-xs text-stone-500">
           {pt
             ? `Minutos, jogos e golos${firstSeason && lastSeason ? ` de ${firstSeason} a ${lastSeason}` : ""}. ${cutoffLabel}.`
             : `Minutes, matches and goals${firstSeason && lastSeason ? ` from ${firstSeason} to ${lastSeason}` : ""}. ${cutoffLabel}.`}
@@ -770,10 +756,10 @@ export function PlayerProfile({
             : []),
         ].map(cell => (
           <div key={cell.label}>
-            <div className="text-[12px] text-graphite">
+            <div className="text-xs text-graphite">
               {cell.label}
             </div>
-            <div className="text-lg font-bold tabular-nums text-stone-900">
+            <div className="text-base font-bold tabular-nums text-stone-900">
               {cell.value}
             </div>
           </div>
@@ -783,8 +769,8 @@ export function PlayerProfile({
 
       {/* Trajectory — the flat skill line next to the noisy goal counts */}
       {seasons.length > 0 && (
-        <section className="mb-10 border-t border-stone-200 pt-5">
-          <h2 className="text-2xl md:text-[28px] mb-1">{t.trajTitle}</h2>
+        <section className="mb-10 border-t border-rule pt-5">
+          <h2 className="text-xl mb-1">{t.trajTitle}</h2>
           <p className="text-sm text-stone-500 mb-4 max-w-2xl leading-relaxed">
             {t.trajBody}
           </p>
@@ -792,24 +778,24 @@ export function PlayerProfile({
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t.trajTitle}>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-stone-300 text-left">
-                  <th className="py-2 pr-3 font-medium text-[12px] text-graphite">
+                <tr className="border-b border-rule text-left">
+                  <th className="py-2 pr-3 font-semibold text-xs text-graphite">
                     {t.season}
                   </th>
-                  <th className="py-2 pr-3 font-medium text-[12px] text-graphite hidden sm:table-cell">
+                  <th className="py-2 pr-3 font-semibold text-xs text-graphite hidden sm:table-cell">
                     {t.club}
                   </th>
-                  <th className="py-2 px-2 text-right font-medium text-[12px] text-graphite">
+                  <th className="py-2 px-2 text-right font-semibold text-xs text-graphite">
                     {t.minutes}
                   </th>
-                  <th className="py-2 px-2 text-right font-medium text-[12px] text-graphite">
+                  <th className="py-2 px-2 text-right font-semibold text-xs text-graphite">
                     {t.goals}
                   </th>
-                  <th className="py-2 px-2 text-right font-medium text-[12px] text-graphite hidden sm:table-cell">
+                  <th className="py-2 px-2 text-right font-semibold text-xs text-graphite hidden sm:table-cell">
                     {t.perNinety}
                   </th>
                   {showGoalsSar && (
-                    <th className="py-2 pl-2 font-medium text-[12px] text-graphite w-[38%]">
+                    <th className="py-2 pl-2 font-semibold text-xs text-graphite w-[38%]">
                       {t.skillCol}
                     </th>
                   )}
@@ -820,8 +806,8 @@ export function PlayerProfile({
                   const v = s.sar_season;
                   const sd = s.sar_season_sd ?? 0;
                   return (
-                    <tr key={s.season} className="border-b border-stone-100">
-                      <td className="whitespace-nowrap py-2 pr-3 tabular-nums font-medium text-stone-800">
+                    <tr key={s.season} className="border-b border-grid">
+                      <td className="whitespace-nowrap py-2 pr-3 tabular-nums font-semibold text-stone-800">
                         {s.season}
                       </td>
                       <td className="py-2 pr-3 text-stone-500 hidden sm:table-cell">
@@ -879,7 +865,7 @@ export function PlayerProfile({
 
           {/* The null result, shipped as content */}
           {showGoalsSar && (
-            <div className="mt-5 border-l-2 border-stone-300 pl-4 py-1 max-w-2xl">
+            <div className="mt-5 border-l border-ink pl-3 py-1 max-w-2xl">
               <h3 className="text-sm text-stone-900 mb-1">{t.nullTitle}</h3>
               <p className="text-sm text-stone-600 leading-relaxed">
                 {thinSeason
@@ -895,36 +881,36 @@ export function PlayerProfile({
 
       {/* Recent appearances */}
       {recent.length > 0 && (
-        <section className="mb-10 border-t border-stone-200 pt-5">
-          <h2 className="text-2xl md:text-[28px] mb-1">{t.recentTitle}</h2>
+        <section className="mb-10 border-t border-rule pt-5">
+          <h2 className="text-xl mb-1">{t.recentTitle}</h2>
           {cutoffLabel && (
             <p className="text-xs text-stone-500 mb-3">{cutoffLabel}</p>
           )}
           {/* Headed columns, the venue as a badge outside the name's
               truncation, minutes on one line (audit UXD2-18, UXM2V-03). */}
           <div className="max-w-3xl">
-            <div aria-hidden="true" className="flex items-center gap-3 border-b border-stone-200 pb-1 text-[12px] font-semibold text-graphite">
+            <div aria-hidden="true" className="flex items-center gap-3 border-b border-rule pb-1 text-xs font-semibold text-graphite">
               <span className="w-12 flex-shrink-0 sm:w-24">{pt ? "Data" : "Date"}</span>
               <span className="min-w-0 flex-1">{pt ? "Adversário" : "Opponent"}</span>
               <span className="w-[5.25rem] flex-shrink-0 text-right">{t.minutes}</span>
               <span className="w-10 flex-shrink-0 text-right">{t.goals}</span>
               <span className="hidden w-24 flex-shrink-0 text-right sm:inline">{pt ? "Nota (fonte)" : "Rating (source)"}</span>
             </div>
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-grid">
               {recent.map((m, i) => (
                 <Fragment key={`${m.season}-${m.matchday}-${i}`}>
                 {/* A season row whenever the list crosses into another season,
                     so "17 mai." after "1 fev." does not read as unsorted on a
                     phone, where the year is dropped (audit UXM3-05). */}
                 {spansSeasons && (i === 0 || recent[i - 1].season !== m.season) && (
-                  <li className="pt-3 pb-1 text-[12px] font-semibold text-graphite">
+                  <li className="pt-3 pb-1 text-xs font-semibold text-graphite">
                     {pt ? `Época ${m.season}` : `${m.season} season`}
                   </li>
                 )}
                 <li
                   className="flex items-center gap-3 py-2 text-sm"
                 >
-                  <span className="w-12 flex-shrink-0 whitespace-nowrap text-[11px] tabular-nums text-stone-600 sm:w-24">
+                  <span className="w-12 flex-shrink-0 whitespace-nowrap text-xs tabular-nums text-stone-600 sm:w-24">
                     {/* Day and month on a phone; the season rows carry the year. */}
                     <span className="sm:hidden">{(formatShortDate(m.date, locale) ?? `J${m.matchday}`).replace(/\s\d{4}$/, "")}</span>
                     <span className="hidden sm:inline">{formatShortDate(m.date, locale) ?? `${m.season} J${m.matchday}`}</span>
@@ -932,14 +918,14 @@ export function PlayerProfile({
                   <span className="flex min-w-0 flex-1 items-center gap-1.5">
                     <span className="min-w-0 truncate text-stone-800">{teamDisplayName(m.opponent)}</span>
                     <span
-                      className="flex-shrink-0 text-[11px] font-semibold text-stone-600"
+                      className="flex-shrink-0 text-xs font-semibold text-stone-600"
                       title={m.is_home ? t.home : t.away}
                     >
                       <span aria-hidden="true">{m.is_home ? (pt ? "C" : "H") : (pt ? "F" : "A")}</span>
                       <span className="sr-only">{m.is_home ? t.home : t.away}</span>
                     </span>
                   </span>
-                  <span className="w-[5.25rem] flex-shrink-0 whitespace-nowrap text-right text-[11px] tabular-nums text-stone-600">
+                  <span className="w-[5.25rem] flex-shrink-0 whitespace-nowrap text-right text-xs tabular-nums text-stone-600">
                     {int(m.minutes)}&apos;, {m.started ? t.starter : t.sub}
                   </span>
                   <span className="w-10 flex-shrink-0 text-right tabular-nums">
@@ -960,21 +946,21 @@ export function PlayerProfile({
               ))}
             </ul>
           </div>
-          <p className="text-[11px] text-stone-500 mt-3 max-w-2xl leading-relaxed">
+          <p className="text-xs text-stone-500 mt-3 max-w-2xl leading-relaxed">
             {t.recentNote}
           </p>
         </section>
       )}
 
       {/* Neighbours in the ranking + club page */}
-      <section className="border-t border-stone-200 pt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+      <section className="border-t border-rule pt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
         <Link
           href="/desporto/liga/jogadores"
           locale={locale}
           className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
         >
           {t.hub}
-          <ArrowRight className="w-3 h-3" />
+          <ArrowRight className="w-4 h-4" />
         </Link>
         {prev && (
           <Link
@@ -982,7 +968,7 @@ export function PlayerProfile({
             locale={locale}
             className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
           >
-            <ArrowLeft className="w-3 h-3" />
+            <ArrowLeft className="w-4 h-4" />
             {t.prev}: {prev.player} (#{prev.rank})
           </Link>
         )}
@@ -993,7 +979,7 @@ export function PlayerProfile({
             className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
           >
             {t.next}: {next.player} (#{next.rank})
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         )}
         {teamSlug && clubInLeague && (
@@ -1003,12 +989,12 @@ export function PlayerProfile({
             className="text-stone-600 hover:text-stone-900 inline-flex min-h-11 items-center gap-1"
           >
             {t.teamPage}: {teamDisplayName(player.team)}
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         )}
       </section>
 
-      <p className="text-[11px] text-stone-500 mt-6 leading-relaxed max-w-2xl">
+      <p className="text-xs text-stone-500 mt-6 leading-relaxed max-w-2xl">
         {t.footnote}
       </p>
     </div>

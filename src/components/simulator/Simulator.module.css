@@ -1,58 +1,11 @@
 /*
  * The simulator's sliders, in the instrument's grammar: a thin ink rule, the reader's value as a
- * hollow square (a what-if is drawn hollow) and 2025's value as a small black square under the
+ * hollow square (`.square-range` in globals.css, the site's one slider) and 2025's value as a small black square under the
  * rule (what happened). 44px tall for touch; the global focus ring stays.
  */
 .slider {
   position: relative;
   min-width: 0;
-}
-
-.range {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  touch-action: pan-y;
-}
-
-.range::-webkit-slider-runnable-track {
-  height: 2px;
-  background: var(--color-ink, #111);
-}
-
-.range::-moz-range-track {
-  height: 2px;
-  background: var(--color-ink, #111);
-}
-
-.range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: -9px;
-  border: 2px solid var(--color-ink, #111);
-  border-radius: 0;
-  background: var(--color-paper, #fff);
-}
-
-.range::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--color-ink, #111);
-  border-radius: 0;
-  background: var(--color-paper, #fff);
-}
-
-.range:disabled {
-  cursor: default;
-  opacity: 0.5;
 }
 
 /* 2025's value, under the rule. The thumb is 20px wide, so its centre runs from 10px to
@@ -114,8 +67,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The seat map's frame (MoveVotes): at least the drawing's own width in pixels, so labels print
-   at 11px or more; below 1280px no taller than 58% of the screen, and from 1280px, where it stays
+/* The seat map's frame (MoveVotes): at least as wide as it takes for its labels to print
+   at 12px (MoveVotes sets --seat-map-min); below 1280px no taller than 58% of the screen, and from 1280px, where it stays
    in view beside its panel, as tall as the screen leaves room for, up to 420px wide. */
 .mapFrame {
   width: min(100%, max(var(--seat-map-min), calc(58svh * var(--seat-map-ratio))));

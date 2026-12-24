@@ -29,10 +29,10 @@ export function HouseholdInspector({ household, person, locale, onPerson, onHous
   return (
     <section id="mini-agregado" aria-labelledby="mini-agregado-title" className="border-t border-ink pt-2">
       <div className="flex items-baseline justify-between gap-4">
-        <h3 id="mini-agregado-title" className="text-[19px] leading-6">{pt ? `Agregado ${household + 1}` : `Household ${household + 1}`}</h3>
+        <h3 id="mini-agregado-title" className="text-lg leading-6">{pt ? `Agregado ${household + 1}` : `Household ${household + 1}`}</h3>
         <Action variant="text" onClick={onClear}>{pt ? 'Limpar' : 'Clear'}</Action>
       </div>
-      <p className="text-[14px] leading-snug text-graphite">
+      <p className="text-sm leading-snug text-graphite">
         {pt
           ? `${n} ${n === 1 ? 'pessoa inventada' : 'pessoas inventadas'}, numa casa ${dwelling.rented ? 'arrendada' : 'própria'} de ${dwelling.rooms} divisões.`
           : `${n} invented ${n === 1 ? 'person' : 'people'} in ${dwelling.rented ? 'a rented' : 'an owned'} ${dwelling.rooms}-room home.`}
@@ -58,7 +58,7 @@ export function HouseholdInspector({ household, person, locale, onPerson, onHous
           { label: pt ? 'Transporte' : 'Commute', value: COMMUTE[locale][info.commute] },
         ]}
       />
-      <p className="mt-2 text-[13px] leading-snug text-graphite">
+      <p className="mt-2 text-sm leading-snug text-graphite">
         {pt
           ? 'Estes valores são inventados para este exemplo. Na população publicada, cada pessoa e cada agregado têm colunas semelhantes.'
           : 'These values are invented for this example. In the published population, every person and household has similar columns.'}

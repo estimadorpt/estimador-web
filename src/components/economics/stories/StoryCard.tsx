@@ -46,7 +46,7 @@ export async function StoryCard({
       className={`relative overflow-hidden border border-rule bg-paper p-5 md:p-6 ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-base md:text-lg text-ink min-w-0">
+        <h3 className="text-lg text-ink min-w-0">
           {pickText(locale, title) ?? '—'}
         </h3>
         {badge != null && (
@@ -55,7 +55,7 @@ export async function StoryCard({
       </div>
 
       {asOf && (
-        <p className="mt-0.5 text-[11px] text-stone-400">
+        <p className="mt-0.5 text-xs text-stone-400">
           {t('asOf')} {fmtPeriodLoc(asOf, locale)}
         </p>
       )}

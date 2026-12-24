@@ -102,7 +102,7 @@ const QUALITY_COLUMNS: Array<{ name: string; source: QualitySource; meaning: { p
 function Code({ children, label }: { children: string; label: string }) {
   return (
     // A scrollable region: focusable so a keyboard can scroll it, and named so a screen reader says what it holds.
-    <pre role="region" aria-label={label} tabIndex={0} className="scroll-cue overflow-x-auto border-l-2 border-ink bg-field p-4 font-mono text-[13px] leading-relaxed text-ink [--scroll-cue-ground:var(--color-field)]">
+    <pre role="region" aria-label={label} tabIndex={0} className="scroll-cue overflow-x-auto bg-field p-4 font-mono text-sm leading-relaxed text-ink [--scroll-cue-ground:var(--color-field)]">
       <code>{children}</code>
     </pre>
   );
@@ -233,9 +233,9 @@ sha256sum checksums.sha256`;
                   )}
                 </>],
                 [pt ? 'Ano de referência' : 'Reference year', pt ? '2021, a partir dos Censos 2021 do INE.' : '2021, based on INE’s 2021 Census.'],
-                [pt ? 'Modelo' : 'Model', <><span>{pt ? 'Versão' : 'Version'} {release.engine} ({pt ? 'uma única execução' : 'single run'}). </span>{/* The 64-digit hash on its own lines, two rows of 32, never one orphan digit (VUXD-08). */}<span className="mt-1 block font-mono text-[13px]">sha256 <span className="block max-w-[32ch] break-all">{release.model_sha256}</span></span></>],
+                [pt ? 'Modelo' : 'Model', <><span>{pt ? 'Versão' : 'Version'} {release.engine} ({pt ? 'uma única execução' : 'single run'}). </span>{/* The 64-digit hash on its own lines, two rows of 32, never one orphan digit (VUXD-08). */}<span className="mt-1 block font-mono text-sm">sha256 <span className="block max-w-[32ch] break-all">{release.model_sha256}</span></span></>],
                 // What the hash identifies, and that it cannot be looked up yet (PRO3-11).
-                [pt ? 'Código' : 'Code', <span key="c">{pt ? 'Revisão ' : 'Revision '}<span className="font-mono text-[13px]">{release.code_commit.slice(0, 7)}</span>{pt ? ' (repositório ainda privado).' : ' (repository not yet public).'}</span>],
+                [pt ? 'Código' : 'Code', <span key="c">{pt ? 'Revisão ' : 'Revision '}<span className="font-mono text-sm">{release.code_commit.slice(0, 7)}</span>{pt ? ' (repositório ainda privado).' : ' (repository not yet public).'}</span>],
                 [pt ? 'Versões anteriores' : 'Previous releases', <>
                   {pt ? 'A versão 1.2.0 substituiu a 1.0.3, de 5 de outubro de 2026, com uma população gerada de raiz. ' : 'Release 1.2.0 replaced 1.0.3, dated 5 October 2026, with a population generated from scratch. '}
                   {/* The history, said once on the site (UXD-24): the other trust pages link here. */}
@@ -264,9 +264,9 @@ sha256sum checksums.sha256`;
                   { title: pt ? 'Serve para' : 'Suitable for', items: INTENDED_USES },
                   { title: pt ? 'Não serve para' : 'Not suitable for', items: NON_USES },
                 ].map(group => (
-                  <div key={group.title} className="border-t border-ink pt-2">
+                  <div key={group.title} className="border-t border-rule pt-2">
                     <h3 className="text-base font-semibold text-ink">{group.title}</h3>
-                    <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-ink">
+                    <ul className="mt-3 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink">
                       {group.items.map(item => <li key={item.en}>{item[locale]}</li>)}
                     </ul>
                   </div>
@@ -323,16 +323,16 @@ sha256sum checksums.sha256`;
                   <caption className="sr-only">{pt ? 'Ficheiros da versão' : 'Release files'}</caption>
                   <thead>
                     <tr>
-                      <th scope="col" className="border-b border-ink py-2 pr-4 text-left text-[12px] font-normal text-graphite">{pt ? 'Ficheiro e conteúdo' : 'File and contents'}</th>
-                      <th scope="col" className="hidden border-b border-ink py-2 px-4 text-left text-[12px] font-normal text-graphite sm:table-cell">{pt ? 'Licença' : 'Licence'}</th>
-                      <th scope="col" className="border-b border-ink py-2 pl-4 text-right text-[12px] font-normal text-graphite">{pt ? 'Tamanho' : 'Size'}</th>
+                      <th scope="col" className="border-b border-ink py-2 pr-4 text-left text-xs font-normal text-graphite">{pt ? 'Ficheiro e conteúdo' : 'File and contents'}</th>
+                      <th scope="col" className="hidden border-b border-ink py-2 px-4 text-left text-xs font-normal text-graphite sm:table-cell">{pt ? 'Licença' : 'Licence'}</th>
+                      <th scope="col" className="border-b border-ink py-2 pl-4 text-right text-xs font-normal text-graphite">{pt ? 'Tamanho' : 'Size'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {POPULATION_DOWNLOADS.files.map(file => (
                       <tr key={file.key} className="align-top">
                         <th scope="row" className="border-b border-grid py-3 pr-4 text-left font-normal">
-                          <a href={file.url} className="tap-target font-mono text-[13px] font-semibold text-ink underline underline-offset-4 [overflow-wrap:anywhere]">{file.name}</a>
+                          <a href={file.url} className="tap-target font-mono text-sm font-semibold text-ink underline underline-offset-4 [overflow-wrap:anywhere]">{file.name}</a>
                           <span className="mt-1 block leading-relaxed text-graphite">{FILE_COPY[file.key]?.[locale]}</span>
                           {/* On a phone the licence goes under the description, so the names keep their width. */}
                           <span className="mt-1 block text-graphite sm:hidden">{pt ? 'Licença' : 'Licence'}: <a className={link} href={LICENCE_URL[file.licence][locale]}>{file.licence}</a></span>
@@ -344,7 +344,7 @@ sha256sum checksums.sha256`;
                   </tbody>
                 </table>
               </div>
-              <h3 className="mt-8 text-[19px] leading-6 text-ink">{pt ? 'Exemplos de consulta' : 'Example queries'}</h3>
+              <h3 className="mt-8 text-lg leading-6 text-ink">{pt ? 'Exemplos de consulta' : 'Example queries'}</h3>
               <p className="mt-2 max-w-3xl leading-relaxed text-graphite">
                 {pt
                   ? 'Estes três exemplos ligam pessoas a agregados e usam só agregados privados (is_institutional = 0); o último reproduz um cartão do site. Se publicares tabelas a partir destes dados, indica a dimensão de cada freguesia e não as ordenes, pois vêm de uma única execução do modelo.'
@@ -362,8 +362,8 @@ sha256sum checksums.sha256`;
               id="dicionario"
               title={pt ? 'Dicionário de colunas' : 'Column dictionary'}
               lede={<p>{pt
-                ? <>Este dicionário vem do ficheiro de metadados, em inglês. Corrigimos a descrição de {formatCount(revisedColumns, locale)} colunas, marcadas «texto revisto pelo site»; onde diferem, prevalece esta página. As etiquetas dos códigos estão em <code className="font-mono text-[13px]">label_maps</code> no mesmo ficheiro, exceto o grande grupo de profissões, que só consta aqui.</>
-                : <>This dictionary comes from the metadata file. We corrected the description of {formatCount(revisedColumns, locale)} columns, marked “wording revised by the site”; where the two differ, this page holds. Code labels live under <code className="font-mono text-[13px]">label_maps</code> in the same file, except for major occupation groups, which appear only here.</>}</p>}
+                ? <>Este dicionário vem do ficheiro de metadados, em inglês. Corrigimos a descrição de {formatCount(revisedColumns, locale)} colunas, marcadas «texto revisto pelo site»; onde diferem, prevalece esta página. As etiquetas dos códigos estão em <code className="font-mono text-sm">label_maps</code> no mesmo ficheiro, exceto o grande grupo de profissões, que só consta aqui.</>
+                : <>This dictionary comes from the metadata file. We corrected the description of {formatCount(revisedColumns, locale)} columns, marked “wording revised by the site”; where the two differ, this page holds. Code labels live under <code className="font-mono text-sm">label_maps</code> in the same file, except for major occupation groups, which appear only here.</>}</p>}
             >
               <h3 className="text-base font-semibold text-ink">{pt ? 'Origem das colunas' : 'Column provenance'}</h3>
               <dl className="mt-3 grid gap-x-6 gap-y-3 md:grid-cols-2">
@@ -388,25 +388,25 @@ sha256sum checksums.sha256`;
             >
               <ul className="flex flex-wrap gap-x-8 gap-y-3">
                 {SIZE_BAND_ORDER.map(band => (
-                  <li key={band} className="flex items-baseline gap-2 border-t border-ink pt-2 pr-4">
+                  <li key={band} className="flex items-baseline gap-2 border-t border-rule pt-2 pr-4">
                     <QualityBadge kind={band} locale={locale} />
                     <span className="text-sm tabular-nums text-graphite"><span className="fig text-ink">{formatCount(meta.counts.size_bands?.[band] ?? 0, locale)}</span> {pt ? 'freguesias' : 'parishes'}</span>
                   </li>
                 ))}
               </ul>
-              <h3 className="mt-8 text-[19px] leading-6 text-ink">{pt ? 'Colunas do ficheiro de qualidade' : 'Columns of the quality file'}</h3>
+              <h3 className="mt-8 text-lg leading-6 text-ink">{pt ? 'Colunas do ficheiro de qualidade' : 'Columns of the quality file'}</h3>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-graphite">
                 {pt
-                  ? <>A coluna «Origem» de <code className="font-mono text-[13px]">quality.csv</code> indica de onde vem cada campo. «INE» marca contagens oficiais e «Gerado» marca valores da população sintética. «Avaliação» compara os dois. «Geográfico» identifica códigos e nomes de lugares e «Versão» reúne metadados da execução.</>
-                  : <>The “Source” column of <code className="font-mono text-[13px]">quality.csv</code> shows where each field comes from. “INE” marks official counts and “Generated” marks values from the synthetic population. “Evaluation” compares the two. “Geographic” covers place codes and names, and “Release” holds run metadata.</>}
+                  ? <>A coluna «Origem» de <code className="font-mono text-sm">quality.csv</code> indica de onde vem cada campo. «INE» marca contagens oficiais e «Gerado» marca valores da população sintética. «Avaliação» compara os dois. «Geográfico» identifica códigos e nomes de lugares e «Versão» reúne metadados da execução.</>
+                  : <>The “Source” column of <code className="font-mono text-sm">quality.csv</code> shows where each field comes from. “INE” marks official counts and “Generated” marks values from the synthetic population. “Evaluation” compares the two. “Geographic” covers place codes and names, and “Release” holds run metadata.</>}
               </p>
               {/* Phones: one stacked entry per column, so the meaning is not clipped behind a sideways scroll. */}
               <dl className="mt-4 divide-y divide-grid border-y border-ink sm:hidden">
                 {QUALITY_COLUMNS.map(column => (
                   <div key={column.name} className="py-3">
                     <dt className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-mono text-[13px] font-semibold text-ink [overflow-wrap:anywhere]">{column.name}</span>
-                      <span className="text-[12px] text-graphite">{QUALITY_SOURCE[column.source][locale]}</span>
+                      <span className="font-mono text-sm font-semibold text-ink [overflow-wrap:anywhere]">{column.name}</span>
+                      <span className="text-xs text-graphite">{QUALITY_SOURCE[column.source][locale]}</span>
                     </dt>
                     <dd className="mt-1 text-sm leading-relaxed text-ink">{column.meaning[locale]}</dd>
                   </div>
@@ -419,14 +419,14 @@ sha256sum checksums.sha256`;
                   <thead>
                     <tr>
                       {[pt ? 'Coluna' : 'Column', pt ? 'Origem' : 'Source', pt ? 'O que é' : 'What it is'].map(header => (
-                        <th key={header} scope="col" className="border-b border-ink px-3 py-2 text-left text-[12px] font-normal text-graphite first:pl-0">{header}</th>
+                        <th key={header} scope="col" className="border-b border-ink px-3 py-2 text-left text-xs font-normal text-graphite first:pl-0">{header}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {QUALITY_COLUMNS.map(column => (
                       <tr key={column.name} className="align-top">
-                        <th scope="row" className="whitespace-nowrap border-b border-grid py-2 pl-0 pr-3 text-left font-mono text-[13px] font-normal text-ink">{column.name}</th>
+                        <th scope="row" className="whitespace-nowrap border-b border-grid py-2 pl-0 pr-3 text-left font-mono text-sm font-normal text-ink">{column.name}</th>
                         <td className="whitespace-nowrap border-b border-grid px-3 py-2 text-ink">{QUALITY_SOURCE[column.source][locale]}</td>
                         <td className="min-w-[18rem] border-b border-grid px-3 py-2 leading-relaxed text-ink">{column.meaning[locale]}</td>
                       </tr>
@@ -441,7 +441,7 @@ sha256sum checksums.sha256`;
                 <dl className="mt-2 grid max-w-3xl gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
                   {Object.entries(CONSTRAINT_LABEL).map(([key, label]) => (
                     <div key={key} className="contents">
-                      <dt className="font-mono text-[13px] text-ink [overflow-wrap:anywhere]">srmse_{key}</dt>
+                      <dt className="font-mono text-sm text-ink [overflow-wrap:anywhere]">srmse_{key}</dt>
                       <dd className="mb-1.5 text-ink sm:mb-0">{label[locale]}</dd>
                     </div>
                   ))}
@@ -456,12 +456,12 @@ sha256sum checksums.sha256`;
               id="verificar"
               title={pt ? 'Verificar os ficheiros' : 'Verify the files'}
               lede={<p>{pt
-                ? <>O checksum SHA-256 de <code className="font-mono text-[13px]">checksums.sha256</code> é <code className="break-all font-mono text-[13px] text-ink">{release.checksums_sha256}</code>. Se o teu ficheiro der o mesmo valor, usa essa lista para verificar todo o pacote.</>
-                : <>The SHA-256 checksum of <code className="font-mono text-[13px]">checksums.sha256</code> is <code className="break-all font-mono text-[13px] text-ink">{release.checksums_sha256}</code>. Once yours matches, use that file to check the whole package.</>}</p>}
+                ? <>O checksum SHA-256 de <code className="font-mono text-sm">checksums.sha256</code> é <code className="break-all font-mono text-sm text-ink">{release.checksums_sha256}</code>. Se o teu ficheiro der o mesmo valor, usa essa lista para verificar todo o pacote.</>
+                : <>The SHA-256 checksum of <code className="font-mono text-sm">checksums.sha256</code> is <code className="break-all font-mono text-sm text-ink">{release.checksums_sha256}</code>. Once yours matches, use that file to check the whole package.</>}</p>}
             >
               <Code label={pt ? 'Comandos de verificação' : 'Verification commands'}>{verify}</Code>
               <p className="mt-3 text-sm text-graphite">
-                {pt ? 'No macOS, usa ' : 'On macOS, use '}<code className="font-mono text-[13px]">shasum -a 256</code>{pt ? ' em vez de ' : ' instead of '}<code className="font-mono text-[13px]">sha256sum</code>.
+                {pt ? 'No macOS, usa ' : 'On macOS, use '}<code className="font-mono text-sm">shasum -a 256</code>{pt ? ' em vez de ' : ' instead of '}<code className="font-mono text-sm">sha256sum</code>.
               </p>
             </Section>
 
@@ -474,7 +474,7 @@ sha256sum checksums.sha256`;
               <div className="space-y-5">
                 {(locale === 'pt' ? (['pt', 'en'] as const) : (['en', 'pt'] as const)).map(language => (
                   <div key={language} className="border-t border-rule pt-3">
-                    <p className="text-[12px] text-graphite">
+                    <p className="text-xs text-graphite">
                       {language === 'pt' ? (pt ? 'Atribuição em português' : 'Attribution in Portuguese') : (pt ? 'Atribuição em inglês' : 'Attribution in English')}
                     </p>
                     <p lang={language} className="mt-2 leading-relaxed text-ink">{release.attribution[language]}</p>
@@ -484,13 +484,13 @@ sha256sum checksums.sha256`;
                   </div>
                 ))}
                 <div className="border-t border-rule pt-3">
-                  <p className="text-[12px] text-graphite">{pt ? 'Citar como' : 'Cite as'}</p>
+                  <p className="text-xs text-graphite">{pt ? 'Citar como' : 'Cite as'}</p>
                   <p className="mt-2 leading-relaxed text-ink">{citeWithLocator}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <CopyButton text={citeWithLocator} label={pt ? 'Copiar citação' : 'Copy citation'} locale={locale} />
                     <a href={citationUrl} className={`${link} inline-flex min-h-11 items-center text-sm`}>{`CITATION.cff (v${POPULATION_RELEASE})`}</a>
                   </div>
-                  <p className="mt-3 text-[12.5px] text-graphite">
+                  <p className="mt-3 text-xs text-graphite">
                     {pt
                       ? 'O endereço da citação aponta para a página da versão no GitHub, que é permanente. Ainda não existe DOI.'
                       : 'The citation link points to the permanent GitHub release page. There is no DOI yet.'}

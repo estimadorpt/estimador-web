@@ -29,8 +29,8 @@ export function NowcastHero({ locale, nowcast, hundred, record }: { locale: stri
 
   return (
     <section aria-labelledby="home-nowcast" className="min-w-0">
-      <p className="mb-1 text-[15px] font-semibold leading-5 text-ink">{pt ? 'Se as legislativas fossem hoje' : 'If Portugal voted today'}</p>
-      <h1 id="home-nowcast" className="text-balance text-[29px] leading-[1.08] min-[900px]:text-[44px] min-[900px]:leading-[1.04]">{hundredTitle(hundred, loc)}</h1>
+      <p className="mb-1 text-base font-semibold leading-5 text-ink">{pt ? 'Se as legislativas fossem hoje' : 'If Portugal voted today'}</p>
+      <h1 id="home-nowcast" className="text-balance text-2xl">{hundredTitle(hundred, loc)}</h1>
       <HundredResults
         locale={loc}
         hundred={hundred}
@@ -41,11 +41,11 @@ export function NowcastHero({ locale, nowcast, hundred, record }: { locale: stri
         previousYear={prevYear}
       />
       {last && (
-        <p className="mt-3 text-[15px] leading-[21px] text-ink">
+        <p className="mt-3 text-base leading-[21px] text-ink">
           {last.before}<Link href={ARCHIVE} locale={locale} className={link}>{last.linked}</Link>{last.after}
         </p>
       )}
-      <p className="mt-1.5 text-[15px] leading-[21px] text-graphite">
+      <p className="mt-1.5 text-base leading-[21px] text-graphite">
         <Link href={PATH} locale={locale} className={`${link} font-semibold`}>{pt ? 'Ver a estimativa completa' : 'See the full estimate'}</Link>{' '}
         {pt
           ? `de ${day(file.run.as_of)}, com ${file.polls.length} sondagens até ${day(file.run.last_poll)}. Não há eleições marcadas.`

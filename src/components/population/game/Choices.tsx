@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 import type { Locale } from '@/lib/population/labels';
 import type { Parish } from '@/lib/population/places';
@@ -27,7 +27,7 @@ export function Choices({ choices, ruledOut, locale, canOpenMore, onPick, onNext
   const t = GAME_COPY[locale];
   return (
     <section aria-labelledby="misteriosa-choices" className="border-t border-ink pt-3">
-      <h2 id="misteriosa-choices" className="text-[19px] leading-6 text-ink">{t.choicesTitle}</h2>
+      <h2 id="misteriosa-choices" className="text-lg leading-6 text-ink">{t.choicesTitle}</h2>
       {/* On a phone the heading says it; the line would push the four further from the clue. */}
       <p className="mt-0.5 hidden text-sm text-graphite sm:block">{t.choicesLede}</p>
       <ol className="mt-3 flex flex-col gap-2">
@@ -42,22 +42,21 @@ export function Choices({ choices, ruledOut, locale, canOpenMore, onPick, onNext
                 className={`group flex min-h-14 w-full items-center gap-3 border px-3 py-2 text-left transition-colors duration-150 motion-reduce:transition-none ${
                   out
                     ? 'cursor-not-allowed border-dashed border-rule bg-paper'
-                    : 'border-rule bg-paper hover:border-ink hover:bg-field active:bg-field'
+                    : 'border-ink bg-paper hover:bg-field active:bg-field'
                 }`}
               >
                 {/* The button is named by what it shows: the map's numeral, the
                     parish, its concelho and, once ruled out, "não é esta". An
                     aria-label with other words left voice control unable to
                     find it by its visible text (WCAG 2.5.3). */}
-                <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[13px] font-bold tabular-nums ${out ? 'border-dashed border-scale text-ink' : 'border-ink text-ink'}`}>{i + 1}</span>
+                <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center border text-sm font-bold tabular-nums ${out ? 'border-dashed border-scale text-ink' : 'border-ink text-ink'}`}>{i + 1}</span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-[15px] font-semibold leading-snug ${out ? 'text-graphite line-through decoration-1' : 'text-ink'}`}>{parish.name}</span>
-                  <span className="block text-[12px] text-graphite">{parish.municipalityName}</span>
+                  <span className={`block text-base font-semibold leading-snug ${out ? 'text-graphite line-through decoration-1' : 'text-ink'}`}>{parish.name}</span>
+                  <span className="block text-xs text-graphite">{parish.municipalityName}</span>
                 </span>
                 {out && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ink">
-                    {/* The ruled-out cross: the game's one mark in the terracotta red. */}
-                    <X aria-hidden="true" className="h-4 w-4 text-terracotta" strokeWidth={2.5} />
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-ink">
+                    <X aria-hidden="true" className="h-4 w-4 text-ink" strokeWidth={2.5} />
                     {t.ruledOut}
                   </span>
                 )}
@@ -68,7 +67,6 @@ export function Choices({ choices, ruledOut, locale, canOpenMore, onPick, onNext
       </ol>
       {canOpenMore ? (
         <Action variant="secondary" onClick={onNextClue} className="mt-3 w-full sm:w-auto">
-          <Eye aria-hidden="true" className="h-4 w-4" />
           {t.nextClue}
         </Action>
       ) : (

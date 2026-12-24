@@ -148,10 +148,9 @@ export function RelegationChart({ historical, yAxisLabel = "Relegation (%)", def
             y: "p_relegation",
             stroke: "team",
             strokeWidth: 2,
-            curve: "monotone-x",
           }),
-          // A dot per published forecast (audit FA2-16).
-          Plot.dot(lineData, { x: "matchday", y: "p_relegation", fill: "team", r: 2.5 }),
+          // Straight from one published forecast to the next: the corners are the publications.
+          Plot.dot(lineData, Plot.selectMaxX({ x: "matchday", y: "p_relegation", z: "team", fill: "team", r: 4, symbol: "square" })),
           Plot.tip(lineData, Plot.pointer({
             x: "matchday",
             y: "p_relegation",
@@ -168,7 +167,7 @@ export function RelegationChart({ historical, yAxisLabel = "Relegation (%)", def
               textAnchor: "start",
               dx: 6,
               fill: BRAND.ink,
-              fontSize: width < 500 ? 11 : 12,
+              fontSize: 12,
               fontWeight: "bold",
             }
           ),

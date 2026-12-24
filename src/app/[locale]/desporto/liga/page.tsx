@@ -99,11 +99,11 @@ export default async function LigaPage({
     ? ""
     : locale === "pt"
       ? previousModelRounds.length === 1 && previousModelRounds[0] === 0
-        ? " O ponto da pré-época (J0) vem do modelo anterior."
-        : ` Os pontos de ${previousModelRounds.map(m => `J${m}`).join(", ")} vêm do modelo anterior.`
+        ? " O valor da pré-época (J0) vem do modelo anterior."
+        : ` Os valores de ${previousModelRounds.map(m => `J${m}`).join(", ")} vêm do modelo anterior.`
       : previousModelRounds.length === 1 && previousModelRounds[0] === 0
-        ? " The pre-season point (MD0) comes from the previous model."
-        : ` The points for ${previousModelRounds.map(m => `MD${m}`).join(", ")} come from the previous model.`;
+        ? " The pre-season value (MD0) comes from the previous model."
+        : ` The values for ${previousModelRounds.map(m => `MD${m}`).join(", ")} come from the previous model.`;
 
   // Every fixture still to play that carries a published 1X2, with its own
   // kickoff (game_fixtures.json), conditionals and match page: the round in
@@ -340,9 +340,9 @@ export default async function LigaPage({
       />
 
       {/* League Table */}
-      <section className="border-b border-stone-200">
+      <section>
         <div className="max-w-7xl mx-auto px-4 py-10">
-          <h2 className="mb-1 text-2xl">
+          <h2 className="section-head mb-1 text-xl">
             {t("football.predictedStandings")}
           </h2>
           <p className="text-sm text-stone-500 mb-6">
@@ -423,9 +423,15 @@ export default async function LigaPage({
           the first tasks). Each card's stakes come from its own published
           conditionals (audit F-H4). */}
       {fixtureCards.length > 0 && (
-        <section className="border-b border-stone-200" aria-labelledby="liga-next-round">
+        <section aria-labelledby="liga-next-round">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <p className="text-[12px] font-semibold text-graphite mb-1">
+            <div className="section-head flex flex-wrap items-baseline justify-between gap-x-6 mb-1">
+              <h2 id="liga-next-round" className="text-xl">
+              {roundsHeading}
+              {cardSpan ? `, ${cardSpan}` : ""}
+              {postponedPhrase}
+            </h2>
+              <p className="text-sm text-graphite">
               <ClockSwitch
                 initial={matchdayComplete && cardRounds.length === 1 ? t("football.nextMatchday") : (locale === "en" ? "Upcoming matches" : "Jogos por disputar")}
                 steps={nextRound != null ? [
@@ -433,12 +439,8 @@ export default async function LigaPage({
                   { at: nextRoundPlayedAt, value: roundPlayedLine(nextRound, locale) },
                 ] : []}
               />
-            </p>
-            <h2 id="liga-next-round" className="mb-1 text-2xl">
-              {roundsHeading}
-              {cardSpan ? `, ${cardSpan}` : ""}
-              {postponedPhrase}
-            </h2>
+              </p>
+            </div>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
               {locale === "en"
                 ? "Lisbon time. Below each match is the swing in title or relegation chances for the club with most at stake. “Little at stake” means neither club’s chance moves by 5 pp."
@@ -447,7 +449,7 @@ export default async function LigaPage({
               <Link
                 href={locale === "pt" ? "/desporto/liga/metodologia#jogos-decisivos" : "/desporto/liga/metodologia#decisive-matches"}
                 locale={locale}
-                className="font-medium text-ink underline underline-offset-4"
+                className="font-semibold text-ink underline underline-offset-4"
               >
                 {locale === "pt" ? "Como calculamos" : "How we measure stakes"}
               </Link>
@@ -460,9 +462,9 @@ export default async function LigaPage({
       {/* What the model said and what happened: the season's pre-kickoff
           record against the model's own ranges. */}
       {record.games > 0 && (
-        <section className="border-b border-rule" aria-labelledby="liga-record">
+        <section aria-labelledby="liga-record">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 id="liga-record" className="text-2xl md:text-[28px] mb-5">
+            <h2 id="liga-record" className="section-head text-xl mb-5">
               {locale === "pt" ? "O que dissemos e o que aconteceu" : "What we said and what happened"}
             </h2>
             <SeasonRecord record={record} locale={locale} />
@@ -472,14 +474,14 @@ export default async function LigaPage({
 
       {/* Title Race */}
       {historical.length > 1 && (
-        <section className="border-b border-rule">
+        <section>
           <div className="max-w-7xl mx-auto px-4 py-10">
             <DataCard
               titleAs="h2"
               title={locale === "pt" ? "Evolução das hipóteses de título" : "Title chances over the season"}
               subtitle={`${locale === "pt"
-                ? "Inclui todos os clubes que já passaram de 1%. Cada ponto é uma previsão publicada."
-                : "Includes every club that has been above 1%. Each dot is a published forecast."}${preSeasonNote}`}
+                ? "Inclui todos os clubes que já passaram de 1%. A linha muda a cada previsão publicada."
+                : "Includes every club that has been above 1%. The line changes with each published forecast."}${preSeasonNote}`}
               source={sourceLine}
               updated={updatedLine}
               methodologyHref="/desporto/liga/metodologia"
@@ -496,7 +498,7 @@ export default async function LigaPage({
                       ? "/desporto/liga/metodologia#quem-lidera-ganha-o-titulo-mais-vezes-do-que-o-modelo-diz"
                       : "/desporto/liga/metodologia#leaders-win-the-title-more-often-than-the-model-says"}
                     locale={locale}
-                    className="font-medium text-ink underline underline-offset-4"
+                    className="font-semibold text-ink underline underline-offset-4"
                   >
                     {locale === "pt" ? "Como fizemos este teste" : "How we tested this"}
                   </Link>
@@ -510,7 +512,7 @@ export default async function LigaPage({
       {/* Relegation Battle — defaults to the highest-risk club plus a few
           comparisons; "todas as equipas" stays one click away. */}
       {historical.length > 1 && (
-        <section className="border-b border-rule">
+        <section>
           <div className="max-w-7xl mx-auto px-4 py-10">
             <DataCard
               titleAs="h2"
@@ -532,7 +534,7 @@ export default async function LigaPage({
 
       {/* Team Strength Ratings */}
       {prediction.team_strengths && (
-        <section className="border-b border-rule">
+        <section>
           <div className="max-w-7xl mx-auto px-4 py-10">
             {/* Club pages link here for every club's rank (PUB3-12). */}
             <DataCard
@@ -564,7 +566,6 @@ export default async function LigaPage({
       <SectionNotes
         section="football"
         locale={locale}
-        className="border-b border-rule"
         containerClassName="max-w-7xl mx-auto px-4 py-10"
       />
 
@@ -574,7 +575,7 @@ export default async function LigaPage({
           UXD2-15). The last section: the footer draws the rule (UXD-10). */}
       <section aria-labelledby="liga-mais">
         <div className="max-w-7xl mx-auto px-4 py-10">
-          <h2 id="liga-mais" className="text-2xl md:text-[28px] mb-3">
+          <h2 id="liga-mais" className="section-head text-xl mb-3">
             {locale === "en" ? "More on the Liga" : "Mais sobre a Liga"}
           </h2>
           <p className="text-sm text-graphite leading-relaxed max-w-3xl">
@@ -588,10 +589,10 @@ export default async function LigaPage({
                 <Link
                   href={teaser.href}
                   locale={locale}
-                  className="flex h-full flex-col border-t border-ink pt-3 pb-4 transition-colors duration-150 hover:bg-field"
+                  className="flex h-full flex-col border-t border-rule pt-3 pb-4 transition-colors duration-150 hover:bg-field"
                 >
                   <div className="min-w-0">
-                    <h3 className="text-[21px] leading-snug text-ink">{teaser.title}</h3>
+                    <h3 className="text-lg leading-snug text-ink">{teaser.title}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-graphite">{teaser.body}</p>
                   </div>
                   <span className="mt-3 inline-flex items-center gap-1 self-start text-sm font-semibold text-ink underline underline-offset-4 md:mt-auto md:pt-3">
@@ -607,7 +608,7 @@ export default async function LigaPage({
             <Link
               href="/desporto/liga/metodologia"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {t("football.methodology")}
               <ArrowRight aria-hidden="true" className="w-4 h-4" />
@@ -615,7 +616,7 @@ export default async function LigaPage({
             <Link
               href="/desporto/liga/dados"
               locale={locale}
-              className="text-sm font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
+              className="text-sm font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1 group"
             >
               {locale === "en" ? "Open data" : "Dados abertos"}
               <ArrowRight aria-hidden="true" className="w-4 h-4" />

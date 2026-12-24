@@ -25,12 +25,12 @@ export const CHOICE_GROUP_CLASS = 'flex max-w-full flex-wrap pl-px pt-px';
 
 /** One box: 44px tall, square; the chosen one in ink with white text. */
 export function choiceClass(selected: boolean, extra = ''): string {
-  return `-ml-px -mt-px inline-flex min-h-11 items-center justify-center gap-1.5 border border-ink px-3.5 text-[14px] font-semibold leading-5 transition-colors duration-150 disabled:cursor-not-allowed disabled:text-graphite aria-disabled:cursor-not-allowed aria-disabled:text-graphite forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-offset-2 forced-colors:aria-pressed:outline-solid forced-colors:aria-[current]:outline-2 forced-colors:aria-[current]:outline-offset-2 forced-colors:aria-[current]:outline-solid ${selected ? 'bg-ink text-paper' : 'bg-paper text-ink hover:bg-field disabled:hover:bg-paper aria-disabled:hover:bg-paper'} ${extra}`;
+  return `-ml-px -mt-px inline-flex min-h-11 items-center justify-center gap-1.5 border border-ink px-3.5 text-sm font-semibold leading-5 transition-colors duration-150 disabled:cursor-not-allowed disabled:text-graphite aria-disabled:cursor-not-allowed aria-disabled:text-graphite forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-offset-2 forced-colors:aria-pressed:outline-solid forced-colors:aria-[current]:outline-2 forced-colors:aria-[current]:outline-offset-2 forced-colors:aria-[current]:outline-solid ${selected ? 'bg-ink text-paper' : 'bg-paper text-ink hover:bg-field disabled:hover:bg-paper aria-disabled:hover:bg-paper'} ${extra}`;
 }
 
 /** The check drawn in the chosen box, so the choice never rests on fill alone. */
 export function ChoiceCheck() {
-  return <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />;
+  return <Check aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2.5} />;
 }
 
 export interface ChoiceOption<T extends string> {

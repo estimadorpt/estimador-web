@@ -19,7 +19,7 @@ import {
   loadUpcomingFixtures,
   NO_FIXTURES_SLUG,
 } from "@/lib/utils/football-data-loader";
-import { CURRENT_LIGA_SEASON, teamColorOnPaper, teamDisplayName, teamWithArticle, ligaTeamSlugs } from "@/lib/config/football";
+import { CURRENT_LIGA_SEASON, teamDisplayName, teamWithArticle, ligaTeamSlugs } from "@/lib/config/football";
 import { byKickoff } from "@/lib/football-fixtures";
 import { MatchProbabilityHero } from "@/components/charts/football/MatchProbabilityHero";
 import { MatchOutcomeImpact } from "@/components/charts/football/MatchOutcomeImpact";
@@ -173,9 +173,6 @@ export default async function MatchPage({
   }
 
   const { home, away } = fixture;
-  // Club colours as drawn on paper (contrast-checked), for bars and swatches only.
-  const homeColor = teamColorOnPaper(home);
-  const awayColor = teamColorOnPaper(away);
   const isPlayed = !!fixture.played;
 
   const L = {
@@ -208,7 +205,6 @@ export default async function MatchPage({
   const playedKickoffs = kickoffsByPair(gameFixtures);
   const panelFor = (team: string, venue: "H" | "A"): MatchTeamPanel => ({
     team,
-    color: venue === "H" ? homeColor : awayColor,
     venue,
     standing: prediction?.actual_standings?.find(s => s.team === team),
     strength: strengths?.[team],
@@ -233,9 +229,8 @@ export default async function MatchPage({
       .sort((a, b) => b.sar - a.sar)
       .slice(0, 4);
 
-  const squadSide = (team: string, color: string): MatchSquadSide => ({
+  const squadSide = (team: string): MatchSquadSide => ({
     team,
-    color,
     injuries: injuriesFor(team),
     injurySummary: absences.teams.find(t => t.team === team),
     topPlayers: playersFor(team),
@@ -312,13 +307,11 @@ export default async function MatchPage({
       />
 
       {/* Probabilities */}
-      <section className="border-b border-rule">
+      <section>
         <div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-10"><div className="max-w-5xl">
           <MatchProbabilityHero
             home={home}
             away={away}
-            homeColor={homeColor}
-            awayColor={awayColor}
             pHome={fixture.p_home}
             pDraw={fixture.p_draw}
             pAway={fixture.p_away}
@@ -350,13 +343,11 @@ export default async function MatchPage({
 
       {/* What each result would do — only before the match */}
       {!isPlayed && (
-      <section className="border-b border-rule">
+      <section>
         <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
           <MatchOutcomeImpact
             home={home}
             away={away}
-            homeColor={homeColor}
-            awayColor={awayColor}
             locale={locale}
             scenario={fixture.scenario}
             baseline={scenarios?.next_matchday_scenarios?.baseline ?? null}
@@ -374,7 +365,7 @@ export default async function MatchPage({
 
       {/* Form, strength, xPts — today's, so only before the match */}
       {!isPlayed && (
-      <section className="border-b border-rule">
+      <section>
         <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
           <MatchTeamCompare
             home={panelFor(home, "H")}
@@ -388,10 +379,10 @@ export default async function MatchPage({
                   key={team}
                   href={`/desporto/liga/${ligaTeamSlugs[team]}`}
                   locale={locale}
-                  className="text-xs font-medium text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1"
+                  className="text-xs font-semibold text-ink underline underline-offset-4 inline-flex min-h-11 items-center gap-1"
                 >
                   {pt ? `Previsão ${teamWithArticle(team, "para")}` : `${teamDisplayName(team)} forecast`}
-                  <ArrowRight aria-hidden="true" className="w-3 h-3" />
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
               ) : null,
             )}
@@ -401,7 +392,7 @@ export default async function MatchPage({
       )}
 
       {isPlayed && (
-        <section className="border-b border-rule">
+        <section>
           <div className="mx-auto w-full max-w-7xl px-4 py-8"><div className="max-w-5xl flex flex-wrap gap-x-6 gap-y-2">
             {[home, away].map(team =>
               ligaTeamSlugs[team] ? (
@@ -412,7 +403,7 @@ export default async function MatchPage({
                   className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4"
                 >
                   {pt ? `O que falta ${teamWithArticle(team, "a")}` : `What ${teamDisplayName(team)} have left`}
-                  <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
               ) : null,
             )}
@@ -422,11 +413,11 @@ export default async function MatchPage({
 
       {/* Squads */}
       {!isPlayed && (injuries || players) && (
-        <section className="border-b border-rule">
+        <section>
           <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
             <MatchSquadNews
-              home={squadSide(home, homeColor)}
-              away={squadSide(away, awayColor)}
+              home={squadSide(home)}
+              away={squadSide(away)}
               locale={locale}
               unavailable={unavailable}
               absencesStatus={absences.status}
@@ -445,12 +436,12 @@ export default async function MatchPage({
 
       {/* Other fixtures */}
       {otherFixtures.length > 0 && (
-        <section className="border-b border-rule">
+        <section>
           <div className="mx-auto w-full max-w-7xl px-4 py-10"><div className="max-w-5xl">
             {/* Once the round is played the list is what the model gave for
                 it, dated; each game says when it started and was played
                 (audit FR3-03), and a leftover says so (FA3-08). */}
-            <h2 className="text-2xl md:text-[28px] mb-1">
+            <h2 className="section-head text-xl mb-1">
               <ClockSwitch
                 initial={isPlayed ? (pt ? "Próximos jogos" : "Upcoming matches") : L.otherMatches}
                 steps={roundPlayedAtIso && timing?.round != null
@@ -474,7 +465,7 @@ export default async function MatchPage({
                       locale={locale}
                       className="block h-full border-t border-rule py-2.5 transition-colors duration-150 hover:bg-field"
                     >
-                      <span className="block text-[11px] font-semibold tabular-nums text-stone-500">
+                      <span className="block text-xs font-semibold tabular-nums text-stone-500">
                         {f.postponed && !when ? (
                           pt ? `Jogo em atraso da jornada ${f.matchday}, sem data` : `Postponed from matchday ${f.matchday}, date TBC`
                         ) : (
@@ -489,11 +480,11 @@ export default async function MatchPage({
                           </>
                         )}
                       </span>
-                      <span className="block text-sm font-medium text-ink">
+                      <span className="block text-sm font-semibold text-ink">
                         {matchLabel(teamDisplayName(f.home), teamDisplayName(f.away))}
                       </span>
                       {f.p_home != null && f.p_draw != null && f.p_away != null && (
-                        <span className="block text-[11px] tabular-nums text-stone-600">
+                        <span className="block text-xs tabular-nums text-stone-600">
                           {teamDisplayName(f.home)} {formatPercent(f.p_home, locale)}, {pt ? "empate" : "draw"} {formatPercent(f.p_draw, locale)}, {teamDisplayName(f.away)} {formatPercent(f.p_away, locale)}
                         </span>
                       )}

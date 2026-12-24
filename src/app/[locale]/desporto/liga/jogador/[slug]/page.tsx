@@ -202,7 +202,7 @@ export default async function PlayerPage({
           positionRating={resolvePositionRating(player, { gk, def, contrib })}
         />
 
-        <div className="mt-10 pt-5 border-t border-stone-200 text-xs">
+        <div className="mt-10 pt-5 border-t border-rule text-xs">
           <Link
             href={pt
               ? "/desporto/liga/metodologia#como-medimos-os-jogadores"

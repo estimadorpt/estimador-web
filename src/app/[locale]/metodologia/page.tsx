@@ -213,12 +213,12 @@ export default async function MethodologyPage({
                 <div className="lg:col-span-4">
                   {/* Old shared links (/metodologia#segunda-volta-2026) land on the elections row. */}
                   {row.id === 'eleicoes' && <span id="segunda-volta-2026" className="block" />}
-                  <p className="text-[14px] leading-5 text-graphite">{row.name}</p>
-                  <h2 id={`modelo-${row.href}`} className="mt-1 text-[23px] leading-7 md:text-[25px] md:leading-[30px]">
+                  <p className="text-sm leading-5 text-graphite">{row.name}</p>
+                  <h2 id={`modelo-${row.href}`} className="section-head mt-1 text-xl">
                     <Link href={row.href} locale={locale} className="tap-target text-ink underline decoration-ink/40 decoration-1 underline-offset-4 hover:decoration-ink">{row.title}</Link>
                   </h2>
                   {row.extras && (
-                    <p className="mt-1 flex flex-wrap gap-x-6 text-[14px]">
+                    <p className="mt-1 flex flex-wrap gap-x-6 text-sm">
                       {row.extras.map(extra => (
                         <Link key={extra.href} href={extra.href} locale={locale} className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{extra.label}</Link>
                       ))}
@@ -228,8 +228,8 @@ export default async function MethodologyPage({
                 <dl className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:col-span-8 lg:mt-1 lg:grid-cols-6">
                   {(Object.keys(heads) as Array<keyof typeof heads>).map((key, i) => (
                     <div key={key} className={`border-t border-rule py-2.5 ${i < 3 ? 'lg:col-span-2 lg:border-t-0 lg:pt-0' : 'lg:col-span-3'}`}>
-                      <dt className="text-[12.5px] leading-5 text-graphite">{heads[key]}</dt>
-                      <dd className="text-[15px] leading-[22px] text-ink">
+                      <dt className="text-xs leading-5 text-graphite">{heads[key]}</dt>
+                      <dd className="text-base leading-[22px] text-ink">
                         {key === 'margin' ? (
                           <>
                             {row.facts.margin.mark === 'band' && <BandGlyph className="mr-2" />}

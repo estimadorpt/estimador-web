@@ -135,8 +135,8 @@ export default async function HomePage({
           // Without the estimate's finding the page is named by what the site is, with the
           // three marks its figures use.
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-            <h1 className="font-sans tracking-normal text-[14px] font-semibold leading-5">{brandLine(locale)}</h1>
-            <p className="text-[13px] leading-5 text-graphite"><ReadingRule locale={locale} /></p>
+            <h1 className="font-sans tracking-normal text-sm font-semibold leading-5">{brandLine(locale)}</h1>
+            <p className="text-sm leading-5 text-graphite"><ReadingRule locale={locale} /></p>
           </div>
         )}
 
@@ -160,8 +160,8 @@ export default async function HomePage({
           )}
           {liga ? <LigaBlock locale={locale} liga={liga} /> : (
             <section aria-labelledby="home-liga">
-              <h2 id="home-liga" className="text-[23px] leading-[1.12]">Liga Portugal</h2>
-              <p className="mt-2 text-[15px] text-graphite">{t('footballUnavailable')}</p>
+              <h2 id="home-liga" className="text-xl">Liga Portugal</h2>
+              <p className="mt-2 text-base text-graphite">{t('footballUnavailable')}</p>
             </section>
           )}
           {recipes && <MysteryBlock locale={lang} recipes={recipes} />}
@@ -181,8 +181,8 @@ export default async function HomePage({
 
         <nav aria-label={pt ? 'Mais no site' : 'More on the site'} className="mt-2 border-t border-ink pt-2">
           <ul className="flex flex-wrap gap-x-6">
-            {MORE.map(link => <li key={link.href}><TextLink href={link.href} locale={locale} className="text-[15px]">{link[lang]}</TextLink></li>)}
-            {latestArticle && <li><TextLink href={`/artigos/${latestArticle.slug}`} locale={locale} className="text-[15px]">{latestArticle.title}</TextLink></li>}
+            {MORE.map(link => <li key={link.href}><TextLink href={link.href} locale={locale} className="text-base">{link[lang]}</TextLink></li>)}
+            {latestArticle && <li><TextLink href={`/artigos/${latestArticle.slug}`} locale={locale} className="text-base">{latestArticle.title}</TextLink></li>}
           </ul>
         </nav>
       </main>

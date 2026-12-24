@@ -321,7 +321,7 @@ export function PlayerRatingsHub({
         className="mt-2 max-w-3xl"
         summary={pt ? "Verificações do ajuste" : "Fit checks"}
       >
-        <p className="text-[11px] leading-relaxed text-stone-500">
+        <p className="text-xs leading-relaxed text-stone-500">
           {bits.join(", ")}.{" "}
           {pt
             ? "Com r̂ perto de 1 e poucas ou nenhumas divergências, o algoritmo convergiu, mas isso não garante que o modelo esteja certo."
@@ -354,7 +354,7 @@ export function PlayerRatingsHub({
     const line = raw ? `${raw.charAt(0).toUpperCase()}${raw.slice(1)}` : "";
     return (
       <div className="mt-3 max-w-3xl">
-        <p className="text-[11px] text-stone-500 leading-relaxed">
+        <p className="text-xs text-stone-500 leading-relaxed">
           {caveat}
           {block.meta.note ? ` ${block.meta.note}` : ""}
           {line ? ` ${line}.` : ""}
@@ -373,9 +373,9 @@ export function PlayerRatingsHub({
                 : "Technical notes"
             }
           >
-            <ul className="mt-2 space-y-1.5 border-l border-stone-200 pl-3">
+            <ul className="mt-2 space-y-1.5 border-l border-rule pl-3">
               {block.meta.caveats.map((c, i) => (
-                <li key={i} className="text-[11px] text-stone-500 leading-relaxed">
+                <li key={i} className="text-xs text-stone-500 leading-relaxed">
                   {c}
                 </li>
               ))}
@@ -399,10 +399,10 @@ export function PlayerRatingsHub({
       (r.range !== null && r.range < 0.02);
     return (
       <div className="mt-6 border-t border-rule pt-4 max-w-3xl">
-        <h3 className="text-[13px] font-semibold text-ink mb-1">
+        <h3 className="text-sm font-semibold text-ink mb-1">
           {pt ? "Distribuição por posição" : "Distribution by position"}
         </h3>
-        <p className="text-[11px] text-stone-500 mb-3 leading-relaxed">
+        <p className="text-xs text-stone-500 mb-3 leading-relaxed">
           {pt
             ? "Quando uma posição inteira cai quase no mesmo valor, a métrica não a mede. Inclui todos os jogadores do modelo, mesmo fora da lista acima."
             : "When a whole position lands on almost the same value, the metric does not measure it. Covers every player in the model, including those outside the list above."}
@@ -410,20 +410,20 @@ export function PlayerRatingsHub({
         <div className="overflow-x-auto" role="region" tabIndex={0} aria-label={pt ? "Distribuição por posição" : "Distribution by position"}>
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-stone-300 text-left">
-              <th className="py-1.5 pr-2 sm:pr-3 font-medium text-[12px] text-graphite">
+            <tr className="border-b border-rule text-left">
+              <th className="py-1.5 pr-2 sm:pr-3 font-semibold text-xs text-graphite">
                 {pt ? "Posição" : "Position"}
               </th>
-              <th className="py-1.5 px-1.5 sm:px-2 text-right font-medium text-[12px] text-graphite">
+              <th className="py-1.5 px-1.5 sm:px-2 text-right font-semibold text-xs text-graphite">
                 n
               </th>
-              <th className="py-1.5 px-1.5 sm:px-2 text-right font-medium text-[12px] text-graphite">
+              <th className="py-1.5 px-1.5 sm:px-2 text-right font-semibold text-xs text-graphite">
                 {pt ? "mediana" : "median"}
               </th>
-              <th className="py-1.5 px-1.5 sm:px-2 text-right font-medium text-[12px] text-graphite">
+              <th className="py-1.5 px-1.5 sm:px-2 text-right font-semibold text-xs text-graphite">
                 {pt ? "amplitude" : "range"}
               </th>
-              <th className="py-1.5 pl-1.5 sm:pl-2 text-right font-medium text-[12px] text-graphite">
+              <th className="py-1.5 pl-1.5 sm:pl-2 text-right font-semibold text-xs text-graphite">
                 <span className="sm:hidden">{pt ? "distintos" : "distinct"}</span>
                 <span className="hidden sm:inline">{pt ? "valores distintos" : "distinct values"}</span>
               </th>
@@ -433,10 +433,10 @@ export function PlayerRatingsHub({
             {rows.map((r) => {
               const flat = degenerate(r);
               return (
-                <tr key={r.position} className="border-b border-stone-100">
+                <tr key={r.position} className="border-b border-grid">
                   <td
-                    className={`py-1.5 pr-2 sm:pr-3 font-medium ${
-                      flat ? "text-amber-700" : "text-stone-800"
+                    className={`py-1.5 pr-2 sm:pr-3 font-semibold ${
+                      flat ? "text-ink" : "text-stone-800"
                     }`}
                   >
                     {(pt ? positionCodePt[r.position] : positionCodeEn[r.position]) ??
@@ -444,7 +444,7 @@ export function PlayerRatingsHub({
                     {/* On its own line and unbroken, so "Guarda-redes" and the
                         badge never split over three lines (audit UXM3-17). */}
                     {flat && (
-                      <span className="mt-0.5 block w-fit whitespace-nowrap text-[12px] font-semibold text-amber-800">
+                      <span className="mt-0.5 block w-fit whitespace-nowrap text-xs font-semibold text-ink">
                         {pt ? "não medido" : "not measured"}
                       </span>
                     )}
@@ -464,7 +464,7 @@ export function PlayerRatingsHub({
                   </td>
                   <td
                     className={`py-1.5 pl-1.5 sm:pl-2 text-right tabular-nums ${
-                      flat ? "font-semibold text-amber-700" : "text-stone-600"
+                      flat ? "font-semibold text-ink" : "text-stone-600"
                     }`}
                   >
                     {r.nDistinct === null ? "—" : int(r.nDistinct)}
@@ -501,10 +501,10 @@ export function PlayerRatingsHub({
       <section className="mb-12 max-w-3xl">
         {showHeading && (
           <>
-            <p className="text-[12px] font-semibold text-graphite mb-2">
+            <p className="text-xs font-semibold text-graphite mb-2">
               {pt ? "Jogadores" : "Players"}
             </p>
-            <h1 className="text-3xl sm:text-4xl text-ink mb-4">
+            <h1 className="text-2xl text-ink mb-4">
               {pt
                 ? "Jogadores da Liga Portugal"
                 : "Liga Portugal players"}
@@ -527,7 +527,7 @@ export function PlayerRatingsHub({
               : `${cutoff} for finishing and contribution. Contested possession and goalkeepers give their seasons in each section.`}
           </p>
         )}
-        <p className="mt-6 border-l-2 border-stone-300 pl-4 py-1 text-xs text-stone-500 leading-relaxed">
+        <p className="mt-6 border-l border-ink pl-3 py-1 text-xs text-stone-500 leading-relaxed">
           {inventory}
         </p>
       </section>
@@ -536,8 +536,8 @@ export function PlayerRatingsHub({
       {/* ------------------------------------------------------- 1. finishers */}
       {finisherRows.length > 0 && finishers && (
         // The first section needs no rule of its own under the page's hero.
-        <section className="mb-12 border-t border-rule pt-8 first:border-t-0 first:pt-0">
-          <h2 className="text-2xl md:text-[28px] mb-1">
+        <section className="mb-12">
+          <h2 className="section-head text-xl mb-1">
             {pt ? "Finalização" : "Finishing"}
           </h2>
           <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
@@ -545,7 +545,7 @@ export function PlayerRatingsHub({
               ? "Mede os golos por 90 minutos acima de um jogador de substituição (SAR), descontando minutos, adversário e fator casa. Os golos em cada jogo têm um limite, para que um jogo de quatro golos não pese demais."
               : "Measures goals per 90 minutes above a replacement-level player (SAR), adjusted for minutes, opponent and home advantage. Goals in a single match are capped so one four-goal game does not weigh too much."}
           </p>
-          <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-5 max-w-3xl">
+          <p className="border-t border-rule pt-2 text-xs leading-relaxed text-ink mb-5 max-w-3xl">
             {pt
               ? `Na prática, esta é uma lista de avançados. Os ${int(
                   finisherRows.length,
@@ -590,7 +590,7 @@ export function PlayerRatingsHub({
             ]}
           />
 
-          <p className="text-[11px] text-stone-500 mt-3 leading-relaxed max-w-3xl">
+          <p className="text-xs text-stone-500 mt-3 leading-relaxed max-w-3xl">
             {pt
               ? `Estão publicados ${int(finisherRows.length)} jogadores, com um mínimo de ${int(
                   finishers.generated_from.min_minutes,
@@ -612,8 +612,8 @@ export function PlayerRatingsHub({
 
       {/* ----------------------------------------------------- 2. contribution */}
       {contrib && contrib.players.length > 0 && (
-        <section className="mb-12 border-t border-rule pt-8">
-          <h2 className="text-2xl md:text-[28px] mb-1">
+        <section className="mb-12">
+          <h2 className="section-head text-xl mb-1">
             {pt ? "Contribuição ofensiva" : "Attacking contribution"}
           </h2>
           <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
@@ -676,7 +676,7 @@ export function PlayerRatingsHub({
           {/* The acceptance test, published with the metric it tests */}
           <PositionalTable rows={contrib.positional} />
           {contrib.positional.length > 0 && (
-            <p className="text-[11px] text-stone-500 mt-3 max-w-3xl leading-relaxed">
+            <p className="text-xs text-stone-500 mt-3 max-w-3xl leading-relaxed">
               {pt
                 ? "As assistências permitem distinguir os médios. Os defesas separam-se pouco e os guarda-redes ficam quase todos no mesmo valor, porque não marcam nem assistem."
                 : "Assists separate midfielders. Defenders barely separate, and goalkeepers sit on almost the same value because they neither score nor assist."}
@@ -701,8 +701,8 @@ export function PlayerRatingsHub({
           Superseded by the three-axis section above when its feed exists —
           rendering both would present two shot-stopping verdicts. */}
       {!gkChannels && gk && gk.players.length > 0 && (
-        <section className="mb-12 border-t border-rule pt-8">
-          <h2 className="text-2xl md:text-[28px] mb-1">
+        <section className="mb-12">
+          <h2 className="section-head text-xl mb-1">
             {pt ? "Guarda-redes" : "Goalkeepers"}
           </h2>
           <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
@@ -726,7 +726,7 @@ export function PlayerRatingsHub({
                   ? "Nenhum guarda-redes se distingue da média"
                   : "No goalkeeper stands apart from the average"}
               </h3>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-ink leading-relaxed">
                 {pt
                   ? `Em todos os ${int(gk.players.length)} guarda-redes analisados, o intervalo inclui a média da Liga. Com pouco mais de uma época de remates não dá para dizer quem está acima ou abaixo; a ordem mostra apenas quem defendeu mais do que o esperado.`
                   : `For all ${int(gk.players.length)} goalkeepers analysed, the interval includes the league average. With just over one season of shots we cannot tell who is better or worse; the order only shows who stopped more than expected.`}
@@ -792,8 +792,8 @@ export function PlayerRatingsHub({
 
       {/* -------------------------------------------------------- 4. defenders */}
       {def && (
-        <section className="mb-12 border-t border-rule pt-8">
-          <h2 className="text-2xl md:text-[28px] mb-1">
+        <section className="mb-12">
+          <h2 className="section-head text-xl mb-1">
             {pt ? "Defesas" : "Defenders"}
           </h2>
 
@@ -804,7 +804,7 @@ export function PlayerRatingsHub({
                   ? "Mede os golos sofridos pela equipa com e sem cada jogador em campo. Os desarmes não entram, porque um defesa com muitos cortes pode estar apenas sob pressão constante."
                   : "Measures goals conceded by the team with and without each player on the pitch. Tackles are left out, since a defender making many clearances may simply be under constant pressure."}
               </p>
-              <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-5 max-w-3xl">
+              <p className="border-t border-rule pt-2 text-xs leading-relaxed text-ink mb-5 max-w-3xl">
                 {pt
                   ? "Olha primeiro para o intervalo. Colegas que jogam sempre juntos são difíceis de separar em 34 jornadas, pelo que diferenças pequenas não têm significado."
                   : "Read the interval first. Team-mates who always play together are hard to separate over 34 matchdays, so small differences mean nothing."}
@@ -860,7 +860,7 @@ export function PlayerRatingsHub({
                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 border-t border-rule pt-4 max-w-3xl">
                   {defNumbers.map((d) => (
                     <div key={d.label}>
-                      <dt className="text-[12px] text-graphite">
+                      <dt className="text-xs text-graphite">
                         {d.label}
                       </dt>
                       <dd className="text-sm font-semibold tabular-nums text-stone-800">
@@ -874,7 +874,7 @@ export function PlayerRatingsHub({
                 <dl className="mt-4 space-y-2 max-w-3xl">
                   {defText.map((d) => (
                     <div key={d.label}>
-                      <dt className="text-[12px] text-graphite">
+                      <dt className="text-xs text-graphite">
                         {d.label}
                       </dt>
                       <dd className="text-xs text-stone-600 leading-relaxed">
@@ -893,7 +893,7 @@ export function PlayerRatingsHub({
                   {/* The fit's convergence, here rather than in a second
                       disclosure of the same name under the footnote. */}
                   {(def.meta.maxRhat != null || def.meta.divergences != null) && (
-                    <p className="mb-2 text-[11px] leading-relaxed text-stone-500">
+                    <p className="mb-2 text-xs leading-relaxed text-stone-500">
                       {[
                         def.meta.maxRhat != null ? (pt ? `r̂ máximo ${nf(def.meta.maxRhat, 3)}` : `max r̂ ${nf(def.meta.maxRhat, 3)}`) : null,
                         def.meta.divergences != null ? (pt ? `${int(def.meta.divergences)} divergências` : `${int(def.meta.divergences)} divergences`) : null,
@@ -903,7 +903,7 @@ export function PlayerRatingsHub({
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
                     {defTechnical.map((d) => (
                       <div key={d.label}>
-                        <dt className="text-[11px] text-stone-500">{d.label}</dt>
+                        <dt className="text-xs text-stone-500">{d.label}</dt>
                         <dd className="text-xs tabular-nums text-stone-700">{d.value}</dd>
                       </div>
                     ))}
@@ -938,10 +938,10 @@ export function PlayerRatingsHub({
           <Link
             href={methodologyHref}
             locale={locale}
-            className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-stone-600 hover:text-stone-900 underline underline-offset-2"
+            className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-stone-600 hover:text-stone-900 underline underline-offset-2"
           >
             {pt ? "Como medimos os jogadores" : "How we measure players"}
-            <ArrowRight aria-hidden="true" className="w-3 h-3" />
+            <ArrowRight aria-hidden="true" className="w-4 h-4" />
           </Link>
         )}
 

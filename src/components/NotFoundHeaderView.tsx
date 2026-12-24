@@ -24,7 +24,7 @@ export function NotFoundHeaderView({ locale, items }: { locale: 'pt' | 'en'; ite
         <a key={target} href={`/${target}/`} hrefLang={target} lang={target}
           aria-label={`${target.toUpperCase()}, ${target === 'pt' ? 'Português' : 'English'}`}
           aria-current={target === locale ? 'page' : undefined}
-          className={`inline-flex items-center justify-center font-medium ${mobile ? 'min-h-11 min-w-11 px-3 text-[15px]' : 'min-h-10 min-w-9 px-1.5 text-[13px]'} ${target === locale ? 'font-bold text-ink underline decoration-2 underline-offset-[5px]' : 'text-graphite hover:text-ink'}`}>
+          className={`inline-flex items-center justify-center font-semibold ${mobile ? 'min-h-11 min-w-11 px-3 text-base' : 'min-h-10 min-w-9 px-1.5 text-sm'} ${target === locale ? 'font-bold text-ink underline decoration-2 underline-offset-[5px]' : 'text-graphite hover:text-ink'}`}>
           {target.toUpperCase()}
         </a>
       ))}
@@ -48,27 +48,27 @@ export function NotFoundHeaderView({ locale, items }: { locale: 'pt' | 'en'; ite
           <nav aria-label={pt ? 'Navegação principal' : 'Main navigation'} className="hidden items-stretch lg:flex">
             {items.map(item => item.dropdown ? (
               <details key={item.id} name="site-menu" className="group/menu relative flex">
-                <summary className="inline-flex h-full cursor-pointer list-none items-center gap-1 px-3 text-[15px] font-medium text-ink hover:bg-field [&::-webkit-details-marker]:hidden">
-                  {item.label}<ChevronDown aria-hidden="true" className="h-3 w-3 text-graphite group-open/menu:rotate-180" />
+                <summary className="inline-flex h-full cursor-pointer list-none items-center gap-1 px-3 text-base font-semibold text-ink hover:bg-field [&::-webkit-details-marker]:hidden">
+                  {item.label}<ChevronDown aria-hidden="true" className="h-4 w-4 text-graphite group-open/menu:rotate-180" />
                 </summary>
                 <ul className="absolute right-0 top-full z-50 min-w-[16rem] border border-ink bg-paper py-1">
                   {item.dropdown.map(link => (
                     <li key={link.href}>
-                      <a href={localeHref(locale, link.href)} className="block whitespace-nowrap px-4 py-2.5 text-[15px] text-ink hover:bg-field">{link.label}</a>
+                      <a href={localeHref(locale, link.href)} className="block whitespace-nowrap px-4 py-2.5 text-base text-ink hover:bg-field">{link.label}</a>
                     </li>
                   ))}
                 </ul>
               </details>
             ) : (
-              <a key={item.id} href={localeHref(locale, item.href!)} className="inline-flex items-center px-3 text-[15px] font-medium text-ink hover:bg-field">{item.label}</a>
+              <a key={item.id} href={localeHref(locale, item.href!)} className="inline-flex items-center px-3 text-base font-semibold text-ink hover:bg-field">{item.label}</a>
             ))}
           </nav>
           <div className="hidden items-center border-l border-rule pl-3 lg:flex">{languages(false)}</div>
           {/* Below 1024px: the same hamburger as the site header, as a native disclosure. */}
           <details className="group/mobile flex lg:hidden">
-            <summary aria-label={pt ? 'Menu' : 'Menu'} className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 self-center border-l border-rule pl-4 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-              <Menu aria-hidden="true" className="h-5 w-5 group-open/mobile:hidden" />
-              <X aria-hidden="true" className="hidden h-5 w-5 group-open/mobile:block" />
+            <summary aria-label={pt ? 'Menu' : 'Menu'} className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 self-center border-l border-rule pl-4 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <Menu aria-hidden="true" className="h-4 w-4 group-open/mobile:hidden" />
+              <X aria-hidden="true" className="hidden h-4 w-4 group-open/mobile:block" />
               <span aria-hidden="true">Menu</span>
             </summary>
             {/* A full-height sheet, as the site header's (UXM3-08). */}
@@ -76,20 +76,20 @@ export function NotFoundHeaderView({ locale, items }: { locale: 'pt' | 'en'; ite
               <nav aria-label={pt ? 'Navegação principal móvel' : 'Mobile main navigation'} className="mx-auto max-w-7xl px-4 py-2">
                 {items.map(item => item.dropdown ? (
                   <details key={item.id} name="site-menu-section" className="group/section">
-                    <summary className="flex w-full cursor-pointer list-none items-center justify-between border-b border-grid py-3 text-[17px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                    <summary className="flex w-full cursor-pointer list-none items-center justify-between border-b border-grid py-3 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
                       {item.label}<ChevronDown aria-hidden="true" className="h-4 w-4 text-graphite group-open/section:rotate-180" />
                     </summary>
                     <ul className="border-b border-grid py-1 pl-4">
                       {item.dropdown.map(link => (
-                        <li key={link.href}><a href={localeHref(locale, link.href)} className="block py-3 text-[15px] text-ink">{link.label}</a></li>
+                        <li key={link.href}><a href={localeHref(locale, link.href)} className="block py-3 text-base text-ink">{link.label}</a></li>
                       ))}
                     </ul>
                   </details>
                 ) : (
-                  <a key={item.id} href={localeHref(locale, item.href!)} className="block border-b border-grid py-3 text-[17px] font-medium text-ink">{item.label}</a>
+                  <a key={item.id} href={localeHref(locale, item.href!)} className="block border-b border-grid py-3 text-base font-semibold text-ink">{item.label}</a>
                 ))}
                 <div className="mt-4 flex items-center gap-3">
-                  <span className="mr-auto text-[15px] text-graphite">{pt ? 'Idioma' : 'Language'}</span>{languages(true)}
+                  <span className="mr-auto text-base text-graphite">{pt ? 'Idioma' : 'Language'}</span>{languages(true)}
                 </div>
               </nav>
             </div>

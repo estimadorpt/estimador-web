@@ -30,7 +30,7 @@ export function HowToPlay({ locale }: { locale: Locale }) {
       className="group border-y border-rule"
     >
       {/* The site's disclosure look (UXD2-26): a left chevron that turns, a 44px row; its own element because the page closes it after a guess. */}
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
         <span className="min-w-0">
           <span className="text-base font-semibold text-ink">{t.howTitle}</span>{' '}
@@ -38,11 +38,11 @@ export function HowToPlay({ locale }: { locale: Locale }) {
           <span className="text-sm text-graphite">{t.howSummary}</span>
         </span>
       </summary>
-      <div className="border-t border-grid pb-5 pt-4 text-[15px] leading-relaxed text-ink">
+      <div className="border-t border-grid pb-5 pt-4 text-base leading-relaxed text-ink">
         <ol className="flex flex-col gap-2.5">
           {t.howSteps.map((step, i) => (
             <li key={i} className="flex gap-3">
-              <span aria-hidden="true" className="disp mt-0.5 w-5 shrink-0 text-[15px] text-ink">{i + 1}</span>
+              <span aria-hidden="true" className="disp mt-0.5 w-5 shrink-0 text-base text-ink">{i + 1}</span>
               <span>{step}</span>
             </li>
           ))}

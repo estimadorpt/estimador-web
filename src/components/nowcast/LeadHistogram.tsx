@@ -28,12 +28,12 @@ export function LeadHistogram({ h, first, tie, locale }: { h: LeadHistogramData;
         {outcomes.map(o => (
           <li key={o} className="inline-flex items-baseline gap-1.5">
             <i aria-hidden="true" className="inline-block h-2.5 w-2.5 self-center" style={{ background: colour(o) }} />
-            <span className="font-display text-[20px] font-extrabold tabular-nums text-ink">{pct(share(o))}</span>
-            <span className="text-[14px] text-ink">{name(o)}</span>
+            <span className="font-display text-lg font-bold tabular-nums text-ink">{pct(share(o))}</span>
+            <span className="text-sm text-ink">{name(o)}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex justify-between text-[12.5px] text-graphite" aria-hidden="true">
+      <div className="mt-3 flex justify-between text-xs text-graphite" aria-hidden="true">
         <span>← {pt ? `${partyName(h.b)} à frente` : `${partyName(h.b)} ahead`}</span>
         <span>{pt ? `${partyName(h.a)} à frente` : `${partyName(h.a)} ahead`} →</span>
       </div>
@@ -47,14 +47,14 @@ export function LeadHistogram({ h, first, tie, locale }: { h: LeadHistogramData;
             </div>
           ))}
         </div>
-        <span aria-hidden="true" className="absolute -top-1 bottom-0 border-l-2 border-dashed border-ink" style={{ left: xPos(0) }} />
+        <span aria-hidden="true" className="absolute -top-1 bottom-0 border-l border-dashed border-ink" style={{ left: xPos(0) }} />
       </div>
-      <div className="relative h-5 text-[12px] tabular-nums text-graphite" aria-hidden="true">
+      <div className="relative h-5 text-xs tabular-nums text-graphite" aria-hidden="true">
         {ticks.map(t => (
           <span key={t} className="absolute top-1 -translate-x-1/2" style={{ left: xPos(t) }}>{sign(t)}</span>
         ))}
       </div>
-      <figcaption className="mt-1 text-[12.5px] text-graphite">
+      <figcaption className="mt-1 text-xs text-graphite">
         {pt
           ? `Vantagem ${deArt(h.a)} sobre ${art(h.b)} nos votos, em pontos. A cor mostra quem elege mais deputados.`
           : `${partyName(h.a)}’s vote lead over ${partyName(h.b)}, in points. The colour shows who wins the most seats.`}

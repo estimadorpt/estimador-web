@@ -50,14 +50,14 @@ export function KeyFacts({ locale, persons, households, collectiveResidents, par
       {/* One model run, so no margin: the sign and the caveat come before the first figure. */}
       <p className="mb-4 flex flex-col gap-1">
         <NoMargin locale={locale} />
-        <span className="text-[14px] text-ink">{HONESTY.synthetic[locale]}</span>
+        <span className="text-sm text-ink">{HONESTY.synthetic[locale]}</span>
       </p>
       <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-3">
         {figures.map(figure => (
           <div key={figure.label} className="border-t border-rule pt-2">
-            <dt className="text-[13px] text-graphite">{figure.label}</dt>
-            <dd className="fig mt-1 text-[34px] leading-none text-ink md:text-[40px]">{figure.value}</dd>
-            <dd className="mt-1.5 text-[12.5px] leading-snug text-graphite">{figure.note}</dd>
+            <dt className="text-sm text-graphite">{figure.label}</dt>
+            <dd className="fig mt-1 text-2xl text-ink">{figure.value}</dd>
+            <dd className="mt-1.5 text-xs leading-snug text-graphite">{figure.note}</dd>
           </div>
         ))}
       </dl>
@@ -70,7 +70,7 @@ export function KeyFacts({ locale, persons, households, collectiveResidents, par
         </Link>
       </p>
       <div className="mt-8">
-        <h3 className="text-[19px] leading-6 text-ink">{pt ? 'O erro é maior nas freguesias pequenas' : 'The error is larger in smaller parishes'}</h3>
+        <h3 className="text-lg leading-6 text-ink">{pt ? 'O erro é maior nas freguesias pequenas' : 'The error is larger in smaller parishes'}</h3>
         <p className="mt-1 max-w-3xl text-sm leading-relaxed text-graphite">
           {pt
             ? 'O erro típico mede a diferença habitual entre um número gerado pelo modelo e o mesmo número na tabela do INE, face ao tamanho médio dos números dessa tabela. '
@@ -81,14 +81,14 @@ export function KeyFacts({ locale, persons, households, collectiveResidents, par
         </p>
         <ul className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
           {SIZE_BAND_ORDER.map(band => (
-            <li key={band} className="border-t border-ink pt-2">
-              <QualityBadge kind={band} locale={locale} className="text-[15px]" />
-              <p className="mt-1 text-[13px] text-graphite">
-                <span className="fig text-[20px] text-ink">{n(sizeBands[band] ?? 0)}</span> {pt ? 'freguesias' : 'parishes'}
+            <li key={band} className="border-t border-rule pt-2">
+              <QualityBadge kind={band} locale={locale} className="text-base" />
+              <p className="mt-1 text-sm text-graphite">
+                <span className="fig text-lg text-ink">{n(sizeBands[band] ?? 0)}</span> {pt ? 'freguesias' : 'parishes'}
               </p>
               {bands?.[band]?.person_srmse_median && (
-                <p className="text-[13px] text-graphite">
-                  <span className="fig text-[20px] text-ink">{formatErrorPercent(bands[band].person_srmse_median.median, locale)}</span> {pt ? 'de erro típico' : 'typical error'}
+                <p className="text-sm text-graphite">
+                  <span className="fig text-lg text-ink">{formatErrorPercent(bands[band].person_srmse_median.median, locale)}</span> {pt ? 'de erro típico' : 'typical error'}
                 </p>
               )}
             </li>

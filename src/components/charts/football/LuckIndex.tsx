@@ -1,6 +1,7 @@
 "use client";
 
-import { teamLogoSrc, teamDisplayName } from "@/lib/config/football";
+import { ClubSquare } from '@/components/football/ClubSquare';
+import { teamDisplayName } from "@/lib/config/football";
 import { ChartTable } from "@/components/viz/ChartTable";
 import { formatDecimal, formatSigned } from "@/lib/football-format";
 import { BRAND } from "@/lib/brand";
@@ -52,7 +53,7 @@ export function LuckIndex({ entries, labels, locale = "pt" }: LuckIndexProps) {
   const points = (entry: LuckEntry) => (
     <span className="text-right leading-tight">
       <span className="block text-xs font-semibold tabular-nums text-ink">{entry.actualPts} {pts}</span>
-      <span className="block text-[11px] tabular-nums text-graphite">{formatDecimal(entry.expectedPts, locale, 1)} {exp}</span>
+      <span className="block text-xs tabular-nums text-graphite">{formatDecimal(entry.expectedPts, locale, 1)} {exp}</span>
     </span>
   );
 
@@ -63,9 +64,9 @@ export function LuckIndex({ entries, labels, locale = "pt" }: LuckIndexProps) {
         {/* Which side is which, at the two ends of the track. */}
         <div className="mb-3 flex items-center gap-2">
           <div className="hidden w-28 flex-shrink-0 sm:block" />
-          <div className="flex min-w-0 flex-1 justify-between gap-x-2 px-1 text-[12px] font-semibold">
-            <span className="text-red-700">← {under}</span>
-            <span className="text-emerald-700">{over} →</span>
+          <div className="flex min-w-0 flex-1 justify-between gap-x-2 px-1 text-xs font-semibold">
+            <span className="text-ink">← {under}</span>
+            <span className="text-ink">{over} →</span>
           </div>
           <div className="hidden w-36 flex-shrink-0 sm:block" />
         </div>
@@ -88,11 +89,7 @@ export function LuckIndex({ entries, labels, locale = "pt" }: LuckIndexProps) {
                 {/* Name (and, on a phone, the points) */}
                 <div className="mb-0.5 flex items-center justify-between gap-2 sm:mb-0 sm:w-28 sm:flex-shrink-0">
                   <span className="flex min-w-0 items-center gap-1.5">
-                    {teamLogoSrc(entry.team) ? (
-                      <img src={teamLogoSrc(entry.team)} alt="" width={16} height={16} loading="lazy" decoding="async" className="w-4 h-4 object-contain flex-shrink-0" />
-                    ) : (
-                      <span className="w-1 h-4 flex-shrink-0 bg-stone-400" />
-                    )}
+                    <ClubSquare team={entry.team} />
                     <span className="name-cut text-xs text-ink sm:truncate">{teamDisplayName(entry.team)}</span>
                   </span>
                   <span className="sm:hidden">{points(entry)}</span>
@@ -104,11 +101,11 @@ export function LuckIndex({ entries, labels, locale = "pt" }: LuckIndexProps) {
                   <div
                     className="absolute top-[3px] bottom-[3px]"
                     style={isPositive
-                      ? { left: '50%', width: `${barPct}%`, backgroundColor: BRAND.tree }
-                      : { left: `${50 - barPct}%`, width: `${barPct}%`, backgroundColor: BRAND.terracotta }}
+                      ? { left: '50%', width: `${barPct}%`, backgroundColor: BRAND.ink }
+                      : { left: `${50 - barPct}%`, width: `${barPct}%`, backgroundColor: BRAND.ink }}
                   />
                   <div
-                    className={`absolute top-0 flex h-full items-center text-[11px] font-bold tabular-nums ${inside ? "text-white" : isPositive ? "text-emerald-700" : "text-red-700"}`}
+                    className={`absolute top-0 flex h-full items-center text-xs font-bold tabular-nums ${inside ? "text-white" : "text-ink"}`}
                     style={isPositive
                       ? inside ? { right: `${100 - labelAt}%` } : { left: `${labelAt}%` }
                       : inside ? { left: `${100 - labelAt}%` } : { right: `${labelAt}%` }}

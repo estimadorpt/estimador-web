@@ -62,12 +62,12 @@ export async function TrackRecordTile({
 
       {/* ---- era 1: backtest ---------------------------------------------------- */}
       <div className="mt-5">
-        <h3 className="text-[12px] font-semibold text-graphite">
+        <h3 className="text-xs font-semibold text-graphite">
           {t('trackBacktestTitle')}
         </h3>
         {(() => {
           const label = pickOwnLanguage(locale, backtest?.label_i18n, backtest?.label);
-          return label ? <p className="text-[11px] text-stone-400 mt-0.5">{label}</p> : null;
+          return label ? <p className="text-xs text-stone-400 mt-0.5">{label}</p> : null;
         })()}
 
         {horizons.length > 0 && (
@@ -75,19 +75,19 @@ export async function TrackRecordTile({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b-2 border-rule text-left">
-                  <th className="py-1.5 pr-3 text-[12px] font-semibold text-graphite">
+                  <th className="py-1.5 pr-3 text-xs font-semibold text-graphite">
                     {t('trackHorizon')}
                   </th>
-                  <th className="py-1.5 pr-3 text-[12px] font-semibold text-graphite text-right">
+                  <th className="py-1.5 pr-3 text-xs font-semibold text-graphite text-right">
                     {t('trackN')}
                   </th>
-                  <th className="py-1.5 pr-3 text-[12px] font-semibold text-graphite text-right">
+                  <th className="py-1.5 pr-3 text-xs font-semibold text-graphite text-right">
                     {t('trackRelFirst')}
                   </th>
-                  <th className="py-1.5 pr-3 text-[12px] font-semibold text-graphite text-right">
+                  <th className="py-1.5 pr-3 text-xs font-semibold text-graphite text-right">
                     {t('trackRelRevised')}
                   </th>
-                  <th className="py-1.5 text-[12px] font-semibold text-graphite text-right">
+                  <th className="py-1.5 text-xs font-semibold text-graphite text-right">
                     {t('trackHit80')}
                   </th>
                 </tr>
@@ -118,7 +118,7 @@ export async function TrackRecordTile({
                 })}
               </tbody>
             </table>
-            <p className="mt-1.5 text-[11px] text-stone-400 max-w-prose">
+            <p className="mt-1.5 text-xs text-stone-400 max-w-prose">
               {t('trackTableNote')}
             </p>
           </div>
@@ -131,7 +131,7 @@ export async function TrackRecordTile({
 
         {/* model naming reflects the 2026-06-11 M2 promotion — older rows keep
             their pre-promotion label (supply_side_bridge at M2). */}
-        <p className="mt-2 text-[11px] leading-snug text-stone-400 max-w-prose">
+        <p className="mt-2 text-xs leading-snug text-stone-400 max-w-prose">
           {t('trackModelNamingNote')}
         </p>
 
@@ -141,12 +141,12 @@ export async function TrackRecordTile({
 
       {/* ---- era 2: live --------------------------------------------------------- */}
       <div className="mt-5 border-t border-grid pt-4">
-        <h3 className="text-[12px] font-semibold text-graphite">
+        <h3 className="text-xs font-semibold text-graphite">
           {t('trackLiveTitle')}
         </h3>
         {(() => {
           const label = pickOwnLanguage(locale, live?.label_i18n, live?.label);
-          return label ? <p className="text-[11px] text-stone-400 mt-0.5">{label}</p> : null;
+          return label ? <p className="text-xs text-stone-400 mt-0.5">{label}</p> : null;
         })()}
 
         {liveRows.length > 0 ? (
@@ -157,7 +157,7 @@ export async function TrackRecordTile({
                 className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-graphite tabular-nums"
               >
                 <span className="text-stone-400 w-24 shrink-0">{fmtDate(r?.date, locale)}</span>
-                <span className="font-medium text-ink">
+                <span className="font-semibold text-ink">
                   {r?.target_quarter ?? '—'} · {r?.position ?? '—'}
                 </span>
                 <span className="text-stone-400">{r?.model ?? '—'}</span>
@@ -184,7 +184,7 @@ export async function TrackRecordTile({
         {/* "every dot is a call we actually published" — honest only while it
             stays paired with the fact that nothing has been scored yet. */}
         {liveRows.length > 0 && !liveRows.some((r) => isNum(r?.outturn)) && (
-          <p className="mt-1.5 text-[11px] leading-snug text-stone-400 max-w-prose">
+          <p className="mt-1.5 text-xs leading-snug text-stone-400 max-w-prose">
             {t('trackLivePending')}
           </p>
         )}

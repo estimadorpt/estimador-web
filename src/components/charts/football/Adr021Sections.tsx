@@ -128,7 +128,7 @@ export function ContestedSection({
 
   return (
     <section className="mb-12 border-t border-rule pt-8">
-      <h2 className="text-2xl md:text-[28px] mb-1">
+      <h2 className="section-head text-xl mb-1">
         {pt ? "Posse disputada" : "Contested possession"}
       </h2>
       <p className="text-sm text-stone-500 mb-2 max-w-3xl leading-relaxed">
@@ -136,7 +136,7 @@ export function ContestedSection({
           ? `Mede a probabilidade de ganhar um duelo aéreo ou no chão, estimada com ${data.seasons.length} épocas. Cada duelo conta para o jogador e não para a equipa, o que permite separar defesas e médios.`
           : `Measures the probability of winning an aerial or ground duel, estimated across ${data.seasons.length} seasons. Each duel belongs to the player rather than the team, allowing defenders and midfielders to be separated.`}
       </p>
-      <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-2 max-w-3xl">
+      <p className="border-t border-rule pt-2 text-xs leading-relaxed text-ink mb-2 max-w-3xl">
         {pt
           ? "Os duelos são só uma parte de defender. Os dados da Liga não permitem medir quanto cada defesa reduz os golos sofridos."
           : "Duels are only one part of defending. League data cannot measure how much each defender cuts goals conceded."}
@@ -152,7 +152,7 @@ export function ContestedSection({
           <h3 className="text-sm text-stone-800 mb-1">
             {cellTitle(cell)}
           </h3>
-          <p className="text-[11px] text-stone-500 mb-3">
+          <p className="text-xs text-stone-500 mb-3">
             {pt
               ? `${cell.separable} de ${int(cell.n_players)} jogadores distinguem-se da média da posição; só por acaso seriam ${cell.permutation_null.toLocaleString("pt-PT", { maximumFractionDigits: 2 })}.`
               : `${cell.separable} of ${int(cell.n_players)} players stand apart from the positional average; chance alone would give ${cell.permutation_null.toLocaleString("en-GB", { maximumFractionDigits: 2 })}.`}
@@ -211,7 +211,7 @@ export function ContestedSection({
         </div>
       ))}
 
-      <p className="text-[11px] text-stone-500 mt-2 leading-relaxed max-w-3xl">
+      <p className="text-xs text-stone-500 mt-2 leading-relaxed max-w-3xl">
         {pt
           ? `Épocas ${data.seasons[0]} a ${data.seasons[data.seasons.length - 1]}. Só publicamos listas que separem pelo menos três vezes mais jogadores do que o acaso, tenham correlação abaixo de 0,3 com a qualidade do clube e se mantenham em quem mudou de clube. A média da Liga é 50%, porque cada duelo ganho é perdido por outro jogador.`
           : `Seasons ${data.seasons[0]} to ${data.seasons[data.seasons.length - 1]}. A list is published only if it separates at least three times as many players as chance, correlates below 0.3 with club quality and holds for players who changed clubs. The league average is 50%, as every duel won is lost by someone else.`}
@@ -281,7 +281,7 @@ export function GkChannelsSection({
 
   return (
     <section className="mb-12 border-t border-rule pt-8">
-      <h2 className="text-2xl md:text-[28px] mb-1">
+      <h2 className="section-head text-xl mb-1">
         {pt
           ? "Guarda-redes"
           : "Goalkeepers"}
@@ -306,7 +306,7 @@ export function GkChannelsSection({
           {/* The ranked axis's own reliability, beside its list (audit
               VFA-M6): it separates within the sample but does not repeat
               from one season to the next. */}
-          <p className="border-t border-rule pt-2 text-xs leading-relaxed text-amber-800 mb-3 max-w-3xl">
+          <p className="border-t border-rule pt-2 text-xs leading-relaxed text-ink mb-3 max-w-3xl">
             {pt
               ? `A ordem mantém-se entre metades dos jogos (correlação ${withMinus(formatDecimal(cross.split_half, "pt", 2))}), mas não de uma época para a seguinte (correlação ${withMinus(formatDecimal(cross.season_to_season, "pt", 2))}). Descreve o que aconteceu nestas épocas e não garante repetição.`
               : `The order holds between halves of the matches (correlation ${withMinus(formatDecimal(cross.split_half, "en", 2))}), but not from one season to the next (correlation ${withMinus(formatDecimal(cross.season_to_season, "en", 2))}). It describes these seasons without promising the same order next year.`}
@@ -348,7 +348,7 @@ export function GkChannelsSection({
                 : []),
             ]}
           />
-          <p className="text-[11px] text-stone-500 mt-2 max-w-3xl leading-relaxed">
+          <p className="text-xs text-stone-500 mt-2 max-w-3xl leading-relaxed">
             {pt
               ? "Nenhum guarda-redes mudou de clube entre épocas seguidas com jogos suficientes para testar se mantém este padrão noutro plantel."
               : "No keeper changed clubs between consecutive seasons with enough matches to test whether this carries over."}
@@ -414,7 +414,7 @@ export function GkChannelsSection({
           />
         ) : (
           <div className="max-w-3xl border-t border-rule pt-2">
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-ink leading-relaxed">
               {/* Counts come from the feed — the fitted panel grows as
                   seasons accumulate, and a hardcoded 47 would silently rot. */}
               {pt

@@ -39,13 +39,6 @@ export const COLOR = {
   field: '#f4f4f4',
   signal: '#ffd400',
   signalLow: '#fff1b3',
-  positive: '#15803d',
-  negative: '#b91c1c',
-  // On an ink ground (the dark social kit).
-  inkGround: '#111111',
-  onInk: '#ffffff',
-  onInkMuted: '#a8a8a8',
-  onInkRule: '#3a3a3a',
 };
 
 export const FONT_FAMILY = 'IBM Plex Sans';

@@ -18,18 +18,18 @@ export const TEAM_COLORS = {
   'Moreirense': '#006838',
   'Estoril': '#FFD700',
   'Santa Clara': '#C8102E',
-  'Vitoria SC': '#000000',
+  'Vitoria SC': '#5E5E5E',
   'Casa Pia': '#1C3E6E',
   'Rio Ave': '#006338',
-  'Nacional': '#000000',
+  'Nacional': '#5E5E5E',
   'Arouca': '#FFD100',
   'Estrela Amadora': '#E30613',
   'AVS': '#1D428A',
-  'Boavista': '#000000',
+  'Boavista': '#5E5E5E',
   'Tondela': '#006B3E',
   'Alverca': '#D4121F',
   'Maritimo': '#009655',
-  'Academico Viseu': '#1A1A1A',
+  'Academico Viseu': '#5E5E5E',
 };
 
 export const TEAM_NAMES = {

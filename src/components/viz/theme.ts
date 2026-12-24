@@ -18,13 +18,6 @@ export const ACCENT = SERIES[0];
 /** Context series when one series is the point. */
 export const DEEMPHASIS = '#bdbdbd';
 
-export const STATUS = {
-  good: BRAND.tree,
-  warning: BRAND.gold,
-  serious: '#b45309',
-  critical: BRAND.terracotta,
-} as const;
-
 export const FURNITURE = {
   surface: BRAND.paper,
   surfaceDark: BRAND.forest,

@@ -66,7 +66,7 @@ export function StatusBadge({
     <Link
       href="/economia/metodologia"
       title={title}
-      className={`inline-flex min-h-6 items-center text-[12px] font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current ${KIND_STYLE[kind]}`}
+      className={`inline-flex min-h-6 items-center text-xs font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current ${KIND_STYLE[kind]}`}
     >
       {label}
     </Link>

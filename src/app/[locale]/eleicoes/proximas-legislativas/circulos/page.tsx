@@ -77,7 +77,7 @@ export default async function NowcastDistrictsPage({ params }: { params: Promise
         <div className="mx-auto max-w-7xl px-4 py-6">
           <section aria-label={pt ? 'Círculo a círculo' : 'District by district'} className="max-w-5xl">
             <DistrictTable rows={rows} locale={locale} sinceYear={prevYear} />
-            <p className="mt-3 max-w-[78ch] text-[13.5px] leading-5 text-graphite">
+            <p className="mt-3 max-w-[78ch] text-sm leading-5 text-graphite">
               {pt
                 ? `O resultado mais provável é o mais frequente em cada círculo face a ${prevYear}. Nos maiores há outros quase tão frequentes, pelo que os círculos não somam o total nacional. Em aberto indica a probabilidade de cada partido eleger pelo menos mais um deputado, ou menos um, do que o seu valor mais provável.`
                 : `Most likely is each district’s most frequent outcome against ${prevYear}. In larger districts other outcomes are almost as frequent, so the rows do not add up to the national estimate. Open shows each party’s chance of winning at least one seat more or fewer than its own most likely count.`}

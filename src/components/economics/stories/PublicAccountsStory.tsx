@@ -87,12 +87,12 @@ export async function PublicAccountsStory({
         {/* rolling-12m tax receipts, nominal + real */}
         {taxes.length > 0 && (
           <div>
-            <h4 className="text-[12px] font-semibold text-graphite mb-2">
+            <h4 className="text-xs font-semibold text-graphite mb-2">
               {t('paTaxesTitle', {
                 month: fmtMonthLoc(taxes[0]?.period, locale),
               })}
             </h4>
-            <div className="grid grid-cols-[4rem_1fr_4.2rem_4.2rem] items-center gap-x-2 gap-y-0 mb-1 text-[12px] font-semibold text-graphite">
+            <div className="grid grid-cols-[4rem_1fr_4.2rem_4.2rem] items-center gap-x-2 gap-y-0 mb-1 text-xs font-semibold text-graphite">
               <span />
               <span className="text-right">M€ (12m)</span>
               <span className="text-right">{t('paNominal')}</span>
@@ -137,11 +137,11 @@ export async function PublicAccountsStory({
         {/* Maastricht debt level + 24m path */}
         {debt && (
           <div>
-            <h4 className="text-[12px] font-semibold text-graphite mb-2">
+            <h4 className="text-xs font-semibold text-graphite mb-2">
               {t('paDebtTitle', { month: fmtMonthLoc(debt.period, locale) })}
             </h4>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-3xl font-display font-extrabold tabular-nums text-ink">
+              <span className="text-xl font-display font-bold tabular-nums text-ink">
                 {meurToBn(debt.level_meur, locale, 1)}
               </span>
               <span className="text-xs text-graphite">{t('paBnEur')}</span>
@@ -159,7 +159,7 @@ export async function PublicAccountsStory({
               </div>
             )}
             {pickText(locale, debt.ratio_note) && (
-              <p className="mt-2 text-[11px] leading-snug text-stone-400 max-w-prose">
+              <p className="mt-2 text-xs leading-snug text-stone-400 max-w-prose">
                 {pickText(locale, debt.ratio_note)}
               </p>
             )}

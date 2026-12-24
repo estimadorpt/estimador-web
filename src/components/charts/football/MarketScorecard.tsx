@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChartTable } from "@/components/viz/ChartTable";
 import { DataCard } from "@/components/viz/DataCard";
+import { Square } from "@/components/viz/Square";
 import { teamDisplayName } from "@/lib/config/football";
 import { formatInteger, formatLongDate, formatPercent } from "@/lib/football-format";
 import { SERIES } from "@/components/viz/theme";
@@ -265,15 +266,15 @@ function CheckpointChart({
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mb-2 text-xs text-stone-600">
         <span className="inline-flex items-center gap-1.5">
           <svg width="22" height="10" aria-hidden="true">
-            <line x1="0" y1="5" x2="22" y2="5" stroke={MODEL_COLOR} strokeWidth="2.5" />
-            <circle cx="11" cy="5" r="4" fill={MODEL_COLOR} stroke={SURFACE} strokeWidth="2" />
+            <line x1="0" y1="5" x2="22" y2="5" stroke={MODEL_COLOR} strokeWidth="2" />
+            <Square cx={11} cy={5} side={7} fill={MODEL_COLOR} />
           </svg>
           {pt ? "Modelo" : "Model"}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <svg width="22" height="10" aria-hidden="true">
             <line x1="0" y1="5" x2="22" y2="5" stroke={MARKET_COLOR} strokeWidth="2" />
-            <rect x="7" y="1" width="8" height="8" fill={SURFACE} stroke={MARKET_COLOR} strokeWidth="2" />
+            <Square cx={11} cy={5} side={7} fill={MARKET_COLOR} />
           </svg>
           {pt ? "Mercado (linha de fecho)" : "Market (closing line)"}
         </span>
@@ -313,7 +314,7 @@ function CheckpointChart({
               x={padL - 6}
               y={y(tk) + 3}
               textAnchor="end"
-              fontSize={11}
+              fontSize={12}
               fill={AXIS_TEXT}
               style={{ fontVariantNumeric: "tabular-nums" }}
             >
@@ -346,30 +347,13 @@ function CheckpointChart({
 
         {/* series */}
         <path d={line((c) => c.market_rps)} fill="none" stroke={MARKET_COLOR} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={line((c) => c.model_rps)} fill="none" stroke={MODEL_COLOR} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line((c) => c.model_rps)} fill="none" stroke={MODEL_COLOR} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
 
         {cps.map((c, i) => (
-          <rect
-            key={`mk-${c.checkpoint}`}
-            x={xs[i] - 4}
-            y={y(c.market_rps) - 4}
-            width="8"
-            height="8"
-            fill={SURFACE}
-            stroke={MARKET_COLOR}
-            strokeWidth="2"
-          />
+          <Square key={`mk-${c.checkpoint}`} cx={xs[i]} cy={y(c.market_rps)} side={7} fill={MARKET_COLOR} />
         ))}
         {cps.map((c, i) => (
-          <circle
-            key={`md-${c.checkpoint}`}
-            cx={xs[i]}
-            cy={y(c.model_rps)}
-            r="4"
-            fill={MODEL_COLOR}
-            stroke={SURFACE}
-            strokeWidth="2"
-          />
+          <Square key={`md-${c.checkpoint}`} cx={xs[i]} cy={y(c.model_rps)} side={7} fill={MODEL_COLOR} />
         ))}
 
         {/* The legend above names the two series; inline labels used to
@@ -379,7 +363,7 @@ function CheckpointChart({
         <text
           x={padL + 4}
           y={padT + 12}
-          fontSize={11}
+          fontSize={12}
           fill={AXIS_TEXT}
         >
           {pt ? "Início" : "Early"}
@@ -387,7 +371,7 @@ function CheckpointChart({
         <text
           x={boundaryX + 6}
           y={padT + 12}
-          fontSize={11}
+          fontSize={12}
           fill={AXIS_TEXT}
         >
           {lateFrom != null
@@ -419,7 +403,7 @@ function CheckpointChart({
             x={xs[i]}
             y={padT + plotH + 15}
             textAnchor="middle"
-            fontSize={11}
+            fontSize={12}
             fill={AXIS_TEXT}
             style={{ fontVariantNumeric: "tabular-nums" }}
           >
@@ -430,7 +414,7 @@ function CheckpointChart({
           x={padL + innerW / 2}
           y={padT + plotH + 30}
           textAnchor="middle"
-          fontSize={11}
+          fontSize={12}
           fill={AXIS_TEXT}
         >
           {pt ? "Jornada prevista" : "Matchday forecast"}
@@ -440,7 +424,7 @@ function CheckpointChart({
         <text
           x={padL}
           y={stripTop - 26}
-          fontSize={11}
+          fontSize={12}
           fontWeight={600}
           fill={BRAND.ink}
         >
@@ -462,7 +446,7 @@ function CheckpointChart({
               x={padL - 6}
               y={dy(v) + 3}
               textAnchor="end"
-              fontSize={11}
+              fontSize={12}
               fill={AXIS_TEXT}
               style={{ fontVariantNumeric: "tabular-nums" }}
             >
@@ -482,7 +466,7 @@ function CheckpointChart({
           x={padL - 6}
           y={dy(0) + 3}
           textAnchor="end"
-          fontSize={11}
+          fontSize={12}
           fill={AXIS_TEXT}
           style={{ fontVariantNumeric: "tabular-nums" }}
         >
@@ -526,10 +510,10 @@ function CheckpointChart({
             </g>
           );
         })}
-        <text x={padL} y={stripTop - 8} fontSize={11} fill={AXIS_TEXT}>
+        <text x={padL} y={stripTop - 8} fontSize={12} fill={AXIS_TEXT}>
           {pt ? "▲ mercado erra menos" : "▲ market errs less"}
         </text>
-        <text x={padL} y={stripTop + stripH + 12} fontSize={11} fill={AXIS_TEXT}>
+        <text x={padL} y={stripTop + stripH + 12} fontSize={12} fill={AXIS_TEXT}>
           {pt ? "▼ modelo erra menos" : "▼ model errs less"}
         </text>
 
@@ -565,26 +549,26 @@ function CheckpointChart({
           </div>
           <div className="flex justify-between tabular-nums">
             <span className="text-stone-500">{pt ? "Modelo" : "Model"}</span>
-            <span className="font-medium text-stone-800">{num(h.model_rps, 4)}</span>
+            <span className="font-semibold text-stone-800">{num(h.model_rps, 4)}</span>
           </div>
           <div className="flex justify-between tabular-nums">
             <span className="text-stone-500">{pt ? "Mercado" : "Market"}</span>
-            <span className="font-medium text-stone-800">{num(h.market_rps, 4)}</span>
+            <span className="font-semibold text-stone-800">{num(h.market_rps, 4)}</span>
           </div>
-          <div className="flex justify-between tabular-nums border-t border-stone-100 mt-1 pt-1">
+          <div className="flex justify-between tabular-nums border-t border-grid mt-1 pt-1">
             <span className="text-stone-500">{pt ? "Diferença" : "Difference"}</span>
-            <span className="font-medium text-stone-800">{signed(h.delta, 4)}</span>
+            <span className="font-semibold text-stone-800">{signed(h.delta, 4)}</span>
           </div>
-          <div className="text-right tabular-nums text-[11px] text-stone-500">
+          <div className="text-right tabular-nums text-xs text-stone-500">
             {pt ? `±${K} erros padrão: ` : `±${K} standard errors: `}{num(K * h.se, 4)}
           </div>
         </div>
       )}
 
-      <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
+      <p className="mt-2 text-xs leading-relaxed text-stone-500">
         {pt
-          ? `O eixo vertical começa em ${num(yLo, 2)} para tornar as diferenças visíveis. Cada ponto junta uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos)` : ""}. Em baixo, uma barra cuja margem de ±${K} erros padrão cruza o zero indica empate técnico. Em ${cps.length} jornadas, uma ou outra passa esse limite por acaso. Vale mais o resultado agregado acima.`
-          : `The vertical axis starts at ${num(yLo, 2)} so the gaps are visible. Each point pools one matchday across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches)` : ""}. Below, a bar whose ±${K} standard-error whisker crosses zero is a statistical tie. Over ${cps.length} matchdays, one or two cross that line by chance. The pooled cards above carry more weight.`}
+          ? `O eixo vertical começa em ${num(yLo, 2)} para tornar as diferenças visíveis. Cada quadrado junta uma jornada nas ${data.n_seasons} épocas${perPoint ? ` (${perPoint} jogos)` : ""}. Em baixo, uma barra cuja margem de ±${K} erros padrão cruza o zero indica empate técnico. Em ${cps.length} jornadas, uma ou outra passa esse limite por acaso. Vale mais o resultado agregado acima.`
+          : `The vertical axis starts at ${num(yLo, 2)} so the gaps are visible. Each square pools one matchday across the ${data.n_seasons} seasons${perPoint ? ` (${perPoint} matches)` : ""}. Below, a bar whose ±${K} standard-error whisker crosses zero is a statistical tie. Over ${cps.length} matchdays, one or two cross that line by chance. The pooled cards above carry more weight.`}
       </p>
 
       {/* Table view twin: the shared ChartTable (audit A11Y2-06), a named,
@@ -632,17 +616,17 @@ function PhaseTile({
   const color =
     tone === "model" ? MODEL_COLOR : tone === "market" ? MARKET_COLOR : AXIS_LINE;
   return (
-    <div className="border-t border-ink pt-3">
+    <div className="border-t border-rule pt-3">
       <div className="flex items-baseline gap-2">
         <span
-          className="inline-block w-2 h-2 rounded-full flex-shrink-0"
+          className="inline-block w-2 h-2 flex-shrink-0"
           style={{ backgroundColor: color }}
           aria-hidden="true"
         />
         <h3 className="text-sm text-stone-900">{label}</h3>
       </div>
       <p className="text-xs text-stone-500 mt-0.5">{sub}</p>
-      <p className="mt-3 text-2xl font-semibold text-stone-900">
+      <p className="mt-3 text-xl font-semibold text-stone-900">
         {signed(block.delta, 4)}
       </p>
       <p className="text-xs text-stone-500 mt-0.5">
@@ -686,7 +670,7 @@ function Disagreements({ data, pt, locale }: { data: MarketScorecardData; pt: bo
     const m = map[v];
     // The verdict as a word, sentence case; no pill (audit UXD2-09).
     return (
-      <span className={`text-[12px] font-semibold ${m.cls}`}>
+      <span className={`text-xs font-semibold ${m.cls}`}>
         {m.text}
       </span>
     );
@@ -718,7 +702,7 @@ function Disagreements({ data, pt, locale }: { data: MarketScorecardData; pt: bo
             <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
               <div className="flex items-center gap-1.5">
                 <span
-                  className="inline-block w-2 h-2 rounded-full flex-shrink-0"
+                  className="inline-block w-2 h-2 flex-shrink-0"
                   style={{ backgroundColor: MODEL_COLOR }}
                   aria-hidden="true"
                 />
@@ -748,7 +732,7 @@ function Disagreements({ data, pt, locale }: { data: MarketScorecardData; pt: bo
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[11px] text-stone-500">
+      <p className="mt-3 text-xs text-stone-500">
         {pt
           ? `Os ${data.disagreements.length} jogos em que os dois favoritos mais divergiram. «Nenhum» indica que saiu o terceiro resultado.`
           : `The ${data.disagreements.length} matches where the two favourites were furthest apart. “Neither” means the third result came in.`}
@@ -785,7 +769,7 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
     <div className="space-y-12">
       {/* Headline numbers */}
       <section>
-        <h2 className="text-2xl md:text-[28px] mb-1">
+        <h2 className="section-head text-xl mb-1">
           {pt ? "Diferença face à linha de fecho" : "Gap to the closing line"}
         </h2>
         <p className="text-sm text-stone-500 mb-5 max-w-3xl">
@@ -823,7 +807,7 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
 
       {/* The chart */}
       <section>
-        <h2 className="text-2xl md:text-[28px] mb-1">
+        <h2 className="section-head text-xl mb-1">
           {pt ? "O erro ao longo da época" : "Error through the season"}
         </h2>
         <p className="text-sm text-stone-500 mb-5 max-w-3xl">
@@ -857,7 +841,7 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
 
       {/* Explainer */}
       <section className="border-t border-ink pt-3">
-        <h2 className="text-base mb-3">
+        <h2 className="text-xl mb-3">
           {pt ? "Como ler os números" : "How to read the figures"}
         </h2>
         <dl className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
@@ -897,7 +881,7 @@ export function MarketScorecard({ data, locale = "pt" }: Props) {
 
       {/* Disagreements */}
       <section>
-        <h2 className="text-2xl md:text-[28px] mb-3">
+        <h2 className="section-head text-xl mb-3">
           {pt ? "Quando o modelo e o mercado discordaram" : "When model and market disagreed"}
         </h2>
         <Disagreements data={data} pt={pt} locale={locale} />

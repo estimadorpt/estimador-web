@@ -103,13 +103,13 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
           onPointerMove={drag}
           onClick={tap}
           onKeyDown={onKeyDown}
-          className="mt-3 grid cursor-pointer touch-pan-y select-none grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px] outline-offset-4 [-webkit-tap-highlight-color:transparent] min-[900px]:mt-[18px] min-[900px]:gap-[5px]"
+          className="mt-3 grid cursor-pointer touch-pan-y select-none grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px] outline-offset-4 [-webkit-tap-highlight-color:transparent] min-[900px]:mt-[18px] min-[900px]:gap-[6px]"
         >
           {outcomes.map((row, i) => (
             <i
               key={i}
               aria-hidden="true"
-              className={`block aspect-square rounded-full [forced-color-adjust:none] ${i === chosen ? 'shadow-[0_0_0_2px_var(--color-paper),0_0_0_4px_var(--color-ink)]' : seats ? 'opacity-30' : ''}`}
+              className={`block aspect-square [forced-color-adjust:none] ${i === chosen ? 'shadow-[0_0_0_2px_var(--color-paper),0_0_0_4px_var(--color-ink)]' : seats ? 'opacity-30' : ''}`}
               style={{ background: colourOf(row) }}
             />
           ))}
@@ -117,19 +117,19 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
         <div className="mt-2.5 flex min-h-[66px] items-center justify-between gap-3.5">
           {now ? (
             <div className="min-w-0">
-              <p className="text-balance text-[17px] font-bold leading-[1.2] text-ink">{now.first}</p>
-              <p className="mt-0.5 text-[15px] leading-5 text-ink">{now.majority}</p>
+              <p className="text-balance text-base font-bold leading-[1.2] text-ink">{now.first}</p>
+              <p className="mt-0.5 text-base leading-5 text-ink">{now.majority}</p>
             </div>
           ) : (
             <div className="min-w-0">
-              <p className="flex flex-wrap gap-x-3.5 gap-y-0.5 text-[15px] leading-6 text-ink">
+              <p className="flex flex-wrap gap-x-3.5 gap-y-0.5 text-base leading-6 text-ink">
                 {first.map(f => <Count key={f.party} n={f.count} name={partyName(f.party)} colour={colours[f.party]} />)}
                 {tie > 0 && <Count n={tie} name={pt ? (tie === 1 ? 'empate' : 'empates') : tie === 1 ? 'tie' : 'ties'} colour={TIE_COLOUR} />}
               </p>
-              <p className="mt-0.5 text-[14px] leading-[18px] text-graphite">{pt ? 'Quem tem mais deputados. Escolhe um ponto.' : 'Most seats in each. Pick a dot.'}</p>
+              <p className="mt-0.5 text-sm leading-[18px] text-graphite">{pt ? 'Cada quadrado mostra quem tem mais deputados. Escolhe um quadrado.' : 'Each square shows who has the most seats. Pick a square.'}</p>
             </div>
           )}
-          <button type="button" onClick={draw} className="min-h-11 shrink-0 border border-ink bg-ink px-3.5 text-[15px] font-semibold leading-none text-paper hover:bg-ink-dark">
+          <button type="button" onClick={draw} className="min-h-11 shrink-0 border border-ink bg-ink px-3.5 text-base font-semibold leading-none text-paper hover:bg-ink-dark">
             {seats ? (pt ? 'Sortear outro' : 'Draw another') : pt ? 'Sortear um' : 'Draw one'}
           </button>
         </div>
@@ -144,7 +144,7 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
           </caption>
           <colgroup><col className="w-[62px] min-[900px]:w-[80px]" /><col className="w-[34px] min-[900px]:w-[40px]" /><col /><col className="w-[78px] min-[900px]:w-[92px]" /></colgroup>
           <thead>
-            <tr className="border-b border-ink align-bottom text-[12.5px] leading-4 text-graphite">
+            <tr className="border-b border-ink align-bottom text-xs leading-4 text-graphite">
               <th scope="col" className="pb-0.5 text-left font-normal"><span className="sr-only">{pt ? 'Partido' : 'Party'}</span></th>
               <th scope="col" className="relative pb-0.5 font-normal"><span className="absolute bottom-0.5 right-0 whitespace-nowrap">{pt ? 'Deputados' : 'Seats'}</span></th>
               <th scope="col" className="pb-0.5 pl-3.5 font-normal">
@@ -164,10 +164,10 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
               const picked = here == null ? '' : pt ? `; ${here} neste resultado` : `; ${here} in this result`;
               return (
                 <tr key={r.party} className="h-[37px] border-b border-grid min-[900px]:h-[42px]">
-                  <th scope="row" className="text-left text-[16px] font-semibold text-ink">{partyName(r.party)}</th>
-                  <td className="fig text-right text-[20px] leading-none text-ink min-[900px]:text-[23px]">{r.seats}</td>
+                  <th scope="row" className="text-left text-base font-semibold text-ink">{partyName(r.party)}</th>
+                  <td className="fig text-right text-xl text-ink">{r.seats}</td>
                   <td className="pl-3.5"><IntervalBand lo={r.lo} md={r.seats} hi={r.hi} min={0} max={top} now={r.before} pick={here} reference={MAJORITY} label={`${range}${picked}`} /></td>
-                  <td className="whitespace-nowrap text-right text-[14px] tabular-nums text-graphite">
+                  <td className="whitespace-nowrap text-right text-sm tabular-nums text-graphite">
                     {change == null ? '—' : change === 0 ? (pt ? 'igual' : 'same') : formatSignedNumber(change, locale)}
                   </td>
                 </tr>
@@ -175,14 +175,14 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
             })}
           </tbody>
         </table>
-        <p className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-[13px] leading-[18px] text-graphite">
+        <p className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-sm leading-[18px] text-graphite">
           <span className="inline-flex items-center gap-1.5"><BandGlyph />{pt ? '9 em 10 vezes' : '9 times in 10'}</span>
           <span className="inline-flex items-center gap-1.5"><NowGlyph />{previousYear}</span>
           {seats && <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 w-3 border-2 border-ink" />{pt ? 'este resultado' : 'this result'}</span>}
           <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 border-l border-dashed border-ink" />{pt ? `${MAJORITY} é maioria` : `${MAJORITY} is a majority`}</span>
         </p>
         {others.length > 0 && (
-          <p className="mt-1.5 text-[14px] leading-5 text-graphite">
+          <p className="mt-1.5 text-sm leading-5 text-graphite">
             {pt ? 'Outros' : 'Others'}: {otherSeats(others.map(o => ({ party: o.party, seats: seatsIn(o.party) ?? o.seats })), locale)}.
           </p>
         )}
@@ -194,8 +194,8 @@ export function HundredResults({ locale, hundred, groups, rows, others, colours,
 function Count({ n, name, colour }: { n: number; name: string; colour: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <i aria-hidden="true" className="inline-block h-[11px] w-[11px] rounded-full [forced-color-adjust:none]" style={{ background: colour }} />
-      <b className="fig text-[18px]">{n}</b>{name}
+      <i aria-hidden="true" className="inline-block h-[11px] w-[11px] [forced-color-adjust:none]" style={{ background: colour }} />
+      <b className="fig text-lg">{n}</b>{name}
     </span>
   );
 }

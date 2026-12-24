@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/routing';
 import { useEffect, useRef, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { formatElectionNumber } from '@/lib/election-display';
 import { ABSTENTION } from '@/lib/simulator/engine';
 import {
@@ -138,7 +138,7 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-0 text-[14px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0 text-sm">
         <span className="text-graphite">{pt ? 'Exemplos' : 'Examples'}</span>
         {GROUP_EXAMPLES.map(m => (
           <button
@@ -161,7 +161,7 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
           const set = (patch: Partial<GroupMove>) => onChange(i, { ...m, ...patch });
           return (
             <div key={i} ref={el => { blocks.current[i] = el; }} role="group" aria-label={pt ? `Mudança ${i + 1}` : `Move ${i + 1}`} className="border-b border-grid py-3">
-              <p className="text-[16px] leading-[2.75rem] text-ink">
+              <p className="text-base leading-[2.75rem] text-ink">
                 <InlineSelect label={pt ? 'Sexo' : 'Sex'} value={m.sex} options={SEX_CHOICES} words={o => SEX_WORDS[o][locale]} onChange={sex => set({ sex })} />{' '}
                 <InlineSelect label={pt ? 'Idade' : 'Age'} value={m.age} options={AGE_CHOICES} words={o => AGE_WORDS[o][locale]} onChange={age => set({ age })} />{' '}
                 <InlineSelect label={pt ? 'Escolaridade' : 'Schooling'} value={m.edu} options={EDU_CHOICES} words={o => EDU_WORDS[o][locale]} onChange={edu => set({ edu })} />{' '}
@@ -182,20 +182,20 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
                     onChange={e => set({ share: Number(e.target.value) })}
                     aria-label={pt ? 'Que parte muda' : 'What share changes'}
                     aria-valuetext={`${num(m.share)}%`}
-                    className={styles.range}
+                    className="square-range"
                   />
                 </div>
-                <span className="text-right text-[18px] font-bold tabular-nums text-ink" aria-hidden="true">{num(m.share)}%</span>
+                <span className="text-right text-lg font-bold tabular-nums text-ink" aria-hidden="true">{num(m.share)}%</span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-x-4">
-                <p className="text-[16px] leading-[2.75rem] text-ink">
+                <p className="text-base leading-[2.75rem] text-ink">
                   <InlineSelect label={pt ? 'O que passam a fazer' : 'What they do instead'} value={m.to} options={options} words={o => toWords(o, locale)} onChange={to => set({ to })} />
                 </p>
                 {moves.length > 1 && (
                   <button
                     type="button"
                     onClick={() => { onRemove(i); setFocusMove(Math.max(0, i - 1)); }}
-                    className="inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-ink hover:bg-field"
+                    className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink hover:bg-field"
                     aria-label={pt ? `Retirar ${groupMoveText(m, locale)}` : `Remove ${groupMoveText(m, locale)}`}
                   >
                     <X aria-hidden="true" className="h-4 w-4" />
@@ -203,7 +203,7 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
                   </button>
                 )}
               </div>
-              <p className="mt-1 text-[13px] tabular-nums text-graphite">
+              <p className="mt-1 text-sm tabular-nums text-graphite">
                 {m.from === m.to
                   ? (pt ? 'Escolhe outra opção.' : 'Choose a different option.')
                   : size == null
@@ -222,15 +222,14 @@ export function GroupMovesPanel({ groups, options, moves, moved, onChange, onAdd
           type="button"
           onClick={() => { onAdd(); setFocusMove(moves.length); }}
           disabled={!groups}
-          className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-[14px] font-semibold text-ink hover:bg-field disabled:border-rule disabled:text-graphite"
+          className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-sm font-semibold text-ink hover:bg-field disabled:border-rule disabled:text-graphite"
         >
-          <Plus aria-hidden="true" className="h-4 w-4" />
           {pt ? 'Adicionar mudança' : 'Add move'}
         </button>
       )}
 
       <Disclosure summary={pt ? 'Dados e limites dos grupos' : 'Group data and limits'}>
-        <div className="mt-1 max-w-[68ch] space-y-2 text-[14px] text-graphite">
+        <div className="mt-1 max-w-[68ch] space-y-2 text-sm text-graphite">
           <p>
             {pt
               ? 'Os grupos representam cidadãos portugueses residentes com 18 ou mais anos (Censos 2021), ajustados ao resultado oficial de 2025 em cada círculo. As diferenças entre grupos vêm do Estudo Eleitoral Português 2024, um inquérito a cerca de 800 pessoas. São pouco precisas nos partidos pequenos, e a Madeira e os Açores usam o perfil do continente.'

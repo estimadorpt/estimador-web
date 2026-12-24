@@ -65,7 +65,7 @@ export function GuessFirstCard(props: ResponseCardProps & { where: string; initi
 
   const before = phase === 'guessing' ? (
     <div className="mb-2 border-t border-grid pt-3">
-      <p className="text-[12px] text-graphite">{t.kicker}</p>
+      <p className="text-xs text-graphite">{t.kicker}</p>
       <label htmlFor={`${id}-guess`} className="mt-1.5 block text-base font-semibold text-ink">
         {PROMPT[recipeName][locale](where)}
       </label>
@@ -85,12 +85,12 @@ export function GuessFirstCard(props: ResponseCardProps & { where: string; initi
           aria-valuetext={touched ? t.valueText(value, unit) : t.noGuessYet}
           aria-describedby={`${id}-hint`}
           onChange={event => { setGuess(clampGuess(Number(event.target.value))); setTouched(true); }}
-          className="guess-range h-11 w-full min-w-0 flex-none cursor-pointer accent-[var(--color-ink)] sm:flex-1"
+          className="square-range w-full min-w-0 flex-none sm:flex-1"
         />
-        {/* The reader's number, not a published one: labelled, in a dashed (hollow) field, and empty until they move the slider. */}
-        <div className="w-24 shrink-0 self-start border border-dashed border-ink px-2 py-1 text-right sm:self-auto" aria-hidden="true">
-          <p className="text-[11px] text-graphite">{t.yours}</p>
-          <output htmlFor={`${id}-guess`} className={`fig block text-2xl ${touched ? 'text-ink' : 'text-graphite'}`}>
+        {/* The reader's number, not a published one: labelled, in a hollow field, and empty until they move the slider. */}
+        <div className="w-24 shrink-0 self-start border border-ink px-2 py-1 text-right sm:self-auto" aria-hidden="true">
+          <p className="text-xs text-graphite">{t.yours}</p>
+          <output htmlFor={`${id}-guess`} className={`fig block text-xl ${touched ? 'text-ink' : 'text-graphite'}`}>
             {touched ? formatGuess(guess) : '—'}
           </output>
         </div>
@@ -98,7 +98,7 @@ export function GuessFirstCard(props: ResponseCardProps & { where: string; initi
       <div className="mt-3">
         <GuessGrid guess={touched ? value : null} label={touched ? t.preview(value, unit) : t.noGuessYet} />
       </div>
-      <p id={`${id}-hint`} className="mt-3 text-[13px] text-graphite">{touched ? t.preview(value, unit) : t.hint}</p>
+      <p id={`${id}-hint`} className="mt-3 text-sm text-graphite">{touched ? t.preview(value, unit) : t.hint}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
         {/* Off until the slider moves: revealing from the starting point would score a guess nobody made. */}
         <Action disabled={!touched} onClick={() => reveal(true)}>{t.reveal}</Action>
@@ -111,18 +111,18 @@ export function GuessFirstCard(props: ResponseCardProps & { where: string; initi
     <div ref={result} tabIndex={-1} className="mb-4 border-t border-grid pt-3">
       <div className="flex flex-wrap items-stretch gap-x-8 gap-y-3">
         <div className="min-w-[8rem]">
-          <p className="text-[12px] text-graphite">{t.published}</p>
-          <p className="fig text-3xl text-ink">{published}</p>
-          <p className="text-[12px] text-graphite">{headlineValue}</p>
+          <p className="text-xs text-graphite">{t.published}</p>
+          <p className="fig text-xl text-ink">{published}</p>
+          <p className="text-xs text-graphite">{headlineValue}</p>
         </div>
         {phase === 'revealed' && (
           <div className="min-w-[8rem]">
-            <p className="text-[12px] text-graphite">{t.yours}</p>
-            <p className="fig text-3xl text-ink">{formatGuess(guess)}</p>
+            <p className="text-xs text-graphite">{t.yours}</p>
+            <p className="fig text-xl text-ink">{formatGuess(guess)}</p>
           </div>
         )}
       </div>
-      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink">
+      <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink">
         {revealSentence(recipeName, points, where, locale)}
         {phase === 'revealed' && <> <b className="font-semibold">{distanceSentence(value, points, locale)}</b></>}
       </p>

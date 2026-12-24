@@ -117,7 +117,7 @@ export default async function EconomiaPage({
           <EconomyReading locale={locale} />
           {/* Why there are no numbers is in the lede above; what remains here
               is where the method is explained. */}
-          <div className="mt-8 border-t border-line pt-4">
+          <div className="mt-8 border-t border-rule pt-4">
             <Action href="/economia/metodologia" locale={locale} variant="text" arrow>{t("methodologyTitle")}</Action>
           </div>
           {notes}
@@ -185,12 +185,12 @@ export default async function EconomiaPage({
           <EconomyReading
             locale={locale}
             status={
-              <span className={`${STATUS_TEXT} text-amber-800`}>
+              <span className={STATUS_TEXT}>
                 {t("statusPaused", { date: updatedDate })}
               </span>
             }
           />
-          <Disclosure className="mt-8 border-t border-line pt-3 text-sm text-ink-muted" summary={t("pausedQuestion")}>
+          <Disclosure className="mt-8 border-t border-rule pt-3 text-sm text-ink-muted" summary={t("pausedQuestion")}>
             <p className="my-3 leading-relaxed">{t("pausedBody", { date: updatedDate })}</p>
             <Action href="/economia/metodologia" locale={locale} variant="text" arrow>{t("methodologyLink")}</Action>
           </Disclosure>
@@ -429,7 +429,7 @@ export default async function EconomiaPage({
         {/* The way to the method comes after the useful data, never above it:
             a ruled block, a statement and one action (no tinted band). */}
         <section aria-labelledby="economy-method" className="mt-4 border-t border-ink pt-3">
-          <h2 id="economy-method" className="text-2xl">{locale === "pt" ? "Fontes e metodologia" : "Sources and methodology"}</h2>
+          <h2 id="economy-method" className="text-xl">{locale === "pt" ? "Fontes e metodologia" : "Sources and methodology"}</h2>
           <p className="mt-2 max-w-xl text-base leading-relaxed text-ink">
             {locale === "pt"
               ? "A metodologia indica as fontes oficiais, o que é estimativa nossa e a data a que cada painel se refere."

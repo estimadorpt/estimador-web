@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ChartTable } from '@/components/viz/ChartTable';
+import { Square } from '@/components/viz/Square';
 import { FURNITURE } from '@/components/viz/theme';
 import { PresidentialHeadToHeadData } from '@/types';
 import { formatElectionDate, formatElectionLongDate, formatElectionProbability, formatElectionShortDate } from '@/lib/election-display';
@@ -100,7 +101,7 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
           {[0, 0.25, 0.5, 0.75, 1].map(tick => (
             <g key={tick}>
               <line x1={margin.left} x2={width - margin.right} y1={y(tick)} y2={y(tick)} stroke={FURNITURE.grid} strokeDasharray={tick === 0.5 ? '4,4' : undefined} />
-              <text x={margin.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill={FURNITURE.textMuted}>
+              <text x={margin.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill={FURNITURE.textMuted}>
                 {`${Math.round(tick * 100)}%`}
               </text>
             </g>
@@ -111,17 +112,17 @@ export function PresidentialHeadToHead({ data, cutoffDate, height = 260, transla
               {formatElectionShortDate(date, locale)}
             </text>
           ))}
-          <path d={line} fill="none" stroke={FURNITURE.text} strokeWidth={2.5} />
-          <circle cx={x(maxT)} cy={y(last)} r={5} fill={last >= 0.5 ? color_a : color_b} stroke={FURNITURE.surface} strokeWidth={2} />
+          <path d={line} fill="none" stroke={FURNITURE.text} strokeWidth={2} />
+          <Square cx={x(maxT)} cy={y(last)} side={7} fill={last >= 0.5 ? color_a : color_b} />
           {hover != null && (
             <g pointerEvents="none">
               <line x1={tipX} x2={tipX} y1={margin.top} y2={height - margin.bottom} stroke={FURNITURE.text} strokeDasharray="3,3" />
-              <circle cx={tipX} cy={y(filteredProbs[hover])} r={4} fill={FURNITURE.text} />
+              <Square cx={tipX} cy={y(filteredProbs[hover])} side={7} fill={FURNITURE.text} />
             </g>
           )}
         </svg>
         {hover != null && (
-          <div aria-hidden="true" className="pointer-events-none absolute top-2 z-10 border border-line bg-paper px-3 py-2 text-xs text-ink"
+          <div aria-hidden="true" className="pointer-events-none absolute top-2 z-10 border border-rule bg-paper px-3 py-2 text-xs text-ink"
             style={tipX > width / 2 ? { right: width - tipX + 8 } : { left: tipX + 8 }}>
             <div className="font-bold">{formatElectionShortDate(filteredDates[hover], locale)}</div>
             <div className="tabular-nums">{candidate_a} {translations.probability}, <strong>{formatElectionProbability(filteredProbs[hover], locale)}</strong></div>

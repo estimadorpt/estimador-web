@@ -1,4 +1,5 @@
-import { teamDisplayName, teamLogoSrc } from "@/lib/config/football";
+import { ClubSquare } from '@/components/football/ClubSquare';
+import { teamDisplayName } from "@/lib/config/football";
 import { Link } from "@/i18n/routing";
 import {
   injuryReasonLabel,
@@ -11,13 +12,11 @@ import type {
   InjuryTeam,
 } from "@/components/charts/football/InjuriesPanel";
 import type { PlayerSkillEntry } from "@/components/charts/football/PlayerSkillRanking";
-import { Stethoscope } from "lucide-react";
 import type { AbsencesStatus } from "@/lib/football-injuries";
 import { formatDecimal, formatLongDate } from "@/lib/football-format";
 
 export interface MatchSquadSide {
   team: string;
-  color: string;
   injuries: InjuryPlayer[];
   injurySummary?: InjuryTeam;
   topPlayers: PlayerSkillEntry[];
@@ -83,11 +82,8 @@ function SideColumn({
   return (
     <div className={`md:row-span-3 md:grid md:grid-rows-subgrid ${className}`}>
       <div className="flex items-center gap-2 py-2.5 border-b border-rule">
-        {/* The club colour as the identity rule; the bars are ink (UXD3-07). */}
-        <i aria-hidden="true" className="h-5 w-1 shrink-0" style={{ backgroundColor: side.color }} />
-        {teamLogoSrc(side.team) && (
-          <img src={teamLogoSrc(side.team)} alt="" width={28} height={28} loading="lazy" decoding="async" className="w-7 h-7 object-contain" />
-        )}
+        {/* The club's square beside its name; the bars are ink (UXD3-07). */}
+        <ClubSquare team={side.team} />
         <span className="name-cut text-sm text-ink">
           {teamDisplayName(side.team)}
         </span>
@@ -96,12 +92,11 @@ function SideColumn({
       {/* Unavailable */}
       <div className="py-3 border-b border-grid">
         <div className="flex items-center gap-1.5 mb-2">
-          <Stethoscope className="w-3.5 h-3.5 text-stone-500" />
-          <span className="text-[12px] font-semibold text-graphite">
+          <span className="text-xs font-semibold text-graphite">
             {pt ? "Indisponíveis" : "Unavailable"}
           </span>
           {absencesStatus === "current" && side.injurySummary?.share_of_squad != null && (
-            <span className="text-[11px] text-stone-500">
+            <span className="text-xs text-stone-500">
               {pt
                 ? `(${Math.round(side.injurySummary.share_of_squad * 100)}% do valor do plantel)`
                 : `(${Math.round(side.injurySummary.share_of_squad * 100)}% of squad value)`}
@@ -122,13 +117,13 @@ function SideColumn({
           <ul className="space-y-1.5">
             {side.injuries.map(p => (
               <li key={p.player} className="flex items-baseline gap-2 text-xs">
-                <span className="font-medium text-stone-800">{p.player}</span>
+                <span className="font-semibold text-stone-800">{p.player}</span>
                 {p.position && (
-                  <span className="text-[11px] text-stone-500">
+                  <span className="text-xs text-stone-500">
                     {positionLabel(p.position, locale)}
                   </span>
                 )}
-                <span className="ml-auto text-[11px] text-stone-500 text-right">
+                <span className="ml-auto text-xs text-stone-500 text-right">
                   {injuryReasonLabel(p.reason, locale, p.kind) ||
                     (p.kind === "suspension"
                       ? pt
@@ -138,7 +133,7 @@ function SideColumn({
                         ? "Lesão"
                         : "Injury")}
                 </span>
-                <span className="text-[11px] tabular-nums text-stone-500 w-14 text-right">
+                <span className="text-xs tabular-nums text-stone-500 w-14 text-right">
                   {formatValue(p.market_value_eur, pt)}
                 </span>
               </li>
@@ -149,7 +144,7 @@ function SideColumn({
 
       {/* Top players by SAR */}
       <div className="py-3">
-        <div className="text-[12px] font-semibold text-graphite mb-2">
+        <div className="text-xs font-semibold text-graphite mb-2">
           {pt ? "Finalização (SAR)" : "Finishing (SAR)"}
         </div>
         {side.topPlayers.length === 0 ? (
@@ -174,19 +169,19 @@ function SideColumn({
                 <li key={p.player}>
                   <div className="flex items-baseline gap-2 text-xs mb-0.5">
                     <span
-                      className={`font-medium ${out ? "text-stone-500 line-through" : "text-stone-800"}`}
+                      className={`font-semibold ${out ? "text-stone-500 line-through" : "text-stone-800"}`}
                     >
                       {p.player}
                     </span>
-                    <span className="text-[11px] text-stone-500">
+                    <span className="text-xs text-stone-500">
                       {codes[p.position] ?? p.position}
                     </span>
                     {out && (
-                      <span className="text-[12px] font-semibold text-red-700">
+                      <span className="text-xs font-semibold text-ink">
                         {pt ? "fora" : "out"}
                       </span>
                     )}
-                    <span className="ml-auto text-[11px] font-bold tabular-nums text-stone-700">
+                    <span className="ml-auto text-xs font-bold tabular-nums text-stone-700">
                       {formatDecimal(p.sar, locale, 2)}
                     </span>
                   </div>
@@ -226,7 +221,7 @@ export function MatchSquadNews({
   const snapshot = snapshotDate ? formatLongDate(snapshotDate, locale) : "";
   return (
     <div>
-      <h2 className="text-2xl md:text-[28px] mb-1">
+      <h2 className="section-head text-xl mb-1">
         {pt ? "Plantéis" : "Squads"}
       </h2>
       <p className="text-sm text-stone-500 mb-6">
@@ -255,7 +250,7 @@ export function MatchSquadNews({
         <SideColumn side={away} locale={locale} unavailable={unavailable} absencesStatus={absencesStatus} publishedCount={publishedCount} className="border-t border-rule md:border-t-0 md:border-l md:pl-6" />
       </div>
       {/* The feed's metric_label is English; the definition is ours to write. */}
-      <p className="text-[11px] text-stone-500 mt-3">
+      <p className="text-xs text-stone-500 mt-3">
         {pt
           ? `Finalização (SAR${publishedCount ? `, lista publicada de ${publishedCount} jogadores` : ""}): mede golos por 90 minutos acima de um jogador de nível de substituição, com valores extremos limitados, pelo que favorece os avançados.`
           : `Finishing (SAR${publishedCount ? `, from the published list of ${publishedCount} players` : ""}): goals per 90 minutes above a replacement-level player, with extreme values capped, which favours forwards.`}

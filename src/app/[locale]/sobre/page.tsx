@@ -193,7 +193,7 @@ function EstadoAtual({
   // One rule between items and none doubled at the end: the MDX's "---"
   // closes the list (CL2-11). The id is the mission paragraph's link target.
   return (
-    <ul id="o-que-esta-publicado" className="mb-5 list-none divide-y divide-line border-t border-line pl-0">
+    <ul id="o-que-esta-publicado" className="mb-5 list-none divide-y divide-rule border-t border-rule pl-0">
       {items.map(item => (
         // Full width, so each rule between items is as long as the list's own (CL2-11).
         <li key={item.href} className="max-w-none py-5">
@@ -276,7 +276,7 @@ export default async function AboutPage({
         <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:pb-12 md:pt-6"><div className="max-w-3xl">
         {/* Locale Notice (if fallback) */}
         {actualLocale !== locale && (
-          <p className="mb-6 border-t border-rule pt-3 text-sm text-amber-800">
+          <p className="mb-6 border-t border-rule pt-3 text-sm text-ink">
             <strong className="font-semibold">{locale === 'en' ? 'Note.' : 'Nota.'}</strong>{' '}
             {locale === 'en'
               ? `This page is only available in Portuguese. Showing the Portuguese version.`

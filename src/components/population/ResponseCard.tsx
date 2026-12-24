@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Link2 } from 'lucide-react';
 import { DataCard } from '@/components/viz/DataCard';
 import { ChartTable } from '@/components/viz/ChartTable';
 import { EmptyStateMark } from '@/components/brand/EmptyStateMark';
@@ -80,7 +79,7 @@ export function ResponseCard({ recipeName, recipe, record, locale, placeName, fa
       {/* The footer is drawn here rather than by DataCard so the copy-link action can sit in it, out of the way of the title. */}
       <DataCard title={title} subtitle={copy.population[locale]} locale={locale}>
         {/* Only on the parish's own figures: a município fallback names its município in the status line. */}
-        {place && record.decision === 'publish' && <p className="-mt-1 mb-4 text-[12px] leading-relaxed text-graphite">{place}</p>}
+        {place && record.decision === 'publish' && <p className="-mt-1 mb-4 text-xs leading-relaxed text-graphite">{place}</p>}
         {(status.badge || status.text) && (
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {status.badge}
@@ -104,12 +103,12 @@ export function ResponseCard({ recipeName, recipe, record, locale, placeName, fa
         )}
         {/* A caveat we owe a correction for (POP3-ACC-01): set apart from the source line, with a bold lead-in and an ink rule. */}
         {caveat && record.decision !== 'refuse' && (
-          <p role="note" className="mt-4 border-l-2 border-ink pl-3 text-[13px] leading-relaxed text-ink">
+          <p role="note" className="mt-4 border-l border-ink pl-3 text-sm leading-relaxed text-ink">
             <b className="font-semibold">{locale === 'pt' ? 'Nota.' : 'Note.'}</b> {caveat}
           </p>
         )}
         {note && record.decision === 'publish' && (
-          <p role="note" className="mt-4 border-l-2 border-ink pl-3 text-[13px] leading-relaxed text-ink">
+          <p role="note" className="mt-4 border-l border-ink pl-3 text-sm leading-relaxed text-ink">
             <b className="font-semibold">{locale === 'pt' ? 'Nota.' : 'Note.'}</b> {note}
           </p>
         )}
@@ -129,7 +128,7 @@ export function ResponseCard({ recipeName, recipe, record, locale, placeName, fa
  */
 export function CardFooter({ source, id, title, recipe, locale }: { source: string; id: string | null; title: string; recipe: string; locale: Locale }) {
   return (
-    <footer className="mt-4 border-t border-grid pt-2 text-[12.5px] text-graphite">
+    <footer className="mt-4 border-t border-grid pt-2 text-xs text-graphite">
       <p className="pt-1">{source}</p>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1">
         <TextLink href={`${POPULATION_ROUTES.methodology}#${methodologyAnchorForRecipe(recipe, locale)}`} locale={locale}>
@@ -184,7 +183,7 @@ function AloneByAge({ cells, locale }: { cells: ReturnType<typeof readCells>; lo
         const nobody = emptyBand(rows);
         return (
           <div key={band}>
-            <h4 className="mb-2 border-b border-ink pb-1 text-[12px] font-semibold text-graphite">{band}</h4>
+            <h4 className="mb-2 border-b border-ink pb-1 text-xs font-semibold text-graphite">{band}</h4>
             {nobody ? (
               <p className="text-sm text-graphite">{NOBODY_ALONE[locale]}</p>
             ) : (
@@ -245,7 +244,7 @@ function CopyPermalink({ id, title, locale }: { id: string; title: string; local
   const url = () => responsePermalink(window.location.origin, locale, id);
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2">
-      <span role="status" className="text-[12.5px] text-graphite">
+      <span role="status" className="text-xs text-graphite">
         {state === 'copied' ? (pt ? 'Link copiado.' : 'Link copied.') : state === 'failed' ? url() : ''}
       </span>
       {/* An action, not a link: the site's secondary Action (ruled, square), as "Copiar link" is everywhere. */}
@@ -261,7 +260,6 @@ function CopyPermalink({ id, title, locale }: { id: string; title: string; local
           }
         }}
       >
-        <Link2 aria-hidden="true" className="h-4 w-4" />
         {pt ? 'Copiar link' : 'Copy link'}
         <span className="sr-only">{pt ? ` para «${title}»` : ` to “${title}”`}</span>
       </Action>

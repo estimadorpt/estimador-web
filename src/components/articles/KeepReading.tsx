@@ -30,7 +30,7 @@ export async function KeepReading({
 
   return (
     <section className="mt-12 border-t border-ink pt-3">
-      <h2 className="text-[12px] font-semibold text-graphite">
+      <h2 className="text-lg text-ink">
         {t('articles.keepReading')}
       </h2>
       <ul className="mt-1">
@@ -41,7 +41,7 @@ export async function KeepReading({
               locale={locale}
               className="group block py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold text-graphite">
+              <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-graphite">
                 <span className="text-ink">
                   {t(article.kind === 'nota' ? 'articles.kindNota' : 'articles.kindExplicador')}
                 </span>

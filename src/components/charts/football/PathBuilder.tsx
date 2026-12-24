@@ -1,9 +1,10 @@
 "use client";
 
+import { ClubSquare } from '@/components/football/ClubSquare';
 import { useEffect, useMemo, useState } from "react";
 import { useClockReached } from "@/components/football/ClockSwitch";
 import { forecastAsOf, matchPlayedAt } from "@/lib/football-status";
-import { teamLogoSrc, teamDisplayName, teamWithArticle } from "@/lib/config/football";
+import { teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import type { CriticalPathMatch } from "@/types/football";
 import { CHOICE_GROUP_CLASS, ChoiceCheck, choiceClass } from "@/components/brand/Choice";
 import { Disclosure } from "@/components/viz/Disclosure";
@@ -84,7 +85,6 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
   // A survival path read in the page's frame: relegation is 1 − survival.
   const flip = target === "survival" && frame === "relegation";
   const shown = (p: number) => (flip ? 1 - p : p);
-  const upIsGood = frame === "title";
   const frameWord = frame === "title" ? (pt ? "título" : "title") : (pt ? "despromoção" : "relegation");
   const FrameWord = frameWord.charAt(0).toUpperCase() + frameWord.slice(1);
 
@@ -155,7 +155,6 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
     const prob = shown(running[pos]);
     const prev = shown(pos === 0 ? pCurrent : running[pos - 1]);
     const step = prob - prev;
-    const good = upIsGood ? step > 0 : step < 0;
     const opponent = teamDisplayName(m.opponent);
     const played = isPlayed(m.matchday);
     const isDecisive = decisive.indices.has(byDate.indexOf(m));
@@ -166,7 +165,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
       <>
         <span className="text-sm font-bold text-ink">{formatPercent(prob, locale)}</span>
         {Math.abs(step) >= 0.0005 && (
-          <span className={`ml-1 text-[11px] font-semibold sm:ml-0 ${good ? "text-emerald-700" : "text-red-700"}`}>
+          <span className={`ml-1 text-xs font-semibold sm:ml-0 text-graphite`}>
             <span aria-hidden="true">{formatPp(step, locale)}</span>
             <span className="sr-only">{describePp(step, locale)}</span>
           </span>
@@ -176,23 +175,21 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
     return (
       <li
         key={`${m.matchday}-${m.opponent}`}
-        className={`grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem] ${
-          sel ? "-ml-2 border-l-2 border-ink pl-2" : ""
-        }`}
+        className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem]"
       >
         <span className="text-center text-xs tabular-nums text-stone-600">
           <span className="sr-only">{pt ? "Jornada " : "Matchday "}</span>{m.matchday}
         </span>
         <span className="min-w-0">
           <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
-            {teamLogoSrc(m.opponent) && <img src={teamLogoSrc(m.opponent)} alt="" width={16} height={16} loading="lazy" decoding="async" className="h-4 w-4 shrink-0 object-contain" />}
-            <span className="truncate text-sm font-medium text-ink">{opponent}</span>
-            <span className="shrink-0 text-[11px] text-stone-600">({m.venue === "H" ? (pt ? "C" : "H") : (pt ? "F" : "A")})</span>
+            <ClubSquare team={m.opponent} />
+            <span className="truncate text-sm font-semibold text-ink">{opponent}</span>
+            <span className="shrink-0 text-xs text-stone-600">({m.venue === "H" ? (pt ? "C" : "H") : (pt ? "F" : "A")})</span>
             {isDecisive && (
-              <span className="shrink-0 text-[12px] font-semibold text-ink">{pt ? "decisivo" : "decisive"}</span>
+              <span className="shrink-0 text-xs font-semibold text-ink">{pt ? "decisivo" : "decisive"}</span>
             )}
             {played && (
-              <span className="shrink-0 text-[12px] font-semibold text-ink">{pt ? "jogado" : "played"}</span>
+              <span className="shrink-0 text-xs font-semibold text-ink">{pt ? "jogado" : "played"}</span>
             )}
           </span>
           {/* On a phone the figure sits under the opponent, so the result
@@ -240,14 +237,14 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
         </p>
 
         {/* Column heads, wide screens only (on phones each row names its own parts). */}
-        <div aria-hidden="true" className="hidden grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem] items-end gap-3 border-b border-ink pb-1 text-[12px] font-semibold text-graphite sm:grid">
+        <div aria-hidden="true" className="hidden grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem] items-end gap-3 border-b border-ink pb-1 text-xs font-semibold text-graphite sm:grid">
           <span className="text-center">{pt ? "Jorn." : "MD"}</span>
           <span>{pt ? "Adversário" : "Opponent"}</span>
           <span className="w-[11.25rem] text-center">{pt ? "Resultado" : "Result"}</span>
           <span className="text-right">{FrameWord}</span>
         </div>
 
-        <ol className="divide-y divide-line">
+        <ol className="divide-y divide-rule">
           {firstIdx.map((_, k) => row(ordered[k], k))}
         </ol>
 
@@ -258,7 +255,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
               ? `Mais ${restIdx.length} jogos até à jornada ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} ${nRestPicked === 1 ? "escolhido" : "escolhidos"})` : ""}`
               : `${restIdx.length} more games to matchday ${byDate[byDate.length - 1].matchday}${nRestPicked ? ` (${nRestPicked} picked)` : ""}`}
           >
-            <ol className="divide-y divide-line">
+            <ol className="divide-y divide-rule">
               {restIdx.map((_, k) => row(ordered[firstIdx.length + k], firstIdx.length + k))}
             </ol>
           </Disclosure>
@@ -269,15 +266,15 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           under it in the flow below (A11Y3-02, A11Y3-M1). */}
       <div data-scenario-bar className="mt-4 border-t border-ink bg-paper pt-3 pb-4 lg:sticky lg:top-24 lg:mt-0">
         <div aria-live="polite">
-          <p className="text-[12px] font-semibold text-graphite">
+          <p className="text-xs font-semibold text-graphite">
             {hasSelections
               ? pt ? `${FrameWord} no teu cenário` : `${FrameWord} in your scenario`
               : `${FrameWord} ${nowWord}`}
           </p>
           <p className="flex items-baseline gap-1.5">
-            <span className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatPercent(finalShown, locale)}</span>
+            <span className="font-display text-xl font-bold tabular-nums text-ink">{formatPercent(finalShown, locale)}</span>
             {hasSelections && Math.abs(finalStep) >= 0.0005 && (
-              <span className={`text-sm font-bold ${(upIsGood ? finalStep > 0 : finalStep < 0) ? "text-emerald-700" : "text-red-700"}`}>
+              <span className={`text-sm font-bold text-graphite`}>
                 <span aria-hidden="true">{formatPp(finalStep, locale)}</span>
                 <span className="sr-only">{describePp(finalStep, locale, pt ? `face a ${stale ? nowWord : "agora"}` : `from ${stale ? nowWord : "now"}`)}</span>
               </span>
@@ -297,7 +294,7 @@ export function PathBuilder({ team, matches, pCurrent, target, frame, locale, nS
           type="button"
           onClick={resetAll}
           aria-disabled={!hasSelections || undefined}
-          className="mt-2 inline-flex min-h-12 items-center gap-1.5 text-[15px] font-semibold text-ink underline-offset-4 hover:underline aria-disabled:cursor-not-allowed aria-disabled:text-graphite aria-disabled:hover:no-underline"
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-4 aria-disabled:cursor-not-allowed aria-disabled:text-graphite aria-disabled:hover:no-underline"
         >
           {pt ? "Limpar tudo" : "Clear all"}
         </button>

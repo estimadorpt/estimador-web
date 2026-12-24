@@ -6,8 +6,8 @@ type I18n = { en?: string; pt?: string };
 
 const TONE = {
   body: 'text-sm leading-relaxed text-stone-700 max-w-prose border-l-2 border-stone-300 pl-3',
-  faint: 'text-[11px] leading-snug text-stone-500 max-w-prose',
-  caveat: 'text-[11px] leading-snug text-amber-700 max-w-prose border-l-2 border-amber-200 pl-2',
+  faint: 'text-xs leading-snug text-stone-500 max-w-prose',
+  caveat: 'text-xs leading-snug text-amber-700 max-w-prose border-l-2 border-amber-200 pl-2',
 } as const;
 
 /**

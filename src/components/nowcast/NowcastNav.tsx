@@ -32,7 +32,7 @@ export function NowcastNav({ current, locale }: { current: NowcastPage; locale: 
                 href={item.href}
                 locale={locale}
                 aria-current={item.key === current ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center border-b-2 text-[15px] text-ink transition-colors duration-150 ${item.key === current ? 'border-ink font-semibold' : 'border-transparent hover:border-rule'}`}
+                className={`inline-flex min-h-11 items-center border-b-2 text-base text-ink transition-colors duration-150 ${item.key === current ? 'border-ink font-semibold' : 'border-transparent hover:border-rule'}`}
               >
                 {pt ? item.pt : item.en}
               </Link>

@@ -22,7 +22,7 @@ export function HowItCounts({ locale, frozenRounds }: { locale: string; frozenRo
 
   return (
     <Disclosure summary={pt ? "Como se conta" : "How scoring works"}>
-      <div className="max-w-3xl space-y-3 pb-2 pt-1 text-[15px] leading-relaxed text-ink">
+      <div className="max-w-3xl space-y-3 pb-2 pt-1 text-base leading-relaxed text-ink">
         {pt ? (
           <>
             <p>
@@ -46,7 +46,7 @@ export function HowItCounts({ locale, frozenRounds }: { locale: string; frozenRo
               apenas as jornadas com todos os jogos disputados.
             </p>
             {frozen && (
-              <p className="text-[14px] text-graphite">
+              <p className="text-sm text-graphite">
                 As percentagens do modelo {frozenRounds.length > 1 ? "das jornadas" : "da jornada"} {frozen} foram fixadas antes de
                 terminar a jornada anterior, sem os resultados que faltavam.
               </p>
@@ -75,7 +75,7 @@ export function HowItCounts({ locale, frozenRounds }: { locale: string; frozenRo
               only matchdays with every match played count.
             </p>
             {frozen && (
-              <p className="text-[14px] text-graphite">
+              <p className="text-sm text-graphite">
                 The model&rsquo;s percentages for {frozenRounds.length > 1 ? "matchdays" : "matchday"} {frozen} were fixed before the
                 previous matchday ended, without the remaining results.
               </p>

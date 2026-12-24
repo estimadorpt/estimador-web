@@ -11,18 +11,18 @@ export const ligaTeamColors: Record<string, string> = {
   'Moreirense': '#006838',
   'Estoril': '#FFD700',
   'Santa Clara': '#C8102E',
-  'Vitoria SC': '#000000',
+  'Vitoria SC': '#5E5E5E',
   'Casa Pia': '#1C3E6E',
   'Rio Ave': '#006338',
-  'Nacional': '#000000',
+  'Nacional': '#5E5E5E',
   'Arouca': '#FFD100',
   'Estrela Amadora': '#E30613',
   'AVS': '#1D428A',
-  'Boavista': '#000000',
+  'Boavista': '#5E5E5E',
   'Tondela': '#006B3E',
   'Alverca': '#D4121F',
   'Maritimo': '#009655',
-  'Academico Viseu': '#1A1A1A',
+  'Academico Viseu': '#5E5E5E',
 };
 
 export const ligaTeamShortNames: Record<string, string> = {
@@ -228,13 +228,13 @@ function colourDistance(a: string, b: string): number {
 }
 
 /** Neutral line colours for a club whose own colour another line already uses (all ≥ 3:1 on paper). */
-const LINE_FALLBACKS = ['#383838', '#8a5a2b', '#4d5b8c', '#7a4a6a', INK, NEUTRAL];
+const LINE_FALLBACKS = ['#a3541a', '#6a4c9c', '#2c6e8f', '#383838', INK, NEUTRAL];
 
 /**
  * Line colours for several clubs on one chart: each club keeps its on-paper
  * colour unless an earlier club in the list already uses one too close to
  * tell apart (Marítimo and Rio Ave are both dark green; Nacional and Vitória
- * both black), in which case it takes a neutral fallback. The end labels
+ * both black, so both grey here), in which case it takes a neutral fallback. The end labels
  * still name every line.
  */
 export function distinctTeamColors(teams: string[], minDistance = 150): Record<string, string> {
@@ -282,11 +282,11 @@ export const CURRENT_LIGA_SEASON = '2026-27';
 
 export const liga2TeamColors: Record<string, string> = {
   'Chaves': '#0B3C8C',
-  'Farense': '#1F1F1F',
+  'Farense': '#5E5E5E',
   'Feirense': '#0B5CAB',
   'Leixoes': '#C8102E',
   'Pacos Ferreira': '#F4C300',
-  'Portimonense': '#1F1F1F',
+  'Portimonense': '#5E5E5E',
   'Torreense': '#1B7A43',
   'Benfica B': '#E20E1B',
   'Porto B': '#003893',

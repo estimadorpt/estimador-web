@@ -19,7 +19,7 @@ export function ChoiceSpecimen({ pt }: { pt: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
       <ChoiceGroup label={pt ? 'Vista do exemplo' : 'Example view'} options={options} value={value} onChange={setValue} />
-      <p aria-live="polite" className="text-[14px] text-graphite">
+      <p aria-live="polite" className="text-sm text-graphite">
         {pt ? 'A mostrar: ' : 'Showing: '}<b className="font-semibold text-ink">{label}</b>
       </p>
     </div>

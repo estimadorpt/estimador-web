@@ -95,6 +95,7 @@ export function SecondRoundBeeswarm({ simulations, translations }: SecondRoundBe
             fillOpacity: 0.7,
             r: phone ? PHONE_DOT_RADIUS : 1.4,
             anchor: "middle",
+            symbol: "square",
             title: (d: { candidate: string; share: number }) => `${d.candidate}: ${pct(d.share)} ${translations.tipSuffix}`,
             tip: true,
           })),

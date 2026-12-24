@@ -82,7 +82,7 @@ export function PresidentialCandidateCards({
           <div className="flex items-start gap-2 mb-3">
             <div
               aria-hidden="true"
-              className="w-1 h-12 flex-shrink-0"
+              className="mt-1 h-2.5 w-2.5 flex-shrink-0"
               style={{ backgroundColor: candidate.color }}
             />
             <div className="min-w-0">
@@ -93,7 +93,7 @@ export function PresidentialCandidateCards({
                 {candidate.party ?? (pt ? 'Indep.' : 'Ind.')}
               </p>
               {index === 0 && (
-                <p className="text-[12px] font-semibold text-ink">{pt ? 'À frente' : 'Ahead'}</p>
+                <p className="text-xs font-semibold text-ink">{pt ? 'À frente' : 'Ahead'}</p>
               )}
             </div>
           </div>
@@ -104,9 +104,9 @@ export function PresidentialCandidateCards({
             <ProbabilityFigure
               probability={candidate.displayRunoffProb}
               locale={locale}
-              className="block text-4xl font-display font-extrabold tabular-nums text-ink"
+              className="block text-2xl font-display font-bold tabular-nums text-ink"
             />
-            <div className="text-[12px] text-graphite">
+            <div className="text-xs text-graphite">
               {translations.chanceOfRunoff}
             </div>
           </div>
@@ -122,10 +122,10 @@ export function PresidentialCandidateCards({
                   {formatElectionRange(candidate.forecastData.ci_lower, candidate.forecastData.ci_upper, locale)}
                 </span>
               </div>
-              <div className="text-[12px] text-graphite">
+              <div className="text-xs text-graphite">
                 {translations.voteShare}
               </div>
-              <div className="text-[12px] text-graphite">
+              <div className="text-xs text-graphite">
                 {intervalLabel}
               </div>
             </div>
@@ -157,7 +157,7 @@ export function SecondRoundIndicator({ probability, locale, translations }: Seco
         <div className="text-lg font-bold text-ink">{translations.secondRoundNeeded}</div>
         <div className="text-sm text-graphite">{translations.probabilityLabel}</div>
       </div>
-      <ProbabilityFigure probability={probability} locale={locale} className="text-5xl font-display font-extrabold tabular-nums text-ink" />
+      <ProbabilityFigure probability={probability} locale={locale} className="text-2xl font-display font-bold tabular-nums text-ink" />
     </div>
   );
 }

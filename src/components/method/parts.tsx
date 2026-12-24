@@ -19,10 +19,10 @@ export function MethodStep({ id, n, title, children, figure }: { id: string; n?:
   return (
     <section aria-labelledby={id} className="border-t border-ink pb-12 pt-4 md:pb-16 lg:grid lg:grid-cols-12 lg:gap-x-12">
       <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-        <h2 id={id} className="text-[25px] leading-[30px] text-ink md:text-[27px] md:leading-8">
+        <h2 id={id} className="section-head text-xl text-ink">
           {n != null && <span className="mr-2 text-graphite">{n}.</span>}{title}
         </h2>
-        <div className="mt-3 max-w-xl space-y-3 text-[16px] leading-[25px] text-ink [&_a]:underline [&_a]:underline-offset-4">{children}</div>
+        <div className="mt-3 max-w-xl space-y-3 text-base leading-[25px] text-ink [&_a]:underline [&_a]:underline-offset-4">{children}</div>
       </div>
       <div className="mt-6 min-w-0 lg:col-span-8 lg:mt-1">{figure}</div>
     </section>
@@ -33,9 +33,9 @@ export function MethodStep({ id, n, title, children, figure }: { id: string; n?:
 export function StepFigure({ title, source, children, className = '' }: { title: ReactNode; source?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <figure className={`m-0 ${className}`}>
-      <figcaption className="mb-3 text-[14px] font-semibold leading-5 text-ink">{title}</figcaption>
+      <figcaption className="mb-3 text-sm font-semibold leading-5 text-ink">{title}</figcaption>
       {children}
-      {source && <p className="mt-3 max-w-3xl text-[12.5px] leading-[18px] text-graphite">{source}</p>}
+      {source && <p className="mt-3 max-w-3xl text-xs leading-[18px] text-graphite">{source}</p>}
     </figure>
   );
 }
@@ -57,16 +57,16 @@ export function CheckScale({ checks, locale, max = 100 }: { checks: Check[]; loc
   const at = (v: number) => onScale(v, 0, max);
   return (
     <div>
-      <p className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-graphite">
+      <p className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-graphite">
         <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-2.5 w-2.5 border-2 border-ink bg-paper" />{pt ? 'previsto' : 'forecast'}</span>
         <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-2.5 w-2.5 bg-ink" />{pt ? 'real' : 'actual'}</span>
       </p>
       <dl className="border-t border-ink">
         {checks.map((c, i) => (
           <div key={i} className="grid gap-x-8 gap-y-1 border-b border-rule py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-            <dt className="text-[15px] leading-[22px] text-ink">
+            <dt className="text-base leading-[22px] text-ink">
               <span className="font-semibold">{c.label}</span>
-              {c.note && <span className="mt-0.5 block text-[13px] leading-[19px] text-graphite">{c.note}</span>}
+              {c.note && <span className="mt-0.5 block text-sm leading-[19px] text-graphite">{c.note}</span>}
             </dt>
             <dd className="min-w-0">
               <span className="relative block h-7" aria-hidden="true">
@@ -75,7 +75,7 @@ export function CheckScale({ checks, locale, max = 100 }: { checks: Check[]; loc
                 <i className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 border-2 border-ink bg-paper" style={{ left: at(c.said) }} />
                 <i className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 bg-ink" style={{ left: at(c.happened) }} />
               </span>
-              <span className="flex flex-wrap gap-x-5 text-[14px] leading-5 text-ink tnum">
+              <span className="flex flex-wrap gap-x-5 text-sm leading-5 text-ink tnum">
                 <span>{pt ? 'previsto: ' : 'forecast: '}<b className="font-semibold">{c.saidText}</b></span>
                 <span>{pt ? 'real: ' : 'actual: '}<b className="font-semibold">{c.happenedText}</b></span>
               </span>
@@ -93,8 +93,8 @@ export function LeftOut({ items }: { items: Array<{ title: ReactNode; text: Reac
     <ul className="grid border-t border-rule sm:grid-cols-2 lg:border-t-0 sm:gap-x-10">
       {items.map((item, i) => (
         <li key={i} className="border-b border-rule py-3.5 lg:[&:nth-child(-n+2)]:pt-0">
-          <p className="text-[16px] font-semibold leading-6 text-ink">{item.title}</p>
-          <p className="mt-0.5 text-[14.5px] leading-[21px] text-graphite">{item.text}</p>
+          <p className="text-base font-semibold leading-6 text-ink">{item.title}</p>
+          <p className="mt-0.5 text-sm leading-[21px] text-graphite">{item.text}</p>
         </li>
       ))}
     </ul>
@@ -106,7 +106,7 @@ function DetailRow({ section, components, options, open, id }: { section: Method
     // group/disclosure: globals.css keeps its MDX <details> look off this one.
     <details open={open || undefined} className="group/disclosure border-b border-rule">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-3 hover:bg-field [&::-webkit-details-marker]:hidden">
-        <h3 id={id} className="text-[17px] leading-6 text-ink md:text-[18px]">{section.title}</h3>
+        <h3 id={id} className="text-lg leading-6 text-ink">{section.title}</h3>
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform duration-150 [details[open]>summary>&]:rotate-180 motion-reduce:transition-none" />
       </summary>
       <div className="article-body max-w-3xl pb-8 pt-2 [&>:first-child]:mt-0">
@@ -136,8 +136,8 @@ export function MethodDetails({ source, components, options, title, lede, openTi
   const { sections } = splitMethodSections(source, blocks);
   return (
     <section aria-labelledby="em-detalhe" className="border-t border-ink pb-14 pt-4">
-      <h2 id="em-detalhe" className="text-[25px] leading-[30px] text-ink md:text-[27px] md:leading-8">{title}</h2>
-      {lede && <p className="mt-2 max-w-2xl text-[16px] leading-[25px] text-ink">{lede}</p>}
+      <h2 id="em-detalhe" className="section-head text-xl text-ink">{title}</h2>
+      {lede && <p className="mt-2 max-w-2xl text-base leading-[25px] text-ink">{lede}</p>}
       <div className="mt-5 border-t border-rule">
         {sections.map(section => (
           <DetailRow key={section.title} id={headingSlug(section.title)} section={section} components={components} options={options} open={openTitles.includes(section.title)} />

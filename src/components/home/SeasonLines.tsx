@@ -37,7 +37,7 @@ export function SeasonLines({ lines, matchdays, label, locale, printed }: { line
 
   return (
     <div className="mt-3 flex flex-col">
-      <div role="img" aria-label={label} className="relative grow pb-6 pt-2.5 text-[13px] leading-none text-graphite" style={{ paddingRight: right }}>
+      <div role="img" aria-label={label} className="relative grow pb-6 pt-2.5 text-sm leading-none text-graphite" style={{ paddingRight: right }}>
         <div className="relative ml-10 h-full" style={{ minHeight: PLOT }}>
           {[0, 0.5, 1].map(v => (
             <div key={v} className={`absolute inset-x-0 border-t ${v === 0 ? 'border-ink' : 'border-grid'}`} style={{ top: `${y(v)}%` }}>
@@ -51,13 +51,13 @@ export function SeasonLines({ lines, matchdays, label, locale, printed }: { line
             {order.map(({ line, i }) => (
               <g key={i} fill="none" stroke={line.colour} strokeLinejoin="round">
                 <path d={line.series.map((p, j) => `${j ? 'L' : 'M'}${x(matchdays[j]).toFixed(2)} ${y(p).toFixed(2)}`).join('')} strokeWidth={line.quiet ? 1.5 : 2.75} opacity={line.quiet ? 0.45 : 1} vectorEffect="non-scaling-stroke" />
-                {/* A dot that stays round however the plot is stretched: a line of no length with round ends. */}
-                <path d={`M100 ${y(line.series.at(-1) ?? 0).toFixed(2)}h0.001`} strokeWidth={line.quiet ? 5 : 8} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                {/* A square that stays square however the plot is stretched: a line of no length with square ends. */}
+                <path d={`M100 ${y(line.series.at(-1) ?? 0).toFixed(2)}h0.001`} strokeWidth={line.quiet ? 5 : 7} strokeLinecap="square" vectorEffect="non-scaling-stroke" />
               </g>
             ))}
           </svg>
           {lines.map((line, i) => (
-            <span key={line.name} className={`absolute left-full ml-[9px] -translate-y-1/2 whitespace-nowrap text-[14.5px] text-ink ${line.quiet ? '' : 'font-bold'}`} style={{ top: `${labels[i].toFixed(2)}%` }}>{text(line)}</span>
+            <span key={line.name} className={`absolute left-full ml-[9px] -translate-y-1/2 whitespace-nowrap text-sm text-ink ${line.quiet ? '' : 'font-bold'}`} style={{ top: `${labels[i].toFixed(2)}%` }}>{text(line)}</span>
           ))}
         </div>
       </div>

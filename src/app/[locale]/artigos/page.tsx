@@ -5,7 +5,6 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { Subscribe } from "@/components/Subscribe";
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
-import { Rss } from 'lucide-react';
 import type { Metadata } from 'next';
 import {
   getArticlesByKind,
@@ -64,7 +63,7 @@ export default async function ArticlesPage({
     return (
       <section className="mb-14 last:mb-0">
         <div className="border-b border-ink pb-2 mb-1">
-          <h2 className="text-[19px] leading-6 text-ink">{heading}</h2>
+          <h2 className="text-lg leading-6 text-ink">{heading}</h2>
         </div>
         <ul>
           {items.map(article => <ArticleRow key={article.slug} article={article} locale={locale} />)}
@@ -88,9 +87,8 @@ export default async function ArticlesPage({
         meta={articles.length > 0 ? (
           <a
             href={`/${locale}/feed.xml`}
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-graphite hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-graphite hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <Rss aria-hidden="true" className="w-3.5 h-3.5" />
             {t('articles.feedLink')}
           </a>
         ) : undefined}
@@ -125,7 +123,7 @@ export default async function ArticlesPage({
             {topics.length > 0 && (
               <section className="mt-14">
                 <div className="border-b border-ink pb-2 mb-1">
-                  <h2 className="text-[19px] leading-6 text-ink">
+                  <h2 className="text-lg leading-6 text-ink">
                     {t('articles.topicsHeading')}
                   </h2>
                 </div>
@@ -136,10 +134,10 @@ export default async function ArticlesPage({
                       <Link
                         href={`/artigos/tema/${topic.slug}`}
                         locale={locale}
-                        className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="group inline-flex min-h-11 items-center gap-1.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                       >
                         <span className="underline decoration-ink/40 underline-offset-4 group-hover:decoration-ink">{topic.label}</span>
-                        <span className="tabular-nums text-[13px] text-graphite">{topic.articles.length}</span>
+                        <span className="tabular-nums text-sm text-graphite">{topic.articles.length}</span>
                       </Link>
                     </li>
                   ))}

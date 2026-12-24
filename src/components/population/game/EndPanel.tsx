@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, RotateCcw, Share2 } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Action } from '@/components/brand/Action';
 import { Disclosure } from '@/components/viz/Disclosure';
 import { BRAND } from '@/lib/brand';
@@ -16,7 +16,7 @@ import { ofMunicipality } from '../parish/place-words';
 import { GAME_COPY } from './copy';
 import { Locator } from './Locator';
 
-const SECONDARY = 'inline-flex min-h-12 items-center justify-center gap-2 border border-rule bg-paper px-5 text-[15px] font-semibold leading-none text-ink transition-colors duration-150 hover:bg-field';
+const SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-2 border border-ink bg-paper px-4 text-sm font-semibold leading-none text-ink transition-colors duration-150 hover:bg-field';
 
 /**
  * The end of a game: the parish named, then straight away the share button and
@@ -76,17 +76,17 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
     <section aria-labelledby="misteriosa-end" className="border-t border-ink pt-4">
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-8">
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-ink">{t.wonKicker(record.cluesOpened, errors)}</p>
+          <p className="text-sm font-semibold text-ink">{t.wonKicker(record.cluesOpened, errors)}</p>
           {/* Focus lands here when a pick ends the game (MysteryGame), so the result is the next thing read. */}
-          <h2 id="misteriosa-end" tabIndex={-1} className="mt-2 text-[15px] font-semibold text-graphite outline-none">{t.revealHeading}</h2>
-          <p className="disp mt-1 text-[28px] leading-tight text-ink sm:text-[34px] md:text-[40px]">{answer.name}</p>
-          <p className="mt-1 text-[15px] text-graphite">
+          <h2 id="misteriosa-end" tabIndex={-1} className="mt-2 text-base font-semibold text-graphite outline-none">{t.revealHeading}</h2>
+          <p className="disp mt-1 text-2xl text-ink">{answer.name}</p>
+          <p className="mt-1 text-base text-graphite">
             {locale === 'pt' ? `Concelho ${ofMunicipality(answer.municipalityName)}` : `${answer.municipalityName} municipality`}, {regionTitle(answer.region, answer.regionName, locale)}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Action onClick={onShare}>
-              {shareState === 'copied' ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />}
+              {shareState === 'copied' && <Check aria-hidden="true" className="h-4 w-4" />}
               {shareState === 'copied' ? t.copied : t.share}
             </Action>
             <ParishLink code={answer.code} locale={locale} className={SECONDARY}>
@@ -95,7 +95,6 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
             </ParishLink>
             {onReplay && (
               <Action variant="text" onClick={onReplay}>
-                <RotateCcw aria-hidden="true" className="h-4 w-4" />
                 {t.replay}
               </Action>
             )}
@@ -105,7 +104,7 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
             {shareState === 'copied' ? t.copied : shareState === 'failed' ? t.shareFailed : ''}
           </p>
           {shareState === 'failed' && (
-            <pre className="mt-2 whitespace-pre-wrap border-l-2 border-rule pl-3 font-sans text-sm text-ink">{shareBlock}</pre>
+            <pre className="mt-2 whitespace-pre-wrap border-l border-ink pl-3 font-sans text-sm text-ink">{shareBlock}</pre>
           )}
 
           {/* The size band, stated once, in one plain line; the release's note, one tap away. */}
@@ -128,7 +127,7 @@ export function EndPanel({ record, answer, choices, ruledOut, sizeBand, bandNote
       <Stats stats={stats} locale={locale} highlight={!practice ? record.cluesOpened : null} countdown={!practice} />
 
       <div className="mt-6 border-t border-rule pt-4 text-sm text-graphite">
-        <p className="text-[12px] text-graphite">
+        <p className="text-xs text-graphite">
           {t.attribution}{' '}
           <a href={geography.source_license_url ?? 'https://creativecommons.org/licenses/by/4.0/'} className="font-semibold text-ink underline underline-offset-2">CC BY 4.0</a>
           {geography.source_url && <>, <a href={geography.source_url} className="font-semibold text-ink underline underline-offset-2">CAOP</a></>}
@@ -165,18 +164,18 @@ function Stats({ stats, locale, highlight, countdown }: { stats: GameStats; loca
   return (
     <div className="mt-6 border-t border-rule pt-5">
       <h3 className="text-base font-semibold text-ink">{t.statsTitle}</h3>
-      <p className="text-[12px] text-graphite">{t.statsNote}</p>
+      <p className="text-xs text-graphite">{t.statsNote}</p>
       <div className="mt-3 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,18rem)]">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:w-56">
           {tiles.map(([label, value]) => (
             <div key={label} className="flex min-w-0 flex-col-reverse border-t border-rule pt-1.5">
-              <dt className="mt-0.5 text-[12px] leading-tight text-graphite">{label}</dt>
-              <dd className="fig text-2xl text-ink">{value}</dd>
+              <dt className="mt-0.5 text-xs leading-tight text-graphite">{label}</dt>
+              <dd className="fig text-xl text-ink">{value}</dd>
             </div>
           ))}
         </dl>
         <table className="w-full border-collapse text-sm">
-          <caption className="mb-1 text-left text-[12px] font-semibold text-graphite">{t.distributionTitle}</caption>
+          <caption className="mb-1 text-left text-xs font-semibold text-graphite">{t.distributionTitle}</caption>
           <tbody>
             {stats.distribution.slice(0, CLUE_COUNT).map((value, i) => (
               <tr key={i}>

@@ -1,6 +1,7 @@
 "use client";
 
-import { teamLogoSrc, teamDisplayName } from "@/lib/config/football";
+import { ClubSquare } from '@/components/football/ClubSquare';
+import { teamDisplayName } from "@/lib/config/football";
 import type { TeamStrength } from "@/types/football";
 import { useLocale } from "next-intl";
 import { ChartTable } from "@/components/viz/ChartTable";
@@ -20,8 +21,8 @@ interface TeamStrengthRatingsProps {
 // One pair for every club (no team colours, which would make a white or red
 // kit read as a verdict): green above the league average, red below, both
 // at least 5:1 on paper.
-const GOOD_COLOR = BRAND.tree;
-const WEAK_COLOR = BRAND.terracotta;
+const GOOD_COLOR = BRAND.ink;
+const WEAK_COLOR = BRAND.ink;
 
 function Bar({ value, maxVal }: { value: number; maxVal: number }) {
   // value: positive = better. Bars grow from the ink zero line (league
@@ -76,8 +77,8 @@ export function TeamStrengthRatings({ strengths, labels }: TeamStrengthRatingsPr
 
   const trackHead = (label: string) => (
     <div className="flex-1">
-      <div className="text-center text-[12px] font-semibold text-graphite">{label}</div>
-      <div className="flex justify-between text-[11px] text-graphite">
+      <div className="text-center text-xs font-semibold text-graphite">{label}</div>
+      <div className="flex justify-between text-xs text-graphite">
         <span><span aria-hidden="true">← </span>{worse}</span>
         <span>{pt ? "média" : "average"}</span>
         <span>{better}<span aria-hidden="true"> →</span></span>
@@ -104,11 +105,7 @@ export function TeamStrengthRatings({ strengths, labels }: TeamStrengthRatingsPr
               title={`${teamDisplayName(entry.team)}: ${attackLabel.toLowerCase()} ${formatSigned(entry.attack, locale, 2)}, ${defenseLabel.toLowerCase()} ${formatSigned(-entry.defense, locale, 2)}`}
             >
               <div className="mb-0.5 flex items-center gap-1.5 sm:mb-0 sm:w-32 sm:flex-shrink-0">
-                {teamLogoSrc(entry.team) ? (
-                  <img src={teamLogoSrc(entry.team)} alt="" width={16} height={16} loading="lazy" decoding="async" className="w-4 h-4 object-contain flex-shrink-0" />
-                ) : (
-                  <div className="w-1 h-4 flex-shrink-0 bg-stone-400" />
-                )}
+                <ClubSquare team={entry.team} />
                 <span className="name-cut text-xs text-ink sm:truncate">{teamDisplayName(entry.team)}</span>
               </div>
               <div className="flex flex-1 items-center gap-2">

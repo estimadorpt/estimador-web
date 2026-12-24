@@ -52,7 +52,7 @@ export async function SavingsGapStory({
     >
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 tabular-nums">
         <span>
-          <span className="text-3xl font-display font-extrabold text-ink">
+          <span className="text-xl font-display font-bold text-ink">
             {fmtPctLoc(data?.deposit_rate_new_time?.value_pct, locale, 2)}
           </span>
           <span className="text-xs text-graphite">
@@ -61,7 +61,7 @@ export async function SavingsGapStory({
           </span>
         </span>
         <span>
-          <span className="text-3xl font-display font-extrabold text-ink">
+          <span className="text-xl font-display font-bold text-ink">
             {fmtPctLoc(data?.hicp_yoy?.value_pct, locale, 1)}
           </span>
           <span className="text-xs text-graphite">
@@ -71,7 +71,7 @@ export async function SavingsGapStory({
         </span>
         <span>
           <span
-            className="text-3xl font-display font-extrabold"
+            className="text-xl font-display font-bold"
             style={{
               color: isNum(real) ? (real >= 0 ? COLORS.teal : COLORS.red) : COLORS.stoneDark,
             }}
@@ -84,7 +84,7 @@ export async function SavingsGapStory({
 
       {chart.length >= 2 && (
         <div className="mt-4">
-          <h4 className="text-[12px] font-semibold text-graphite mb-1">
+          <h4 className="text-xs font-semibold text-graphite mb-1">
             {t('savingsChartTitle')}
           </h4>
           <StoryLineChart

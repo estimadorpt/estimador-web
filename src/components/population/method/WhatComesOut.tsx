@@ -44,12 +44,12 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
             <dl className="border-t border-ink">
               {groups.map(g => (
                 <div key={g.key} className="grid gap-x-8 gap-y-2 border-b border-rule py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-                  <dt className="text-[15px] leading-[22px] text-ink">
+                  <dt className="text-base leading-[22px] text-ink">
                     <span className="font-semibold"><span className="tnum">{g.recipes.length}</span> {g.title.charAt(0).toLowerCase() + g.title.slice(1)}</span>
-                    <span className="mt-1 block text-[13px] leading-[19px] text-graphite">{g.text}</span>
+                    <span className="mt-1 block text-sm leading-[19px] text-graphite">{g.text}</span>
                   </dt>
                   <dd>
-                    <ul className="gap-x-8 text-[14px] leading-[21px] text-ink sm:columns-2">
+                    <ul className="gap-x-8 text-sm leading-[21px] text-ink sm:columns-2">
                       {g.recipes.map(r => <li key={r} className="mb-1 break-inside-avoid">{RECIPE_COPY[r].short[locale]}</li>)}
                     </ul>
                   </dd>
@@ -76,9 +76,9 @@ export function WhatComesOut({ locale, meta }: { locale: Locale; meta: Populatio
               ? `População sintética, versão ${POPULATION_RELEASE}. Mediana por escalão nas 12 tabelas de pessoas usadas no ajuste.`
               : `Synthetic population, release ${POPULATION_RELEASE}. Median per size bracket across the 12 fitted person tables.`}
           >
-            <table className="w-full border-t border-ink text-[14px] leading-5 text-ink">
+            <table className="w-full border-t border-ink text-sm leading-5 text-ink">
               <thead>
-                <tr className="border-b border-ink text-left text-[12px] text-graphite">
+                <tr className="border-b border-ink text-left text-xs text-graphite">
                   <th scope="col" className="py-2 pr-3 font-normal">{pt ? 'Dimensão' : 'Size'}</th>
                   <th scope="col" className="py-2 pr-3 text-right font-normal">{pt ? 'Freguesias' : 'Parishes'}</th>
                   <th scope="col" className="w-[38%] py-2 font-normal sm:w-1/2">{pt ? 'Erro típico' : 'Typical error'}</th>

@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
  * overrides its height.
  */
 const source = readFileSync(path.join(import.meta.dirname, 'GuessFirst.tsx'), 'utf8');
+const css = readFileSync(path.join(import.meta.dirname, '../../../app/globals.css'), 'utf8');
 
 describe('the parish guess slider', () => {
   const range = /type="range"[\s\S]*?className="([^"]+)"/.exec(source);
@@ -17,7 +18,9 @@ describe('the parish guess slider', () => {
   it('keeps its 44px height in the phone column (no bare flex-1)', () => {
     expect(range, 'the range input').not.toBeNull();
     const classes = range![1].split(/\s+/);
-    expect(classes).toContain('h-11');
+    // The site's one slider: 44px tall by its own class (globals.css).
+    expect(classes).toContain('square-range');
+    expect(css).toMatch(/\.square-range \{[^}]*height: 44px/);
     expect(classes).not.toContain('flex-1');
     expect(classes.some(name => name === 'flex-none' || name === 'shrink-0' || name === 'basis-auto')).toBe(true);
     // Side by side from sm, where the row's width is what flex-1 shares.

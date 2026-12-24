@@ -1,4 +1,5 @@
 import { ACCENT, DEEMPHASIS } from './theme';
+import { Square } from './Square';
 
 /** Twelve-ish points in the de-emphasis hue, the current period marked in the accent. 2px line, 8px end dot. */
 export function Sparkline({ points, width = 96, height = 28, color = DEEMPHASIS, endColor = ACCENT, className = '' }: { points: number[]; width?: number; height?: number; color?: string; endColor?: string; className?: string }) {
@@ -11,7 +12,7 @@ export function Sparkline({ points, width = 96, height = 28, color = DEEMPHASIS,
   return (
     <svg className={className} width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
       <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={lx} cy={ly} r="4" fill={endColor} stroke="#ffffff" strokeWidth="2" />
+      <Square cx={lx} cy={ly} side={7} fill={endColor} />
     </svg>
   );
 }

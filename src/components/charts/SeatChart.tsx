@@ -73,7 +73,7 @@ export function SeatChart({ data, stats: provided, seatsLabel, tableCaption }: S
         marks: [
           Plot.barX(stats, { x1: "p10", x2: "p90", y: "party", fill: "party", fillOpacity: 0.2, insetTop: 3, insetBottom: 3 }),
           Plot.barX(stats, { x1: "p25", x2: "p75", y: "party", fill: "party", fillOpacity: 0.4, insetTop: 3, insetBottom: 3 }),
-          Plot.dot(stats, { x: "mean", y: "party", fill: "party", r: 4, stroke: FURNITURE.surface, strokeWidth: 2 }),
+          Plot.dot(stats, { x: "mean", y: "party", fill: "party", r: 4, symbol: "square" }),
           Plot.tip(stats, Plot.pointerY({
             x: "mean",
             y: "party",
@@ -81,7 +81,7 @@ export function SeatChart({ data, stats: provided, seatsLabel, tableCaption }: S
               ? `${name(d.party)}, média de ${d.mean} (${d.p25}–${d.p75} em 50%, ${d.p10}–${d.p90} em 80%)`
               : `${name(d.party)}, mean ${d.mean} (${d.p25}–${d.p75} in 50%, ${d.p10}–${d.p90} in 80%)`,
           })),
-          Plot.text(stats, { x: "mean", y: "party", text: "mean", dx: 15, fontSize: 11, fontWeight: 600, fill: FURNITURE.text }),
+          Plot.text(stats, { x: "mean", y: "party", text: "mean", dx: 15, fontSize: 12, fontWeight: 600, fill: FURNITURE.text }),
         ],
       });
       // The table twin below is the accessible version; Plot labels role-less <g>s (A11Y-12).

@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowUp } from 'lucide-react';
 import { parishHref } from '@/components/population/ParishLink';
 import { Link } from '@/i18n/routing';
 import { POPULATION_ROUTES } from '@/lib/config/population';
@@ -30,11 +29,11 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
   return (
     <div>
       <nav id="concelhos" aria-label={pt ? 'Concelhos' : 'Municipalities'} className="mb-6">
-        <h2 className="mb-1 text-[12px] font-normal text-graphite">{pt ? 'Concelhos' : 'Municipalities'}</h2>
+        <h2 className="mb-1 text-xs font-normal text-graphite">{pt ? 'Concelhos' : 'Municipalities'}</h2>
         <ul className="flex flex-wrap gap-x-5 border-t border-rule">
           {municipalities.map(m => (
             <li key={m.code}>
-              <a href={`#concelho-${m.code}`} className="inline-flex min-h-11 items-center text-[15px] text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
+              <a href={`#concelho-${m.code}`} className="inline-flex min-h-11 items-center text-base text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
                 {m.name}
               </a>
             </li>
@@ -67,8 +66,8 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
         {municipalities.map(m => (
           <section key={m.code} id={`concelho-${m.code}`} aria-labelledby={`concelho-${m.code}-title`} className="mb-8 border-t border-ink pt-2">
             <header className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2 id={`concelho-${m.code}-title`} className="text-[19px] leading-6 text-ink">{m.name}</h2>
-              <p className="text-[13px] text-graphite">
+              <h2 id={`concelho-${m.code}-title`} className="text-lg leading-6 text-ink">{m.name}</h2>
+              <p className="text-sm text-graphite">
                 {m.rows.length === 1
                   ? (pt ? '1 freguesia' : '1 parish')
                   : (pt ? `${formatCount(m.rows.length, locale)} freguesias` : `${formatCount(m.rows.length, locale)} parishes`)}
@@ -102,7 +101,6 @@ export function RegionParishes({ municipalities, locale }: { municipalities: Reg
             </div>
             {m.rows.length > 8 && (
               <a href="#concelhos" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-4">
-                <ArrowUp aria-hidden="true" className="h-4 w-4" />
                 {pt ? 'Concelhos' : 'Municipalities'}
               </a>
             )}

@@ -71,10 +71,10 @@ export default async function PopulationHub({ params }: { params: Promise<{ loca
             {pt
               ? 'Um modelo gerou pessoas e agregados para cada freguesia a partir dos Censos 2021. Escolhe a tua para ver as idades, o trabalho, a escolaridade e as famílias.'
               : 'A model generated people and households for each parish from the 2021 Census. Pick yours to see its ages, work, education and households.'}
-            <span className="mt-2 block text-[15px] text-graphite">{HONESTY.positioning[locale]}</span>
+            <span className="mt-2 block text-base text-graphite">{HONESTY.positioning[locale]}</span>
             {/* The explainer, up here beside the release's own words rather than at the
                 foot of the page: it is how a first-time reader learns to read the rest. */}
-            <span className="mt-2 block text-[15px] text-graphite">
+            <span className="mt-2 block text-base text-graphite">
               <TextLink href={POPULATION_ROUTES.explainer} locale={locale}>
                 {pt ? 'Ver um exemplo com 100 pessoas inventadas' : 'See an example with 100 invented people'}
                 <ArrowRight aria-hidden="true" className="ml-1 h-4 w-4" />
@@ -113,8 +113,8 @@ export default async function PopulationHub({ params }: { params: Promise<{ loca
         )}
 
         <section aria-labelledby="mapa" className="mt-12">
-          <h2 id="mapa" className="border-b border-ink pb-2 text-[26px] leading-7 md:text-[28px] md:leading-8">{pt ? 'Mapa das freguesias' : 'Parish map'}</h2>
-          <p className="mb-4 mt-3 max-w-3xl text-[15px] leading-relaxed text-graphite">
+          <h2 id="mapa" className="section-head text-xl">{pt ? 'Mapa das freguesias' : 'Parish map'}</h2>
+          <p className="mb-4 mt-3 max-w-3xl text-base leading-relaxed text-graphite">
             {pt
               ? 'O tracejado mostra a dimensão de cada freguesia segundo o INE.'
               : 'The hatching shows each parish’s size in the 2021 Census.'}
@@ -129,14 +129,14 @@ export default async function PopulationHub({ params }: { params: Promise<{ loca
         )}
 
         <section aria-labelledby="mais" className="mt-12">
-          <h2 id="mais" className="mb-4 text-[26px] leading-7 md:text-[28px] md:leading-8">{pt ? 'Mais nesta secção' : 'More in this section'}</h2>
+          <h2 id="mais" className="section-head mb-4 text-xl">{pt ? 'Mais nesta secção' : 'More in this section'}</h2>
           <EntryCards locale={locale} />
         </section>
 
         {regions.length > 0 && (
           <section aria-labelledby="regioes" className="mt-12">
-            <h2 id="regioes" className="text-[26px] leading-7 md:text-[28px] md:leading-8">{pt ? 'Freguesias por distrito e região autónoma' : 'Parishes by district and autonomous region'}</h2>
-            <p className="mb-4 mt-2 max-w-3xl text-[15px] leading-relaxed text-graphite">
+            <h2 id="regioes" className="section-head text-xl">{pt ? 'Freguesias por distrito e região autónoma' : 'Parishes by district and autonomous region'}</h2>
+            <p className="mb-4 mt-2 max-w-3xl text-base leading-relaxed text-graphite">
               {pt
                 ? 'Cada página lista os concelhos e as freguesias por ordem alfabética.'
                 : 'Each page lists the municipalities and parishes in alphabetical order.'}

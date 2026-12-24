@@ -24,10 +24,10 @@ export async function UnavailableTile({
     >
       <div className="min-w-0 flex-1">
         <div className="mb-2 flex items-start justify-between gap-3">
-          <h2 className="text-base text-graphite md:text-lg">
+          <h2 className="text-base text-graphite">
             {title}
           </h2>
-          <span className="text-[12px] font-semibold text-graphite">
+          <span className="text-xs font-semibold text-graphite">
             {t('unavailableBadge')}
           </span>
         </div>

@@ -1,4 +1,5 @@
-import { teamDisplayName, teamLogoSrc } from "@/lib/config/football";
+import { ClubSquare } from '@/components/football/ClubSquare';
+import { teamDisplayName } from "@/lib/config/football";
 import { formatDecimal, formatOrdinal, formatSigned } from "@/lib/football-format";
 import type { ActualStanding, TeamStrength, XptsEntry } from "@/types/football";
 
@@ -13,7 +14,6 @@ export interface FormEntry {
 
 export interface MatchTeamPanel {
   team: string;
-  color: string;
   venue: "H" | "A";
   standing?: ActualStanding;
   strength?: TeamStrength;
@@ -31,13 +31,6 @@ interface MatchTeamCompareProps {
 }
 
 const ordinal = formatOrdinal;
-
-/** A small square beside each result letter; the letter carries the meaning. */
-const RESULT_SQUARE: Record<FormEntry["result"], string> = {
-  W: "bg-emerald-700",
-  D: "bg-stone-300",
-  L: "bg-red-700",
-};
 
 function num(v: number, pt: boolean, digits = 1): string {
   return formatDecimal(v, pt ? "pt" : "en", digits);
@@ -84,17 +77,14 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
 
   return (
     <div className="min-w-0 border-t border-ink">
-      {/* The club colour is the identity rule beside the name; the bars
-          below are ink, so a red kit never reads as a "bad" bar (UXD3-07). */}
+      {/* The club's square is beside its name; the bars below are ink, so a
+          red kit never reads as a "bad" bar (UXD3-07). */}
       <div className="flex items-center gap-2 py-2.5 border-b border-rule">
-        <i aria-hidden="true" className="h-5 w-1 shrink-0" style={{ backgroundColor: panel.color }} />
-        {teamLogoSrc(panel.team) && (
-          <img src={teamLogoSrc(panel.team)} alt="" width={28} height={28} loading="lazy" decoding="async" className="w-7 h-7 object-contain" />
-        )}
+        <ClubSquare team={panel.team} />
         <span className="name-cut text-sm text-ink">
           {teamDisplayName(panel.team)}
         </span>
-        <span className="ml-auto text-[12px] font-semibold text-graphite">
+        <span className="ml-auto text-xs font-semibold text-graphite">
           {panel.venue === "H" ? L.home : L.away}
         </span>
       </div>
@@ -121,7 +111,7 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
 
         {/* Form */}
         <div>
-          <div className="text-[12px] font-semibold text-graphite mb-1.5">
+          <div className="text-xs font-semibold text-graphite mb-1.5">
             {L.form}
           </div>
           {panel.form.length === 0 ? (
@@ -133,14 +123,13 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
                   key={`${f.matchday}-${f.opponent}`}
                   className="flex items-center gap-1.5"
                 >
-                  <i aria-hidden="true" className={`h-2 w-2 shrink-0 ${RESULT_SQUARE[f.result]}`} />
-                  <span className="text-[13px] font-semibold text-ink">
+                  <span className="text-sm font-semibold text-ink">
                     {L.resultLetters[f.result]}
                   </span>
-                  <span className="text-[11px] tabular-nums text-stone-700 font-medium">
+                  <span className="text-xs tabular-nums text-stone-700 font-semibold">
                     {f.gf}–{f.ga}
                   </span>
-                  <span className="text-[11px] text-stone-500">
+                  <span className="text-xs text-stone-500">
                     {teamDisplayName(f.opponent)} ({f.venue === "H" ? (pt ? "C" : "H") : (pt ? "F" : "A")}
                     <span className="sr-only">{f.venue === "H" ? (pt ? ", em casa" : ", at home") : (pt ? ", fora" : ", away")}</span>)
                   </span>
@@ -153,46 +142,46 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
         {/* Model strength */}
         {(attackPct !== null || defensePct !== null) && (
           <div>
-            <div className="text-[12px] font-semibold text-graphite mb-1.5">
+            <div className="text-xs font-semibold text-graphite mb-1.5">
               {pt ? "Força" : "Strength"}
             </div>
             <div className="space-y-1.5">
               {attackPct !== null && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-stone-500 w-14">{L.attack}</span>
+                  <span className="text-xs text-stone-500 w-14">{L.attack}</span>
                   <span className="flex-1 border-b border-scale pb-px">
                     <span
                       className="block h-1.5"
                       style={{ width: `${attackPct}%`, backgroundColor: "var(--color-ink)" }}
                     />
                   </span>
-                  <span className="text-[11px] font-bold text-stone-700 tabular-nums w-8 text-right">
+                  <span className="text-xs font-bold text-stone-700 tabular-nums w-8 text-right">
                     {ordinal(panel.attackRank!, locale)}
                   </span>
                 </div>
               )}
               {defensePct !== null && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-stone-500 w-14">{L.defense}</span>
+                  <span className="text-xs text-stone-500 w-14">{L.defense}</span>
                   <span className="flex-1 border-b border-scale pb-px">
                     <span
                       className="block h-1.5"
                       style={{ width: `${defensePct}%`, backgroundColor: "var(--color-ink)" }}
                     />
                   </span>
-                  <span className="text-[11px] font-bold text-stone-700 tabular-nums w-8 text-right">
+                  <span className="text-xs font-bold text-stone-700 tabular-nums w-8 text-right">
                     {ordinal(panel.defenseRank!, locale)}
                   </span>
                 </div>
               )}
             </div>
-            <div className="text-[11px] text-stone-500 mt-1">{L.strengthNote}</div>
+            <div className="text-xs text-stone-500 mt-1">{L.strengthNote}</div>
           </div>
         )}
 
         {/* xPts */}
         <div>
-          <div className="text-[12px] font-semibold text-graphite mb-1.5">
+          <div className="text-xs font-semibold text-graphite mb-1.5">
             {pt ? "xG e pontos esperados" : "xG and expected points"}
           </div>
           {!panel.xpts ? (
@@ -214,9 +203,9 @@ function TeamCard({ panel, locale }: { panel: MatchTeamPanel; locale: string }) 
                   <strong
                     className={
                       luck > 0.5
-                        ? "text-emerald-700"
+                        ? "text-ink"
                         : luck < -0.5
-                          ? "text-red-700"
+                          ? "text-ink"
                           : "text-stone-800"
                     }
                   >
@@ -237,7 +226,7 @@ export function MatchTeamCompare({ home, away, locale }: MatchTeamCompareProps) 
   const pt = locale !== "en";
   return (
     <div>
-      <h2 className="text-2xl md:text-[28px] mb-6">
+      <h2 className="section-head text-xl mb-6">
         {pt ? "Como chegam" : "How they arrive"}
       </h2>
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">

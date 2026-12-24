@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { lisbonDate } from '@/lib/population/game';
 import { siteTitle } from '@/lib/site-title';
-import { ChevronDown, MapPinned } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { PageHero } from '@/components/PageHero';
 import { Action } from '@/components/brand/Action';
@@ -199,7 +199,7 @@ export function ParishPage({ locale }: { locale: Locale }) {
             <EmptyStateMark />
             <div className="min-w-0 flex-1">
               <ParishSearch locale={locale} withLocation />
-              <p className="mt-6 text-[15px] text-graphite">
+              <p className="mt-6 text-base text-graphite">
                 {pt ? 'Ou procura no mapa.' : 'Or look on the map.'}
               </p>
               <Action href={POPULATION_ROUTES.hub} locale={locale} variant="text" arrow>
@@ -401,7 +401,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
             <a
               href={item.href}
               aria-current={here ? 'location' : undefined}
-              className={`flex min-h-11 items-center border-l-2 px-2 py-1.5 leading-snug lg:pointer-fine:min-h-9 transition-colors duration-150 hover:bg-field hover:text-ink ${here ? 'border-ink font-semibold text-ink' : 'border-transparent'} ${item.group ? 'mt-2 text-[12px] text-graphite' : 'text-ink'}`}
+              className={`flex min-h-11 items-center px-2 py-1.5 leading-snug lg:pointer-fine:min-h-9 transition-colors duration-150 hover:bg-field hover:text-ink ${here ? 'font-semibold text-ink underline decoration-2 underline-offset-4' : ''} ${item.group ? 'mt-2 text-xs text-graphite' : 'text-ink'}`}
             >
               {item.label}
             </a>
@@ -446,17 +446,17 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
   const facts = [
     {
       label: pt ? 'Habitantes' : 'Residents',
-      value: <><b className="fig text-[17px]">{formatCount(place.censusPopulation, locale)}</b> <span className="font-normal">{pt ? 'segundo o INE (Censos 2021)' : 'counted by INE (2021 Census)'}</span></>,
+      value: <><b className="fig text-base">{formatCount(place.censusPopulation, locale)}</b> <span className="font-normal">{pt ? 'segundo o INE (Censos 2021)' : 'counted by INE (2021 Census)'}</span></>,
     },
     {
       label: pt ? 'Agregados' : 'Households',
-      value: <><b className="fig text-[17px]">{formatCount(place.generatedHouseholds, locale)}</b> <span className="font-normal">{pt ? 'privados gerados' : 'generated private households'}{place.collectiveResidents > 0 ? (pt ? `, mais ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'pessoa' : 'pessoas'} em alojamentos coletivos` : `, plus ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'person' : 'people'} in collective quarters`) : ''}</span></>,
+      value: <><b className="fig text-base">{formatCount(place.generatedHouseholds, locale)}</b> <span className="font-normal">{pt ? 'privados gerados' : 'generated private households'}{place.collectiveResidents > 0 ? (pt ? `, mais ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'pessoa' : 'pessoas'} em alojamentos coletivos` : `, plus ${formatCount(place.collectiveResidents, locale)} ${place.collectiveResidents === 1 ? 'person' : 'people'} in collective quarters`) : ''}</span></>,
     },
     {
       label: pt ? 'Dimensão' : 'Size',
       value: (
         <>
-          <b className="text-[17px]">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}
+          <b className="text-base">{SIZE_BAND_COPY[place.sizeBand].label[locale]}.</b>{' '}
           {subsetNote && <span className="font-normal">{subsetNote}{' '}</span>}
           <Link href={`${POPULATION_ROUTES.quality}#dimensao`} locale={locale} className="font-normal text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">
             {pt ? 'Ver as quatro dimensões' : 'All four sizes'}
@@ -469,7 +469,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       value: error ? (
         <>
           {/* A share of an average cell, as the release's notes write it (DECISIONS §28). */}
-          <b className="fig text-[17px]">{error.value}</b>{' '}
+          <b className="fig text-base">{error.value}</b>{' '}
           <span className="font-normal">
             {pt
               ? 'nas 12 tabelas de pessoas do INE.'
@@ -496,7 +496,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
       label: pt ? 'Respostas' : 'Answers',
       value: (
         <>
-          <b className="fig text-[17px]">{answered === asked ? asked : `${answered}/${asked}`}</b>{municipalityFigures ? ' ' : ', '}
+          <b className="fig text-base">{answered === asked ? asked : `${answered}/${asked}`}</b>{municipalityFigures ? ' ' : ', '}
           {municipalityFigures && (
             <><QualityBadge kind="municipality" locale={locale} label={pt ? `Números do ${municipalityPhrase(fallbackName ?? place.municipalityName, locale)}` : `${fallbackName ?? place.municipalityName} municipality figures`} />{' '}</>
           )}
@@ -523,7 +523,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
         meta={
           <div className="grid w-full gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
             {/* One model run, so no margin: the sign and the caveat come before the first figure. */}
-            <p className="flex max-w-xl flex-col gap-1 border-t border-rule pt-3 text-[15px] leading-[22px] text-ink lg:self-start">
+            <p className="flex max-w-xl flex-col gap-1 border-t border-rule pt-3 text-base leading-[22px] text-ink lg:self-start">
               <NoMargin locale={locale} />
               <span>{HONESTY.synthetic[locale]}</span>
               {nearby && (
@@ -542,7 +542,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
           <nav aria-label={pt ? 'Nesta página' : 'On this page'} className="hidden lg:block">
             {/* Pulled left by the links' rule and padding, so the rail's text lines up with the hero's (UXD2-14). */}
             <div className="sticky top-24 -ml-2.5">
-              <p className="mb-1 px-2.5 text-[12px] font-semibold text-graphite">{pt ? 'Nesta página' : 'On this page'}</p>
+              <p className="mb-1 px-2.5 text-xs font-semibold text-graphite">{pt ? 'Nesta página' : 'On this page'}</p>
               {renderToc('', true)}
             </div>
           </nav>
@@ -568,7 +568,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
 
             {groups.map(group => (
               <section key={group.id} aria-labelledby={group.id} className="flex flex-col gap-5">
-                <h2 id={group.id} data-rail className="text-[26px] leading-7 text-ink md:text-[28px] md:leading-8">
+                <h2 id={group.id} data-rail className="section-head text-xl text-ink">
                   {group.title[locale]}
                 </h2>
                 {group.lede && <p className="-mt-2 max-w-3xl leading-relaxed text-graphite">{group.lede[locale]}</p>}
@@ -624,7 +624,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
             ))}
 
             <section id="partilhar" data-rail aria-labelledby="partilhar-title">
-              <h2 id="partilhar-title" className="border-b border-ink pb-2 text-[26px] leading-7 text-ink md:text-[28px] md:leading-8">
+              <h2 id="partilhar-title" className="section-head text-xl text-ink">
                 {pt ? 'Partilhar' : 'Share'}
               </h2>
               <div className="mt-4">
@@ -633,15 +633,15 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
             </section>
 
             <section id="citar" data-rail aria-labelledby="citar-title">
-              <h2 id="citar-title" className="text-[26px] leading-7 text-ink md:text-[28px] md:leading-8">
+              <h2 id="citar-title" className="section-head text-xl text-ink">
                 {pt ? 'Citar' : 'Cite'}
               </h2>
               <div className="mt-3">
                 <Register
-                  className="text-[14px]"
+                  className="text-sm"
                   items={[
                     { label: pt ? 'Citar como' : 'Cite as', value: <span className="break-words font-normal">{citation}</span> },
-                    { label: pt ? 'Freguesia' : 'Parish', value: <span className="font-normal">{place.name} <span className="font-mono text-[13px]">({code})</span>, CAOP 2021</span> },
+                    { label: pt ? 'Freguesia' : 'Parish', value: <span className="font-normal">{place.name} <span className="font-mono text-sm">({code})</span>, CAOP 2021</span> },
                     {
                       label: pt ? 'Versão' : 'Release',
                       // The release's own date; GitHub's upload day is on /dados (FR3-09).
@@ -667,7 +667,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                     {pt ? 'Atribuição completa e ficheiros' : 'Full attribution and files'}
                   </Link>
                 </div>
-                <p className="mt-3 text-[12.5px] text-graphite">
+                <p className="mt-3 text-xs text-graphite">
                   {pt
                     ? 'Cada cartão tem também um link permanente com a versão em «Copiar link».'
                     : 'Each card also has a versioned permanent link under “Copy link”.'}
@@ -676,7 +676,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
             </section>
 
             <section id="outras" data-rail aria-labelledby="outras-title">
-              <h2 id="outras-title" className="border-b border-ink pb-2 text-[26px] leading-7 text-ink md:text-[28px] md:leading-8">
+              <h2 id="outras-title" className="section-head text-xl text-ink">
                 {pt ? `Outras freguesias do ${municipalityPhrase(place.municipalityName, locale)}` : `Other parishes in ${place.municipalityName} municipality`}
               </h2>
               {neighbours === null ? (
@@ -685,14 +685,14 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                 <ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
                   {neighbours.map(other => (
                     <li key={other.code} className="border-b border-grid">
-                      <ParishLink code={other.code} locale={locale} className="flex min-h-11 items-center py-2 text-[15px] text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                      <ParishLink code={other.code} locale={locale} className="flex min-h-11 items-center py-2 text-base text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
                         {other.name}
                       </ParishLink>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-[15px] text-graphite">
+                <p className="mt-3 text-base text-graphite">
                   {pt ? `${Subject} é a única freguesia do concelho.` : `${Subject} is the only parish in the municipality.`}
                 </p>
               )}
@@ -701,8 +701,7 @@ function Ready({ code, place, record, meta, target, nearby, locale }: Extract<St
                   {/* "distrito de Braga" mid-sentence, but "Região Autónoma dos Açores" keeps its capitals (POP3-ACC-V01). */}
                   {pt ? `Ver ${place.region === 'azores' || place.region === 'madeira' ? 'a' : 'o'} ${regionInline}` : `Parishes in the ${regionHeading}`}
                 </Action>
-                <Link href={POPULATION_ROUTES.hub} locale={locale} className="inline-flex min-h-12 items-center gap-1.5 text-[15px] font-semibold text-ink underline-offset-4 hover:underline">
-                  <MapPinned aria-hidden="true" className="h-4 w-4" />
+                <Link href={POPULATION_ROUTES.hub} locale={locale} className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-ink underline-offset-4 hover:underline">
                   {pt ? 'Abrir o mapa' : 'Open the map'}
                 </Link>
               </div>
@@ -727,9 +726,9 @@ function HowToRead(props: HowToReadInput & { union: boolean }) {
   const items = howToReadItems(props);
   return (
     <details className="group border-y border-rule">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 py-2.5 [&::-webkit-details-marker]:hidden">
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
-        <h2 id="ler-title" className="text-[17px] font-semibold text-ink">{pt ? 'Como ler estes números' : 'How to read these figures'}</h2>
+        <h2 id="ler-title" className="text-base font-semibold text-ink">{pt ? 'Como ler estes números' : 'How to read these figures'}</h2>
       </summary>
       <div className="border-t border-grid pb-5 pt-4">
         <dl className="grid gap-x-8 gap-y-3 md:grid-cols-2">

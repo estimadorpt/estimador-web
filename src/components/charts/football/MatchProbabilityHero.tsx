@@ -1,5 +1,6 @@
+import { ClubSquare } from '@/components/football/ClubSquare';
 import { Check } from "lucide-react";
-import { OUTCOME_TONES, teamColorOnPaper, teamDisplayName, teamLogoSrc, teamWithArticle } from "@/lib/config/football";
+import { OUTCOME_TONES, teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import { formatKickoff, formatKickoffShort, formatLongDate, formatPercent } from "@/lib/football-format";
 import { kickoffSteps, matchPlayedLine, matchStartedLine } from "@/lib/football-status";
 import { ClockSwitch } from "@/components/football/ClockSwitch";
@@ -7,8 +8,6 @@ import { ClockSwitch } from "@/components/football/ClockSwitch";
 interface MatchProbabilityHeroProps {
   home: string;
   away: string;
-  homeColor: string;
-  awayColor: string;
   pHome: number | null;
   pDraw: number | null;
   pAway: number | null;
@@ -51,8 +50,6 @@ function kickoffLabel(iso: string | null, confirmed: boolean, locale: string): s
 export function MatchProbabilityHero({
   home,
   away,
-  homeColor,
-  awayColor,
   pHome,
   pDraw,
   pAway,
@@ -102,9 +99,9 @@ export function MatchProbabilityHero({
   // club colour is the rule above each club's number (audit UXD2-V06).
   const outcomes = hasProbs
     ? ([
-        { key: "H", p: pHome!, label: labels.homeWin, venue: labels.venueHome, team: home, rule: teamColorOnPaper(home) || homeColor, tone: OUTCOME_TONES.home },
-        { key: "D", p: pDraw!, label: labels.draw, venue: "", team: null, rule: OUTCOME_TONES.draw, tone: OUTCOME_TONES.draw },
-        { key: "A", p: pAway!, label: labels.awayWin, venue: labels.venueAway, team: away, rule: teamColorOnPaper(away) || awayColor, tone: OUTCOME_TONES.away },
+        { key: "H", p: pHome!, label: labels.homeWin, venue: labels.venueHome, team: home, tone: OUTCOME_TONES.home },
+        { key: "D", p: pDraw!, label: labels.draw, venue: "", team: null, tone: OUTCOME_TONES.draw },
+        { key: "A", p: pAway!, label: labels.awayWin, venue: labels.venueAway, team: away, tone: OUTCOME_TONES.away },
       ] as const)
     : [];
 
@@ -135,22 +132,14 @@ export function MatchProbabilityHero({
       {/* Fixture line with the crests. The page's h1 is in its PageHero. */}
       <div className="flex items-center justify-between gap-3 mb-5 text-base font-normal">
         <div className="flex items-center gap-3 min-w-0">
-          {teamLogoSrc(home) && (
-            <img
-              src={teamLogoSrc(home)}
-              alt=""
-              width={56}
-              height={56}
-              className="w-10 h-10 md:w-14 md:h-14 object-contain"
-            />
-          )}
-          <span className="text-xl md:text-3xl font-display font-extrabold text-ink truncate">
+          <ClubSquare team={home} />
+          <span className="text-xl font-display font-bold text-ink truncate">
             {teamDisplayName(home)}
           </span>
         </div>
         {" "}
         {played ? (
-          <span className="shrink-0 text-center text-2xl md:text-4xl font-display font-extrabold tabular-nums text-stone-900">
+          <span className="shrink-0 text-center text-2xl font-display font-bold tabular-nums text-stone-900">
             <span className="sr-only">{pt ? "Resultado final: " : "Final score: "}</span>
             {played.home_goals}
             <span aria-hidden="true" className="mx-1.5 text-stone-500">–</span>
@@ -159,24 +148,16 @@ export function MatchProbabilityHero({
           </span>
         ) : centre ? (
           // On a phone the names need the width; the kickoff is on the line below.
-          <span className="hidden shrink-0 text-center text-[12px] font-semibold text-graphite tabular-nums sm:inline md:text-xs">
+          <span className="hidden shrink-0 text-center text-xs font-semibold text-graphite tabular-nums sm:inline">
             {centre}
           </span>
         ) : null}
         {" "}
         <div className="flex items-center gap-3 min-w-0 justify-end">
-          <span className="text-xl md:text-3xl font-display font-extrabold text-ink truncate text-right">
+          <span className="text-xl font-display font-bold text-ink truncate text-right">
             {teamDisplayName(away)}
           </span>
-          {teamLogoSrc(away) && (
-            <img
-              src={teamLogoSrc(away)}
-              alt=""
-              width={56}
-              height={56}
-              className="w-10 h-10 md:w-14 md:h-14 object-contain"
-            />
-          )}
+          <ClubSquare team={away} />
         </div>
       </div>
 
@@ -190,7 +171,7 @@ export function MatchProbabilityHero({
           ? kickoffSteps(kickoff, kickoffConfirmed, matchStartedLine(forecastTimestamp, locale), matchPlayedLine(forecastTimestamp, locale))
           : [];
         const shownFromSm = Boolean(centre) && !played && kickoffConfirmed;
-        const line = "mb-4 text-[12px] font-semibold text-graphite";
+        const line = "mb-4 text-xs font-semibold text-graphite";
         // The whole line is the switched node, so no empty margin is left
         // on wide screens before kickoff.
         const initial = <div className={shownFromSm ? `${line} sm:hidden` : line}>{when}</div>;
@@ -202,7 +183,7 @@ export function MatchProbabilityHero({
           />
         );
       })()}
-      {!when && <div className="mb-4 text-[12px] font-semibold text-graphite">{labels.matchday}</div>}
+      {!when && <div className="mb-4 text-xs font-semibold text-graphite">{labels.matchday}</div>}
 
       {played && hasProbs && (
         <p className="mb-4 text-sm text-stone-600">
@@ -215,7 +196,7 @@ export function MatchProbabilityHero({
       {/* No forecast for a game whose odds came out after it kicked off: say
           why, rather than promise one and show nothing (audit FRESH-03). */}
       {played && !hasProbs && (
-        <p className="mb-4 max-w-2xl border-l-2 border-stone-200 pl-3 text-sm leading-relaxed text-stone-600">
+        <p className="mb-4 max-w-2xl border-l border-ink pl-3 text-sm leading-relaxed text-stone-600">
           {probsLatePublishedAt
             ? pt
               ? `As probabilidades da jornada ${matchday} saíram a ${formatLongDate(probsLatePublishedAt, locale)}, já depois do início. Não contam como previsão.`
@@ -227,7 +208,7 @@ export function MatchProbabilityHero({
       )}
 
       {!hasProbs && !played && (
-        <p className="text-sm text-stone-500 border-l-2 border-stone-200 pl-3">
+        <p className="text-sm text-stone-500 border-l border-ink pl-3">
           {labels.noProbs}
         </p>
       )}
@@ -242,29 +223,29 @@ export function MatchProbabilityHero({
               return (
                 <div
                   key={o.key}
-                  className="border-t-4 pt-3"
+                  className="border-t pt-3"
                   // The outcome that happened carries the ink rule; the other
                   // two are muted, never below AA (UXD3-03).
-                  style={{ borderColor: isHappened ? "var(--color-ink)" : dimmed ? "var(--color-line)" : o.rule }}
+                  style={{ borderColor: isHappened ? "var(--color-ink)" : "var(--color-rule)" }}
                 >
-                  <div className="text-[12px] font-semibold text-graphite mb-1 break-words">
+                  <div className="text-xs font-semibold text-graphite mb-1 break-words">
                     {/* A short bar, the split bar's own segment: a black
                         square is the reading rule's mark for what has
                         already happened, and a forecast is not that. */}
                     <i aria-hidden="true" className="mr-1.5 inline-block h-1.5 w-4 border border-scale align-[2px]" style={{ backgroundColor: o.tone }} />
                     {o.label}
                   </div>
-                  <div className={`text-3xl md:text-6xl font-display font-extrabold tabular-nums leading-none ${dimmed ? "text-stone-500" : "text-stone-900"}`}>
+                  <div className={`text-2xl font-display font-bold tabular-nums ${dimmed ? "text-stone-500" : "text-stone-900"}`}>
                     {pct(o.p, locale)}
-                    <span className="text-lg md:text-2xl font-bold text-stone-500">%</span>
+                    <span className="text-xl font-bold text-stone-500">%</span>
                   </div>
                   {isHappened ? (
-                    <div className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-ink">
-                      <Check aria-hidden="true" className="h-3 w-3" />
+                    <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-ink">
+                      <Check aria-hidden="true" className="h-4 w-4" />
                       {pt ? "Aconteceu" : "Happened"}
                     </div>
                   ) : (
-                    o.venue && <div className="text-[11px] text-stone-500 mt-1">{o.venue}</div>
+                    o.venue && <div className="text-xs text-stone-500 mt-1">{o.venue}</div>
                   )}
                 </div>
               );
@@ -296,7 +277,7 @@ export function MatchProbabilityHero({
           {/* A postponed game is scored, in the game and in its record, on
               the odds frozen when its round opened (audit VFA-M2). */}
           {frozenProbs && !played && (
-            <p className="mt-3 max-w-2xl border-l-2 border-line pl-3 text-xs leading-relaxed text-stone-600">
+            <p className="mt-3 max-w-2xl border-l border-ink pl-3 text-xs leading-relaxed text-stone-600">
               {pt
                 ? `No Contra o Modelo e no registo contam as probabilidades de ${formatLongDate(frozenProbs.publishedAt, locale, { year: false })}, na abertura da jornada ${matchday}: ${teamDisplayName(home)} ${formatPercent(frozenProbs.p_home, locale)}, empate ${formatPercent(frozenProbs.p_draw, locale)}, ${teamDisplayName(away)} ${formatPercent(frozenProbs.p_away, locale)}.`
                 : `Beat the Model and the record use the probabilities frozen on ${formatLongDate(frozenProbs.publishedAt, locale, { year: false })}, when matchday ${matchday} opened: ${teamDisplayName(home)} ${formatPercent(frozenProbs.p_home, locale)}, draw ${formatPercent(frozenProbs.p_draw, locale)}, ${teamDisplayName(away)} ${formatPercent(frozenProbs.p_away, locale)}.`}

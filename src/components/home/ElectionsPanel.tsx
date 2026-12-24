@@ -74,8 +74,8 @@ export async function ElectionsPanel({ locale, variant, elections, current, nowc
       <HomePanel labelledBy="home-elections-title" className="relative">
         <div className="min-w-0 px-5 pt-5 md:px-7 md:pt-6">
           <Kicker status={past(election) ? t('electionsArchived') : t('electionsForecast')}>{t('electionsKicker')}</Kicker>
-          <h2 id="home-elections-title" className="mt-3 max-w-xl text-[2rem] leading-[1.06] md:text-[2.4rem]">{electionName(election)}</h2>
-          <p className="mt-3 text-[13px] font-semibold text-graphite">
+          <h2 id="home-elections-title" className="mt-3 max-w-xl text-2xl">{electionName(election)}</h2>
+          <p className="mt-3 text-sm font-semibold text-graphite">
             {longDate(election.date)}{updatedAt ? `, ${t('electionsForecastAsOf', { date: longDate(updatedAt) })}` : ''}
           </p>
         </div>
@@ -86,10 +86,10 @@ export async function ElectionsPanel({ locale, variant, elections, current, nowc
                 <span className="font-semibold text-ink">{leadLine.name}</span> {leadLine.share}
                 <span className="text-graphite"> ({leadLine.range})</span>
               </p>
-              <p className="mt-1 text-[13px] text-graphite">{leadLine.label}</p>
+              <p className="mt-1 text-sm text-graphite">{leadLine.label}</p>
             </>
           )}
-          <p className="mt-2 text-[13px] text-graphite">{t('electionsUncertainty')}</p>
+          <p className="mt-2 text-sm text-graphite">{t('electionsUncertainty')}</p>
           <div className="mt-6">{href && <Action href={href} locale={locale} arrow>{t('electionsAction')}</Action>}</div>
         </div>
       </HomePanel>
@@ -134,25 +134,25 @@ export async function ElectionsPanel({ locale, variant, elections, current, nowc
       <ChannelHead id="home-elections" title={t('electionsKicker')} href={live ? '/eleicoes/proximas-legislativas' : '/eleicoes/arquivo'} locale={locale} serial={live ? undefined : tSections('archiveSection').toLowerCase()} />
       {live && nowcastLeader && (
         <div className="min-w-0 border-b border-rule py-3">
-          <p className="text-[13px] text-graphite">
+          <p className="text-sm text-graphite">
             <span className="font-semibold text-ink">{t('nowcastTitle')}</span>{', '}{t('nowcastDate', { date: longDate(live.file.run.as_of), poll: longDate(live.file.run.last_poll) })}
           </p>
-          <p className="disp mt-1 text-[22px] leading-[1.08] md:text-[24px]">{t('nowcastFinding', { seats: [...live.parliament].sort((a, b) => b.seats - a.seats).slice(0, 3).map(r => `${partyName(r.party)} ${r.seats}`).join(', ') })}</p>
-          <p className="mt-1 max-w-[70ch] text-[13px] text-graphite">{t('nowcastNote')}</p>
-          <Link href="/eleicoes/proximas-legislativas" locale={locale} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline underline-offset-4">
+          <p className="disp mt-1 text-xl">{t('nowcastFinding', { seats: [...live.parliament].sort((a, b) => b.seats - a.seats).slice(0, 3).map(r => `${partyName(r.party)} ${r.seats}`).join(', ') })}</p>
+          <p className="mt-1 max-w-[70ch] text-sm text-graphite">{t('nowcastNote')}</p>
+          <Link href="/eleicoes/proximas-legislativas" locale={locale} className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-ink underline underline-offset-4">
             {t('nowcastOpen')}&nbsp;<span aria-hidden="true">→</span>
           </Link>
         </div>
       )}
-      <p className="mt-3 max-w-[70ch] text-[14px] leading-5 text-graphite">{t('electionsText')}</p>
+      <p className="mt-3 max-w-[70ch] text-sm leading-5 text-graphite">{t('electionsText')}</p>
       <ul className="mt-3 grid gap-x-8 md:grid-cols-2">
         {elections.filter(e => ELECTION_ROUTES[e.id]).map(e => (
           <li key={e.id} className="min-w-0 border-t border-rule py-3">
-            <p className="text-[13px] text-graphite">
+            <p className="text-sm text-graphite">
               <span className="font-semibold text-ink">{electionName(e)}</span>{', '}{dateLine(e, forecastCutoffs[e.id])}
             </p>
-            {findings[e.id] && <p className="disp mt-1 text-[22px] leading-[1.08] md:text-[24px]">{findings[e.id]}</p>}
-            <Link href={ELECTION_ROUTES[e.id]} locale={locale} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline underline-offset-4">
+            {findings[e.id] && <p className="disp mt-1 text-xl">{findings[e.id]}</p>}
+            <Link href={ELECTION_ROUTES[e.id]} locale={locale} className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-ink underline underline-offset-4">
               {t('electionsOpen')}<span className="sr-only">, {electionName(e)}</span>&nbsp;<span aria-hidden="true">→</span>
             </Link>
           </li>

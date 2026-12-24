@@ -370,7 +370,7 @@ export default async function TeamDetailPage({
         eyebrow={pt ? `Época ${prediction.season}` : `${prediction.season} season`}
         title={
           <span className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-9 w-1.5 shrink-0 md:h-11" style={{ backgroundColor: teamColor }} />
+            <span aria-hidden="true" className="h-5 w-5 shrink-0 md:h-7 md:w-7" style={{ backgroundColor: teamColor }} />
             <span>{teamDisplayName(teamName)}</span>
           </span>
         }
@@ -387,20 +387,19 @@ export default async function TeamDetailPage({
 
       {/* Key stats + season projection */}
       {standing && (
-        <section className="border-b border-rule">
+        <section>
           <div className="max-w-7xl mx-auto px-4 py-8">
             {shownMetrics.length > 0 && (
               <div className="grid gap-6 md:gap-8" style={{ gridTemplateColumns: `repeat(${shownMetrics.length}, minmax(0, 1fr))` }}>
-                {shownMetrics.map((m, index) => (
+                {shownMetrics.map(m => (
                   <div
                     key={m.key}
-                    className="border-t-2 pt-3"
-                    style={{ borderColor: index === 0 ? teamColor : "var(--color-line)" }}
+                    className="border-t border-ink pt-3"
                   >
-                    <div className="text-[12px] font-semibold text-graphite mb-1">
+                    <div className="text-xs font-semibold text-graphite mb-1">
                       {m.label}
                     </div>
-                    <div className="text-3xl md:text-4xl font-display font-extrabold tabular-nums text-ink">
+                    <div className="text-2xl font-display font-bold tabular-nums text-ink">
                       {formatPercent(m.value / 100, locale)}
                     </div>
                   </div>
@@ -424,7 +423,7 @@ export default async function TeamDetailPage({
             )}
             {/* What "despromoção" counts, wherever the club's own figure is (M-07). */}
             {!relegationFolded && (
-              <p className="mt-3 text-[11px] leading-relaxed text-stone-500">
+              <p className="mt-3 text-xs leading-relaxed text-stone-500">
                 {pt
                   ? "A despromoção conta o 17.º e o 18.º lugares; o 16.º vai ao play-off e não conta."
                   : "Relegation counts 17th and 18th; 16th goes to the play-off and is not counted."}
@@ -472,7 +471,7 @@ export default async function TeamDetailPage({
                   {" "}
                   <span className="text-stone-500">
                     {pt ? `entre os ${totalTeams} clubes (` : `of ${totalTeams} clubs (`}
-                    <Link href="/desporto/liga#forca-das-equipas" locale={locale} className="font-medium text-ink underline underline-offset-4">
+                    <Link href="/desporto/liga#forca-das-equipas" locale={locale} className="font-semibold text-ink underline underline-offset-4">
                       {pt ? "ver todos" : "all clubs"}
                     </Link>)
                   </span>
@@ -488,18 +487,18 @@ export default async function TeamDetailPage({
                 className="mt-6 max-w-2xl"
                 title={<>
                   {t("football.magicNumbers")}
-                  <span className="mt-0.5 block text-[12px] font-normal text-graphite">{t("football.magicNumbersDescription")}</span>
+                  <span className="mt-0.5 block text-xs font-normal text-graphite">{t("football.magicNumbersDescription")}</span>
                 </>}
                 items={magicNumbers.map(mn => {
                   const impossible = mn.pointsNeeded > mn.maxRemaining;
                   return {
                     label: t(`football.${mn.label}`),
                     value: mn.clinched ? (
-                      <span className="text-emerald-700">{t("football.magicClinched")}</span>
+                      <span className="text-ink">{t("football.magicClinched")}</span>
                     ) : mn.eliminated ? (
-                      <span className="text-red-700">{t("football.magicEliminated")}</span>
+                      <span className="text-ink">{t("football.magicEliminated")}</span>
                     ) : impossible ? (
-                      <span className="text-amber-800">{t("football.magicDependsOnOthers")}</span>
+                      <span className="text-ink">{t("football.magicDependsOnOthers")}</span>
                     ) : (
                       <>
                         {mn.pointsNeeded} {t("football.magicPtsAbbr")}{" "}
@@ -523,7 +522,7 @@ export default async function TeamDetailPage({
 
       {/* Position distribution */}
       {positionProbs && positionProbs.length > 0 && (
-        <section className="border-b border-rule">
+        <section>
           <div className="max-w-7xl mx-auto px-4 py-10">
             {/* Framed like every other chart: title, source, date, method (UXD2-07). */}
             <DataCard
@@ -564,24 +563,12 @@ export default async function TeamDetailPage({
       {/* This club's next game: what each result does to its frame, from
           its own side (diagnosis §5's club page, second step). */}
       {clubOutlook && (
-        <section className="border-b border-rule">
+        <section>
           <div className="max-w-7xl mx-auto px-4 py-10">
             {/* "Próximo jogo" until the club's game kicks off; then the block
                 is what the model gave before it, dated (FR3-01, FA3-07). */}
-            <p className="text-[12px] font-semibold text-graphite mb-1">
-              <ClockSwitch
-                initial={t("football.fixtureStakesSectionTitle")}
-                steps={clubOutlook.fixtureKickoff && clubNextMatchday != null
-                  ? [{
-                      at: clubOutlook.fixtureKickoff,
-                      value: pt
-                        ? `Antes do jogo da jornada ${clubNextMatchday}`
-                        : `Before matchday ${clubNextMatchday}`,
-                    }]
-                  : []}
-              />
-            </p>
-            <h2 className="text-2xl md:text-[28px] mb-6">
+            <div className="section-head flex flex-wrap items-baseline justify-between gap-x-6 mb-6">
+              <h2 className="text-xl">
               {clubOutlook.opponentLabel && clubOutlook.opponent ? (
                 <ClockSwitch
                   initial={t("football.fixtureStakesHeading", {
@@ -608,6 +595,20 @@ export default async function TeamDetailPage({
                   })
                 : t("football.fixtureStakesHeadingNoOpponent", { team: clubOutlook.label, teamFor: teamWithArticle(teamName, "para") })}
             </h2>
+              <p className="text-sm text-graphite">
+              <ClockSwitch
+                initial={t("football.fixtureStakesSectionTitle")}
+                steps={clubOutlook.fixtureKickoff && clubNextMatchday != null
+                  ? [{
+                      at: clubOutlook.fixtureKickoff,
+                      value: pt
+                        ? `Antes do jogo da jornada ${clubNextMatchday}`
+                        : `Before matchday ${clubNextMatchday}`,
+                    }]
+                  : []}
+              />
+              </p>
+            </div>
             <FixtureStakes locale={pt ? "pt" : "en"} entry={clubOutlook} matchLink />
           </div>
         </section>
@@ -616,21 +617,21 @@ export default async function TeamDetailPage({
       {/* The frame's chance over the season, once there is a line to read:
           two points are a segment, not a trend. */}
       {timelineData.length >= 5 && (
-        <section className="border-b border-rule">
+        <section>
           <div className="max-w-7xl mx-auto px-4 py-10">
             {/* The card says what each point is, as on the hub (FA3-05, VFA-M4). */}
             <DataCard
               titleAs="h2"
               title={timelineHeading}
               subtitle={`${pt
-                ? "Cada ponto é uma previsão publicada."
-                : "Each dot is a published forecast."}${
+                ? "A linha muda a cada previsão publicada."
+                : "The line changes with each published forecast."}${
                 previousModel.size > 0
                   ? previousModel.size === 1 && previousModel.has(0)
-                    ? pt ? " O ponto da pré-época (J0) vem do modelo anterior." : " The pre-season point (MD0) comes from the previous model."
+                    ? pt ? " O valor da pré-época (J0) vem do modelo anterior." : " The pre-season value (MD0) comes from the previous model."
                     : pt
-                      ? ` Os pontos de ${Array.from(previousModel).map(m => `J${m}`).join(", ")} vêm do modelo anterior.`
-                      : ` The points for ${Array.from(previousModel).map(m => `MD${m}`).join(", ")} come from the previous model.`
+                      ? ` Os valores de ${Array.from(previousModel).map(m => `J${m}`).join(", ")} vêm do modelo anterior.`
+                      : ` The values for ${Array.from(previousModel).map(m => `MD${m}`).join(", ")} come from the previous model.`
                   : ""}`}
               source={sourceLine(true)}
               updated={updatedLine}
@@ -655,9 +656,9 @@ export default async function TeamDetailPage({
           decisive list and the "Caminhos" cards were cut, review October
           2026). */}
       {builderPath && frame && builderPath.matches.length > 0 && (
-        <section className="border-b border-rule" aria-labelledby="cria-o-teu-cenario">
+        <section aria-labelledby="cria-o-teu-cenario">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 id="cria-o-teu-cenario" className="text-2xl md:text-[28px] mb-1">
+            <h2 id="cria-o-teu-cenario" className="section-head text-xl mb-1">
               {t("football.buildYourPath")}
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">
@@ -667,7 +668,7 @@ export default async function TeamDetailPage({
               <Link
                 href={pt ? "/desporto/liga/metodologia#cria-o-teu-cenario" : "/desporto/liga/metodologia#build-your-own-scenario"}
                 locale={locale}
-                className="font-medium text-ink underline underline-offset-4"
+                className="font-semibold text-ink underline underline-offset-4"
               >
                 {pt ? "Como funciona" : "How it works"}
               </Link>
@@ -691,9 +692,9 @@ export default async function TeamDetailPage({
       {/* Other clubs' games that weigh on this one, from the published
           round: the simulator's list, static, with the figures. */}
       {frame && nms && (
-        <section className="border-b border-rule" aria-labelledby="outros-jogos">
+        <section aria-labelledby="outros-jogos">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 id="outros-jogos" className="text-2xl md:text-[28px] mb-1">
+            <h2 id="outros-jogos" className="section-head text-xl mb-1">
               {pt ? "Outros jogos que pesam" : "Other games that matter"}
             </h2>
             <RivalGames
@@ -711,9 +712,9 @@ export default async function TeamDetailPage({
       {/* The final duel: who finishes ahead, this club or the closest club in
           its race (or any other, from the select). */}
       {frame && rival && samples && samples.teams.includes(teamName) && (
-        <section className="border-b border-rule" aria-labelledby="duelo-final">
+        <section aria-labelledby="duelo-final">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 id="duelo-final" className="text-2xl md:text-[28px] mb-6">
+            <h2 id="duelo-final" className="section-head text-xl mb-6">
               {pt ? "Duelo final" : "Head to head"}
             </h2>
             <DueloFinal
@@ -732,9 +733,9 @@ export default async function TeamDetailPage({
           game left, from the fixture manifest, postponed ones included
           (audit F14). */}
       {!builderPath && fixtureRows.length > 0 && (
-        <section className="border-b border-rule" aria-labelledby="club-fixtures">
+        <section aria-labelledby="club-fixtures">
           <div className="max-w-7xl mx-auto px-4 py-10">
-            <h2 id="club-fixtures" className="text-2xl md:text-[28px] mb-1">
+            <h2 id="club-fixtures" className="section-head text-xl mb-1">
               {pt ? `Jogos que faltam ${teamWithArticle(teamName, "a")}` : `${teamDisplayName(teamName)}’s remaining games`}
             </h2>
             <p className="text-sm text-stone-500 mb-6 max-w-3xl">

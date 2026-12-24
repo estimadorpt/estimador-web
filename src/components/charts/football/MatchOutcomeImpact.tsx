@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { describePp, formatInteger, formatPercent, formatPp, formatShortDate } from "@/lib/football-format";
+import { ClubSquare } from "@/components/football/ClubSquare";
 import { useClockReached } from "@/components/football/ClockSwitch";
 import { matchPlayedAt } from "@/lib/football-status";
-import { OUTCOME_TONES, teamColorOnPaper, teamDisplayName, teamWithArticle } from "@/lib/config/football";
+import { OUTCOME_TONES, teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import { Link } from "@/i18n/routing";
 import { formatObjectiveLabel, type ClubObjective } from "@/lib/football-fixtures";
 import { clubObjective, impactStakes as stakesFor, initialImpactSide, type TeamProbs } from "@/lib/football-scenarios";
@@ -19,8 +20,6 @@ import type {
 interface MatchOutcomeImpactProps {
   home: string;
   away: string;
-  homeColor: string;
-  awayColor: string;
   locale: string;
   /** Conditional block from md*_scenarios.json → next_matchday_scenarios.matches */
   scenario: NextMatchdayScenarioMatch | null;
@@ -45,8 +44,6 @@ interface MatchOutcomeImpactProps {
 export function MatchOutcomeImpact({
   home,
   away,
-  homeColor,
-  awayColor,
   locale,
   scenario,
   baseline,
@@ -154,8 +151,8 @@ export function MatchOutcomeImpact({
 
     return (
       <div>
-        <div className="flex flex-wrap items-baseline justify-between gap-3 mb-1">
-          <h2 className="text-2xl md:text-[28px]">{L.title}</h2>
+        <div className="section-head flex flex-wrap items-baseline justify-between gap-3 mb-1">
+          <h2 className="text-xl">{L.title}</h2>
           <ChoiceGroup<"home" | "away">
             label={L.switchLabel}
             value={chosen}
@@ -203,7 +200,7 @@ export function MatchOutcomeImpact({
               <div className="w-[7.5rem] shrink-0 text-right sm:w-36">
                 <span className="text-sm font-bold tabular-nums text-stone-900">{formatPercent(row.value, locale)}</span>
                 {row.key !== "baseline" && (
-                  <span className="ml-1.5 text-[11px] tabular-nums text-stone-500">
+                  <span className="ml-1.5 text-xs tabular-nums text-stone-500">
                     <span aria-hidden="true">({formatPp(row.value - stakes.baseline, locale)})</span>
                     <span className="sr-only">, {describePp(row.value - stakes.baseline, locale, started ? (pt ? "face a antes do jogo" : "from before the match") : stale ? (pt ? `face à previsão de ${forecastDate}` : `from the ${forecastDate} forecast`) : (pt ? "face a agora" : "from now"))}</span>
                   </span>
@@ -212,7 +209,7 @@ export function MatchOutcomeImpact({
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-stone-500 mt-3">
+        <p className="text-xs text-stone-500 mt-3">
           {started
             ? pt
               ? `${finished ? "O jogo já foi disputado" : "O jogo já começou"}. O traço vertical marca a previsão de ${forecastDate} e as barras vazadas mostram cada resultado.`
@@ -249,13 +246,13 @@ export function MatchOutcomeImpact({
     { key: "p_relegation", label: L.relegation },
   ];
   const cards = [
-    { name: home, color: homeColor, standing: homeStanding },
-    { name: away, color: awayColor, standing: awayStanding },
+    { name: home, standing: homeStanding },
+    { name: away, standing: awayStanding },
   ].filter(c => !!c.standing);
 
   return (
     <div>
-      <h2 className="text-2xl md:text-[28px] mb-1">
+      <h2 className="section-head text-xl mb-1">
         {pt ? "O que está em jogo" : "What is at stake"}
       </h2>
       <p className="text-sm text-stone-500 mb-6">{L.noData}</p>
@@ -263,9 +260,9 @@ export function MatchOutcomeImpact({
       {cards.length > 0 && (
         <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {cards.map(c => (
-            <div key={c.name} className="border-t border-ink pt-3">
+            <div key={c.name} className="border-t border-rule pt-3">
               <div className="flex items-center gap-1.5 mb-3">
-                <span aria-hidden="true" className="inline-block w-1 h-4" style={{ backgroundColor: teamColorOnPaper(c.name) || c.color }} />
+                <ClubSquare team={c.name} />
                 <span className="text-sm font-bold text-stone-800">
                   {teamDisplayName(c.name)}
                 </span>
@@ -273,10 +270,10 @@ export function MatchOutcomeImpact({
               <div className="grid grid-cols-3 gap-3">
                 {metrics.map(m => (
                   <div key={m.key}>
-                    <div className="text-[12px] font-semibold text-graphite mb-0.5">
+                    <div className="text-xs font-semibold text-graphite mb-0.5">
                       {m.label}
                     </div>
-                    <div className="text-xl sm:text-2xl font-display font-extrabold tabular-nums text-stone-900">
+                    <div className="text-xl font-display font-bold tabular-nums text-stone-900">
                       {formatPercent(c.standing![m.key], locale)}
                     </div>
                   </div>

@@ -99,7 +99,7 @@ export function Miniature({ locale, children }: { locale: Locale; children?: Rea
         {/* Without a script the wide drawing stays, so its box keeps the wide proportions on a phone too. */}
         <noscript><style>{'.mini-scene{aspect-ratio:1000/540}'}</style></noscript>
         <Scene view={view} layout={layout} locale={locale} motion={motion} selectedHouse={house} selectedPerson={person} onHouseSelect={chooseHouse} />
-        <figcaption className="mt-2 text-[13px] leading-snug text-graphite">
+        <figcaption className="mt-2 text-sm leading-snug text-graphite">
           <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink" aria-label={pt ? 'Cor das figuras por idade' : 'Figure colour by age'}>
             <li aria-hidden="true" className="text-graphite">{pt ? 'Idade' : 'Age'}</li>
             {AGE_SHORT.map((label, i) => (
@@ -114,7 +114,7 @@ export function Miniature({ locale, children }: { locale: Locale; children?: Rea
       </figure>
 
       <div className="mini-controls">
-        <p aria-hidden="true" className="mb-1.5 text-[12px] text-graphite">{pt ? 'Mostrar as pessoas' : 'Show the people'}</p>
+        <p aria-hidden="true" className="mb-1.5 text-xs text-graphite">{pt ? 'Mostrar as pessoas' : 'Show the people'}</p>
         <ChoiceGroup
           label={pt ? 'Mostrar as pessoas' : 'Show the people'}
           value={view}
@@ -122,10 +122,10 @@ export function Miniature({ locale, children }: { locale: Locale; children?: Rea
           options={VIEWS.map(v => ({ value: v, label: VIEW_LABELS[locale][v] }))}
         />
         <div aria-live="polite" className="mini-readout mt-3">
-          <p className="font-display text-[19px] font-bold leading-6 text-ink">{readout.title}</p>
-          <p className="mt-1 text-[15px] leading-relaxed text-ink">{readout.text}</p>
+          <p className="font-display text-lg font-bold leading-6 text-ink">{readout.title}</p>
+          <p className="mt-1 text-base leading-relaxed text-ink">{readout.text}</p>
           {selection && (
-            <p className="mt-1 text-[15px] leading-relaxed text-ink">
+            <p className="mt-1 text-base leading-relaxed text-ink">
               {selection}{' '}
               <a href="#mini-agregado" className="font-semibold text-ink underline underline-offset-4 lg:hidden">{pt ? 'Ver quem lá vive' : 'See who lives there'}</a>
             </p>

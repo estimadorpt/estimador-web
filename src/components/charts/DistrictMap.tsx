@@ -123,13 +123,13 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
     <div ref={readoutRef} aria-live="polite" aria-atomic="true" className="min-w-0 border-t border-ink pt-2">
       {active && activeSorted ? (
         <>
-          <h3 className="text-[19px] leading-6 text-ink">{active.district_name}</h3>
-          <p className="text-[12px] text-graphite">{t('voteShareByParty')}</p>
+          <h3 className="text-lg leading-6 text-ink">{active.district_name}</h3>
+          <p className="text-xs text-graphite">{t('voteShareByParty')}</p>
           <ul className="mt-1.5">
             {activeSorted.map(([party, share]) => (
               <li key={party} className="border-b border-grid py-1">
-                <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <span className="inline-flex items-center gap-2 font-medium text-ink">
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="inline-flex items-center gap-2 font-semibold text-ink">
                     <span aria-hidden="true" className="inline-block size-2.5" style={{ backgroundColor: partyColors[party] ?? NO_PARTY }} />
                     {party}
                   </span>
@@ -141,7 +141,7 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
               </li>
             ))}
           </ul>
-          {gap != null && <p className="mt-2 text-[12px] text-graphite">{t('topTwoGap', { gap: formatElectionNumber(gap, pt ? 'pt' : 'en', 1) })}</p>}
+          {gap != null && <p className="mt-2 text-xs text-graphite">{t('topTwoGap', { gap: formatElectionNumber(gap, pt ? 'pt' : 'en', 1) })}</p>}
         </>
       ) : (
         <p className="text-sm text-graphite">
@@ -156,9 +156,9 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
   return (
     <div className={`w-full ${className}`}>
       {onDistrictClick && (
-        <label className="mb-3 block text-sm font-medium text-ink">
+        <label className="mb-3 block text-sm font-semibold text-ink">
           {pt ? 'Distrito ou região' : 'District or region'}
-          <select className="mt-1 block min-h-11 w-full border border-rule bg-paper p-2" value={selectedDistrict ?? ''}
+          <select className="mt-1 block min-h-11 w-full border border-ink bg-paper p-2" value={selectedDistrict ?? ''}
             onChange={e => choose(e.target.value)}>
             <option value="" disabled>{pt ? 'Escolhe na lista' : 'Choose from the list'}</option>
             {[...regions.keys()].sort((a, b) => a.localeCompare(b, pt ? 'pt' : 'en')).map(name => <option key={name}>{name}</option>)}
@@ -183,7 +183,7 @@ export default function DistrictMap({ districtForecast, className = '', onDistri
                 {Object.entries(INSETS).map(([name, { frame: [x, y, w, h] }]) => (
                   <g key={name}>
                     <rect x={x} y={y} width={w} height={h} fill="none" stroke={BRAND.line} strokeWidth={1} />
-                    <text x={x + 8} y={y + 20} fontSize={17} fontWeight={700} fill={BRAND.ink}>{name}</text>
+                    <text x={x + 8} y={y + 20} fontSize={16} fontWeight={700} fill={BRAND.ink}>{name}</text>
                   </g>
                 ))}
               </g>

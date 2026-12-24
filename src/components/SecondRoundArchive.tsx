@@ -25,7 +25,7 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
   const tc = await getTranslations({ locale, namespace: 'common' });
   if (!data.available || !data.simulations) {
     return (
-      <section id="forecast" className="border-b border-line">
+      <section id="forecast">
         <div className="max-w-7xl mx-auto px-4 py-10">
           <p className="max-w-2xl text-graphite">{t('unavailable')}</p>
         </div>
@@ -57,12 +57,11 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
 
   return (
     <>
-      <section id="forecast" className="bg-paper border-b border-line">
+      <section id="forecast" className="bg-paper">
         <div className="max-w-7xl mx-auto px-4 py-7">
-          <div className="max-w-3xl">
-            <p className="text-[12px] font-semibold text-graphite mb-2">{t('title')}</p>
-            <h2 className="text-2xl md:text-3xl text-ink mb-3 leading-tight">{t('archiveTitle', { name: winner?.name ?? '', p: winner ? formatElectionProbability(winner.win_probability, locale) : '' })}</h2>
-            <p className="text-lg text-graphite mb-4 leading-relaxed">
+          <div className="section-head"><div className="max-w-3xl">
+            <h2 className="text-xl text-ink mb-3">{t('archiveTitle', { name: winner?.name ?? '', p: winner ? formatElectionProbability(winner.win_probability, locale) : '' })}</h2>
+            <p className="text-base text-graphite mb-4 leading-relaxed">
               {t('headlineDescription', { date: cutoffLabel, election: electionLabel, candidateA: candidateA?.name ?? '', candidateB: candidateB?.name ?? '' })}
             </p>
             <div className="flex flex-wrap gap-x-6">
@@ -75,11 +74,11 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
                 </TextLink>
               )}
             </div>
-          </div>
+          </div></div>
         </div>
       </section>
 
-      <section className="py-8 border-b border-line">
+      <section className="py-8">
         <div className="max-w-7xl mx-auto px-4">
           <ErrorBoundary componentName="Winner Cards">
             <SecondRoundWinnerCards
@@ -97,7 +96,7 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
         </div>
       </section>
 
-      <section className="py-8 border-b border-rule">
+      <section className="py-8">
         <div className="mx-auto w-full max-w-7xl px-4"><div className="max-w-3xl">
           <ErrorBoundary componentName="Vote Split">
             <SecondRoundVoteSplit validVotes={data.validVotes} translations={{ validVotesNote: t('validVotesNote') }} />
@@ -105,7 +104,7 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
         </div></div>
       </section>
 
-      <section id="trajectory" className="py-10 border-b border-rule">
+      <section id="trajectory" className="py-6">
         <div className="max-w-7xl mx-auto px-4">
           {hasTrend ? (
             <DataCard
@@ -128,14 +127,14 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
             </DataCard>
           ) : (
             <>
-              <h2 className="text-2xl text-ink mb-3">{t('supportTrends')}</h2>
+              <h2 className="section-head text-xl text-ink mb-3">{t('supportTrends')}</h2>
               <p className="text-sm text-graphite">{t('noTrend')}</p>
             </>
           )}
         </div>
       </section>
 
-      <section className="py-10 border-b border-rule">
+      <section className="py-6">
         <div className="max-w-7xl mx-auto px-4">
           <DataCard
             titleAs="h2"
@@ -163,7 +162,7 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
         </div>
       </section>
 
-      <section className="py-10 border-b border-line">
+      <section className="py-10">
         <div className="mx-auto w-full max-w-7xl px-4"><div className="max-w-3xl">
           <SecondRoundScenarios
             simulations={simulations}
@@ -178,7 +177,7 @@ export async function SecondRoundArchive({ data, locale }: { data: SecondRoundAr
         </div></div>
       </section>
 
-      <section className="py-10 border-b border-rule">
+      <section className="py-6">
         <div className="mx-auto w-full max-w-7xl px-4"><div className="max-w-3xl">
           <DataCard
             titleAs="h2"

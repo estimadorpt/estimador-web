@@ -43,11 +43,11 @@ export async function StoriesSection({
       <div className="border-t border-rule pt-8">
         <div className="flex items-center gap-2 mb-1">
           <Newspaper className="w-4 h-4 text-stone-400" aria-hidden />
-          <span className="text-[12px] font-semibold text-graphite">
+          <span className="text-xs font-semibold text-graphite">
             {t('storiesEyebrow')}
           </span>
         </div>
-        <h2 id="stories-heading" className="text-2xl md:text-3xl text-ink">
+        <h2 id="stories-heading" className="text-xl text-ink">
           {t('storiesTitle')}
         </h2>
         {/* feed-level disclaimer, verbatim from the payload (bilingual) */}

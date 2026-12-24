@@ -1,5 +1,6 @@
+import { ClubSquare } from '@/components/football/ClubSquare';
 import { Link } from "@/i18n/routing";
-import { teamColorOnPaper, teamDisplayName, teamLogoSrc } from "@/lib/config/football";
+import { teamDisplayName } from "@/lib/config/football";
 import { byKickoff, type GameFixturesData } from "@/lib/football-fixtures";
 import { formatKickoffShort, formatPercent } from "@/lib/football-format";
 import { kickoffSteps, slotPassedBeforeForecast } from "@/lib/football-status";
@@ -77,8 +78,8 @@ export function ClubFixtures({
           ? kickoffSteps(
               r.kickoff,
               r.kickoffConfirmed,
-              <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogo começou" : "under way"}</span>,
-              <span className="block text-[11px] font-semibold text-stone-600">{pt ? "jogo disputado, na próxima previsão" : "played, in next forecast"}</span>,
+              <span className="block text-xs font-semibold text-stone-600">{pt ? "jogo começou" : "under way"}</span>,
+              <span className="block text-xs font-semibold text-stone-600">{pt ? "jogo disputado, na próxima previsão" : "played, in next forecast"}</span>,
             )
           : [];
         const body = (
@@ -86,22 +87,18 @@ export function ClubFixtures({
             <span className="w-24 shrink-0 text-xs tabular-nums text-stone-500 sm:w-36">
               {when || (pt ? "sem data" : "date TBC")}
               {r.kickoff && !r.kickoffConfirmed && (
-                <span className="block text-[11px]">{pt ? "data provisória" : "provisional"}</span>
+                <span className="block text-xs">{pt ? "data provisória" : "provisional"}</span>
               )}
               {status.length > 0 && <ClockSwitch initial={null} steps={status} />}
             </span>
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              {teamLogoSrc(r.opponent) ? (
-                <img src={teamLogoSrc(r.opponent)} alt="" width={16} height={16} loading="lazy" decoding="async" className="h-4 w-4 shrink-0 object-contain" />
-              ) : (
-                <i aria-hidden="true" className="h-4 w-1 shrink-0" style={{ backgroundColor: teamColorOnPaper(r.opponent) }} />
-              )}
-              <span className="truncate text-sm font-medium text-ink">{teamDisplayName(r.opponent)}</span>
-              <span className="shrink-0 text-[11px] text-stone-500">
+              <ClubSquare team={r.opponent} />
+              <span className="truncate text-sm font-semibold text-ink">{teamDisplayName(r.opponent)}</span>
+              <span className="shrink-0 text-xs text-stone-500">
                 {r.venue === "H" ? (pt ? "casa" : "home") : (pt ? "fora" : "away")}, {pt ? "J" : "MD"}{r.matchday}
               </span>
               {r.postponed && (
-                <span className="shrink-0 text-[12px] font-semibold text-ink">
+                <span className="shrink-0 text-xs font-semibold text-ink">
                   {pt ? "em atraso" : "postponed"}
                 </span>
               )}

@@ -2,7 +2,7 @@
  * The card designs, in the site's instrument grammar.
  *
  * A card is the page it links to, read at a glance: ink on white, the logo,
- * the instrument's name and the reading's date over an ink rule, the finding
+ * the instrument's name and the reading's date under an ink rule, the finding
  * as the headline, the figures with their marks, and a footer with the key to
  * the marks and the address. The three marks mean what they mean on the site:
  * a black square is what already happened, a yellow band between ink caps
@@ -22,13 +22,6 @@ const geometry = JSON.parse(readFileSync(new URL('../../src/lib/brand/geometry.j
 const wordmark = JSON.parse(readFileSync(new URL('../../src/lib/brand/wordmark-paths.json', import.meta.url), 'utf8'));
 export const MARK_D = [geometry.MARK_LEFT, geometry.MARK_BAND, geometry.MARK_RIGHT].join(' ');
 
-/** Ink and secondary colours for a ground: white by default, ink for the dark social kit. */
-export function tones(dark = false) {
-  return dark
-    ? { ground: COLOR.inkGround, ink: COLOR.onInk, muted: COLOR.onInkMuted, rule: COLOR.onInkRule, grid: COLOR.onInkRule }
-    : { ground: COLOR.ground, ink: COLOR.ink, muted: COLOR.muted, rule: COLOR.rule, grid: COLOR.grid };
-}
-
 /** The mark alone, in its 48×24 box. */
 export function mark(height = 24, color = COLOR.ink) {
   return svg('svg', { width: height * 2, height, viewBox: '0 0 48 24' }, svg('path', { d: MARK_D, fill: color }));
@@ -39,26 +32,25 @@ export function mark(height = 24, color = COLOR.ink) {
  * the outlined wordmark from src/lib/brand, so a card never depends on a font
  * to spell the name.
  */
-export function logo(height = 30, { dark = false } = {}) {
-  const t = tones(dark);
+export function logo(height = 30) {
   const W = wordmark.WORDMARK_WIDTH, H = wordmark.WORDMARK_HEIGHT;
   return svg('svg', { width: Math.round((height * W) / H), height, viewBox: `0 0 ${W} ${H}` },
-    svg('path', { d: MARK_D, fill: t.ink }),
+    svg('path', { d: MARK_D, fill: COLOR.ink }),
     svg('g', { transform: `translate(${wordmark.WORDMARK_X} ${wordmark.WORDMARK_BASELINE})` },
-      svg('path', { d: wordmark.WORDMARK_NAME, fill: t.ink }),
-      svg('path', { d: wordmark.WORDMARK_TLD, fill: t.muted })));
+      svg('path', { d: wordmark.WORDMARK_NAME, fill: COLOR.ink }),
+      svg('path', { d: wordmark.WORDMARK_TLD, fill: COLOR.muted })));
 }
 
 /* --------------------------------------------------------------- marks ---- */
 
 /** What already happened: a black square. */
-export function nowGlyph(size = 14, { dark = false } = {}) {
-  return h('div', { width: size, height: size, backgroundColor: tones(dark).ink, flexShrink: 0 });
+export function nowGlyph(size = 14) {
+  return h('div', { width: size, height: size, backgroundColor: COLOR.ink, flexShrink: 0 });
 }
 
 /** The model's margin: the yellow band between thin caps, with its median tick. */
-export function bandGlyph(width = 44, height = 20, { dark = false } = {}) {
-  const ink = tones(dark).ink, band = Math.round(height * 0.5), top = (height - band) / 2;
+export function bandGlyph(width = 44, height = 20) {
+  const ink = COLOR.ink, band = Math.round(height * 0.5), top = (height - band) / 2;
   return svg('svg', { width, height, viewBox: `0 0 ${width} ${height}` },
     svg('rect', { x: 1, y: top, width: width - 2, height: band, fill: COLOR.signal }),
     svg('rect', { x: 0, y: height * 0.1, width: 1.5, height: height * 0.8, fill: ink }),
@@ -67,8 +59,8 @@ export function bandGlyph(width = 44, height = 20, { dark = false } = {}) {
 }
 
 /** One model run, no margin: a lone tick on a short ruler. */
-export function tickGlyph(width = 34, height = 20, { dark = false } = {}) {
-  const ink = tones(dark).ink, base = height * 0.72;
+export function tickGlyph(width = 34, height = 20) {
+  const ink = COLOR.ink, base = height * 0.72;
   return svg('svg', { width, height, viewBox: `0 0 ${width} ${height}` },
     svg('rect', { x: 0, y: base, width, height: 1.5, fill: ink }),
     svg('rect', { x: 0, y: base - height * 0.2, width: 1.5, height: height * 0.22, fill: ink }),
@@ -85,16 +77,16 @@ const RULE_WORDS = {
  * The reading rule as a key: the marks a card uses, each with its words. The
  * Liga card says "points today" for the square, so its words can be passed.
  */
-export function readingKey(marks, locale = 'pt', { fontSize = 19, dark = false, words = {}, direction = 'row', gap = 30 } = {}) {
-  const t = tones(dark), w = { ...(RULE_WORDS[locale] ?? RULE_WORDS.pt), ...words };
-  const glyph = { now: () => nowGlyph(Math.round(fontSize * 0.7), { dark }), band: () => bandGlyph(Math.round(fontSize * 2.2), Math.round(fontSize * 1.05), { dark }), tick: () => tickGlyph(Math.round(fontSize * 1.7), Math.round(fontSize * 1.05), { dark }) };
+export function readingKey(marks, locale = 'pt', { fontSize = 19, words = {}, direction = 'row', gap = 30 } = {}) {
+  const w = { ...(RULE_WORDS[locale] ?? RULE_WORDS.pt), ...words };
+  const glyph = { now: () => nowGlyph(Math.round(fontSize * 0.7)), band: () => bandGlyph(Math.round(fontSize * 2.2), Math.round(fontSize * 1.05)), tick: () => tickGlyph(Math.round(fontSize * 1.7), Math.round(fontSize * 1.05)) };
   return h('div', { display: 'flex', flexDirection: direction, alignItems: direction === 'row' ? 'center' : 'flex-start' },
     ...marks.map((m, i) => h('div', {
       display: 'flex', alignItems: 'center',
       [direction === 'row' ? 'marginLeft' : 'marginTop']: i === 0 ? 0 : gap,
     },
       glyph[m](),
-      h('div', { fontSize, color: t.muted, marginLeft: Math.round(fontSize * 0.55) }, w[m]))));
+      h('div', { fontSize, color: COLOR.muted, marginLeft: Math.round(fontSize * 0.55) }, w[m]))));
 }
 
 /**
@@ -140,17 +132,16 @@ export function probBar(p, { width = 260, height = 12 } = {}) {
 
 /**
  * An instrument's head: its name in bold, an optional serial ("J8",
- * "v1.0.3"), the reading's date on the right, over an ink rule (ChannelHead).
+ * "v1.0.3"), the reading's date on the right, under an ink rule (ChannelHead).
  */
-export function channelHead({ title, serial, aside, dark = false, fontSize = 26 }) {
-  const t = tones(dark);
+export function channelHead({ title, serial, aside, fontSize = 26 }) {
   return h('div', { display: 'flex', flexDirection: 'column' },
+    rule(COLOR.ink, { marginBottom: 12, height: 2 }),
     h('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' },
       h('div', { display: 'flex', alignItems: 'baseline' },
-        h('div', { fontSize, fontWeight: 700, color: t.ink, letterSpacing: -0.3 }, title),
-        serial ? h('div', { fontSize: Math.round(fontSize * 0.7), fontWeight: 600, color: t.ink, marginLeft: 12 }, serial) : null),
-      aside ? h('div', { fontSize: Math.round(fontSize * 0.74), color: t.muted }, aside) : h('div', {})),
-    rule(t.ink, { marginTop: 10, height: 2 }));
+        h('div', { fontSize, fontWeight: 700, color: COLOR.ink, letterSpacing: -0.3 }, title),
+        serial ? h('div', { fontSize: Math.round(fontSize * 0.7), fontWeight: 600, color: COLOR.ink, marginLeft: 12 }, serial) : null),
+      aside ? h('div', { fontSize: Math.round(fontSize * 0.74), color: COLOR.muted }, aside) : h('div', {})));
 }
 
 /** A label in sentence case: 12px graphite on the site, scaled for a card. */
