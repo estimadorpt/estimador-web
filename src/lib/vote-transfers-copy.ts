@@ -157,7 +157,7 @@ const PT = {
   limits: (year: string, polls: { n: number; houses: string[]; from: string; to: string }, small: string[], newVoters: number) => [
     `Só algumas empresas de sondagens publicam o voto de hoje por voto anterior. Usamos ${polls.n} sondagens de ${polls.houses.length} empresas. As margens são largas, sobretudo nos partidos pequenos.`,
     ...(small.length > 0 ? [`Juntas, as sondagens entrevistaram menos de 100 pessoas em cada um destes grupos: ${andList(small, 'e')}. Por isso, não mostramos para onde foram as pessoas desses grupos.`] : []),
-    'Os indecisos ficam de fora. Se os indecisos de um partido acabarem por votar nele outra vez, ou por ficar em casa, as perdas desse partido são menores do que mostramos.',
+    'A Pitagórica publica os indecisos à parte, e deixamo-los de fora. A Aximage já os reparte pelos partidos, em parte conforme votaram antes, pelo que as suas tabelas podem exagerar ligeiramente a fidelidade dos eleitores. Um partido perde menos do que mostramos se os seus indecisos repetirem o voto ou ficarem em casa.',
     'Em Portugal, nenhum estudo público mede quantas pessoas que mudaram de partido dizem que já tinham votado no partido de agora. Usamos o que se mediu na Alemanha e nos Países Baixos.',
     `Quem não votou em ${year} inclui pessoas que ainda não tinham 18 anos. Nenhuma sondagem mede bem quantos dos eleitores de hoje não votaram nessas eleições. Assumimos ${newVoters} em cada 100, um valor intermédio entre as duas últimas eleições.`,
     'A estimativa de hoje depende apenas das sondagens, porque as freguesias só têm resultados em dias de eleição.',
@@ -221,7 +221,7 @@ const EN: typeof PT = {
   limits: (year, polls, small, newVoters) => [
     `Only some polling firms publish today’s vote by the previous vote. We use ${polls.n} polls from ${polls.houses.length} firms. Margins are wide, above all for small parties.`,
     ...(small.length > 0 ? [`Together, the polls interviewed fewer than 100 people in each of these groups: ${andList(small, 'and')}. So we do not show where the people in those groups went.`] : []),
-    'Undecided people are left out. If a party’s undecided voters end up voting for it again, or staying at home, its losses are smaller than shown.',
+    'Pitagórica publishes the undecided separately, and we leave them out. Aximage already distributes the undecided among the parties, partly by past vote, so its tables can slightly overstate voter loyalty. A party loses less than shown if its undecided voters vote for it again or stay at home.',
     'No public study in Portugal measures how many people who switched party say they had voted for their present party all along. We use what was measured in Germany and the Netherlands.',
     `People who did not vote in ${year} include those who were not yet 18. No poll gives a good measure of how many of today’s voters did not vote then. We assume ${newVoters} in every 100, a middle value between the last two elections.`,
     'Today’s estimate rests on polls alone, because parishes only have results on election days.',
