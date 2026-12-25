@@ -3,11 +3,12 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { createPageMetadata } from '@/lib/metadata';
 import { setRequestLocale } from '@/i18n/request-locale';
-import { loadLegislativeNowcast, TWO_THIRDS } from '@/lib/utils/data-loader';
+import { loadLegislativeNowcast, loadSimulatorData, TWO_THIRDS } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionShortDate, formatElectionNumber } from '@/lib/election-display';
 import { emigrationTitle, firstTitle, leadTitle, majoritiesTitle, partyName } from '@/lib/nowcast-copy';
 import { groupLabel } from '@/lib/nowcast-overview';
 import { seatTotal } from '@/lib/nowcast-summary';
+import { majorityGap, majorityGapLine } from '@/lib/nowcast-moves';
 import { listName, listRows, listsTitle, missesInWords, missTitle, wholeSeats } from '@/lib/nowcast-context';
 import { formatElectionProbability } from '@/lib/election-display';
 import { formatSignedNumber } from '@/lib/typography';
@@ -59,7 +60,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const loc = pt ? 'pt' : 'en';
   const nowcast = await loadLegislativeNowcast();
   if (!nowcast.available) notFound();
-  const { file, seats, majorities, otherSums, twoThirds, patterns, leaderChange, patternYears, votes, leadHistogram: leadHist, context } = nowcast;
+  const { file, seats, majorities, singleMajority, otherSums, twoThirds, patterns, leaderChange, patternYears, votes, leadHistogram: leadHist, context } = nowcast;
   const histOutcomes = leadHist ? [...Object.entries(seats.first).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p), ...(seats.tie > 0 ? ['tie'] : [])] : [];
   const { run, previous } = file;
   const longDate = (iso: string) => formatElectionLongDate(iso, locale);
@@ -81,6 +82,9 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
   const misses = (context?.misses ?? []).map(m => ({ year: m.year, miss: m.miss, seats: wholeSeats(m.seats) }));
   const bySeats = [...seats.seats].sort((a, b) => b.seats - a.seats);
   const lists = context ? listRows(context, seats.seats) : [];
+  // How far the party with the most seats is from a majority of its own, while none has a real chance of one.
+  const simulator = singleMajority.reach < 0.05 ? await loadSimulatorData() : null;
+  const gap = simulator && majorityGap(simulator, votes, bySeats[0].party, bySeats[0].seats, 116);
   const signed = (v: number) => formatSignedNumber(v, locale, 1);
 
   return (
@@ -132,6 +136,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                 {[...majorities].reverse().map(m => <ProbRow key={m.parties.join('+')} label={label(m.parties)} parties={m.parties} p={m.reach} locale={locale} />)}
               </tbody>
             </table>
+            {gap && <p className="mt-3 text-base leading-6 text-ink">{majorityGapLine(bySeats[0].party, gap, loc)}</p>}
             <p className="mt-4 border-b border-ink pb-1 text-xs font-semibold text-ink">{pt ? `Dois terços (${TWO_THIRDS} deputados)` : `Two-thirds (${TWO_THIRDS} seats)`}</p>
             <table className="w-full border-collapse">
               <caption className="sr-only">{pt ? 'Hipóteses de dois terços e de o Chega os travar sozinho.' : 'Chance of two-thirds, and of Chega blocking it alone.'}</caption>

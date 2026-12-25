@@ -4,6 +4,8 @@ Each party moves along a weekly random walk on the log-ratio scale, meaning one 
 
 Along the way, the line stays very close to the parliamentary election results since 2009, which carry far more weight than any poll.
 
+On the polls page, we only say that a party has risen or fallen when the change is larger than the 90% margin of the two weeks being compared. We tested this rule on 150 dates since 2011, using the polls known on each. It would have named 179 changes over three or six months, and later polls reversed none of them.
+
 ## Which polls are included
 
 The model draws on the record of parliamentary polls going back to 2009 and, since the election of 18 May 2025, includes every survey with a known sample size and fieldwork dates. Exit polls are excluded.
@@ -37,6 +39,8 @@ For each district, the model starts from the last parliamentary result and takes
 From the first estimate after 22 December 2026, European and presidential elections since the last parliamentary vote also help adjust the district estimates. They show where a party is stronger or weaker than the average of those two rules suggests. That difference gets a third of the weight after one year and half after two. For now, only André Ventura’s vote in the January 2026 presidential election counts, with a quarter of the weight, because he was the only party leader to stand. Given the actual national vote in the 2019 parliamentary election, including that year’s European results would have cut the number of seats placed in the wrong district from 9 to 6.
 
 A district-and-party error, sized from past elections, is then added before seats are allocated under the D'Hondt method using the 2025 seat map.
+
+To find how many points a party is short of a majority, we raise its share, lower the others in the same proportion and allocate the seats again under the same two rules. We tested this by applying the map of each of the seven elections from 2009 to 2025 to the other six, using the actual national results. It missed the winner’s seats by 1.5 on average and by 3.5 at worst.
 
 On the districts page, a seat is almost certain when the same party wins it in at least 95 of every 100 possible results. We tested this rule on the five parliamentary elections from 2015 to 2025, using the polls available one, four and eight weeks before each vote, and the party named won every one of those seats. On the map, each seat goes to the party most likely to win it, as long as each party keeps its national total.
 

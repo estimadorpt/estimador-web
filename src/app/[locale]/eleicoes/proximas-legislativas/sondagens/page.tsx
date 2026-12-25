@@ -8,6 +8,7 @@ import { formatElectionDate, formatElectionLongDate, formatElectionShortDate, fo
 import { onModelBase } from '@/lib/legislative-nowcast';
 import { Art, art, gapTitle, partyName, pollsterArt, trendTitle } from '@/lib/nowcast-copy';
 import { firmsTitle, pollLogTitle } from '@/lib/nowcast-context';
+import { clearMoves, movesTitle, recentLine } from '@/lib/nowcast-moves';
 import { formatElectionProbability } from '@/lib/election-display';
 import { formatSignedNumber } from '@/lib/typography';
 import { Header } from '@/components/Header';
@@ -60,6 +61,10 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
     ? `${listOf(big3.map((p, i) => `${i === 0 ? `${Art(p)} passou` : art(p)} de ${dec(100 * (previous.shares[p] ?? 0))}% para ${dec(votes[p] ?? 0)}%`), 'e')}, contando apenas os oito maiores partidos e, em ${prevYear}, sem o voto da emigração.`
     : `${listOf(big3.map(p => `${partyName(p)} ${p === big3[0] ? 'moved ' : ''}from ${dec(100 * (previous.shares[p] ?? 0))}% to ${dec(votes[p] ?? 0)}%`), 'and')}, counting only the eight largest parties and, in ${prevYear}, excluding the emigration vote.`;
 
+  // What changed lately by more than its margin; null while the trend is shorter than six months.
+  const halfYear = clearMoves(trend, 26);
+  const recent = halfYear ? `${recentLine(clearMoves(trend, 13) ?? [], halfYear, loc)} ` : '';
+
   const dots = file.polls.flatMap(poll =>
     Object.entries(onModelBase(poll.shares, file.parties)).filter(([, share]) => share > 0).map(([party, share]) => ({ date: poll.fieldwork_end, party, share })),
   );
@@ -88,7 +93,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
         />
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
           <section aria-label={pt ? 'Evolução dos partidos' : 'Party trends'} className="max-w-3xl">
-            <DataCard titleAs="h2" title={pt ? `Votos desde ${prevYear}` : `Vote share since ${prevYear}`} subtitle={pt ? 'Cada quadrado é uma sondagem, a linha é a estimativa e a faixa mostra onde cada partido fica 9 em cada 10 vezes, sem o erro comum às sondagens.' : 'Each square is a poll, the line is the estimate and the band shows where each party stands 9 times out of 10, without shared polling error.'}>
+            <DataCard titleAs="h2" title={movesTitle(halfYear ?? [], loc) || (pt ? `Votos desde ${prevYear}` : `Vote share since ${prevYear}`)} subtitle={`${recent}${pt ? 'Cada quadrado é uma sondagem, a linha é a estimativa e a faixa mostra onde cada partido fica 9 em cada 10 vezes, sem o erro comum às sondagens.' : 'Each square is a poll, the line is the estimate and the band shows where each party stands 9 times out of 10, without shared polling error.'}`}>
               <PollingChart series={{ dates: trend.dates, parties: trend.parties }} voteShareLabel={pt ? '% dos votos' : '% of the vote'} band={{ percent: Math.round(trend.interval * 100), hdi: false }} showNote={false} polls={dots} endLabels="party" endValues={votes} />
             </DataCard>
           </section>

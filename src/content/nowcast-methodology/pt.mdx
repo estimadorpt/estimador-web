@@ -4,6 +4,8 @@ Cada partido evolui segundo um passeio aleatório semanal na escala dos rácios 
 
 Ao longo do tempo, a linha passa muito perto dos resultados das legislativas desde 2009, que pesam bem mais do que qualquer sondagem.
 
+Na página das sondagens, só dizemos que um partido subiu ou caiu quando a mudança é maior do que a margem de 90% das duas semanas comparadas. Testámos esta regra em 150 datas desde 2011, com as sondagens conhecidas em cada uma. Teria apontado 179 mudanças em três ou seis meses, e as sondagens seguintes não inverteram nenhuma.
+
 ## Que sondagens entram
 
 O modelo usa o arquivo de sondagens legislativas desde 2009 e inclui, desde as eleições de 18 de maio de 2025, todas as que divulgam a dimensão da amostra e as datas do trabalho de campo. Sondagens à boca das urnas ficam de fora.
@@ -37,6 +39,8 @@ Em cada círculo eleitoral, a projeção parte do resultado das últimas legisla
 A partir da primeira estimativa depois de 22 de dezembro de 2026, as europeias e as presidenciais desde as últimas legislativas também ajudam a ajustar a projeção. Mostram onde um partido está mais forte ou mais fraco do que a média das duas regras indica. Essa diferença tem um terço do peso ao fim de um ano e metade ao fim de dois. Por agora, só conta o voto em André Ventura nas presidenciais de janeiro de 2026, com um quarto do peso, porque foi o único líder partidário a concorrer. Partindo do resultado nacional real nas legislativas de 2019, incluir as europeias desse ano teria reduzido de 9 para 6 os mandatos atribuídos ao círculo errado.
 
 A este cálculo junta-se um erro próprio de cada círculo e de cada partido, com a dimensão medida em eleições anteriores. Os mandatos são depois atribuídos pelo método de Hondt, seguindo o mapa de deputados das legislativas de 2025.
+
+Para saber quantos pontos faltam a um partido para a maioria, subimos a sua percentagem, baixamos as dos outros na mesma proporção e voltamos a atribuir os mandatos com as mesmas duas regras. Testámos esta conta aplicando o mapa de cada uma das sete eleições de 2009 a 2025 às outras seis, com os resultados nacionais verdadeiros. Errou os mandatos do vencedor por 1,5 em média e por 3,5 no pior caso.
 
 Na página dos círculos, um lugar é quase certo quando o mesmo partido o ganha em pelo menos 95 de cada 100 resultados possíveis. Testámos esta regra nas cinco legislativas de 2015 a 2025, com as sondagens disponíveis uma, quatro e oito semanas antes de cada eleição, e o partido indicado ganhou todos esses lugares. No mapa, cada lugar vai para o partido mais provável, mantendo o total nacional de cada partido.
 
