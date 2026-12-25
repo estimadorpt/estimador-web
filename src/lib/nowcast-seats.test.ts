@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closestPlaces, lastPlace, openSeats, placedCircles, placeSeats, SAFE_FROM, seatCount, seatRange } from './nowcast-seats';
+import { circleDetails, disputedSeats, lastPlace, openSeats, placedCircles, placeSeats, SAFE_FROM, seatCount, seatRange } from './nowcast-seats';
 import type { CircleChances } from './nowcast-seats';
 import type { DistrictForecast } from '@/types';
 
@@ -92,14 +92,51 @@ describe('placedCircles', () => {
     expect(placedCircles(forecast, { ...totals, PS: 9 }, ['S_2025'])).toBeNull();
   });
 
+  it('is null when the chances of a circle do not fill its seats', () => {
+    const [norte, sul] = forecast;
+    expect(placedCircles([norte, { ...sul, at_least: { ...sul.at_least, PS: [0.8] } }], totals, ['S_2024', 'S_2025'])).toBeNull();
+  });
+
   it('calls a seat open below nine in ten, and names who disputes the last one', () => {
     expect(openSeats(circles[0])).toEqual([]);
     expect(openSeats(circles[1])).toEqual([{ party: 'PS', nth: 1, p: 0.52 }]);
     expect(circles[0].seats.every(s => s.p >= SAFE_FROM)).toBe(true);
     expect(lastPlace(circles[0])).toBeNull();
-    expect(lastPlace(circles[1])).toEqual({ circle: 'Sul', holder: { party: 'PS', nth: 1, p: 0.52 }, rival: { party: 'CH', nth: 2, p: 0.45 } });
-    // The seats abroad are not an estimate, so they are no contest.
-    expect(closestPlaces(circles).map(x => x.circle)).toEqual(['Sul']);
+    expect(lastPlace(circles[1])).toEqual({ circle: 'Sul', between: [{ party: 'PS', nth: 1, p: 0.52 }, { party: 'CH', nth: 2, p: 0.45 }] });
+  });
+
+  it('names the likelier first, also when the national total gave the seat to the other', () => {
+    const seat = (party: string, nth: number, p: number) => ({ party, nth, p });
+    expect(lastPlace({ name: 'Norte', seats: [seat('PS', 1, 1), seat('CH', 1, 0.54)], next: [seat('AD', 1, 0.59)] })?.between.map(s => s.party)).toEqual(['AD', 'CH']);
+  });
+});
+
+describe('disputedSeats', () => {
+  it('keeps the deputies between one and nine chances in ten, likeliest first', () => {
+    expect(disputedSeats(forecast[1].at_least!)).toEqual([{ party: 'PS', nth: 1, p: 0.52 }, { party: 'CH', nth: 2, p: 0.45 }]);
+    expect(disputedSeats(forecast[0].at_least!)).toEqual([]);
+  });
+
+  it('keeps the ones nearest to even in a large circle', () => {
+    expect(disputedSeats({ PS: [1, 0.88, 0.5, 0.12], CH: [0.6, 0.3] }, 3).map(s => s.p)).toEqual([0.6, 0.5, 0.3]);
+  });
+});
+
+describe('circleDetails', () => {
+  const placed = placedCircles(forecast, totals, ['S_2024', 'S_2025'])!;
+  const [norte, sul, europa] = circleDetails(placed, forecast, { Norte: { AD: 2, PS: 1 }, Sul: { CH: 1, AD: 1 } }, ['S_2024', 'S_2025']);
+
+  it('gives each party its seats, its margin, its last result and its vote', () => {
+    expect(norte.parties).toEqual([
+      { party: 'PS', seats: 2, lo: 1, hi: 2, before: 1, share: 0.5 },
+      { party: 'AD', seats: 1, lo: 1, hi: 1, before: 2, share: 0.3 },
+    ]);
+    // The AD has no seat in Sul and next to no chance of one, but it won one last time.
+    expect(sul.parties.map(p => [p.party, p.seats, p.before])).toEqual([['CH', 1, 1], ['PS', 1, 0], ['AD', 0, 1]]);
+  });
+
+  it('has no vote to show abroad', () => {
+    expect(europa.parties.map(p => [p.party, p.seats, p.share])).toEqual([['PS', 1, null], ['CH', 1, null], ['AD', 0, null]]);
   });
 });
 

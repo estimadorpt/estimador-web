@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { districtRows, districtsTitle, districtTally, OPEN_SHOWN } from './nowcast-districts';
+import { circleLines, districtRows, districtsTitle, districtTally, inCircle, OPEN_SHOWN, openTitle, safeLine, seatName } from './nowcast-districts';
+import type { CircleDetails, PlacedCircle } from './nowcast-seats';
 import type { ContestedSummary, DistrictForecast } from '@/types';
 
 const steps = (minus: number, zero: number, plus: number, plus2 = 0) => ({ '-2': 0, '-1': minus, '0': zero, '1': plus, '2': plus2 });
@@ -70,5 +71,51 @@ describe('districtsTitle', () => {
     const still = rows.map(r => ({ ...r, change: [] }));
     expect(districtsTitle(still, 'pt')).toBe('Há deputados em aberto em 3 dos 4 círculos');
     expect(districtsTitle(still, 'en')).toBe('3 of the 4 districts have seats open');
+  });
+});
+
+describe('the open seats', () => {
+  /** A circle with this many safe seats and one open seat per chance, each disputed by the AD. */
+  const circle = (name: string, safe: number, open: number[] = []): PlacedCircle => ({
+    name,
+    seats: [...Array.from({ length: safe }, (_, i) => ({ party: 'PS', nth: i + 1, p: 1 })), ...open.map((p, i) => ({ party: 'CH', nth: i + 1, p }))],
+    next: [{ party: 'AD', nth: 1, p: 0.4 }],
+  });
+  const three = [0.8, 0.7, 0.6];
+
+  it('counts them and names the two circles with most', () => {
+    const circles = [circle('Porto', 6, three), circle('Lisboa', 5, [...three, 0.5]), circle('Beja', 2, [0.5]), circle('Europa', 2)];
+    expect(openTitle(circles, 'pt')).toBe('8 dos 23 lugares estão em aberto, 4 deles em Lisboa e 3 no Porto');
+    expect(openTitle(circles, 'en')).toBe('8 of the 23 seats are open, 4 of them in Lisboa and 3 in Porto');
+    expect(safeLine(circles, 'pt')).toBe('Os outros 15 ficam com o mesmo partido em pelo menos 9 de cada 10 resultados possíveis.');
+  });
+
+  it('names no second circle that ties with a third, and none when they are spread thin', () => {
+    expect(openTitle([circle('Lisboa', 5, [...three, 0.5]), circle('Porto', 6, three), circle('Braga', 6, three)], 'pt')).toBe('10 dos 27 lugares estão em aberto, 4 deles em Lisboa');
+    expect(openTitle([circle('Beja', 2, [0.5]), circle('Guarda', 2, [0.5])], 'pt')).toBe('2 dos 6 lugares estão em aberto, em 2 círculos');
+    expect(openTitle([circle('Beja', 2), circle('Guarda', 2, [0.5])], 'pt')).toBe('Só um dos 5 lugares está em aberto, na Guarda');
+    expect(openTitle([circle('Beja', 2)], 'pt')).toBe('Nenhum dos 2 lugares está em aberto');
+    expect(safeLine([circle('Beja', 2)], 'en')).toBe('The 2 go to the same party in at least 9 of every 10 possible results.');
+  });
+
+  it('lists the circles at home, most open seats first and then the closest contest', () => {
+    const details = (c: PlacedCircle, parties: CircleDetails['parties'] = []): CircleDetails => ({ ...c, parties, disputed: [] });
+    const lines = circleLines([
+      details(circle('Beja', 2, [0.8])),
+      details(circle('Guarda', 2, [0.45]), [{ party: 'AD', seats: 0, lo: 0, hi: 1, before: 1, share: 0.2 }, { party: 'CH', seats: 1, lo: 0, hi: 1, before: 0, share: 0.3 }, { party: 'PS', seats: 2, lo: 2, hi: 2, before: 2, share: 0.5 }]),
+      details(circle('Portalegre', 2)),
+      details(circle('Europa', 1, [0.5])),
+      details(circle('Lisboa', 5, three)),
+    ]);
+    expect(lines.map(l => [l.name, l.open, l.seats])).toEqual([['Lisboa', 3, 8], ['Guarda', 1, 3], ['Beja', 1, 3], ['Portalegre', 0, 2]]);
+    expect(lines[1].change).toEqual([{ party: 'CH', delta: 1 }, { party: 'AD', delta: -1 }]);
+    expect(lines[1].last?.map(s => s.party)).toEqual(['CH', 'AD']);
+    expect(lines[3].last).toBeNull();
+  });
+
+  it('names a deputy and a place with their articles', () => {
+    expect(seatName({ party: 'CH', nth: 3 }, 'pt')).toBe('3.º do Chega');
+    expect(seatName({ party: 'AD', nth: 1 }, 'en')).toBe('AD’s 1st');
+    expect([inCircle('Açores', 'pt'), inCircle('Viana do Castelo', 'pt'), inCircle('Açores', 'en')]).toEqual(['nos Açores', 'em Viana do Castelo', 'in the Azores']);
   });
 });

@@ -115,6 +115,9 @@ export function placeSeats(circles: Record<string, CircleChances>, totals: Recor
   return Object.fromEntries(names.map((name, d) => [name, Object.fromEntries(parties.map((p, j) => [p, won[d][j]]).filter(([, k]) => k))]));
 }
 
+/** Every possible result fills the circle, so the chances of all its deputies add up to its seats. */
+const fills = ({ seats, atLeast }: CircleChances) => Math.abs(Object.values(atLeast).flat().reduce((sum, p) => sum + p, 0) - seats) < 0.05;
+
 /**
  * Every circle with its seats placed, the 20 at home in the file's order and the two abroad last.
  * Null when the file does not say how often each party reaches each seat (an export from before
@@ -125,6 +128,7 @@ export function placedCircles(forecast: readonly DistrictForecast[], totals: Rec
   for (const d of forecast) {
     if (!d.seats || !d.at_least) return null;
     home[d.district_name] = { seats: d.seats, atLeast: d.at_least };
+    if (!fills(home[d.district_name])) return null;
   }
   const circles = { ...home, ...abroad(patterns) };
   const won = placeSeats(circles, totals);
@@ -162,20 +166,57 @@ export function seatRange(atLeast: readonly number[] | undefined): { lo: number;
   return { lo: reached.filter(p => p >= 0.95).length, hi: reached.filter(p => p > 0.05).length };
 }
 
-/** The closest contest of a circle: its least sure seat and the party next in line for it. */
-export interface LastPlace { circle: string; holder: PlacedSeat; rival: PlacedSeat }
+/** A circle's last place: the two parties that dispute it, the likelier first. */
+export interface LastPlace { circle: string; between: [PlacedSeat, PlacedSeat] }
 
+/** The least sure of a circle's seats and the party next in line for it; null when every seat is safe. */
 export function lastPlace(circle: PlacedCircle): LastPlace | null {
   const holder = openSeats(circle)[0];
   const rival = circle.next.find(s => s.party !== holder?.party);
-  return holder && rival ? { circle: circle.name, holder, rival } : null;
+  return holder && rival ? { circle: circle.name, between: holder.p >= rival.p ? [holder, rival] : [rival, holder] } : null;
 }
 
-/** The closest contests of all, the most even first, one a circle. */
-export function closestPlaces(circles: readonly PlacedCircle[]): LastPlace[] {
-  return circles
-    .filter(c => !ABROAD_CIRCLES.includes(c.name))
-    .map(lastPlace)
-    .filter((x): x is LastPlace => x != null)
-    .sort((a, b) => Math.abs(a.holder.p - a.rival.p) - Math.abs(b.holder.p - b.rival.p) || a.circle.localeCompare(b.circle, 'pt'));
+/** How many contests for a circle's open seats the page names at most. */
+export const DISPUTED_SHOWN = 8;
+
+/**
+ * Who disputes a circle's open seats: every party's deputy that comes neither in nine of ten possible
+ * results nor in fewer than one in ten, likeliest first. A large circle keeps the ones nearest to even.
+ */
+export function disputedSeats(atLeast: Record<string, readonly number[]>, most = DISPUTED_SHOWN): PlacedSeat[] {
+  const all = Object.entries(atLeast).flatMap(([party, reached]) => reached.map((p, i): PlacedSeat => ({ party, nth: i + 1, p })));
+  return all
+    .filter(s => s.p < SAFE_FROM && s.p >= 1 - SAFE_FROM)
+    .sort((a, b) => Math.abs(a.p - 0.5) - Math.abs(b.p - 0.5))
+    .slice(0, most)
+    .sort((a, b) => b.p - a.p || seatRank(a.party) - seatRank(b.party));
+}
+
+/** One party in one circle: its seats in the estimate, where they stay in nine of ten possible results, what it won last time and its share of the vote. */
+export interface CircleParty { party: string; seats: number; lo: number; hi: number; before: number; share: number | null }
+
+/** A circle as the page shows it: its seats, its parties and who disputes the open places. */
+export interface CircleDetails extends PlacedCircle {
+  parties: CircleParty[];
+  disputed: PlacedSeat[];
+}
+
+/**
+ * The circles with what the page prints about each: the parties that have a seat, had one or reach
+ * one in more than one possible result in twenty, in the order of their seats and then their votes.
+ */
+export function circleDetails(circles: readonly PlacedCircle[], forecast: readonly DistrictForecast[], before: Record<string, Record<string, number>>, patterns: readonly string[]): CircleDetails[] {
+  const away = abroad(patterns);
+  return circles.map(circle => {
+    const row = forecast.find(d => d.district_name === circle.name);
+    const atLeast: Record<string, readonly number[]> = row?.at_least ?? away[circle.name]?.atLeast ?? {};
+    const won = seatCount(circle);
+    const was = before[circle.name] ?? {};
+    const shares = row?.probs as Record<string, number> | undefined;
+    const parties = Object.keys(atLeast)
+      .map(party => ({ party, seats: won[party] ?? 0, ...seatRange(atLeast[party]), before: was[party] ?? 0, share: shares?.[party] ?? null }))
+      .filter(r => r.seats + r.hi + r.before > 0)
+      .sort((a, b) => b.seats - a.seats || (b.share ?? 0) - (a.share ?? 0) || seatRank(a.party) - seatRank(b.party));
+    return { ...circle, parties, disputed: disputedSeats(atLeast) };
+  });
 }
