@@ -27,7 +27,7 @@ export function governmentLede(p: Popularity, locale: Locale): string {
     ? locale === 'pt' ? ` Há um ano eram ${then}.` : ` A year ago the figure was ${then}.`
     : '';
   return locale === 'pt'
-    ? `Em cada 100 pessoas que avaliam o governo bem ou mal, ${today} avaliam-no bem.${past}`
+    ? `Em cada 100 pessoas que fazem uma avaliação positiva ou negativa do governo, ${today} avaliam-no positivamente.${past}`
     : `Of every 100 people who rate the government positively or negatively, ${today} rate it positively.${past}`;
 }
 
@@ -98,8 +98,8 @@ export function leadersMissing(p: Popularity, locale: Locale): string | null {
       : `${said} não aparecem porque há poucas avaliações recentes dos seus líderes.`;
   }
   return names.length === 1
-    ? `${said} is missing because there are few recent ratings of its leader.`
-    : `${said} are missing because there are few recent ratings of their leaders.`;
+    ? `${said} is not included because there are few recent ratings of its leader.`
+    : `${said} are not included because there are few recent ratings of their leaders.`;
 }
 
 export function presidentsTitle(p: Popularity, locale: Locale): string {
@@ -107,11 +107,11 @@ export function presidentsTitle(p: Popularity, locale: Locale): string {
   const [a, b] = [shortName(now.person), shortName(before.person)];
   const how = against(lastLevel(now), lastLevel(before));
   if (locale === 'pt') {
-    if (how === 'same') return `${a} tem uma avaliação semelhante à que ${b} tinha no fim do mandato`;
-    return `${a} está mais ${how === 'above' ? 'bem' : 'mal'} avaliado do que ${b} estava no fim do mandato`;
+    if (how === 'same') return `${a} tem uma avaliação semelhante à de ${b} no fim do mandato`;
+    return `${a} tem ${how === 'above' ? 'melhor' : 'pior'} avaliação do que ${b} tinha no fim do mandato`;
   }
   if (how === 'same') return `${a} has a similar rating to ${b}’s on leaving office`;
-  return `${a} is rated ${how === 'above' ? 'higher' : 'lower'} than ${b} was on leaving office`;
+  return `${a} is rated ${how === 'above' ? 'more highly' : 'lower'} than ${b} was on leaving office`;
 }
 
 /** The pollsters' names as they sign their polls. */

@@ -113,7 +113,7 @@ export function ParishVote({ code, id, locale }: { code: string; id: string; loc
       <p className="mt-2 text-xs leading-[19px] text-graphite">
         {pt
           ? `SGMAI, legislativas de ${year}. As percentagens incluem todos os votos, com ${percent(others)} para outros partidos e ${percent(none)} em branco e nulos.`
-          : `SGMAI, ${year} parliamentary election. Vote shares include every vote cast, with ${percent(others)} for other parties and ${percent(none)} blank and null.`}
+          : `SGMAI, ${year} parliamentary election. Vote shares include every vote cast, with ${percent(others)} for other parties and ${percent(none)} blank and spoilt.`}
       </p>
       <TextLink external href={municipalityHref(slug, language)}>
         {pt ? `Ver a estimativa de hoje para o concelho (${file.name})` : `See today’s estimate for the municipality of ${file.name}`}

@@ -96,8 +96,8 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
     : `Polls filed with the regulator (ERC), with fieldwork up to ${formatElectionLongDate(p.to, locale)}. Calculations by estimador.pt.`;
   // Both charts read the same way: the base is the people who judge, and each pale square is a poll.
   const caption = (of: string) => (pt
-    ? `Em cada 100 pessoas que avaliam ${of} bem ou mal, quantas o avaliam bem, por mês, com margem de 90%.`
-    : `Of every 100 people who rate the ${of} positively or negatively, how many do so positively, by month, with a 90% margin.`);
+    ? `Em cada 100 pessoas que fazem uma avaliação positiva ou negativa ${of}, quantas o avaliam positivamente, mês a mês, com margem de 90%.`
+    : `Of every 100 people who rate the ${of} positively or negatively, how many do so positively each month, with a 90% margin.`);
   const months = pt ? ['Mês', 'Quem', 'Avaliam bem', 'Margem de 90%'] : ['Month', 'Who', 'Rate positively', '90% margin'];
   const count = (n: number) => formatElectionNumber(n, locale);
   const [governments, presidents] = [p.governments, p.presidents];
@@ -111,7 +111,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
           <section aria-label={pt ? 'Os governos desde 2009' : 'Governments since 2009'}>
             <RatingLines office={governments} elections={p.votes.map(v => v.date)} colour={h => partyColors[h.party as keyof typeof partyColors] ?? BRAND.ink} />
             <p className="mt-2 text-xs leading-[19px] text-graphite">
-              {caption(pt ? 'o governo' : 'government')}{' '}
+              {caption(pt ? 'do governo' : 'government')}{' '}
               {pt ? 'Cada quadrado claro é uma sondagem e cada linha vertical marca uma eleição.' : 'Each pale square is a poll and each vertical line marks an election.'} {source}
             </p>
             <ChartTable caption={pt ? 'Avaliação mensal dos governos' : 'Monthly government ratings'} columns={months} rows={monthRows(governments, locale)} align={['left', 'left', 'right', 'right']} />
@@ -129,8 +129,8 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
               />
               <p className="mt-2 text-xs leading-[19px] text-graphite">
                 {pt
-                  ? 'A variação nos votos é calculada entre os oito partidos da nossa estimativa, face à eleição anterior. O governo atual aparece a negrito e a sua variação vem da estimativa mais recente. O PSD e o CDS contam juntos, como AD.'
-                  : 'Vote changes are calculated among the eight parties in our estimate, compared with the previous election. The current government is in bold, and its change comes from the latest estimate. PSD and CDS are counted together as AD.'}
+                  ? 'A variação de votos face à eleição anterior é calculada entre os oito partidos da nossa estimativa. O governo atual aparece a negrito e a sua variação vem da estimativa mais recente. O PSD e o CDS contam juntos como AD.'
+                  : 'Vote changes from the previous election are calculated among the eight parties in our estimate. The current government is in bold, and its change comes from the latest estimate. PSD and CDS are counted together as AD.'}
               </p>
             </section>
             <section aria-labelledby="lideres">
@@ -150,7 +150,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
             <ChannelHead id="presidentes" title={presidentsTitle(p, locale)} />
             <div className="mt-4"><RatingLines office={presidents} colour={() => BRAND.muted} /></div>
             <p className="mt-2 text-xs leading-[19px] text-graphite">
-              {caption(pt ? 'o Presidente' : 'President')} {pt ? 'Cada quadrado claro é uma sondagem.' : 'Each pale square is a poll.'} {source}
+              {caption(pt ? 'do Presidente' : 'President')} {pt ? 'Cada quadrado claro é uma sondagem.' : 'Each pale square is a poll.'} {source}
             </p>
             <ChartTable caption={pt ? 'Avaliação mensal dos Presidentes' : 'Monthly presidential ratings'} columns={months} rows={monthRows(presidents, locale)} align={['left', 'left', 'right', 'right']} />
           </section>

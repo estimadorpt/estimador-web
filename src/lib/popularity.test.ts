@@ -85,7 +85,7 @@ describe('its sentences', () => {
 
   it('says the scale once, and the year before when it moved', () => {
     const p = invented();
-    expect(governmentLede(p, 'pt')).toBe('Em cada 100 pessoas que avaliam o governo bem ou mal, 43 avaliam-no bem. Há um ano eram 60.');
+    expect(governmentLede(p, 'pt')).toBe('Em cada 100 pessoas que fazem uma avaliação positiva ou negativa do governo, 43 avaliam-no positivamente. Há um ano eram 60.');
     p.governments.holders[1].line.push(level('2021-07', 44));
     expect(governmentLede(p, 'en')).toBe('Of every 100 people who rate the government positively or negatively, 44 rate it positively.');
   });
@@ -101,7 +101,7 @@ describe('its sentences', () => {
     expect(leadersMissing(p, 'pt')).toBe('O Chega, a IL, o Livre, a CDU e o PAN não aparecem porque há poucas avaliações recentes dos seus líderes.');
     for (const party of ['CH', 'IL', 'CDU', 'PAN']) p.leaders.push({ ...p.leaders[2], party });
     expect(leadersMissing(p, 'pt')).toBe('O Livre não aparece porque há poucas avaliações recentes do seu líder.');
-    expect(leadersMissing(p, 'en')).toBe('Livre is missing because there are few recent ratings of its leader.');
+    expect(leadersMissing(p, 'en')).toBe('Livre is not included because there are few recent ratings of its leader.');
     p.leaders.push({ ...p.leaders[2], party: 'L' });
     expect(leadersMissing(p, 'pt')).toBeNull();
     expect(['AD', 'CDS', 'CH'].map(leaderParty)).toEqual(['PSD', 'CDS', 'Chega']);
@@ -113,7 +113,7 @@ describe('its sentences', () => {
     expect(leadersLede(p, 'pt')).toBe('Prata teve a maior variação num ano, passando de 52 para 38.');
     p.leaders.push({ ...level('2021-06', 61), person: 'Eva Dias', party: 'BE', before: 60, ratings: 8 });
     expect(leadersTitle(p, 'en')).toBe('Eva Dias is the highest-rated of these party leaders');
-    expect(presidentsTitle(p, 'pt')).toBe('Vale está mais bem avaliado do que Melo estava no fim do mandato');
+    expect(presidentsTitle(p, 'pt')).toBe('Vale tem melhor avaliação do que Melo tinha no fim do mandato');
     expect(shortName('Marcelo Rebelo de Sousa')).toBe('Marcelo');
   });
 });

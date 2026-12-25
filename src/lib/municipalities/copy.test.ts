@@ -68,7 +68,7 @@ describe('the standfirst', () => {
 describe('the last winner', () => {
   it('is one list, or the two that tied', () => {
     expect(wonWords({ year: '2025', first: 'CH', share: 372 }, 'pt', ' dos votos')).toBe('Em 2025 ganhou o Chega, com 37% dos votos');
-    expect(wonWords({ year: '2025', first: 'AD=PS', share: 372 }, 'pt', ' dos votos')).toBe('Em 2025 empataram a AD e o PS, com 37% dos votos cada um');
+    expect(wonWords({ year: '2025', first: 'AD=PS', share: 372 }, 'pt', ' dos votos')).toBe('Em 2025, a AD e o PS empataram com 37% dos votos cada um');
     expect(wonWords({ year: '2025', first: 'AD=PS', share: 372 }, 'en')).toBe('AD and PS tied in 2025, with 37% each');
   });
 });
@@ -81,7 +81,7 @@ describe('the history', () => {
     expect(historyTitle(won('PS PS PS PS PS PS PS'), country, 'pt')).toBe('Desde 2009, o PS ganhou sempre aqui');
     expect(historyTitle({ ...country }, country, 'pt')).toBe('Desde 2009, quem ganhou aqui ganhou sempre no país');
     expect(historyTitle(won('CDU CDU PS PS PS PS CH'), country, 'pt')).toBe('Em 2025, o Chega ganhou aqui pela primeira vez');
-    expect(historyTitle(won('PS PS PS PS PS PS AD'), country, 'pt')).toBe('Em 2025, a AD ganhou aqui, depois de seis vitórias seguidas do PS');
+    expect(historyTitle(won('PS PS PS PS PS PS AD'), country, 'pt')).toBe('Em 2025, a AD ganhou aqui depois de seis vitórias seguidas do PS');
     expect(historyTitle(won('PS PS CDU PS PS PS AD'), country, 'pt')).toBe('Em 2025, a AD ganhou aqui pela primeira vez em sete eleições');
     expect(historyTitle(won('AD AD AD PS PS AD AD'), country, 'pt')).toBe('Desde 2009, a AD ganhou aqui cinco vezes e o PS duas');
     expect(historyTitle(won('PS AD PS PS PS CH CH'), country, 'en')).toBe('Since 2009, PS has won here four times, Chega twice and AD once');
@@ -94,7 +94,7 @@ describe('the history', () => {
   it('explains the years when PSD and CDS add up to more than the list that won', () => {
     const vote = (first: string, ad: number, ps: number) => ({ votes: 1, roll: 1, first, share: [ad, ps] });
     const history = { 2009: vote('PS', 390, 380), 2011: vote('AD=PS', 450, 400), 2015: vote('AD', 420, 380), 2019: vote('PS', 350, 400) };
-    expect(addedUpLine({ history }, ['AD', 'PS'], 'pt')).toBe('Em 2009 e 2011, PSD e CDS concorreram separados e, somados, tiveram mais votos do que quem ficou em primeiro.');
+    expect(addedUpLine({ history }, ['AD', 'PS'], 'pt')).toBe('Em 2009 e 2011, PSD e CDS concorreram separados, mas juntos tiveram mais votos do que a lista mais votada.');
     expect(addedUpLine({ history: { 2015: history[2015], 2019: history[2019] } }, ['AD', 'PS'], 'pt')).toBeNull();
   });
 });

@@ -52,7 +52,7 @@ export function MissBands({ rows, locale }: { rows: readonly MissBandRow[]; loca
       </ul>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-graphite">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block w-7"><IntervalBand lo={2} md={5} hi={8} min={0} max={10} className="!min-w-0" /></span>{pt ? 'hoje, 9 em 10 vezes' : 'today, 9 in 10 times'}</span>
-        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 w-3 border-2 border-ink bg-paper" />{pt ? 'com o erro das sondagens nesse ano' : 'with that year’s polling miss'}</span>
+        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block h-3 w-3 border-2 border-ink bg-paper" />{pt ? 'com o erro das sondagens nesse ano' : 'with that year’s polling error'}</span>
       </p>
     </div>
   );

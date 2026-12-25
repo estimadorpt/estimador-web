@@ -152,8 +152,8 @@ export function overviewLede(top: ReadonlyArray<{ party: string; seats: number }
   const [a, b, c] = top;
   if (!a || !b || !c) return '';
   const seatsLine = locale === 'pt'
-    ? `O modelo dá cerca de ${a.seats} deputados ${aArt(a.party)}, ${b.seats} ${aArt(b.party)} e ${c.seats} ${aArt(c.party)}, com as sondagens feitas desde as legislativas de ${since}.`
-    : `The model puts ${partyName(a.party)} at about ${a.seats} seats, ${partyName(b.party)} at ${b.seats} and ${partyName(c.party)} at ${c.seats}, on polls taken since the ${since} election.`;
+    ? `O modelo dá cerca de ${a.seats} deputados ${aArt(a.party)}, ${b.seats} ${aArt(b.party)} e ${c.seats} ${aArt(c.party)}, com base nas sondagens feitas desde as legislativas de ${since}.`
+    : `The model puts ${partyName(a.party)} at about ${a.seats} seats, ${partyName(b.party)} at ${b.seats} and ${partyName(c.party)} at ${c.seats}, based on polls taken since the ${since} election.`;
   const majorityLine = majority.reach < 0.05
     ? (locale === 'pt' ? 'Nenhum partido chega aos 116 da maioria absoluta.' : 'No party reaches the 116 needed for a majority.')
     : (locale === 'pt'
@@ -313,10 +313,10 @@ export function majoritiesTitle(majorities: ReadonlyArray<{ parties: readonly st
   const [first, ...others] = never.map(m => m.parties);
   if (pt) {
     const lead = `${cap(name(one))} ${isLeft(one) ? 'chega' : 'juntos chegam'} quase sempre aos 116 deputados`;
-    const rest = `${name(first)} quase nunca ${isLeft(first) ? 'chega' : 'chegam'}`;
+    const rest = `${name(first)} quase nunca lá ${isLeft(first) ? 'chega' : 'chegam'}`;
     return others.length === 0 ? `${lead}, mas ${rest}` : `${lead}; ${rest}, e ${andList(others.map(name), 'pt')} também não`;
   }
-  const lead = `${cap(name(one))} ${isLeft(one) ? 'reaches' : 'together reach'} 116 seats almost every time`;
+  const lead = `${cap(name(one))} ${isLeft(one) ? 'almost always reaches' : 'together almost always reach'} 116 seats`;
   const rest = `${name(first)} almost never ${isLeft(first) ? 'does' : 'do'}`;
   return others.length === 0 ? `${lead}, but ${rest}` : `${lead}; ${rest}, and neither ${others.length === 1 && isLeft(others[0]) ? 'does' : 'do'} ${andList(others.map(name), 'en')}`;
 }
@@ -327,8 +327,8 @@ export function emigrationTitle(share: number, years: readonly string[], locale:
   const [a, b] = years;
   const often = chance(share, locale);
   const always = often === 'quase nunca' || often === 'quase sempre' || often === 'almost never';
-  if (locale === 'pt') return `Repartir a emigração como em ${a} ou como em ${b} ${always ? `${often} muda o primeiro lugar` : `muda o primeiro lugar ${often}`}`;
-  return `Sharing out the emigration seats as in ${a} or as in ${b} ${always ? `${often} changes who comes first` : `changes who comes first ${often}`}`;
+  if (locale === 'pt') return `Repartir os deputados da emigração como em ${a} ou como em ${b} ${always ? `${often} muda quem fica em primeiro` : `muda quem fica em primeiro ${often}`}`;
+  return `Splitting the emigration seats as in ${a} or as in ${b} ${always ? `${often} changes who comes first` : `changes who comes first ${often}`}`;
 }
 
 /** The lead histogram's heading: how far ahead in votes the leader must be to win more seats than the runner-up. */

@@ -83,8 +83,8 @@ export function ForecastRecord({ id, forecasts, locale }: { id: string; forecast
       <h2 id={id} className="section-head text-xl">{recordTitle(forecasts, locale)}</h2>
       <p className="mt-2 max-w-3xl text-base leading-[25px] text-ink">
         {pt
-          ? `Com margens de 90%, seriam de esperar cerca de ${expected}. Dos ${total - held} que ficaram fora, ${first} são da 1.ª volta das presidenciais, prevista com outro modelo. O modelo das legislativas de 2025 não deixava folga para um novo erro das sondagens. O modelo da estimativa atual já tem isso em conta, pelo que as suas margens são mais largas.`
-          : `With 90% margins, we would expect about ${expected}. Of the ${total - held} that missed, ${first} are from the first round of the presidential election, forecast with a different model. The 2025 parliamentary model left no room for a new polling error. The model behind today’s estimate allows for one, so its margins are wider.`}
+          ? `Com margens de 90%, seriam de esperar cerca de ${expected}. Dos ${total - held} que ficaram fora da margem, ${first} são da 1.ª volta das presidenciais, prevista com outro modelo. O modelo das legislativas de 2025 não deixava folga para um novo erro das sondagens. O modelo da estimativa atual já tem isso em conta, pelo que as suas margens são mais largas.`
+          : `With 90% margins, we would expect about ${expected}. Of the ${total - held} outside the margin, ${first} are from the first round of the presidential election, which we forecast with a different model. The 2025 parliamentary model left no room for a new polling error. The model behind today’s estimate allows for one, so its margins are wider.`}
       </p>
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-graphite">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block w-7"><IntervalBand lo={2} md={5} hi={8} min={0} max={10} className="!min-w-0" /></span>{pt ? 'margem de 90%' : '90% margin'}</span>

@@ -2,7 +2,7 @@
 
 Each party moves along a weekly random walk on the log-ratio scale, meaning one week's value starts from the previous week plus a step whose typical size is estimated separately for each party. Working on this scale keeps the eight parties summing to 100% at every point, and a party joins the series only from the date it came into existence.
 
-Along the way, the line stays very close to every parliamentary election result since 2009, which carries far more weight than any poll.
+Along the way, the line stays very close to the parliamentary election results since 2009, which carry far more weight than any poll.
 
 ## Which polls are included
 
@@ -20,7 +20,7 @@ Poll results are modelled with a Dirichlet-multinomial distribution. Larger samp
 
 Each polling firm is assigned a lean for every party, estimated from all of its surveys since 2009. A firm’s leans sum to zero across parties. For any given party, the leans sum to zero across the firms that have asked about it, measuring how far each sits from that group’s average.
 
-Up to and including the estimate of 22 December 2026, that sum counted every firm, among them three that stopped polling before Chega existed. In 2025, the remaining firms put Chega below its actual result. The three that never measured it absorbed the opposite lean, which added about 0.7 points to what the polls showed for Chega. Across the six elections from 2011 to 2025, the average error per party is 1.6 points either way.
+Up to and including the estimate of 22 December 2026, that sum included every firm, three of which stopped polling before Chega existed. In 2025, the remaining firms put Chega below its actual result. The three that never measured it absorbed the opposite lean, which added about 0.7 points to what the polls showed for Chega. Across the six elections from 2011 to 2025, the average error per party is 1.6 points either way.
 
 ## Error shared across all polls
 
@@ -34,7 +34,7 @@ We also tested ways to correct the direction of polling misses, but none improve
 
 For each district, the model starts from the last parliamentary result and takes the average of two swing rules. Under the proportional rule, a party that grows by 10% nationwide grows by 10% in every district; under the uniform rule, a party that gains 2 points nationwide adds those 2 points in every district.
 
-From the first estimate after 22 December 2026, European and presidential elections held since the last parliamentary vote also help adjust the district estimates, because they show where a party is stronger or weaker than the average of those two rules suggests. That difference gets a third of the weight after one year and half after two. For now, only André Ventura’s vote in the January 2026 presidential election counts, with a quarter of the weight, because he was the only party leader to stand. Given the actual national vote in the 2019 parliamentary election, including that year’s European results would have cut the number of seats placed in the wrong district from 9 to 6.
+From the first estimate after 22 December 2026, European and presidential elections since the last parliamentary vote also help adjust the district estimates. They show where a party is stronger or weaker than the average of those two rules suggests. That difference gets a third of the weight after one year and half after two. For now, only André Ventura’s vote in the January 2026 presidential election counts, with a quarter of the weight, because he was the only party leader to stand. Given the actual national vote in the 2019 parliamentary election, including that year’s European results would have cut the number of seats placed in the wrong district from 9 to 6.
 
 A district-and-party error, sized from past elections, is then added before seats are allocated under the D'Hondt method using the 2025 seat map.
 
@@ -44,13 +44,13 @@ On the districts page, a seat is almost certain when the same party wins it in a
 
 In each of the 308 municipalities, we start from the last parliamentary result in every parish and adjust it to today’s national shares. A party that falls nationally loses in the same proportion everywhere. One that rises takes half of its gain proportionally and half uniformly. For Chega, the gap between André Ventura’s vote in the January 2026 presidential election and what the 2025 result suggested also enters with a quarter of the weight.
 
-No national poll measures what is particular to each municipality. Each possible result therefore also includes random local departures from that rule, which widen a municipality’s margin without moving its estimate. The size of those departures, and how they carry over from a municipality to its neighbours, its district and places with a similar population, are estimated from earlier parliamentary elections.
+No national poll measures what sets each municipality apart. So each possible result also includes random local deviations from that rule, widening a municipality’s margin without moving its estimate. From earlier parliamentary elections, we estimate how large those deviations are and how far they carry across neighbouring municipalities, the same district and places with a similar population.
 
-A list that is strong in one region only, such as JPP in Madeira, keeps its last parliamentary share in those municipalities, with a margin of about 4 points either way, because no poll asks about it.
+No poll asks about lists that are strong in only one region, such as JPP in Madeira. In those municipalities, they keep their share from the last parliamentary election, with a margin of about 4 points either way.
 
 We tested the method on the five parliamentary elections from 2015 to 2025, using the polls as they stood two days before the vote. The most likely party came first in 84% of municipalities, compared with 71% from simply repeating the previous winner, and 91% of results fell within the 90% margin. The worst year was 2022, when the polls missed the PS majority and only 77% of results fell within the margin.
 
-On the municipality pages, vote shares count every vote cast in the municipality, including blank and null votes, as in the official results. They are therefore slightly lower than in the national estimate, which splits the vote among the eight largest parties. The country’s results exclude the emigration districts. PSD and CDS are combined as AD in every year, but first place is based on the lists as they stood.
+On the municipality pages, vote shares are calculated on all votes cast, including blank and spoilt votes, as in the official results. That makes them slightly lower than in the national estimate, which splits the vote among the eight largest parties. The national results exclude voters abroad. PSD and CDS are combined as AD in every year, but first place is based on the lists as they stood.
 
 ## Emigration and Madeira
 

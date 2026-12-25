@@ -176,14 +176,14 @@ function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'r
     {
       label: pt ? 'Participação oficial' : 'Official turnout',
       value: `${Math.round(turnout.roll * 100)}% ${pt ? 'dos inscritos' : 'of those registered'}${Math.abs(extra) < 3 ? '' : pt
-        ? `. O caderno eleitoral tem ${extra > 0 ? 'mais' : 'menos'} ${Math.abs(extra)}% de nomes do que cidadãos adultos residentes`
-        : `. The electoral roll has ${Math.abs(extra)}% ${extra > 0 ? 'more' : 'fewer'} names than there are adult citizens living here`}`,
+        ? `. Há ${extra > 0 ? 'mais' : 'menos'} ${Math.abs(extra)}% de nomes no caderno eleitoral do que cidadãos adultos residentes`
+        : `. There are ${Math.abs(extra)}% ${extra > 0 ? 'more' : 'fewer'} names on the electoral roll than adult citizens living here`}`,
     },
     {
       label: pt ? 'Face ao esperado' : 'Against expectations',
       value: beyond
         ? `${beyond} ${pt ? 'do que a população faria prever' : 'what its population suggests'}`
-        : (pt ? 'perto do que a população faria prever' : 'close to what its population suggests'),
+        : (pt ? 'perto do esperado para esta população' : 'close to what the local population suggests'),
     },
     {
       label: pt ? 'População parecida' : 'Similar population',
@@ -236,7 +236,7 @@ function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'r
         <p className="mt-10 max-w-[84ch] text-xs leading-[19px] text-graphite">
           {pt
             ? 'Modelo estimador.pt e resultados oficiais (SGMAI). As percentagens incluem votos em branco e nulos e excluem os círculos da emigração. População dos Censos 2021 (INE).'
-            : 'estimador.pt model and official results (SGMAI). Vote shares include blank and null votes and exclude the emigration constituencies. Population from the 2021 Census (INE).'}
+            : 'estimador.pt model and official results (SGMAI). Vote shares include blank and spoilt votes and exclude the emigration constituencies. Population from the 2021 Census (INE).'}
           <span className="mt-1 flex flex-wrap gap-x-5">
             <a href={municipalitiesMethodHref(locale)} className="tap-target text-ink underline underline-offset-2">{pt ? 'Como fazemos' : 'How we do it'}</a>
             <a href={`${MUNICIPALITIES_DATA}/${slugFromPath(window.location.pathname)}.json`} className="tap-target text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>

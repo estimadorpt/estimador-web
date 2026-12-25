@@ -21,7 +21,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
         <div className={`${CONTAINER_CLASS} grid gap-8 py-16 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10 md:py-24`}>
           <div>
             <h1 className="max-w-xl text-2xl">{pt ? 'Esta página deixou de funcionar' : 'This page stopped working'}</h1>
-            <p className="mt-4 max-w-md text-base text-graphite">{pt ? 'Tenta de novo. Se voltar a acontecer, a falha é nossa e as outras páginas continuam a abrir.' : 'Try again. If it happens again, the fault is ours, and the other pages still open.'}</p>
+            <p className="mt-4 max-w-md text-base text-graphite">{pt ? 'Tenta de novo. Se voltar a acontecer, a falha é nossa e as outras páginas continuam a funcionar.' : 'Try again. If it happens again, the problem is at our end and the other pages still work.'}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Action onClick={reset}>{pt ? 'Tentar de novo' : 'Try again'}</Action>
               <Action href={pt ? '/pt/' : '/en/'} external variant="secondary">{pt ? 'Página inicial' : 'Homepage'}</Action>

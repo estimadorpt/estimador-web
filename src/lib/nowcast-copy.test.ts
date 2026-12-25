@@ -22,7 +22,7 @@ describe('nowcast headings', () => {
 
   it('writes the standfirst with chances people say', () => {
     expect(overviewLede(rows, { PS: 0.526, CH: 0.347, AD: 0.104 }, { party: 'PS', reach: 0 }, 'maio de 2025', 'pt')).toBe(
-      'O modelo dá cerca de 75 deputados ao PS, 71 ao Chega e 63 à AD, com as sondagens feitas desde as legislativas de maio de 2025. Nenhum partido chega aos 116 da maioria absoluta. O PS fica em primeiro em 53% dos casos e o Chega em 35%.',
+      'O modelo dá cerca de 75 deputados ao PS, 71 ao Chega e 63 à AD, com base nas sondagens feitas desde as legislativas de maio de 2025. Nenhum partido chega aos 116 da maioria absoluta. O PS fica em primeiro em 53% dos casos e o Chega em 35%.',
     );
     expect(chance(0.61, 'pt')).toBe('em 61% dos casos');
     expect(chance(0.0545, 'pt')).toBe('uma vez em vinte');
@@ -38,10 +38,10 @@ describe('nowcast headings', () => {
     expect(governTitle(m([0, 0, 0.99]), 'pt')).toBe('Sem o Chega, só PS e AD teriam maioria');
     expect(governTitle(m([0, 0, 0.3]), 'pt')).toBe('Sem o Chega, nenhuma soma chega aos 116 deputados');
     expect(governTitle(m([0.6, 0, 0.99]), 'pt')).toBe('Sem o Chega, haveria maioria com AD e IL ou com PS e AD');
-    expect(majoritiesTitle(m([0, 0, 0.99]), 'pt')).toBe('PS e AD juntos chegam quase sempre aos 116 deputados; AD e IL quase nunca chegam, e a esquerda também não');
-    expect(majoritiesTitle(m([0, 0, 0.99]), 'en')).toBe('PS and AD together reach 116 seats almost every time; AD and IL almost never do, and neither does the left');
-    expect(majoritiesTitle(m([0, 0.99, 0]), 'pt')).toBe('A esquerda chega quase sempre aos 116 deputados; AD e IL quase nunca chegam, e PS e AD também não');
-    expect(majoritiesTitle(m([0, 0, 0.99]).slice(1), 'pt')).toBe('PS e AD juntos chegam quase sempre aos 116 deputados, mas a esquerda quase nunca chega');
+    expect(majoritiesTitle(m([0, 0, 0.99]), 'pt')).toBe('PS e AD juntos chegam quase sempre aos 116 deputados; AD e IL quase nunca lá chegam, e a esquerda também não');
+    expect(majoritiesTitle(m([0, 0, 0.99]), 'en')).toBe('PS and AD together almost always reach 116 seats; AD and IL almost never do, and neither does the left');
+    expect(majoritiesTitle(m([0, 0.99, 0]), 'pt')).toBe('A esquerda chega quase sempre aos 116 deputados; AD e IL quase nunca lá chegam, e PS e AD também não');
+    expect(majoritiesTitle(m([0, 0, 0.99]).slice(1), 'pt')).toBe('PS e AD juntos chegam quase sempre aos 116 deputados, mas a esquerda quase nunca lá chega');
     expect(majoritiesTitle(m([0.4, 0, 0.99]), 'pt')).toBe('Quem chega aos 116 deputados');
   });
 
@@ -62,9 +62,9 @@ describe('nowcast headings', () => {
     expect(gapTitle([{ name: 'Intercampus', polls: 15, gap: { AD: -3.4, PS: -1.8 }, above: { AD: 0, PS: 2 } }], 'pt')).toBe('A Intercampus ficou abaixo da estimativa para a AD em todas as 15 sondagens, por 3,4 pontos em média');
     expect(gapTitle([{ name: 'Intercampus', polls: 3, gap: { AD: -3.4 }, above: { AD: 0 } }], 'pt')).toBe('Nenhuma empresa se afasta muito da estimativa');
     expect(firstTitle({ PS: 0.526, CH: 0.347, AD: 0.104 }, 'pt')).toBe('O PS tem 53% de hipóteses de eleger mais deputados e o Chega tem 35%');
-    expect(emigrationTitle(0.0545, ['2024', '2025'], 'pt')).toBe('Repartir a emigração como em 2024 ou como em 2025 muda o primeiro lugar uma vez em vinte');
-    expect(emigrationTitle(0.0545, ['2024', '2025'], 'en')).toBe('Sharing out the emigration seats as in 2024 or as in 2025 changes who comes first once in twenty');
-    expect(emigrationTitle(0.004, ['2024', '2025'], 'pt')).toBe('Repartir a emigração como em 2024 ou como em 2025 quase nunca muda o primeiro lugar');
+    expect(emigrationTitle(0.0545, ['2024', '2025'], 'pt')).toBe('Repartir os deputados da emigração como em 2024 ou como em 2025 muda quem fica em primeiro uma vez em vinte');
+    expect(emigrationTitle(0.0545, ['2024', '2025'], 'en')).toBe('Splitting the emigration seats as in 2024 or as in 2025 changes who comes first once in twenty');
+    expect(emigrationTitle(0.004, ['2024', '2025'], 'pt')).toBe('Repartir os deputados da emigração como em 2024 ou como em 2025 quase nunca muda quem fica em primeiro');
   });
 });
 

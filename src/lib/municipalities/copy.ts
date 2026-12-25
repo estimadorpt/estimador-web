@@ -49,7 +49,7 @@ export function wonWords(last: { year: string; first: string; share: number }, l
   const lists = cameFirst(last.first);
   const size = `${Math.round(last.share / 10)}%${unit}`;
   if (lists.length > 1) {
-    return pt ? `Em ${last.year} empataram ${and(lists.map(art), lang)}, com ${size} cada um` : `${and(lists.map(partyName), lang)} tied in ${last.year}, with ${size} each`;
+    return pt ? `Em ${last.year}, ${and(lists.map(art), lang)} empataram com ${size} cada um` : `${and(lists.map(partyName), lang)} tied in ${last.year}, with ${size} each`;
   }
   return pt ? `Em ${last.year} ganhou ${art(last.first)}, com ${size}` : `${partyName(last.first)} won in ${last.year}, with ${size}`;
 }
@@ -102,7 +102,7 @@ export function historyTitle(first: Record<string, string>, country: Record<stri
     return pt ? `Desde ${from}, ${art(now)} ganhou sempre aqui` : `${partyName(now)} has won every election here since ${from}`;
   }
   if (years.every(y => first[y] === country[y])) {
-    return pt ? `Desde ${from}, quem ganhou aqui ganhou sempre no país` : `Since ${from}, whoever won here has always won nationally`;
+    return pt ? `Desde ${from}, quem ganhou aqui ganhou sempre no país` : `Every winner here since ${from} has won nationally`;
   }
   const before = new Set(years.slice(0, -1).flatMap(y => cameFirst(first[y])));
   if (!ties.includes(last) && !before.has(now)) {
@@ -110,7 +110,7 @@ export function historyTitle(first: Record<string, string>, country: Record<stri
     const n = years.length - 1;
     if (before.size === 1 && n > 1) {
       const [party] = before;
-      return pt ? `Em ${last}, ${art(now)} ganhou aqui, depois de ${CARDINAL.pt[n]} vitórias seguidas ${deArt(party)}` : `${partyName(now)} won here in ${last}, after ${CARDINAL.en[n]} straight ${partyName(party)} wins`;
+      return pt ? `Em ${last}, ${art(now)} ganhou aqui depois de ${CARDINAL.pt[n]} vitórias seguidas ${deArt(party)}` : `${partyName(now)} won here in ${last} after ${CARDINAL.en[n]} ${partyName(party)} wins in a row`;
     }
     return pt ? `Em ${last}, ${art(now)} ganhou aqui pela primeira vez em ${CARDINAL.pt[years.length]} eleições` : `${partyName(now)} won here in ${last} for the first time in ${CARDINAL.en[years.length]} elections`;
   }
@@ -133,8 +133,8 @@ export function addedUpLine(file: Pick<MunicipalityFile, 'history' | 'other'>, l
     cameFirst(file.history[year].first).some(list => list !== 'AD' && share('AD', year) > share(list, year)));
   if (years.length === 0) return null;
   return lang === 'pt'
-    ? `Em ${and(years, lang)}, PSD e CDS concorreram separados e, somados, tiveram mais votos do que quem ficou em primeiro.`
-    : `In ${and(years, lang)}, PSD and CDS stood separately and, added together, had more votes than the list that came first.`;
+    ? `Em ${and(years, lang)}, PSD e CDS concorreram separados, mas juntos tiveram mais votos do que a lista mais votada.`
+    : `In ${and(years, lang)}, PSD and CDS stood separately, but together they took more votes than the winning list.`;
 }
 
 /** "A AD ganhou em 22 das 27 freguesias, o Chega em 5". */
@@ -151,7 +151,7 @@ export function parishesTitle(parishes: readonly ParishVote[], lang: Lang): stri
   }
   if (parishes.length === 2 && ties === 0) {
     const [b] = others;
-    return pt ? `${Art(a.party)} ganhou numa das duas freguesias e ${art(b.party)} na outra` : `${partyName(a.party)} won in one of the two parishes and ${partyName(b.party)} in the other`;
+    return pt ? `${Art(a.party)} ganhou numa das duas freguesias e ${art(b.party)} na outra` : `${partyName(a.party)} won one of the two parishes and ${partyName(b.party)} won the other`;
   }
   const rest = others.length === 0 ? '' : `, ${and(others.map(o => (pt ? `${art(o.party)} em ${o.n}` : `${partyName(o.party)} in ${o.n}`)), lang)}`;
   const tied = ties === 0 ? '' : pt ? `, com ${ties === 1 ? 'um empate' : `${ties} empates`}` : `, with ${ties === 1 ? 'one tie' : `${ties} ties`}`;

@@ -105,10 +105,10 @@ export function missTitle(misses: ReadonlyArray<{ year: number; seats: ByParty }
   for (const m of misses) groups.set(leader(m.seats), [...(groups.get(leader(m.seats)) ?? []), m.year]);
   if (groups.size === 0) return pt ? 'Se as sondagens falharem' : 'If the polls miss';
   const each = [...groups].map(([party, years], i) => {
-    const like = pt ? list(years.map(y => `o de ${y}`), 'ou') : list(years.map(y => `${y}’s`), 'or');
+    const like = list(years.map(String), pt ? 'ou' : 'or');
     const tie = party === 'tie';
-    if (pt) return `${i === 0 ? `Com um erro das sondagens como ${like}` : `com ${like}`}, ${tie ? 'haveria um empate' : i === 0 ? `${art(party)} ficaria em primeiro` : `seria ${art(party)}`}`;
-    return `${i === 0 ? `With a polling miss like ${like}` : `with one like ${like}`}, ${tie ? 'it would be a tie' : `${partyName(party)} would${i === 0 ? ' come first' : ''}`}`;
+    if (pt) return `${i === 0 ? 'Se as sondagens' : 'se'} errassem como em ${like}, ${tie ? 'haveria um empate' : i === 0 ? `${art(party)} ficaria em primeiro` : `seria ${art(party)}`}`;
+    return `${i === 0 ? `With the ${like} polling error` : `with the ${like} error`}, ${tie ? 'it would be a tie' : `${partyName(party)} would${i === 0 ? ' come first' : ''}`}`;
   });
   return each.join('; ');
 }
@@ -190,9 +190,9 @@ export function pollLogTitle(polls: ReadonlyArray<{ name: string; day: string; c
   const top = moves[0];
   if (!top || Math.abs(top.by) < 0.3) return pt ? 'As últimas sondagens quase não mexeram na estimativa' : 'The latest polls hardly moved the estimate';
   const size = Math.abs(top.by).toFixed(1).replace('.', pt ? ',' : '.');
-  if (!pt) return `Of the last ${polls.length} polls, ${top.p.name}’s of ${top.p.day} moved the estimate most, taking ${partyName(top.party)} ${top.by < 0 ? 'down' : 'up'} ${size} ${size === '1.0' ? 'point' : 'points'}`;
+  if (!pt) return `Of the last ${polls.length} polls, the ${top.p.name} poll of ${top.p.day} moved the estimate most, ${top.by < 0 ? 'lowering' : 'lifting'} ${partyName(top.party)} by ${size} ${size === '1.0' ? 'point' : 'points'}`;
   const of = pollsterArt(top.p.name).startsWith('o ') ? 'do' : 'da';
-  return `Das últimas ${polls.length} sondagens, a ${of} ${top.p.name} de ${top.p.day} foi a que mais mexeu na estimativa e ${top.by < 0 ? 'tirou' : 'deu'} ${size} ${size === '1,0' ? 'ponto' : 'pontos'} ${aArt(top.party)}`;
+  return `Das últimas ${polls.length} sondagens, a ${of} ${top.p.name} de ${top.p.day} foi a que mais mexeu na estimativa e ${top.by < 0 ? 'tirou' : 'acrescentou'} ${size} ${size === '1,0' ? 'ponto' : 'pontos'} ${aArt(top.party)}`;
 }
 
 // --- a seat the polls do not see ---------------------------------------------------------
@@ -295,10 +295,10 @@ export function governmentsTitle(lines: readonly GovernmentLine[], locale: Nowca
   const down = now.end < 0;
   if (Math.abs(now.end) < 1) return pt ? `Ao fim de ${months} meses, ${art(now.party)} está perto do resultado com que chegou ao governo` : `After ${months} months, ${partyName(now.party)} is close to the result that put it in office`;
   const beyond = others.filter(o => (down ? o.same! < now.end : o.same! > now.end)).sort((a, b) => Math.abs(b.same!) - Math.abs(a.same!));
-  const verb = pt ? (down ? 'perdido' : 'ganho') : (down ? 'lost' : 'gained');
+  const verb = pt ? (down ? 'caído' : 'subido') : (down ? 'fallen' : 'risen');
   const since = lines.map(l => l.label.slice(-4)).sort()[0];
   if (beyond.length === 0) {
-    return pt ? `Nenhum governo desde ${since} tinha ${verb} tanto nas sondagens ao fim de ${months} meses` : `No government since ${since} had ${verb} as much in the polls after ${months} months`;
+    return pt ? `Nenhum governo desde ${since} tinha ${verb} tanto nas sondagens ao fim de ${months} meses` : `No government since ${since} had ${verb} as far in the polls after ${months} months`;
   }
   if (beyond.length <= 2) {
     // The year only where the same person led more than one government.
@@ -309,9 +309,9 @@ export function governmentsTitle(lines: readonly GovernmentLine[], locale: Nowca
     });
     return pt
       ? `Desde ${since}, só ${beyond.length === 1 ? 'o governo' : 'os governos'} ${list(who, 'e')} ${beyond.length === 1 ? 'tinha' : 'tinham'} ${verb} mais nas sondagens ao fim de ${months} meses`
-      : `Since ${since}, only the ${beyond.length === 1 ? 'government' : 'governments'} of ${list(who, 'and')} had ${verb} more in the polls after ${months} months`;
+      : `Since ${since}, only the ${beyond.length === 1 ? 'government' : 'governments'} of ${list(who, 'and')} had ${verb} further in the polls after ${months} months`;
   }
-  return pt ? `Ao fim de ${months} meses, ${beyond.length} dos ${others.length} governos anteriores desde ${since} tinham ${verb} mais nas sondagens` : `After ${months} months, ${beyond.length} of the ${others.length} earlier governments since ${since} had ${verb} more in the polls`;
+  return pt ? `Ao fim de ${months} meses, ${beyond.length} dos ${others.length} governos anteriores desde ${since} tinham ${verb} mais nas sondagens` : `After ${months} months, ${beyond.length} of the ${others.length} earlier governments since ${since} had ${verb} further in the polls`;
 }
 
 /** How the governments that had lost more by now ended: one sentence, facts only. */

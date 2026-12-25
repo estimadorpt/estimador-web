@@ -95,7 +95,7 @@ export default async function NowcastMunicipalitiesPage({ params }: { params: Pr
           <p className="mt-8 max-w-[84ch] text-xs leading-[19px] text-graphite">
             {pt
               ? `Modelo estimador.pt e resultados oficiais (SGMAI). As percentagens incluem votos em branco e nulos e excluem os círculos da emigração. PSD e CDS aparecem somados como AD.`
-              : `estimador.pt model and official results (SGMAI). Vote shares include blank and null votes and exclude the emigration constituencies. PSD and CDS are combined as AD.`}
+              : `estimador.pt model and official results (SGMAI). Vote shares include blank and spoilt votes and exclude the emigration constituencies. PSD and CDS are combined as AD.`}
             <span className="mt-1 flex flex-wrap gap-x-5">
               <a href={municipalitiesMethodHref(locale)} className="tap-target text-ink underline underline-offset-2">{pt ? 'Como fazemos' : 'How we do it'}</a>
               {estimate && <a href={MUNICIPALITIES_ESTIMATE} className="tap-target text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>}
