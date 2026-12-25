@@ -953,6 +953,12 @@ test pins a value.
   most frequent result and do not add up to the national estimate: never sum those in copy.
   No poll asks about JPP, so the model leaves it out: Madeira's row and panel say so, and under the map is what its seat
   there would change (`outsideLine`, from `context.json` → `outside`).
+- **Concelhos** (`/concelhos`, and `/eleicoes/concelho/{slug}`, one exported shell for the 308): `src/lib/municipalities/` holds
+  the rules (`copy.ts`, `hub.ts`, tested on invented places) and `src/components/municipality/` the pages. The results are
+  `public/data/elections/municipalities/` (estimador-elections `src/election_night/municipality_files.py`), today's estimate
+  `legislative-nowcast/municipalities.json`, written by the job. First place is read from the lists as they stood, and two lists
+  with the same votes are "AD=PS" there: a tie is nobody's win (`cameFirst`, `lists.ts`). JPP has its own shares in Madeira
+  (`other`), never "outros". Below 70 in 100 (`FAVOURITE`) a race is open, on the page and on the hub's map alike.
 - **What stands behind the estimate** (`context.json`, optional; written beside it by estimador-elections
   `src/nowcast_context.py`; rules and headings in `src/lib/nowcast-context.ts`, tested on invented figures). The loader
   gives it to the pages only when it passes `contextProblems` and belongs to the run on show (`run.id`); without it the
@@ -1035,7 +1041,7 @@ votes come from, in grey where a share is above everyone's by more than the marg
   `loadVoterGroups()` is null and the page says it is not published, is noindex, is out of the sitemap and has no links.
 - **Headings are rules**: the h1 names the ages that parties other than the winner clearly led, the grid's heading its largest
   block of clear wins, the last one the party whose votes lean most to one age. A lead is told as a win only from
-  90% (`CLEAR`).
+  95 in 100 (`CLEAR`, the site's one bar for "sure"; `leadChance` widens the margin of a lead as two shares of one sample need).
 - People are Portuguese citizens of 18 or more living in Portugal in 2021, so fewer stay at home here than in the
   official turnout, which counts everyone registered.
 

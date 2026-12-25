@@ -8,7 +8,8 @@ export interface HistoryLine {
   party: string;
   /** Percent at each election, null before the party existed. */
   here: ReadonlyArray<number | null>;
-  country: ReadonlyArray<number | null>;
+  /** The same in the country; null for a list drawn only where it is strong. */
+  country: ReadonlyArray<number | null> | null;
 }
 
 const PLOT = 210;
@@ -36,7 +37,7 @@ export function HistoryChart({ lines, dates, name, locale }: { lines: readonly H
   const at = (date: string) => new Date(`${date}T00:00:00Z`).getTime();
   const [from, to] = [at(dates[0][1]), at(dates.at(-1)![1])];
   const x = (i: number) => ((at(dates[i][1]) - from) / (to - from)) * 100;
-  const top = Math.ceil(Math.max(...lines.flatMap(l => [...l.here, ...l.country]).map(v => v ?? 0)) / 10) * 10;
+  const top = Math.ceil(Math.max(...lines.flatMap(l => [...l.here, ...(l.country ?? [])]).map(v => v ?? 0)) / 10) * 10;
   const y = (v: number) => (1 - v / top) * 100;
   const last = dates.length - 1;
   const ends = lines.map(l => l.here[last] ?? 0);
@@ -71,7 +72,7 @@ export function HistoryChart({ lines, dates, name, locale }: { lines: readonly H
             <span key={year} className={`absolute top-full mt-2 ${i === 0 ? '' : '-translate-x-1/2'} ${narrow.has(i) ? '' : 'max-sm:hidden'}`} style={{ left: `${x(i)}%` }}>{year}</span>
           ))}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-            {lines.map(l => (
+            {lines.map(l => l.country && (
               <path key={`${l.party}-country`} d={path(l.country)} fill="none" stroke="var(--color-ink)" strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
             ))}
             {lines.map(l => (
@@ -92,8 +93,8 @@ export function HistoryChart({ lines, dates, name, locale }: { lines: readonly H
       </div>
       <ChartTable
         caption={label}
-        columns={[pt ? 'Eleição' : 'Election', ...lines.flatMap(l => [partyName(l.party), `${partyName(l.party)}, ${pt ? 'país' : 'country'}`])]}
-        rows={dates.map(([year], i) => [year, ...lines.flatMap(l => [percent(l.here[i]), percent(l.country[i])])]).reverse()}
+        columns={[pt ? 'Eleição' : 'Election', ...lines.flatMap(l => [partyName(l.party), ...(l.country ? [`${partyName(l.party)}, ${pt ? 'país' : 'country'}`] : [])])]}
+        rows={dates.map(([year], i) => [year, ...lines.flatMap(l => [percent(l.here[i]), ...(l.country ? [percent(l.country[i])] : [])])]).reverse()}
       />
     </>
   );

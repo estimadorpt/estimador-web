@@ -6,7 +6,9 @@ import { TextLink } from '@/components/brand/TextLink';
 import { Square } from '@/components/viz/Square';
 import { BRAND, FONT_STACK } from '@/lib/brand';
 import { formatElectionProbability } from '@/lib/election-display';
-import { CLEAR, type HubRow } from '@/lib/municipalities/hub';
+import { wonWords } from '@/lib/municipalities/copy';
+import type { HubRow } from '@/lib/municipalities/hub';
+import { cameFirst } from '@/lib/municipalities/lists';
 import { ISLAND_LABELS, MUNICIPALITY_AT, MUNICIPALITY_BORDERS, MUNICIPALITY_COAST, MUNICIPALITY_MAP, nearestMunicipality } from '@/lib/municipalities/map';
 import { municipalityHref } from '@/lib/municipalities/routes';
 import { art, partyName } from '@/lib/nowcast-copy';
@@ -57,9 +59,9 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
         ))}
         {rows.map(r => {
           const at = MUNICIPALITY_AT[r.code];
-          const lead = view === 'before' ? r.before.party : r.now?.party;
+          const lead = view === 'before' ? cameFirst(r.before.party)[0] : r.now?.party;
           if (!at || !lead) return null;
-          const pale = view === 'now' && (r.now?.p ?? 0) < CLEAR;
+          const pale = view === 'now' && !r.now?.favourite;
           return <Square key={r.code} cx={at[0]} cy={at[1]} side={MUNICIPALITY_MAP.size} fill={listColour(lead)} fillOpacity={pale ? PALE : undefined} />;
         })}
         {place && MUNICIPALITY_AT[place.code] && (
@@ -68,7 +70,7 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
       </svg>
     </figure>
   );
-  const parties = [...new Set(rows.flatMap(r => [r.before.party, ...(r.now ? [r.now.party] : [])]))];
+  const parties = [...new Set(rows.flatMap(r => [...cameFirst(r.before.party), ...(r.now ? [r.now.party] : [])]))];
   const likely = place?.now ? formatElectionProbability(place.now.p, locale) : '';
   return (
     <div>
@@ -89,9 +91,10 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
           <>
             <p>
               <span className="font-semibold">{place.name}.</span>{' '}
-              {pt
-                ? `Em ${year} ganhou ${art(place.before.party)}, com ${Math.round(place.before.share)}%.${place.now ? ` Hoje ${art(place.now.party)} está à frente e tem ${likely} de hipóteses de ficar em primeiro.` : ''}`
-                : `${partyName(place.before.party)} won in ${year}, with ${Math.round(place.before.share)}%.${place.now ? ` Today ${partyName(place.now.party)} leads. Its chance of coming first is ${likely}.` : ''}`}
+              {`${wonWords({ year, first: place.before.party, share: place.before.share * 10 }, pt ? 'pt' : 'en')}.`}
+              {place.now && (pt
+                ? ` Hoje ${art(place.now.party)} está à frente e tem ${likely} de hipóteses de ficar em primeiro.`
+                : ` Today ${partyName(place.now.party)} leads. Its chance of coming first is ${likely}.`)}
             </p>
             <TextLink external href={municipalityHref(place.slug, pt ? 'pt' : 'en')}>{pt ? `Ver ${place.name}` : `See ${place.name}`}</TextLink>
           </>

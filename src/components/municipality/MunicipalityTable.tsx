@@ -1,6 +1,7 @@
 import { Disclosure } from '@/components/viz/Disclosure';
 import { formatElectionProbability } from '@/lib/election-display';
 import type { HubRow } from '@/lib/municipalities/hub';
+import { cameFirst } from '@/lib/municipalities/lists';
 import { municipalityHref } from '@/lib/municipalities/routes';
 import { partyName } from '@/lib/nowcast-copy';
 import { formatCount } from '@/lib/population/format';
@@ -35,7 +36,11 @@ export function MunicipalityTable({ rows, year, locale }: { rows: readonly HubRo
               <a href={municipalityHref(r.slug, language)} className="flex min-h-11 items-center py-1.5 leading-[18px] text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">{r.name}</a>
             </th>
             <td className="hidden text-right tabular-nums text-graphite sm:table-cell">{formatCount(r.votes, language)}</td>
-            <td className="pl-2 text-ink sm:pl-10"><span className="inline-flex items-center gap-1.5"><ListSquare party={r.before.party} />{partyName(r.before.party)} {Math.round(r.before.share)}%</span></td>
+            <td className="pl-2 text-ink sm:pl-10">
+              {cameFirst(r.before.party).map(p => (
+                <span key={p} className="flex items-center gap-1.5"><ListSquare party={p} />{partyName(p)} {Math.round(r.before.share)}%</span>
+              ))}
+            </td>
             {live && (
               <td className="text-ink sm:pl-10">
                 {r.now && <span className="inline-flex flex-wrap items-center gap-x-1.5"><ListSquare party={r.now.party} />{partyName(r.now.party)}<span className="tabular-nums text-graphite">{formatElectionProbability(r.now.p, locale)}</span></span>}

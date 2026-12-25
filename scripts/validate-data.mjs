@@ -375,9 +375,14 @@ if (municipalities) {
       if (!isObject(value) || value.code !== code) return `is not ${code}`;
       const years = Object.keys(value.history ?? {});
       if (years.length !== Object.keys(municipalities.elections).length) return 'an election is missing';
-      const bad = years.find(y => !whole(value.history[y].share) || !value.history[y].first);
+      const bad = years.find(y => !whole(value.history[y].share));
       if (bad) return `${bad} does not add up to 100%`;
       if (!nonEmptyArray(value.parishes) || !value.parishes.every(p => p[0].startsWith(code) && whole(p[3]))) return 'parishes missing or not adding up';
+      // Who came first is a list the pages can show: one of the file's own, or the place's other list; both names in a tie ("AD=PS").
+      const known = new Set([...municipalities.lists.slice(0, 8), ...(value.other ? [value.other.name] : [])]);
+      const stranger = [...years.map(y => value.history[y].first), ...value.parishes.map(p => p[4])].find(first => !String(first).split('=').every(list => known.has(list)));
+      if (stranger !== undefined) return `first place went to ${stranger}, which the file has no share for`;
+      if (value.other && (years.some(y => !Number.isFinite(value.other.past?.[y])) || value.parishes.some(p => !Number.isFinite(value.other.parishes?.[p[0]])))) return `${value.other.name} has no share in an election or a parish`;
       const votes = value.parishes.reduce((sum, p) => sum + p[2], 0);
       return votes === value.history[last].votes ? null : `parishes hold ${votes} votes, the municipality ${value.history[last].votes}`;
     });
