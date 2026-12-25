@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { circleDetails, disputedSeats, lastPlace, openSeats, placedCircles, placeSeats, SAFE_FROM, seatCount, seatRange } from './nowcast-seats';
 import type { CircleChances } from './nowcast-seats';
+import { NOWCAST_EMIGRATION_PATTERNS } from './nowcast-summary';
 import type { DistrictForecast } from '@/types';
 
 // Invented circles, never the live files: the page's figures move with every poll.
@@ -80,6 +81,11 @@ describe('placedCircles', () => {
     expect(count).toEqual(totals);
     // The second seat in Europe went to the PS in 2024 and to the AD in 2025.
     expect(circles[2].seats.map(s => [s.party, s.p])).toEqual([['PS', 0.5], ['CH', 1]]);
+  });
+
+  it('knows who was elected abroad in every election whose pattern the page counts', () => {
+    expect(NOWCAST_EMIGRATION_PATTERNS.filter(pattern => placedCircles(forecast, totals, [pattern]) === null)).toEqual([]);
+    expect(placedCircles(forecast, totals, ['S_2029'])).toBeNull();
   });
 
   it('lists the largest party first and its surest seats first', () => {
