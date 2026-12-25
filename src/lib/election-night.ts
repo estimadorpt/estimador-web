@@ -424,7 +424,7 @@ export function liveAge(state: LiveState, locale: NowcastLocale): string | null 
   if (!state.night?.updated || state.night.moments.length === 0) return null;
   const at = lisbonTime(state.night.updated, locale);
   if (locale === 'pt') return state.quiet ? `Os números não mudam desde as ${at}, hora de Lisboa. Podem estar atrasados.` : `Números das ${at}, hora de Lisboa.`;
-  return state.quiet ? `The figures have not changed since ${at}, Lisbon time. They may be late.` : `Figures as of ${at}, Lisbon time.`;
+  return state.quiet ? `The figures have not changed since ${at}, Lisbon time. They may be delayed.` : `Figures as of ${at}, Lisbon time.`;
 }
 
 /** What the page holds after an answer; throws, with the reason, when the answer is not a night it can show. */
@@ -460,9 +460,8 @@ function momentProblems(replay: NightReplay): string[] {
     last = m.at;
     const rows = Object.values(m.parties ?? {});
     if (rows.reduce((sum, r) => sum + r.seats, 0) !== replay.seats) problems.push(`moment ${m.at}: seats do not add up to ${replay.seats}`);
-    if (!rows.every(r => r.low <= r.share + 1e-9 && r.share <= r.high + 1e-9)) problems.push(`moment ${m.at}: a share outside its own margin`);
     if (m.at > 0 && !rows.every(r => typeof r.count === 'number')) problems.push(`moment ${m.at}: no count`);
-    if (!needleHolds(m.lead)) problems.push(`moment ${m.at}: a pair the needle needs is missing or out of order`);
+    if (!needleHolds(m.lead)) problems.push(`moment ${m.at}: a pair the needle needs is missing`);
   }
   return problems;
 }
@@ -471,12 +470,21 @@ function momentProblems(replay: NightReplay): string[] {
 const needleHolds = (lead: NightMoment['lead'] | undefined) =>
   ['PS-AD', 'PS-CH', 'AD-CH'].every(pair => (['votes', 'seats'] as const).every(view => {
     const row = lead?.[pair]?.[view];
-    return row?.length === 4 && row.every(Number.isFinite) && row[0] <= row[1] && row[1] <= row[2];
+    return row?.length === 4 && row.every(Number.isFinite) && row[0] <= row[2];
   }));
 
-/** What stops the page from being published with a past night's file (also checked by scripts/validate-data.mjs). */
+/** Every figure lies within its own margin. */
+const inMargins = (m: NightMoment) =>
+  Object.values(m.parties).every(r => r.low <= r.share && r.share <= r.high && r.seatsLow <= r.seats && r.seats <= r.seatsHigh)
+  && Object.values(m.lead).every(pair => Object.values(pair).every(([low, mid, high]) => low <= mid && mid <= high));
+
+/**
+ * What stops the page from being published with a past night's file (also checked by scripts/validate-data.mjs).
+ * A live one is not refused for a figure a hair outside its margin: the page can draw it, and refusing would stop the night.
+ */
 export function nightProblems(replay: NightReplay): string[] {
   const problems = momentProblems(replay);
+  for (const m of replay.moments ?? []) if (!inMargins(m)) problems.push(`moment ${m.at}: a figure outside its own margin`);
   if ((replay.moments ?? []).length < 2 || replay.moments.at(-1)?.at !== 1) problems.push('the night does not end with every vote counted');
   if (Object.values(replay.result ?? {}).reduce((sum, r) => sum + r.seats, 0) !== replay.seats) problems.push('the result does not hold every seat');
   return problems;

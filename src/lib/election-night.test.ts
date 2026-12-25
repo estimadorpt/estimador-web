@@ -143,6 +143,13 @@ describe('a night under way', () => {
     delete first.lead['PS-CH'];
     expect(liveProblems(under({ moments: [first] }))).toHaveLength(1);
   });
+  it('does not stop for a figure a hair outside its own margin, which a past night may not have', () => {
+    // 2019 at 22:00: nearly every draw had PS 24 seats ahead, and the mean of them all was 24.1.
+    const moments = structuredClone(night.moments);
+    moments[1].lead['PS-AD'].seats = [-24, -24.1, -24, 0];
+    expect(liveProblems(under({ moments: moments.slice(0, 2) }))).toEqual([]);
+    expect(nightProblems({ ...night, moments })).toEqual([`moment ${moments[1].at}: a figure outside its own margin`]);
+  });
 
   it('shows nothing before the polls close, by the file’s clock or by the reader’s', () => {
     const after = Date.parse('2029-10-07T20:30:00+01:00');

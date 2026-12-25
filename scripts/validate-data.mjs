@@ -255,13 +255,14 @@ const needle = lead => ['PS-AD', 'PS-CH', 'AD-CH'].every(pair => ['votes', 'seat
   const row = lead?.[pair]?.[view];
   return Array.isArray(row) && row.length === 4 && row.every(Number.isFinite) && row[0] <= row[1] && row[1] <= row[2];
 }));
+const inMargins = parties => Object.values(parties).every(r => r.low <= r.share && r.share <= r.high && r.seatsLow <= r.seats && r.seats <= r.seatsHigh);
 for (const year of [2025, 2024, 2022, 2019]) {
   feed(`${NIGHT}/replay-${year}.json`, value => {
     if (!isObject(value) || !nonEmptyArray(value.moments) || !isObject(value.result)) return 'no moments or no result';
     const held = rows => Object.values(rows).reduce((sum, r) => sum + r.seats, 0);
     if (held(value.result) !== value.seats) return `the result holds ${held(value.result)} seats, not ${value.seats}`;
-    const wrong = value.moments.find((m, i) => held(m.parties) !== value.seats || (i > 0 && !(m.at > value.moments[i - 1].at)) || (m.at > 0 && !Object.values(m.parties).every(r => Number.isFinite(r.count))) || !needle(m.lead));
-    if (wrong) return `moment ${wrong.at}: seats, order, count or needle`;
+    const wrong = value.moments.find((m, i) => held(m.parties) !== value.seats || (i > 0 && !(m.at > value.moments[i - 1].at)) || (m.at > 0 && !Object.values(m.parties).every(r => Number.isFinite(r.count))) || !needle(m.lead) || !inMargins(m.parties));
+    if (wrong) return `moment ${wrong.at}: seats, order, count, needle or margins`;
     return value.moments.at(-1).at === 1 ? null : 'the night does not end with every vote counted';
   });
   feed(`${NIGHT}/replay-${year}-parishes.json`, value => {
