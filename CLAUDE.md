@@ -234,11 +234,12 @@ the artifact together.
 - **The square** is the one shape for data: one square is one thing counted or placed (a result, a seat, a
   poll, a parish, a person out of a hundred, the end of a line). Never a circle. On a curve (`Hemicycle`)
   each square turns to face the centre. Its colour says what it is: the party's, club's or series' colour is
-  the data, ink is what already happened, hollow with an ink border is the reader's guess or pick. A 10px
-  square goes before the name of a party, a candidate or a club; a key uses the chart's own squares, and
-  there is no key when each line has its name at its end. No party or club is drawn in black (`BE` is
-  burgundy, clubs that play in black are graphite). Maps are white land with a thin grey outline and squares
-  on top; hatching is only for the map of parish sizes.
+  the data, ink is what already happened, hollow with an ink border is the reader's guess or pick, hollow in
+  its party's colour is a seat still open (Círculos). A 10px square goes before the name of a party, a
+  candidate or a club; a key uses the chart's own squares, and there is no key when each line has its name
+  at its end. No party or club is drawn in black (`BE` is burgundy, clubs that play in black are graphite).
+  Maps are white land with a thin grey outline and squares on top; hatching is only for the map of parish
+  sizes.
 - **The reading rule**, printed in the footer (`<ReadingRule>`), and as a short key under any chart that uses the marks:
   - a **black square**: what has already happened (a club's points today, a game's result, the
     count that occurred);

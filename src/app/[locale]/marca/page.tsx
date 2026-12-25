@@ -210,14 +210,15 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
               </Specimen>
             </div>
             <Part title={pt ? 'O quadrado' : 'The square'} note={pt ? 'A mesma forma serve para tudo o que se conta ou coloca. A cor diz o que é. Numa curva, como no parlamento, cada quadrado roda para ficar virado para o centro.' : 'The same shape is used for everything counted or placed. The colour says what it is. On a curve, as in the parliament chart, each square turns to face the centre.'}>
-              <ul className="grid gap-x-10 border-t border-ink sm:grid-cols-3">
+              <ul className="grid gap-x-10 border-t border-ink sm:grid-cols-2">
                 {([
                   ['bg-ink', undefined, ['O que já aconteceu aparece a preto.', 'What has already happened is drawn in black.']],
-                  ['', partyColors.PS, ['Os dados aparecem na cor do partido, do clube ou da série.', 'The data is drawn in the colour of the party, club or series.']],
+                  ['', { backgroundColor: partyColors.PS }, ['Os dados aparecem na cor do partido, do clube ou da série.', 'The data is drawn in the colour of the party, club or series.']],
                   ['border-2 border-ink', undefined, ['O palpite ou a escolha do leitor aparece só com contorno.', 'The reader’s guess or pick is drawn in outline only.']],
-                ] as const).map(([cls, fill, text]) => (
+                  ['border-2', { borderColor: partyColors.PS }, ['Um lugar ainda em aberto aparece só com contorno, na cor do partido.', 'A seat that is still open is drawn in outline only, in the party’s colour.']],
+                ] as const).map(([cls, style, text]) => (
                   <li key={text[0]} className="flex items-center gap-3 border-b border-grid py-3 text-sm">
-                    <span className={`inline-block size-4 shrink-0 ${cls}`} style={fill ? { backgroundColor: fill } : undefined} aria-hidden="true" />{tr(pt, text)}
+                    <span className={`inline-block size-4 shrink-0 ${cls}`} style={style} aria-hidden="true" />{tr(pt, text)}
                   </li>
                 ))}
               </ul>

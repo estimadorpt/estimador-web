@@ -294,6 +294,7 @@ export async function loadLegislativeNowcast() {
       circles: await (async () => {
         const totals = Object.fromEntries(summary.seats.map(s => [s.party, s.seats]));
         const placed = placedCircles(districtForecast, totals, NOWCAST_EMIGRATION_PATTERNS);
+        if (!placed) console.warn('[nowcast] Círculos keeps its table: district_forecast.json has no chance for each seat, or the chances do not fill a district.');
         const simulator = placed && await loadSimulatorData();
         if (!placed || !simulator) return null;
         return circleDetails(placed, districtForecast, Object.fromEntries(simulator.circles.map(c => [c.name, c.seats2025])), NOWCAST_EMIGRATION_PATTERNS);

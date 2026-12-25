@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Próximas legislativas por círculo' : 'Next parliamentary election by district',
     description: pt
-      ? 'Quem lidera nos votos em cada um dos 20 círculos do território, o que muda face a 2025 e onde há deputados em aberto.'
-      : 'Who leads in votes in each of the 20 home districts, what changes against 2025 and where seats remain open.',
+      ? 'O que muda em cada um dos 20 círculos do território face a 2025, que lugares estão em aberto e quem os disputa.'
+      : 'What changes in each of the 20 home districts since 2025, which seats are open and who could win them.',
   });
 }
 
