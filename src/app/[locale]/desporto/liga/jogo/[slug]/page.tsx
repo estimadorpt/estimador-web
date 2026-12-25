@@ -32,13 +32,13 @@ import { currentAbsences } from "@/lib/football-injuries";
 import { playerDataCutoffLabel } from "@/lib/utils/player-pages";
 import { formatInteger, formatKickoffShort, formatLongDate, formatPercent, formatShortDate, matchLabel } from "@/lib/football-format";
 import {
-  kickoffSteps,
   matchPlayedLine,
   matchStartedLine,
   forecastStatus,
   nextRoundTiming,
 } from "@/lib/football-status";
 import { ClockSwitch } from "@/components/football/ClockSwitch";
+import { OtherFixtures, type OtherFixture } from "@/components/football/OtherFixtures";
 import { LigaSectionNav } from "@/components/football/LigaSectionNav";
 import { TextLink } from "@/components/brand/TextLink";
 import { roundLockAt } from "@/lib/utils/prediction-game-record";
@@ -246,7 +246,24 @@ export default async function MatchPage({
   // date and time (audit F-H4), not the feed's order: all of them, the
   // postponed leftover included, the hub's set (FA3-08, VUXD-04: a nine-game
   // cut dropped Braga – Gil Vicente from every played page).
-  const otherFixtures = byKickoff(fixtures.filter(f => f.slug !== fixture.slug));
+  const otherFixtures = byKickoff(fixtures.filter(f => f.slug !== fixture.slug)).map((f): OtherFixture => {
+    const time = formatKickoffShort(f.kickoff, locale, { confirmed: f.kickoffConfirmed });
+    const undated = f.postponed && !time;
+    return {
+      slug: f.slug,
+      game: matchLabel(teamDisplayName(f.home), teamDisplayName(f.away)),
+      when: undated
+        ? (pt ? `Jogo em atraso da jornada ${f.matchday}, sem data` : `Postponed from matchday ${f.matchday}, date TBC`)
+        : time || (pt ? `Jornada ${f.matchday}` : `Matchday ${f.matchday}`),
+      note: f.postponed && !undated ? (pt ? `, em atraso (jornada ${f.matchday})` : `, postponed (matchday ${f.matchday})`) : undefined,
+      kickoff: f.kickoff,
+      // Without a forecast there is nothing to date the change by.
+      confirmed: f.kickoffConfirmed && Boolean(prediction?.timestamp),
+      odds: f.p_home != null && f.p_draw != null && f.p_away != null
+        ? `${teamDisplayName(f.home)} ${formatPercent(f.p_home, locale)}, ${pt ? "empate" : "draw"} ${formatPercent(f.p_draw, locale)}, ${teamDisplayName(f.away)} ${formatPercent(f.p_away, locale)}`
+        : undefined,
+    };
+  });
 
   // The forecast's clock (audit FR3-02, FR3-08): the round it waits for, and
   // the instant that round is played, after which every "agora" on a page
@@ -455,44 +472,12 @@ export default async function MatchPage({
               />
             </h2>
             <p className="mb-4 text-sm text-stone-500">{pt ? "Hora de Lisboa." : "Lisbon time."}</p>
-            <ol className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-              {otherFixtures.map(f => {
-                const when = formatKickoffShort(f.kickoff, locale, { confirmed: f.kickoffConfirmed });
-                return (
-                  <li key={f.slug}>
-                    <Link
-                      href={`/desporto/liga/jogo/${f.slug}`}
-                      locale={locale}
-                      className="block h-full border-t border-rule py-2.5 transition-colors duration-150 hover:bg-field"
-                    >
-                      <span className="block text-xs font-semibold tabular-nums text-stone-500">
-                        {f.postponed && !when ? (
-                          pt ? `Jogo em atraso da jornada ${f.matchday}, sem data` : `Postponed from matchday ${f.matchday}, date TBC`
-                        ) : (
-                          <>
-                            <ClockSwitch
-                              initial={when || (pt ? `Jornada ${f.matchday}` : `Matchday ${f.matchday}`)}
-                              steps={prediction?.timestamp
-                                ? kickoffSteps(f.kickoff, f.kickoffConfirmed, matchStartedLine(prediction.timestamp, locale), matchPlayedLine(prediction.timestamp, locale))
-                                : []}
-                            />
-                            {f.postponed && (pt ? `, em atraso (jornada ${f.matchday})` : `, postponed (matchday ${f.matchday})`)}
-                          </>
-                        )}
-                      </span>
-                      <span className="block text-sm font-semibold text-ink">
-                        {matchLabel(teamDisplayName(f.home), teamDisplayName(f.away))}
-                      </span>
-                      {f.p_home != null && f.p_draw != null && f.p_away != null && (
-                        <span className="block text-xs tabular-nums text-stone-600">
-                          {teamDisplayName(f.home)} {formatPercent(f.p_home, locale)}, {pt ? "empate" : "draw"} {formatPercent(f.p_draw, locale)}, {teamDisplayName(f.away)} {formatPercent(f.p_away, locale)}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
+            <OtherFixtures
+              fixtures={otherFixtures}
+              started={prediction?.timestamp ? matchStartedLine(prediction.timestamp, locale) : ""}
+              played={prediction?.timestamp ? matchPlayedLine(prediction.timestamp, locale) : ""}
+              locale={locale}
+            />
           </div></div>
         </section>
       )}

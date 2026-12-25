@@ -21,6 +21,12 @@ describe('outlined wordmark', () => {
     expect(svg).toContain(`<path d="${WORDMARK_TLD}" fill="${BRAND.muted}"/>`);
   });
 
+  it('keeps its proportions at the size the header gives it from 640px', () => {
+    const source = readFileSync(path.join(process.cwd(), 'src/components/Logo.tsx'), 'utf8');
+    const [, height, width] = source.match(/sm:h-\[(\d+)px\] sm:w-\[(\d+)px\]/)!.map(Number);
+    expect(width).toBe(Math.round((height * WORDMARK_WIDTH) / WORDMARK_HEIGHT));
+  });
+
   it('is the same drawing in the paper version', () => {
     const svg = logo('estimador-logo-paper.svg');
     expect(svg).toContain(`d="${WORDMARK_NAME}"`);

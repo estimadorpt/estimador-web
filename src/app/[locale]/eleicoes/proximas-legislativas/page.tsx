@@ -11,6 +11,7 @@ import { onModelBase } from '@/lib/legislative-nowcast';
 import { blockingLine, distanceLine, governmentLines, governmentsTitle, whatFollowed } from '@/lib/nowcast-context';
 import { seatTotal } from '@/lib/nowcast-summary';
 import { Header } from '@/components/Header';
+import { RouteMessages } from '@/components/RouteMessages';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Disclosure } from '@/components/viz/Disclosure';
@@ -97,6 +98,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
   const rated = (await loadPopularity()) !== null;
 
   return (
+    <RouteMessages route="eleicoes/proximas-legislativas" locale={locale}>
     <div className="min-h-screen bg-paper">
       <Header />
       <main id="main-content" tabIndex={-1}>
@@ -186,5 +188,6 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </RouteMessages>
   );
 }

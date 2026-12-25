@@ -1,7 +1,7 @@
 import './globals.css';
 import { getTranslations } from 'next-intl/server';
 import { LocaleOnlyProvider } from '@/components/LocaleOnlyProvider';
-import { navLabels, siteNavigation } from '@/components/brand/site-navigation';
+import { navLabels } from '@/components/brand/site-navigation';
 import { ECONOMY_PUBLISHED } from '@/lib/config/economy-status';
 import { getMDXArticlesByLocale } from '@/lib/mdx-articles';
 import { NotFoundBody } from '@/components/NotFoundBody';
@@ -35,12 +35,14 @@ const titleFromPath = (english: string) => `if(/^\\/en(\\/|$)/.test(location.pat
  */
 async function NotFoundHeader({ locale }: { locale: 'pt' | 'en' }) {
   const t = await getTranslations({ locale });
-  const items = siteNavigation(navLabels(key => t(key as never)), {
-    locale,
-    hasArticles: getMDXArticlesByLocale(locale).length > 0,
-    economyPublished: ECONOMY_PUBLISHED,
-  });
-  return <NotFoundHeaderView locale={locale} items={items} />;
+  return (
+    <NotFoundHeaderView
+      locale={locale}
+      labels={navLabels(key => t(key as never))}
+      hasArticles={getMDXArticlesByLocale(locale).length > 0}
+      economyPublished={ECONOMY_PUBLISHED}
+    />
+  );
 }
 
 function Page({ locale }: { locale: 'pt' | 'en' }) {

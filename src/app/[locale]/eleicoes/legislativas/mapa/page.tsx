@@ -2,6 +2,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Header } from '@/components/Header';
+import { RouteMessages } from '@/components/RouteMessages';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import MapPageClient from '@/components/MapPageClient';
@@ -62,6 +63,7 @@ export default async function MapPage({
   const districtForecast = await getDistrictForecast();
 
   return (
+    <RouteMessages route="eleicoes/legislativas/mapa" locale={locale}>
     <div className="min-h-screen bg-paper">
       <Header />
 
@@ -121,6 +123,7 @@ export default async function MapPage({
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </RouteMessages>
   );
 }
 

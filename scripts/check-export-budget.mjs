@@ -17,8 +17,10 @@
  *
  * Each run also prints the size of the families that grow over a season (match
  * and player pages, the Liga data, the population release), so the growth is
- * visible in every CI log before it fails one. Moving to Standard: raise the
- * limits with the variables below.
+ * visible in every CI log before it fails one, and what the export will weigh
+ * once every game of the season has its page: in December 2026 it passed every
+ * build at 201 MB and would have stopped the deploys in February. Moving to
+ * Standard: raise the limits with the variables below.
  *
  * Any breach fails with the numbers and the largest offenders. Override the
  * limits with EXPORT_BUDGET_MB, EXPORT_BUDGET_FILES and EXPORT_BUDGET_FILE_MB
@@ -65,6 +67,16 @@ const FAMILIES = [
   ['geography', /^data\/population-geography\//],
   ['scripts and styles', /^_next\//],
 ];
+
+/** The games of a Primeira Liga season: every one keeps a page in each language (an .html and a .txt). */
+const SEASON_GAMES = 306;
+
+/** The export's size once every game of the season has its page, at the size of today's match pages. */
+function seasonEnd(total, matchPages) {
+  if (matchPages.files === 0) return total;
+  const missing = Math.max(0, SEASON_GAMES * 4 - matchPages.files);
+  return total + missing * (matchPages.bytes / matchPages.files);
+}
 
 /** Bytes and files per family, the rest as "other". */
 function familyReport(files) {
@@ -125,11 +137,14 @@ function main() {
   for (const { file, bytes } of oversized) failures.push(`${path.relative(OUT, file)} is ${mb(bytes)}, over ${mb(LIMITS.fileBytes)}`);
 
   console.log(`export budget: ${files.length} files, ${mb(total)} (limits ${LIMITS.files} files, ${mb(LIMITS.totalBytes)}, ${mb(LIMITS.fileBytes)} per file)`);
-  for (const [name, family] of familyReport(files)) {
+  const families = familyReport(files);
+  for (const [name, family] of families) {
     console.log(`  ${name.padEnd(20)} ${mb(family.bytes).padStart(9)}  ${String(family.files).padStart(6)} files`);
   }
-  if (total > LIMITS.totalBytes * WARN_SHARE.totalBytes && total <= LIMITS.totalBytes) {
-    console.warn(`export budget: ${mb(total)} is close to the ${mb(LIMITS.totalBytes)} limit; slim the match or player pages, or plan the Standard plan`);
+  const byMay = seasonEnd(total, families.get('match pages'));
+  console.log(`  ${'at the season\'s end'.padEnd(20)} ${mb(byMay).padStart(9)}  with a page for each of its ${SEASON_GAMES} games`);
+  if (total <= LIMITS.totalBytes && (total > LIMITS.totalBytes * WARN_SHARE.totalBytes || byMay > LIMITS.totalBytes)) {
+    console.warn(`export budget: ${mb(total)} now and ${mb(byMay)} at the season's end, against a ${mb(LIMITS.totalBytes)} limit that stops the deploys; slim what every page repeats (src/lib/payload-views.test.ts), or plan the Standard plan`);
   }
   if (files.length > LIMITS.files * WARN_SHARE.files && files.length <= LIMITS.files) {
     console.warn(`export budget: ${files.length} files is close to the ${LIMITS.files} limit`);

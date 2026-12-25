@@ -29,7 +29,7 @@ import { ShareLink } from "@/components/brand/ShareLink";
 import { LigaSectionNav } from "@/components/football/LigaSectionNav";
 import { RivalGames, type RivalGameRow } from "@/components/football/RivalGames";
 import { forecastStatus, nextRoundTiming } from "@/lib/football-status";
-import { clubFrame, duelRival, frameMetric, rivalGames } from "@/lib/football-scenarios";
+import { clubDuels, clubFrame, duelRival, frameMetric, rivalGames } from "@/lib/football-scenarios";
 import { byKickoff } from "@/lib/football-fixtures";
 import { previousModelMatchdays, publicationLabel } from "@/components/charts/football/probability-history-table";
 import { setRequestLocale } from '@/i18n/request-locale';
@@ -295,6 +295,7 @@ export default async function TeamDetailPage({
 
   // The final duel: this club against the closest club in the same race.
   const rival = duelRival(teamName, frame, prediction.table);
+  const duels = frame && rival && samples ? clubDuels(samples, teamName, frame) : null;
 
   // Magic numbers: compute for this team, from the run-in only.
   //
@@ -711,15 +712,14 @@ export default async function TeamDetailPage({
 
       {/* The final duel: who finishes ahead, this club or the closest club in
           its race (or any other, from the select). */}
-      {frame && rival && samples && samples.teams.includes(teamName) && (
+      {frame && rival && duels && (
         <section aria-labelledby="duelo-final">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <h2 id="duelo-final" className="section-head text-xl mb-6">
               {pt ? "Duelo final" : "Head to head"}
             </h2>
             <DueloFinal
-              samples={samples}
-              team={teamName}
+              duels={duels}
               rival={rival}
               frame={frame}
               locale={locale}

@@ -5,6 +5,7 @@ import { getMDXArticlesByLocale, getArticleWithFallback, getArticlePath, article
 import { createPageMetadata, getOgImageUrl, siteTitle, SITE_LOCALES } from '@/lib/metadata';
 import { paramsOrPlaceholder } from '@/lib/static-params';
 import { Header } from "@/components/Header";
+import { RouteMessages } from "@/components/RouteMessages";
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Subscribe } from "@/components/Subscribe";
@@ -109,6 +110,7 @@ export default async function MDXArticlePage({ params }: MDXArticlePageProps) {
   return (
     <>
       <ArticleStructuredData article={article} locale={actualLocale} />
+      <RouteMessages route="artigos/[slug]" locale={locale}>
       <div className="min-h-screen bg-paper">
         <Header />
 
@@ -179,6 +181,7 @@ export default async function MDXArticlePage({ params }: MDXArticlePageProps) {
         </main>
         <SiteFooter locale={locale} />
       </div>
+      </RouteMessages>
     </>
   );
 }

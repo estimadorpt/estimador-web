@@ -1,15 +1,16 @@
+import { cache } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { getMDXArticlesByLocale } from '@/lib/mdx-articles';
 import { ECONOMY_PUBLISHED } from '@/lib/config/economy-status';
 import { brandDescriptor, brandLine } from '@/lib/brand/descriptor';
-import { SiteFooterView, type FooterItem } from './SiteFooterView';
+import { SiteFooterView, type FooterItem, type FooterLabels } from './SiteFooterView';
 
 /**
- * The one footer every page ends with. Paper ground, hairline rule, the
- * section index and the project links; nothing a page needs to configure.
- * This reads the copy and decides the links; SiteFooterView draws them.
+ * The footer's copy and links in one language. Read once per page (`cache`):
+ * a page's payload holds five footers, and the same objects are written once
+ * and then referred to.
  */
-export async function SiteFooter({ locale }: { locale: string }) {
+const footerCopy = cache(async (locale: string) => {
   const t = await getTranslations({ locale });
   const year = new Date().getFullYear();
 
@@ -40,21 +41,22 @@ export async function SiteFooter({ locale }: { locale: string }) {
     { href: '/privacidade', label: t('footer.privacy') },
   ];
 
-  return (
-    <SiteFooterView
-      locale={locale}
-      labels={{
-        line: brandLine(locale),
-        descriptor: brandDescriptor(locale),
-        products: t('footer.products'),
-        project: t('footer.project'),
-        contact: t('footer.contact'),
-        developer: t('about.footerDeveloper'),
-      }}
-      sections={sections}
-      project={project}
-      hasArticles={hasArticles}
-      year={year}
-    />
-  );
+  const labels: FooterLabels = {
+    line: brandLine(locale),
+    descriptor: brandDescriptor(locale),
+    products: t('footer.products'),
+    project: t('footer.project'),
+    contact: t('footer.contact'),
+    developer: t('about.footerDeveloper'),
+  };
+  return { labels, sections, project, hasArticles, year };
+});
+
+/**
+ * The one footer every page ends with. Paper ground, hairline rule, the
+ * section index and the project links; nothing a page needs to configure.
+ * This reads the copy and decides the links; SiteFooterView draws them.
+ */
+export async function SiteFooter({ locale }: { locale: string }) {
+  return <SiteFooterView locale={locale} {...await footerCopy(locale)} />;
 }

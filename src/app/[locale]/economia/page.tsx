@@ -7,6 +7,7 @@ import { fmtDate } from "@/lib/utils/economy-format";
 import { ECONOMY_PUBLISHED, economyState } from "@/lib/config/economy-status";
 import { Action } from "@/components/brand/Action";
 import { Header } from "@/components/Header";
+import { RouteMessages } from "@/components/RouteMessages";
 import { EconomyReading } from '@/components/economics/EconomyReading';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -215,6 +216,7 @@ export default async function EconomiaPage({
       : undefined;
 
   return (
+    <RouteMessages route="economia" locale={locale}>
     <div className="min-h-screen bg-paper">
       <Header />
 
@@ -450,5 +452,6 @@ export default async function EconomiaPage({
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </RouteMessages>
   );
 }

@@ -17,7 +17,7 @@ import {
   loadPlayerBySlug,
   NO_PLAYERS_SLUG,
 } from "@/lib/utils/football-data-loader";
-import { findRating, goalsSarIsMeaningful } from "@/lib/utils/player-ratings";
+import { findRating, goalsSarIsMeaningful, playerPageData, ratingMark } from "@/lib/utils/player-ratings";
 import type { RatingsBlock, RatingKind } from "@/lib/utils/player-ratings";
 import { PlayerProfile } from "@/components/charts/football/PlayerProfile";
 import type {
@@ -52,7 +52,7 @@ function resolvePositionRating(
   const block = blocks[kind];
   const entry = findRating(block, player.player, player.team);
   if (!block || !entry) return null;
-  return { kind, entry, peers: block.players, meta: block.meta };
+  return { kind, entry, peers: block.players.map(ratingMark), meta: block.meta };
 }
 
 /* ------------------------------------------------------------- static params */
@@ -195,7 +195,7 @@ export default async function PlayerPage({
           showName={false}
           clubInLeague={clubInLeague}
           player={player}
-          data={data}
+          data={playerPageData(data)}
           locale={locale}
           injury={injury}
           injuryReason={injuryReasonLabel(injury?.reason ?? null, locale, injury?.kind)}

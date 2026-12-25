@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { createPageMetadata } from '@/lib/metadata';
 import { Header } from "@/components/Header";
+import { RouteMessages } from "@/components/RouteMessages";
 import { SiteFooter } from '@/components/SiteFooter';
 import { loadLigaHistorical, loadUpcomingFixtures } from "@/lib/utils/football-data-loader";
 import { loadEconomyDashboard, loadLegislativeNowcast, loadPresidentialData, loadForecastData } from "@/lib/utils/data-loader";
@@ -126,6 +127,7 @@ export default async function HomePage({
   const latestArticle = getMDXArticlesByLocale(locale)[0] ?? null;
 
   return (
+    <RouteMessages route="/" locale={locale}>
     <div className="min-h-screen bg-paper">
       <Header />
       {/* The shared container (UXD2-14): the rules, the blocks and the
@@ -190,5 +192,6 @@ export default async function HomePage({
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </RouteMessages>
   );
 }
