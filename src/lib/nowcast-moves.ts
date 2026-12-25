@@ -17,7 +17,8 @@ const SMALLEST_MOVE = 1;
  * The parties whose share changed over the last `weeks` by more than the 90% margin, the largest
  * change first; null when the trend does not go back that far. The margin is worked out from the two
  * weeks' published bands as if they had nothing in common. They share the pollsters' leans, so the true
- * one is a little narrower, and this rule never names a change that the run's own paths do not.
+ * one is a little narrower: over the 61 weeks of the run of 22 December 2026 this rule named no change
+ * that the run's own paths did not.
  * Run on 150 dates from 2011 to 2026 with the polls known on each, it would have named 179 changes over
  * three and six months: the later polls turned round none of them and cut 5 to less than half.
  */
