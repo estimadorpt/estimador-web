@@ -50,8 +50,8 @@ export interface GroupReading {
   clear: boolean;
 }
 
-/** A lead at least this likely is stated as one. */
-export const CLEAR = 0.9;
+/** A lead is told as one from the low end of its 90% margin: ahead in at least 95 of 100 possible results. */
+export const CLEAR = 0.95;
 /** JPP has a line of its own from this share of a place's votes: in Madeira. */
 const OWN_LINE = 0.02;
 
@@ -111,10 +111,16 @@ function sharesOf(v: VoterGroups, counts: number[]): number[] {
   return counts.map((n, o) => n / (o === away ? residents : residents - counts[away]));
 }
 
-/** The chance that `a` is really ahead of `b`, taking their margins as normal and apart. */
-function leadChance(a: Share, b: Share): number {
-  const sd = Math.hypot(a.high - a.low, b.high - b.low) / (2 * HALF);
-  const z = (a.share - b.share) / Math.max(sd, 1e-9);
+/**
+ * The chance that `a` is really ahead of `b`, from their margins. What one gains the other tends to lose, so
+ * their gap is less sure than two margins apart would have it: by the ratio of two shares of one sample. On
+ * the country's own groups, where the file has the chance itself, this is half a point off on average.
+ */
+export function leadChance(a: Omit<Share, 'place'>, b: Omit<Share, 'place'>): number {
+  const gap = a.share - b.share;
+  const apart = Math.hypot(a.high - a.low, b.high - b.low) / (2 * HALF);
+  const together = Math.sqrt((a.share + b.share - gap ** 2) / (a.share * (1 - a.share) + b.share * (1 - b.share)));
+  const z = gap / Math.max(apart * together, 1e-9);
   // The normal tail to within 1e-5 (Abramowitz and Stegun 26.2.16).
   const t = 1 / (1 + 0.33267 * Math.abs(z));
   const tail = (Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI)) * (0.4361836 * t - 0.1201676 * t ** 2 + 0.937298 * t ** 3);

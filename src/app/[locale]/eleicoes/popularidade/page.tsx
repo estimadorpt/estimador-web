@@ -5,11 +5,11 @@ import { partyColors } from '@/lib/config/colors';
 import { BRAND } from '@/lib/brand';
 import { loadLegislativeNowcast, loadPopularity } from '@/lib/utils/data-loader';
 import { formatElectionLongDate, formatElectionNumber, formatElectionShortDate } from '@/lib/election-display';
-import { partyName } from '@/lib/nowcast-copy';
 import { formatSignedNumber } from '@/lib/typography';
 import { inOffice, lastLevel, type Office } from '@/lib/popularity';
 import {
-  firmName, governmentLede, governmentTitle, leadersLede, leadersTitle, presidentsTitle, shortName, votesLede, votesTitle, whole,
+  firmName, governmentLede, governmentTitle, leaderParty, leadersLede, leadersMissing, leadersTitle, presidentsTitle, shortName, votesLede,
+  votesTitle, whole,
 } from '@/lib/popularity-copy';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
@@ -37,8 +37,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Popularidade dos governos e dos líderes desde 2009' : 'Portuguese government and leader ratings since 2009',
     description: pt
-      ? 'Avaliação do governo, do Presidente e dos líderes partidários a partir de todas as sondagens desde 2009.'
-      : 'Ratings of Portugal’s government, President and party leaders from every poll since 2009.',
+      ? 'Avaliação do governo, do Presidente e dos líderes partidários a partir das sondagens depositadas na ERC desde 2009.'
+      : 'Ratings of Portugal’s government, President and party leaders from polls filed with the regulator since 2009.',
     index: (await loadPopularity()) !== null,
   });
 }
@@ -86,15 +86,19 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
     ...p.votes.map(v => ({ ...v, key: v.date, name: shortName(v.person), note: v.date.slice(0, 4), last: signed(v.change) })),
     { ...today, key: 'today', party: now.party ?? '', name: shortName(now.person), note: monthName(today.month, locale), last: vote === null ? '—' : signed(vote), strong: true },
   ].sort((a, b) => b.good - a.good);
-  const leaders: RatingRow[] = p.leaders.map(l => ({ ...l, key: l.person, name: l.person, note: partyName(l.party), last: l.before === null ? '—' : whole(l.before) }));
+  const leaders: RatingRow[] = p.leaders.map(l => ({ ...l, key: l.person, name: l.person, note: leaderParty(l.party), last: l.before === null ? '—' : whole(l.before) }));
   // The leaders share one month: the last in which they were asked about.
   const asked = p.leaders[0].month;
   const yearAgo = `${Number(asked.slice(0, 4)) - 1}${asked.slice(4)}`;
   const range = (r: RatingRow) => (pt ? `${whole(r.good)} em 100, entre ${whole(r.lo)} e ${whole(r.hi)}` : `${whole(r.good)} in 100, between ${whole(r.lo)} and ${whole(r.hi)}`);
   const source = pt
-    ? `Sondagens depositadas na ERC até ${formatElectionLongDate(p.to, locale)}. Cálculos do estimador.pt.`
-    : `Polls filed with the regulator (ERC) up to ${formatElectionLongDate(p.to, locale)}. Calculations by estimador.pt.`;
-  const months = pt ? ['Mês', 'Quem', 'Avaliam bem', 'Margem'] : ['Month', 'Who', 'Rate well', 'Margin'];
+    ? `Sondagens depositadas na ERC, com entrevistas feitas até ${formatElectionLongDate(p.to, locale)}. Cálculos do estimador.pt.`
+    : `Polls filed with the regulator (ERC), with fieldwork up to ${formatElectionLongDate(p.to, locale)}. Calculations by estimador.pt.`;
+  // Both charts read the same way: the base is the people who judge, and each pale square is a poll.
+  const caption = (of: string) => (pt
+    ? `Em cada 100 pessoas que avaliam ${of} bem ou mal, quantas o avaliam bem, por mês, com margem de 90%.`
+    : `Of every 100 people who rate the ${of} positively or negatively, how many do so positively, by month, with a 90% margin.`);
+  const months = pt ? ['Mês', 'Quem', 'Avaliam bem', 'Margem de 90%'] : ['Month', 'Who', 'Rate positively', '90% margin'];
   const count = (n: number) => formatElectionNumber(n, locale);
   const [governments, presidents] = [p.governments, p.presidents];
 
@@ -107,10 +111,8 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
           <section aria-label={pt ? 'Os governos desde 2009' : 'Governments since 2009'}>
             <RatingLines office={governments} elections={p.votes.map(v => v.date)} colour={h => partyColors[h.party as keyof typeof partyColors] ?? BRAND.ink} />
             <p className="mt-2 text-xs leading-[19px] text-graphite">
-              {pt
-                ? 'Número de pessoas em cada 100 que avaliam bem o governo, por mês, com margem de 90%. Cada quadrado claro é uma sondagem e cada linha vertical marca uma eleição. '
-                : 'Number of people in 100 who rate the government well each month, with a 90% margin. Each pale square is a poll and each vertical line marks an election. '}
-              {source}
+              {caption(pt ? 'o governo' : 'government')}{' '}
+              {pt ? 'Cada quadrado claro é uma sondagem e cada linha vertical marca uma eleição.' : 'Each pale square is a poll and each vertical line marks an election.'} {source}
             </p>
             <ChartTable caption={pt ? 'Avaliação mensal dos governos' : 'Monthly government ratings'} columns={months} rows={monthRows(governments, locale)} align={['left', 'left', 'right', 'right']} />
           </section>
@@ -127,8 +129,8 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
               />
               <p className="mt-2 text-xs leading-[19px] text-graphite">
                 {pt
-                  ? 'A variação nos votos é calculada entre os oito maiores partidos, face à eleição anterior. O governo atual aparece a negrito, com base na nossa estimativa. O PSD e o CDS contam juntos, como AD.'
-                  : 'Vote changes are calculated among the eight largest parties, compared with the previous election. The current government is shown in bold, using our estimate. PSD and CDS are counted together as AD.'}
+                  ? 'A variação nos votos é calculada entre os oito partidos da nossa estimativa, face à eleição anterior. O governo atual aparece a negrito e a sua variação vem da estimativa mais recente. O PSD e o CDS contam juntos, como AD.'
+                  : 'Vote changes are calculated among the eight parties in our estimate, compared with the previous election. The current government is in bold, and its change comes from the latest estimate. PSD and CDS are counted together as AD.'}
               </p>
             </section>
             <section aria-labelledby="lideres">
@@ -140,6 +142,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
                 heads={[pt ? 'Líder' : 'Leader', monthName(asked, locale), monthName(yearAgo, locale)]}
                 readout={r => (pt ? `${range(r)}. Há um ano: ${r.last}.` : `${range(r)}. A year ago: ${r.last}.`)}
               />
+              {leadersMissing(p, locale) && <p className="mt-2 text-xs leading-[19px] text-graphite">{leadersMissing(p, locale)}</p>}
             </section>
           </div>
 
@@ -147,7 +150,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
             <ChannelHead id="presidentes" title={presidentsTitle(p, locale)} />
             <div className="mt-4"><RatingLines office={presidents} colour={() => BRAND.muted} /></div>
             <p className="mt-2 text-xs leading-[19px] text-graphite">
-              {pt ? 'Número de pessoas em cada 100 que avaliam bem o Presidente, por mês, com margem de 90%.' : 'Number of people in 100 who rate the President well each month, with a 90% margin.'} {source}
+              {caption(pt ? 'o Presidente' : 'President')} {pt ? 'Cada quadrado claro é uma sondagem.' : 'Each pale square is a poll.'} {source}
             </p>
             <ChartTable caption={pt ? 'Avaliação mensal dos Presidentes' : 'Monthly presidential ratings'} columns={months} rows={monthRows(presidents, locale)} align={['left', 'left', 'right', 'right']} />
           </section>

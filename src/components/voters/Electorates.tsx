@@ -47,8 +47,8 @@ export function Electorates({ v, title, locale }: { v: VoterGroups; title: strin
       </table>
       <p className="mt-2 max-w-3xl text-sm text-graphite">
         {pt
-          ? 'Os valores a cinzento estão acima da linha de todos os votos e fora da margem. Para quem não votou, os números são por cada 100 pessoas.'
-          : 'Shaded figures are above the share for all votes and beyond the margin. For those who did not vote, the figures are out of 100 people.'}
+          ? 'A cinzento, os valores acima dos de todos os votos, mesmo contando com a margem. Na linha de quem não votou, os números são por cada 100 pessoas que não votaram.'
+          : 'Shaded figures are higher than for all votes, even allowing for the margin. In the last row, the figures are out of every 100 people who did not vote.'}
       </p>
       <ChartTable
         caption={pt ? `${title}, com a margem de 90%` : `${title}, with the 90% margin`}

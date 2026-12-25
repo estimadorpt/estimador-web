@@ -1,3 +1,5 @@
+import { PARLIAMENTARY_PARTY_ORDER } from './election-display';
+import { Art, art, partyName } from './nowcast-copy';
 import { against, inOffice, largestMove, lastLevel, votesPart, yearBefore, type Popularity } from './popularity';
 
 /**
@@ -25,8 +27,8 @@ export function governmentLede(p: Popularity, locale: Locale): string {
     ? locale === 'pt' ? ` Há um ano eram ${then}.` : ` A year ago the figure was ${then}.`
     : '';
   return locale === 'pt'
-    ? `Em cada 100 pessoas que fazem uma avaliação positiva ou negativa do governo, ${today} avaliam-no bem.${past}`
-    : `Out of every 100 people who give the government a positive or negative rating, ${today} rate it well.${past}`;
+    ? `Em cada 100 pessoas que avaliam o governo bem ou mal, ${today} avaliam-no bem.${past}`
+    : `Of every 100 people who rate the government positively or negatively, ${today} rate it positively.${past}`;
 }
 
 /** The government in office beside the last level of the one before it. */
@@ -59,16 +61,16 @@ const COUNT = {
 export function votesLede(p: Popularity, locale: Locale): string {
   const n = COUNT[locale][p.votes.length] ?? String(p.votes.length);
   return locale === 'pt'
-    ? `Avaliação de cada governo no mês da eleição e o que o partido do primeiro-ministro ganhou ou perdeu em votos. São apenas ${n} eleições.`
-    : `Each government’s rating in the election month and how much the prime minister’s party gained or lost in votes. There are only ${n} elections.`;
+    ? `Avaliação de cada governo na altura da eleição e o que o partido do primeiro-ministro ganhou ou perdeu em votos. São apenas ${n} eleições.`
+    : `Each government’s rating at the time of the election and how much the prime minister’s party gained or lost in votes. There are only ${n} elections.`;
 }
 
 export function leadersTitle(p: Popularity, locale: Locale): string {
   const best = [...p.leaders].sort((a, b) => b.good - a.good)[0];
   if (best.hi < 50) {
-    return locale === 'pt' ? 'Nenhum líder partidário tem mais avaliações positivas do que negativas' : 'No party leader has more positive than negative ratings';
+    return locale === 'pt' ? 'Nenhum destes líderes partidários tem mais avaliações positivas do que negativas' : 'None of these party leaders has more positive than negative ratings';
   }
-  return locale === 'pt' ? `${best.person} tem a melhor avaliação entre os líderes partidários` : `${best.person} is the highest-rated party leader`;
+  return locale === 'pt' ? `${best.person} tem a melhor avaliação entre estes líderes partidários` : `${best.person} is the highest-rated of these party leaders`;
 }
 
 export function leadersLede(p: Popularity, locale: Locale): string | null {
@@ -80,16 +82,36 @@ export function leadersLede(p: Popularity, locale: Locale): string | null {
     : `${name} had the biggest shift in a year, moving from ${then} to ${now}.`;
 }
 
+/** The party a leader leads: Montenegro leads the PSD, which runs with the CDS as AD. */
+export const leaderParty = (party: string) => (party === 'AD' ? 'PSD' : partyName(party));
+
+/** The parties of our estimate whose leader is not on the list: the file needs a few recent ratings of each. */
+export function leadersMissing(p: Popularity, locale: Locale): string | null {
+  const missing = PARLIAMENTARY_PARTY_ORDER.filter(party => !p.leaders.some(l => l.party === party));
+  if (missing.length === 0) return null;
+  const and = locale === 'pt' ? 'e' : 'and';
+  const names = missing.map((party, i) => (locale === 'en' ? partyName(party) : i === 0 ? Art(party) : art(party)));
+  const said = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`;
+  if (locale === 'pt') {
+    return names.length === 1
+      ? `${said} não aparece porque há poucas avaliações recentes do seu líder.`
+      : `${said} não aparecem porque há poucas avaliações recentes dos seus líderes.`;
+  }
+  return names.length === 1
+    ? `${said} is missing because there are few recent ratings of its leader.`
+    : `${said} are missing because there are few recent ratings of their leaders.`;
+}
+
 export function presidentsTitle(p: Popularity, locale: Locale): string {
   const { now, before } = inOffice(p.presidents);
   const [a, b] = [shortName(now.person), shortName(before.person)];
   const how = against(lastLevel(now), lastLevel(before));
   if (locale === 'pt') {
-    if (how === 'same') return `${a} tem uma avaliação semelhante à de ${b} no fim do mandato`;
-    return `${a} é mais ${how === 'above' ? 'bem' : 'mal'} avaliado do que ${b} no fim do mandato`;
+    if (how === 'same') return `${a} tem uma avaliação semelhante à que ${b} tinha no fim do mandato`;
+    return `${a} está mais ${how === 'above' ? 'bem' : 'mal'} avaliado do que ${b} estava no fim do mandato`;
   }
   if (how === 'same') return `${a} has a similar rating to ${b}’s on leaving office`;
-  return `${a} is rated ${how === 'above' ? 'better' : 'worse'} than ${b} was on leaving office`;
+  return `${a} is rated ${how === 'above' ? 'higher' : 'lower'} than ${b} was on leaving office`;
 }
 
 /** The pollsters' names as they sign their polls. */
