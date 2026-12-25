@@ -924,7 +924,11 @@ test pins a value.
   rows are decided by the same figures, the estimated seats the rows print (`governSums` in
   `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
 - **Sondagens**: the trend since 2025 with every poll as a square, how each pollster compares with the estimate, every poll.
-- **Deputados**: first place, majorities, two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration
+  The trend is headed by what changed in six months, with a line on the last three (`src/lib/nowcast-moves.ts`): a change is
+  named only when it is a point or more and larger than its 90% margin (`clearMoves`, tested on 154 past dates); with none,
+  the heading is the plain name.
+- **Deputados**: first place, majorities, how far the party in front is from one of its own (`majorityGap`: the simulator's
+  rule, counted from the seats the page prints), two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration
   patterns (the table's two columns are the two parties most often first, read from the figures), the small parties
   against proportionality.
 - **El País-style charts** (owner's pick, 26 Nov 2026, after Kiko Llaneras's election thread; on 4 December 2026 the owner

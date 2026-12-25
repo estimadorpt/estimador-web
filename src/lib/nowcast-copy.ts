@@ -26,7 +26,7 @@ export const aArt = (p: string) => `${FEMININE.has(p) ? 'à' : 'ao'} ${partyName
 const MASCULINE_POLLSTERS = /^(ICS|CESOP)/;
 export const pollsterArt = (name: string) => `${MASCULINE_POLLSTERS.test(name) ? 'o' : 'a'} ${name}`;
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const andList = (items: readonly string[], locale: NowcastLocale) => {
+export const andList = (items: readonly string[], locale: NowcastLocale) => {
   const and = locale === 'pt' ? ' e ' : ' and ';
   return items.length > 1 ? `${items.slice(0, -1).join(', ')}${and}${items.at(-1)}` : items.join('');
 };
