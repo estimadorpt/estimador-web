@@ -51,6 +51,9 @@ export interface DistrictForecast {
   district_name: string;
   winning_party: string;
   probs: Record<string, number>;
+  /** The live nowcast's files, since 25 December 2026: the district's seats, and per party how often it elects at least one, two, three… of them. */
+  seats?: number;
+  at_least?: Record<string, number[]>;
 }
 
 // Per-district contested-seat summary, as published in contested_summary.json

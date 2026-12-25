@@ -26,19 +26,21 @@ const RING = 5.6;
 const RING_W = 1.2;
 /** A seat's side: with seats at least 7.8 apart, two upright squares of this side never touch. */
 const SEAT = 5.4;
+/** An open seat's outline, drawn inside the same side. */
+const OPEN_W = 1.3;
 /** The islands (an inset at lower left) and the emigration circles (a row at the foot): a box takes their taps. */
 const INSETS = new Set(['Açores', 'Madeira', 'Europa', 'Fora da Europa']);
 
+/** One seat on the map: the list that holds it, and whether it is ringed (it changed hands) or hollow (it is open). */
+export interface DrawnSeat { list: string; look?: 'ringed' | 'open' }
+/** One circle on the map: its seats in the order they fill it, and whether its name stands out from the others. */
+export interface DrawnCircle { name: string; seats: readonly DrawnSeat[]; strong?: boolean }
+
 /**
- * The seat map: mainland Portugal's districts grown towards their seats, the islands in the sea
- * at lower left and the emigration circles in a row at the foot (`src/lib/simulator/seat-map.ts`).
- * Each square is a seat, coloured by the list that holds it under the scenario; the lists fill a
- * circle like a tally, in rows, the largest first, so where a seat sits says nothing about where
- * its votes were. A seat that changed hands against 2025 has an ink ring, and the circle's name
- * turns from graphite to ink; only the chosen circle's name is bold. With a national circle, the
- * places each circle gives up are hollow and a row at the foot holds its deputies. A tap or click on a district
- * chooses it; the drawing is hidden from screen readers, which choose a circle with the select
- * in the panel beside it (`CirclePanel`) and hear the same figures there.
+ * The simulator's seat map: each square is a seat, coloured by the list that holds it under the
+ * scenario. A seat that changed hands against 2025 has an ink ring, and the circle's name turns
+ * from graphite to ink. With a national circle, the places each circle gives up are hollow and a
+ * row at the foot holds its deputies.
  */
 export function SeatMap({ result, base, selected, onSelect, locale }: {
   result: RuledResult;
@@ -47,12 +49,31 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
   onSelect: (circle: string) => void;
   locale: Locale;
 }) {
-  const circles = result.circles.map((c, i) => {
-    const at = SEAT_MAP_CIRCLES[c.name];
+  const circles = result.circles.map((c, i): DrawnCircle => {
     const seats = circleSeats(c.won, base.circles[i].won);
-    return { name: c.name, at, label: circleLabel(c.name, locale), seats, changed: seats.some(s => s.gained) };
-  }).filter(c => c.at);
-  const national = result.compensation && { ...nationalRow(result.compensation.seats), seats: circleSeats(result.compensation.won, {}) };
+    return { name: c.name, seats: seats.map(s => ({ list: s.list, look: s.gained ? 'ringed' : undefined })), strong: seats.some(s => s.gained) };
+  });
+  return <SeatMapDrawing circles={circles} nationalSeats={result.compensation} selected={selected} onSelect={onSelect} locale={locale} />;
+}
+
+/**
+ * The drawing: mainland Portugal's districts grown towards their seats, the islands in the sea
+ * at lower left and the emigration circles in a row at the foot (`src/lib/simulator/seat-map.ts`).
+ * The lists fill a circle like a tally, in rows, the largest first, so where a seat sits says
+ * nothing about where its votes were. Only the chosen circle's name is bold. A tap or click on a
+ * district chooses it; the drawing is hidden from screen readers, which choose a circle with the
+ * select in the panel beside it (`CirclePanel`, the nowcast's `DistrictSeats`) and hear the same
+ * figures there.
+ */
+export function SeatMapDrawing({ circles: drawn, nationalSeats, selected, onSelect, locale }: {
+  circles: readonly DrawnCircle[];
+  nationalSeats?: { seats: number; won: Record<string, number> } | null;
+  selected: string | null;
+  onSelect: (circle: string) => void;
+  locale: Locale;
+}) {
+  const circles = drawn.map(c => ({ ...c, at: SEAT_MAP_CIRCLES[c.name], label: circleLabel(c.name, locale) })).filter(c => c.at);
+  const national = nationalSeats && { ...nationalRow(nationalSeats.seats), seats: circleSeats(nationalSeats.won, {}) };
   const pick = (e: MouseEvent<SVGSVGElement>) => {
     const hit = (e.target as Element).closest?.('[data-circle]');
     const named = hit?.getAttribute('data-circle');
@@ -111,11 +132,13 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
       <g className={styles.passive}>
         {circles.map(c => c.seats.map((s, i) => {
           const [x, y] = c.at.dots[i] ?? [0, 0];
-          return s.gained ? (
+          return s.look === 'ringed' ? (
             <g key={`${c.name}-${i}`}>
               <Square cx={x} cy={y} side={RING} fill="none" stroke={BRAND.ink} strokeWidth={RING_W} />
               <Square className={styles.dot} cx={x} cy={y} side={GAINED} fill={listColor(s.list)} />
             </g>
+          ) : s.look === 'open' ? (
+            <Square key={`${c.name}-${i}`} cx={x} cy={y} side={SEAT - OPEN_W} fill={BRAND.paper} stroke={listColor(s.list)} strokeWidth={OPEN_W} />
           ) : (
             <Square key={`${c.name}-${i}`} className={styles.dot} cx={x} cy={y} side={SEAT} fill={listColor(s.list)} />
           );
@@ -147,7 +170,7 @@ export function SeatMap({ result, base, selected, onSelect, locale }: {
               fontFamily={FONT_STACK}
               fontSize={LABEL_SIZE}
               fontWeight={chosenOne ? 700 : 400}
-              fill={c.changed || chosenOne ? BRAND.ink : BRAND.muted}
+              fill={c.strong || chosenOne ? BRAND.ink : BRAND.muted}
               stroke={BRAND.paper}
               strokeWidth={3}
             >
