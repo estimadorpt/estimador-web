@@ -13,7 +13,7 @@ export function RatingRows({ rows, max, heads, readout }: { rows: readonly Ratin
     <div className="mt-3 text-sm">
       <div aria-hidden="true" className={`${grid} pb-1 text-xs font-semibold text-graphite`}>
         <span>{heads[0]}</span>
-        <span className="max-sm:hidden"><Ruler min={0} max={max} minor={5} major={10} labels={ticks} /></span>
+        <span className="max-sm:order-last max-sm:col-span-3 max-sm:pt-1"><Ruler min={0} max={max} minor={5} major={10} labels={ticks} /></span>
         <span className="text-right">{heads[1]}</span>
         <span className="text-right">{heads[2]}</span>
       </div>

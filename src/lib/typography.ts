@@ -49,3 +49,8 @@ export function ordinal(n: number, locale: string, gender: 'm' | 'f' = 'm'): str
     default: return `${n}th`;
   }
 }
+
+/** A whole percentage with its English article, by how it is read out: "a 46%", "an 80%", "an 11%". */
+export function aPercent(n: number): string {
+  return `${n === 8 || n === 11 || n === 18 || (n >= 80 && n <= 89) ? 'an' : 'a'} ${n}%`;
+}

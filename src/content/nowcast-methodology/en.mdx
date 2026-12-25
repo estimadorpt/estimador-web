@@ -34,6 +34,8 @@ We also tested ways to correct the direction of polling misses, but none improve
 
 For each district, the model starts from the last parliamentary result and takes the average of two swing rules. Under the proportional rule, a party that grows by 10% nationwide grows by 10% in every district; under the uniform rule, a party that gains 2 points nationwide adds those 2 points in every district.
 
+European and presidential elections held since the last parliamentary vote also help adjust the district estimates, because they show where a party is stronger or weaker than the average of those two rules suggests. That difference gets a third of the weight after one year and half after two. For now, only André Ventura’s vote in the January 2026 presidential election counts, with a quarter of the weight, because he was the only party leader to stand. Given the actual national vote in the 2019 parliamentary election, including that year’s European results would have cut the number of seats placed in the wrong district from 9 to 6.
+
 A district-and-party error, sized from past elections, is then added before seats are allocated under the D'Hondt method using the 2025 seat map.
 
 ## From the country to the municipalities
@@ -48,7 +50,7 @@ On the municipality pages, vote shares count every vote cast in the country, inc
 
 ## Emigration and Madeira
 
-The 4 seats for Europe and Outside Europe are not drawn from the polls. Half the scenarios share them out as in the 2024 election and the other half as in 2025, and the seats page shows what changes under other elections.
+The 4 seats for Europe and Outside Europe are not drawn from the polls. Half the possible results share them out as in the 2024 election and the other half as in 2025, and the seats page shows what changes under other elections.
 
 In Madeira, JPP won 1 seat in 2025 but is left out of the model, so that seat is allocated to one of the eight parties.
 

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  countedText, firstSentence, heldSentence, keepSilence, leadRange, leadText, lisbonTime, liveProblems, liveTitle, mostSurprising, needlePairs, needleReading, NIGHT_ROWS, NIGHTS, nightClock, nightFinding, nightProblems, nightReference, nightRows, nightTitle, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
+  afterAnswer, afterFailure, countedText, firstSentence, heldSentence, keepSilence, leadRange, leadText, lisbonTime, liveProblems, liveTitle, mostSurprising, needlePairs, needleReading, NIGHT_ROWS, NIGHTS, nightClock, nightFinding, nightProblems, nightReference, nightRows, nightTitle, NO_NIGHT, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
   type LiveNight, type NightLead, type NightMoment, type NightParishes, type NightReplay,
 } from './election-night';
 
@@ -123,6 +123,9 @@ describe('a night under way', () => {
     expect(liveProblems(under({ last: {} }))).toHaveLength(1);
     expect(liveProblems(under({ seats: 99 })).length).toBeGreaterThan(0);
     expect(liveProblems(under({ updated: '' }))).toHaveLength(1);
+    // Left on the host by a rehearsal of another vote.
+    expect(liveProblems(under(), '2025-05-18')).toEqual([]);
+    expect(liveProblems(under(), '2029-10-07')).toEqual(['it is about the vote of 2025-05-18']);
     const [first] = structuredClone(night.moments);
     delete first.lead['PS-CH'];
     expect(liveProblems(under({ moments: [first] }))).toHaveLength(1);
@@ -134,6 +137,47 @@ describe('a night under way', () => {
     expect(keepSilence(under(), after - 3_600_000).moments).toEqual([]);
     // Left over from a rehearsal in the week before.
     expect(keepSilence(under({ updated: '2029-10-03T21:00:00+01:00' }), after).moments).toEqual([]);
+  });
+
+  describe('as its server answers', () => {
+    const now = Date.parse('2029-10-07T21:30:00+00:00');
+    const answer = (more: Partial<LiveNight> = {}) => JSON.stringify(under(more));
+    const first = afterAnswer(NO_NIGHT, answer(), now);
+
+    it('moves on with each new file and leaves the page alone while nothing changes', () => {
+      expect(first.night?.moments).toHaveLength(2);
+      expect(afterAnswer(first, answer(), now)).toBe(first);
+      const next = afterAnswer(first, answer({ updated: '2029-10-07T20:22:10+00:00', moments: night.moments }), now);
+      expect(next.night?.moments).toHaveLength(3);
+    });
+
+    it('keeps the last good file through a failure, says so, and stops saying so at the next answer', () => {
+      const lost = afterFailure(first);
+      expect(lost).toEqual({ ...first, lost: true });
+      expect(afterFailure(lost)).toBe(lost);
+      expect(afterAnswer(lost, answer(), now)).toEqual(first);
+      expect(afterFailure(NO_NIGHT)).toEqual({ night: null, lost: true, text: '' });
+    });
+
+    it('refuses an answer it cannot show, with the reason', () => {
+      expect(() => afterAnswer(first, '<html>', now)).toThrow();
+      expect(() => afterAnswer(first, answer({ seats: 99 }), now)).toThrow('seats do not add up');
+      expect(() => afterAnswer(NO_NIGHT, answer(), now, '2029-10-07')).toThrow('about the vote of 2025-05-18');
+    });
+
+    it('does not go back to an older copy', () => {
+      const older = afterAnswer(afterFailure(first), answer({ updated: '2029-10-07T20:20:10+00:00', moments: night.moments.slice(0, 1) }), now);
+      expect(older.night).toBe(first.night);
+      expect(older.lost).toBe(false);
+      expect(afterAnswer(older, answer(), now).night?.moments).toHaveLength(2);
+    });
+
+    it('reads a file kept silent again once it is time', () => {
+      const early = answer({ updated: '2029-10-07T19:00:30+00:00' });
+      const silent = afterAnswer(NO_NIGHT, early, Date.parse('2029-10-07T18:59:50+00:00'));
+      expect(silent.night?.moments).toEqual([]);
+      expect(afterAnswer(silent, early, Date.parse('2029-10-07T19:00:40+00:00')).night?.moments).toHaveLength(2);
+    });
   });
 });
 

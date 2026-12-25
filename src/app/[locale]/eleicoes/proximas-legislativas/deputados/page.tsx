@@ -106,7 +106,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                 <ChartTable
                   caption={pt ? 'Vantagem nos votos e quem elege mais deputados' : 'Vote lead and who wins the most seats'}
                   summaryLabel={pt ? 'Ver tabela' : 'View table'}
-                  columns={[pt ? 'Vantagem (pts)' : 'Lead (pts)', ...histOutcomes.map(o => (o === 'tie' ? (pt ? 'Empate' : 'Tie') : partyName(o))), pt ? 'Cenários' : 'Scenarios']}
+                  columns={[pt ? 'Vantagem (pts)' : 'Lead (pts)', ...histOutcomes.map(o => (o === 'tie' ? (pt ? 'Empate' : 'Tie') : partyName(o))), pt ? 'Resultados possíveis' : 'Possible results']}
                   align={['left', ...histOutcomes.map(() => 'right' as const), 'right']}
                   rows={leadHist.bins.map(b => {
                     const n = Object.values(b.counts).reduce((x, y) => x + y, 0);

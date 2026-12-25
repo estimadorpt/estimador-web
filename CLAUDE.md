@@ -996,7 +996,8 @@ parishes still out by size, and Portugal drawn by votes with each parish's surpr
   between elections) is the folder that holds `live.json`, `live-map.json` and `live-parishes.json`, written through
   the night by `src/election_night/live.py`. With it set, the page opens on "Em direto", asks again every 30 seconds
   (`useLiveNight`, one request for the whole page) and stays on the latest moment until the reader goes back to an
-  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so. The
+  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so; one
+  about a vote on another day than `ELECTION`, set beside the address, fails too (what a rehearsal left there). The
   host must allow the site's origin (CORS), send an ETag and not cache for more than a few seconds. The address is
   built into the page, so setting it is a deploy: do it in the days before, and name the host on `/privacidade` in
   the same change, because every reader's browser asks it directly.
@@ -1012,8 +1013,8 @@ parishes still out by size, and Portugal drawn by votes with each parish's surpr
 
 ### Who voted for whom
 
-`/eleicoes/quem-votou-em-quem` (`src/components/voters/`, reading in `src/lib/voter-groups.ts`, every word in
-`voter-groups-copy.ts`, both tested on an invented country) is the simulator's group table read with its margins: the
+`/eleicoes/quem-votou-em-quem`, in the Eleições menu after the simulator (`elections.navVoters`; a test holds the item to its file; `src/components/voters/`,
+reading in `src/lib/voter-groups.ts`, every word in `voter-groups-copy.ts`, both tested on an invented country) is the simulator's group table read with its margins: the
 reader writes a group into a sentence (sex, age, education, place, each with an "all"; `InlineSelect`, `src/components/brand/`)
 and sees its votes as a hundred squares, each party's 90% band beside the place's official result, and a grid of the 36
 smallest groups in the colour of who was ahead, two colours where the lead is within the margin. Then where each party's
@@ -1034,8 +1035,8 @@ votes come from, in grey where a share is above everyone's by more than the marg
 
 ### How governments and leaders are rated
 
-`/eleicoes/popularidade` (`src/components/popularity/`, rules in `src/lib/popularity.ts`, every sentence that depends on a
-figure in `popularity-copy.ts`, both tested on invented figures) draws the governments since 2009 and the three Presidents
+`/eleicoes/popularidade`, next in the menu (`elections.navRatings`, held to its file the same way; `src/components/popularity/`, rules in
+`src/lib/popularity.ts`, every sentence that depends on a figure in `popularity-copy.ts`, both tested on invented figures) draws the governments since 2009 and the three Presidents
 as one line a month (`RatingLines`: the margin in a pale tint of the line, each poll a light square, an upright line on
 each election day), each government's rating beside what its party's vote did next, with the one in office in its place,
 and the party leaders today and a year before (`RatingRows`). The measure is how many of 100 people who rate somebody well

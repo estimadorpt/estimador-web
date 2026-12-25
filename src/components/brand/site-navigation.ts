@@ -53,6 +53,8 @@ export interface NavLabels {
   electionsPresidential: string;
   electionsNowcast: string;
   electionsSimulator: string;
+  electionsVoters: string;
+  electionsRatings: string;
   electionsParliamentary: string;
   electionsMethodology: string;
   economics: string;
@@ -82,6 +84,8 @@ export const NAV_LABEL_KEYS: Record<keyof NavLabels, string> = {
   electionsPresidential: 'elections.navPresidential',
   electionsNowcast: 'elections.navNowcast',
   electionsSimulator: 'elections.navSimulator',
+  electionsVoters: 'elections.navVoters',
+  electionsRatings: 'elections.navRatings',
   electionsParliamentary: 'elections.navParliamentary',
   electionsMethodology: 'elections.navMethodology',
   economics: 'nav.economics',
@@ -132,12 +136,15 @@ export function siteNavigation(
     },
     {
       // The live estimate first, then the seat simulator (on the 2025 result),
-      // then the overview of the archive; both forecasts are archives and the
-      // labels say so before the click.
+      // how each group voted, how governments are rated, and the overview of
+      // the archive; both forecasts are archives and the labels say so before
+      // the click.
       id: 'elections', label: labels.elections, match: ['/eleicoes'],
       dropdown: [
         { href: '/eleicoes/proximas-legislativas', label: labels.electionsNowcast },
         { href: '/eleicoes/simulador', label: labels.electionsSimulator },
+        { href: '/eleicoes/quem-votou-em-quem', label: labels.electionsVoters },
+        { href: '/eleicoes/popularidade', label: labels.electionsRatings },
         { href: '/eleicoes/arquivo', label: labels.electionsArchive },
         { href: '/eleicoes/presidenciais', label: labels.electionsPresidential },
         { href: '/eleicoes/legislativas', label: labels.electionsParliamentary },

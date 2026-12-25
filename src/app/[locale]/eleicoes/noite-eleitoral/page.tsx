@@ -5,6 +5,7 @@ import { setRequestLocale } from '@/i18n/request-locale';
 import { loadElectionNight } from '@/lib/utils/data-loader';
 import { countedText, nightClock, nightFinding, nightProblems, nightTitle, nightUrl, NIGHTS, type NightRecord } from '@/lib/election-night';
 import { formatElectionLongDate, formatElectionNumber } from '@/lib/election-display';
+import { aPercent } from '@/lib/typography';
 import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -96,7 +97,7 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
       ['Antes da noite', 'Cada freguesia parte de uma expectativa baseada na última eleição, ajustada pelas sondagens e pelas europeias ou presidenciais entretanto realizadas.'],
       ['Fecha uma freguesia', 'Comparamos o resultado com o previsto para aquela freguesia. A diferença é a surpresa.'],
       ['A surpresa espalha-se', 'Essa diferença ajusta a estimativa das freguesias por apurar, com maior peso nas vizinhas, nas do mesmo concelho e nas que têm perfil parecido em idade, escolaridade, dimensão e voto anterior. A força desse efeito foi medida em eleições passadas.'],
-      ['Somam-se os votos', 'Juntamos os votos já apurados às estimativas do que falta, em 4 000 resultados possíveis, e distribuímos os deputados de cada distrito pelo método de Hondt.'],
+      ['Somam-se os votos', 'Juntamos os votos já apurados às estimativas do que falta, em 4\u00a0000 resultados possíveis, e distribuímos os deputados de cada distrito pelo método de Hondt.'],
     ]
     : [
       ['Before the night', 'Each parish starts with a baseline from the last election, adjusted for opinion polls and any European or presidential election held since.'],
@@ -142,7 +143,7 @@ export default async function ElectionNightPage({ params }: { params: Promise<{ 
                 <p className="mt-3 text-base text-ink">
                   {pt
                     ? `Em ${record.worstCall.night}, com a AD e o PS quase empatados, a projeção chegou a dar ${n(record.worstCall.chance * 100)}% de hipóteses de vitória ao partido que acabou em 2.º.`
-                    : `In ${record.worstCall.night}, with AD and PS nearly level, the projection at one point gave a ${n(record.worstCall.chance * 100)}% chance of winning to the party that finished second.`}
+                    : `In ${record.worstCall.night}, with AD and PS nearly level, the projection at one point gave ${aPercent(Math.round(record.worstCall.chance * 100))} chance of winning to the party that finished second.`}
                 </p>
               </section>
             )}
