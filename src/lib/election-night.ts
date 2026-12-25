@@ -439,8 +439,10 @@ export function afterAnswer(state: LiveState, answer: string, now: number, elect
   const night = keepSilence(file, now);
   // A file emptied by the silence is read again at the next turn, when it may be time.
   const text = night === file ? answer : state.text;
-  // A copy older than the one on the page comes from a cache on the way: the night does not go back.
-  const older = state.night !== null && Date.parse(night.updated) < Date.parse(state.night.updated);
+  // A copy older than the one on the page comes from a cache on the way: the night does not go back. One that has
+  // counted more is newer whatever its time says: the official clock, which it carries, was put right.
+  const counted = (n: LiveNight) => n.moments.at(-1)?.at ?? -1;
+  const older = state.night !== null && Date.parse(night.updated) < Date.parse(state.night.updated) && counted(night) <= counted(state.night);
   const shown = older ? state.night : night;
   return { night: shown, lost: false, missed: 0, quiet: isQuiet(shown, now), text };
 }

@@ -227,6 +227,12 @@ describe('a night under way', () => {
       expect(afterAnswer(older, answer(), now).night?.moments).toHaveLength(2);
     });
 
+    it('goes on when the official clock, which was ahead, is put right', () => {
+      const ahead = afterAnswer(NO_NIGHT, answer({ updated: '2029-10-07T21:30:00+00:00' }), now);
+      const right = answer({ updated: '2029-10-07T20:35:00+00:00', moments: night.moments });
+      expect(afterAnswer(ahead, right, now).night?.moments).toHaveLength(night.moments.length);
+    });
+
     it('reads a file kept silent again once it is time', () => {
       const early = answer({ updated: '2029-10-07T19:00:30+00:00' });
       const silent = afterAnswer(NO_NIGHT, early, Date.parse('2029-10-07T18:59:50+00:00'));
