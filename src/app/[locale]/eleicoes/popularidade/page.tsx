@@ -27,6 +27,8 @@ import { Disclosure } from '@/components/viz/Disclosure';
  * While the file is not published the page says so, is noindex and is linked from nowhere.
  */
 const PATH = '/eleicoes/popularidade';
+/** A cell without a figure. The sentence read out for its row leaves it out. */
+const NONE = '—';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -84,9 +86,9 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
     : null;
   const votes: RatingRow[] = [
     ...p.votes.map(v => ({ ...v, key: v.date, name: shortName(v.person), note: v.date.slice(0, 4), last: signed(v.change) })),
-    { ...today, key: 'today', party: now.party ?? '', name: shortName(now.person), note: monthName(today.month, locale), last: vote === null ? '—' : signed(vote), strong: true },
+    { ...today, key: 'today', party: now.party ?? '', name: shortName(now.person), note: monthName(today.month, locale), last: vote === null ? NONE : signed(vote), strong: true },
   ].sort((a, b) => b.good - a.good);
-  const leaders: RatingRow[] = p.leaders.map(l => ({ ...l, key: l.person, name: l.person, note: leaderParty(l.party), last: l.before === null ? '—' : whole(l.before) }));
+  const leaders: RatingRow[] = p.leaders.map(l => ({ ...l, key: l.person, name: l.person, note: leaderParty(l.party), last: l.before === null ? NONE : whole(l.before) }));
   // The leaders share one month: the last in which they were asked about.
   const asked = p.leaders[0].month;
   const yearAgo = `${Number(asked.slice(0, 4)) - 1}${asked.slice(4)}`;
@@ -125,7 +127,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
                 rows={votes}
                 max={80}
                 heads={pt ? ['Governo', 'Em 100', 'Votos (pp)'] : ['Government', 'In 100', 'Votes (pp)']}
-                readout={r => (pt ? `${range(r)}. Votos: ${r.last} pontos${r.strong ? ', nas sondagens' : ''}.` : `${range(r)}. Votes: ${r.last} points${r.strong ? ', in the polls' : ''}.`)}
+                readout={r => (r.last === NONE ? `${range(r)}.` : pt ? `${range(r)}. Votos: ${r.last} pontos${r.strong ? ', nas sondagens' : ''}.` : `${range(r)}. Votes: ${r.last} points${r.strong ? ', in the polls' : ''}.`)}
               />
               <p className="mt-2 text-xs leading-[19px] text-graphite">
                 {pt
@@ -140,7 +142,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
                 rows={leaders}
                 max={60}
                 heads={[pt ? 'Líder' : 'Leader', monthName(asked, locale), monthName(yearAgo, locale)]}
-                readout={r => (pt ? `${range(r)}. Há um ano: ${r.last}.` : `${range(r)}. A year ago: ${r.last}.`)}
+                readout={r => (r.last === NONE ? `${range(r)}.` : pt ? `${range(r)}. Há um ano: ${r.last}.` : `${range(r)}. A year ago: ${r.last}.`)}
               />
               {leadersMissing(p, locale) && <p className="mt-2 text-xs leading-[19px] text-graphite">{leadersMissing(p, locale)}</p>}
             </section>
@@ -173,7 +175,7 @@ export default async function PopularityPage({ params }: { params: Promise<{ loc
                 columns={pt ? ['Empresa', 'Governo', 'Presidente'] : ['Pollster', 'Government', 'President']}
                 rows={[...new Set([...governments.firms, ...presidents.firms].map(f => f.firm))].map(firm => {
                   const n = (o: Office) => o.firms.find(f => f.firm === firm)?.ratings;
-                  return [firmName(firm), ...[governments, presidents].map(o => (n(o) === undefined ? '—' : count(n(o)!)))];
+                  return [firmName(firm), ...[governments, presidents].map(o => (n(o) === undefined ? NONE : count(n(o)!)))];
                 })}
                 align={['left', 'right', 'right']}
               />
