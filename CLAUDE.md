@@ -925,7 +925,7 @@ test pins a value.
   `src/lib/nowcast-overview.ts`): a group "teria maioria" in the heading exactly when its row says "maioria".
 - **Sondagens**: the trend since 2025 with every poll as a square, how each pollster compares with the estimate, every poll.
   The trend is headed by what changed in six months, with a line on the last three (`src/lib/nowcast-moves.ts`): a change is
-  named only when it is a point or more and larger than its 90% margin (`clearMoves`, tested on 150 past dates); with none,
+  named only when it is a point or more and larger than its 90% margin (`clearMoves`, tested on 154 past dates); with none,
   the heading is the plain name.
 - **Deputados**: first place, majorities, how far the party in front is from one of its own (`majorityGap`: the simulator's
   rule, counted from the seats the page prints), two-thirds (and Chega's blocking third), the sums with Chega folded, the emigration

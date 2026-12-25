@@ -20,6 +20,15 @@ describe('clearMoves', () => {
     expect(clearMoves(trend(27, { CH: [0.2, 0.227] }), 26)).toEqual([]);
     expect(clearMoves(trend(27, { CH: [0.2, 0.229] }), 26)).toHaveLength(1);
   });
+  it('looks for the week that many weeks back, a few days either way', () => {
+    // A year back the published trend keeps one week in four.
+    const t = trend(27, { CH: [0.2, 0.3] });
+    const from = (day: string) => ({ dates: [day, t.dates[26]], parties: { CH: { mean: [0.2, 0.3], low: [0.18, 0.28], high: [0.22, 0.32] } } });
+    expect(t.dates[13]).toBe('2031-04-04');
+    expect(clearMoves(t, 13)!.map(m => Math.round(m.change))).toEqual([5]);
+    expect(clearMoves(from('2031-04-07'), 13)).toHaveLength(1);
+    expect(clearMoves(from('2031-04-08'), 13)).toBeNull();
+  });
   it('leaves out a sure change of less than a point', () => {
     expect(clearMoves(trend(27, { PAN: [0.01, 0.018] }, 0.001), 26)).toEqual([]);
   });
@@ -35,16 +44,17 @@ describe('the sentences on what moved', () => {
   const up = { party: 'CH', change: 3.9 };
   const down = { party: 'AD', change: -2.2 };
   it('heads the chart with the change, or leaves the plain name', () => {
-    expect(movesTitle([up], 'pt')).toBe('O Chega subiu quase 4 pontos nas sondagens em seis meses');
-    expect(movesTitle([up, down], 'pt')).toBe('O Chega subiu quase 4 pontos e a AD caiu mais de 2 pontos nas sondagens em seis meses');
-    expect(movesTitle([up, down], 'en')).toBe('Chega rose almost 4 points and AD fell more than 2 points in the polls in six months');
+    expect(movesTitle([up], 'pt')).toBe('O Chega subiu quase 4 pontos nas sondagens dos últimos seis meses');
+    expect(movesTitle([up, down], 'pt')).toBe('O Chega subiu quase 4 pontos e a AD caiu mais de 2 pontos nas sondagens dos últimos seis meses');
+    expect(movesTitle([up, down], 'en')).toBe('Chega rose by almost 4 points and AD fell by more than 2 points in the polls over the last six months');
     expect(movesTitle([], 'pt')).toBe('');
   });
   it('says what the last three months changed, or that nothing did', () => {
-    expect(recentLine([], [up], 'pt')).toBe('Nos últimos três meses nenhum partido mudou o suficiente para se notar.');
-    expect(recentLine([], [], 'pt')).toBe('Nos últimos seis meses nenhum partido mudou o suficiente para se notar.');
+    expect(recentLine([], [up], 'pt')).toBe('Nos últimos três meses, nenhum partido subiu ou caiu de forma clara.');
+    expect(recentLine([], [], 'pt')).toBe('Nos últimos seis meses, nenhum partido subiu ou caiu de forma clara.');
     expect(recentLine([down], [], 'pt')).toBe('Nos últimos três meses, a AD caiu mais de 2 pontos.');
-    expect(recentLine([], [up], 'en')).toBe('In the last three months, no party has moved enough to notice.');
+    expect(recentLine([up], [up], 'en')).toBe('Over the last three months, Chega rose by almost 4 points.');
+    expect(recentLine([], [up], 'en')).toBe('Over the last three months, no party has clearly gained or lost ground.');
   });
 });
 
@@ -59,15 +69,16 @@ describe('majorityGap', () => {
     // Fewer seats today leave further to go.
     expect(majorityGap(data, votes, 'PS', 70, 116)!.points).toBeGreaterThan(gap.points);
   });
-  it('has nothing to say for a party with a majority, without votes or out of the simulator', async () => {
+  it('has nothing to say for a party with a majority, without votes, out of the simulator or never there', async () => {
     const data = (await loadSimulatorData())!;
     expect(majorityGap(data, votes, 'PS', 116, 116)).toBeNull();
     expect(majorityGap(data, { ...votes, PS: 0 }, 'PS', 0, 116)).toBeNull();
     expect(majorityGap(data, votes, 'JPP', 1, 116)).toBeNull();
+    expect(majorityGap(data, votes, 'PS', 76, 231)).toBeNull();
   });
   it('puts the distance in words', () => {
-    expect(majorityGapLine('PS', { points: 15.9, seatsPerPoint: 2.64 }, 'pt')).toBe('Nenhum partido está perto de uma maioria sozinho. Faltam cerca de 16 pontos ao PS, que vai à frente, e cada ponto vale dois ou três deputados.');
-    expect(majorityGapLine('AD', { points: 12.2, seatsPerPoint: 2.9 }, 'pt')).toContain('à AD, que vai à frente, e cada ponto vale cerca de três deputados.');
-    expect(majorityGapLine('PS', { points: 15.9, seatsPerPoint: 2.64 }, 'en')).toBe('No party is close to a majority on its own. PS, in the lead, is about 16 points short, and each point is worth two or three seats.');
+    expect(majorityGapLine('PS', { points: 15.9, seatsPerPoint: 2.64 }, 'pt')).toBe('Nenhum partido está perto da maioria absoluta. Mesmo ao PS, que lidera, faltam cerca de 16 pontos. Cada ponto vale dois ou três deputados.');
+    expect(majorityGapLine('AD', { points: 12.2, seatsPerPoint: 2.9 }, 'pt')).toContain('Mesmo à AD, que lidera, faltam cerca de 12 pontos. Cada ponto vale cerca de três deputados.');
+    expect(majorityGapLine('PS', { points: 15.9, seatsPerPoint: 2.64 }, 'en')).toBe('No party is close to an outright majority. PS leads but is still about 16 points short. Each point is worth two or three seats.');
   });
 });
