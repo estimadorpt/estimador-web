@@ -1010,7 +1010,8 @@ test pins a value.
   sitemap; without the second the município block is left out. A bad file stops the release: the loader and `validate-data` share one set of rules, `src/lib/vote-transfers-rules.mjs`.
   Grey `#c4c4c4` is other lists with blank and null votes, `#8a8a8a` not voting; both always have their name beside them. A group with fewer than 100 people interviewed in all the
   polls together has no row in the file (`people`), and the page names those groups. The numbers in "Como testámos" come from
-  estimador-elections `docs/vote_transfers.md` (review of 24 December 2026): change them only with new tests.
+  estimador-elections `docs/vote_transfers.md` (review of 24 December 2026, and the British test of 25 December, which put the polls alone
+  ahead of every method that also reads the places' results, so past elections use them too): change them only with new tests.
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 
