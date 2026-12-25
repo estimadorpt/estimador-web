@@ -94,8 +94,8 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
         <p className="mt-3 max-w-3xl text-xs leading-[19px] text-graphite">
           {copy.source(polls.n, polls.houses, polls.from, polls.to)}
           <span className="mt-1 flex flex-wrap gap-x-5">
-            <a href="#como-estimamos" className="text-ink underline underline-offset-2">{copy.howLink}</a>
-            <a href={`/data/${NOWCAST_DIR}/${TRANSFERS_FILE}`} className="text-ink underline underline-offset-2">{copy.download}</a>
+            <a href="#como-estimamos" className="tap-target text-ink underline underline-offset-2">{copy.howLink}</a>
+            <a href={`/data/${NOWCAST_DIR}/${TRANSFERS_FILE}`} className="tap-target text-ink underline underline-offset-2">{copy.download}</a>
           </span>
         </p>
       </section>

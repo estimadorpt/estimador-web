@@ -76,7 +76,7 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
 
           <section aria-labelledby="todas-titulo" className="border-t border-ink pt-3">
             <h2 id="todas-titulo" className="text-xl text-ink">{pt ? 'Deputados em cada estimativa' : 'Seats in every estimate'}</h2>
-            <div className="scroll-cue mt-3 max-w-[60rem] overflow-x-auto" tabIndex={0} role="region" aria-label={pt ? 'Deputados em cada estimativa' : 'Seats in every estimate'}>
+            <div className="scroll-cue mt-3 max-w-[60rem] overflow-x-auto" tabIndex={0} role="region" aria-label={pt ? 'Tabela dos deputados em cada estimativa' : 'Table of the seats in every estimate'}>
               <table className="w-full min-w-[46rem] border-separate border-spacing-0 text-sm tabular-nums">
                 <caption className="sr-only">{pt ? 'Deputados estimados por partido em cada data, com a margem de 90%.' : 'Estimated seats by party on each date, with the 90% margin.'}</caption>
                 <thead>

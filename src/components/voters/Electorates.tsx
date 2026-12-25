@@ -53,7 +53,7 @@ export function Electorates({ v, title, locale }: { v: VoterGroups; title: strin
       <ChartTable
         caption={pt ? `${title}, com a margem de 90%` : `${title}, with the 90% margin`}
         summaryLabel={pt ? 'Ver com margens' : 'View with margins'}
-        columns={['', ...heads]}
+        columns={[pt ? 'Em 100 votos' : 'Per 100 votes', ...heads]}
         rows={[everyone, ...rows].map(r => [optionName(r.list, locale), ...r.parts.map(p => `${whole(p.share, locale)} (${whole(p.low, locale)}–${whole(p.high, locale)})`)])}
         align={['left', ...heads.map(() => 'right' as const)]}
       />

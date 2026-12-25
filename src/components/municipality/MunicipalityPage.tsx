@@ -232,7 +232,7 @@ function Ready({ file, estimate, facts, locale, nav }: Extract<State, { kind: 'r
             : 'estimador.pt model and official results (SGMAI). Vote shares include blank and null votes and exclude the emigration constituencies. Population from the 2021 Census (INE).'}
           <span className="mt-1 flex flex-wrap gap-x-5">
             <a href={municipalitiesMethodHref(locale)} className="tap-target text-ink underline underline-offset-2">{pt ? 'Como fazemos' : 'How we do it'}</a>
-            <a href={`${MUNICIPALITIES_DATA}/${slugFromPath(window.location.pathname)}.json`} className="tap-target text-ink underline underline-offset-2">{pt ? 'Download do JSON' : 'Download JSON'}</a>
+            <a href={`${MUNICIPALITIES_DATA}/${slugFromPath(window.location.pathname)}.json`} className="tap-target text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>
           </span>
         </p>
         <MunicipalitySearch locale={locale} label={pt ? 'Ver outro concelho' : 'See another municipality'} className="mt-8 max-w-xl" />
