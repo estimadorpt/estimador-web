@@ -215,7 +215,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                   ['bg-ink', undefined, ['O que já aconteceu aparece a preto.', 'What has already happened is drawn in black.']],
                   ['', { backgroundColor: partyColors.PS }, ['Os dados aparecem na cor do partido, do clube ou da série.', 'The data is drawn in the colour of the party, club or series.']],
                   ['border-2 border-ink', undefined, ['O palpite ou a escolha do leitor aparece só com contorno.', 'The reader’s guess or pick is drawn in outline only.']],
-                  ['border-2', { borderColor: partyColors.PS }, ['Um lugar ainda em aberto aparece só com contorno, na cor do partido.', 'A seat that is still open is drawn in outline only, in the party’s colour.']],
+                  ['border-2', { borderColor: partyColors.PS }, ['Um lugar em aberto aparece só com contorno na cor do partido.', 'An open seat is drawn in outline only, in the party’s colour.']],
                 ] as const).map(([cls, style, text]) => (
                   <li key={text[0]} className="flex items-center gap-3 border-b border-grid py-3 text-sm">
                     <span className={`inline-block size-4 shrink-0 ${cls}`} style={style} aria-hidden="true" />{tr(pt, text)}

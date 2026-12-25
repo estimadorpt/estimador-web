@@ -7,7 +7,8 @@
  * add up to the national estimate. Pure functions; the Círculos page prints them.
  */
 import { Art, art, deArt, partyName, type NowcastLocale } from '@/lib/nowcast-copy';
-import { ABROAD_CIRCLES, lastPlace, openSeats, type CircleDetails, type PlacedCircle, type PlacedSeat } from '@/lib/nowcast-seats';
+import { ABROAD_CIRCLES, lastPlace, openSeats, SAFE_FROM, type CircleDetails, type PlacedCircle, type PlacedSeat } from '@/lib/nowcast-seats';
+import { circleName } from '@/lib/simulator/circle-names';
 import { ordinal } from '@/lib/typography';
 import type { ContestedSummary, DistrictForecast } from '@/types';
 
@@ -89,9 +90,12 @@ export function districtsTitle(rows: ReadonlyArray<Pick<DistrictRow, 'change' | 
   return pt ? `Há deputados em aberto em ${inPlay} dos ${total} círculos` : `${inPlay} of the ${total} districts have seats open`;
 }
 
-const AT: Record<string, string> = { Porto: 'no Porto', Guarda: 'na Guarda', Madeira: 'na Madeira', Açores: 'nos Açores' };
-/** "em Lisboa", "no Porto", "nos Açores"; "in Lisboa", "in the Azores". */
-export const inCircle = (name: string, locale: NowcastLocale) => (locale === 'pt' ? AT[name] ?? `em ${name}` : `in ${name === 'Açores' ? 'the Azores' : name}`);
+const AT: Record<NowcastLocale, Record<string, string>> = {
+  pt: { Porto: 'no Porto', Guarda: 'na Guarda', Madeira: 'na Madeira', Açores: 'nos Açores', Europa: 'na Europa', 'Fora da Europa': 'fora da Europa' },
+  en: { Açores: 'in the Azores', 'Fora da Europa': 'outside Europe' },
+};
+/** "em Lisboa", "no Porto", "nos Açores", "fora da Europa"; "in Lisbon", "in the Azores", "outside Europe". */
+export const inCircle = (name: string, locale: NowcastLocale) => AT[locale][name] ?? `${locale === 'pt' ? 'em' : 'in'} ${circleName(name, locale)}`;
 
 /** One party's deputy in a circle: "3.º do Chega", "Chega’s 3rd". */
 export const seatName = ({ party, nth }: Pick<PlacedSeat, 'party' | 'nth'>, locale: NowcastLocale) =>
@@ -129,19 +133,30 @@ export function openTitle(circles: readonly PlacedCircle[], locale: NowcastLocal
   if (open === 0) return pt ? `Nenhum dos ${seats} lugares está em aberto` : `None of the ${seats} seats is open`;
   const [a, b] = where;
   if (open === 1) return pt ? `Só um dos ${seats} lugares está em aberto, ${inCircle(a.name, 'pt')}` : `Only one of the ${seats} seats is open, ${inCircle(a.name, 'en')}`;
-  const head = pt ? `${open} dos ${seats} lugares estão em aberto` : `${open} of the ${seats} seats are open`;
+  const head = pt ? `${open} dos ${seats} lugares estão em aberto` : `${open} of ${seats} seats are open`;
   // A circle is named for having three or more, and the second only when it has more than the third.
   if (a.open < 3) return `${head}${pt ? `, em ${where.length} círculos` : `, in ${where.length} districts`}`;
   const second = b && b.open >= 3 && b.open > (where[2]?.open ?? 0) ? b : null;
   return pt
-    ? `${head}, ${a.open} deles ${inCircle(a.name, 'pt')}${second ? ` e ${second.open} ${inCircle(second.name, 'pt')}` : ''}`
-    : `${head}, ${a.open} of them ${inCircle(a.name, 'en')}${second ? ` and ${second.open} ${inCircle(second.name, 'en')}` : ''}`;
+    ? `${head}, ${a.open} ${inCircle(a.name, 'pt')}${second ? ` e ${second.open} ${inCircle(second.name, 'pt')}` : ''}`
+    : `${head}, ${a.open} ${inCircle(a.name, 'en')}${second ? ` and ${second.open} ${inCircle(second.name, 'en')}` : ''}`;
 }
 
-/** What the h1 leaves out: the seats that stay with one party in nine of ten possible results. */
+/** What the h1 leaves out: the seats that go to one party in nearly every possible result (`SAFE_FROM`). */
 export function safeLine(circles: readonly PlacedCircle[], locale: NowcastLocale): string {
   const { seats, open } = openTally(circles);
+  const sure = Math.round(100 * SAFE_FROM);
   return locale === 'pt'
-    ? `${open > 0 ? 'Os outros' : 'Os'} ${seats - open} ficam com o mesmo partido em pelo menos 9 de cada 10 resultados possíveis.`
-    : `The ${open > 0 ? 'other ' : ''}${seats - open} go to the same party in at least 9 of every 10 possible results.`;
+    ? `Cada um dos ${open > 0 ? 'outros ' : ''}${seats - open} vai para o mesmo partido em pelo menos ${sure} de cada 100 resultados possíveis.`
+    : `Each of the ${open > 0 ? 'other ' : ''}${seats - open} goes to the same party in at least ${sure} of every 100 possible results.`;
+}
+
+/** Under the list of the 20 circles at home: the open seats of the two abroad, which the h1 counts too. */
+export function abroadLine(circles: readonly PlacedCircle[], locale: NowcastLocale): string | null {
+  const { where } = openTally(circles.filter(c => ABROAD_CIRCLES.includes(c.name)));
+  if (where.length === 0) return null;
+  const pt = locale === 'pt';
+  const parts = where.map(c => `${c.open} ${inCircle(c.name, locale)}`).join(pt ? ' e ' : ' and ');
+  const many = where.reduce((sum, c) => sum + c.open, 0) > 1;
+  return pt ? `Na emigração ${many ? 'há mais lugares' : 'há mais um lugar'} em aberto, ${many ? parts : inCircle(where[0].name, 'pt')}.` : `Among emigrant voters, ${many ? `more seats are open, ${parts}` : `one more seat is open, ${inCircle(where[0].name, 'en')}`}.`;
 }

@@ -11,8 +11,16 @@
 import { seatRank } from '@/lib/simulator/hemicycle';
 import type { DistrictForecast } from '@/types';
 
-/** A seat is safe when the same party wins it in at least this share of the possible results. */
-export const SAFE_FROM = 0.9;
+/**
+ * A seat is safe when the same party wins it in at least this share of the possible results: the low end
+ * of the 90% margin, so a party's safe seats in a circle are the fewest its margin gives it there.
+ */
+export const SAFE_FROM = 0.95;
+/** A chance in hundredths, as the page prints it, so that no seat reads "95%" and is still called open. */
+const hundredths = (p: number) => Math.round(100 * p) / 100;
+const isSafe = (p: number) => hundredths(p) >= SAFE_FROM;
+/** Reached in more than one possible result in twenty: the high end of the margin. */
+const isReached = (p: number) => hundredths(p) > 1 - SAFE_FROM;
 
 export interface PlacedSeat {
   party: string;
@@ -47,7 +55,15 @@ function abroad(patterns: readonly string[]): Record<string, CircleChances> {
   const known = patterns.filter(p => ABROAD[p]);
   return Object.fromEntries(ABROAD_CIRCLES.map(name => {
     const atLeast: Record<string, number[]> = {};
-    for (const pattern of known) for (const party of ABROAD[pattern][name]) atLeast[party] = [(atLeast[party]?.[0] ?? 0) + 1 / known.length];
+    for (const pattern of known) {
+      const won: Record<string, number> = {};
+      for (const party of ABROAD[pattern][name]) {
+        const nth = won[party] ?? 0;
+        won[party] = nth + 1;
+        atLeast[party] ??= [];
+        atLeast[party][nth] = (atLeast[party][nth] ?? 0) + 1 / known.length;
+      }
+    }
     return [name, { seats: known.length ? ABROAD[known[0]][name].length : 0, atLeast }];
   }));
 }
@@ -115,8 +131,13 @@ export function placeSeats(circles: Record<string, CircleChances>, totals: Recor
   return Object.fromEntries(names.map((name, d) => [name, Object.fromEntries(parties.map((p, j) => [p, won[d][j]]).filter(([, k]) => k))]));
 }
 
-/** Every possible result fills the circle, so the chances of all its deputies add up to its seats. */
-const fills = ({ seats, atLeast }: CircleChances) => Math.abs(Object.values(atLeast).flat().reduce((sum, p) => sum + p, 0) - seats) < 0.05;
+/**
+ * Every possible result fills the circle, so the chances of all its deputies add up to its seats; and a
+ * party reaches its second deputy only after its first, so its chances never grow from one to the next.
+ */
+const sound = ({ seats, atLeast }: CircleChances) =>
+  Math.abs(Object.values(atLeast).flat().reduce((sum, p) => sum + p, 0) - seats) < 0.05
+  && Object.values(atLeast).every(reached => reached.every((p, i) => i === 0 || p <= reached[i - 1]));
 
 /**
  * Every circle with its seats placed, the 20 at home in the file's order and the two abroad last.
@@ -128,7 +149,7 @@ export function placedCircles(forecast: readonly DistrictForecast[], totals: Rec
   for (const d of forecast) {
     if (!d.seats || !d.at_least) return null;
     home[d.district_name] = { seats: d.seats, atLeast: d.at_least };
-    if (!fills(home[d.district_name])) return null;
+    if (!sound(home[d.district_name])) return null;
   }
   const circles = { ...home, ...abroad(patterns) };
   const won = placeSeats(circles, totals);
@@ -145,9 +166,9 @@ export function placedCircles(forecast: readonly DistrictForecast[], totals: Rec
   });
 }
 
-/** The seats of a circle no party wins in nine of ten possible results, least sure first. */
+/** The seats of a circle that no party is all but certain to win (`SAFE_FROM`), least sure first. */
 export function openSeats(circle: PlacedCircle): PlacedSeat[] {
-  return circle.seats.filter(s => s.p < SAFE_FROM).sort((a, b) => a.p - b.p || seatRank(a.party) - seatRank(b.party));
+  return circle.seats.filter(s => !isSafe(s.p)).sort((a, b) => a.p - b.p || seatRank(a.party) - seatRank(b.party));
 }
 
 /** How many deputies of each party a circle elects in the estimate. */
@@ -158,12 +179,12 @@ export function seatCount(circle: PlacedCircle): Record<string, number> {
 }
 
 /**
- * Between how many deputies each party stays in nine of ten possible results: the fewest it reaches
- * 95% of the time and the most it reaches more than 5% of the time.
+ * Between how many deputies each party stays in nine of ten possible results: its safe seats, and the
+ * most it reaches more than 5% of the time.
  */
 export function seatRange(atLeast: readonly number[] | undefined): { lo: number; hi: number } {
   const reached = atLeast ?? [];
-  return { lo: reached.filter(p => p >= 0.95).length, hi: reached.filter(p => p > 0.05).length };
+  return { lo: reached.filter(isSafe).length, hi: reached.filter(isReached).length };
 }
 
 /** A circle's last place: the two parties that dispute it, the likelier first. */
@@ -176,20 +197,24 @@ export function lastPlace(circle: PlacedCircle): LastPlace | null {
   return holder && rival ? { circle: circle.name, between: holder.p >= rival.p ? [holder, rival] : [rival, holder] } : null;
 }
 
-/** How many contests for a circle's open seats the page names at most. */
+/** How many contests for a circle's open seats the page shows before the fold. */
 export const DISPUTED_SHOWN = 8;
 
+/** Who disputes a circle's open seats: the closest contests, and the others, which the page keeps folded. */
+export interface DisputedSeats { closest: PlacedSeat[]; others: PlacedSeat[] }
+
 /**
- * Who disputes a circle's open seats: every party's deputy that comes neither in nine of ten possible
- * results nor in fewer than one in ten, likeliest first. A large circle keeps the ones nearest to even.
+ * Who disputes a circle's open seats: every party's deputy inside the 90% margin, reached in more than one
+ * possible result in twenty and in fewer than nineteen, likeliest first. In a large circle the ones nearest
+ * to even come before the others.
  */
-export function disputedSeats(atLeast: Record<string, readonly number[]>, most = DISPUTED_SHOWN): PlacedSeat[] {
-  const all = Object.entries(atLeast).flatMap(([party, reached]) => reached.map((p, i): PlacedSeat => ({ party, nth: i + 1, p })));
-  return all
-    .filter(s => s.p < SAFE_FROM && s.p >= 1 - SAFE_FROM)
-    .sort((a, b) => Math.abs(a.p - 0.5) - Math.abs(b.p - 0.5))
-    .slice(0, most)
-    .sort((a, b) => b.p - a.p || seatRank(a.party) - seatRank(b.party));
+export function disputedSeats(atLeast: Record<string, readonly number[]>, most = DISPUTED_SHOWN): DisputedSeats {
+  const likeliest = (seats: PlacedSeat[]) => seats.sort((a, b) => b.p - a.p || seatRank(a.party) - seatRank(b.party));
+  const all = Object.entries(atLeast)
+    .flatMap(([party, reached]) => reached.map((p, i): PlacedSeat => ({ party, nth: i + 1, p })))
+    .filter(s => isReached(s.p) && !isSafe(s.p))
+    .sort((a, b) => Math.abs(a.p - 0.5) - Math.abs(b.p - 0.5));
+  return { closest: likeliest(all.slice(0, most)), others: likeliest(all.slice(most)) };
 }
 
 /** One party in one circle: its seats in the estimate, where they stay in nine of ten possible results, what it won last time and its share of the vote. */
@@ -198,7 +223,7 @@ export interface CircleParty { party: string; seats: number; lo: number; hi: num
 /** A circle as the page shows it: its seats, its parties and who disputes the open places. */
 export interface CircleDetails extends PlacedCircle {
   parties: CircleParty[];
-  disputed: PlacedSeat[];
+  disputed: DisputedSeats;
 }
 
 /**

@@ -96,10 +96,13 @@ export function SumRow({ parties, label, total, locale }: { parties: readonly st
   );
 }
 
+/** A chance as the nowcast prints it: "52%", "menos de 1%", "mais de 99%". */
+export const chanceText = (p: number, locale: string) =>
+  (p < 0.01 ? (locale !== 'en' ? 'menos de 1%' : 'under 1%') : p > 0.99 ? (locale !== 'en' ? 'mais de 99%' : 'over 99%') : `${Math.round(p * 100)}%`);
+
 /** One probability with an ink bar on a 0–100 ruler. */
 export function ProbRow({ label, parties, p, locale }: { label: string; parties?: readonly string[]; p: number; locale: string }) {
-  const pt = locale !== 'en';
-  const text = p < 0.01 ? (pt ? 'menos de 1%' : 'under 1%') : p > 0.99 ? (pt ? 'mais de 99%' : 'over 99%') : `${Math.round(p * 100)}%`;
+  const text = chanceText(p, locale);
   return (
     <tr className="border-b border-grid">
       <th scope="row" className="py-2 text-left font-normal">

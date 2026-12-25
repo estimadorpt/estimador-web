@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: PATH,
     title: pt ? 'Próximas legislativas por círculo' : 'Next parliamentary election by district',
     description: pt
-      ? 'O que muda em cada um dos 20 círculos do território face a 2025, que lugares estão em aberto e quem os disputa.'
-      : 'What changes in each of the 20 home districts since 2025, which seats are open and who could win them.',
+      ? 'O que muda nos 20 círculos do país face a 2025, que lugares estão em aberto e quem os disputa.'
+      : 'How the 20 districts in Portugal compare with 2025, which seats are open and who could win them.',
   });
 }
 
@@ -89,11 +89,11 @@ export default async function NowcastDistrictsPage({ params }: { params: Promise
           <section aria-label={pt ? 'Círculo a círculo' : 'District by district'} className={circles ? undefined : 'max-w-5xl'}>
             {circles ? (
               <>
-                <DistrictSeats circles={circles} totals={nowcast.parliament} locale={loc} sinceYear={prevYear} />
+                <DistrictSeats circles={circles} totals={nowcast.parliament} outside={(nowcast.context?.outside ?? []).map(({ party, circle }) => ({ party, circle }))} locale={loc} sinceYear={prevYear} />
                 <p className="mt-6 max-w-[78ch] text-sm leading-5 text-graphite">
                   {pt
-                    ? 'Os lugares do mapa somam a estimativa nacional. Por isso, num lugar muito disputado pode aparecer o segundo partido mais provável. A posição do quadrado dentro do círculo não indica onde se votou.'
-                    : 'The seats on the map add up to the national estimate, so a very close one can show the second most likely party. A square’s position inside a district does not show where votes were cast.'}
+                    ? 'A soma dos lugares no mapa dá a estimativa nacional. Por isso, num lugar renhido pode aparecer o segundo partido mais provável. A posição do quadrado no círculo não indica de onde vêm os votos.'
+                    : 'The seats on the map add up to the national estimate, so a very close seat can show the second most likely party. Where a square sits in a district does not show where votes come from.'}
                 </p>
                 <ChartTable caption={pt ? 'Deputados de cada partido em cada círculo' : 'Each party’s seats in each district'} columns={twin.columns} rows={twin.rows} />
               </>

@@ -66,7 +66,7 @@ describe('placeSeats', () => {
 });
 
 const forecast: DistrictForecast[] = [
-  { district_name: 'Norte', winning_party: 'PS', probs: { PS: 0.5, AD: 0.3, CH: 0.2 }, seats: 3, at_least: { PS: [1, 0.93, 0.02], AD: [0.97, 0.03], CH: [0.05] } },
+  { district_name: 'Norte', winning_party: 'PS', probs: { PS: 0.5, AD: 0.3, CH: 0.2 }, seats: 3, at_least: { PS: [1, 0.96, 0.02], AD: [0.97, 0.02], CH: [0.03] } },
   { district_name: 'Sul', winning_party: 'CH', probs: { PS: 0.3, AD: 0.2, CH: 0.5 }, seats: 2, at_least: { PS: [0.52], AD: [0.03], CH: [1, 0.45] } },
 ];
 const totals = { PS: 4, AD: 2, CH: 3 };
@@ -83,7 +83,7 @@ describe('placedCircles', () => {
   });
 
   it('lists the largest party first and its surest seats first', () => {
-    expect(circles[0].seats).toEqual([{ party: 'PS', nth: 1, p: 1 }, { party: 'PS', nth: 2, p: 0.93 }, { party: 'AD', nth: 1, p: 0.97 }]);
+    expect(circles[0].seats).toEqual([{ party: 'PS', nth: 1, p: 1 }, { party: 'PS', nth: 2, p: 0.96 }, { party: 'AD', nth: 1, p: 0.97 }]);
     expect(circles[1].next[0]).toEqual({ party: 'CH', nth: 2, p: 0.45 });
   });
 
@@ -97,7 +97,12 @@ describe('placedCircles', () => {
     expect(placedCircles([norte, { ...sul, at_least: { ...sul.at_least, PS: [0.8] } }], totals, ['S_2024', 'S_2025'])).toBeNull();
   });
 
-  it('calls a seat open below nine in ten, and names who disputes the last one', () => {
+  it('is null when a party is likelier to reach its second deputy than its first', () => {
+    const [norte, sul] = forecast;
+    expect(placedCircles([norte, { ...sul, at_least: { ...sul.at_least, CH: [0.45, 1] } }], totals, ['S_2024', 'S_2025'])).toBeNull();
+  });
+
+  it('calls a seat open when it is not in the low end of the margin, and names who disputes the last one', () => {
     expect(openSeats(circles[0])).toEqual([]);
     expect(openSeats(circles[1])).toEqual([{ party: 'PS', nth: 1, p: 0.52 }]);
     expect(circles[0].seats.every(s => s.p >= SAFE_FROM)).toBe(true);
@@ -112,13 +117,21 @@ describe('placedCircles', () => {
 });
 
 describe('disputedSeats', () => {
-  it('keeps the deputies between one and nine chances in ten, likeliest first', () => {
-    expect(disputedSeats(forecast[1].at_least!)).toEqual([{ party: 'PS', nth: 1, p: 0.52 }, { party: 'CH', nth: 2, p: 0.45 }]);
-    expect(disputedSeats(forecast[0].at_least!)).toEqual([]);
+  it('keeps the deputies inside the 90% margin, likeliest first', () => {
+    expect(disputedSeats(forecast[1].at_least!)).toEqual({ closest: [{ party: 'PS', nth: 1, p: 0.52 }, { party: 'CH', nth: 2, p: 0.45 }], others: [] });
+    expect(disputedSeats(forecast[0].at_least!)).toEqual({ closest: [], others: [] });
   });
 
-  it('keeps the ones nearest to even in a large circle', () => {
-    expect(disputedSeats({ PS: [1, 0.88, 0.5, 0.12], CH: [0.6, 0.3] }, 3).map(s => s.p)).toEqual([0.6, 0.5, 0.3]);
+  it('puts the ones nearest to even first in a large circle, and loses none', () => {
+    const { closest, others } = disputedSeats({ PS: [1, 0.88, 0.5, 0.12], CH: [0.6, 0.3] }, 3);
+    expect([closest.map(s => s.p), others.map(s => s.p)]).toEqual([[0.6, 0.5, 0.3], [0.88, 0.12]]);
+  });
+
+  it('leaves open what the margins do not settle', () => {
+    // A party's safe seats are the low end of its margin, so the open ones are what is left of the circle.
+    const [, sul] = placedCircles(forecast, totals, ['S_2024', 'S_2025'])!;
+    const safe = Object.values(forecast[1].at_least!).reduce((sum, reached) => sum + seatRange(reached).lo, 0);
+    expect(openSeats(sul)).toHaveLength(forecast[1].seats! - safe);
   });
 });
 
@@ -128,7 +141,7 @@ describe('circleDetails', () => {
 
   it('gives each party its seats, its margin, its last result and its vote', () => {
     expect(norte.parties).toEqual([
-      { party: 'PS', seats: 2, lo: 1, hi: 2, before: 1, share: 0.5 },
+      { party: 'PS', seats: 2, lo: 2, hi: 2, before: 1, share: 0.5 },
       { party: 'AD', seats: 1, lo: 1, hi: 1, before: 2, share: 0.3 },
     ]);
     // The AD has no seat in Sul and next to no chance of one, but it won one last time.
@@ -141,8 +154,9 @@ describe('circleDetails', () => {
 });
 
 describe('seatRange', () => {
-  it('spans nine in ten possible results', () => {
+  it('spans nine in ten possible results, counted as the page prints them', () => {
     expect(seatRange([1, 1, 0.96, 0.6, 0.06, 0.05])).toEqual({ lo: 3, hi: 5 });
+    expect(seatRange([0.949, 0.944, 0.054])).toEqual({ lo: 1, hi: 2 });
     expect(seatRange([0.4])).toEqual({ lo: 0, hi: 1 });
     expect(seatRange(undefined)).toEqual({ lo: 0, hi: 0 });
   });
