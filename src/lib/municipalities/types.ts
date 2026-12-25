@@ -6,7 +6,7 @@
  * 347 is 34.7%.
  */
 
-/** One election in one place. `first` is the list that won there: a party, or another list by its own name. */
+/** One election in one place. `first` is the list that won there: a party, or another list by its own name; both names in a tie ("AD=PS"). */
 export interface PastVote {
   votes: number;
   roll: number;
@@ -33,12 +33,12 @@ export interface MunicipalityFile {
     /** Names on the roll beyond those residents, as a part of them (0.15 is 15% more). */
     extra: number;
   };
-  /** The three municipalities whose inhabitants are most like this one's: name and address. */
-  alike: Array<[name: string, slug: string]>;
+  /** The three municipalities whose inhabitants are most like this one's: name, address and district. */
+  alike: Array<[name: string, slug: string, district: string]>;
   /** The last vote minus what the inhabitants suggest, in tenths of a point. */
   beyond_people: Record<string, number>;
-  /** The largest list outside the eight parties, where it had 5% or more. */
-  other?: { name: string; share: number };
+  /** The largest list outside the eight parties, where it had 5% or more: its share here at each election, in each parish at the last one, and in the country. */
+  other?: { name: string; past: Record<string, number>; parishes: Record<string, number>; country: number };
 }
 
 export interface MunicipalityIndex {

@@ -176,8 +176,8 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
         </Beat>
         <Beat id={id.error} long title={pt ? 'Quando todas as sondagens falham juntas' : 'When every poll misses together'}>
           <p>{pt
-            ? 'Nas legislativas de 2025, as sondagens davam em média 18,4% ao Chega, mas nas urnas o partido chegou aos 22,8%.'
-            : 'Before the 2025 election, the polls put Chega at 18.4% on average, yet it finished on 22.8%.'}</p>
+            ? 'Na última semana antes das legislativas de 2025, as sondagens davam em média 18,4% ao Chega. Nas urnas, obteve 22,8% (23,8% contando só os oito maiores partidos, sem a emigração).'
+            : 'In the final week before the 2025 election, the polls put Chega at 18.4% on average. It finished on 22.8% (23.8% counting only the eight largest parties and excluding voters abroad).'}</p>
           <p>{pt
             ? 'O modelo mede o tamanho desse erro coletivo nas seis legislativas de 2011 a 2025 e alarga a margem com ele. Como o desvio mudou de direção de umas eleições para as outras, entra apenas a dimensão do erro, sem empurrar nenhum partido para cima ou para baixo.'
             : 'To allow for collective misses like that, the model measures how big they were across six parliamentary elections from 2011 to 2025 and widens the margin accordingly. Because the miss went in different directions from one election to the next, only its size is added, without nudging any party up or down.'}</p>
@@ -214,13 +214,13 @@ export function NowcastMethod({ nowcast, parliaments, parliamentVotes, parliamen
           figure={
             <LeftOut items={pt ? [
               { title: 'Sem eleições marcadas', text: 'A estimativa resume apenas o que as sondagens publicadas até hoje permitem calcular, e uma campanha pode alterar o resultado.' },
-              { title: 'Erro na repartição por círculos', text: 'Nas eleições de 2019 a 2025, mesmo partindo dos votos nacionais exatos, a regra usada para distribuir os 226 deputados pelos círculos atribuiu 3 a 8 mandatos ao partido errado.' },
-              { title: `Os 4 deputados da emigração`, text: `Como quase não há sondagens na emigração, metade dos cenários reparte estes lugares como em ${patternYears.join(' e a outra metade como em ')}.` },
+              { title: 'Erro na repartição por círculos', text: 'Entre 2019 e 2025, mesmo com os votos nacionais exatos, a nossa regra para distribuir os 226 deputados pelos círculos atribuiu em média cerca de 6 mandatos por eleição ao partido errado.' },
+              { title: `Os 4 deputados da emigração`, text: `Como quase não há sondagens na emigração, metade dos resultados possíveis reparte estes lugares como em ${patternYears.join(' e a outra metade como em ')}.` },
               { title: 'JPP e partidos novos', text: `Apesar de ter elegido 1 deputado em ${prevYear}, o JPP quase não aparece nas sondagens e fica de fora, tal como qualquer partido novo.` },
             ] : [
               { title: 'No election called', text: 'The estimate reflects only the polls published so far, and a campaign can shift the result.' },
-              { title: 'Error in the district split', text: 'In the elections from 2019 to 2025, even starting from the exact national vote, our district rule gave 3 to 8 of the 226 seats to the wrong party.' },
-              { title: 'The 4 emigration seats', text: `With next to no polling abroad, half the scenarios allocate these seats as in ${patternYears.join(' and the other half as in ')}.` },
+              { title: 'Error in the district split', text: 'Between 2019 and 2025, even with the exact national vote, our district rule gave an average of about 6 of the 226 seats per election to the wrong party.' },
+              { title: 'The 4 emigration seats', text: `With next to no polling abroad, half the possible results allocate these seats as in ${patternYears.join(' and the other half as in ')}.` },
               { title: 'JPP and new parties', text: `JPP won 1 seat in ${prevYear}, yet it seldom shows up in polls and is excluded from the estimate, along with any new party.` },
             ]} />
           }

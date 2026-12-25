@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import styles from './InlineSelect.module.css';
 
 /**
@@ -5,18 +6,20 @@ import styles from './InlineSelect.module.css';
  * underline and a chevron, over an invisible native select, so the keyboard, the phone's picker and
  * screen readers get a real one. It takes an onChange, so only a client component can render it.
  */
-export function InlineSelect<T extends string>({ label, value, options, words, onChange, className = '' }: {
+export function InlineSelect<T extends string>({ label, value, options, words, onChange, className = '', ref }: {
   label: string;
   value: T;
   options: readonly T[];
   words: (o: T) => string;
   onChange: (v: T) => void;
   className?: string;
+  /** The native select, for a page that moves the focus to it. */
+  ref?: Ref<HTMLSelectElement>;
 }) {
   return (
     <span className={`${styles.choice} ${className}`}>
       <span aria-hidden="true">{words(value)}</span>
-      <select aria-label={label} value={value} onChange={e => onChange(e.target.value as T)}>
+      <select ref={ref} aria-label={label} value={value} onChange={e => onChange(e.target.value as T)}>
         {options.map(o => <option key={o} value={o}>{words(o)}</option>)}
       </select>
     </span>

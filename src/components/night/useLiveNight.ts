@@ -9,6 +9,14 @@ const EVERY_MS = 30_000;
 /** A request that has not answered by then has failed. */
 const GIVE_UP_MS = 15_000;
 
+/** Safari before 16 and Chrome before 103 have no `AbortSignal.timeout`. */
+function giveUp(): AbortSignal {
+  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(GIVE_UP_MS);
+  const control = new AbortController();
+  setTimeout(() => control.abort(), GIVE_UP_MS);
+  return control.signal;
+}
+
 let state = NO_NIGHT;
 let asking = false;
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -26,9 +34,13 @@ async function ask() {
   asking = true;
   try {
     // `no-cache` asks the server whether the file moved: an unchanged one costs a header.
-    const response = await fetch(`${LIVE_NIGHT_URL}/live.json`, { cache: 'no-cache', signal: AbortSignal.timeout(GIVE_UP_MS) });
+    const response = await fetch(`${LIVE_NIGHT_URL}/live.json`, { cache: 'no-cache', signal: giveUp() });
     if (!response.ok) throw new Error(String(response.status));
-    tell(afterAnswer(state, await response.text(), Date.now(), LIVE_NIGHT_ELECTION));
+    const answer = await response.text();
+    // The server's clock, when it lets the page read it (Access-Control-Expose-Headers: Date): a device that runs
+    // behind would otherwise keep the night closed long after the polls did.
+    const told = Date.parse(response.headers.get('date') ?? '');
+    tell(afterAnswer(state, answer, Number.isNaN(told) ? Date.now() : told, LIVE_NIGHT_ELECTION));
   } catch (error) {
     console.warn('election night:', error);
     tell(afterFailure(state));

@@ -17,9 +17,10 @@ import { columnAlignments, type ColumnAlign } from './table-align';
  * Columns of figures align right, header included, with tabular digits, so
  * percentages line up on their last digit; columns of words stay left
  * (UXD3-08, `columnAlignments`). `align` overrides a column the rule reads
- * wrongly.
+ * wrongly. `note` is a line above the table, for what its figures count
+ * when the page prints them on another base.
  */
-export function ChartTable({ caption, columns, rows, summaryLabel, align, className = '' }: { caption: string; columns: string[]; rows: Array<Array<string | number>>; summaryLabel?: string; align?: Array<ColumnAlign | undefined>; className?: string }) {
+export function ChartTable({ caption, columns, rows, summaryLabel, align, note, className = '' }: { caption: string; columns: string[]; rows: Array<Array<string | number>>; summaryLabel?: string; align?: Array<ColumnAlign | undefined>; note?: string; className?: string }) {
   const locale = useLocale();
   const label = summaryLabel ?? (locale === 'en' ? 'View as table' : 'Ver como tabela');
   const aligns = columnAlignments(columns.length, rows, align);
@@ -29,6 +30,7 @@ export function ChartTable({ caption, columns, rows, summaryLabel, align, classN
   const labelCell = 'sticky left-0 border-r border-rule bg-paper';
   return (
     <Disclosure summary={label} srSuffix={caption} className={`mt-3 ${className}`}>
+      {note && <p className="mt-2 text-xs leading-[19px] text-graphite">{note}</p>}
       <div className="scroll-cue mt-2 max-h-[32rem] overflow-auto" tabIndex={0} role="region" aria-label={caption}>
         <table className="min-w-full border-separate border-spacing-0 text-sm tabular-nums">
           <caption className="sr-only">{caption}</caption>

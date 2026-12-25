@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  afterAnswer, afterFailure, countedText, firstSentence, heldSentence, keepSilence, leadRange, leadText, lisbonTime, liveProblems, liveTitle, mostSurprising, needlePairs, needleReading, NIGHT_ROWS, NIGHTS, nightClock, nightFinding, nightProblems, nightReference, nightRows, nightTitle, NO_NIGHT, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
+  afterAnswer, afterFailure, liveAge, mapParty, countedText, firstSentence, heldSentence, keepSilence, leadRange, leadText, lisbonTime, liveProblems, liveTitle, mostSurprising, needlePairs, needleReading, NIGHT_ROWS, NIGHTS, nightClock, nightFinding, nightProblems, nightReference, nightRows, nightTitle, NO_NIGHT, onNight, parishAt, parishReadout, surpriseSentence, surpriseTally,
   type LiveNight, type NightLead, type NightMoment, type NightParishes, type NightReplay,
 } from './election-night';
 
@@ -26,6 +26,14 @@ const night: NightReplay = {
     moment(0.01, { AD: party(0.34, 0, 0.43), PS: party(0.24, 0, 0.25), CH: party(0.42, 1, 0.32) }),
     moment(1, { AD: party(0.33, 0, 0.33), PS: party(0.24, 0, 0.24), CH: party(0.43, 1, 0.43) }),
   ],
+};
+/** The same night with every row of the table, as a live file has them. */
+const wholeNight: NightReplay = {
+  ...night,
+  moments: night.moments.map(m => ({
+    ...m,
+    parties: { ...Object.fromEntries(NIGHT_ROWS.map(p => [p, { share: 0, low: 0, high: 0, seats: 0, seatsLow: 0, seatsHigh: 0, first: 0, second: 0, majority: 0, count: 0, expected: 0 }])), ...m.parties },
+  })),
 };
 /** Three parishes in a row: two counted, one still out. */
 const parishes: NightParishes = {
@@ -65,6 +73,10 @@ describe('the replayed night', () => {
     expect(surpriseSentence(two, 'AD', 2, 'pt', { AD: 'PSD+CDS' })).toBe('PSD+CDS ficou acima do esperado em 0 das 2 freguesias apuradas. No conjunto, fica 3,0 pontos abaixo do previsto.');
   });
 
+  it('keeps the map on a party its file has', () => {
+    expect([mapParty(parishes, 'CH'), mapParty(parishes, 'L'), mapParty(parishes, null), mapParty(null, 'L'), mapParty(null, null)]).toEqual(['CH', 'CH', 'CH', 'L', '']);
+  });
+
   it('finds the square under a tap', () => {
     expect(parishAt(parishes, 15.5, 5.5, 2)).toBe(1);
     expect(parishAt(parishes, 10, 5, 2)).toBe(-1);
@@ -79,6 +91,7 @@ describe('the replayed night', () => {
 });
 
 describe('a night under way', () => {
+  const night = wholeNight;
   const last = Object.fromEntries(NIGHT_ROWS.map(p => [p, { share: 0.1, seats: 10 }]));
   const under = (more: Partial<LiveNight> = {}): LiveNight => ({
     ...night, result: undefined, order: 'live', last, absent: [], opens: '2029-10-07T20:00:00+01:00', updated: '2029-10-07T20:21:10+00:00', held: [], moments: night.moments.slice(0, 2), ...more,
@@ -91,7 +104,7 @@ describe('a night under way', () => {
     expect(early('2029-10-07T20:00:00+02:00')).toHaveLength(1);
   });
   it('says when it opens, then what the projection says now', () => {
-    expect(liveTitle(under({ moments: [] }), 'pt')).toBe('A projeção começa às 20h00, quando fecham as últimas urnas');
+    expect(liveTitle(under({ moments: [] }), 'pt')).toBe('A projeção começa a 7 de outubro, às 20h00, quando fecham as últimas urnas');
     expect(liveTitle(under({ moments: night.moments.slice(0, 1) }), 'pt')).toBe('As urnas fecharam. As sondagens dão 43 deputados ao Chega, 31 à AD e 26 ao PS');
     expect(liveTitle(under(), 'pt')).toBe('Com 1% dos votos apurados, a projeção dá 42 deputados ao Chega, 34 à AD e 24 ao PS');
     expect(liveTitle(under(), 'en')).toBe('With 1% of the vote in, the projection gives Chega 42 seats, AD 34 and PS 24');
@@ -130,6 +143,13 @@ describe('a night under way', () => {
     delete first.lead['PS-CH'];
     expect(liveProblems(under({ moments: [first] }))).toHaveLength(1);
   });
+  it('does not stop for a figure a hair outside its own margin, which a past night may not have', () => {
+    // 2019 at 22:00: nearly every draw had PS 24 seats ahead, and the mean of them all was 24.1.
+    const moments = structuredClone(night.moments);
+    moments[1].lead['PS-AD'].seats = [-24, -24.1, -24, 0];
+    expect(liveProblems(under({ moments: moments.slice(0, 2) }))).toEqual([]);
+    expect(nightProblems({ ...night, moments })).toEqual([`moment ${moments[1].at}: a figure outside its own margin`]);
+  });
 
   it('shows nothing before the polls close, by the file’s clock or by the reader’s', () => {
     const after = Date.parse('2029-10-07T20:30:00+01:00');
@@ -151,12 +171,16 @@ describe('a night under way', () => {
       expect(next.night?.moments).toHaveLength(3);
     });
 
-    it('keeps the last good file through a failure, says so, and stops saying so at the next answer', () => {
-      const lost = afterFailure(first);
-      expect(lost).toEqual({ ...first, lost: true });
+    it('keeps the last good file through failures, says so at the second in a row, and stops saying so at the next answer', () => {
+      const once = afterFailure(first);
+      expect(once).toEqual({ ...first, missed: 1 });
+      expect(afterAnswer(once, answer(), now)).toEqual(first);
+      const lost = afterFailure(once);
+      expect(lost).toEqual({ ...first, missed: 2, lost: true });
       expect(afterFailure(lost)).toBe(lost);
       expect(afterAnswer(lost, answer(), now)).toEqual(first);
-      expect(afterFailure(NO_NIGHT)).toEqual({ night: null, lost: true, text: '' });
+      // With nothing on the page yet, the first failure is worth saying.
+      expect(afterFailure(NO_NIGHT)).toEqual({ ...NO_NIGHT, missed: 1, lost: true });
     });
 
     it('refuses an answer it cannot show, with the reason', () => {
@@ -165,11 +189,48 @@ describe('a night under way', () => {
       expect(() => afterAnswer(NO_NIGHT, answer(), now, '2029-10-07')).toThrow('about the vote of 2025-05-18');
     });
 
+    it('takes two moments on the same place of the axis, at the start of the night and at its end', () => {
+      const [polls, , all] = night.moments;
+      const few = { ...night.moments[1], at: 0, parishes: 1 };
+      expect(afterAnswer(NO_NIGHT, answer({ moments: [polls, few] }), now).night?.moments).toEqual([polls]);
+      const late = { ...all, parishes: 101 };
+      const end = afterAnswer(first, answer({ updated: '2029-10-08T00:52:00+00:00', moments: [polls, night.moments[1], all, late] }), now);
+      expect(end.night?.moments).toEqual([polls, night.moments[1], late]);
+    });
+
+    it('says when the count stopped moving, though its server still answers', () => {
+      const at = (iso: string) => Date.parse(iso);
+      const fresh = afterAnswer(NO_NIGHT, answer(), at('2029-10-07T20:25:00+00:00'));
+      expect(liveAge(fresh, 'pt')).toBe('Números das 21h21, hora de Lisboa.');
+      const late = afterAnswer(fresh, answer(), at('2029-10-07T22:30:00+00:00'));
+      expect(late.quiet).toBe(true);
+      expect(liveAge(late, 'pt')).toBe('Os números não mudam desde as 21h21, hora de Lisboa. Podem estar atrasados.');
+      expect(afterAnswer(late, answer(), at('2029-10-07T22:31:00+00:00'))).toBe(late);
+      expect(afterAnswer(late, answer({ updated: '2029-10-07T22:31:00+00:00' }), at('2029-10-07T22:32:00+00:00')).quiet).toBe(false);
+      // Every parish is in: there is nothing left to wait for.
+      expect(afterAnswer(NO_NIGHT, answer({ moments: night.moments }), at('2029-10-08T09:00:00+00:00')).quiet).toBe(false);
+      expect(liveAge(NO_NIGHT, 'en')).toBeNull();
+    });
+
+    it('refuses a moment without a party or a figure that the page draws', () => {
+      const without = (cut: (m: NightMoment) => void) => { const moments = structuredClone(under().moments); cut(moments[1]); return () => afterAnswer(first, answer({ moments, updated: '2029-10-07T20:40:00+00:00' }), now); };
+      expect(without(m => { delete m.parties.PAN; })).toThrow('lacks a party');
+      expect(without(m => { m.parties.AD.first = null as unknown as number; })).toThrow('lacks a party');
+      expect(without(m => { delete (m as Partial<NightMoment>).sizes; })).toThrow('lacks a party');
+      expect(() => afterAnswer(first, answer({ held: undefined }), now)).toThrow('not whole');
+    });
+
     it('does not go back to an older copy', () => {
       const older = afterAnswer(afterFailure(first), answer({ updated: '2029-10-07T20:20:10+00:00', moments: night.moments.slice(0, 1) }), now);
       expect(older.night).toBe(first.night);
       expect(older.lost).toBe(false);
       expect(afterAnswer(older, answer(), now).night?.moments).toHaveLength(2);
+    });
+
+    it('goes on when the official clock, which was ahead, is put right', () => {
+      const ahead = afterAnswer(NO_NIGHT, answer({ updated: '2029-10-07T21:30:00+00:00' }), now);
+      const right = answer({ updated: '2029-10-07T20:35:00+00:00', moments: night.moments });
+      expect(afterAnswer(ahead, right, now).night?.moments).toHaveLength(night.moments.length);
     });
 
     it('reads a file kept silent again once it is time', () => {

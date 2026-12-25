@@ -4,6 +4,7 @@
  */
 import { formatElectionNumber } from './election-display';
 import { Art, art, deArt, partyName } from './nowcast-copy';
+import { circleName } from './simulator/circle-names';
 import { ABSTENTION } from './simulator/engine';
 import {
   ALL, COUNTRY, REST, electorates, readGroup,
@@ -61,7 +62,7 @@ const IN: Record<string, Words> = {
 
 /** "em todo o país", "no distrito de Setúbal", "na Madeira". */
 export function placeWords(place: string, locale: Locale): string {
-  return IN[place]?.[locale] ?? (locale === 'pt' ? `no distrito de ${place}` : `in the ${place} district`);
+  return IN[place]?.[locale] ?? (locale === 'pt' ? `no distrito de ${place}` : `in the ${circleName(place, 'en')} district`);
 }
 
 /** "Mulheres de 25 a 34 anos com curso superior"; what is left at "all" is not said. */
@@ -127,12 +128,16 @@ export function pageLede(v: VoterGroups, locale: Locale): string {
   const winner = winnerOf(v);
   const runs = ageRuns(v);
   const own = runs.filter(r => r.clear && r.list === winner).map(r => runWords(r.from, r.to, v.bands[0], locale));
-  const close = runs.filter(r => !r.clear).map(r => {
-    const ages = runWords(r.from, r.to, '', locale);
-    return pt
-      ? `${ages.charAt(0).toUpperCase()}${ages.slice(1)}, a diferença entre ${art(r.list)} e ${art(r.second)} está dentro da margem.`
-      : `${ages.charAt(0).toUpperCase()}${ages.slice(1)}, the gap between ${partyName(r.list)} and ${partyName(r.second)} is within the margin.`;
-  });
+  const near = runs.filter(r => !r.clear).map(r => ({ ...r, ages: runWords(r.from, r.to, '', locale) }));
+  const pairs = near.map(r => `${r.ages} (${partyName(r.list)} ${pt ? 'e' : 'and'} ${partyName(r.second)})`);
+  const close = near.length === 0 ? [] : near.length > 1
+    ? [pt ? `A diferença está dentro da margem ${inList(pairs, 'e')}.` : `The gap is within the margin ${inList(pairs, 'and')}.`]
+    : near.map(r => {
+      const ages = `${r.ages.charAt(0).toUpperCase()}${r.ages.slice(1)}`;
+      return pt
+        ? `${ages}, a diferença entre ${art(r.list)} e ${art(r.second)} está dentro da margem.`
+        : `${ages}, the gap between ${partyName(r.list)} and ${partyName(r.second)} is within the margin.`;
+    });
   const first = own.length === 0 ? [] : [pt
     ? `${Art(winner)}, que venceu as eleições de 2025, ficou à frente ${inList(own, 'e')}.`
     : `${partyName(winner)}, which won the 2025 election, led ${inList(own, 'and')}.`];
@@ -161,8 +166,8 @@ export function awayWords(r: GroupReading, place: string, locale: Locale): strin
   const [n, lo, hi, there] = [share, low, high, all].map(x => whole(x, locale));
   const same = hi === lo;
   const where = place === COUNTRY ? (locale === 'pt' ? 'No país' : 'Across the country') : (locale === 'pt' ? 'No círculo' : 'Across the district');
-  if (locale === 'pt') return same ? `Em cada 100 residentes, ${n} não votaram.` : `Neste grupo, ${n} em cada 100 pessoas não votaram (${lo} a ${hi}). ${where} foram ${there}.`;
-  return same ? `Of every 100 residents, ${n} did not vote.` : `In this group, ${n} in 100 did not vote (${lo} to ${hi}). ${where}, the figure was ${there}.`;
+  if (locale === 'pt') return same ? `Em cada 100 cidadãos portugueses com 18 ou mais anos, ${n} não votaram.` : `Neste grupo, ${n} em cada 100 pessoas não votaram (${lo} a ${hi}). ${where} foram ${there}.`;
+  return same ? `Of every 100 Portuguese citizens aged 18 or over, ${n} did not vote.` : `In this group, ${n} in 100 did not vote (${lo} to ${hi}). ${where}, the figure was ${there}.`;
 }
 
 /** Levels of education in a row, as the end of "todos os grupos entre os 25 e os 44 anos …"; nothing for all of them. */

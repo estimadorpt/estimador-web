@@ -3,7 +3,11 @@
  * below it, wherever the name covers no other name, no point and as little of the lines as
  * possible. The chart is laid out for its narrowest width; wider, everything only moves apart.
  */
-export type LabelPlace = 'right' | 'left' | 'above-end' | 'above-start' | 'below-end' | 'below-start';
+import type { CSSProperties } from 'react';
+
+export type LabelSide = 'right' | 'left' | 'above-end' | 'above-start' | 'below-end' | 'below-start';
+/** The side of its point, and how many pixels further off, above or below it, to clear a line. */
+export interface LabelPlace { side: LabelSide; away: number }
 
 export interface LabelledPoint {
   /** Pixels from the plot's top left corner, at its narrowest. */
@@ -18,18 +22,31 @@ type Box = [left: number, top: number, right: number, bottom: number];
 type Point = readonly [x: number, y: number];
 
 // The lines arrive from the left, so that side comes last.
-const PLACES: readonly LabelPlace[] = ['right', 'above-start', 'below-start', 'above-end', 'below-end', 'left'];
+const SIDES: readonly LabelSide[] = ['right', 'above-start', 'below-start', 'above-end', 'below-end', 'left'];
+const AWAY = [0, 8, 16, 24];
+const PLACES: readonly LabelPlace[] = AWAY.flatMap(away => SIDES.filter(s => away === 0 || /^(above|below)/.test(s)).map(side => ({ side, away })));
 const HALF = 5; // half a square
-const GAP = 4;
+const GAP = 4; // to a name beside it
+const RISE = 2; // to a name above or below it
 const LINE = 16;
 
 /** The width of a line of IBM Plex Sans, near enough to keep labels apart. */
 export const textWidth = (text: string, size = 12) => text.length * size * 0.54;
 
-function box(p: LabelledPoint, place: LabelPlace): Box {
-  const side = place.startsWith('above') ? p.y - HALF - 2 - LINE : place.startsWith('below') ? p.y + HALF + 2 : p.y - LINE / 2;
-  const left = place === 'right' ? p.x + HALF + GAP : place === 'left' ? p.x - HALF - GAP - p.width : place.endsWith('end') ? p.x + HALF - p.width : p.x - HALF;
-  return [left, side, left + p.width, side + LINE];
+function box(p: LabelledPoint, { side, away }: LabelPlace): Box {
+  const top = side.startsWith('above') ? p.y - HALF - RISE - away - LINE : side.startsWith('below') ? p.y + HALF + RISE + away : p.y - LINE / 2;
+  const left = side === 'right' ? p.x + HALF + GAP : side === 'left' ? p.x - HALF - GAP - p.width : side.endsWith('end') ? p.x + HALF - p.width : p.x - HALF;
+  return [left, top, left + p.width, top + LINE];
+}
+
+/** The same place as a style, for a name inside the plot whose point stands at these percentages of it. */
+export function labelStyle({ side, away }: LabelPlace, x: number, y: number): CSSProperties {
+  if (side === 'right') return { left: `calc(${x}% + ${HALF + GAP}px)`, top: `${y}%`, transform: 'translateY(-50%)' };
+  if (side === 'left') return { right: `calc(${100 - x}% + ${HALF + GAP}px)`, top: `${y}%`, transform: 'translateY(-50%)' };
+  return {
+    ...(side.endsWith('end') ? { right: `calc(${100 - x}% - ${HALF}px)` } : { left: `calc(${x}% - ${HALF}px)` }),
+    ...(side.startsWith('above') ? { bottom: `calc(${100 - y}% + ${HALF + RISE + away}px)` } : { top: `calc(${y}% + ${HALF + RISE + away}px)` }),
+  };
 }
 
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
@@ -58,7 +75,9 @@ export function placeLabels(points: readonly LabelledPoint[], plot: { width: num
       + lines.reduce((sum, line) => sum + strokeIn(line, b), 0)
       + LINE * (Math.max(0, -b[0]) + Math.max(0, b[2] - plot.width))
       + p.width * (Math.max(0, -b[1]) + Math.max(0, b[3] - plot.height));
-    const best = PLACES.map(place => ({ place, at: box(p, place) })).reduce((a, b) => (cost(b.at) < cost(a.at) - 1e-9 ? b : a));
+    // Every pixel further from its point costs as much as one more of a line covered.
+    const best = PLACES.map(place => { const at = box(p, place); return { place, at, cost: cost(at) + place.away }; })
+      .reduce((a, b) => (b.cost < a.cost - 1e-9 ? b : a));
     taken.push(best.at);
     return best.place;
   });

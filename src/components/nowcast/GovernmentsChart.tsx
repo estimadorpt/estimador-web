@@ -1,22 +1,12 @@
-import type { CSSProperties } from 'react';
 import { partyColors } from '@/lib/config/colors';
 import { BRAND } from '@/lib/brand';
-import { placeLabels, textWidth, type LabelPlace } from '@/lib/label-places';
+import { labelStyle, placeLabels, textWidth } from '@/lib/label-places';
 import type { GovernmentLine } from '@/lib/nowcast-context';
 import { formatSignedNumber } from '@/lib/typography';
 
 /** The plot at its narrowest (a 360px phone), for laying out the names; the height never changes. */
 const PLOT = { width: 316, height: 288 };
 const HALO = { textShadow: `0 0 3px ${BRAND.paper}, 0 0 3px ${BRAND.paper}, 0 0 3px ${BRAND.paper}` };
-
-function placed(place: LabelPlace, x: number, y: number): CSSProperties {
-  if (place === 'right') return { left: `calc(${x}% + 9px)`, top: `${y}%`, transform: 'translateY(-50%)' };
-  if (place === 'left') return { right: `calc(${100 - x}% + 9px)`, top: `${y}%`, transform: 'translateY(-50%)' };
-  return {
-    ...(place.endsWith('end') ? { right: `calc(${100 - x}% - 5px)` } : { left: `calc(${x}% - 5px)` }),
-    ...(place.startsWith('above') ? { bottom: `calc(${100 - y}% + 7px)` } : { top: `calc(${y}% + 7px)` }),
-  };
-}
 
 /**
  * Each government as a line from its election day: how many points its party stood above or
@@ -72,7 +62,7 @@ export function GovernmentsChart({ lines, locale }: { lines: readonly Government
           />
         ))}
         {inOrder.map((l, i) => (
-          <span key={l.name} className={`absolute whitespace-nowrap leading-4 text-ink ${l.now ? 'text-sm font-bold' : ''}`} style={{ ...placed(places[i], x(l.months), y(l.end)), ...HALO }}>{names[i]}</span>
+          <span key={l.name} className={`absolute whitespace-nowrap leading-4 text-ink ${l.now ? 'text-sm font-bold' : ''}`} style={{ ...labelStyle(places[i], x(l.months), y(l.end)), ...HALO }}>{names[i]}</span>
         ))}
         {[0, 12, 24, 36, 48].map(m => (
           <span key={m} className={`absolute top-full mt-1.5 whitespace-nowrap ${m === 0 ? '' : '-translate-x-1/2'}`} style={{ left: `${x(m)}%` }}>

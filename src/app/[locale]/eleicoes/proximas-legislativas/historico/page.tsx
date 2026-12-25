@@ -69,7 +69,7 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
         <PageHero
           {...hero}
           title={historyTitle(estimates, locale)}
-          lede={pt ? 'Guardamos cada estimativa na data em que foi publicada, com um link que mostra sempre os mesmos números.' : 'We keep every estimate under the date it was published, with a link that always shows the same figures.'}
+          lede={pt ? 'Guardamos uma estimativa por data, cada uma com link próprio. Quando há mais do que uma versão para a mesma data, fica a última.' : 'We keep one estimate per date, each with its own link. When there is more than one version for the same date, we keep the last one.'}
         />
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-6">
           <PastEstimates estimates={estimates} before={PARLIAMENTARY_2025_SEATS} sinceYear="2025" locale={locale} />
@@ -113,8 +113,8 @@ export default async function PublishedEstimatesPage({ params }: { params: Promi
             />
             <p className="mt-4 text-xs leading-[19px] text-graphite">
               {pt
-                ? 'Modelo estimador.pt. As margens têm 90% de probabilidade e as percentagens de votos incluem apenas os oito maiores partidos.'
-                : 'estimador.pt model. Margins represent a 90% probability and vote shares include only the eight largest parties.'}
+                ? 'Modelo estimador.pt. As margens são de 90% e as percentagens de votos incluem apenas os oito maiores partidos.'
+                : 'estimador.pt model. The margins are 90% ranges, and vote shares include only the eight largest parties.'}
             </p>
             {changed && <>
               <p className="mt-2 max-w-[80ch] text-sm leading-[21px] text-ink">

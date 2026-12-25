@@ -19,7 +19,7 @@ import { getMDXComponents } from '@/mdx-components';
 
 const PATH = '/eleicoes/proximas-legislativas/metodologia';
 /** The last revision of this page's copy (the sitemap dates the page by the estimate itself). */
-const REVISED = '2026-12-24';
+const REVISED = '2026-12-25';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;

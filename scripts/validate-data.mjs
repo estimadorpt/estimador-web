@@ -255,13 +255,14 @@ const needle = lead => ['PS-AD', 'PS-CH', 'AD-CH'].every(pair => ['votes', 'seat
   const row = lead?.[pair]?.[view];
   return Array.isArray(row) && row.length === 4 && row.every(Number.isFinite) && row[0] <= row[1] && row[1] <= row[2];
 }));
+const inMargins = parties => Object.values(parties).every(r => r.low <= r.share && r.share <= r.high && r.seatsLow <= r.seats && r.seats <= r.seatsHigh);
 for (const year of [2025, 2024, 2022, 2019]) {
   feed(`${NIGHT}/replay-${year}.json`, value => {
     if (!isObject(value) || !nonEmptyArray(value.moments) || !isObject(value.result)) return 'no moments or no result';
     const held = rows => Object.values(rows).reduce((sum, r) => sum + r.seats, 0);
     if (held(value.result) !== value.seats) return `the result holds ${held(value.result)} seats, not ${value.seats}`;
-    const wrong = value.moments.find((m, i) => held(m.parties) !== value.seats || (i > 0 && !(m.at > value.moments[i - 1].at)) || (m.at > 0 && !Object.values(m.parties).every(r => Number.isFinite(r.count))) || !needle(m.lead));
-    if (wrong) return `moment ${wrong.at}: seats, order, count or needle`;
+    const wrong = value.moments.find((m, i) => held(m.parties) !== value.seats || (i > 0 && !(m.at > value.moments[i - 1].at)) || (m.at > 0 && !Object.values(m.parties).every(r => Number.isFinite(r.count))) || !needle(m.lead) || !inMargins(m.parties));
+    if (wrong) return `moment ${wrong.at}: seats, order, count, needle or margins`;
     return value.moments.at(-1).at === 1 ? null : 'the night does not end with every vote counted';
   });
   feed(`${NIGHT}/replay-${year}-parishes.json`, value => {
@@ -375,9 +376,14 @@ if (municipalities) {
       if (!isObject(value) || value.code !== code) return `is not ${code}`;
       const years = Object.keys(value.history ?? {});
       if (years.length !== Object.keys(municipalities.elections).length) return 'an election is missing';
-      const bad = years.find(y => !whole(value.history[y].share) || !value.history[y].first);
+      const bad = years.find(y => !whole(value.history[y].share));
       if (bad) return `${bad} does not add up to 100%`;
       if (!nonEmptyArray(value.parishes) || !value.parishes.every(p => p[0].startsWith(code) && whole(p[3]))) return 'parishes missing or not adding up';
+      // Who came first is a list the pages can show: one of the file's own, or the place's other list; both names in a tie ("AD=PS").
+      const known = new Set([...municipalities.lists.slice(0, 8), ...(value.other ? [value.other.name] : [])]);
+      const stranger = [...years.map(y => value.history[y].first), ...value.parishes.map(p => p[4])].find(first => !String(first).split('=').every(list => known.has(list)));
+      if (stranger !== undefined) return `first place went to ${stranger}, which the file has no share for`;
+      if (value.other && (years.some(y => !Number.isFinite(value.other.past?.[y])) || value.parishes.some(p => !Number.isFinite(value.other.parishes?.[p[0]])))) return `${value.other.name} has no share in an election or a parish`;
       const votes = value.parishes.reduce((sum, p) => sum + p[2], 0);
       return votes === value.history[last].votes ? null : `parishes hold ${votes} votes, the municipality ${value.history[last].votes}`;
     });

@@ -15,6 +15,7 @@ import { setRequestLocale } from '@/i18n/request-locale';
 import { formatElectionShortDate } from '@/lib/election-display';
 import { createPageMetadata } from '@/lib/metadata';
 import { bellwetherText, hubLede, hubRows, hubTitle, wonBefore } from '@/lib/municipalities/hub';
+import { cameFirst } from '@/lib/municipalities/lists';
 import { MUNICIPALITIES_ESTIMATE, MUNICIPALITIES_HUB, municipalitiesMethodHref, municipalityHref } from '@/lib/municipalities/routes';
 import { loadMunicipalitiesEstimate, loadMunicipality, loadMunicipalityIndex } from '@/lib/utils/municipality-loader';
 
@@ -39,7 +40,7 @@ export default async function NowcastMunicipalitiesPage({ params }: { params: Pr
   const pt = locale === 'pt';
   const lang = pt ? 'pt' : 'en';
   const [index, estimate] = await Promise.all([loadMunicipalityIndex(), loadMunicipalitiesEstimate()]);
-  const rows = hubRows(index, await Promise.all(index.places.map(p => loadMunicipality(p[2]))), estimate);
+  const rows = hubRows(index, await Promise.all(index.places.map(p => loadMunicipality(p[2]))), estimate, lang);
   const years = Object.keys(index.elections).sort();
   const year = years.at(-1)!;
   const always = bellwetherText(rows, years[0], lang);
@@ -78,7 +79,7 @@ export default async function NowcastMunicipalitiesPage({ params }: { params: Pr
                   <ul className="grid grid-cols-2 gap-x-6">
                     {rows.filter(r => r.bellwether).sort((a, b) => a.name.localeCompare(b.name, 'pt')).map(r => (
                       <li key={r.code} className="flex items-center gap-2 border-b border-grid text-sm">
-                        <ListSquare party={r.now?.party ?? r.before.party} />
+                        <ListSquare party={r.now?.party ?? cameFirst(r.before.party)[0]} />
                         <a href={municipalityHref(r.slug, lang)} className="inline-flex min-h-11 items-center leading-[18px] text-ink underline decoration-scale underline-offset-4 hover:decoration-ink">{r.name}</a>
                       </li>
                     ))}
@@ -94,7 +95,7 @@ export default async function NowcastMunicipalitiesPage({ params }: { params: Pr
           <p className="mt-8 max-w-[84ch] text-xs leading-[19px] text-graphite">
             {pt
               ? `Modelo estimador.pt e resultados oficiais (SGMAI). As percentagens incluem votos em branco e nulos e excluem os círculos da emigração. PSD e CDS aparecem somados como AD.`
-              : `estimador.pt model and official results (SGMAI). Vote shares include blank and null votes and exclude the emigration constituencies. PSD and CDS are combined as AD.`}
+              : `estimador.pt model and official results (SGMAI). Vote shares include blank and spoilt votes and exclude the emigration constituencies. PSD and CDS are combined as AD.`}
             <span className="mt-1 flex flex-wrap gap-x-5">
               <a href={municipalitiesMethodHref(locale)} className="tap-target text-ink underline underline-offset-2">{pt ? 'Como fazemos' : 'How we do it'}</a>
               {estimate && <a href={MUNICIPALITIES_ESTIMATE} className="tap-target text-ink underline underline-offset-2">{pt ? 'Descarregar JSON' : 'Download JSON'}</a>}

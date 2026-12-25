@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GroupData } from './simulator/groups';
 import {
-  ALL, COUNTRY, REST, electorates, groupHash, hundredVotes, readGroup, readGroupHash, scaleTop, smallestGroups, voterGroups, within,
+  ALL, CLEAR, COUNTRY, REST, electorates, groupHash, hundredVotes, leadChance, readGroup, readGroupHash, scaleTop, smallestGroups, voterGroups, within,
   type Group,
 } from './voter-groups';
 import {
@@ -108,6 +108,16 @@ describe('the table behind "Quem votou em quem"', () => {
     expect(width(readGroup(voterGroups(exact)!, everyone, 'Setúbal'), 'PS')).toBeCloseTo(0, 6);
   });
 
+  it('asks more of a lead than two margins taken apart would', () => {
+    const at = (share: number) => ({ share, low: share - 0.02, high: share + 0.02 });
+    // Apart, three points are 1.74 standard deviations, 96 in 100; votes that one gains the other loses.
+    expect(leadChance(at(0.3), at(0.27))).toBeCloseTo(0.93, 2);
+    expect(leadChance(at(0.3), at(0.27))).toBeLessThan(CLEAR);
+    expect(leadChance(at(0.27), at(0.3))).toBeCloseTo(1 - leadChance(at(0.3), at(0.27)), 10);
+    expect(leadChance(at(0.3), at(0.3))).toBeCloseTo(0.5, 4);
+    expect(leadChance(at(0.35), at(0.27))).toBeGreaterThan(CLEAR);
+  });
+
   it('gives JPP a line only where it stood, with the widest margin of its size', () => {
     const g: Group = { sex: 'women', band: '45-54', edu: 'tertiary' };
     const there = readGroup(v, g, 'Madeira');
@@ -145,6 +155,13 @@ describe('the table behind "Quem votou em quem"', () => {
 });
 
 describe('its words', () => {
+  it('counts citizens, not residents, and says so for everyone together', () => {
+    const all = readGroup(v, everyone);
+    all.away = { ...all.away, low: all.away.share, high: all.away.share }; // the official result has no margin
+    expect(awayWords(all, COUNTRY, 'pt')).toMatch(/^Em cada 100 cidadãos portugueses com 18 ou mais anos, \d+ não votaram\.$/);
+    expect(placeWords('Lisboa', 'en')).toBe('in the Lisbon district');
+  });
+
   it('says which ages other parties than the winner led', () => {
     expect(ageRuns(v).map(r => `${r.list} ${r.from} ${r.to}`)).toEqual(['AD 18-24 18-24', 'CH 25-34 35-44', 'AD 45-54 65+']);
     expect(pageTitle(v, 'pt')).toBe('O Chega ganhou entre os 25 e os 44 anos');
@@ -157,7 +174,7 @@ describe('its words', () => {
     near.precision!.first = near.precision!.first.map(row => row.map(x => Math.min(x, 0.8)));
     const w = voterGroups(near)!;
     expect(pageTitle(w, 'pt')).toBe('Quem votou em quem nas legislativas de 2025');
-    expect(pageLede(w, 'pt')).toMatch(/^Entre os 18 e os 24 anos, a diferença entre a AD e o PS está dentro da margem\./);
+    expect(pageLede(w, 'pt')).toMatch(/^A diferença está dentro da margem entre os 18 e os 24 anos \(AD e PS\), entre os 25 e os 44 anos \(Chega e AD\) e /);
     expect(groupFinding(readGroup(w, { sex: ALL, band: '25-34', edu: ALL } as Group), 'pt')).toMatch(/A diferença está dentro da margem\.$/);
     expect(gridTitle(w, COUNTRY, 'en')).toBe('Who led in each group');
   });

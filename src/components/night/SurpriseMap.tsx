@@ -7,13 +7,16 @@ import { ChartTable } from '@/components/viz/ChartTable';
 import { BRAND } from '@/lib/brand';
 import { partyColors } from '@/lib/config/colors';
 import { formatElectionNumber, formatElectionSigned } from '@/lib/election-display';
-import { mostSurprising, nightName, parishAt, parishReadout, surpriseSentence, surpriseTally, type NightParishes, type NightReplay } from '@/lib/election-night';
+import { mapParty, nightName, parishAt, parishReadout, surpriseSentence, surpriseTally, type NightParishes, type NightReplay } from '@/lib/election-night';
 import type { NowcastLocale } from '@/lib/nowcast-copy';
 
 /** A surprise of this many tenths of a point, or more, takes the full colour. */
 const FULL = 80;
 /** How far from a square a tap still finds it, in pixels. */
 const REACH = 14;
+/** A cache on the way may still hold the figures of the update before: how long to wait for the right ones, and how often. */
+const BEHIND_MS = 8_000;
+const BEHIND_TIMES = 3;
 const colour = (party: string) => partyColors[party as keyof typeof partyColors];
 const load = (url: string) => fetch(url, { cache: 'no-cache' })
   .then(response => (response.ok ? (response.json() as Promise<Partial<NightParishes>>) : Promise.reject(new Error(String(response.status)))));
@@ -44,21 +47,24 @@ export function SurpriseMap({ files, version, names, counted, locale }: {
   const [picked, setPicked] = useState<string | null>(null);
   const [chosen, setChosen] = useState(-1);
 
-  const party = useMemo(() => picked ?? (data ? mostSurprising(data) : ''), [picked, data]);
+  const party = useMemo(() => mapParty(data, picked), [picked, data]);
   const name = (p: string) => nightName({ names }, p);
 
   useEffect(() => {
     if (!near) return;
     let gone = false;
-    Promise.all([places && !held.current ? load(places) : held.current, load(figures)])
+    let later: ReturnType<typeof setTimeout> | undefined;
+    const ask = (again: number): Promise<void> => Promise.all([places && !held.current ? load(places) : held.current, load(figures)])
       .then(([where, now]) => {
         if (gone) return;
         held.current = where;
         setFailed(false);
         setData({ ...where, ...now } as NightParishes);
+        if (again > 0 && now.updated && Date.parse(now.updated) < Date.parse(version)) later = setTimeout(() => void ask(again - 1), BEHIND_MS);
       })
       .catch(() => { if (!gone) setFailed(true); });
-    return () => { gone = true; };
+    void ask(BEHIND_TIMES);
+    return () => { gone = true; clearTimeout(later); };
   }, [near, places, figures, version]);
 
   const paint = useCallback(() => {

@@ -32,6 +32,7 @@ import { parliamentsOf, sampleDraws } from '@/lib/method-nowcast';
 import { contextProblems, type NowcastContext } from '@/lib/nowcast-context';
 import { historyProblems, newestFirst, type NowcastHistory, type PastEstimate } from '@/lib/nowcast-history';
 import { anyTwoReach, firstByPattern, leadHistogram, leaderChangeShare, NOWCAST_EMIGRATION_PATTERNS, pollsterGaps, summariseNowcastSeats, voteShares } from '@/lib/nowcast-summary';
+import { circleDetails, placedCircles } from '@/lib/nowcast-seats';
 import { placeProblems, PLACES_FILE, TRANSFERS_FILE, transferProblems, type PlaceTransfers, type VoteTransfers } from '@/lib/vote-transfers';
 import type { EconomyDashboard } from '@/types/economy-dashboard';
 import type { EconomyStories } from '@/types/economy-stories';
@@ -289,6 +290,15 @@ export async function loadLegislativeNowcast() {
       })(),
       districtForecast,
       contestedSeats,
+      // Every circle's seats, adding up to the ones above; null for a file without each seat's chance.
+      circles: await (async () => {
+        const totals = Object.fromEntries(summary.seats.map(s => [s.party, s.seats]));
+        const placed = placedCircles(districtForecast, totals, NOWCAST_EMIGRATION_PATTERNS);
+        if (!placed) console.warn('[nowcast] Círculos keeps its table: district_forecast.json has no chance for each seat, or the chances do not fill a district.');
+        const simulator = placed && await loadSimulatorData();
+        if (!placed || !simulator) return null;
+        return circleDetails(placed, districtForecast, Object.fromEntries(simulator.circles.map(c => [c.name, c.seats2025])), NOWCAST_EMIGRATION_PATTERNS);
+      })(),
       // How often any two of the three largest reach 116, enough to bring a government down.
       anyTwo: anyTwoReach(draws, largest, majorityThreshold),
       context: await loadNowcastContext(file.run.id),

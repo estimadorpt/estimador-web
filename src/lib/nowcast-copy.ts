@@ -74,6 +74,14 @@ export function points(v: number, locale: NowcastLocale): string {
   return locale === 'pt' ? `${n} pontos` : `${n} points`;
 }
 
+/** A lead in half points: "meio ponto", "um ponto", "1,5 pontos". */
+function halfPoints(v: number, locale: NowcastLocale): string {
+  const x = Math.round(Math.abs(v) * 2) / 2;
+  if (x === 0.5) return locale === 'pt' ? 'meio ponto' : 'half a point';
+  if (Number.isInteger(x)) return points(x, locale);
+  return locale === 'pt' ? `${x.toFixed(1).replace('.', ',')} pontos` : `${x.toFixed(1)} points`;
+}
+
 /** "quase 10 pontos" for 9,5 to 9,99; "mais de 9 pontos" for 9,0 to 9,49 (a newspaper's rounding). */
 export function aboutPoints(v: number, locale: NowcastLocale): string {
   const x = Math.abs(v);
@@ -144,8 +152,8 @@ export function overviewLede(top: ReadonlyArray<{ party: string; seats: number }
   const [a, b, c] = top;
   if (!a || !b || !c) return '';
   const seatsLine = locale === 'pt'
-    ? `O modelo dá cerca de ${a.seats} deputados ${aArt(a.party)}, ${b.seats} ${aArt(b.party)} e ${c.seats} ${aArt(c.party)}, com as sondagens desde ${since}.`
-    : `The model puts ${partyName(a.party)} at about ${a.seats} seats, ${partyName(b.party)} at ${b.seats} and ${partyName(c.party)} at ${c.seats}, on polls since ${since}.`;
+    ? `O modelo dá cerca de ${a.seats} deputados ${aArt(a.party)}, ${b.seats} ${aArt(b.party)} e ${c.seats} ${aArt(c.party)}, com base nas sondagens feitas desde as legislativas de ${since}.`
+    : `The model puts ${partyName(a.party)} at about ${a.seats} seats, ${partyName(b.party)} at ${b.seats} and ${partyName(c.party)} at ${c.seats}, based on polls taken since the ${since} election.`;
   const majorityLine = majority.reach < 0.05
     ? (locale === 'pt' ? 'Nenhum partido chega aos 116 da maioria absoluta.' : 'No party reaches the 116 needed for a majority.')
     : (locale === 'pt'
@@ -293,60 +301,34 @@ export function firstTitle(first: Record<string, number>, locale: NowcastLocale)
 
 /** The majorities block: which groups without Chega reach 116 almost always, and which almost never. */
 export function majoritiesTitle(majorities: ReadonlyArray<{ parties: readonly string[]; reach: number }>, locale: NowcastLocale): string {
+  const pt = locale === 'pt';
   const sure = majorities.filter(m => m.reach >= 0.9);
   const never = majorities.filter(m => m.reach < 0.05);
-  const pairWith = (parties: readonly string[], loc: NowcastLocale) => {
-    if (parties.join('+') === 'PS+L+CDU+BE+PAN') return loc === 'pt' ? 'a esquerda' : 'the left';
-    if (parties.length === 2) {
-      return loc === 'pt' ? `${art(parties[0])} com ${art(parties[1])}` : `${partyName(parties[0])} with ${partyName(parties[1])}`;
-    }
-    return groupName(parties, loc);
-  };
-  if (sure.length === 1 && never.length === majorities.length - 1 && never.length > 0) {
-    const s = sure[0];
-    const sName = cap(pairWith(s.parties, locale));
-    const sPlural = s.parties.length > 2 && s.parties.join('+') !== 'PS+L+CDU+BE+PAN';
-    if (locale === 'pt') {
-      const lead = `${sName} ${sPlural ? 'chegam' : 'chega'} quase sempre aos 116 deputados`;
-      if (never.length === 1) {
-        const nPlural = never[0].parties.length > 2 && never[0].parties.join('+') !== 'PS+L+CDU+BE+PAN';
-        return `${lead}, mas ${pairWith(never[0].parties, 'pt')} quase nunca ${nPlural ? 'conseguem' : 'consegue'}`;
-      }
-      if (never.length === 2) {
-        return `${lead}, mas nem ${pairWith(never[0].parties, 'pt')} nem ${pairWith(never[1].parties, 'pt')} conseguem`;
-      }
-      return `${lead}, mas as outras somas quase nunca conseguem`;
-    }
-    const lead = `${sName} ${sPlural ? 'reach' : 'reaches'} 116 seats almost every time`;
-    if (never.length === 1) {
-      const nPlural = never[0].parties.length > 2 && never[0].parties.join('+') !== 'PS+L+CDU+BE+PAN';
-      return `${lead}, while ${pairWith(never[0].parties, 'en')} almost never ${nPlural ? 'do' : 'does'}`;
-    }
-    if (never.length === 2) {
-      const nPlural = never[1].parties.length > 2 && never[1].parties.join('+') !== 'PS+L+CDU+BE+PAN';
-      return `${lead}, while neither ${pairWith(never[0].parties, 'en')} nor ${pairWith(never[1].parties, 'en')} ${nPlural ? 'do' : 'does'}`;
-    }
-    return `${lead}, while the other combinations almost never do`;
+  if (sure.length !== 1 || never.length === 0 || sure.length + never.length !== majorities.length) {
+    return pt ? 'Quem chega aos 116 deputados' : 'Who reaches 116 seats';
   }
-  return locale === 'pt' ? 'Quem chega aos 116 deputados' : 'Who reaches 116 seats';
+  const isLeft = (parties: readonly string[]) => parties.join('+') === 'PS+L+CDU+BE+PAN';
+  const name = (parties: readonly string[]) => (isLeft(parties) ? (pt ? 'a esquerda' : 'the left') : andList(parties.map(partyName), locale));
+  const [one] = sure.map(m => m.parties);
+  const [first, ...others] = never.map(m => m.parties);
+  if (pt) {
+    const lead = `${cap(name(one))} ${isLeft(one) ? 'chega' : 'juntos chegam'} quase sempre aos 116 deputados`;
+    const rest = `${name(first)} quase nunca lá ${isLeft(first) ? 'chega' : 'chegam'}`;
+    return others.length === 0 ? `${lead}, mas ${rest}` : `${lead}; ${rest}, e ${andList(others.map(name), 'pt')} também não`;
+  }
+  const lead = `${cap(name(one))} ${isLeft(one) ? 'almost always reaches' : 'together almost always reach'} 116 seats`;
+  const rest = `${name(first)} almost never ${isLeft(first) ? 'does' : 'do'}`;
+  return others.length === 0 ? `${lead}, but ${rest}` : `${lead}; ${rest}, and neither ${others.length === 1 && isLeft(others[0]) ? 'does' : 'do'} ${andList(others.map(name), 'en')}`;
 }
 
 /** The emigration block: how often the choice between the two recent patterns changes the winner. */
 export function emigrationTitle(share: number, years: readonly string[], locale: NowcastLocale): string {
   if (!Number.isFinite(share) || years.length < 2) return locale === 'pt' ? 'Os 4 deputados da emigração' : 'The 4 emigration seats';
   const [a, b] = years;
-  const c = chance(share, locale);
-  if (locale === 'pt') {
-    if (c === 'quase nunca' || c === 'quase sempre') {
-      return `Quem fica em primeiro ${c} depende de os deputados da emigração se repartirem como em ${a} ou como em ${b}`;
-    }
-    return `${cap(c)}, quem fica em primeiro depende de os deputados da emigração se repartirem como em ${a} ou como em ${b}`;
-  }
-  if (c === 'almost never' || c === 'almost every time') {
-    const adv = c === 'almost every time' ? 'almost always' : c;
-    return `Who comes first ${adv} depends on whether the emigration seats are shared out as in ${a} or as in ${b}`;
-  }
-  return `${cap(c)}, who comes first depends on whether the emigration seats are shared out as in ${a} or as in ${b}`;
+  const often = chance(share, locale);
+  const always = often === 'quase nunca' || often === 'quase sempre' || often === 'almost never';
+  if (locale === 'pt') return `Repartir os deputados da emigração como em ${a} ou como em ${b} ${always ? `${often} muda quem fica em primeiro` : `muda quem fica em primeiro ${often}`}`;
+  return `Splitting the emigration seats as in ${a} or as in ${b} ${always ? `${often} changes who comes first` : `changes who comes first ${often}`}`;
 }
 
 /** The lead histogram's heading: how far ahead in votes the leader must be to win more seats than the runner-up. */
@@ -364,10 +346,10 @@ export function leadTitle(h: { a: string; b: string; crossover: number | null },
   }
   if (x > 0) {
     return locale === 'pt'
-      ? `${Art(h.a)} precisa de cerca de ${points(x, 'pt')} de vantagem nos votos para eleger mais deputados do que ${art(h.b)}`
-      : `${partyName(h.a)} needs a lead of about ${points(x, 'en')} in votes to win more seats than ${partyName(h.b)}`;
+      ? `${Art(h.a)} precisa de cerca de ${halfPoints(x, 'pt')} de vantagem nos votos para eleger mais deputados do que ${art(h.b)}`
+      : `${partyName(h.a)} needs a lead of about ${halfPoints(x, 'en')} in votes to win more seats than ${partyName(h.b)}`;
   }
   return locale === 'pt'
-    ? `${Art(h.a)} pode ficar até ${points(-x, 'pt')} atrás nos votos e ainda eleger mais deputados do que ${art(h.b)}`
-    : `${partyName(h.a)} can trail by up to ${points(-x, 'en')} in votes and still win more seats than ${partyName(h.b)}`;
+    ? `${Art(h.a)} pode ficar até ${halfPoints(-x, 'pt')} atrás nos votos e ainda eleger mais deputados do que ${art(h.b)}`
+    : `${partyName(h.a)} can trail by up to ${halfPoints(-x, 'en')} in votes and still win more seats than ${partyName(h.b)}`;
 }

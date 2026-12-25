@@ -5,9 +5,11 @@ import { TextLink } from '@/components/brand/TextLink';
 import { useNear } from '@/components/home/useNear';
 import { formatElectionNumber } from '@/lib/election-display';
 import { fetchMunicipality, fetchMunicipalityIndex } from '@/lib/municipalities/client';
+import { wonWords } from '@/lib/municipalities/copy';
+import { cameFirst, shareIn, shareInParish } from '@/lib/municipalities/lists';
 import { municipalityHref } from '@/lib/municipalities/routes';
 import type { MunicipalityFile, MunicipalityIndex } from '@/lib/municipalities/types';
-import { art, partyName } from '@/lib/nowcast-copy';
+import { partyName } from '@/lib/nowcast-copy';
 import { formatCount } from '@/lib/population/format';
 import { listColour, ListSquare } from './marks';
 
@@ -56,23 +58,28 @@ export function ParishVote({ code, id, locale }: { code: string; id: string; loc
   }
   const { index, file, slug } = state;
   const year = Object.keys(index.elections).sort().at(-1)!;
-  const [, , votes, share, first] = file.parishes.find(p => p[0] === code)!;
+  const parish = file.parishes.find(p => p[0] === code)!;
+  const [, , votes, share, first] = parish;
   const { lists } = index;
   const alone = file.parishes.length === 1;
-  const rows = lists.slice(0, 8)
-    .map((party, k) => ({ party, here: share[k], place: file.history[year].share[k], country: index.country[year][k] }))
-    .filter(r => r.here >= SHOWN_FROM || r.party === first)
+  const rows = [...lists.slice(0, 8), ...(file.other ? [file.other.name] : [])]
+    .map(party => ({
+      party,
+      here: shareInParish(file, lists, party, parish) ?? 0,
+      place: shareIn(file, lists, party, year) ?? 0,
+      country: party === file.other?.name ? file.other.country : index.country[year][lists.indexOf(party)],
+    }))
+    .filter(r => r.here >= SHOWN_FROM || cameFirst(first).includes(r.party))
     .sort((a, b) => b.here - a.here);
-  // Another list that won here (JPP in Santa Cruz): its share is the "others" of the count.
-  const others = share[lists.indexOf('OTH')];
-  const winner = lists.includes(first) ? share[lists.indexOf(first)] : others;
+  // The count's "others" less the list that has a row of its own (JPP in Madeira).
+  const others = share[lists.indexOf('OTH')] - (file.other?.parishes[code] ?? 0);
   const top = Math.max(50, ...rows.map(r => r.here / 10));
   const percent = (tenths: number) => `${formatElectionNumber(tenths / 10, locale, 1)}%`;
   const none = share[lists.indexOf('BN')];
   return (
     <section ref={block} id={id} data-rail aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className={heading}>
-        {pt ? `Em ${year} ganhou ${art(first)}, com ${Math.round(winner / 10)}% dos votos` : `${partyName(first)} won in ${year}, with ${Math.round(winner / 10)}% of the vote`}
+        {wonWords({ year, first, share: rows[0].here }, language, pt ? ' dos votos' : ' of the vote')}
       </h2>
       <p className="mt-2 max-w-3xl text-base leading-6 text-graphite">
         {pt
@@ -106,7 +113,7 @@ export function ParishVote({ code, id, locale }: { code: string; id: string; loc
       <p className="mt-2 text-xs leading-[19px] text-graphite">
         {pt
           ? `SGMAI, legislativas de ${year}. As percentagens incluem todos os votos, com ${percent(others)} para outros partidos e ${percent(none)} em branco e nulos.`
-          : `SGMAI, ${year} parliamentary election. Vote shares include every vote cast, with ${percent(others)} for other parties and ${percent(none)} blank and null.`}
+          : `SGMAI, ${year} parliamentary election. Vote shares include every vote cast, with ${percent(others)} for other parties and ${percent(none)} blank and spoilt.`}
       </p>
       <TextLink external href={municipalityHref(slug, language)}>
         {pt ? `Ver a estimativa de hoje para o concelho (${file.name})` : `See today’s estimate for the municipality of ${file.name}`}

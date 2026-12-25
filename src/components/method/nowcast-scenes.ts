@@ -226,7 +226,7 @@ export function nowcastScenes(d: NowcastStoryData, locale: string): Scene[] {
         pen.text(pt ? `${n0(lo)} a ${n0(hi)}%` : `${n0(lo)} to ${n0(hi)}%`, b.w, l.base(k) - l.h + (b.phone ? 42 : 66), { size: b.phone ? 14 : 20, bold: true, align: 'right' });
       });
     },
-    note: pt ? `Cada quadrado é um de ${n0(d.votes?.length ?? 0)} cenários. A faixa alarga da margem das sondagens até à publicada.` : `Each square is one of ${n0(d.votes?.length ?? 0)} scenarios. The band widens from the polls’ margin to the published one.`,
+    note: pt ? `Cada quadrado é um de ${n0(d.votes?.length ?? 0)} resultados possíveis. A faixa alarga da margem das sondagens até à publicada.` : `Each square is one of ${n0(d.votes?.length ?? 0)} possible results. The band widens from the polls’ margin to the published one.`,
   });
 
   if (d.district) {

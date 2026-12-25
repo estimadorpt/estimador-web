@@ -42,11 +42,11 @@ describe('contextProblems', () => {
 describe('if the polls miss as before', () => {
   it('names who comes first with each miss, the same leader once', () => {
     const misses = [{ year: 2022, seats }, { year: 2024, seats: { ...seats, PS: 65, CH: 85 } }, { year: 2025, seats: { ...seats, PS: 60, CH: 90 } }];
-    expect(missTitle(misses, 'pt')).toBe('Se as sondagens falharem como em 2022, o PS fica em primeiro; como em 2024 ou 2025, fica em primeiro o Chega');
-    expect(missTitle(misses, 'en')).toBe('If the polls miss as in 2022, PS finishes first; as in 2024 or 2025, Chega finishes first');
-    expect(missTitle(misses.slice(1), 'pt')).toBe('Se as sondagens falharem como em 2024 ou 2025, o Chega mantém o primeiro lugar');
-    expect(missTitle([{ year: 2022, seats: { PS: 75, CH: 75, AD: 80 - 5 + 5 } }], 'pt')).toContain('Se as sondagens falharem como em 2022, a AD mantém o primeiro lugar');
-    expect(missTitle([misses[0], { year: 2024, seats: { PS: 75, CH: 75, AD: 60, IL: 20 } }], 'pt')).toContain('; como em 2024, há um empate');
+    expect(missTitle(misses, 'pt')).toBe('Se as sondagens errassem como em 2022, o PS ficaria em primeiro; se errassem como em 2024 ou 2025, seria o Chega');
+    expect(missTitle(misses, 'en')).toBe('With the 2022 polling error, PS would come first; with the 2024 or 2025 error, Chega would');
+    expect(missTitle(misses.slice(1), 'pt')).toBe('Se as sondagens errassem como em 2024 ou 2025, o Chega ficaria em primeiro');
+    expect(missTitle([{ year: 2022, seats: { PS: 75, CH: 75, AD: 80 - 5 + 5 } }], 'pt')).toBe('Se as sondagens errassem como em 2022, a AD ficaria em primeiro');
+    expect(missTitle([misses[0], { year: 2024, seats: { PS: 75, CH: 75, AD: 60, IL: 20 } }], 'pt')).toContain('; se errassem como em 2024, haveria um empate');
   });
   it('says the largest miss of each year', () => {
     const misses = [{ year: 2022, miss: { PS: 5.8, AD: -3 } }, { year: 2024, miss: { PS: 1, AD: -2.1 } }];
@@ -85,9 +85,9 @@ describe('joint lists', () => {
 describe('poll by poll', () => {
   const polls = [{ name: 'Aximage', day: '3 de maio', change: { PS: 0.1, CH: -0.2 } }, { name: 'CESOP–Católica', day: '1 de maio', change: { PS: 1.04, CH: -0.9 } }];
   it('names the poll that moved the estimate most', () => {
-    expect(pollLogTitle(polls, ['PS', 'CH'], 'pt')).toBe('A sondagem do CESOP–Católica de 1 de maio deu 1,0 ponto ao PS e foi a que mais mexeu na estimativa');
+    expect(pollLogTitle(polls, ['PS', 'CH'], 'pt')).toBe('Das últimas 2 sondagens, a do CESOP–Católica de 1 de maio foi a que mais mexeu na estimativa e acrescentou 1,0 ponto ao PS');
     expect(pollLogTitle([{ ...polls[1], change: { AD: -1.8 } }], ['AD'], 'pt')).toContain('tirou 1,8 pontos à AD');
-    expect(pollLogTitle(polls, ['PS', 'CH'], 'en')).toBe('CESOP–Católica’s 1 de maio poll moved the estimate most, taking PS up 1.0 points');
+    expect(pollLogTitle(polls, ['PS', 'CH'], 'en')).toBe('Of the last 2 polls, the CESOP–Católica poll of 1 de maio moved the estimate most, lifting PS by 1.0 point');
     expect(pollLogTitle(polls.slice(0, 1), ['PS', 'CH'], 'pt')).toBe('As últimas sondagens quase não mexeram na estimativa');
   });
 });
@@ -131,13 +131,13 @@ describe('the last governments', () => {
   });
   it('compares it with the governments that lasted as long', () => {
     expect(lines.map(l => l.same)).toEqual([-8, null, 2, -12, -7.6]); // the second Alves government was over by then
-    expect(governmentsTitle(lines, 'pt')).toBe('Só os governos de Costa e de Alves em 2010 tinham perdido mais nas sondagens ao fim de 13 meses');
-    expect(governmentsTitle(lines, 'en')).toBe('Only the governments of Costa and Alves in 2010 had lost more in the polls after 13 months');
+    expect(governmentsTitle(lines, 'pt')).toBe('Desde 2010, só os governos de Costa e de Alves em 2010 tinham caído mais nas sondagens ao fim de 13 meses');
+    expect(governmentsTitle(lines, 'en')).toBe('Since 2010, only the governments of Costa and Alves in 2010 had fallen further in the polls after 13 months');
     expect(whatFollowed(lines, 'pt')).toBe('O partido de Alves perdeu em 2012 e o de Costa voltou a ficar em primeiro em 2019.');
   });
   it('has a heading for a government that lost most, gained, or has just begun', () => {
-    expect(governmentsTitle(governmentLines(GOVERNMENTS, -20), 'pt')).toBe('Nenhum governo desde 2010 tinha perdido tanto nas sondagens ao fim de 13 meses');
-    expect(governmentsTitle(governmentLines(GOVERNMENTS, 1.5), 'pt')).toBe('Só o governo de Brito tinha ganho mais nas sondagens ao fim de 13 meses');
+    expect(governmentsTitle(governmentLines(GOVERNMENTS, -20), 'pt')).toBe('Nenhum governo desde 2010 tinha caído tanto nas sondagens ao fim de 13 meses');
+    expect(governmentsTitle(governmentLines(GOVERNMENTS, 1.5), 'pt')).toBe('Desde 2010, só o governo de Brito tinha subido mais nas sondagens ao fim de 13 meses');
     expect(governmentsTitle(governmentLines(GOVERNMENTS, 0.4), 'pt')).toBe('Ao fim de 13 meses, a AD está perto do resultado com que chegou ao governo');
     expect(whatFollowed(governmentLines(GOVERNMENTS, 3), 'pt')).toBe('');
     const young = [...GOVERNMENTS.slice(0, 4), { ...GOVERNMENTS[4], months: 1, quarters: [] }];
@@ -147,7 +147,7 @@ describe('the last governments', () => {
 
 describe('the sentences beside the estimate', () => {
   it('dates the margin', () => {
-    expect(distanceLine(file().distance, 'pt')).toBe('A margem é para uma eleição hoje. Nas últimas seis legislativas, as sondagens das duas últimas semanas tiveram um erro médio de 2,4 pontos por grande partido, contra 4,8 nas de um a dois anos antes.');
+    expect(distanceLine(file().distance, 'pt')).toBe('A margem é para uma eleição hoje. Nas últimas seis legislativas, as sondagens das duas últimas semanas falharam os grandes partidos por 2,4 pontos em média, contra 4,8 nas de um a dois anos antes.');
     expect(distanceLine([], 'en')).toBe('The margin is for a vote today.');
   });
   it('says who can bring a government down', () => {

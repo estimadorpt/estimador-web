@@ -22,7 +22,7 @@ describe('nowcast headings', () => {
 
   it('writes the standfirst with chances people say', () => {
     expect(overviewLede(rows, { PS: 0.526, CH: 0.347, AD: 0.104 }, { party: 'PS', reach: 0 }, 'maio de 2025', 'pt')).toBe(
-      'O modelo dá cerca de 75 deputados ao PS, 71 ao Chega e 63 à AD, com as sondagens desde maio de 2025. Nenhum partido chega aos 116 da maioria absoluta. O PS fica em primeiro em 53% dos casos e o Chega em 35%.',
+      'O modelo dá cerca de 75 deputados ao PS, 71 ao Chega e 63 à AD, com base nas sondagens feitas desde as legislativas de maio de 2025. Nenhum partido chega aos 116 da maioria absoluta. O PS fica em primeiro em 53% dos casos e o Chega em 35%.',
     );
     expect(chance(0.61, 'pt')).toBe('em 61% dos casos');
     expect(chance(0.0545, 'pt')).toBe('uma vez em vinte');
@@ -38,7 +38,10 @@ describe('nowcast headings', () => {
     expect(governTitle(m([0, 0, 0.99]), 'pt')).toBe('Sem o Chega, só PS e AD teriam maioria');
     expect(governTitle(m([0, 0, 0.3]), 'pt')).toBe('Sem o Chega, nenhuma soma chega aos 116 deputados');
     expect(governTitle(m([0.6, 0, 0.99]), 'pt')).toBe('Sem o Chega, haveria maioria com AD e IL ou com PS e AD');
-    expect(majoritiesTitle(m([0, 0, 0.99]), 'pt')).toBe('O PS com a AD chega quase sempre aos 116 deputados, mas nem a AD com a IL nem a esquerda conseguem');
+    expect(majoritiesTitle(m([0, 0, 0.99]), 'pt')).toBe('PS e AD juntos chegam quase sempre aos 116 deputados; AD e IL quase nunca lá chegam, e a esquerda também não');
+    expect(majoritiesTitle(m([0, 0, 0.99]), 'en')).toBe('PS and AD together almost always reach 116 seats; AD and IL almost never do, and neither does the left');
+    expect(majoritiesTitle(m([0, 0.99, 0]), 'pt')).toBe('A esquerda chega quase sempre aos 116 deputados; AD e IL quase nunca lá chegam, e PS e AD também não');
+    expect(majoritiesTitle(m([0, 0, 0.99]).slice(1), 'pt')).toBe('PS e AD juntos chegam quase sempre aos 116 deputados, mas a esquerda quase nunca lá chega');
     expect(majoritiesTitle(m([0.4, 0, 0.99]), 'pt')).toBe('Quem chega aos 116 deputados');
   });
 
@@ -59,8 +62,9 @@ describe('nowcast headings', () => {
     expect(gapTitle([{ name: 'Intercampus', polls: 15, gap: { AD: -3.4, PS: -1.8 }, above: { AD: 0, PS: 2 } }], 'pt')).toBe('A Intercampus ficou abaixo da estimativa para a AD em todas as 15 sondagens, por 3,4 pontos em média');
     expect(gapTitle([{ name: 'Intercampus', polls: 3, gap: { AD: -3.4 }, above: { AD: 0 } }], 'pt')).toBe('Nenhuma empresa se afasta muito da estimativa');
     expect(firstTitle({ PS: 0.526, CH: 0.347, AD: 0.104 }, 'pt')).toBe('O PS tem 53% de hipóteses de eleger mais deputados e o Chega tem 35%');
-    expect(emigrationTitle(0.0545, ['2024', '2025'], 'pt')).toBe('Uma vez em vinte, quem fica em primeiro depende de os deputados da emigração se repartirem como em 2024 ou como em 2025');
-    expect(emigrationTitle(0.004, ['2024', '2025'], 'pt')).toBe('Quem fica em primeiro quase nunca depende de os deputados da emigração se repartirem como em 2024 ou como em 2025');
+    expect(emigrationTitle(0.0545, ['2024', '2025'], 'pt')).toBe('Repartir os deputados da emigração como em 2024 ou como em 2025 muda quem fica em primeiro uma vez em vinte');
+    expect(emigrationTitle(0.0545, ['2024', '2025'], 'en')).toBe('Splitting the emigration seats as in 2024 or as in 2025 changes who comes first once in twenty');
+    expect(emigrationTitle(0.004, ['2024', '2025'], 'pt')).toBe('Repartir os deputados da emigração como em 2024 ou como em 2025 quase nunca muda quem fica em primeiro');
   });
 });
 
@@ -110,21 +114,34 @@ describe('nowcast figures', () => {
 });
 
 describe('the lead histogram', () => {
-  // PS ahead by x points wins when x > 0, except within half a point either way, where Chega does.
-  const draws = Array.from({ length: 400 }, (_, i) => {
-    const lead = (i % 40) / 2 - 10; // -10 .. +9.5 points
-    const psWins = lead >= 0.5 || (lead > -0.5 && lead < 0 ? false : lead >= 0.5);
-    return { PS: psWins ? 80 : 70, CH: psWins ? 70 : 80, AD: 70, vote: { PS: 0.3 + lead / 200, CH: 0.3 - lead / 200, AD: 0.2 } };
+  // PS wins more seats than Chega once it leads by half a point or more.
+  const drawn = (wins: (lead: number) => boolean) => Array.from({ length: 400 }, (_, i) => {
+    const lead = (i % 80) / 4 - 10; // -10 to +9.75 points
+    const [PS, CH] = wins(lead) ? [80, 70] : [70, 80];
+    return { PS, CH, AD: 70, vote: { PS: 0.3 + lead / 200, CH: 0.3 - lead / 200, AD: 0.2 } };
   }) as unknown as SeatDraw[];
+  const draws = drawn(lead => lead >= 0.5);
 
-  it('bins the simulations by lead and finds where the result settles', () => {
+  it('bins the simulations by lead and finds the lead that is needed, to the half point', () => {
     const h = leadHistogram(draws, 'PS', 'CH', ['PS', 'CH', 'AD'])!;
     expect(h.draws).toBe(400);
     expect(h.bins.reduce((n, b) => n + Object.values(b.counts).reduce((x, y) => x + y, 0), 0)).toBe(400);
-    expect(h.crossover).toBe(0);
-    expect(leadTitle(h, 'pt')).toBe('Com mais votos do que o Chega, o PS tende a eleger mais deputados');
+    expect(h.crossover).toBe(0.5);
+    expect(leadTitle(h, 'pt')).toBe('O PS precisa de cerca de meio ponto de vantagem nos votos para eleger mais deputados do que o Chega');
+    expect(leadTitle(h, 'en')).toBe('PS needs a lead of about half a point in votes to win more seats than Chega');
+    expect(leadTitle({ ...h, crossover: 0 }, 'pt')).toBe('Com mais votos do que o Chega, o PS tende a eleger mais deputados');
     expect(leadTitle({ ...h, crossover: 1 }, 'pt')).toBe('O PS precisa de cerca de um ponto de vantagem nos votos para eleger mais deputados do que o Chega');
+    expect(leadTitle({ ...h, crossover: 1.5 }, 'pt')).toContain('cerca de 1,5 pontos de vantagem');
     expect(leadTitle({ ...h, crossover: -2 }, 'pt')).toBe('O PS pode ficar até 2 pontos atrás nos votos e ainda eleger mais deputados do que o Chega');
+  });
+
+  it('is not moved by a stray result far from the edge', () => {
+    expect(leadHistogram(drawn(lead => lead >= -1.5 || lead === -8), 'PS', 'CH', ['PS', 'CH', 'AD'])!.crossover).toBe(-1.5);
+  });
+
+  it('names no lead when one party always has more seats', () => {
+    expect(leadHistogram(drawn(() => true), 'PS', 'CH', ['PS', 'CH', 'AD'])!.crossover).toBeNull();
+    expect(leadHistogram(drawn(() => false), 'PS', 'CH', ['PS', 'CH', 'AD'])!.crossover).toBeNull();
   });
 
   it('falls back when the seats do not follow the votes, and needs the votes', () => {

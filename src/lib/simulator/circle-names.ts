@@ -1,11 +1,12 @@
 /**
  * The circles' names in the reader's language. The data names them in Portuguese; in English
- * the Azores and the two emigration circles take their English names (as `regionLabel` does
- * for the Azores), and the mainland districts keep theirs.
+ * Lisbon, the Azores and the two emigration circles take their English names, and the other
+ * districts keep theirs.
  */
 type Locale = 'pt' | 'en';
 
 const EN: Record<string, string> = {
+  Lisboa: 'Lisbon',
   Açores: 'Azores',
   Europa: 'Europe',
   'Fora da Europa': 'Outside Europe',
@@ -17,7 +18,7 @@ const SHORT: Record<string, string> = {
   'Castelo Branco': 'C. Branco',
 };
 
-/** A circle's name: "Lisboa", "Azores" in English. */
+/** A circle's name: "Lisboa", "Lisbon" in English. */
 export function circleName(name: string, locale: Locale): string {
   return locale === 'en' ? EN[name] ?? name : name;
 }

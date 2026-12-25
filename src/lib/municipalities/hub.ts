@@ -4,44 +4,43 @@
  * rule with a fallback, tested on invented places (`hub.test.ts`), never on a live value.
  */
 import { Art, art, partyName } from '@/lib/nowcast-copy';
-import type { Lang } from './copy';
+import { FAVOURITE, type Lang } from './copy';
+import { listedName } from './in-place';
+import { cameFirst, shareIn } from './lists';
 import type { MunicipalitiesEstimate, MunicipalityFile, MunicipalityIndex } from './types';
-
-/** Below these odds of coming first a place has a leader, not a favourite: its square is pale. */
-export const CLEAR = 0.6;
 
 export interface HubRow {
   code: string;
+  /** With its district where two places share the name. */
   name: string;
   slug: string;
   district: string;
   votes: number;
-  /** Who won the last election here, and with what share (percent). */
+  /** Who won the last election here (both names in a tie, as in the files), and with what share (percent). */
   before: { party: string; share: number };
-  /** Who is the likeliest to come first now, and its chance; null without an estimate. */
-  now: { party: string; p: number } | null;
+  /** Who is the likeliest to come first now, its chance, and whether that makes it the favourite; null without an estimate. */
+  now: { party: string; p: number; favourite: boolean } | null;
   /** The country's winner came first here at every election since the first in the files. */
   bellwether: boolean;
 }
 
 /** One row a municipality, the most votes first. */
-export function hubRows(index: MunicipalityIndex, files: readonly MunicipalityFile[], estimate: MunicipalitiesEstimate | null): HubRow[] {
+export function hubRows(index: MunicipalityIndex, files: readonly MunicipalityFile[], estimate: MunicipalitiesEstimate | null, lang: Lang): HubRow[] {
   const years = Object.keys(index.elections).sort();
   const last = years.at(-1)!;
   const slugs = new Map(index.places.map(p => [p[0], p[2]]));
   return files.map(file => {
     const vote = file.history[last];
-    const k = index.lists.indexOf(vote.first);
-    const share = vote.first === file.other?.name ? file.other.share : vote.share[k] ?? 0;
+    const share = shareIn(file, index.lists, cameFirst(vote.first)[0], last) ?? 0;
     const lead = Object.entries(estimate?.places[file.code]?.first ?? {}).sort((a, b) => b[1] - a[1])[0];
     return {
       code: file.code,
-      name: file.name,
+      name: listedName(file.name, file.district, lang),
       slug: slugs.get(file.code) ?? '',
       district: file.district,
       votes: vote.votes,
       before: { party: vote.first, share: share / 10 },
-      now: lead ? { party: lead[0] === 'OTH' && file.other ? file.other.name : lead[0], p: lead[1] } : null,
+      now: lead ? { party: lead[0] === 'OTH' && file.other ? file.other.name : lead[0], p: lead[1], favourite: lead[1] >= FAVOURITE } : null,
       bellwether: years.every(y => file.history[y]?.first === index.first[y]),
     };
   }).sort((a, b) => b.votes - a.votes);
@@ -53,8 +52,8 @@ const count = (parties: readonly string[]) => {
   return [...n.entries()].map(([party, places]) => ({ party, places })).sort((a, b) => b.places - a.places);
 };
 
-/** How many places each party won last time, and in how many it is ahead now, most first. */
-export const wonBefore = (rows: readonly HubRow[]) => count(rows.map(r => r.before.party));
+/** How many places each party won last time (a tie is nobody's), and in how many it is ahead now, most first. */
+export const wonBefore = (rows: readonly HubRow[]) => count(rows.map(r => r.before.party).filter(p => cameFirst(p).length === 1));
 export const aheadNow = (rows: readonly HubRow[]) => count(rows.flatMap(r => (r.now ? [r.now.party] : [])));
 
 const and = (items: readonly string[], lang: Lang) =>
@@ -82,7 +81,7 @@ export function hubLede(rows: readonly HubRow[], lang: Lang): string {
     if (i > 0) return pt ? `${art(party)} em ${places}` : `${partyName(party)} in ${places}`;
     return pt ? `${art(party)} ficaria à frente em ${places} dos ${rows.length} concelhos` : `${partyName(party)} would lead in ${places} of the ${rows.length} municipalities`;
   }), lang);
-  const open = rows.filter(r => r.now && r.now.p < CLEAR).length;
+  const open = rows.filter(r => r.now && !r.now.favourite).length;
   const tail = open === 0 ? '' : pt ? ` Em ${open}, a disputa está em aberto.` : ` In ${open} of them, the race is open.`;
   return pt ? `Se as legislativas fossem hoje, ${lead}.${tail}` : `If the election were held today, ${lead}.${tail}`;
 }

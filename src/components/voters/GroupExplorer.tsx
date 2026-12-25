@@ -4,7 +4,6 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { InlineSelect } from '@/components/brand/InlineSelect';
 import { ShareLink } from '@/components/brand/ShareLink';
 import { BandGlyph, ChannelHead, IntervalBand, NowGlyph, Ruler } from '@/components/instrument';
-import { circleName } from '@/lib/simulator/circle-names';
 import {
   ALL, COUNTRY, REST, groupHash, hundredVotes, readGroup, readGroupHash, smallestGroups, within,
   type Group, type GroupReading, type Level, type Sex, type VoterGroups,
@@ -123,16 +122,19 @@ function Cell({ g, r, chosen, onChoose, locale }: { g: Group; r: GroupReading; c
   );
 }
 
-/** The group's votes: a hundred squares, and each party's share with its margin and the place's official result. */
+/**
+ * The group's votes: a hundred squares, and each party's share with its margin and the place's official result.
+ * The squares add up to a hundred; every printed share is rounded on its own, as in the sentence and the tables.
+ */
 function Votes({ reading, place, top, everyone, locale }: { reading: GroupReading; place: string; top: number; everyone: boolean; locale: Locale }) {
   const pt = locale === 'pt';
   const hundred = hundredVotes(reading);
-  const n = new Map(hundred.map(h => [h.list, h.n]));
+  const shares = [...reading.parties, { list: REST, share: reading.rest.share }].map(p => `${optionName(p.list, locale)} ${whole(p.share, locale)}`);
   const where = place === COUNTRY ? (pt ? 'País' : 'Country') : (pt ? 'Círculo' : 'District');
   const max = 100 * top;
   return (
     <div className="mt-4 grid items-start gap-x-8 gap-y-5 sm:grid-cols-[14rem_minmax(0,1fr)]">
-      <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px] sm:grid-cols-10" role="img" aria-label={hundred.filter(h => h.n > 0).map(h => `${optionName(h.list, locale)} ${h.n}`).join(', ')}>
+      <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px] sm:grid-cols-10" role="img" aria-label={shares.join(', ')}>
         {hundred.flatMap(h => Array.from({ length: h.n }, (_, i) => <i key={h.list + i} className="block aspect-square" style={{ background: voterColour(h.list) }} />))}
       </div>
       <div className="min-w-0">
@@ -151,7 +153,7 @@ function Votes({ reading, place, top, everyone, locale }: { reading: GroupReadin
             {reading.parties.map(p => (
               <tr key={p.list} className="border-b border-grid">
                 <th scope="row" className="py-1 text-left font-semibold text-ink"><span className="inline-flex items-center gap-1.5"><Swatch list={p.list} />{optionName(p.list, locale)}</span></th>
-                <td className="text-right font-display text-lg font-bold leading-none tabular-nums text-ink">{n.get(p.list) || whole(Math.min(p.share, 0.004), locale)}</td>
+                <td className="text-right font-display text-lg font-bold leading-none tabular-nums text-ink">{whole(p.share, locale)}</td>
                 <td className="pl-3">
                   {everyone ? null : <IntervalBand lo={100 * p.low} md={100 * p.share} hi={100 * p.high} now={100 * p.place} min={0} max={max} className="!min-w-0" />}
                   <span className="sr-only">{pt ? `${whole(p.low, locale)} a ${whole(p.high, locale)}` : `${whole(p.low, locale)} to ${whole(p.high, locale)}`}</span>
@@ -161,7 +163,7 @@ function Votes({ reading, place, top, everyone, locale }: { reading: GroupReadin
             ))}
             <tr className="border-b border-grid">
               <th scope="row" colSpan={1} className="relative py-1 text-left font-normal text-graphite"><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Swatch list={REST} />{pt ? 'Outros' : 'Others'}</span></th>
-              <td className="text-right tabular-nums text-ink">{n.get(REST)}</td>
+              <td className="text-right tabular-nums text-ink">{whole(reading.rest.share, locale)}</td>
               <td className="pl-3 text-xs text-graphite">{pt ? 'inclui brancos e nulos' : 'including blank and spoilt'}</td>
               <td className="text-right tabular-nums text-graphite">{whole(reading.rest.place, locale)}</td>
             </tr>

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { against, largestMove, popularityProblems, votesPart, yearBefore, type Holder, type Popularity, type VoteRating } from './popularity';
-import { governmentLede, governmentTitle, leadersLede, leadersTitle, presidentsTitle, shortName, votesLede, votesTitle } from './popularity-copy';
+import {
+  governmentLede, governmentTitle, leaderParty, leadersLede, leadersMissing, leadersTitle, presidentsTitle, shortName, votesLede, votesTitle,
+} from './popularity-copy';
 
 // Every figure here is invented.
 const level = (month: string, good: number, w = 4) => ({ month, good, lo: good - w, hi: good + w });
@@ -83,24 +85,35 @@ describe('its sentences', () => {
 
   it('says the scale once, and the year before when it moved', () => {
     const p = invented();
-    expect(governmentLede(p, 'pt')).toBe('Em cada 100 pessoas que fazem uma avaliação positiva ou negativa do governo, 43 avaliam-no bem. Há um ano eram 60.');
+    expect(governmentLede(p, 'pt')).toBe('Em cada 100 pessoas que fazem uma avaliação positiva ou negativa do governo, 43 avaliam-no positivamente. Há um ano eram 60.');
     p.governments.holders[1].line.push(level('2021-07', 44));
-    expect(governmentLede(p, 'en')).toBe('Out of every 100 people who give the government a positive or negative rating, 44 rate it well.');
+    expect(governmentLede(p, 'en')).toBe('Of every 100 people who rate the government positively or negatively, 44 rate it positively.');
   });
 
   it('states the rule of the votes only while it holds', () => {
     expect(votesTitle(invented(), 'pt')).toBe('Os governos avaliados abaixo de 40 perderam votos e os restantes ganharam');
-    expect(votesLede(invented(), 'pt')).toContain('Avaliação de cada governo no mês da eleição e o que o partido do primeiro-ministro ganhou ou perdeu em votos. São apenas três eleições.');
+    expect(votesLede(invented(), 'pt')).toContain('Avaliação de cada governo na altura da eleição e o que o partido do primeiro-ministro ganhou ou perdeu em votos. São apenas três eleições.');
     expect(votesTitle(invented({ votes: [vote('a', 55, -1), vote('b', 48, 1)] }), 'en')).toBe('Government ratings and votes at the next election');
+  });
+
+  it('says which parties of the estimate have no leader on the list', () => {
+    const p = invented();
+    expect(leadersMissing(p, 'pt')).toBe('O Chega, a IL, o Livre, a CDU e o PAN não aparecem porque há poucas avaliações recentes dos seus líderes.');
+    for (const party of ['CH', 'IL', 'CDU', 'PAN']) p.leaders.push({ ...p.leaders[2], party });
+    expect(leadersMissing(p, 'pt')).toBe('O Livre não aparece porque há poucas avaliações recentes do seu líder.');
+    expect(leadersMissing(p, 'en')).toBe('Livre is not included because there are few recent ratings of its leader.');
+    p.leaders.push({ ...p.leaders[2], party: 'L' });
+    expect(leadersMissing(p, 'pt')).toBeNull();
+    expect(['AD', 'CDS', 'CH'].map(leaderParty)).toEqual(['PSD', 'CDS', 'Chega']);
   });
 
   it('names the leaders and the Presidents', () => {
     const p = invented();
-    expect(leadersTitle(p, 'pt')).toBe('Nenhum líder partidário tem mais avaliações positivas do que negativas');
+    expect(leadersTitle(p, 'pt')).toBe('Nenhum destes líderes partidários tem mais avaliações positivas do que negativas');
     expect(leadersLede(p, 'pt')).toBe('Prata teve a maior variação num ano, passando de 52 para 38.');
     p.leaders.push({ ...level('2021-06', 61), person: 'Eva Dias', party: 'BE', before: 60, ratings: 8 });
-    expect(leadersTitle(p, 'en')).toBe('Eva Dias is the highest-rated party leader');
-    expect(presidentsTitle(p, 'pt')).toBe('Vale é mais bem avaliado do que Melo no fim do mandato');
+    expect(leadersTitle(p, 'en')).toBe('Eva Dias is the highest-rated of these party leaders');
+    expect(presidentsTitle(p, 'pt')).toBe('Vale tem melhor avaliação do que Melo tinha no fim do mandato');
     expect(shortName('Marcelo Rebelo de Sousa')).toBe('Marcelo');
   });
 });
