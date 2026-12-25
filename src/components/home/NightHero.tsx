@@ -4,7 +4,7 @@ import { Action } from '@/components/brand/Action';
 import { MarkLoading } from '@/components/brand/MarkLoading';
 import { Needle } from '@/components/night/Needle';
 import { useLiveNight } from '@/components/night/useLiveNight';
-import { liveTitle, needlePairs, needleReading } from '@/lib/election-night';
+import { liveAge, liveTitle, needlePairs, needleReading } from '@/lib/election-night';
 import type { NowcastLocale } from '@/lib/nowcast-copy';
 
 /**
@@ -13,7 +13,9 @@ import type { NowcastLocale } from '@/lib/nowcast-copy';
  */
 export function NightHero({ locale }: { locale: NowcastLocale }) {
   const pt = locale === 'pt';
-  const { night, lost } = useLiveNight();
+  const live = useLiveNight();
+  const { night, lost } = live;
+  const age = liveAge(live, locale);
   const moment = night?.moments.at(-1);
   const pair = night && needlePairs(night.moments).at(-1);
   return (
@@ -21,6 +23,7 @@ export function NightHero({ locale }: { locale: NowcastLocale }) {
       <div>
         <p className="mb-1 text-base font-semibold leading-5 text-ink">{pt ? 'Noite eleitoral' : 'Election night'}</p>
         <h1 id="home-night" className="text-balance text-2xl">{night ? liveTitle(night, locale) : pt ? 'Noite eleitoral em direto' : 'Election night, live'}</h1>
+        {age && <p className="mt-2 text-sm text-graphite">{age}</p>}
         <div className="mt-4">
           <Action href="/eleicoes/noite-eleitoral" locale={locale} arrow>{moment ? (pt ? 'Ver a noite toda' : 'See the whole night') : pt ? 'Rever as noites anteriores' : 'Replay earlier nights'}</Action>
         </div>

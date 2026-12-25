@@ -854,6 +854,7 @@ interface SectionConfig {
 - `<html lang>` is a BCP 47 tag, `pt-PT` or `en-GB` (`languageTag` in `src/lib/structured-data.ts`, also the JSON-LD `inLanguage`); hreflang stays `pt`/`en`. The root 404 (`src/app/not-found.tsx`) is one static file for both languages: a head script sets `lang` from the address, `NOT_FOUND_LANGUAGE_CSS` (keyed on that `lang`) shows the matching copy before hydration, the static HTML has a single Portuguese `<title>`, and a body script and `NotFoundByPath` (`src/components/NotFoundSwitch.tsx`) set the English one. Known and accepted: before hydration the static 404 holds two `main#main-content` (the hidden one is `display:none`), and without JavaScript an `/en/` 404 is Portuguese.
 - Every page has exactly one `<main id="main-content" tabIndex={-1}>`, opened before `<PageHero>` so the hero is inside it; the header's skip link targets `#main-content`. Put page width on an inner wrapper, not on `<main>`. `src/lib/landmarks.test.ts` enforces this.
 - Metadata: `languageAlternates` adds `x-default` (the pt URL, or the only locale a page exists in); the RSS autodiscovery link is emitted only once that locale has a published article (`feedAlternates`), the same rule as the nav, footer and sitemap. The parish shell builds its head by hand: no canonical or robots in its static HTML; its first script and `parish/head.ts` add the parish's own in the browser (see "Population section").
+- A page whose parts break in the browser becomes `src/app/[locale]/error.tsx` (a client component, its copy inline: messages may be what broke), instead of the blank page Next leaves.
 - Message keys: `npm run messages:unused` lists keys nothing reads, and `messages-unused.test.ts` (part of `npm run check`) keeps the count at zero and pt/en in parity. Delete a key in both locales when its last reader goes.
 - Client messages: the browser gets only `CLIENT_MESSAGE_KEYS` (`src/lib/i18n/client-messages.ts`), not the catalogue. When a client component (`'use client'`) calls `useTranslations` for a new key, add the key there; `client-messages.test.ts` walks every route's import graph and fails on a missing key or a listed key that no longer exists. Server components read messages on the server; prefer passing text down as props over adding client keys.
 - Structured data: `src/lib/structured-data.ts` is the one JSON-LD helper (`jsonLd()` escapes `<`): the WebSite + Organization `@graph` on every page (the `[locale]` layout; the WebSite `@id` is per locale, `https://estimador.pt/{pt,en}/#website`), `populationDatasetJsonLd(locale, release)` on `/populacao/dados` (release counts, citation and credit line from release.json), and `breadcrumbJsonLd(locale, items)` on region pages and, once the place is known, parish pages (rendered by `ParishPage`).
@@ -1008,9 +1009,12 @@ parishes still out by size, and Portugal drawn by votes with each parish's surpr
   between elections) is the folder that holds `live.json`, `live-map.json` and `live-parishes.json`, written through
   the night by `src/election_night/live.py`. With it set, the page opens on "Em direto", asks again every 30 seconds
   (`useLiveNight`, one request for the whole page) and stays on the latest moment until the reader goes back to an
-  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so; one
-  about a vote on another day than `ELECTION`, set beside the address, fails too (what a rehearsal left there). The
-  host must allow the site's origin (CORS), send an ETag and not cache for more than a few seconds. The address is
+  earlier one. A file that fails `liveProblems` is ignored and the last good one stays, with a line saying so from the
+  second miss in a row; one about a vote on another day than `ELECTION`, set beside the address, fails too (what a
+  rehearsal left there). The title carries the time of the figures (`liveAge`), and says so when they have not moved for
+  40 minutes with parishes still out. The host must allow the site's origin (CORS), let the page read its clock
+  (`Access-Control-Expose-Headers: Date`: a reader's device may run behind), send an ETag and not cache for more than a
+  few seconds. The address is
   built into the page, so setting it is a deploy: do it in the days before, and name the host on `/privacidade` in
   the same change, because every reader's browser asks it directly.
 - **Nothing before 20:00.** Forecasts made from polls may not be published from midnight before the eve of the vote

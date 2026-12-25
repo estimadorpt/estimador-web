@@ -91,6 +91,8 @@ export interface NightRecord {
 }
 /** Every parish, in columns; shares and surprises in tenths of a point. */
 export interface NightParishes {
+  /** A live night's: the instant of its figures, the same as the main file's. */
+  updated?: string;
   frame: [number, number];
   /** A parish is a square of side `unit` times the square root of its votes. */
   unit: number;
@@ -264,6 +266,13 @@ export function mostSurprising(parishes: NightParishes): string {
   return parishes.parties.reduce((best, party) => (size(party) > size(best) ? party : best));
 }
 
+/**
+ * The party the map shows: the reader's pick while the file has it. A live night's file holds the five largest
+ * of that moment, so a pick can leave it between two answers.
+ */
+export const mapParty = (parishes: NightParishes | null, picked: string | null): string =>
+  parishes ? (picked && parishes.surprise[picked] ? picked : mostSurprising(parishes)) : picked ?? '';
+
 /** What the map says of a party at a moment. */
 export function surpriseSentence(parishes: NightParishes, party: string, counted: number, locale: NowcastLocale, names?: NightReplay['names']): string {
   const { above, of, points } = surpriseTally(parishes, party, counted);
@@ -313,7 +322,9 @@ export function liveTitle(night: LiveNight, locale: NowcastLocale): string {
   const moment = night.moments.at(-1);
   if (!moment) {
     const at = lisbonTime(night.opens, locale);
-    return pt ? `A projeção começa às ${at}, quando fecham as últimas urnas` : `The projection starts at ${at}, when the last polls close`;
+    // The page says this from the day before the eve on, so the hour alone would read as tonight's.
+    const day = new Intl.DateTimeFormat(pt ? 'pt-PT' : 'en-GB', { timeZone: LISBON, day: 'numeric', month: 'long' }).format(new Date(night.opens));
+    return pt ? `A projeção começa a ${day}, às ${at}, quando fecham as últimas urnas` : `The projection starts on ${day} at ${at}, when the last polls close`;
   }
   const three = Object.entries(moment.parties).sort(([, a], [, b]) => b.seats - a.seats || b.share - a.share).slice(0, 3);
   const [a, b, c] = three.map(([party, row], k) => {
@@ -369,25 +380,60 @@ export function liveProblems(night: LiveNight, election: string | null = null): 
   // Nothing made from polls may be read before the last polls close, at 20:00 in Lisbon on the day of the vote.
   else if (lisbonMinute(night.opens) < `${night.election} 20:00`) problems.push('it opens before the last polls close');
   if (!NIGHT_ROWS.every(party => night.last?.[party])) problems.push('the election before is missing a list');
+  if (typeof night.previous !== 'string' || !Array.isArray(night.absent) || !Array.isArray(night.held)) problems.push('the file is not whole');
+  else if (!night.moments.every(m => drawable(m, nightRows(night)))) problems.push('a moment lacks a party or a figure the page draws');
   return problems;
 }
+
+const FIGURES = ['share', 'low', 'high', 'seats', 'seatsLow', 'seatsHigh', 'first', 'second', 'majority'] as const;
+/** Everything the page reads of a moment is there: one missing figure would take the whole page down. */
+export const drawable = (m: NightMoment, rows: readonly string[]): boolean =>
+  Number.isFinite(m?.at) && Number.isFinite(m.parishes) && Array.isArray(m.sizes)
+  && [...new Set([...rows, ...NIGHT_LEADERS])].every(party => FIGURES.every(k => Number.isFinite(m.parties?.[party]?.[k])));
+
+/**
+ * A live night's moments as the page can draw them. The axis has four decimals, about 600 votes: a small parish,
+ * or a correction once everything is in, lands on the place of the moment before it, and the later one stands for
+ * both. The first few votes still round to the start of the night, which is the polls' own.
+ */
+export const onePerPlace = (moments: readonly NightMoment[]): NightMoment[] =>
+  moments.filter((m, k) => (k === 0 || m.at > 0) && !(k > 0 && moments[k + 1]?.at === m.at));
 
 /** What the page holds of the night under way, between one answer of its server and the next. */
 export interface LiveState {
   /** The last good file. */
   night: LiveNight | null;
-  /** The last request brought nothing the page can show. */
+  /** The page has nothing newer to show: `MISSES` requests in a row failed, or the very first one did. */
   lost: boolean;
+  /** Requests in a row that brought nothing the page can show. */
+  missed: number;
+  /** The server answers, but the count has not moved for `QUIET_MS` and is not over: the figures may be old. */
+  quiet: boolean;
   /** The answer already read, so that the same one is not read again. */
   text: string;
 }
-export const NO_NIGHT: LiveState = { night: null, lost: false, text: '' };
+export const NO_NIGHT: LiveState = { night: null, lost: false, missed: 0, quiet: false, text: '' };
+/** One request lost on the way is made good half a minute later: only the second in a row is news. */
+const MISSES = 2;
+/** In 2019, the one night whose clock is known, the count stood still for up to 25 minutes. */
+const QUIET_MS = 40 * 60_000;
+const isQuiet = (night: LiveNight | null, now: number) =>
+  (night?.moments.length ?? 0) > 0 && night!.moments.at(-1)!.at < 1 && now - Date.parse(night!.updated!) > QUIET_MS;
+/** "Números das 22h00, hora de Lisboa.", and that they stopped there when they did; null before the first ones. */
+export function liveAge(state: LiveState, locale: NowcastLocale): string | null {
+  if (!state.night?.updated || state.night.moments.length === 0) return null;
+  const at = lisbonTime(state.night.updated, locale);
+  if (locale === 'pt') return state.quiet ? `Os números não mudam desde as ${at}, hora de Lisboa. Podem estar atrasados.` : `Números das ${at}, hora de Lisboa.`;
+  return state.quiet ? `The figures have not changed since ${at}, Lisbon time. They may be late.` : `Figures as of ${at}, Lisbon time.`;
+}
 
 /** What the page holds after an answer; throws, with the reason, when the answer is not a night it can show. */
 export function afterAnswer(state: LiveState, answer: string, now: number, election: string | null = null): LiveState {
-  const found = state.lost ? { ...state, lost: false } : state;
+  const still = isQuiet(state.night, now);
+  const found = state.missed > 0 || state.quiet !== still ? { ...state, lost: false, missed: 0, quiet: still } : state;
   if (answer === state.text) return found;
-  const file = JSON.parse(answer) as LiveNight;
+  const read = JSON.parse(answer) as LiveNight;
+  const file: LiveNight = Array.isArray(read?.moments) ? { ...read, moments: onePerPlace(read.moments) } : read;
   const problems = liveProblems(file, election);
   if (problems.length > 0) throw new Error(problems.join('; '));
   const night = keepSilence(file, now);
@@ -395,11 +441,16 @@ export function afterAnswer(state: LiveState, answer: string, now: number, elect
   const text = night === file ? answer : state.text;
   // A copy older than the one on the page comes from a cache on the way: the night does not go back.
   const older = state.night !== null && Date.parse(night.updated) < Date.parse(state.night.updated);
-  return { night: older ? state.night : night, lost: false, text };
+  const shown = older ? state.night : night;
+  return { night: shown, lost: false, missed: 0, quiet: isQuiet(shown, now), text };
 }
 
-/** What the page holds after a request that failed, or whose answer it cannot show: the last good file, and that it may be late. */
-export const afterFailure = (state: LiveState): LiveState => (state.lost ? state : { ...state, lost: true });
+/** What the page holds after a request that failed, or whose answer it cannot show: the last good file, and in time that it may be late. */
+export function afterFailure(state: LiveState): LiveState {
+  if (state.lost) return state;
+  const missed = state.missed + 1;
+  return { ...state, missed, lost: state.night === null || missed >= MISSES };
+}
 
 function momentProblems(replay: NightReplay): string[] {
   const problems: string[] = [];
