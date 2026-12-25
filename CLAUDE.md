@@ -934,18 +934,21 @@ test pins a value.
     wins most seats, with the shares in a legend above. It needs each seat draw's national vote shares, which the export
     writes as `vote` on every row of the build-only seat file (estimador-elections `attach_vote_shares`); without them the
     page falls back to the plain odds. `leadHistogram` and `leadTitle` (the lead in votes from which the leader wins more seats than the runner-up).
-- **Círculos** (rebuilt 4 December 2026, owner's choice on a decision card; the archive's `DistrictSummary` cards spoke
-  ENSC and "limiar" and never showed the change since 2025): one table of the 20 districts (`DistrictTable`,
-  `src/components/nowcast/DistrictTable.tsx`; a block per district on phones), most open first: the two parties ahead in
-  votes, the most likely change since the last election, and the seats that are open (each party's chance of at least
-  one seat more, or one fewer, than its own most likely number, from 20%, two parties a line). The rows, the tally and the
-  h1 are `districtRows`, `districtTally` and `districtsTitle` (`src/lib/nowcast-districts.ts`, tested on invented
-  districts). What the files hold: `contested_summary.json`'s `delta_previous` is each district's single most frequent
-  allocation minus the last election's, so the districts do not add up to the national estimate (the page's key says so;
-  never sum them in copy), and `parties[p]["-2".."2"]` is the share of draws at each distance from that party's own most
-  frequent seat count. Seat means and ranges per district wait for the export to carry district seat draws (the
-  contested seat in each district, as in the owner's mock of 26 Nov 2026).
-  Under the table, what JPP's Madeira seat would change (`outsideLine`, from `context.json` → `outside`): no poll asks
+- **Círculos** (25 December 2026, after the owner's mock of 26 November): the 230 seats on the simulator's map
+  (`SeatMapDrawing`), filled when the same party wins the seat in nine of ten possible results and hollow when it is open,
+  beside one list of the 20 districts, most open seats first, with the change since the last election and who disputes the
+  last seat (`DistrictSeats`, `src/components/nowcast/DistrictSeats.tsx`). A tap on the map, the list or the select opens a
+  district: each party's seats with their 90% margin (`SeatTable` on a scale of its own, `most`) and the deputies who could
+  win the open seats; the address keeps it (`#Viseu`). The figures are `src/lib/nowcast-seats.ts`, the wording
+  `openTitle`, `safeLine`, `districtsTitle`, `seatName` and `circleLines` (`src/lib/nowcast-districts.ts`), all tested on
+  invented districts. They read `seats` and `at_least` in `district_forecast.json` (how often each party elects its first,
+  second… deputy there; a district's chances add up to its seats). `placeSeats` fills every district and gives every party
+  the total the Resumo page prints, with the highest sum of chances, so a very close seat can go to a party that is not the
+  likeliest there: the page says so once, under the map. Seats called safe were won 994 times in 1,000 on the last five
+  elections (estimador-elections `docs/district_seats_2026-12-25.md`). A file without those fields, or whose chances do not
+  fill a district, brings back the table of 4 December (`DistrictTable`, `districtRows`), whose rows are each district's
+  most frequent result and do not add up to the national estimate: never sum those in copy.
+  Under it, what JPP's Madeira seat would change (`outsideLine`, from `context.json` → `outside`): no poll asks
   about JPP, so the model leaves it out.
 - **What stands behind the estimate** (`context.json`, optional; written beside it by estimador-elections
   `src/nowcast_context.py`; rules and headings in `src/lib/nowcast-context.ts`, tested on invented figures). The loader
