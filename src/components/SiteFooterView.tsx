@@ -1,7 +1,7 @@
 'use client';
 
 import { Link } from '@/i18n/routing';
-import { LogoHorizontal } from './Logo';
+import { FooterLogo } from './Logo';
 import { RulerEdge } from '@/components/instrument/RulerEdge';
 import { CONTAINER_CLASS } from '@/components/brand/Container';
 import { ReadingRule } from '@/components/instrument/ReadingRule';
@@ -75,7 +75,7 @@ export function SiteFooterView({ locale, labels, sections, project, hasArticles,
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <Link href="/" locale={locale} className="brand-link inline-flex min-h-11 items-center" aria-label={pt ? 'estimador.pt, página inicial' : 'estimador.pt, home'}>
-              <LogoHorizontal size={20} />
+              <FooterLogo locale={locale} />
             </Link>
             {/* The line on its own, then the descriptor: set as one paragraph
                 they read "Dados… Dados… Portugal… Portugal" (CL3-16). */}

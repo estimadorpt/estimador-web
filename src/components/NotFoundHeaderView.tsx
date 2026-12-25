@@ -1,23 +1,29 @@
 'use client';
 
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { LogoHorizontal } from '@/components/Logo';
+import { HeaderLogo } from '@/components/Logo';
 import { RulerEdge } from '@/components/instrument/RulerEdge';
-import type { NavItem } from '@/components/brand/site-navigation';
+import { siteNavigation, type NavLabels } from '@/components/brand/site-navigation';
 
 /** A section address with the locale written out and the export's trailing slash. */
 const localeHref = (locale: string, href: string) => `/${locale}${href === '/' ? '/' : `${href}/`}`;
 
 /**
- * The markup of the root 404's header (src/app/not-found.tsx builds the items).
+ * The markup of the root 404's header (src/app/not-found.tsx reads the labels).
  * It is a client component only so that the root not-found, which Next puts
- * into every exported page's RSC payload, carries a reference and the item
- * list instead of the whole menu markup twice (about 40 KB per page). It uses
+ * into every exported page's RSC payload, carries a reference and the labels
+ * instead of the whole menu markup twice (about 40 KB per page). It uses
  * no state or effects: the 404.html it renders is the same static HTML, the
  * menus are native <details> and work without JavaScript.
  */
-export function NotFoundHeaderView({ locale, items }: { locale: 'pt' | 'en'; items: NavItem[] }) {
+export function NotFoundHeaderView({ locale, labels, hasArticles, economyPublished }: {
+  locale: 'pt' | 'en';
+  labels: NavLabels;
+  hasArticles: boolean;
+  economyPublished: boolean;
+}) {
   const pt = locale === 'pt';
+  const items = siteNavigation(labels, { locale, hasArticles, economyPublished });
   const languages = (mobile: boolean) => (
     <div role="group" aria-label={pt ? 'Idioma' : 'Language'} className="flex gap-0.5">
       {(['pt', 'en'] as const).map(target => (
@@ -40,8 +46,7 @@ export function NotFoundHeaderView({ locale, items }: { locale: 'pt' | 'en'; ite
         <div className="relative flex min-w-0 flex-1 items-center">
           <RulerEdge direction="up" className="absolute bottom-0 left-0 [--ruler-clear:24px]" />
           <a href={`/${locale}/`} className="brand-link inline-flex min-h-11 shrink-0 items-center" aria-label={pt ? 'estimador.pt, página inicial' : 'estimador.pt, home'}>
-            <span className="hidden sm:block" aria-hidden="true"><LogoHorizontal size={22} /></span>
-            <span className="sm:hidden" aria-hidden="true"><LogoHorizontal size={18} /></span>
+            <HeaderLogo locale={locale} />
           </a>
         </div>
         <div className="flex items-stretch gap-3">

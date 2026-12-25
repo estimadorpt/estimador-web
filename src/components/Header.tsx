@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } 
 import { useTranslations, useLocale } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
 import { Menu, X, ChevronDown } from 'lucide-react';
-import { LogoHorizontal } from './Logo';
+import { HeaderLogo } from './Logo';
 import { RulerEdge } from '@/components/instrument/RulerEdge';
 import { useArticleLanguagePath, useHasArticles } from '@/lib/article-navigation';
 import { ECONOMY_PUBLISHED } from '@/lib/config/economy-status';
@@ -196,8 +196,7 @@ export function Header() {
           {/* The name starts with the wordmark it shows (A11Y3-M2). */}
           <Link href="/" aria-label={isPortuguese ? 'estimador.pt, página inicial' : 'estimador.pt, home'}
             onClick={closeNavigation} className="brand-link inline-flex min-h-11 shrink-0 items-center">
-            <span className="hidden sm:block" aria-hidden="true"><LogoHorizontal size={22} /></span>
-            <span className="sm:hidden" aria-hidden="true"><LogoHorizontal size={18} /></span>
+            <HeaderLogo locale={locale} />
           </Link>
         </div>
         <div className="flex items-stretch gap-3">

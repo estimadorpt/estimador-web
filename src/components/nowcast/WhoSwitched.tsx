@@ -11,7 +11,8 @@ import { TextLink } from '@/components/brand/TextLink';
 import { Ruler } from '@/components/instrument';
 import { PlaceTransfers, type PlaceGroup } from './PlaceTransfers';
 import { TransferViews } from './TransferViews';
-import { BalanceRow, countText, GroupSwatch, HundredVoters, people, rangeText } from './transfer-parts';
+import { HundredVoters } from './HundredVoters';
+import { BalanceRow, countText, GroupSwatch, people, rangeText } from './transfer-parts';
 
 /** Lisboa, until the reader picks another or the homepage remembers their parish. */
 const DEFAULT_PLACE = '1106';

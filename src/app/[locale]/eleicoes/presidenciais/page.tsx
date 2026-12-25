@@ -10,6 +10,7 @@ import { RoundSwitch } from "@/components/SecondRoundView";
 import { SecondRoundToggle } from "@/components/SecondRoundToggle";
 import { SecondRoundArchive } from "@/components/SecondRoundArchive";
 import { Header } from "@/components/Header";
+import { RouteMessages } from "@/components/RouteMessages";
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SectionNotes } from "@/components/articles/SectionNotes";
@@ -308,6 +309,7 @@ export default async function PresidentialArchivePage({
   );
 
   return (
+    <RouteMessages route="eleicoes/presidenciais" locale={locale}>
     <div className="min-h-screen bg-paper">
       <Header />
 
@@ -393,5 +395,6 @@ export default async function PresidentialArchivePage({
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </RouteMessages>
   );
 }

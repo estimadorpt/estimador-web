@@ -1,3 +1,5 @@
+'use client';
+
 import { useLocale } from 'next-intl';
 import { Disclosure } from './Disclosure';
 import { columnAlignments, type ColumnAlign } from './table-align';
@@ -19,6 +21,10 @@ import { columnAlignments, type ColumnAlign } from './table-align';
  * (UXD3-08, `columnAlignments`). `align` overrides a column the rule reads
  * wrongly. `note` is a line above the table, for what its figures count
  * when the page prints them on another base.
+ *
+ * A client component on purpose, with no state or effects: a page's payload
+ * then carries the figures once, as lists, instead of every cell with its
+ * classes (`payload-views.test.ts`). The table is still in the static HTML.
  */
 export function ChartTable({ caption, columns, rows, summaryLabel, align, note, className = '' }: { caption: string; columns: string[]; rows: Array<Array<string | number>>; summaryLabel?: string; align?: Array<ColumnAlign | undefined>; note?: string; className?: string }) {
   const locale = useLocale();

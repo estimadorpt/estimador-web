@@ -3,6 +3,7 @@
 // out of the components so they can be tested without JSX.
 
 import { relevantObjective, type ClubObjective } from '@/lib/football-fixtures';
+import type { SeasonSamples } from '@/lib/utils/football-data-loader';
 import type { NextMatchdayScenarioMatch, NextMatchdayScenarios } from '@/types/football';
 
 /* ----------------------------------------------------------- the frame */
@@ -191,6 +192,63 @@ export function duelBins(diffs: number[], half = 4): DuelBin[] {
     bin.count++;
   }
   return bins;
+}
+
+/** A club as the duel prints it: its chance in the page's race and its median points. */
+export interface DuelClub {
+  team: string;
+  chance: number;
+  medianPoints: number;
+}
+
+/** The page's club against another: the drawn seasons it finishes ahead, behind and level, and by how many points. */
+export interface Duel extends DuelClub {
+  ahead: number;
+  behind: number;
+  level: number;
+  bins: DuelBin[];
+}
+
+export interface ClubDuels {
+  club: DuelClub;
+  rivals: Duel[];
+  /** Complete seasons drawn, and the simulations they were drawn from. */
+  seasons: number;
+  simulations: number;
+}
+
+/**
+ * What the final duel draws, counted on the server: a club's page carries one
+ * small histogram a rival, not the 300 seasons of 18 clubs behind them
+ * (58 KB, twice a page). One basis, the chart's: points at the end of the
+ * season (audit FA3-02). Null for a club the samples do not have.
+ */
+export function clubDuels(
+  samples: Pick<SeasonSamples, 'teams' | 'n_sims' | 'p_champion' | 'position_probs' | 'points_q50' | 'samples'>,
+  team: string,
+  frame: ClubFrame,
+): ClubDuels | null {
+  const own = samples.teams.indexOf(team);
+  if (own < 0) return null;
+  const club = (i: number): DuelClub => ({
+    team: samples.teams[i],
+    chance: frame === 'title'
+      ? samples.p_champion[i]
+      : (samples.position_probs[i]?.[16] ?? 0) + (samples.position_probs[i]?.[17] ?? 0),
+    medianPoints: samples.points_q50[i],
+  });
+  const rivals = samples.teams.flatMap((_, i) => {
+    if (i === own) return [];
+    const gaps = samples.samples.map(s => s.pts[own] - s.pts[i]);
+    return [{
+      ...club(i),
+      ahead: gaps.filter(gap => gap > 0).length,
+      behind: gaps.filter(gap => gap < 0).length,
+      level: gaps.filter(gap => gap === 0).length,
+      bins: duelBins(gaps),
+    }];
+  });
+  return { club: club(own), rivals, seasons: samples.samples.length, simulations: samples.n_sims };
 }
 
 /** Half-width of a 95% interval for a share p estimated from n draws. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reconcilePlayerPages } from '@/lib/utils/player-ratings';
+import { playerPageData, reconcilePlayerPages } from '@/lib/utils/player-ratings';
 import type { PlayerDetailData, PlayerDetailEntry } from '@/components/charts/football/PlayerProfile';
 import type { PlayerSkillData, PlayerSkillEntry } from '@/components/charts/football/PlayerSkillRanking';
 import { loadLigaData, loadLigaPlayers, loadLigaPlayersDetail } from '@/lib/utils/football-data-loader';
@@ -107,5 +107,23 @@ describe('player pages over the published data', () => {
       expect(ranked.get(p.player)?.rank, p.player).toBe(p.rank);
       expect(clubs.has(p.team), p.team).toBe(true);
     }
+  });
+});
+
+describe('playerPageData', () => {
+  it('carries of the other players what a page draws of them, and nothing of their games', () => {
+    const data = detail([detailEntry(1, 'Um', 'Porto'), detailEntry(2, 'Dois', 'Benfica')]);
+    const page = playerPageData(data);
+    expect(page.players).toEqual([
+      { slug: 'um', rank: 1, player: 'Um', sar: 0.1, skill_hi: 0.2 },
+      { slug: 'dois', rank: 2, player: 'Dois', sar: 0.1, skill_hi: 0.2 },
+    ]);
+    expect({ ...page, players: data.players }).toEqual(data);
+  });
+
+  it('keeps a published player\'s page to a tenth of the feed', async () => {
+    const data = await loadLigaPlayersDetail();
+    if (!data) return;
+    expect(JSON.stringify(playerPageData(data)).length).toBeLessThan(JSON.stringify(data).length / 10);
   });
 });

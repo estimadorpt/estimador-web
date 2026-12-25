@@ -15,6 +15,7 @@ import { DistrictSummary } from "@/components/charts/DistrictSummary";
 import { HouseEffects } from "@/components/charts/HouseEffects";
 import { CoalitionDotPlot } from "@/components/charts/CoalitionDotPlot";
 import { Header } from "@/components/Header";
+import { RouteMessages } from "@/components/RouteMessages";
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SectionNotes } from "@/components/articles/SectionNotes";
@@ -193,6 +194,7 @@ export default async function ParliamentaryArchivePage({
   );
 
   return (
+    <RouteMessages route="eleicoes/legislativas" locale={locale}>
     <div className="min-h-screen bg-paper">
       <Header />
 
@@ -458,5 +460,6 @@ export default async function ParliamentaryArchivePage({
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </RouteMessages>
   );
 }

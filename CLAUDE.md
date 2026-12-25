@@ -42,15 +42,16 @@ literal `t('…')` key (the client-messages test only sees literals);
 literals, not message keys, so they need no `CLIENT_MESSAGE_KEYS` entry. The 404's header markup is
 `NotFoundHeaderView` (`src/components/NotFoundHeaderView.tsx`), a client component with no
 state or effects: Next puts the root not-found into every exported page's RSC payload, and
-as a client view each page carries a reference and the item list instead of the whole
+as a client view each page carries a reference and the labels instead of the whole
 menu twice (about 40 KB a page). The same rule, for the same reason, makes `Logo.tsx`,
 `SiteFooterView` and `NotFoundBodyView` client components with no state or effects: every
 page's payload holds five footers and four 404 bodies (its own footer, and both not-found
 boundaries in both languages), and the logo's outlined paths were serialised five times.
 `SiteFooter` and `NotFoundBody` stay the server components pages use; they read the copy
-and pass strings. This took the export from 200 MB to 138 MB (November 2026);
-`payload-views.test.ts` fails if one of them loses its `'use client'`. Do not render the
-wordmark paths, or any long repeated markup of the chrome, from a server component. The mobile menu is a full-height sheet
+and pass strings. Do not render the wordmark paths, or any long repeated markup of the chrome,
+from a server component (see "What a page weighs"). The header draws the logo once, at two sizes
+in CSS (`HeaderLogo`), and the footer repeats that drawing with `<use>` (`FooterLogo`), so a page
+with a footer needs the header above it. The mobile menu is a full-height sheet
 (`h-[calc(100dvh-61px)]`); the language links are named "PT, Português" / "EN, English",
 the current one underlined in forced colours; the logo link is "estimador.pt, página
 inicial" / "estimador.pt, home".
@@ -93,11 +94,23 @@ Suspense, a route with no params): before a release, build the export from a cop
 with `next build` in the working checkout. `postbuild` runs `check:export`, which fails over
 the budget (220 MB, 13 000 files, 10 MB per file; it warns from 190 MB and 11 500 files;
 `EXPORT_BUDGET_MB`, `EXPORT_BUDGET_FILES` and `EXPORT_BUDGET_FILE_MB` raise the limits after a
-plan change) and lists, without failing, every page whose title passes 70 characters or
+plan change), prints what the export will weigh once every game of the season has its page (and
+warns when that is over the budget) and lists, without failing, every page whose title passes 70 characters or
 description 160 (`createPageMetadata` also warns once per page at build). It also weighs
 `staticwebapp.config.json` (`SWA_CONFIG` names another file), which Azure refuses past
 20 KB: it fails there and warns from 18 KB (one route per retained OG card and the `/x` plus
 `/x/*` 404 pairs are the first rules to compact).
+
+**What a page weighs.** Next writes every page three times: its markup, the same tree again as the
+payload inlined in the HTML, and that payload once more as `index.txt`. Two rules keep it small.
+Long or repeated markup goes in a client component with no state or effects, which travels as a
+reference and its props (`payload-views.test.ts` lists them: the chrome, `ChartTable`,
+`MunicipalityTable`, `HundredVoters`, `OtherFixtures`). And a client component is handed only what
+it draws, never a whole feed: each player's page carried all 40 players' games until
+`playerPageData`, each club's page 300 full seasons until `clubDuels`. Each Liga round adds nine
+match pages in two languages, so 10 KB on a match page is 6 MB by May. The two rules took the export
+from 200 MB to 138 MB in November 2026 and from 201 MB to 164 MB in December, when the growth of the
+season would have stopped the deploys in February.
 
 ### Deployment
 The project deploys automatically to Azure Static Web Apps via GitHub Actions when pushing to `main`. The deployment uses:
@@ -856,7 +869,7 @@ interface SectionConfig {
 - Metadata: `languageAlternates` adds `x-default` (the pt URL, or the only locale a page exists in); the RSS autodiscovery link is emitted only once that locale has a published article (`feedAlternates`), the same rule as the nav, footer and sitemap. The parish shell builds its head by hand: no canonical or robots in its static HTML; its first script and `parish/head.ts` add the parish's own in the browser (see "Population section").
 - A page whose parts break in the browser becomes `src/app/[locale]/error.tsx` (a client component, its copy inline: messages may be what broke), instead of the blank page Next leaves.
 - Message keys: `npm run messages:unused` lists keys nothing reads, and `messages-unused.test.ts` (part of `npm run check`) keeps the count at zero and pt/en in parity. Delete a key in both locales when its last reader goes.
-- Client messages: the browser gets only `CLIENT_MESSAGE_KEYS` (`src/lib/i18n/client-messages.ts`), not the catalogue. When a client component (`'use client'`) calls `useTranslations` for a new key, add the key there; `client-messages.test.ts` walks every route's import graph and fails on a missing key or a listed key that no longer exists. Server components read messages on the server; prefer passing text down as props over adding client keys.
+- Client messages: the browser gets the header's keys on every page (`CLIENT_MESSAGE_KEYS`, `src/lib/i18n/client-messages.ts`) and a route's own (`ROUTE_MESSAGE_KEYS`) on the pages that wrap themselves in `<RouteMessages route="…">`, never the catalogue. When a client component (`'use client'`) calls `useTranslations` for a new key, add the key to its route there; `client-messages.test.ts` walks every route's import graph and fails on a missing key, a listed key that no longer exists or one its route does not read. Server components read messages on the server; prefer passing text down as props over adding client keys.
 - Structured data: `src/lib/structured-data.ts` is the one JSON-LD helper (`jsonLd()` escapes `<`): the WebSite + Organization `@graph` on every page (the `[locale]` layout; the WebSite `@id` is per locale, `https://estimador.pt/{pt,en}/#website`), `populationDatasetJsonLd(locale, release)` on `/populacao/dados` (release counts, citation and credit line from release.json), and `breadcrumbJsonLd(locale, items)` on region pages and, once the place is known, parish pages (rendered by `ParishPage`).
 - The election context, selector and provider (`ElectionContext`, `ElectionSelector`, `ElectionAwareContent`, the `/eleicoes` layout) and `EditorialPage` were deleted: nothing used them.
 

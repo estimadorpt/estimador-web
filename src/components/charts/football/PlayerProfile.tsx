@@ -24,6 +24,7 @@ import {
   ratingPct,
   type RatingEntry,
   type RatingKind,
+  type RatingMark,
   type RatingsMeta,
 } from "@/lib/utils/player-ratings";
 
@@ -36,7 +37,7 @@ import {
 export interface PlayerPositionRating {
   kind: RatingKind;
   entry: RatingEntry;
-  peers: RatingEntry[];
+  peers: RatingMark[];
   meta: RatingsMeta;
 }
 
@@ -115,6 +116,12 @@ export interface PlayerDetailData {
   players: PlayerDetailEntry[];
 }
 
+/** What a player's page draws of the others: a tick for each, and the links to the players ranked beside this one. */
+export type PlayerPeer = Pick<PlayerDetailEntry, "slug" | "rank" | "player" | "sar" | "skill_hi">;
+
+/** The feed as one player's page carries it (`playerPageData`): the others without their seasons and games. */
+export type PlayerPageData = Omit<PlayerDetailData, "players"> & { players: PlayerPeer[] };
+
 export interface PlayerInjury {
   kind: string;
   reason: string | null;
@@ -124,7 +131,7 @@ export interface PlayerInjury {
 
 interface PlayerProfileProps {
   player: PlayerDetailEntry;
-  data: PlayerDetailData;
+  data: PlayerPageData;
   locale?: string;
   /** Injury/suspension entry for this player, when one is published. */
   injury?: PlayerInjury | null;

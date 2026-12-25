@@ -12,6 +12,7 @@ import { clearMoves, movesTitle, recentLine } from '@/lib/nowcast-moves';
 import { formatElectionProbability } from '@/lib/election-display';
 import { formatSignedNumber } from '@/lib/typography';
 import { Header } from '@/components/Header';
+import { RouteMessages } from '@/components/RouteMessages';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { DataCard } from '@/components/viz/DataCard';
@@ -79,6 +80,7 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
   const without = (context?.firms.without ?? []).map(f => ({ name: pollsterDisplayName(f.pollster), polls: f.polls, first: f.first }));
 
   return (
+    <RouteMessages route="eleicoes/proximas-legislativas/sondagens" locale={locale}>
     <div className="min-h-screen bg-paper">
       <Header />
       <main id="main-content" tabIndex={-1}>
@@ -187,5 +189,6 @@ export default async function NowcastPollsPage({ params }: { params: Promise<{ l
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </RouteMessages>
   );
 }

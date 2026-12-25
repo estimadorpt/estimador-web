@@ -64,6 +64,10 @@ interface LogoHorizontalProps {
   /** `ink` on light surfaces, `paper` on dark ones. */
   tone?: 'ink' | 'paper';
   className?: string;
+  /** Names the drawn wordmark, so that another logo on the page can repeat it. */
+  id?: string;
+  /** The `id` of a wordmark drawn on the same page, repeated here instead of drawn again. */
+  repeats?: string;
 }
 
 /**
@@ -72,7 +76,7 @@ interface LogoHorizontalProps {
  * paths (src/lib/brand/wordmark.ts), so it never depends on the page's
  * typeface. The whiskers keep their own paths for the hover on `.brand-link`.
  */
-export function LogoHorizontal({ size = 24, tone = 'ink', className = '' }: LogoHorizontalProps) {
+export function LogoHorizontal({ size = 24, tone = 'ink', className = '', id, repeats }: LogoHorizontalProps) {
   const color = tone === 'paper' ? BRAND.paper : BRAND.ink;
   // The ".pt" steps back from the name but stays readable (BRAND.muted is
   // 6.5:1 on white; the paper tone is 4.9:1 or better on ink).
@@ -92,12 +96,29 @@ export function LogoHorizontal({ size = 24, tone = 'ink', className = '' }: Logo
         <path d={MARK_BAND} />
         <path className="brand-mark-right" d={MARK_RIGHT} />
       </g>
-      <g transform={`translate(${WORDMARK_X} ${WORDMARK_BASELINE})`}>
-        <path d={WORDMARK_NAME} fill={color} />
-        <path d={WORDMARK_TLD} fill={muted} />
-      </g>
+      {repeats ? <use href={`#${repeats}`} /> : (
+        <g id={id} transform={`translate(${WORDMARK_X} ${WORDMARK_BASELINE})`}>
+          <path d={WORDMARK_NAME} fill={color} />
+          <path d={WORDMARK_TLD} fill={muted} />
+        </g>
+      )}
     </svg>
   );
+}
+
+const headerWordmark = (locale: string) => `wordmark-${locale}`;
+
+/**
+ * The logo in the site's header and the 404's: 18px tall, and 22px from 640px. The name's outlines weigh
+ * 5 KB on every page, so the header draws them once, sized by CSS, and the footer repeats that drawing.
+ */
+export function HeaderLogo({ locale }: { locale: string }) {
+  return <LogoHorizontal id={headerWordmark(locale)} size={18} className="sm:h-[22px] sm:w-[191px]" />;
+}
+
+/** The logo in the footer. A page with a footer has the header above it (`payload-views.test.ts`). */
+export function FooterLogo({ locale }: { locale: string }) {
+  return <LogoHorizontal repeats={headerWordmark(locale)} size={20} />;
 }
 
 /** The mark alone, for the mobile header and avatars. */

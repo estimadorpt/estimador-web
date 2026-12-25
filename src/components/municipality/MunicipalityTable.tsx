@@ -1,3 +1,5 @@
+'use client';
+
 import { Disclosure } from '@/components/viz/Disclosure';
 import { formatElectionProbability } from '@/lib/election-display';
 import type { HubRow } from '@/lib/municipalities/hub';
@@ -10,7 +12,11 @@ import { ListSquare } from './marks';
 /** Shown before the reader asks for the rest. */
 const FIRST = 20;
 
-/** Every municipality, the most votes first: who won last time, and who is ahead now. The map's table twin; each name opens its page. */
+/**
+ * Every municipality, the most votes first: who won last time, and who is ahead now. The map's table
+ * twin; each name opens its page. A client component with no state, so that the page's payload holds
+ * the rows once, shared with the map, and not the markup of 308 lines.
+ */
 export function MunicipalityTable({ rows, year, locale }: { rows: readonly HubRow[]; year: string; locale: string }) {
   const pt = locale !== 'en';
   const language = pt ? 'pt' : 'en';

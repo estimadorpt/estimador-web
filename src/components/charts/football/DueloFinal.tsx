@@ -4,17 +4,15 @@ import { useId, useMemo, useState } from "react";
 import { teamColorOnPaper, teamDisplayName, teamWithArticle } from "@/lib/config/football";
 import { formatInteger, formatPercent, formatShortDate } from "@/lib/football-format";
 import { BRAND } from "@/lib/brand";
-import { duelBins, samplingMargin, type ClubFrame } from "@/lib/football-scenarios";
-import type { SeasonSamples } from "@/lib/utils/football-data-loader";
+import { samplingMargin, type ClubDuels, type ClubFrame, type DuelClub } from "@/lib/football-scenarios";
 import { ChartTable } from "@/components/viz/ChartTable";
 import { DataCard } from "@/components/viz/DataCard";
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 interface DueloFinalProps {
-  samples: SeasonSamples;
-  /** The club whose page this is: always the first of the two. */
-  team: string;
+  /** The page's club, always the first of the two, against each of the others (`clubDuels`). */
+  duels: ClubDuels;
   /** The club the duel opens on (`duelRival`: the closest in the same race). */
   rival: string;
   /** The page's frame: the figure printed under each club. */
@@ -51,57 +49,31 @@ function duelColor(team: string): string {
  * amostragem ±5" read as written for journalists); the bins are in a table
  * twin and in the chart's own label (A11Y2-M1).
  */
-export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecastTimestamp }: DueloFinalProps) {
+export function DueloFinal({ duels, rival, frame, locale = "pt", forecastTimestamp }: DueloFinalProps) {
   const pt = locale !== "en";
   const selectId = useId();
-  const iA = Math.max(0, samples.teams.indexOf(team));
-  const [iB, setIB] = useState<number>(() => {
-    const i = samples.teams.indexOf(rival);
-    return i >= 0 && i !== iA ? i : samples.teams.findIndex((_, j) => j !== iA);
-  });
+  const { club, seasons } = duels;
+  const [against, setAgainst] = useState(rival);
+  const duel = duels.rivals.find(r => r.team === against) ?? duels.rivals[0];
 
-  const teamOptions = useMemo(
-    () =>
-      samples.teams
-        .map((name, i) => ({ name, i }))
-        .filter(o => o.i !== iA)
-        .sort((a, b) => teamDisplayName(a.name).localeCompare(teamDisplayName(b.name), "pt")),
-    [samples.teams, iA],
+  const options = useMemo(
+    () => duels.rivals.map(r => r.team).sort((a, b) => teamDisplayName(a).localeCompare(teamDisplayName(b), "pt")),
+    [duels.rivals],
   );
 
-  // One basis, the chart's: points at the end of the season (audit FA3-02).
-  const stats = useMemo(() => {
-    const n = samples.samples.length;
-    let aheadA = 0;
-    let aheadB = 0;
-    let ptsTie = 0;
-    const diffs: number[] = [];
-    for (const s of samples.samples) {
-      if (s.pts[iA] > s.pts[iB]) aheadA++;
-      else if (s.pts[iA] < s.pts[iB]) aheadB++;
-      else ptsTie++;
-      diffs.push(s.pts[iA] - s.pts[iB]);
-    }
-    return { n, aheadA, aheadB, ptsTie, bins: duelBins(diffs) };
-  }, [samples, iA, iB]);
-
-  const nameA = teamDisplayName(samples.teams[iA]);
-  const nameB = teamDisplayName(samples.teams[iB]);
-  const colorA = duelColor(samples.teams[iA]);
-  const colorB = duelColor(samples.teams[iB]);
-  const shareA = stats.n ? stats.aheadA / stats.n : 0;
-  const shareB = stats.n ? stats.aheadB / stats.n : 0;
-  const shareTie = stats.n ? stats.ptsTie / stats.n : 0;
-  const margin = Math.max(1, Math.round(samplingMargin(Math.max(shareA, shareB), stats.n) * 100));
-  const maxCount = Math.max(1, ...stats.bins.map(b => b.count));
+  const nameA = teamDisplayName(club.team);
+  const nameB = teamDisplayName(duel.team);
+  const colorA = duelColor(club.team);
+  const colorB = duelColor(duel.team);
+  const share = (count: number) => (seasons ? count / seasons : 0);
+  const shareA = share(duel.ahead);
+  const shareB = share(duel.behind);
+  const shareTie = share(duel.level);
+  const margin = Math.max(1, Math.round(samplingMargin(Math.max(shareA, shareB), seasons) * 100));
+  const maxCount = Math.max(1, ...duel.bins.map(b => b.count));
   // The page's club on the left, as its name is first (audit UXD3-01).
-  const shownBins = [...stats.bins].reverse();
+  const shownBins = [...duel.bins].reverse();
 
-  // The frame's figure from every simulation, printed under each club.
-  const frameValue = (i: number) =>
-    frame === "title"
-      ? samples.p_champion[i]
-      : (samples.position_probs[i]?.[16] ?? 0) + (samples.position_probs[i]?.[17] ?? 0);
   const frameLabel = frame === "title" ? (pt ? "Título" : "Title") : (pt ? "Despromoção" : "Relegation");
 
   const rangeLabel = (lo: number, hi: number) => {
@@ -117,22 +89,23 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
   };
 
   const hero = pt
-    ? `${capitalise(teamWithArticle(samples.teams[iA], "o"))} acaba à frente em ${formatPercent(shareA, "pt")} das épocas e ${teamWithArticle(samples.teams[iB], "o")} em ${formatPercent(shareB, "pt")}; empatam em pontos em ${formatPercent(shareTie, "pt")}.`
+    ? `${capitalise(teamWithArticle(club.team, "o"))} acaba à frente em ${formatPercent(shareA, "pt")} das épocas e ${teamWithArticle(duel.team, "o")} em ${formatPercent(shareB, "pt")}; empatam em pontos em ${formatPercent(shareTie, "pt")}.`
     : `${nameA} finish ahead in ${formatPercent(shareA, "en")} of seasons and ${nameB} in ${formatPercent(shareB, "en")}; they finish level on points in ${formatPercent(shareTie, "en")}.`;
   // The margin in one plain sentence.
   const marginNote = pt
-    ? `São ${formatInteger(stats.n, "pt")} épocas tiradas das simulações, pelo que cada percentagem tem uma margem de cerca de ${margin} pp.`
-    : `These are ${formatInteger(stats.n, "en")} seasons drawn from the simulations, so each percentage has a margin of about ${margin} pp.`;
+    ? `São ${formatInteger(seasons, "pt")} épocas tiradas das simulações, pelo que cada percentagem tem uma margem de cerca de ${margin} pp.`
+    : `These are ${formatInteger(seasons, "en")} seasons drawn from the simulations, so each percentage has a margin of about ${margin} pp.`;
   const axis = pt
-    ? `Diferença de pontos entre ${teamWithArticle(samples.teams[iA], "o")} e ${teamWithArticle(samples.teams[iB], "o")}`
+    ? `Diferença de pontos entre ${teamWithArticle(club.team, "o")} e ${teamWithArticle(duel.team, "o")}`
     : `Points gap between ${nameA} and ${nameB}`;
   const summary = hero;
 
-  const figure = (idx: number) => (
+  // The frame's figure from every simulation, printed under each club.
+  const figure = ({ chance, medianPoints }: DuelClub) => (
     <span className="text-xs text-stone-600">
-      {frameLabel} <span className="font-semibold tabular-nums text-ink">{formatPercent(frameValue(idx), locale)}</span>
+      {frameLabel} <span className="font-semibold tabular-nums text-ink">{formatPercent(chance, locale)}</span>
       <span aria-hidden="true" className="text-stone-500">, </span>
-      {pt ? "mediana" : "median"} <span className="font-semibold tabular-nums text-ink">{Math.round(samples.points_q50[idx])} pts</span>
+      {pt ? "mediana" : "median"} <span className="font-semibold tabular-nums text-ink">{Math.round(medianPoints)} pts</span>
     </span>
   );
 
@@ -146,7 +119,7 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
               <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0" style={{ backgroundColor: colorA }} />
               {nameA}
             </p>
-            {figure(iA)}
+            {figure(club)}
           </div>
           <div className="min-w-0 flex-1">
             <label htmlFor={selectId} className="mb-1 block text-xs font-semibold text-stone-600">
@@ -156,22 +129,22 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
               <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0" style={{ backgroundColor: colorB }} />
               <select
                 id={selectId}
-                value={iB}
-                onChange={(e) => setIB(Number(e.target.value))}
+                value={duel.team}
+                onChange={(e) => setAgainst(e.target.value)}
                 className="min-h-11 w-full border border-ink bg-paper px-2 text-base font-semibold text-ink sm:text-sm"
               >
-                {teamOptions.map((o) => (
-                  <option key={o.i} value={o.i}>{teamDisplayName(o.name)}</option>
+                {options.map((name) => (
+                  <option key={name} value={name}>{teamDisplayName(name)}</option>
                 ))}
               </select>
             </div>
-            {figure(iB)}
+            {figure(duel)}
           </div>
         </div>
       }
       source={pt
-        ? `Modelo estimador.pt, ${formatInteger(stats.n, "pt")} de ${formatInteger(samples.n_sims, "pt")} simulações`
-        : `estimador.pt model, ${formatInteger(stats.n, "en")} of ${formatInteger(samples.n_sims, "en")} simulations`}
+        ? `Modelo estimador.pt, ${formatInteger(seasons, "pt")} de ${formatInteger(duels.simulations, "pt")} simulações`
+        : `estimador.pt model, ${formatInteger(seasons, "en")} of ${formatInteger(duels.simulations, "en")} simulations`}
       updated={forecastTimestamp
         ? formatShortDate(forecastTimestamp, pt ? "pt" : "en")
         : undefined}
@@ -227,7 +200,7 @@ export function DueloFinal({ samples, team, rival, frame, locale = "pt", forecas
         rows={shownBins.map(b => [
           binWords(b.lo, b.hi),
           formatInteger(b.count, locale),
-          formatPercent(stats.n ? b.count / stats.n : 0, locale),
+          formatPercent(share(b.count), locale),
         ])}
       />
     </DataCard>

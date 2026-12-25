@@ -19,6 +19,7 @@
 import type {
   PlayerDetailData,
   PlayerDetailEntry,
+  PlayerPageData,
 } from '@/components/charts/football/PlayerProfile';
 import type { PlayerSkillData } from '@/components/charts/football/PlayerSkillRanking';
 
@@ -100,6 +101,11 @@ export interface RatingEntry {
   /** Published rank movement; only used when no rank pair is available. */
   rankChange: number | null;
 }
+
+/** What a rating adds to a shared scale: its estimate and its interval. */
+export type RatingMark = Pick<RatingEntry, 'key' | 'value' | 'lo' | 'hi'>;
+
+export const ratingMark = ({ key, value, lo, hi }: RatingEntry): RatingMark => ({ key, value, lo, hi });
 
 /** Provenance and diagnostics shared by the whole block. */
 export interface RatingsMeta {
@@ -638,7 +644,7 @@ export function countSeparated(block: RatingsBlock): number | null {
  * and always includes zero, so a metric that can go negative (goals prevented
  * below expectation) renders around a visible baseline.
  */
-export function ratingDomain(entries: readonly RatingEntry[]): { min: number; max: number } {
+export function ratingDomain(entries: readonly Pick<RatingEntry, 'value' | 'lo' | 'hi'>[]): { min: number; max: number } {
   const values: number[] = [0];
   for (const e of entries) {
     for (const v of [e.value, e.lo, e.hi]) {
@@ -813,4 +819,17 @@ export function reconcilePlayerPages(
   players = players.filter((p) => inLeague(p.team)).sort((a, b) => a.rank - b.rank);
   if (players.length === 0) return null;
   return { ...detail, n_players: total, players };
+}
+
+/**
+ * The detail feed as one player's page carries it. Of the other players the
+ * page draws a tick and two links, so it takes those fields only: with every
+ * player's seasons and recent games the props were 90 KB, twice on each page
+ * (the .txt and the copy inlined in the HTML), 14 MB of the export.
+ */
+export function playerPageData(data: PlayerDetailData): PlayerPageData {
+  return {
+    ...data,
+    players: data.players.map(({ slug, rank, player, sar, skill_hi }) => ({ slug, rank, player, sar, skill_hi })),
+  };
 }
