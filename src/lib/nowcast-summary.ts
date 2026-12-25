@@ -192,9 +192,9 @@ export interface LeadHistogram {
   /** One bar per whole point of lead (a − b, in points), from the lowest to the highest. */
   bins: Array<{ x: number; counts: Record<string, number> }>;
   /**
-   * The lead in votes from which `a` wins more seats than `b` in at least half the simulations
-   * (the lowest edge of the first such bar, in whole points; negative when `a` needs fewer votes);
-   * null when no bar with 20 simulations or more crosses.
+   * The lead in votes from which `a` usually wins more seats than `b`: the half point that best tells
+   * the two apart over all the simulations (negative when `a` needs fewer votes); null when the votes
+   * do not decide it within the range drawn.
    */
   crossover: number | null;
   draws: number;
@@ -203,7 +203,8 @@ export interface LeadHistogram {
 /**
  * The draws by `a`'s lead over `b` in national votes (each seat draw carries its votes as `vote`),
  * one bar per point, the tails folded into the end bars (the outer half per cent each side).
- * Each draw counts for the party with most seats, or 'tie'.
+ * Each draw counts for the party with most seats, or 'tie'. The bars are too wide to say how large a
+ * lead is needed, which is about half a point between two large parties: `crossover` looks at half points.
  */
 export function leadHistogram(draws: readonly SeatDraw[], a: string, b: string, parties: readonly string[]): LeadHistogram | null {
   const rows = draws
@@ -215,19 +216,17 @@ export function leadHistogram(draws: readonly SeatDraw[], a: string, b: string, 
   const lo = Math.floor(quantileSorted(sorted, 0.005));
   const hi = Math.floor(quantileSorted(sorted, 0.995));
   const bins = new Map<number, Record<string, number>>();
-  const beats = new Map<number, { yes: number; n: number }>();
-  for (let x = lo; x <= hi; x++) { bins.set(x, {}); beats.set(x, { yes: 0, n: 0 }); }
+  for (let x = lo; x <= hi; x++) bins.set(x, {});
   rows.forEach((r, i) => {
     const x = Math.min(hi, Math.max(lo, Math.floor(leads[i])));
     const who = leaderOf(r.d, parties);
     const c = bins.get(x)!;
     c[who] = (c[who] ?? 0) + 1;
-    const bt = beats.get(x)!;
-    bt.n++;
-    if (seatsOf(r.d, a) > seatsOf(r.d, b)) bt.yes++;
   });
   const list = [...bins.entries()].map(([x, counts]) => ({ x, counts }));
-  const crossing = [...beats.entries()].sort((p, q) => p[0] - q[0]).find(([, v]) => v.n >= 20 && v.yes / v.n >= 0.5);
-  const crossover = crossing ? crossing[0] : null;
-  return { a, b, bins: list, crossover, draws: rows.length };
+  const wins = rows.map(r => seatsOf(r.d, a) > seatsOf(r.d, b));
+  const wrong = (cut: number) => leads.reduce((n, lead, i) => n + (wins[i] === lead >= cut - 1e-9 ? 0 : 1), 0);
+  const cuts = Array.from({ length: 2 * (hi - lo) + 3 }, (_, i) => lo + i / 2);
+  const best = cuts.reduce((p, cut) => (wrong(cut) < wrong(p) ? cut : p));
+  return { a, b, bins: list, crossover: best === cuts[0] || best === cuts.at(-1) ? null : best, draws: rows.length };
 }

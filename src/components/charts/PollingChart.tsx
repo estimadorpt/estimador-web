@@ -263,6 +263,9 @@ export function PollingChart({ series: provided, data, voteShareLabel: voteShare
         summaryLabel={pt ? "Ver a tabela (mais recente primeiro)" : "View the table (latest first)"}
         columns={table.columns}
         rows={table.rows}
+        note={endValues && (pt
+          ? "A tabela mostra a linha sem o erro comum às sondagens, por isso pode diferir uma décima da estimativa."
+          : "The table shows the line without shared polling error, so it can differ from the estimate by a tenth of a point.")}
       />
     </div>
   );

@@ -1,6 +1,5 @@
-import type { CSSProperties } from 'react';
 import { BRAND } from '@/lib/brand';
-import { placeLabels, textWidth, type LabelPlace } from '@/lib/label-places';
+import { labelStyle, placeLabels, textWidth } from '@/lib/label-places';
 import { lastLevel, type Holder, type Office } from '@/lib/popularity';
 import { shortName, whole } from '@/lib/popularity-copy';
 
@@ -13,15 +12,6 @@ const HALO = { textShadow: `0 0 3px ${BRAND.paper}, 0 0 3px ${BRAND.paper}, 0 0 
 function year(date: string): number {
   const [y, m, d = '15'] = date.split('-');
   return Number(y) + (Number(m) - 1 + (Number(d) - 0.5) / 31) / 12;
-}
-
-function placed(place: LabelPlace, x: number, y: number): CSSProperties {
-  if (place === 'right') return { left: `calc(${x}% + 9px)`, top: `${y}%`, transform: 'translateY(-50%)' };
-  if (place === 'left') return { right: `calc(${100 - x}% + 9px)`, top: `${y}%`, transform: 'translateY(-50%)' };
-  return {
-    ...(place.endsWith('end') ? { right: `calc(${100 - x}% - 5px)` } : { left: `calc(${x}% - 5px)` }),
-    ...(place.startsWith('above') ? { bottom: `calc(${100 - y}% + 7px)` } : { top: `calc(${y}% + 7px)` }),
-  };
 }
 
 /**
@@ -88,7 +78,7 @@ export function RatingLines({ office, elections = [], colour }: { office: Office
           <span
             key={`${width}-${names[i]}`}
             className={`absolute whitespace-nowrap leading-4 text-ink ${show} ${i === 0 ? 'text-sm font-bold' : ''}`}
-            style={{ ...placed(place, x(year(lastLevel(order[i]).month)), y(lastLevel(order[i]).good)), ...HALO }}
+            style={{ ...labelStyle(place, x(year(lastLevel(order[i]).month)), y(lastLevel(order[i]).good)), ...HALO }}
           >{names[i]}</span>
         )))}
         {years.map(v => <span key={v} className="absolute top-full mt-1.5 -translate-x-1/2" style={{ left: `${x(v)}%` }}>{v}</span>)}

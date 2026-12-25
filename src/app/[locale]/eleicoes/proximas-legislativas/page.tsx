@@ -175,7 +175,7 @@ export default async function LegislativeNowcastPage({ params }: { params: Promi
             <p className="mt-2 text-base leading-[25px] text-ink">
               {pt
                 ? 'O modelo desconta o desvio habitual de cada empresa, inclui o erro comum às sondagens e reparte os 230 deputados pelos 22 círculos, milhares de vezes.'
-                : 'The model strips out each pollster’s usual lean, adds the error all polls can share and shares out the 230 seats across the 22 districts, thousands of times.'}
+                : 'The model strips out each pollster’s usual lean, allows for an error common to all polls and allocates the 230 seats across the 22 districts, thousands of times.'}
             </p>
             <p className="mt-2 flex flex-wrap gap-x-6">
               <TextLink href={`${PATH}/metodologia`} locale={locale}>{pt ? 'Ver a metodologia passo a passo' : 'Read the method step by step'}</TextLink>

@@ -158,11 +158,11 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
                 locale={locale}
               />
               <p className="mt-3 text-sm leading-5 text-graphite">
-                {pt ? 'O erro de cada ano é a diferença entre o que este modelo estimaria dois dias antes da eleição e o resultado; ' : 'Each year’s miss is the gap between what this model would have estimated two days before the vote and the result; '}
-                {missesInWords(misses, loc).replace(/^./, c => c.toLowerCase())}
+                {pt ? 'O erro de cada ano é a diferença entre o que este modelo estimaria dois dias antes da eleição e o resultado.' : 'Each year’s miss is the gap between what this model would have estimated two days before the vote and the result.'}{' '}
+                {missesInWords(misses, loc)}
               </p>
               <ChartTable
-                caption={pt ? 'Deputados hoje aplicando o erro das sondagens de eleições passadas' : 'Today’s seats under the polling misses of past elections'}
+                caption={pt ? 'Deputados de hoje com o erro das sondagens de eleições passadas' : 'Today’s seats under the polling misses of past elections'}
                 summaryLabel={pt ? 'Ver todos os partidos' : 'See every party'}
                 columns={[pt ? 'Partido' : 'Party', pt ? 'Hoje' : 'Today', ...misses.flatMap(m => (pt ? [`Erro de ${m.year} (pts)`, `Deputados (${m.year})`] : [`${m.year} miss (pts)`, `Seats (${m.year})`]))]}
                 align={['left', ...Array.from({ length: 1 + 2 * misses.length }, () => 'right' as const)]}
@@ -227,7 +227,7 @@ export default async function NowcastSeatsPage({ params }: { params: Promise<{ l
             <p className="mt-2 text-sm leading-5 text-graphite">{pt ? `A estimativa usa ${patternYears.join(' e ')}, as eleições mais recentes.` : `The estimate uses ${patternYears.join(' and ')}, the most recent elections.`}</p>
           </Block>
 
-          <Block note={pt ? 'Votos e deputados' : 'Votes and seats'} title={pt ? `IL, Livre, CDU, BE e PAN elegeriam ${smallSeats} deputados, mas seriam ${proportional} em proporção aos votos` : `IL, Livre, CDU, BE and PAN would win ${smallSeats} seats, against ${proportional} in proportion to their votes`}>
+          <Block note={pt ? 'Votos e deputados' : 'Votes and seats'} title={pt ? `IL, Livre, CDU, BE e PAN elegeriam ${smallSeats} deputados, mas seriam ${proportional} na proporção dos votos` : `IL, Livre, CDU, BE and PAN would win ${smallSeats} seats, against ${proportional} in proportion to their votes`}>
             <p className="mt-2 text-base leading-6 text-ink">{pt ? `Os cinco somam ${dec(smallVotes)}% dos votos entre os oito maiores partidos.` : `Together they hold ${dec(smallVotes)}% of the vote among the eight largest parties.`}</p>
             <NowcastSource {...source} note={emigrationNote} />
           </Block>
