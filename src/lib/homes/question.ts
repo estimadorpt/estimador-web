@@ -155,7 +155,8 @@ export function questionHash(q: Question, place: string | null): string {
 }
 
 export function readQuestionHash(hash: string): { question: Question; place: string | null } | null {
-  const [choices, place] = decodeURIComponent(hash.replace(/^#/, '')).split('~');
+  // Some apps escape the "~" of a shared link; nothing else in it can be escaped, so a broken escape never throws.
+  const [choices, place] = hash.replace(/^#/, '').replace(/%7e/i, '~').split('~');
   const words = choices.split('.');
   if (words.length !== PARTS.length || !PARTS.every((p, i) => (CHOICES[p] as readonly string[]).includes(words[i]))) return null;
   return {

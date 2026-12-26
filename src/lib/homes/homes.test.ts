@@ -68,8 +68,9 @@ describe('a question', () => {
       expect(readQuestionHash(questionHash(q, null))).toEqual({ question: q, place: null });
       expect(readQuestionHash(questionHash(q, '1009'))).toEqual({ question: q, place: '1009' });
     }
-    for (const bad of ['', '#mapa', '#kid12.any.any.any', '#kid12.any.any.any.nope']) expect(readQuestionHash(bad), bad).toBeNull();
+    for (const bad of ['', '#mapa', '#kid12.any.any.any', '#kid12.any.any.any.nope', '#%E0%A4%A']) expect(readQuestionHash(bad), bad).toBeNull();
     expect(readQuestionHash('#any.any.any.any.any~<b>')?.place).toBeNull();
+    expect(readQuestionHash('#kid12.any.any.any.any%7E1009')?.place).toBe('1009');
   });
 });
 
