@@ -97,6 +97,10 @@
       "rewrite": "/pt/populacao/consulta/index.html"
     },
     {
+      "route": "/api/*",
+      "statusCode": 404
+    },
+    {
       "route": "/pt/artigos/sem-artigos",
       "statusCode": 404
     },
