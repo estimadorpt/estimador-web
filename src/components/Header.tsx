@@ -61,6 +61,7 @@ export function Header() {
     population: t('nav.population'),
     populationSearch: t('nav.populationSearch'),
     populationHomes: t('nav.populationHomes'),
+    populationCrosses: t('nav.populationCrosses'),
     populationData: t('nav.populationData'),
     populationQuality: t('nav.populationQuality'),
     populationMethodology: t('nav.populationMethodology'),

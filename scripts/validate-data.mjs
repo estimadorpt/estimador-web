@@ -500,6 +500,17 @@ feed(`homes/homes-v${POPULATION_RELEASE}.json`, file => {
   return counted === file.homes ? null : `${counted} homes counted, the file says ${file.homes}`;
 });
 
+// The counts behind /populacao/cruzar (scripts/build-crosses.py): a file for each pair of questions and municipality.
+feed(`crosses/v${POPULATION_RELEASE}/index.json`, index => {
+  if (!isObject(index) || !Array.isArray(index.places) || !Array.isArray(index.questions)) return 'not a crosses index';
+  if (index.release !== POPULATION_RELEASE) return `release ${index.release}, site expects ${POPULATION_RELEASE}`;
+  if (index.places.length !== 308) return `${index.places.length} municipalities, expected 308`;
+  const n = index.questions.length;
+  const files = [...index.places.map(([code]) => code), ...Array.from({ length: n * n }, (_, k) => [Math.floor(k / n), k % n]).filter(([i, j]) => i < j).map(p => p.join('-'))];
+  const missing = files.filter(file => !fs.existsSync(path.join(DATA, `crosses/v${POPULATION_RELEASE}/${file}.bin`)));
+  return missing.length ? `${missing.length} files are missing: ${missing.slice(0, 3).join(', ')}` : null;
+});
+
 // ---- report ----------------------------------------------------------------
 
 for (const note of notes) console.warn(`optional  ${note}`);

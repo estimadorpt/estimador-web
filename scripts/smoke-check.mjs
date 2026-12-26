@@ -121,6 +121,8 @@ const MUST_404 = [
  * stops matching would 404 every one of them.
  */
 const MUST_200 = [
+  // One of the packed files behind /populacao/cruzar.
+  { route: `/data/crosses/v${POPULATION_RELEASE}/0-1.bin`, type: 'application/octet-stream' },
   { route: '/pt/populacao/', type: 'text/html' },
   { route: '/pt/populacao/freguesia/010103/', type: 'text/html' },
   // Unslashed and lower-case: the rewrite answers 200 with the shell rather
