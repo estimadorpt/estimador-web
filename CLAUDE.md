@@ -116,7 +116,7 @@ season would have stopped the deploys in February.
 The project deploys automatically to Azure Static Web Apps via GitHub Actions when pushing to `main`. The deployment uses:
 - `AZURE_DEPLOYMENT_TOKEN` secret for Azure authentication
 - Static export configuration (`output: 'export'` in next.config.js)
-- Builds to `out/` directory
+- Builds to `out/` directory, and `api_location: "api"` sends the one server function with it (see "Consoada, the hidden game")
 - A pull request runs the same checks and build, then tries a preview upload; the Free plan's three staging environments are usually held by open pull requests, so a refused preview only warns (`continue-on-error` on pull requests) and never fails the run. On `main` the upload is the deploy and must succeed.
 
 **Freshness.** A static export stands still without anyone noticing: from 24 October to

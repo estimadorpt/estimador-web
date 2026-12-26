@@ -160,6 +160,8 @@ export function buildFamily(h) {
     p.mwl = h.v === 'mirandes' && p.age >= 55 && !p.over;
     p.kind = kind(p);
   }
+  // Terra de Miranda always has somebody who speaks the language: the eldest, when nobody is old.
+  if (h.v === 'mirandes' && !ppl.some(p => p.mwl)) (byAge.find(p => !p.over) || byAge[0]).mwl = true;
   return { v: h.v, ppl };
 }
 
@@ -178,7 +180,7 @@ function kind(p) {
 export const describe = p => {
   const bits = [p.age + ' anos'];
   if (p.kind === 'worker' && p.job) bits.push(p.sitprof === '1' || p.sitprof === '2' ? (p.sex === 'M' ? 'patroa, ' : 'patrão, ') + p.job : p.job);
-  else bits.push({ baby: 'bebé', kid: 'na primária', teen: 'adolescente', student: 'estudante', unemployed: p.sex === 'M' ? 'desempregada' : 'desempregado',
+  else bits.push({ baby: p.age < 3 ? 'bebé' : 'no infantário', kid: 'na primária', teen: 'adolescente', student: 'estudante', unemployed: p.sex === 'M' ? 'desempregada' : 'desempregado',
     retired: p.sex === 'M' ? 'reformada' : 'reformado', home: p.sex === 'M' ? 'doméstica' : 'doméstico', worker: 'trabalha', other: 'não trabalha' }[p.kind]);
   if (p.born) bits.push('nasceu ' + (ABROAD[p.born]?.em || 'noutro país'));
   else if (p.abroad && ABROAD[p.abroad]) bits.push('viveu ' + ABROAD[p.abroad].em);

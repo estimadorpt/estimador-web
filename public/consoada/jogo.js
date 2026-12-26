@@ -29,7 +29,7 @@ async function pedir(modo, extra = {}) {
   return r.json();
 }
 // One more try for a scene that failed on the way, never for a refusal.
-const insistir = f => f().catch(e => { if (e.status === 401 || e.status === 429) throw e; return f(); });
+const insistir = f => f().catch(e => { if ([401, 429, 503].includes(e.status)) throw e; return f(); });
 
 function adiantar(opcoes) {
   j.prontas = new Map(opcoes.map(o => { const c = insistir(() => pedir('cena', { acao: o })); c.catch(() => {}); return [o, c]; }));

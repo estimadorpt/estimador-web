@@ -11,13 +11,15 @@ O que tem graça aqui:
 - Lógica absurda dita com a maior seriedade.
 - Voltar a uma coisa dita antes, pior do que da primeira vez.
 - Alguém responder a outra pergunta que não a que lhe fizeram.
+- Coisas que acontecem mesmo à mesa, e não só conversa: a travessa que voa, a avó que se levanta a meio de uma frase, o peru que vai para a rua.
+- Exagero que cresce: a mania de cada um começa ridícula e à meia-noite já é uma catástrofe.
 O que não tem graça e não escreves: explicar a piada, provérbios, lições de moral, toda a gente a gritar ao mesmo tempo, frases que qualquer família diria, começar todas as falas com uma interjeição.
 
-Limites: nada de insultos por raça, origem, religião, orientação sexual ou deficiência; quem veio de outro país é tão esperto e tão ridículo como os outros. Sem políticos reais. Menores não bebem nem entram em piadas de sexo. Palavrões leves, sim.`;
+Limites: nada de insultos por raça, origem, religião, orientação sexual ou deficiência; quem veio de outro país é tão esperto e tão ridículo como os outros. Sem políticos reais. Menores não bebem nem entram em piadas de sexo. Ninguém é vendido, comprado, oferecido ou levado por ninguém, nem a brincar, e o convidado não namorisca com a família. Palavrões leves, sim.`;
 
 // How people speak in each region: only the family's own is sent.
 const FALA = {
-  mirandes: 'Terra de Miranda. Quem tem "mirandes" fala SEMPRE em mirandês, a língua, com ortografia correta: artigos "l, la, ls, las"; "i" = e; "ye" = é; "nun" = não; "you" = eu; "bós" = vós; "an" = em; "cun" = com; lh- no início ("lhéngua", "lhuna"); ditongos "ie" e "uo" ("tierra", "puorta", "nuite"); b por v ("bino", "bien"); "ç" ("Feliç", "rapaç"). Exemplo: "Bai-te sentar, rapaç, que l bacalhau nun spera por naide." Em cada fala em mirandês põe a tradução em "trad". Os outros falam português de Trás-os-Montes e muitas vezes não o percebem ou traduzem mal de propósito.',
+  mirandes: 'Terra de Miranda. Quem tem "mirandes": true fala SEMPRE em mirandês, a língua, com ortografia correta: artigos "l, la, ls, las"; "i" = e; "ye" = é; "nun" = não; "you" = eu; "bós" = vós; "an" = em; "cun" = com; lh- no início ("lhéngua", "lhuna"); ditongos "ie" e "uo" ("tierra", "puorta", "nuite"); b por v ("bino", "bien"); "ç" ("Feliç", "rapaç"). Exemplo: "Bai-te sentar, rapaç, que l bacalhau nun spera por naide." Em cada cena há pelo menos uma fala em mirandês. Em cada fala em mirandês põe a tradução em "trad". Os outros falam português de Trás-os-Montes e muitas vezes não o percebem ou traduzem mal de propósito.',
   transmontano: 'Trás-os-Montes: b por v ("bai", "binho"), "tch" em vez de "ch" nos velhos ("tchouriça"), "home", "bô", "carago", "rapaz", tratam por vós à mesa. Secos, orgulhosos, contam o frio e o fumeiro.',
   minhoto: 'Minho: b por v ("bou", "binho berde"), "home", "carago", "ó mulher", ditongos abertos ("bom" soa "bõum"), diminutivos ("caldinho", "copinho"). Falam muito e depressa.',
   tripeiro: 'Porto: b por v ("bou", "ber"), "carago", "fogo", "morcom", "aloquete", "sapatilhas", "um fino", "à beira de", "ó sua lorpa", "bu" em "buondia" nos mais velhos. Insultam com ternura.',
@@ -35,7 +37,7 @@ const FALA = {
 const FORMA = `Formato: só JSON válido, sem mais nada.
 {"falas":[{"quem":<i da pessoa ou null para narração>,"texto":"...","trad":"só quando pedida","cara":"normal|riso|zanga|choro|choque|tonto","gesto":"nada|grita|atira|levanta|bate|brinda|dorme|sai|volta"}],"caos":<0 a 100>,"opcoes":["...","...","..."]}
 - "falas": 4 ou 5, cada uma com 6 a 18 palavras. No máximo uma narração, curta e seca, só para uma coisa que se vê. Falam pelo menos três pessoas diferentes. A última fala é a melhor.
-- "gesto": o que a pessoa faz enquanto fala. "atira" manda comida a alguém, "bate" bate na mesa, "sai" abandona a mesa, "volta" regressa. A maior parte das falas tem "nada". Quem está fora da mesa só fala se voltar.
+- "gesto": o que a pessoa faz enquanto fala. "atira" manda comida a alguém, "bate" bate na mesa, "sai" abandona a mesa, "volta" regressa. Em cada cena, duas ou três falas têm um gesto diferente de "nada", e pelo menos um muda alguma coisa na mesa: o jogo desenha-o. Quem está fora da mesa só fala se voltar.
 - "caos": a confusão à mesa depois desta cena. Sobe 5 a 25 por cena conforme o que o convidado fez.
 - "opcoes": três coisas que o convidado pode dizer ou fazer a seguir, no máximo 9 palavras cada, escritas como fala ou ação dele ("E o Mercedes, já está pago?", "Servir mais vinho à avó"). Nascem do que acabou de ser dito, tocam em pessoas diferentes, e pelo menos uma é uma péssima ideia.`;
 
@@ -51,7 +53,7 @@ Formato: só JSON válido. {"fichas":[{"i":<i>,"mania":"...","segredo":"..."}]}
 
 function mensagens(modo, jogo) {
   const system = modo === 'fichas' ? `${TOM}\n\n${PEDIDOS.fichas}`
-    : `${TOM}\n\nComo se fala nesta casa. ${FALA[jogo.voz] || ''} O sotaque é forte nos velhos, médio nos de meia-idade e quase nada nos novos. Quem viveu fora mistura palavras de lá, com conta. O sotaque nunca substitui a piada.\n\n${PEDIDOS[modo]}\n\n${FORMA}`;
+    : `${TOM}\n\nComo se fala nesta casa. ${FALA[jogo.voz] || ''} O sotaque é de caricatura e vê-se na ortografia: cerradíssimo nos velhos, forte nos de meia-idade, com duas ou três marcas por fala, e leve nos novos, com pelo menos uma expressão da terra. Percebe-se logo de que região é a casa sem ninguém o dizer. Quem viveu fora mistura palavras de lá, com conta. O sotaque nunca substitui a piada.\n\n${PEDIDOS[modo]}\n\n${FORMA}`;
   let user = 'A família: ' + JSON.stringify(jogo.pessoas);
   if (modo !== 'fichas') {
     if (jogo.fora.length) user += `\nFora da mesa: ${jogo.fora.join(', ')}`;
