@@ -6,12 +6,12 @@ import { economyPaused } from '@/lib/utils/economy-time';
  *
  * `published: false` (src/lib/config/economy-status.json) means the section is
  * in preparation: /economia stays online as an explainer with no numbers, is
- * noindexed and left out of the sitemap, has no share card of its own, and is
+ * noindexed and left out of the sitemap, has no link preview of its own, and is
  * labelled "em preparação" in the header, footer, homepage and /sobre. Setting
- * it to `true` is the launch: indexing, the sitemap entry, the share card and
+ * it to `true` is the launch: indexing, the sitemap entry and
  * the plain nav label come back together. Fresh data alone never does that.
- * It is a JSON file so scripts/generate-og-images.mjs reads the same value,
- * and a plain import so the client-side Header can read it too.
+ * It is a JSON file so a script can read the same value, and a plain import so
+ * the client-side Header can read it too.
  *
  * Not to be confused with `sections.ts` `isActive`, which marks archives.
  */

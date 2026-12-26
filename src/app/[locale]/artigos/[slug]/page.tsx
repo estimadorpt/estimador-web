@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { setRequestLocale } from '@/i18n/request-locale';
 import { getMDXArticlesByLocale, getArticleWithFallback, getArticlePath, articleExistsInLocale } from '@/lib/mdx-articles';
-import { createPageMetadata, getOgImageUrl, siteTitle, SITE_LOCALES } from '@/lib/metadata';
+import { createPageMetadata, siteTitle, SITE_LOCALES } from '@/lib/metadata';
 import { paramsOrPlaceholder } from '@/lib/static-params';
 import { Header } from "@/components/Header";
 import { RouteMessages } from "@/components/RouteMessages";
@@ -65,12 +65,6 @@ export async function generateMetadata({ params }: MDXArticlePageProps): Promise
     authors: [article.author],
     tags: article.tags,
     availableLocales: availableLocales.length ? availableLocales : [actualLocale],
-    // The per-article card carries the headline and the register, so the alt
-    // text has to say what the image says rather than repeat the page title.
-    image: {
-      url: getOgImageUrl(actualLocale, `/artigos/${slug}`),
-      alt: article.title,
-    },
   });
 }
 

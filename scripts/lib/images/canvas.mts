@@ -174,18 +174,26 @@ export function postImage({ title, note = '', source, draw }: { title: string; n
   };
 }
 
-/** A link preview: the finding, one drawing and the signature, readable at the width of a phone. */
-export function previewImage({ title, foot = '', width, draw }: { title: string; foot?: string; width?: number; draw: (box: Box) => string }): Image {
+/** The signature and what is beside it, on every link preview. */
+const previewFoot = (foot: string) => logo(PREVIEW.margin, 544, 42)
+  + (foot ? text(PREVIEW.width - PREVIEW.margin, 577, foot, { size: 28, fill: GRAPHITE, anchor: 'end', maxWidth: 700 }) : '');
+
+/** A link preview with the finding over the whole width and the drawing under it. */
+export function widePreview({ title, foot = '', draw }: { title: string; foot?: string; draw: (box: Box) => string }): Image {
   const { width: W, height: H, margin: M } = PREVIEW;
-  const room = width ?? W - 2 * M;
-  const steps = room < 700
-    ? [{ lines: 3, max: 78, min: 62 }, { lines: 4, max: 66, min: 50 }, { lines: 2, max: 78, min: 58 }, { lines: 5, max: 54, min: 40 }]
-    : [{ lines: 1, max: 78, min: 62 }, { lines: 2, max: 76, min: 52 }, { lines: 3, max: 60, min: 40 }];
-  const head = headline(title, { x: M, top: 56, width: room, steps, lead: 1.07 });
+  const head = headline(title, { x: M, top: 56, width: W - 2 * M, lead: 1.07, steps: [{ lines: 1, max: 80, min: 64 }, { lines: 2, max: 74, min: 52 }, { lines: 1, max: 64, min: 50 }, { lines: 3, max: 56, min: 42 }, { lines: 4, max: 44, min: 24 }] });
+  return { width: W, height: H, svg: head.svg + draw({ x: M, y: head.bottom + 34, width: W - 2 * M, bottom: 508 }) + previewFoot(foot) };
+}
+
+/** A link preview with the finding on the left, what `under` draws below it, and a tall drawing on the right. `date` goes beside the signature. */
+export function sidePreview({ title, foot = '', date = '', split = 640, under, draw }: { title: string; foot?: string; date?: string; split?: number; under?: (box: Box) => string; draw: (box: Box) => string }): Image {
+  const { width: W, height: H, margin: M } = PREVIEW;
+  const width = split - M - 36;
+  const head = headline(title, { x: M, top: 60, width, lead: 1.07, steps: [{ lines: 2, max: 80, min: 68 }, { lines: 3, max: 76, min: 60 }, { lines: 4, max: 66, min: 52 }, { lines: 5, max: 56, min: 44 }, { lines: 6, max: 48, min: 36 }, { lines: 7, max: 40, min: 20 }] });
   return {
     width: W, height: H,
-    svg: head.svg + draw({ x: M, y: head.bottom + 34, width: W - 2 * M, bottom: 512 })
-      + logo(M, 544, 42) + (foot ? text(W - M, 578, foot, { size: 29, fill: GRAPHITE, anchor: 'end', maxWidth: 640 }) : ''),
+    svg: head.svg + (under?.({ x: M, y: head.bottom + 26, width, bottom: 508 }) ?? '') + draw({ x: split, y: 56, width: W - M - split, bottom: foot ? 512 : 574 }) + previewFoot(foot)
+      + text(split - 36, 577, date, { size: 28, fill: GRAPHITE, anchor: 'end', maxWidth: split - 36 - M - 384 }),
   };
 }
 

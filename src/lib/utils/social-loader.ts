@@ -25,9 +25,9 @@ export const pollDots = ({ file }: AvailableNowcast) => file.polls.flatMap(poll 
   Object.entries(onModelBase(poll.shares, file.parties)).filter(([, share]) => share > 0).map(([party, share]) => ({ date: poll.fieldwork_end, party, share })));
 
 /** Who won each municipality and who is ahead now; null while today's estimate has none. */
-export async function loadHubRows() {
+export async function loadHubRows(locale: 'pt' | 'en' = 'pt') {
   const [index, estimate] = await Promise.all([loadMunicipalityIndex(), loadMunicipalitiesEstimate()]);
-  return hubRows(index, await Promise.all(index.places.map(p => loadMunicipality(p[2]))), estimate, 'pt');
+  return hubRows(index, await Promise.all(index.places.map(p => loadMunicipality(p[2]))), estimate, locale);
 }
 
 /** A nowcast post's two images: the seats, always, and the one whose turn it is. */
