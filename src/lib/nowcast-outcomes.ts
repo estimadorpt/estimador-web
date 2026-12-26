@@ -9,7 +9,7 @@
  */
 import { quantileSorted, type SeatDraw } from '@/lib/election-aggregates';
 import { Art, art, partyName, type NowcastLocale } from '@/lib/nowcast-copy';
-import { mulberry32 } from '@/lib/population/game';
+import { mulberry32 } from '@/lib/random';
 
 export const HUNDRED = 100;
 /** The runner-up is named in the headline from this many of the hundred. */

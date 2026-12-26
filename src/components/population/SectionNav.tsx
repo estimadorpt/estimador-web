@@ -3,11 +3,10 @@
 import { Link } from '@/i18n/routing';
 import { POPULATION_ROUTES } from '@/lib/config/population';
 
-export type PopulationPage = 'hub' | 'parish' | 'region' | 'game' | 'quality' | 'data' | 'methodology';
+export type PopulationPage = 'hub' | 'parish' | 'region' | 'quality' | 'data' | 'methodology';
 
 const ITEMS: Array<{ key: PopulationPage; href: string; pt: string; en: string }> = [
   { key: 'hub', href: POPULATION_ROUTES.hub, pt: 'Freguesias', en: 'Parishes' },
-  { key: 'game', href: POPULATION_ROUTES.game, pt: 'Freguesia misteriosa', en: 'Mystery parish' },
   { key: 'quality', href: POPULATION_ROUTES.quality, pt: 'Qualidade', en: 'Quality' },
   { key: 'data', href: POPULATION_ROUTES.data, pt: 'Dados', en: 'Data' },
   { key: 'methodology', href: POPULATION_ROUTES.methodology, pt: 'Metodologia', en: 'Methodology' },

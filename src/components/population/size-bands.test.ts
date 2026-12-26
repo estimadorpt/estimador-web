@@ -67,14 +67,13 @@ describe('every surface that showed the grade shows the size band and its note',
     expect(page).toContain('#dimensao');
   });
 
-  it('the hub, the region tables, the map, the game, the quality and data pages and the methodology', () => {
+  it('the hub, the region tables, the map, the quality and data pages and the methodology', () => {
     expect(source('src/components/population/hub/KeyFacts.tsx')).toMatch(/SIZE_BAND_ORDER\.map[\s\S]*formatErrorPercent\(bands\[band\]\.person_srmse_median\.median, locale\)/);
     expect(source('src/components/population/hub/RegionParishes.tsx')).toContain('SIZE_BAND_COPY[band]?.short[locale]');
     const map = source('src/components/population/map/PopulationMap.tsx');
     expect(map).toContain('bandFill(band, uid)');
     expect(map).toContain('<BandSwatch band={band} />');
     expect(map).toContain('bandNotes?.[readout.parish.sizeBand]');
-    expect(source('src/components/population/game/MysteryGame.tsx')).toContain('bandNote(meta.size_bands, entry.size_band, locale)');
     const quality = source('src/app/[locale]/populacao/qualidade/page.tsx');
     expect(quality).toContain('id="dimensao"');
     expect(quality).toContain('bandNote(meta.size_bands, band, locale)');

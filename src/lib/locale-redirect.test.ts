@@ -11,7 +11,7 @@ function run(pathname: string, search = '', hash = ''): string | null {
 
 describe('404 locale redirect', () => {
   it('sends a locale-less section address to the Portuguese page', () => {
-    expect(run('/populacao/misteriosa')).toBe('/pt/populacao/misteriosa/');
+    expect(run('/populacao/dados')).toBe('/pt/populacao/dados/');
     expect(run('/populacao/freguesia/0302FA/')).toBe('/pt/populacao/freguesia/0302FA/');
     expect(run('/desporto/liga/benfica', '?x=1', '#cenario')).toBe('/pt/desporto/liga/benfica/?x=1#cenario');
     expect(run('/marca')).toBe('/pt/marca/');

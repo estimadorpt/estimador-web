@@ -20,6 +20,10 @@ export const POPULATION_PUBLISHED = '2026-12-11';
  * game/index.json (a test checks they match). It must equal the first deploy
  * date: if the launch moves, change it here, re-run the sync, and only then
  * deploy. /data/population/v* is served immutable, so it cannot move after.
+ *
+ * The game left the site on 26 December 2026 (owner's call). The release still
+ * carries its deck (game/*), which the sync writes and validates as part of the
+ * bundle's contract; the site no longer reads it.
  */
 export const POPULATION_GAME_EPOCH = '2026-10-06';
 
@@ -84,7 +88,6 @@ export const POPULATION_ROUTES = {
   hub: '/populacao',
   parish: (code: string) => `/populacao/freguesia/${code}`,
   region: (slug: string) => `/populacao/regiao/${slug}`,
-  game: '/populacao/misteriosa',
   quality: '/populacao/qualidade',
   methodology: '/populacao/metodologia',
   data: '/populacao/dados',

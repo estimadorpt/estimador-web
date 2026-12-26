@@ -20,7 +20,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/metodologia': '2026-12-22',
   '/desporto/liga/metodologia': '2026-12-22',
   '/eleicoes/metodologia': ELECTION_METHODOLOGY_REVISED,
-  '/privacidade': '2026-12-22',
+  '/privacidade': '2026-12-26',
   '/sobre': '2026-12-24',
   // The reconstituted forecasts were labelled on 6 October; the review data is of 10 August.
   '/desporto/liga/2025-26': '2026-12-22',

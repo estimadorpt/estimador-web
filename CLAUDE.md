@@ -207,11 +207,12 @@ the paths below omit it.
 `/methodology`, `/map`, `/articles`, `/feed.xml`), for each section path typed without a
 locale (`/economia` → `/pt/economia/`, `/desporto/liga`, `/eleicoes/…`, `/sobre`,
 `/artigos`, `/metodologia`, `/privacidade`, `/populacao`, `/eleicoes/metodologia`), for the
-shareable pages typed without a locale (`/populacao/misteriosa`, `/dados`, `/qualidade`,
+shareable pages typed without a locale (`/dados`, `/qualidade`,
 `/metodologia`, `/miniatura`, `/consulta`, the 20 regions `/populacao/regiao/{slug}`, the
 Liga sub-pages, the 18 clubs `/desporto/liga/{club}`, `/desporto/liga2`, `/marca`), all to
 `/pt/`, for `/{pt,en}/desporto` → liga and
-`/{pt,en}/eleicoes` → arquivo, and for the clubs that left the Primeira
+`/{pt,en}/eleicoes` → arquivo, for the retired parish game (`/populacao/misteriosa`, with or
+without a locale → the population hub of that language), and for the clubs that left the Primeira
 (`/{pt,en}/desporto/liga/{avs,tondela}` → the 2025-26 review, `boavista` → the Liga page), and
 for the retired simulator (`/{pt,en}/desporto/liga/simulador` → the Liga page of the same
 language; the locale-less address → `/pt/desporto/liga/`).
@@ -329,7 +330,7 @@ the artifact together.
   words people repeat, with the counts behind it in the standfirst ("O Porto é campeão em quase 7 de
   cada 10 simulações" / "O Porto vence em 33 065 das 50 000 simulações, o Benfica em…", from
   `src/lib/football-finding.ts`, which reads `victory_paths.n_target` when published). Questions
-  stay only where the reader is asked something (the misteriosa game, a search label). The
+  stay only where the reader is asked something (a search label, a guess-first card). The
   election archive's headings are dated findings from its own files (`src/lib/election-findings.ts`);
   the population hub, parish and trust pages, the Liga sub-pages and the methodologies use findings
   or plain statements (methodology anchors follow the new slugs; `trust-pages.test.ts`,
@@ -500,15 +501,15 @@ form for each model, never one device repeated**.
   likeliest champions, or the reader's club (`estimador.club`) in the one race it is in: the title from
   1%, relegation from 5%, else the top half (`clubRace`, `src/lib/home-liga.ts`), with its next game and
   what is at stake (`clubStake`), which turns with the reader's clock.
-- **Que freguesia é esta?** (`MysteryBlock`): today's Freguesia misteriosa, played on the spot, with the
-  game's own rules, clues and storage key, so a game begun here goes on at `/populacao/misteriosa`.
 - One row of links closes the page (the simulator, Contra o Modelo, the open data, how the models work,
   the latest article). **Economia** appears only once it publishes (`EconomyPanel`).
 
-The map, the parish list and the game's files are fetched only as their block comes near (`useNear`).
-Below 900px the page is one column; from 900px two, with the game across the page; from 1200px three.
-Each block opens with a small label naming its section ("População", "Liga Portugal", "Jogo do dia, n.º 79";
-`HOME_LABEL`). Blocks side by side share five rows (`HOME_BLOCK`, a CSS subgrid: title, control, drawing, sentences, links) and end on
+The map and the parish list are fetched only as their block comes near (`useNear`).
+Below 900px the page is one column; from 900px two. Each block opens with a small label naming its
+section ("População", "Liga Portugal"; `HOME_LABEL`). The daily parish game was the third block until
+26 December 2026, when the owner removed it ("no one knows freguesias … not a great use of a synth
+pop, as that would be possible with census data"); Gemini Neon and Astra agreed, and both said to
+leave its place empty rather than fill it. Blocks side by side share five rows (`HOME_BLOCK`, a CSS subgrid: title, control, drawing, sentences, links) and end on
 one line in every state; the drawings take up the slack (owner, 22 December 2026: "i don't like the different lengths in
 the middle section").
 
@@ -516,12 +517,12 @@ What leads is an editorial setting in `src/lib/config/homepage.ts`. It ships as 
 mode: 'nowcast' }`: the hero above (owner's call, 4 December 2026: "given that we have a legislativa
 nowcast, I think we need to make it the hero"). When the nowcast's files are missing or fail the
 loader's checks, the build logs a warning and the page keeps the standard layout: the brand line as a
-small h1 with the reading rule, the three blocks, then the elections channel (`ElectionsPanel`: the
+small h1 with the reading rule, the two blocks, then the elections channel (`ElectionsPanel`: the
 nowcast's seats when there are any, and one dated finding per archived election). `{ mode:
 'standard' }` is that layout on purpose. Election mode (`{ mode: 'election', election: '<id>' }`;
 preview with `HOMEPAGE_MODE=election HOMEPAGE_ELECTION=presidential-2026 npm run build`, and
 `HOMEPAGE_MODE=standard` or `nowcast` the same way): the configured election's lead panel comes first,
-then the same three blocks; an id without published data falls back to the standard layout with a
+then the same two blocks; an id without published data falls back to the standard layout with a
 build-log warning, and a past election is labelled an archived forecast. On an election's two days
 `{ mode: 'night' }` puts the live night in the lead (`NightHero`: what the projection says now, and its
 needle) and takes every figure that comes from polls off the page (see "Election night"). Every number on the page
@@ -667,48 +668,22 @@ the share card and the Dataset JSON-LD say so.
 **Caveats.** `RECIPE_CAVEAT` (`labels.ts`) and `SITE_NOTES` (`data/dictionary.ts`) are empty
 since v1.2.0: v1.0.3's `household_type` answers did not match the microdata, v1.2.0's equal
 the private-household `hh_type_top` shares in all 3,092 parishes (checked 11 Dec 2026). A
-caveat added there reaches the card (an ink-ruled "Nota."), the source line, the game clue,
+caveat added there reaches the card (an ink-ruled "Nota."), the source line,
 the methodology row and the `/dados` column. `SITE_LABEL_MAPS` is empty too: the release's
 `label_maps` carry the three columns v1.0.3 left out.
 
-**Freguesia misteriosa's calendar.** The game deck holds all 3,092 parishes with v1.0.1's
-calendar; day 0 (N.º 1, parish 030857) is `POPULATION_GAME_EPOCH` in
-`src/lib/config/population.ts`, the site's launch day (2026-10-06), not the release date.
-`scripts/sync-population.py` reads that constant (or `--game-epoch`) into
-`game/index.json`, and `game.test.ts` checks that they match. The epoch must equal the
-first deploy date: if the merge or deploy is not on 6 October 2026, change the constant,
-re-run the sync and only then deploy (`/data/population/v*` is served immutable, so the
-epoch cannot move after). A release changes the figures in the deck, never the calendar:
-readers' records are kept by day number and the archive replays past days. `game.test.ts`
-holds it with two digests (`CALENDAR`: the parish each day plays, and the four on each
-day's board), so a release whose deck comes in another order, or whose `places.json` moves
-a parish, a region or an INE count, fails `npm run check` instead of changing the game.
-
-**Freguesia misteriosa's rules (v2, owner decision of 6 October 2026: "qual destas
-quatro?").** Each day shows four parishes, named with their concelho, listed alphabetically
-(Portuguese collation, then code) and numbered 1–4 on the small map (`Locator`); one is
-the day's answer. The clues are that parish's own published responses in `CLUE_ORDER`
-(ages first); a wrong pick crosses that parish out (aria-disabled, an icon and "não é
-esta") and opens the next clue, and "Próxima pista" opens one without a pick. The
-score is the clue the answer was picked on (1.ª–6.ª); there is no lost game. The other
-three come from `gameChoices(day, answerCode, places)` in `src/lib/population/game.ts`:
-mulberry32 seeded by the day and the answer's code, drawn from places.json in its own
-order, in four different districts or autonomous regions, with at most one on the islands;
-the answer's size rank among the four (INE residents) is drawn first and uniform, so size
-gives nothing away (a three-band spread made the largest of the four the answer on only 11%
-of days); the others are then drawn from below and above the answer, and when no parish
-fits a slot the islands rule gives way first, then the side, never the four regions. It reads no response, share or statistic, and `game.test.ts` checks the rules and
-the rank spread (25% ± 3 at each place) on all 3,092 days. Only the answer's figures are ever shown; the other three
-are names and places. Stored under `estimador:misteriosa:v2` (`{ day, picks, cluesOpened,
-status, live }`; v1 records are ignored), listed on `/privacidade`. Share text: "Freguesia
-misteriosa n.º {n} ({date}): acertei à {k}.ª pista, {sem erros|com 1 erro|com {e} erros}."
-plus the address. On a phone, after a pick the new clue's card scrolls to the top, so the
-four stay on the same screen as the clue (clues 1–5); a ruled-out parish keeps its numeral
-on the map in full ink, with an ink cross beside it.
+**Freguesia misteriosa (retired 26 December 2026).** The daily game (four parishes, clues from
+the answer's published responses) was removed from the site with its page, homepage block, menu
+item, hub card and storage key; `/populacao/misteriosa` answers with a 301 to the population hub.
+Readers who played keep the old `estimador:misteriosa:v2` record in their browser; nothing reads it.
+The release still carries the game's deck (`game/*`), which `sync-population.py` writes and
+`population-data.test.ts` checks as part of the bundle's contract, so `POPULATION_GAME_EPOCH` stays;
+the site never fetches those files. Do not bring the game back at concelho level: the owner's point
+was that its clues are census marginals, which need no synthetic population.
 
 - **Routes** (`src/app/[locale]/populacao/`): hub `/populacao`, parish pages
   `/populacao/freguesia/{CODE}` (6-char DICOFRE, e.g. `0302FA`), regions
-  `/populacao/regiao/{slug}` (`regionSlug`), `/misteriosa` (daily game), `/qualidade`,
+  `/populacao/regiao/{slug}` (`regionSlug`), `/qualidade`,
   `/dados`, `/metodologia`, shared query links `/populacao/v/{release}/q/{id}` (served
   by `/populacao/consulta`), and `/miniatura` (an imagined explainer with invented
   people, noindex, not the release).
@@ -775,7 +750,7 @@ on the map in full ink, with an ink cross beside it.
   (`RESERVED`).
 - **Plain links**: link to parish pages with `ParishLink`/`parishHref` (a plain `<a>`),
   never `next/link` — there is no RSC payload behind the rewrite.
-- **Site wiring**: `ParishBlock` and `MysteryBlock` on the homepage (see "Homepage"), the `population` entry in `sections.ts`, the header item
+- **Site wiring**: `ParishBlock` on the homepage (see "Homepage"), the `population` entry in `sections.ts`, the header item
   (`nav.population`), the sitemap (hub pages discovered on disk, plus 20 regions and
   3,092 parishes per locale from places.json; `miniatura` and `consulta` hidden), and
   analytics (`analytics-privacy.ts` keeps the page kind, never the parish code or region).

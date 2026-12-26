@@ -23,7 +23,7 @@ const PUBLIC_ROUTES = new Set([
  * and the place never is.
  */
 const POPULATION_SURFACES = new Set([
-  'freguesia', 'regiao', 'misteriosa', 'qualidade', 'dados', 'metodologia', 'consulta', 'miniatura',
+  'freguesia', 'regiao', 'qualidade', 'dados', 'metodologia', 'consulta', 'miniatura',
 ]);
 
 /**

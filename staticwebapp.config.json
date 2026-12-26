@@ -439,7 +439,17 @@
     },
     {
       "route": "/populacao/misteriosa",
-      "redirect": "/pt/populacao/misteriosa/",
+      "redirect": "/pt/populacao/",
+      "statusCode": 301
+    },
+    {
+      "route": "/pt/populacao/misteriosa",
+      "redirect": "/pt/populacao/",
+      "statusCode": 301
+    },
+    {
+      "route": "/en/populacao/misteriosa",
+      "redirect": "/en/populacao/",
       "statusCode": 301
     },
     {

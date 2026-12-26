@@ -36,8 +36,15 @@ describe('host config', () => {
     expect(firstMatch('/desporto/liga/simulador')?.redirect).toBe('/pt/desporto/liga/');
   });
 
+  it('sends the retired daily parish game to the population hub', () => {
+    expect(firstMatch('/populacao/misteriosa')?.redirect).toBe('/pt/populacao/');
+    expect(firstMatch('/pt/populacao/misteriosa')?.redirect).toBe('/pt/populacao/');
+    expect(firstMatch('/en/populacao/misteriosa')?.redirect).toBe('/en/populacao/');
+    expect(fs.existsSync(path.join(process.cwd(), 'src/app/[locale]/populacao/misteriosa'))).toBe(false);
+  });
+
   it('answers the shareable pages typed without a locale with a 301 (SP-12)', () => {
-    for (const page of ['/populacao/misteriosa', '/populacao/dados', '/desporto/liga/jogadores', '/marca']) {
+    for (const page of ['/populacao/dados', '/desporto/liga/jogadores', '/marca']) {
       const rule = firstMatch(page);
       expect(rule?.redirect, page).toBe(`/pt${page}/`);
       expect(rule?.statusCode, page).toBe(301);

@@ -42,7 +42,6 @@ export interface NavLabels {
   home: string;
   population: string;
   populationSearch: string;
-  populationGame: string;
   populationData: string;
   populationQuality: string;
   populationMethodology: string;
@@ -73,7 +72,6 @@ export const NAV_LABEL_KEYS: Record<keyof NavLabels, string> = {
   home: 'nav.home',
   population: 'nav.population',
   populationSearch: 'nav.populationSearch',
-  populationGame: 'nav.populationGame',
   populationData: 'nav.populationData',
   populationQuality: 'nav.populationQuality',
   populationMethodology: 'nav.populationMethodology',
@@ -114,7 +112,6 @@ export function siteNavigation(
       id: 'population', label: labels.population, match: ['/populacao'],
       dropdown: [
         { href: POPULATION_ROUTES.hub, label: labels.populationSearch },
-        { href: POPULATION_ROUTES.game, label: labels.populationGame },
         { href: POPULATION_ROUTES.data, label: labels.populationData },
         { href: POPULATION_ROUTES.quality, label: labels.populationQuality },
         { href: POPULATION_ROUTES.methodology, label: labels.populationMethodology },

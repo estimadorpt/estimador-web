@@ -137,8 +137,8 @@ function EstadoAtual({
       // The producer's positioning sentence verbatim (HONESTY.positioning), then
       // which parishes "every parish" means, as a sentence of its own.
       text: pt
-        ? `${HONESTY.positioning.pt} São 3\u00a0092 freguesias (limites da CAOP 2021), com pessoas e agregados inventados. Podes procurar a tua freguesia, jogar a Freguesia misteriosa do dia e descarregar os microdados.`
-        : `${HONESTY.positioning.en} It covers all 3,092 parishes (CAOP 2021 boundaries), with generated people and households. You can look up your parish, play the daily Mystery parish game and download the microdata.`,
+        ? `${HONESTY.positioning.pt} São 3\u00a0092 freguesias (limites da CAOP 2021), com pessoas e agregados inventados. Podes procurar a tua freguesia e descarregar os microdados.`
+        : `${HONESTY.positioning.en} It covers all 3,092 parishes (CAOP 2021 boundaries), with generated people and households. You can look up your parish and download the microdata.`,
       method: { href: '/populacao/metodologia', label: pt ? 'Metodologia da população' : 'Population methodology' },
     },
     {

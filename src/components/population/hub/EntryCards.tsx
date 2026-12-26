@@ -10,23 +10,11 @@ interface Entry {
   action: string;
   href: string;
   external?: boolean;
-  wide?: boolean;
 }
 
 function entries(locale: Locale): Entry[] {
   const pt = locale === 'pt';
   return [
-    {
-      key: 'game',
-      kicker: pt ? 'Freguesia misteriosa' : 'Mystery parish',
-      title: pt ? 'Qual destas quatro é a freguesia de hoje?' : 'Which of these four is today’s parish?',
-      text: pt
-        ? 'Todos os dias há quatro freguesias e pistas sobre as idades, os agregados, a escolaridade e o trabalho. Descobre qual delas é.'
-        : 'Every day there are four parishes and clues on ages, households, education and work. Work out which one it is.',
-      action: pt ? 'Jogar a de hoje' : 'Play today’s',
-      href: POPULATION_ROUTES.game,
-      wide: true,
-    },
     {
       key: 'quality',
       kicker: pt ? 'Qualidade' : 'Quality',
@@ -62,25 +50,24 @@ function entries(locale: Locale): Entry[] {
 }
 
 /**
- * Where to go next: the daily game first, then quality, data and method (the
- * explainer is linked from the hero, where a first-time reader starts). Each
- * is a ruled entry (a rule above, the name, a line, one action), not a card.
- * The game's title stays a question: it is the game's.
+ * Where to go next: quality, data and method (the explainer is linked from the
+ * hero, where a first-time reader starts). Each is a ruled entry (a rule above,
+ * the name, a line, one action), not a card.
  */
 export function EntryCards({ locale }: { locale: Locale }) {
   return (
     <ul className="grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
       {entries(locale).map(entry => (
-        <li key={entry.key} className={`flex flex-col border-t ${entry.wide ? 'border-ink md:col-span-2' : 'border-rule'} pt-3`}>
+        <li key={entry.key} className="flex flex-col border-t border-rule pt-3">
           <p className="mb-1 text-xs text-graphite">{entry.kicker}</p>
-          <h3 className={`text-ink ${entry.wide ? 'text-xl' : 'text-lg leading-6'}`}>{entry.title}</h3>
+          <h3 className="text-lg leading-6 text-ink">{entry.title}</h3>
           <p className="mt-2 max-w-xl text-base leading-relaxed text-graphite">{entry.text}</p>
           <div className="mt-auto pt-2">
             <Action
               href={entry.href}
               locale={entry.external ? undefined : locale}
               external={entry.external}
-              variant={entry.wide ? 'secondary' : 'text'}
+              variant="text"
               arrow
             >
               {entry.action}
