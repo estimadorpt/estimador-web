@@ -133,6 +133,7 @@ describe('host config', () => {
       expect(firstMatch(card)?.redirect, card).toBe('/brand/preview-pt.png');
       expect(firstMatch(card)?.statusCode, card).toBe(301);
     }
+    expect(firstMatch('/og-image-en.png')?.redirect).toBe('/brand/preview-en.png');
     // The previews themselves carry a version in their address and may be redrawn at any deploy.
     expect(firstMatch('/og/pt/desporto/liga.png')?.headers?.['cache-control']).toBeUndefined();
   });

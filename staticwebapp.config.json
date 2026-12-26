@@ -13,6 +13,11 @@
       }
     },
     {
+      "route": "/og-image-en.png",
+      "redirect": "/brand/preview-en.png",
+      "statusCode": 301
+    },
+    {
       "route": "/og-image-*.png",
       "redirect": "/brand/preview-pt.png",
       "statusCode": 301

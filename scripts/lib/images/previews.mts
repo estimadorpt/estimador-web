@@ -380,9 +380,13 @@ export function sitePreview(locale: PreviewLocale): Preview {
 
 /** Every preview of a language, in no order that matters. */
 export async function allPreviews(locale: PreviewLocale, warn: (message: string) => void): Promise<Preview[]> {
-  const nowcast = await loadLegislativeNowcast();
+  const ofNowcast = async () => {
+    const nowcast = await loadLegislativeNowcast();
+    // On an election's two days nothing made from polls is shown (CLAUDE.md, "Election night").
+    return nowcast.available && homepageConfig().mode !== 'night' ? nowcastPreviews(nowcast, locale) : [];
+  };
   const parts = await Promise.allSettled([
-    nowcast.available && homepageConfig().mode !== 'night' ? nowcastPreviews(nowcast, locale) : [],
+    ofNowcast(),
     electionPreviews(locale), ligaPreviews(locale), populationPreviews(locale), articlePreviews(locale),
   ]);
   return parts.flatMap(part => {
