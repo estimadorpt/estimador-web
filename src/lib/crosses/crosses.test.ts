@@ -144,7 +144,7 @@ describe('the table', () => {
     const pt = csvOf(table, c, 'rows', null, 'pt', 'https://estimador.pt/').split('\r\n');
     expect(pt[0]).toBe('\ufeffSexo;Escolaridade;Própria;Arrendada;Outra situação;Pessoas');
     expect(pt[1]).toMatch(/^Mulheres;Total;\d+,\d;\d+,\d;\d+,\d;\d+$/);
-    expect(csvOf(table, c, 'people', { name: 'Belém', of: 'Lisboa' }, 'en', 'https://estimador.pt/')).toMatch(/Women,9 years,103,104,105,312/);
+    expect(csvOf(table, c, 'people', { name: 'Belém', of: 'Lisboa' }, 'en', 'https://estimador.pt/')).toMatch(/Women,9 years,100,100,110,310/);
   });
 });
 
@@ -160,8 +160,8 @@ describe('the words', () => {
         for (let r = 0; r < SIZES[a]; r += 1) for (const measure of ['rows', 'columns', 'all', 'people'] as const) {
           const k = r % SIZES[b];
           const text = finding(c, measure, { row: c.rows.length === 2 ? [0, r] : [r], column: [k] }, half, null, locale);
-          const right = measure === 'people' ? /^(Em Portugal há|In Portugal there are) 250 .*\.$/ : /^(Em|In) Portugal, (d[ao]s|of) .*25% .*\.$/;
-          if (!right.test(text) || /undefined|·|—| {2}|,,|\bnull\b/.test(text)) wrong.push(text);
+          const right = measure === 'people' ? /^(Em Portugal há|In Portugal there are) 250 .*\.$/ : /^(Em|In) Portugal, (d[ao]s|among) .*25% .*\.$/;
+          if (!right.test(text) || /undefined|·|—| {2}|,,|\bnull\b|\b(\w{3,}) \1\b/.test(text)) wrong.push(text);
         }
       }
     }
@@ -172,7 +172,7 @@ describe('the words', () => {
     const c = cross(['sex', 'education'], ['partnerEducation']);
     const say = (x: Cross, measure: View['measure'], cell: Cell, locale: 'pt' | 'en' = 'pt') => finding(x, measure, cell, half, null, locale);
     expect(say(c, 'rows', { row: [0, 3], column: [3] })).toBe('Em Portugal, das mulheres com 25 ou mais anos e curso superior que vivem em casal, 25% têm um companheiro com curso superior.');
-    expect(say(c, 'columns', { row: [0, 3], column: [3] }, 'en')).toBe('In Portugal, of people aged 25 or over whose partner has a degree, 25% are women and have a degree.');
+    expect(say(c, 'columns', { row: [0, 3], column: [3] }, 'en')).toBe('In Portugal, among people aged 25 or over whose partner has a degree, 25% are women and have a degree.');
     expect(say(cross(['sex', 'marital'], ['job']), 'rows', { row: [1, 1], column: [1] })).toBe('Em Portugal, dos homens casados, 25% estão desempregados.');
     expect(say(cross(['industry'], ['sex'], [{ question: 'age', answers: [1, 2, 3] }]), 'rows', { row: [2], column: [0] })).toBe('Em Portugal, das pessoas com 25 a 54 anos que trabalham na construção, 25% são mulheres.');
     expect(say(cross(['sex', 'age'], ['job']), 'people', { row: [0, 1], column: [0] })).toBe('Em Portugal há 250 mulheres com 25 a 34 anos que trabalham.');

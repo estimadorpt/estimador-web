@@ -83,7 +83,7 @@ export function CrossTable({ table, cross, measure, cell, country, onChoose, loc
                 <tr key={question}>
                   {level === 0 && <th scope="col" rowSpan={cross.columns.length} className={`${HEAD} sticky left-0 z-20 border-b border-r border-b-ink border-r-rule bg-paper pl-0 text-left sm:pl-0`}>{names(cross.rows)}</th>}
                   {heads.map(h => <th key={h.key} scope={bottom ? 'col' : 'colgroup'} colSpan={h.span} className={`${HEAD} ${line} min-w-[4.25rem] text-left sm:min-w-[5.5rem]`}>{WORDS[question].answers[h.answer][locale][0]}</th>)}
-                  {level === 0 && shares && <th scope="col" rowSpan={cross.columns.length} className={`${HEAD} whitespace-nowrap border-b border-ink text-right`}>{PAGE.margin[locale]}</th>}
+                  {level === 0 && shares && <th scope="col" rowSpan={cross.columns.length} className={`${HEAD} min-w-16 border-b border-ink text-right`}>{PAGE.margin[locale]}</th>}
                   {level === 0 && <th scope="col" rowSpan={cross.columns.length} className={`${HEAD} whitespace-nowrap border-b border-ink text-right`}>{PAGE.people[locale]}</th>}
                 </tr>
               );

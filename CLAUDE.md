@@ -757,7 +757,7 @@ was that its clues are census marginals, which need no synthetic population.
   things, just all crosstab"): a full crosstab of the people of 15 or more in private homes. Any of 22 questions, six of them about who
   they live with, go in the rows (each answer a subtotal over the next question's), the columns and the filters, as shares of the
   row, the column or the total, or as people, for the country, a municipality or a parish. A figure that is tapped gets its
-  sentence and its map; the table can be downloaded as a CSV.
+  sentence and its map; the table can be downloaded as a CSV, its counts to three figures like the page's.
   - **Data**: `public/data/crosses/v{release}/`, written by `scripts/build-crosses.py` from the published parquet files (`--check`
     compares; rerun it at each release bump). One file for each question holds every person's answer, in the order of the places,
     so any table is counted in the browser (`count.ts`, about a second; the files of three questions are about 3 MB). Every pair and the page's examples
@@ -765,7 +765,7 @@ was that its clues are census marginals, which need no synthetic population.
   - **Code** (`src/lib/crosses/`): `questions.ts` (the questions, which go together, the address), `count.ts`, `table.ts` (rows, subtotals),
     `load.ts`, `csv.ts`, `copy.ts`. `goTogether` leaves out what follows from another answer, and who one lives with by
     transport, because the population misses it by 5 to 8 points. Old addresses with two questions still open. Question names are
-    nouns ("Setor", "Com quem vive"), and a sentence is made from the words of each answer: a new question needs a name, a group and
+    nouns ("Setor", "Situação familiar"), and a sentence is made from the words of each answer: a new question needs a name, a group and
     a "says" for each answer, in both languages, that read well in `finding`.
   - **Margin** (`margin`): measured by the size of the group; three and four questions were no further off than two in groups of the same
     size (900 random tables against the census sample, its own noise taken out). Change it only with a new test, and repeat it on the owner's

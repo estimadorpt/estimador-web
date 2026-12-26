@@ -28,22 +28,26 @@ const SCHOOL_NAME = [
 
 /** Name and "works in…", in Portuguese and in English. */
 const SECTORS = [
-  ['Agricultura', 'na agricultura e pesca', 'Farming', 'in farming and fishing'], ['Indústria', 'na indústria e energia', 'Industry', 'in industry and energy'],
-  ['Construção', 'na construção', 'Construction', 'in construction'], ['Comércio', 'no comércio', 'Retail and wholesale', 'in retail and wholesale'],
-  ['Hotéis e restaurantes', 'em hotéis e restaurantes', 'Hotels and restaurants', 'in hotels and restaurants'], ['Empresas e transportes', 'em serviços às empresas e transportes', 'Business and transport', 'in business services and transport'],
-  ['Estado, ensino e saúde', 'na administração pública, no ensino ou na saúde', 'Public, schools, health', 'in public administration, education or health'], ['Outros serviços', 'noutros serviços', 'Other services', 'in other services'],
+  ['Agricultura e pesca', 'na agricultura e pesca', 'Farming and fishing', 'in farming and fishing'],
+  ['Indústria e energia', 'na indústria e energia', 'Industry and energy', 'in industry and energy'],
+  ['Construção', 'na construção', 'Construction', 'in construction'],
+  ['Comércio', 'no comércio', 'Wholesale and retail', 'in wholesale and retail'],
+  ['Hotéis e restaurantes', 'em hotéis e restaurantes', 'Hotels and restaurants', 'in hotels and restaurants'],
+  ['Serviços às empresas e transportes', 'em serviços às empresas e transportes', 'Business services and transport', 'in business services and transport'],
+  ['Administração pública, ensino e saúde', 'na administração pública, no ensino ou na saúde', 'Public administration, education and health', 'in public administration, education or health'],
+  ['Outros serviços', 'noutros serviços', 'Other services', 'in other services'],
 ] as const;
 
 export const WORDS: Record<QuestionId, Words> = {
   family: {
-    label: { pt: 'Com quem vive', en: 'Who they live with' },
+    label: { pt: 'Situação familiar', en: 'Living arrangements' },
     answers: [
-      a(['Em casal, sem filhos', 'que vivem em casal sem filhos', 'vivem em casal sem filhos'], ['Partner, no children', 'living with a partner and no children', 'live with a partner and no children']),
-      a(['Em casal, com filhos', 'que vivem em casal com filhos', 'vivem em casal com filhos'], ['Partner and children', 'living with a partner and children', 'live with a partner and children']),
-      a(['Com filhos, sem companheiro', 'que vivem com filhos e sem companheiro', 'vivem com filhos e sem companheiro'], ['Children, no partner', 'living with children and no partner', 'live with children and no partner']),
-      a(['Com pai ou mãe', 'que vivem com o pai ou a mãe', 'vivem com o pai ou a mãe'], ['With a parent', 'living with a parent', 'live with a parent']),
+      a(['Com companheiro, sem filhos', 'que vivem em casal sem filhos em casa', 'vivem em casal sem filhos em casa'], ['Partner, no children', 'living with a partner but no children', 'live with a partner but no children']),
+      a(['Com companheiro e filhos', 'que vivem em casal com filhos', 'vivem em casal com filhos'], ['Partner and children', 'living with a partner and children', 'live with a partner and children']),
+      a(['Com filhos, sem companheiro', 'que vivem com filhos mas sem companheiro', 'vivem com filhos mas sem companheiro'], ['Children, no partner', 'living with children but no partner', 'live with children but no partner']),
+      a(['Com o pai ou a mãe', 'que vivem com o pai ou a mãe', 'vivem com o pai ou a mãe'], ['With a parent', 'living with a parent', 'live with a parent']),
       a(['Sozinhas', 'que vivem sozinhas', 'vivem sozinhas'], ['Alone', 'living alone', 'live alone']),
-      a(['Com outras pessoas', 'que vivem com outros familiares ou amigos', 'vivem com outros familiares ou amigos'], ['With others', 'living with other relatives or friends', 'live with other relatives or friends']),
+      a(['Com outras pessoas', 'que vivem com outras pessoas', 'vivem com outras pessoas'], ['With others', 'living with other people', 'live with other people']),
     ],
   },
   partnerEducation: {
@@ -53,7 +57,7 @@ export const WORDS: Record<QuestionId, Words> = {
       [SCHOOL_NAME[i].en, `whose partner has ${s.en}`, `have a partner with ${s.en}`])),
   },
   partnerJob: {
-    label: { pt: 'Situação do companheiro no trabalho', en: 'Partner’s work status' },
+    label: { pt: 'Situação laboral do companheiro', en: 'Partner’s employment status' },
     answers: [
       a(['Trabalha', 'cujo companheiro trabalha', 'têm um companheiro que trabalha'], ['In work', 'whose partner works', 'have a partner who works']),
       a(['Desempregado', 'cujo companheiro está desempregado', 'têm um companheiro desempregado'], ['Unemployed', 'whose partner is unemployed', 'have an unemployed partner']),
@@ -64,8 +68,8 @@ export const WORDS: Record<QuestionId, Words> = {
   partnerIndustry: {
     label: { pt: 'Setor do companheiro', en: 'Partner’s sector' },
     answers: SECTORS.map(([pt, ptIn, en, enIn]) => a(
-      [pt, `cujo companheiro trabalha ${ptIn}`, `têm o companheiro a trabalhar ${ptIn}`],
-      [en, `whose partner works ${enIn}`, `have a partner working ${enIn}`])),
+      [pt, `cujo companheiro trabalha ${ptIn}`, `têm um companheiro que trabalha ${ptIn}`],
+      [en, `whose partner works ${enIn}`, `have a partner who works ${enIn}`])),
   },
   parentsEducation: {
     label: { pt: 'Escolaridade dos pais', en: 'Parents’ education' },
@@ -74,12 +78,12 @@ export const WORDS: Record<QuestionId, Words> = {
       [SCHOOL_NAME[i].en, `living with parents who have ${s.en}`, `live with parents who have ${s.en}`])),
   },
   youngest: {
-    label: { pt: 'Idade do menor mais novo em casa', en: 'Youngest under-18 at home' },
+    label: { pt: 'Idade do mais novo em casa', en: 'Age of youngest at home' },
     answers: [
-      a(['Até 5 anos', 'que vivem numa casa com uma criança até aos 5 anos', 'vivem numa casa com uma criança até aos 5 anos'], ['Under 6', 'living in a home with a child under 6', 'live in a home with a child under 6']),
-      a(['6 a 11 anos', 'que vivem numa casa onde a pessoa mais nova tem 6 a 11 anos', 'vivem numa casa onde a pessoa mais nova tem 6 a 11 anos'], ['6 to 11', 'living in a home where the youngest person is 6 to 11', 'live in a home where the youngest person is 6 to 11']),
-      a(['12 a 17 anos', 'que vivem numa casa onde a pessoa mais nova tem 12 a 17 anos', 'vivem numa casa onde a pessoa mais nova tem 12 a 17 anos'], ['12 to 17', 'living in a home where the youngest person is 12 to 17', 'live in a home where the youngest person is 12 to 17']),
-      a(['Sem menores', 'que vivem numa casa sem menores', 'vivem numa casa sem menores'], ['No under-18s', 'living in a home with no under-18s', 'live in a home with no under-18s']),
+      a(['0 a 5 anos', 'que vivem com pelo menos uma criança com menos de 6 anos', 'vivem com pelo menos uma criança com menos de 6 anos'], ['0 to 5', 'living with at least one child under 6', 'live with at least one child under 6']),
+      a(['6 a 11 anos', 'que vivem numa casa onde a pessoa mais nova tem entre 6 e 11 anos', 'vivem numa casa onde a pessoa mais nova tem entre 6 e 11 anos'], ['6 to 11', 'living in a home where the youngest person is aged 6 to 11', 'live in a home where the youngest person is aged 6 to 11']),
+      a(['12 a 17 anos', 'que vivem numa casa onde a pessoa mais nova tem entre 12 e 17 anos', 'vivem numa casa onde a pessoa mais nova tem entre 12 e 17 anos'], ['12 to 17', 'living in a home where the youngest person is aged 12 to 17', 'live in a home where the youngest person is aged 12 to 17']),
+      a(['Só adultos', 'que vivem numa casa só com adultos', 'vivem numa casa só com adultos'], ['Adults only', 'living in a home with adults only', 'live in a home with adults only']),
     ],
   },
   sex: {
@@ -96,12 +100,12 @@ export const WORDS: Record<QuestionId, Words> = {
     answers: SCHOOL.map((s, i) => a([SCHOOL_NAME[i].pt, `com ${s.pt}`, `têm ${s.pt}`], [SCHOOL_NAME[i].en, `with ${s.en}`, `have ${s.en}`])),
   },
   job: {
-    label: { pt: 'Situação no trabalho', en: 'Work status' },
+    label: { pt: 'Situação laboral', en: 'Employment status' },
     answers: [
       a(['Trabalham', 'que trabalham', 'trabalham'], ['In work', 'who work', 'work']),
       a(['Desempregadas', 'desempregadas', 'estão desempregadas'], ['Unemployed', 'who are unemployed', 'are unemployed']),
-      a(['Estudam', 'que estudam', 'estudam'], ['Studying', 'who study', 'study']),
-      a(['Cuidam da casa', 'que cuidam da casa', 'cuidam da casa'], ['Looking after home', 'who look after the home', 'look after the home']),
+      a(['Estudantes', 'que estudam', 'estudam'], ['Students', 'who study', 'study']),
+      a(['Cuidam da casa', 'que cuidam da casa', 'cuidam da casa'], ['Looking after the home', 'who look after the home', 'look after the home']),
       a(['Reformadas', 'reformadas', 'estão reformadas'], ['Retired', 'who are retired', 'are retired']),
       a(['Outra situação', 'que não podem trabalhar ou estão noutra situação', 'não podem trabalhar ou estão noutra situação'], ['Other', 'who cannot work or are in another situation', 'cannot work or are in another situation']),
     ],
@@ -109,15 +113,15 @@ export const WORDS: Record<QuestionId, Words> = {
   occupation: {
     label: { pt: 'Profissão', en: 'Occupation' },
     answers: [
-      a(['Dirigentes', 'que são dirigentes ou gestores', 'são dirigentes ou gestores'], ['Managers', 'who are managers', 'are managers']),
+      a(['Dirigentes e gestores', 'que têm um cargo de direção ou gestão', 'têm um cargo de direção ou gestão'], ['Managers', 'who are managers', 'are managers']),
       a(['Especialistas', 'que têm uma profissão intelectual ou científica', 'têm uma profissão intelectual ou científica'], ['Professionals', 'who are professionals', 'are professionals']),
-      a(['Técnicos', 'que são técnicos de nível intermédio', 'são técnicos de nível intermédio'], ['Technicians', 'who are technicians', 'are technicians']),
-      a(['Administrativos', 'que fazem trabalho administrativo', 'fazem trabalho administrativo'], ['Clerical', 'who do clerical work', 'do clerical work']),
-      a(['Serviços e vendas', 'que trabalham nos serviços pessoais, na segurança ou nas vendas', 'trabalham nos serviços pessoais, na segurança ou nas vendas'], ['Service and sales', 'who work in service or sales', 'work in service or sales']),
-      a(['Agricultura', 'que têm uma profissão da agricultura ou da pesca', 'têm uma profissão da agricultura ou da pesca'], ['Farming', 'who do farming or fishing work', 'do farming or fishing work']),
-      a(['Operários', 'que trabalham como operários ou artífices', 'trabalham como operários ou artífices'], ['Trades', 'who work in skilled trades', 'work in skilled trades']),
-      a(['Máquinas e condução', 'que operam máquinas ou conduzem', 'operam máquinas ou conduzem'], ['Machines and driving', 'who operate machinery or drive', 'operate machinery or drive']),
-      a(['Não qualificados', 'que fazem trabalho não qualificado', 'fazem trabalho não qualificado'], ['Unskilled', 'who do unskilled work', 'do unskilled work']),
+      a(['Técnicos de nível intermédio', 'que têm uma profissão técnica de nível intermédio', 'têm uma profissão técnica de nível intermédio'], ['Technicians', 'who are technicians', 'are technicians']),
+      a(['Administrativos', 'que fazem trabalho administrativo', 'fazem trabalho administrativo'], ['Clerical workers', 'who do clerical work', 'do clerical work']),
+      a(['Serviços, segurança e vendas', 'que trabalham nos serviços pessoais, na segurança ou nas vendas', 'trabalham nos serviços pessoais, na segurança ou nas vendas'], ['Services, security and sales', 'who work in personal services, security or sales', 'work in personal services, security or sales']),
+      a(['Agricultura e pesca', 'que têm uma profissão da agricultura ou da pesca', 'têm uma profissão da agricultura ou da pesca'], ['Farming and fishing', 'who have a farming or fishing occupation', 'have a farming or fishing occupation']),
+      a(['Operários e artífices', 'que trabalham como operários ou artífices', 'trabalham como operários ou artífices'], ['Skilled trades', 'who work in skilled trades', 'work in skilled trades']),
+      a(['Operadores de máquinas e condutores', 'que operam máquinas ou conduzem', 'operam máquinas ou conduzem'], ['Machine operators and drivers', 'who operate machinery or drive', 'operate machinery or drive']),
+      a(['Trabalho não qualificado', 'que fazem trabalho não qualificado', 'fazem trabalho não qualificado'], ['Unskilled work', 'who do unskilled work', 'do unskilled work']),
       a(['Forças Armadas', 'que estão nas Forças Armadas', 'estão nas Forças Armadas'], ['Armed forces', 'who are in the armed forces', 'are in the armed forces']),
     ],
   },
@@ -126,27 +130,27 @@ export const WORDS: Record<QuestionId, Words> = {
     answers: SECTORS.map(([pt, ptIn, en, enIn]) => a([pt, `que trabalham ${ptIn}`, `trabalham ${ptIn}`], [en, `who work ${enIn}`, `work ${enIn}`])),
   },
   contract: {
-    label: { pt: 'Vínculo', en: 'Type of employment' },
+    label: { pt: 'Vínculo profissional', en: 'Type of employment' },
     answers: [
-      a(['Por conta de outrem', 'que trabalham por conta de outrem', 'trabalham por conta de outrem'], ['Employee', 'who work for an employer', 'work for an employer']),
-      a(['Por conta própria', 'que trabalham por conta própria sem empregados', 'trabalham por conta própria sem empregados'], ['Self-employed', 'who are self-employed with no staff', 'are self-employed with no staff']),
-      a(['Empregadores', 'que são empregadores', 'são empregadores'], ['Employer', 'who employ others', 'employ others']),
+      a(['Por conta de outrem', 'que trabalham por conta de outrem', 'trabalham por conta de outrem'], ['Employees', 'who work for an employer', 'work for an employer']),
+      a(['Por conta própria, sem empregados', 'que trabalham por conta própria sem empregados', 'trabalham por conta própria sem empregados'], ['Self-employed, no staff', 'who are self-employed with no staff', 'are self-employed with no staff']),
+      a(['Empregadores', 'que empregam outras pessoas', 'empregam outras pessoas'], ['Employers', 'who employ others', 'employ others']),
     ],
   },
   place: {
     label: { pt: 'Local de trabalho', en: 'Place of work' },
     answers: [
       a(['Em casa', 'que trabalham em casa', 'trabalham em casa'], ['At home', 'who work at home', 'work at home']),
-      a(['Na sua freguesia', 'que trabalham na sua freguesia', 'trabalham na sua freguesia'], ['Own parish', 'who work in their own parish', 'work in their own parish']),
-      a(['No seu concelho', 'que trabalham noutra freguesia do seu concelho', 'trabalham noutra freguesia do seu concelho'], ['Own municipality', 'who work in another parish of their municipality', 'work in another parish of their municipality']),
-      a(['Noutro concelho', 'que trabalham noutro concelho ou país', 'trabalham noutro concelho ou país'], ['Elsewhere', 'who work in another municipality or country', 'work in another municipality or country']),
-      a(['Sem local fixo', 'que trabalham sem local fixo', 'trabalham sem local fixo'], ['No fixed place', 'who have no fixed workplace', 'have no fixed workplace']),
+      a(['Na freguesia onde vivem', 'que trabalham na sua freguesia', 'trabalham na sua freguesia'], ['Same parish', 'who work in their own parish', 'work in their own parish']),
+      a(['Noutra freguesia do concelho', 'que trabalham noutra freguesia do seu concelho', 'trabalham noutra freguesia do seu concelho'], ['Elsewhere in the municipality', 'who work in another parish of their municipality', 'work in another parish of their municipality']),
+      a(['Noutro concelho ou país', 'que trabalham noutro concelho ou país', 'trabalham noutro concelho ou país'], ['Another municipality or country', 'who work in another municipality or country', 'work in another municipality or country']),
+      a(['Sem local fixo', 'que trabalham sem local fixo', 'trabalham sem local fixo'], ['No fixed workplace', 'who have no fixed workplace', 'have no fixed workplace']),
     ],
   },
   transport: {
     label: { pt: 'Transporte para o trabalho', en: 'Travel to work' },
     answers: [
-      a(['A pé ou de bicicleta', 'que vão trabalhar a pé ou de bicicleta', 'vão trabalhar a pé ou de bicicleta'], ['Walk or cycle', 'who walk or cycle to work', 'walk or cycle to work']),
+      a(['A pé ou de bicicleta', 'que vão trabalhar a pé ou de bicicleta', 'vão trabalhar a pé ou de bicicleta'], ['Walking or cycling', 'who walk or cycle to work', 'walk or cycle to work']),
       a(['Carro ou mota', 'que vão trabalhar de carro ou de mota', 'vão trabalhar de carro ou de mota'], ['Car or motorbike', 'who get to work by car or motorbike', 'get to work by car or motorbike']),
       a(['Autocarro', 'que vão trabalhar de autocarro', 'vão trabalhar de autocarro'], ['Bus', 'who get to work by bus', 'get to work by bus']),
       a(['Comboio, metro ou barco', 'que vão trabalhar de comboio, metro ou barco', 'vão trabalhar de comboio, metro ou barco'], ['Train, metro or boat', 'who get to work by train, metro or boat', 'get to work by train, metro or boat']),
@@ -154,10 +158,10 @@ export const WORDS: Record<QuestionId, Words> = {
     ],
   },
   income: {
-    label: { pt: 'Principal fonte de rendimento', en: 'Main source of income' },
+    label: { pt: 'Fonte de rendimento', en: 'Main source of income' },
     answers: ([
-      ['Trabalho', 'do trabalho', 'Work', 'income from work'], ['Pensão', 'de uma pensão', 'Pension', 'a pension'], ['Subsídios', 'de subsídios ou do RSI', 'Benefits', 'benefits'],
-      ['Família', 'da família', 'Family', 'family support'], ['Outro', 'de rendas ou de outra fonte', 'Other', 'rent or other income'],
+      ['Trabalho', 'do trabalho', 'Work', 'income from work'], ['Pensão', 'de uma pensão', 'Pension', 'a pension'], ['Subsídios ou RSI', 'de subsídios ou do RSI', 'Benefits', 'benefits'],
+      ['Apoio da família', 'do apoio da família', 'Family support', 'family support'], ['Outra fonte', 'de rendas ou de outra fonte', 'Other', 'rent or other income'],
     ] as const).map(([pt, ptOf, en, enOn]) => a([pt, `que vivem sobretudo ${ptOf}`, `vivem sobretudo ${ptOf}`], [en, `living mainly on ${enOn}`, `live mainly on ${enOn}`])),
   },
   marital: {
@@ -174,24 +178,24 @@ export const WORDS: Record<QuestionId, Words> = {
   },
   tenure: {
     label: { pt: 'Casa própria ou arrendada', en: 'Home owned or rented' },
-    answers: ([['Própria', 'numa casa própria', 'Owned', 'in an owned home'], ['Arrendada', 'numa casa arrendada', 'Rented', 'in a rented home'], ['Outra situação', 'numa casa cedida ou noutra situação', 'Other', 'living in a home lent to them or under another arrangement']] as const)
+    answers: ([['Própria', 'numa casa própria', 'Owned', 'in an owned home'], ['Arrendada', 'numa casa arrendada', 'Rented', 'in a rented home'], ['Outra situação', 'numa casa cedida ou noutra situação', 'Other', 'in a home provided rent-free or under another arrangement']] as const)
       .map(([pt, ptIn, en, enIn]) => a([pt, `que vivem ${ptIn}`, `vivem ${ptIn}`], [en, `living ${enIn}`, `live ${enIn}`])),
   },
   rooms: {
-    label: { pt: 'Divisões da casa', en: 'Rooms in the home' },
+    label: { pt: 'Número de divisões', en: 'Number of rooms' },
     answers: ([['1 ou 2', '1 or 2'], ['3', '3'], ['4', '4'], ['5 ou mais', '5 or more']] as const)
       .map(([pt, en]) => a([pt, `que vivem numa casa com ${pt} divisões`, `vivem numa casa com ${pt} divisões`], [en, `living in a home with ${en} rooms`, `live in a home with ${en} rooms`])),
   },
   built: {
-    label: { pt: 'Época de construção', en: 'When the building was built' },
-    answers: ([['Até 1945', 'até 1945', 'Up to 1945', 'in 1945 or earlier'], ['1946 a 1980', 'entre 1946 e 1980', '1946 to 1980', 'between 1946 and 1980'], ['1981 a 2000', 'entre 1981 e 2000', '1981 to 2000', 'between 1981 and 2000'], ['2001 a 2010', 'entre 2001 e 2010', '2001 to 2010', 'between 2001 and 2010'], ['2011 a 2021', 'entre 2011 e 2021', '2011 to 2021', 'between 2011 and 2021']] as const)
+    label: { pt: 'Época de construção', en: 'Construction period' },
+    answers: ([['Até 1945', 'até 1945', '1945 or earlier', 'in 1945 or earlier'], ['1946 a 1980', 'entre 1946 e 1980', '1946 to 1980', 'between 1946 and 1980'], ['1981 a 2000', 'entre 1981 e 2000', '1981 to 2000', 'between 1981 and 2000'], ['2001 a 2010', 'entre 2001 e 2010', '2001 to 2010', 'between 2001 and 2010'], ['2011 a 2021', 'entre 2011 e 2021', '2011 to 2021', 'between 2011 and 2021']] as const)
       .map(([pt, ptIn, en, enIn]) => a([pt, `que vivem num edifício construído ${ptIn}`, `vivem num edifício construído ${ptIn}`], [en, `living in a building built ${enIn}`, `live in a building built ${enIn}`])),
   },
   access: {
-    label: { pt: 'Entrada de cadeira de rodas', en: 'Wheelchair access' },
+    label: { pt: 'Acesso para cadeira de rodas', en: 'Wheelchair access' },
     answers: [
-      a(['Entra', 'que vivem numa casa com acesso para cadeira de rodas', 'vivem numa casa com acesso para cadeira de rodas'], ['Has access', 'living in a home with wheelchair access', 'live in a home with wheelchair access']),
-      a(['Não entra', 'que vivem numa casa sem acesso para cadeira de rodas', 'vivem numa casa sem acesso para cadeira de rodas'], ['No access', 'living in a home without wheelchair access', 'live in a home without wheelchair access']),
+      a(['Com acesso', 'que vivem numa casa com acesso para cadeira de rodas', 'vivem numa casa com acesso para cadeira de rodas'], ['Has access', 'living in a home with wheelchair access', 'live in a home with wheelchair access']),
+      a(['Sem acesso', 'que vivem numa casa sem acesso para cadeira de rodas', 'vivem numa casa sem acesso para cadeira de rodas'], ['No access', 'living in a home without wheelchair access', 'live in a home without wheelchair access']),
     ],
   },
 };
@@ -199,7 +203,7 @@ export const WORDS: Record<QuestionId, Words> = {
 export const TOPIC_NAMES: Record<TopicId, Text> = {
   person: { pt: 'Pessoa', en: 'Person' },
   work: { pt: 'Trabalho', en: 'Work' },
-  family: { pt: 'Família em casa', en: 'Family at home' },
+  family: { pt: 'Família', en: 'Family' },
   home: { pt: 'Casa', en: 'Home' },
 };
 
@@ -330,32 +334,32 @@ export function finding(cross: Cross, measure: Measure, cell: Cell, figure: Figu
   if (howMany(said) > SAID_AT_ONCE) return `${starting(place, locale)}, ${p} ${told}. ${listOf(cross, said, locale)}`;
   return locale === 'pt'
     ? `${starting(place, locale)}, ${isMen(said) ? 'dos' : 'das'} ${groupOf(cross, said, locale)}, ${p} ${isMen(said) ? ofMen(told) : told}.`
-    : `${starting(place, locale)}, of ${groupOf(cross, said, locale)}, ${p} ${told}.`;
+    : `${starting(place, locale)}, among ${groupOf(cross, said, locale)}, ${p} ${told}.`;
 }
 
 /** The same share in the whole country, after a place's own. */
 export const inCountry = (figure: Figure, locale: Locale) =>
-  (locale === 'pt' ? `No país são ${percent(figure, locale)}.` : `In Portugal as a whole, it is ${percent(figure, locale)}.`);
+  (locale === 'pt' ? `Em Portugal, a percentagem é de ${percent(figure, locale)}.` : `The figure for Portugal is ${percent(figure, locale)}.`);
 
 export const PAGE = {
   tab: { pt: 'Cruzar', en: 'Crosstab' },
-  title: { pt: 'Tabelas cruzadas dos Censos', en: 'Census crosstabs' },
+  title: { pt: 'Tabelas cruzadas da população', en: 'Population crosstabs' },
   lede: {
-    pt: 'Escolhe as perguntas que queres nas linhas e nas colunas e filtra quem entra na conta. Há 22 perguntas sobre pessoas, trabalho, família e casa, para o país, os concelhos e as freguesias.',
-    en: 'Choose the questions for the rows and columns, then filter who is counted. There are 22 questions on people, work, family and housing, for Portugal, its municipalities and its parishes.',
+    pt: 'Podes cruzar quantas quiseres de 22 perguntas sobre pessoas, trabalho, família e casa. Há estimativas para Portugal, para os 308 concelhos e para as freguesias.',
+    en: 'You can combine as many as you like of 22 questions about people, work, family and housing. There are estimates for Portugal, its 308 municipalities and its parishes.',
   },
   meta: { pt: 'Estimativa do modelo para abril de 2021, a partir dos Censos', en: 'Model estimate for April 2021, based on the Census' },
   description: {
-    pt: 'Faz a tua tabela com 22 perguntas sobre família, trabalho, escolaridade e casa, para Portugal, 308 concelhos e as freguesias. Estimativas para abril de 2021.',
-    en: 'Build a table from 22 questions on family, work, education and housing for Portugal, 308 municipalities and the parishes. Estimates for April 2021.',
+    pt: 'Cruza 22 perguntas sobre a população de Portugal. Estimativas do modelo por concelho e freguesia, a partir dos Censos 2021.',
+    en: 'Combine 22 questions about Portugal’s population. Model estimates by municipality and parish, based on the 2021 Census.',
   },
   rows: { pt: 'Linhas', en: 'Rows' },
   columns: { pt: 'Colunas', en: 'Columns' },
   only: { pt: 'Filtros', en: 'Filters' },
-  addRow: { pt: 'Juntar às linhas', en: 'Add to rows' },
-  addColumn: { pt: 'Juntar às colunas', en: 'Add to columns' },
-  addOnly: { pt: 'Juntar filtro', en: 'Add filter' },
-  remove: { pt: 'Tirar', en: 'Remove' },
+  addRow: { pt: 'Adicionar às linhas', en: 'Add to rows' },
+  addColumn: { pt: 'Adicionar às colunas', en: 'Add to columns' },
+  addOnly: { pt: 'Adicionar filtro', en: 'Add filter' },
+  remove: { pt: 'Remover', en: 'Remove' },
   swap: { pt: 'Trocar linhas e colunas', en: 'Swap rows and columns' },
   measure: { pt: 'Valores', en: 'Figures' },
   country: { pt: 'Portugal', en: 'Portugal' },
@@ -363,65 +367,66 @@ export const PAGE = {
   search: { pt: 'Concelho ou freguesia', en: 'Municipality or parish' },
   all: { pt: 'Total', en: 'Total' },
   people: { pt: 'Pessoas', en: 'People' },
-  margin: { pt: 'Margem', en: 'Margin' },
+  margin: { pt: 'Margem de erro', en: 'Margin of error' },
   few: { pt: 'menos de 100 pessoas', en: 'fewer than 100 people' },
   counting: { pt: 'A contar 8,9 milhões de pessoas…', en: 'Counting 8.9 million people…' },
-  nobody: { pt: 'Nenhum grupo desta tabela tem 100 pessoas ou mais. Tira um filtro ou uma pergunta.', en: 'No group in this table has 100 people or more. Remove a filter or a question.' },
-  tooSmall: { pt: 'Esta freguesia tem menos de 500 pessoas com 15 ou mais anos. Mostramos o concelho.', en: 'This parish has fewer than 500 people aged 15 or over. We show its municipality instead.' },
+  nobody: { pt: 'Todos os grupos têm menos de 100 pessoas. Remove um filtro ou uma pergunta.', en: 'Every group has fewer than 100 people. Remove a filter or a question.' },
+  tooSmall: { pt: 'Esta freguesia tem menos de 500 habitantes com 15 ou mais anos. Os valores são do concelho.', en: 'This parish has fewer than 500 residents aged 15 or over. The figures are for the whole municipality.' },
   ready: { pt: 'Exemplos', en: 'Examples' },
   map: { pt: 'Mapa por concelho', en: 'Map by municipality' },
-  listed: { pt: 'Só concelhos com pelo menos 1000 pessoas no grupo.', en: 'Only municipalities with at least 1,000 people in the group.' },
-  pick: { pt: 'Toca num valor da tabela para o ver em todos os concelhos.', en: 'Tap a figure in the table to see it in every municipality.' },
+  listed: { pt: 'Só concelhos com pelo menos 1\u00a0000 pessoas no grupo.', en: 'Only municipalities with at least 1,000 people in the group.' },
+  pick: { pt: 'Escolhe um valor para comparar os concelhos.', en: 'Select a figure to compare municipalities.' },
   copy: { pt: 'Copiar frase', en: 'Copy sentence' },
   copied: { pt: 'Frase copiada.', en: 'Sentence copied.' },
   file: { pt: 'Fazer download da tabela (CSV)', en: 'Download table (CSV)' },
-  failed: { pt: 'Não conseguimos carregar os dados.', en: 'The data could not be loaded.' },
+  rounded: { pt: 'As contagens estão arredondadas a três algarismos.', en: 'Counts are rounded to three figures.' },
+  failed: { pt: 'Não foi possível carregar os dados.', en: 'The data could not be loaded.' },
   retry: { pt: 'Tentar de novo', en: 'Try again' },
   method: { pt: 'Como chegámos a estes números', en: 'How we estimated these figures' },
   source: {
-    pt: 'População gerada pelo estimador.pt a partir dos Censos 2021 (INE).',
-    en: 'Population generated by estimador.pt from the 2021 Census (INE).',
+    pt: 'Estimativas do estimador.pt com base nos Censos 2021 do INE.',
+    en: 'Estimates by estimador.pt based on INE’s 2021 Census.',
   },
-  link: { pt: 'Fazer download da população completa', en: 'Download the full population' },
+  link: { pt: 'Fazer download da população sintética completa', en: 'Download the full synthetic population' },
 } as const satisfies Record<string, Text>;
 
 /** Under the table: the groups too small to show, and what the margin column means. */
 export const hiddenNote = (n: number, locale: Locale) => (locale === 'pt'
-  ? `${n === 1 ? 'Falta 1 grupo' : `Faltam ${n} grupos`} com menos de 100 pessoas.`
-  : `${n === 1 ? '1 group' : `${n} groups`} of fewer than 100 people ${n === 1 ? 'is' : 'are'} left out.`);
-export const moreRows = (n: number, locale: Locale) => (locale === 'pt' ? `Mostrar mais ${n} linhas` : `Show ${n} more rows`);
+  ? `${n === 1 ? 'Omitimos 1 grupo' : `Omitimos ${n} grupos`} com menos de 100 pessoas.`
+  : `We left out ${n === 1 ? '1 group' : `${n} groups`} with fewer than 100 people.`);
+export const moreRows = (n: number, locale: Locale) => (locale === 'pt' ? `Mostrar mais ${n} ${n === 1 ? 'linha' : 'linhas'}` : `Show ${n} more ${n === 1 ? 'row' : 'rows'}`);
 export const MARGIN_NOTE: Text = {
-  pt: 'Nove em cada dez percentagens ficam dentro da margem, em pontos, quando comparadas com os Censos.',
-  en: 'Nine in ten shares are within the margin, in points, when compared with the Census.',
+  pt: 'Em 9 de cada 10 comparações com os Censos, a diferença ficou dentro da margem de erro, em pontos percentuais.',
+  en: 'In 9 out of 10 comparisons with the Census, the difference was within the margin of error, in percentage points.',
 };
 
 export const quote = (sentence: string, locale: Locale) =>
-  `${sentence} ${locale === 'pt' ? 'Estimativa do estimador.pt para abril de 2021, a partir dos Censos.' : 'estimador.pt estimate for April 2021, based on the Census.'}`;
+  `${sentence} ${locale === 'pt' ? 'Estimativa do estimador.pt para abril de 2021, com base nos Censos 2021 do INE.' : 'Estimate by estimador.pt for April 2021, based on INE’s 2021 Census.'}`;
 
 /** The tables offered ready made, the first being the one the page opens on. */
 export const READY: ReadonlyArray<{ rows: readonly QuestionId[]; columns: readonly QuestionId[]; cell: Cell; words: Text }> = [
-  { rows: ['sex', 'education'], columns: ['partnerEducation'], cell: { row: [0, 3], column: [3] }, words: { pt: 'As mulheres com curso superior vivem com quem também tem?', en: 'Do women with a degree live with partners who have one?' } },
-  { rows: ['youngest', 'sex'], columns: ['job'], cell: { row: [0, 0], column: [0] }, words: { pt: 'Com crianças pequenas em casa, trabalham tantas mulheres como homens?', en: 'With small children at home, do as many women work as men?' } },
-  { rows: ['age', 'education'], columns: ['family'], cell: { row: [1, 3], column: [3] }, words: { pt: 'Quem vive com os pais aos 25 a 34 anos, por escolaridade?', en: 'Who lives with their parents at 25 to 34, by education?' } },
-  { rows: ['nationality', 'education'], columns: ['occupation'], cell: { row: [1, 3], column: [8] }, words: { pt: 'Que profissões têm os estrangeiros com curso superior?', en: 'What jobs do foreign graduates have?' } },
-  { rows: ['age', 'family'], columns: ['tenure'], cell: { row: [1, 4], column: [1] }, words: { pt: 'Quem arrenda casa, por idade e família?', en: 'Who rents, by age and family?' } },
-  { rows: ['occupation', 'sex'], columns: ['place'], cell: { row: [1, 0], column: [0] }, words: { pt: 'Quem trabalha em casa, por profissão e sexo?', en: 'Who works at home, by occupation and sex?' } },
+  { rows: ['sex', 'education'], columns: ['partnerEducation'], cell: { row: [0, 3], column: [3] }, words: { pt: 'As mulheres com curso superior têm companheiros com curso superior?', en: 'Do women with a degree have partners with a degree?' } },
+  { rows: ['youngest', 'sex'], columns: ['job'], cell: { row: [0, 0], column: [0] }, words: { pt: 'Com crianças até aos 5 anos em casa, trabalham tantas mulheres como homens?', en: 'With a child under 6 at home, are women as likely as men to work?' } },
+  { rows: ['age', 'education'], columns: ['family'], cell: { row: [1, 3], column: [3] }, words: { pt: 'Quem vive com os pais entre os 25 e os 34 anos?', en: 'Who lives with their parents between 25 and 34?' } },
+  { rows: ['nationality', 'education'], columns: ['occupation'], cell: { row: [1, 3], column: [8] }, words: { pt: 'Que profissões têm os estrangeiros com curso superior?', en: 'What jobs do foreign nationals with a degree have?' } },
+  { rows: ['age', 'family'], columns: ['tenure'], cell: { row: [1, 4], column: [1] }, words: { pt: 'Em que idades e famílias é mais comum arrendar casa?', en: 'Which ages and families are most likely to rent?' } },
+  { rows: ['occupation', 'sex'], columns: ['place'], cell: { row: [1, 0], column: [0] }, words: { pt: 'Em que profissões é mais comum trabalhar em casa?', en: 'In which occupations is working at home most common?' } },
   { rows: ['industry'], columns: ['partnerIndustry'], cell: { row: [6], column: [6] }, words: { pt: 'Os casais trabalham no mesmo setor?', en: 'Do couples work in the same sector?' } },
 ];
 
 export const METHOD: Record<Locale, readonly string[]> = {
   pt: [
-    'O INE publica tabelas para cada freguesia, quase sempre com uma pergunta de cada vez, por sexo e idade. O nosso modelo gerou uma população completa, casa a casa, que bate certo com essas tabelas. Esta página conta as pessoas dessa população, e por isso aceita quase qualquer combinação das 22 perguntas.',
-    'O modelo aprendeu como as respostas andam juntas numa amostra pública dos Censos, que só indica a região. Depois ajustou cada freguesia aos totais que o INE publica para ela. Uma diferença local face à região só aparece se estiver nesses totais.',
-    'Comparámos 900 tabelas de duas, três e quatro perguntas com essa amostra. A diferença depende do tamanho do grupo e quase nada do número de perguntas. No país, nove em cada dez percentagens ficam a menos de 2 pontos em grupos com 10 mil pessoas ou mais, de 3 a partir de 2 mil, de 5 a partir de 500 e de 8 abaixo disso. Nos concelhos e nas freguesias a margem é de pelo menos 3 pontos, porque a medimos também em tabelas do INE que o modelo não conhecia. O modelo aprendeu com a mesma amostra, por isso o erro real pode ser um pouco maior. Há casos piores: no setor do companheiro, a maior diferença chegou aos 13 pontos, no Alentejo, entre quem trabalha em hotéis e restaurantes.',
-    'Os números são de abril de 2021 e contam as pessoas com 15 ou mais anos em casas particulares. Quem vive em lares, prisões ou outros alojamentos coletivos fica de fora. A escolaridade só conta a partir dos 25 anos, e a profissão, o setor, o vínculo, o local e o transporte só contam quem trabalha. Uma tabela só inclui quem responde a todas as perguntas escolhidas.',
-    'Companheiro inclui marido, mulher ou parceiro sem casamento, de qualquer sexo. O setor do companheiro só conta pessoas que vivem em casal e cujo companheiro trabalha. O menor mais novo é a pessoa mais nova com menos de 18 anos na casa, seja filho, irmão, neto ou outro morador.',
+    'O INE publica tabelas por freguesia, quase sempre com as respostas a uma só pergunta, por sexo e idade. O modelo simulou a população completa, casa a casa, de forma a reproduzir essas tabelas. Nessa população é possível cruzar quase todas as combinações das 22 perguntas.',
+    'O modelo aprendeu como as respostas se relacionam numa amostra pública dos Censos, que só identifica a região. Depois ajustou a população de cada freguesia aos totais do INE. Só esses totais permitem distinguir a freguesia da região.',
+    'Comparámos 900 tabelas de duas, três e quatro perguntas com a amostra. O erro depende sobretudo do tamanho do grupo e muito pouco do número de perguntas. Em Portugal, 9 em cada 10 diferenças ficaram abaixo de 2 pontos percentuais nos grupos com pelo menos 10\u00a0000 pessoas. O limite foi de 3 pontos a partir de 2\u00a0000 pessoas, 5 a partir de 500 e 8 abaixo de 500. Nos concelhos e nas freguesias, a margem mínima é de 3 pontos, porque a medimos também em tabelas do INE que o modelo nunca tinha visto. O erro real pode ser um pouco maior, porque o modelo aprendeu com a mesma amostra. Há casos piores: no setor do companheiro, a maior diferença foi de 13 pontos, entre quem trabalha em hotéis e restaurantes no Alentejo.',
+    'As estimativas referem-se a abril de 2021 e abrangem pessoas com 15 ou mais anos em casas particulares. Excluem quem vive em lares, prisões ou outros alojamentos coletivos. A escolaridade só conta a partir dos 25 anos. A profissão, o setor, o vínculo, o local de trabalho e o transporte só contam quem trabalha. Cada tabela inclui apenas quem responde a todas as perguntas escolhidas.',
+    'O companheiro pode ser de qualquer sexo, com ou sem casamento. O setor do companheiro só conta quem vive em casal e tem um companheiro que trabalha. A idade do mais novo em casa é a do morador mais novo com menos de 18 anos, seja filho, irmão, neto ou outra pessoa.',
   ],
   en: [
-    'INE publishes tables for every parish, almost always one question at a time, by sex and age. Our model generated a full population, home by home, that matches those tables. This page counts the people in that population, so it takes almost any combination of the 22 questions.',
-    'The model learned how answers go together from a public Census sample that only gives the region. It then adjusted each parish to the totals INE publishes for it. Any local difference from the region only shows if it appears in those totals.',
-    'We compared 900 tables of two, three and four questions with that sample. The gap depends on the size of the group and hardly at all on the number of questions. For Portugal as a whole, nine in ten shares are within 2 points in groups of 10,000 people or more, 3 from 2,000, 5 from 500 and 8 below that. For municipalities and parishes the margin is at least 3 points, because we also measured it on INE tables the model had not seen. The model learned from the same sample, so its real error may be a little larger. Some cases are worse: for partner’s sector, the largest gap was 13 points, among hotel and restaurant workers in Alentejo.',
-    'The figures are for April 2021 and count people aged 15 or over in private homes. People in care homes, prisons and other collective quarters are not counted. Education only counts people aged 25 or over, and occupation, sector, type of employment, place of work and travel only count people in work. A table only includes people who answer every question chosen.',
-    'Partner covers husbands, wives and unmarried partners of either sex. Partner’s sector only counts people living with a partner who works. The youngest under-18 is the youngest person under 18 in the home, whether that is a son or daughter, a sibling, a grandchild or someone else.',
+    'Statistics Portugal (INE) publishes tables for each parish, usually with the answers to one question by sex and age. The model simulated the entire population, household by household, to match those tables. In that population, almost any of the 22 questions can be combined.',
+    'The model learnt how answers relate to each other from a public Census sample, which only identifies the region. It then adjusted each parish’s population to match INE’s totals. Local differences from the region appear only if those totals reflect them.',
+    'We compared 900 tables of two, three and four questions with the sample. The error depends mainly on the size of the group and very little on the number of questions. For Portugal, 9 in 10 differences were below 2 percentage points for groups of at least 10,000 people. The limit was 3 points for groups of at least 2,000, 5 for at least 500 and 8 for smaller groups. For municipalities and parishes the margin is at least 3 points, because we also measured it on INE tables the model had never seen. The true error may be slightly higher, because the model learnt from the same sample. Some cases are worse: for the partner’s sector, the largest difference was 13 points, among hotel and restaurant workers in Alentejo.',
+    'The estimates cover people aged 15 or over living in private households in April 2021. They exclude residents of care homes, prisons and other communal establishments. Education only counts people aged 25 or over. Occupation, sector, type of employment, place of work and travel to work only count people in work. Each table includes only people who answer every question chosen.',
+    'A partner can be of either sex, married or not. The partner’s sector only counts people who live with a partner in work. The age of the youngest at home is that of the youngest person under 18 in the household, whether a child, a sibling, a grandchild or someone else.',
   ],
 };
