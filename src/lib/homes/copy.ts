@@ -31,11 +31,11 @@ export const WORDS: { [P in Part]: Record<Choice<P>, Text> } = {
     kid12: { pt: 'com crianças até 11 anos', en: 'with children under 12' },
     kid18: { pt: 'com menores de 18 anos', en: 'with under-18s' },
     loneParent: { pt: 'com menores e um só adulto', en: 'with under-18s and one adult' },
-    young: { pt: 'com alguém dos 25 aos 34 anos', en: 'with someone aged 25 to 34' },
-    worker: { pt: 'onde alguém trabalha', en: 'where someone works' },
+    young: { pt: 'com alguém entre os 25 e os 34 anos', en: 'with someone aged 25 to 34' },
+    worker: { pt: 'com alguém a trabalhar', en: 'with someone in work' },
     old65: { pt: 'com alguém de 65 ou mais anos', en: 'with someone aged 65 or over' },
-    alone: { pt: 'de quem vive só', en: 'of people living alone' },
-    old75alone: { pt: 'de quem vive só e tem 75 ou mais anos', en: 'of people aged 75 or over living alone' },
+    alone: { pt: 'de quem vive só', en: 'where someone lives alone' },
+    old75alone: { pt: 'de quem vive só e tem 75 ou mais anos', en: 'where someone aged 75 or over lives alone' },
   },
   tenure: {
     any: { pt: 'próprias ou arrendadas', en: 'owned or rented' },
@@ -44,9 +44,9 @@ export const WORDS: { [P in Part]: Record<Choice<P>, Text> } = {
   },
   work: {
     any: { pt: '+ trabalho', en: '+ work' },
-    allAway: { pt: 'todos os adultos trabalham fora', en: 'every adult working away from home' },
+    allAway: { pt: 'todos os adultos trabalham fora de casa', en: 'every adult working away from home' },
     otherTown: { pt: 'alguém trabalha noutro concelho', en: 'someone working in another municipality' },
-    hotels: { pt: 'quem trabalha está em hotéis ou restaurantes', en: 'all workers in hotels or restaurants' },
+    hotels: { pt: 'todos os que trabalham estão em hotéis, restaurantes ou cafés', en: 'all workers in hotels, restaurants or cafés' },
     jobless: { pt: 'há alguém desempregado', en: 'someone unemployed' },
     nobodyWorks: { pt: 'ninguém trabalha', en: 'nobody working' },
     pension: { pt: 'alguém vive sobretudo de uma pensão', en: 'someone living mainly on a pension' },
@@ -54,13 +54,13 @@ export const WORDS: { [P in Part]: Record<Choice<P>, Text> } = {
   ages: {
     any: { pt: '+ idades', en: '+ ages' },
     no65: { pt: 'ninguém tem 65 ou mais anos', en: 'nobody aged 65 or over' },
-    some65: { pt: 'há alguém de 65 ou mais anos', en: 'someone aged 65 or over' },
+    some65: { pt: 'há alguém com 65 ou mais anos', en: 'someone aged 65 or over' },
     all65: { pt: 'todos têm 65 ou mais anos', en: 'everyone aged 65 or over' },
-    youngWithParent: { pt: 'alguém dos 25 aos 34 vive com o pai ou a mãe', en: 'someone aged 25 to 34 living with a parent' },
+    youngWithParent: { pt: 'alguém entre os 25 e os 34 anos vive com o pai ou a mãe', en: 'someone aged 25 to 34 living with a parent' },
   },
   access: {
     any: { pt: '+ acesso', en: '+ access' },
-    noAccess: { pt: 'uma cadeira de rodas não consegue entrar', en: 'no wheelchair access' },
+    noAccess: { pt: 'não há acesso em cadeira de rodas', en: 'no wheelchair access' },
   },
 };
 
@@ -69,12 +69,12 @@ export const NO_CONDITION: Text = { pt: 'Sem esta condição', en: 'Without this
 
 /** The ready-made questions, as the page lists them. */
 export const READY_WORDS: Record<Ready, Text> = {
-  school: { pt: 'Quem fica com as crianças se a escola fechar?', en: 'Who minds the children if school closes?' },
-  stairs: { pt: 'Quantos idosos sós vivem em casas sem acesso?', en: 'How many older people live alone without access?' },
-  pension: { pt: 'Em que casas com menores há uma pensão?', en: 'Which homes with under-18s rely on a pension?' },
-  tenants: { pt: 'Quantos inquilinos têm todos 65 ou mais anos?', en: 'How many rented homes are all over 65?' },
-  hotels: { pt: 'Que casas dependem do turismo?', en: 'Which homes depend on tourism?' },
-  parents: { pt: 'Quem vive com os pais aos 30?', en: 'Who lives with their parents at 30?' },
+  school: { pt: 'Em quantas casas com crianças até 11 anos todos os adultos trabalham fora de casa e ninguém tem 65 ou mais anos?', en: 'How many homes with children under 12 have every adult working away from home and nobody aged 65 or over?' },
+  stairs: { pt: 'Quantas pessoas com 75 ou mais anos vivem sozinhas em casas sem acesso em cadeira de rodas?', en: 'How many people aged 75 or over live alone in homes with no wheelchair access?' },
+  pension: { pt: 'Em quantas casas com menores de 18 anos há alguém que vive sobretudo de uma pensão?', en: 'How many homes with under-18s have someone living mainly on a pension?' },
+  tenants: { pt: 'Em quantas casas arrendadas todos têm 65 ou mais anos?', en: 'In how many rented homes is everyone aged 65 or over?' },
+  hotels: { pt: 'Das casas com alguém a trabalhar, em quantas todos os que trabalham estão em hotéis, restaurantes ou cafés?', en: 'In how many homes with someone in work are all workers in hotels, restaurants or cafés?' },
+  parents: { pt: 'Em quantas casas com alguém entre os 25 e os 34 anos essa pessoa vive com o pai ou a mãe?', en: 'In how many homes with someone aged 25 to 34 does that person live with their father or mother?' },
 };
 
 export const wordsOf = <P extends Part>(part: P, choice: Choice<P>, locale: Locale) => (WORDS[part] as Record<string, Text>)[choice][locale];
@@ -109,7 +109,7 @@ export function homesOf(q: Question, locale: Locale): string {
   return (locale === 'pt' ? ['casas', tenure, who] : [tenure, 'homes', who]).filter(Boolean).join(' ');
 }
 
-/** "todos os adultos trabalham fora e ninguém tem 65 ou mais anos". */
+/** "todos os adultos trabalham fora de casa e ninguém tem 65 ou mais anos". */
 function asked(q: Question, locale: Locale): string {
   const parts = (['work', 'ages', 'access'] as const).filter(p => q[p] !== 'any').map(p => (WORDS[p] as Record<string, Text>)[q[p]][locale]);
   const and = locale === 'pt' ? ' e ' : ' and ';
@@ -176,7 +176,7 @@ export const PAGE = {
   title: { pt: 'Em quantas casas?', en: 'How many homes?' },
   lede: {
     pt: 'Muda a frase e vê quantas casas são, no país e em cada concelho.',
-    en: 'Change the sentence to see how many homes it covers, across the country and in each municipality.',
+    en: 'Change the sentence to see how many homes match, across the country and in each municipality.',
   },
   meta: { pt: 'Estimativa do modelo para 2021, a partir dos Censos', en: 'Model estimate for 2021, based on the Census' },
   description: {
@@ -188,12 +188,12 @@ export const PAGE = {
   pick: { pt: 'Escolhe um concelho no mapa ou procura-o pelo nome.', en: 'Choose a municipality on the map or search for it.' },
   search: { pt: 'Procurar concelho ou freguesia', en: 'Find a municipality or parish' },
   few: { pt: 'menos de 100 casas', en: 'fewer than 100 homes' },
-  most: { pt: 'Onde são mais', en: 'Where the share is highest' },
-  least: { pt: 'Onde são menos', en: 'Where the share is lowest' },
+  most: { pt: 'Onde a percentagem é maior', en: 'Where the share is highest' },
+  least: { pt: 'Onde a percentagem é menor', en: 'Where the share is lowest' },
   listed: { pt: 'Concelhos com pelo menos 1 000 destas casas.', en: 'Municipalities with at least 1,000 of these homes.' },
   copy: { pt: 'Copiar frase', en: 'Copy sentence' },
   copied: { pt: 'Frase copiada.', en: 'Sentence copied.' },
-  failed: { pt: 'Não deu para carregar os dados. Tenta de novo.', en: 'The data could not be loaded. Try again.' },
+  failed: { pt: 'Não foi possível carregar os dados.', en: 'The data could not be loaded.' },
   retry: { pt: 'Tentar de novo', en: 'Try again' },
   table: { pt: 'Ver os 308 concelhos em tabela', en: 'View all 308 municipalities as a table' },
   columns: { pt: ['Concelho', 'Casas', 'De um total de', 'Percentagem'], en: ['Municipality', 'Homes', 'Out of', 'Share'] },
@@ -202,20 +202,20 @@ export const PAGE = {
     pt: 'População sintética do estimador.pt, gerada a partir dos Censos 2021 (INE).',
     en: 'estimador.pt synthetic population, generated from the 2021 Census (INE).',
   },
-  link: { pt: 'Descarregar a população completa', en: 'Download the full population' },
+  link: { pt: 'Fazer download da população completa', en: 'Download the full population' },
 } as const;
 
 export const METHOD: Record<Locale, readonly string[]> = {
   pt: [
-    'O INE publica tabelas sobre pessoas e tabelas sobre casas, mas quase nenhuma cruza o trabalho, a idade e a casa de quem vive junto. O nosso modelo gerou uma população completa, casa a casa, que respeita as tabelas de cada freguesia. Aqui contamos as casas dessa população.',
-    'Uma casa é um grupo de pessoas que vive no mesmo alojamento. Lares, prisões e outros alojamentos coletivos ficam de fora.',
+    'O INE publica tabelas sobre pessoas e tabelas sobre casas, mas quase nenhuma cruza o trabalho, a idade e a casa de quem vive junto. O nosso modelo gerou uma população completa, casa a casa, que reproduz de perto as tabelas de cada freguesia. Estes números contam as casas dessa população.',
+    'Uma casa é uma pessoa só ou um grupo de pessoas que vive no mesmo alojamento. Lares, prisões e outros alojamentos coletivos ficam de fora.',
     'Os números são de abril de 2021. Desde então mais gente passou a trabalhar em casa e chegaram muitos imigrantes.',
-    'Comparámos 12 perguntas deste género com a amostra pública dos Censos. No país, os resultados diferem no máximo cerca de 1 ponto percentual. Nas regiões do continente a maior diferença é de 4 pontos e nas ilhas de 7. Para um concelho não há com que comparar, por isso só vale a pena reparar em diferenças de 10 pontos ou mais entre dois concelhos.',
+    'Comparámos 12 perguntas deste género com a amostra pública dos Censos. No país, os resultados diferem no máximo cerca de 1 ponto percentual. Nas regiões do continente a maior diferença é de 4 pontos e nas ilhas de 7. Comparámos também a população com tabelas que o modelo não viu, publicadas pelo INE para os 308 concelhos. Nove em cada dez números não se afastam mais de 2 a 4 pontos dessas tabelas. Por isso, só vale a pena reparar em diferenças de 10 pontos ou mais entre dois concelhos.',
   ],
   en: [
-    'INE publishes tables about people and tables about homes, but almost none that combine the work, ages and housing of people who live together. Our model generated a complete population, home by home, that matches the tables of every parish. Here we count the homes in that population.',
-    'A home is a group of people living in the same dwelling. Care homes, prisons and other collective quarters are left out.',
+    'INE publishes tables about people and tables about homes, but almost none that combine the work, ages and housing of people who live together. Our model generated a complete population, home by home, that closely matches the tables for every parish. These figures count the homes in that population.',
+    'A home is one person or a group of people living in the same dwelling. Care homes, prisons and other collective quarters are left out.',
     'The figures are for April 2021. Since then more people have started working from home and many immigrants have arrived.',
-    'We compared 12 questions of this kind with the public Census sample. For the country, results differ by about 1 percentage point at most. In the mainland regions the largest gap is 4 points, and in the islands 7. There is nothing to compare a single municipality with, so only differences of 10 points or more between two municipalities are worth noting.',
+    'We compared 12 questions of this kind with the public Census sample. For the country, results differ by about 1 percentage point at most. In the mainland regions the largest gap is 4 points, and in the islands 7. We also compared the population with tables the model had not seen, published by INE for the 308 municipalities. Nine in ten figures are within 2 to 4 points of those tables. So only differences of 10 points or more between two municipalities are worth noting.',
   ],
 };
