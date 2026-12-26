@@ -6,6 +6,7 @@ import { InlineSelect } from '@/components/brand/InlineSelect';
 import { ShareLink } from '@/components/brand/ShareLink';
 import { ChannelHead } from '@/components/instrument';
 import { MapGround } from '@/components/municipality/MapGround';
+import { Ends } from '@/components/population/homes/Ends';
 import { ParishSearch } from '@/components/population/ParishSearch';
 import { ChartTable } from '@/components/viz/ChartTable';
 import { Square } from '@/components/viz/Square';
@@ -14,8 +15,8 @@ import {
   FRAME, NO_CONDITION, PAGE, PART_LABELS, READY_WORDS, about, bandLabels, choicesOf, finding, homesCount, percent, quote, wordsOf,
 } from '@/lib/homes/copy';
 import {
-  FEWEST, HOMES_DATA, READY, bandCuts, bandOf, ends, homesProblem, questionHash, readQuestion, readQuestionHash, sameQuestion,
-  type Choice, type HomesFile, type Part, type PlaceAnswer, type Question, type Ready, type Reading,
+  FEWEST, HOMES_DATA, READY, bandCuts, bandOf, homesProblem, questionHash, readQuestion, readQuestionHash, sameQuestion,
+  type Choice, type HomesFile, type Part, type Question, type Ready, type Reading,
 } from '@/lib/homes/question';
 import { MUNICIPALITY_AT, MUNICIPALITY_MAP } from '@/lib/municipalities/map';
 import type { Locale } from '@/lib/population/labels';
@@ -148,7 +149,7 @@ export function HomesExplorer({ opening, locale }: { opening: readonly PackedPla
         <Places reading={reading} says={chosen && finding(question, chosen, chosen.name, locale)} chosen={place} onChoose={code => choose(question, code)} locale={locale} />
       </section>
 
-      {reading && <Ends places={reading.places} locale={locale} onChoose={code => choose(question, code)} />}
+      {reading && <Ends note={PAGE.listed[locale]} places={reading.places} locale={locale} onChoose={code => choose(question, code)} />}
       {reading && (
         <ChartTable
           className="min-w-0 max-w-3xl lg:col-span-2"
@@ -201,34 +202,5 @@ function Places({ reading, says, chosen, onChoose, locale }: { reading: Reading 
         onChooseMunicipality={onChoose}
       />
     </>
-  );
-}
-
-/** Where the share is highest and lowest, five municipalities of each, without numbering them. */
-function Ends({ places, onChoose, locale }: { places: readonly PlaceAnswer[]; onChoose: (code: string) => void; locale: Locale }) {
-  const { most, least } = useMemo(() => ends(places), [places]);
-  if (most.length === 0) return null;
-  const list = (id: string, title: string, rows: readonly PlaceAnswer[]) => (
-    <div className="min-w-0">
-      <h3 id={id} className="border-b border-ink pb-1 text-base font-semibold text-ink">{title}</h3>
-      <ul aria-labelledby={id}>
-        {rows.map(p => (
-          <li key={p.code} className="border-b border-grid">
-            <button type="button" onClick={() => onChoose(p.code)} className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-left text-sm text-ink hover:bg-field">
-              <span className="underline decoration-scale underline-offset-4">{p.name}</span><span className="tnum">{percent(p, locale)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-  return (
-    <div className="min-w-0 lg:col-start-1">
-      <div className="grid grid-cols-2 gap-x-8">
-        {list('mais', PAGE.most[locale], most)}
-        {list('menos', PAGE.least[locale], least)}
-      </div>
-      <p className="mt-2 text-xs text-graphite">{PAGE.listed[locale]}</p>
-    </div>
   );
 }
