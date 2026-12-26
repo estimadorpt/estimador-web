@@ -12,7 +12,7 @@
  *   duels are in the preview.
  */
 import { teamDisplayName, teamWithArticle } from '@/lib/config/football';
-import { formatKickoffShort, formatPercent, matchLabel } from '@/lib/football-format';
+import { formatPercent, kickoffInWords, matchLabel } from '@/lib/football-format';
 import { clubStake, type ClubStake } from '@/lib/football-stakes';
 import { forecastStatusInput, nextRoundTiming } from '@/lib/football-status';
 import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
@@ -25,8 +25,8 @@ export const SITE = 'https://estimador.pt';
 export const LIGA_PAGE = `${SITE}/pt/desporto/liga/`;
 
 const HOUR = 3_600_000;
-/** An after-round post that has not gone out four days after its forecast is not news any more. */
-const ROUND_POST_LIFE_MS = 4 * 24 * HOUR;
+/** An after-round post that has not gone out two days after its forecast is not news any more. */
+const ROUND_POST_LIFE_MS = 2 * 24 * HOUR;
 /** Clubs in the same title race: both at 2% or more. */
 export const TITLE_DUEL_MIN = 0.02;
 /** Clubs in the same relegation fight: both at 10% or more (no post of its own). */
@@ -40,11 +40,11 @@ const pct = (p: number) => formatPercent(p, 'pt');
 /** A round's ledger id, which its preview's and its duel's ids begin with. */
 const roundId = (season: string, round: number) => `liga-${season}-j${String(round).padStart(2, '0')}`;
 
-/** "o Porto passou de 63% para 66% e o Benfica de 31% para 29%". */
+/** "As hipóteses de título do Porto passaram de 63% para 66% e as do Benfica de 31% para 29%". */
 function movesClause(moves: Array<{ team: string; before: number; now: number }>): string {
   const [first, ...rest] = moves;
-  const head = `${teamWithArticle(first.team)} passou de ${pct(first.before)} para ${pct(first.now)}`;
-  const tail = rest.map(m => `${teamWithArticle(m.team)} de ${pct(m.before)} para ${pct(m.now)}`);
+  const head = `As hipóteses de título ${teamWithArticle(first.team, 'de')} passaram de ${pct(first.before)} para ${pct(first.now)}`;
+  const tail = rest.map(m => `as ${teamWithArticle(m.team, 'de')} de ${pct(m.before)} para ${pct(m.now)}`);
   return [head, ...tail].reduce((text, part, i, all) => i === 0 ? part : `${text}${i === all.length - 1 ? ' e ' : ', '}${part}`, '');
 }
 
@@ -59,10 +59,10 @@ function duelStakeSentence(stake: Pick<ClubStake, 'team' | 'metric' | 'win' | 'd
   return `${capitalise(teamWithArticle(stake.team))} tem ${pct(stake.win)}${what} se ganhar, ${pct(stake.draw)} se empatar e ${pct(stake.lose)} se perder.`;
 }
 
-/** "o Porto continua com 66%, o Benfica com 29% e o Sporting com 4,6%". */
+/** "O Porto continua com 66% de hipóteses de título, o Benfica com 29% e o Sporting com 4,6%". */
 function holdsClause(rows: Array<{ team: string; now: number }>): string {
   const [first, ...rest] = rows;
-  const parts = [`${teamWithArticle(first.team)} continua com ${pct(first.now)}`, ...rest.map(r => `${teamWithArticle(r.team)} com ${pct(r.now)}`)];
+  const parts = [`${capitalise(teamWithArticle(first.team))} continua com ${pct(first.now)} de hipóteses de título`, ...rest.map(r => `${teamWithArticle(r.team)} com ${pct(r.now)}`)];
   return parts.reduce((text, part, i, all) => i === 0 ? part : `${text}${i === all.length - 1 ? ' e ' : ', '}${part}`, '');
 }
 
@@ -114,11 +114,11 @@ export function afterRoundPost({ prediction, previous, upcoming, games }: {
     .map(g => ({ ...g, kickoff: null, p_home: null, p_draw: null, p_away: null }));
   const paragraphs: Paragraph[] = [
     { text: `${roundTitle(contenders(prediction), results, md)}.${postponedNote}`, drop: null },
-    { text: `Nas hipóteses de título, ${race}.`, drop: null },
+    { text: `${race}.`, drop: null },
   ];
   // The derby or the clássico of the next round, when there is one.
   const ahead = upcoming.find(f => !f.postponed && f.matchday === md + 1 && f.kickoff && f.kickoffConfirmed && bigGame(f));
-  if (ahead) paragraphs.push({ text: `Na jornada ${md + 1} há ${bigGame(ahead)}. O ${matchLabel(teamDisplayName(ahead.home), teamDisplayName(ahead.away))} joga-se ${formatKickoffShort(ahead.kickoff, 'pt')}.`, drop: 1 });
+  if (ahead) paragraphs.push({ text: `Na jornada ${md + 1} há ${bigGame(ahead)}. O ${matchLabel(teamDisplayName(ahead.home), teamDisplayName(ahead.away))} joga-se ${kickoffInWords(ahead.kickoff!, { date: true })}.`, drop: 1 });
 
   const published = Date.parse(prediction.timestamp);
   const nextStart = nextRoundTiming(prediction, upcoming).startsAt;
@@ -168,12 +168,12 @@ export function roundPreviewPost({ prediction, upcoming }: { prediction: LigaPre
   const row = (team: string) => prediction.table.find(r => r.team === team);
   const stake = stakeLines(featured, (team, metric) => row(team)?.[metric] ?? 0);
   const label = (f: UpcomingFixture) => matchLabel(teamDisplayName(f.home), teamDisplayName(f.away));
-  const paragraphs: Paragraph[] = [{ text: `${fixturesTitle(featured, round)}.`, drop: null }];
-  if (stake.length) paragraphs.push({ text: stake.join(' '), drop: 1 });
-  const opens = `A jornada ${round} começa hoje às ${clock(start)} com o ${label(first[0])}.`;
-  const elsewhere = featured && !first.includes(featured) && featured.kickoff && featured.kickoffConfirmed
-    ? ` O ${label(featured)} joga-se ${formatKickoffShort(featured.kickoff, 'pt')}.` : '';
-  paragraphs.push({ text: `${opens}${elsewhere}`, drop: null });
+  // The game of the round and its day: the weekday is enough inside a week, the date is added beyond it.
+  const when = !featured?.kickoff || !featured.kickoffConfirmed ? ''
+    : lisbonClock(Date.parse(featured.kickoff)).day === day ? `, hoje às ${clock(Date.parse(featured.kickoff))}` : `, ${kickoffInWords(featured.kickoff, { date: Date.parse(featured.kickoff) - start > 6 * 24 * HOUR })}`;
+  const paragraphs: Paragraph[] = [{ text: `${fixturesTitle(featured, round)}${when}.`, drop: null }];
+  if (stake.length) paragraphs.push({ text: stake.join(' '), drop: null });
+  paragraphs.push({ text: `A jornada${stake.length ? '' : ` ${round}`} começa hoje às ${clock(start)} com o ${label(first[0])}.`, drop: stake.length ? 1 : null });
   return {
     id: `${roundId(prediction.season, round)}-antes`,
     kind: 'liga-preview',

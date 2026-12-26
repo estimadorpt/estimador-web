@@ -436,7 +436,7 @@ the artifact together.
   (`scripts/lib/social-x-browser.mjs`, `scripts/social-x-login.mts`): X's API is paid and the owner chose not to pay,
   knowing X may suspend an account that scripts its website (24 December 2026: "I don't want to pay ... I'm not getting
   blocked for that"). `.github/workflows/social.yml` only shows the plan and the images after each deploy.
-  - **When** (`scripts/social.mts`, rules in `src/lib/social/`): Liga Portugal at the end of a round and on the morning
+  - **When** (`scripts/social.mts`, rules in `src/lib/social/`): Liga Portugal at the end of a round (within two days, then it is old news) and on the morning
     the next one starts (owner, 26 December 2026: "maybe also end of jornada, beginning of next summary"), a title duel on
     its own day, and the nowcast when it takes in a new poll. 09:00 to 22:00 Lisbon, three hours apart, two a day.
   - **Words**: templates over the pages' own loaders, worded by Gemini Neon, which also rewords each draft on the Mac so

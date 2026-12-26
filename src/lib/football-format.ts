@@ -193,6 +193,7 @@ export function formatKickoff(iso: string | null | undefined, locale: string): s
 
 const PT_MONTHS_SHORT = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
 const PT_MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const PT_WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 const PT_WEEKDAYS_SHORT = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
 
 /** Day, month, year, weekday and time of an instant, in Lisbon. */
@@ -248,6 +249,17 @@ export function formatShortDate(iso: string | null | undefined, locale: string):
   }
   const p = lisbonParts(d, isDateOnly(iso));
   return `${p.day} ${PT_MONTHS_SHORT[p.month - 1]}`;
+}
+
+/**
+ * A kickoff inside a Portuguese sentence: "na terça-feira às 20:45", with the date
+ * ("na terça-feira, 29 de dezembro, às 20:45") when the day alone could be another week's.
+ */
+export function kickoffInWords(iso: string, { date = false }: { date?: boolean } = {}): string {
+  const p = lisbonParts(new Date(iso));
+  const day = `${p.weekday === 0 || p.weekday === 6 ? 'no' : 'na'} ${PT_WEEKDAYS[p.weekday]}`;
+  const at = `${p.time.startsWith('01:') ? 'à' : 'às'} ${p.time}`;
+  return date ? `${day}, ${p.day} de ${PT_MONTHS[p.month - 1]}, ${at}` : `${day} ${at}`;
 }
 
 /**

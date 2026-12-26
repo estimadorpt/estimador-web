@@ -172,7 +172,7 @@ export function votesImage({ today, before, year, votes2025 }: NowcastFigures): 
   const title = votesTitle(today);
   return {
     kind: 'votes', title, columns: { label: IF_TODAY, since: before ? shortDay(before.date) : null, election: year }, rows,
-    note: `Entre os oito maiores partidos. O traço preto é o resultado de ${year}.`,
+    note: `Percentagens entre os oito maiores partidos. O traço preto é o resultado de ${year}.`,
     source: pollsSource(today),
     alt: `${title}. Votos se as legislativas fossem hoje: ${andList(rows.map(r => `${r.name} ${formatElectionNumber(r.votes, 'pt', 1)}%`), 'pt')}.`,
   };
@@ -208,7 +208,7 @@ export function hundredImage(today: PastEstimate, hundred: HundredOutcomes): Pos
   ];
   return {
     kind: 'hundred', title, groups,
-    note: 'Resultados possíveis das legislativas, por quem elege mais deputados.',
+    note: 'Resultados possíveis das legislativas, consoante quem elege mais deputados.',
     source: pollsSource(today),
     alt: `${title}.`,
   };
@@ -277,7 +277,9 @@ export function roundTitle(teams: readonly string[], results: readonly Result[],
     const group = rest.filter(p => p.how === how);
     if (group.length === 0) continue;
     const names = group.length === 1 ? teamWithArticle(group[0].team) : andList(group.map(g => teamDisplayName(g.team)), 'pt');
-    said.push(`${names} ${VERBS[how][group.length === 1 ? 0 : 1]}`);
+    // "O Porto ganhou ao Sporting e o Benfica também ganhou".
+    const also = how === 'win' && duel && duel.how !== 'draw' ? 'também ' : '';
+    said.push(`${names} ${also}${VERBS[how][group.length === 1 ? 0 : 1]}`);
   }
   const text = andList(said, 'pt');
   const tail = said.length === 1 ? ` na jornada ${matchday}` : '';
@@ -323,8 +325,8 @@ export function titleRaceTitle(clubs: readonly ClubRow[]): string {
   const oldLeader = clubs.every(c => c.before !== null) ? [...clubs].sort((a, b) => b.before! - a.before!)[0] : leader;
   if (oldLeader.team !== leader.team) return `${Club(leader.team)} passa a favorito ao título, com ${leader.now}`;
   const moved = clubs.filter(c => c.change !== '=' && c.change !== '').sort((a, b) => Math.abs(b.p - b.before!) - Math.abs(a.p - a.before!)).slice(0, 2).sort((a, b) => b.p - a.p);
-  if (moved.length === 0) return `${Club(leader.team)} continua com ${leader.now} no título`;
-  const say = (c: ClubRow, first: boolean) => `${first ? Club(c.team) : teamWithArticle(c.team)} ${c.p > c.before! ? 'sobe' : 'desce'} para ${c.now}${first ? ' no título' : ''}`;
+  if (moved.length === 0) return `${Club(leader.team)} continua com ${leader.now} de hipóteses de título`;
+  const say = (c: ClubRow, first: boolean) => `${first ? Club(c.team) : teamWithArticle(c.team)} ${c.p > c.before! ? 'sobe' : 'desce'} para ${c.now}${first ? ' de hipóteses de título' : ''}`;
   return moved.map((c, i) => say(c, i === 0)).join(' e ');
 }
 
@@ -407,19 +409,15 @@ export function fixturesTitle(featured: UpcomingFixture | null, matchday: number
   return `O jogo ${teamWithArticle(stake.team, 'de')} é o que mais pesa ${stake.metric === 'p_champion' ? 'no título' : 'na descida'}`;
 }
 
-/** What the featured game does to the club it moves most, in two short lines. */
+/** What the featured game does to the club it moves most, in two short lines: "Passa a ter 39% se ganhar, 27% se empatar e 21% se perder." */
 export function stakeLines(featured: UpcomingFixture | null, chanceNow: (team: string, metric: 'p_champion' | 'p_relegation') => number): string[] {
   const stake = featured && clubStake(featured.scenario);
   if (!featured || !stake) return [];
-  const big = bigGame(featured);
   const pct = (p: number) => formatPercent(p, 'pt');
   const now = pct(chanceNow(stake.team, stake.metric));
-  const other = featured.home === stake.team ? featured.away : featured.home;
-  const what = stake.metric === 'p_champion' ? 'no título' : 'no risco de descer';
-  const game = big ? `o ${big}` : teamWithArticle(other, 'a');
   return [
-    `Se ganhar ${game}, ${teamWithArticle(stake.team)} passa de ${now} para ${pct(stake.win)} ${what}.`,
-    `Se perder, passa para ${pct(stake.lose)}. Se empatar, para ${pct(stake.draw)}.`,
+    `${Club(stake.team)} tem ${now} de ${stake.metric === 'p_champion' ? 'hipóteses de título' : 'risco de descer'}.`,
+    `Passa a ter ${pct(stake.win)} se ganhar, ${pct(stake.draw)} se empatar e ${pct(stake.lose)} se perder.`,
   ];
 }
 
@@ -454,7 +452,7 @@ export function duelImage(prediction: LigaPrediction, game: UpcomingFixture): Po
   const stake = clubStake(game.scenario);
   if (!stake || stake.metric !== 'p_champion') return null;
   const other = game.home === stake.team ? game.away : game.home;
-  const title = `Se ganhar ${teamWithArticle(other, 'a')}, ${teamWithArticle(stake.team)} passa a ter ${formatPercent(stake.win, 'pt')} no título`;
+  const title = `Se ganhar ${teamWithArticle(other, 'a')}, ${teamWithArticle(stake.team)} passa a ter ${formatPercent(stake.win, 'pt')} de hipóteses de título`;
   return {
     kind: 'duel', title, label: 'Hipóteses de ser campeão, conforme o resultado', outcomes, note: '',
     source: `${matchLabel(teamDisplayName(game.home), teamDisplayName(game.away))}, ${formatKickoffShort(game.kickoff, 'pt', { confirmed: game.kickoffConfirmed })}`,
