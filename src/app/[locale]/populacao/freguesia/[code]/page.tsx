@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ParishPage } from '@/components/population/parish/ParishPage';
-import { feedAlternates, getOgImageAlt, getOgImageSize, getOgImageUrl, siteTitle, SITE_URL } from '@/lib/metadata';
+import { feedAlternates, siteTitle, SITE_URL } from '@/lib/metadata';
+import { previewImage } from '@/lib/previews';
 import { parishShellScript } from '@/lib/population/prefetch';
 import { setRequestLocale } from '@/i18n/request-locale';
 
@@ -32,9 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const description = pt
     ? 'População sintética por freguesia a partir dos Censos 2021, com idades, trabalho, escolaridade e agregados.'
     : 'Synthetic population by parish from the 2021 Census, with ages, work, education and households.';
-  const image = getOgImageUrl(locale, '/populacao');
-  // The alt describes the card the preview shows (the population card), not the page (SPV-04).
-  const imageAlt = getOgImageAlt(locale, '/populacao', title);
+  const image = previewImage(locale, '/populacao');
   return {
     metadataBase: new URL(SITE_URL),
     title,
@@ -49,15 +48,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       locale: pt ? 'pt_PT' : 'en_GB',
       type: 'website',
       // Link previews do not run the page's JavaScript, so every parish shares the
-      // population section's card (not the site's general one). Per-parish
+      // population section's preview (not the site's general one). Per-parish
       // previews need a server-side step; see the round-2 follow-ups.
-      images: [{ url: image, ...getOgImageSize(), alt: imageAlt }],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [{ url: image, alt: imageAlt }],
+      images: [{ url: image.url, alt: image.alt }],
     },
   };
 }

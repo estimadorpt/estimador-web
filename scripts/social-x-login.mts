@@ -9,8 +9,8 @@
  *   npx tsx scripts/social-x-login.mts
  *   npx tsx scripts/social-x-login.mts --check
  *     (who is signed in; leaves the mark when it is @estimadorpt)
- *   npx tsx scripts/social-x-login.mts --try shot.png [card.png]
- *     (writes the opening post in X's composer, with the card when one is
+ *   npx tsx scripts/social-x-login.mts --try shot.png [image.png ...]
+ *     (writes the opening post in X's composer, with the images
  *      named, saves a screenshot and stops before the button; nothing is posted)
  *
  * Each of them shows a Chrome window for some seconds.
@@ -53,9 +53,9 @@ async function check() {
 
 async function main() {
   if (process.argv.includes('--try')) {
-    const [shot, card] = process.argv.slice(process.argv.indexOf('--try') + 1);
+    const [shot, ...images] = process.argv.slice(process.argv.indexOf('--try') + 1);
     if (!shot || !OPENING) throw new Error('--try needs a screenshot path and an opening post');
-    console.log(await postToXBrowser({ text: fitTo('x', openingPost(OPENING, Date.now())), png: card ? fs.readFileSync(card) : null, alt: card ? 'Teste' : '', dryRun: shot }));
+    console.log(await postToXBrowser({ text: fitTo('x', openingPost(OPENING, Date.now())), images: images.map((file, i) => ({ png: fs.readFileSync(file), alt: `Teste ${i + 1}` })), dryRun: shot }));
     return;
   }
   if (!process.argv.includes('--check')) signIn();

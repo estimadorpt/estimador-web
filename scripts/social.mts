@@ -20,10 +20,11 @@
  *       they still pass at posting time; otherwise the template goes out.
  *
  * Env: GITHUB_TOKEN, GITHUB_REPOSITORY (owner/name), SOCIAL_MODE
- * (off|approve|veto|auto), SOCIAL_APPROVER (default bernardocaldas),
- * SOCIAL_RUN_URL (the workflow run, where the cards are attached), the
+ * (off|approve|veto|auto), SOCIAL_APPROVER (default bernardocaldas: the Mac's
+ * token is his too, so his issues and comments are read as the ledger), the
  * networks' secrets (scripts/lib/social-networks.mjs) and, for --reword
  * and --rewrite, the agy CLI and SOCIAL_LLM_MODEL (scripts/lib/social-rewrite.mts).
+ *   --all       in a dry run, also the posts that wait for the opening one.
  *   --rewrite   in a dry run, also ask the model for each post's rewrite.
  */
 
@@ -32,20 +33,20 @@ import path from 'node:path';
 import { teamDisplayName } from '@/lib/config/football';
 import { partyName } from '@/lib/nowcast-copy';
 import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
-import { loadLigaData, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
-import { nowcastOverview } from '@/lib/nowcast-overview';
+import { loadGameFixtures, loadLigaData, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
+import { loadNowcastFigures, loadNowcastImages } from '@/lib/utils/social-loader';
 import { pollOutlet } from '@/lib/nowcast-polls';
-import { afterRoundPost, duelPosts } from '@/lib/social/liga';
+import { seatsImage, votesImage, type PlayedGame, type PostImage } from '@/lib/social/images';
+import { afterRoundPost, duelPosts, roundPreviewPost } from '@/lib/social/liga';
 import { nowcastPost } from '@/lib/social/nowcast';
 import { gateOnOpening, OPENING } from '@/lib/social/opening';
 import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
-import { readNetworkRecord, postingLine } from '@/lib/social/record';
+import { postingLine, readNetworkRecord, writtenByScheduler } from '@/lib/social/record';
 import { checkRewrite, recentText, RECENT_POSTS, withWords } from '@/lib/social/rewrite';
 import { markerLine, parseMode, plan, readMarker, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
 import type { LigaPrediction } from '@/types/football';
-import { loadForecast, renderMatchdayCard, CARD_HEIGHT as LIGA_CARD_HEIGHT } from './lib/liga-social-card.mjs';
-import { renderNowcastCard, NOWCAST_CARD_HEIGHT } from './lib/nowcast-social-card.mjs';
-import { CARD_WIDTH } from './lib/og-cards.mjs';
+import { POST as IMAGE_SIZE, render } from './lib/images/canvas.mts';
+import { drawPostImage } from './lib/images/posts.mts';
 import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
 import { postToXBrowser, xBrowserConfigured } from './lib/social-x-browser.mjs';
 import { rewriteModel, rewritePost } from './lib/social-rewrite.mts';
@@ -56,10 +57,9 @@ import { rewriteModel, rewritePost } from './lib/social-rewrite.mts';
 const DEFAULT_MODE: SocialMode = 'veto';
 const SITE = 'https://estimador.pt';
 const LABEL = 'social';
-const BOT = 'github-actions[bot]';
 /** The freshness check's issue (.github/workflows/site-freshness.yml): while it is open, nothing is drafted or posted. */
 const STALE_ALERT_TITLE = 'estimador.pt has stopped updating';
-/** Bluesky refuses a blob near 1 MB: the card goes at 1200 px wide when the 2× one is larger. */
+/** Bluesky refuses a blob near 1 MB: an image goes at half the size when the 2× one is larger. */
 const BLUESKY_MAX_BYTES = 950_000;
 
 const args = process.argv.slice(2);
@@ -108,7 +108,7 @@ async function socialIssues(): Promise<Issue[]> {
 }
 
 /**
- * The ledger, from the issues this workflow opened (its marker, author and
+ * The ledger, from the issues the scheduler opened (its marker, author and
  * title must agree). A closed issue labelled `posted` went out; one labelled
  * `dropped` was closed here; any other closed one was stopped by a person.
  */
@@ -116,7 +116,7 @@ function readLedger(issues: Issue[]): LedgerEntry[] {
   const entries: LedgerEntry[] = [];
   for (const issue of issues) {
     // The marker is the body's last line, written here; a hand-edited one that no longer parses is skipped.
-    if (issue.user?.login !== BOT) continue;
+    if (!writtenByScheduler(issue.user?.login, approver)) continue;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const marker = readMarker(issue.body ?? '') as any;
     if (marker === undefined) continue;
@@ -189,7 +189,10 @@ function previousForecast(dir: string, matchday: number): LigaPrediction | null 
 }
 
 /** The posts the data make now, by kind, and the kinds whose data matched the live site. */
-async function candidates(handledPolls: Set<string>): Promise<{ posts: SocialPost[]; evaluated: Set<string>; notes: string[] }> {
+async function candidates(ledger: LedgerEntry[]): Promise<{ posts: SocialPost[]; evaluated: Set<string>; notes: string[] }> {
+  // Polls a post named, or a person stopped: never posted again.
+  const handled = new Set(ledger.filter(e => e.kind === 'nowcast' && (e.outcome === 'posted' || e.outcome === 'stopped')).flatMap(e => e.keys));
+  const nowcastsPosted = ledger.filter(e => e.kind === 'nowcast' && e.outcome === 'posted').length;
   const posts: SocialPost[] = [];
   entities.clear();
   const evaluated = new Set<string>();
@@ -204,10 +207,15 @@ async function candidates(handledPolls: Set<string>): Promise<{ posts: SocialPos
     if (live === undefined || live?.timestamp === prediction.timestamp) {
       const upcoming = await loadUpcomingFixtures();
       const dir = path.join(process.cwd(), 'public', 'data', 'football', `liga-${prediction.season}`);
-      const round = afterRoundPost({ prediction, previous: previousForecast(dir, prediction.matchday), upcoming });
+      const record = (await loadGameFixtures())?.matchdays.find(m => m.matchday === prediction.matchday);
+      const games = (record?.fixtures ?? []).filter(g => typeof g.home_goals === 'number' && typeof g.away_goals === 'number')
+        .map(g => ({ home: g.home, away: g.away, home_goals: g.home_goals!, away_goals: g.away_goals!, kickoff: g.kickoff, p_home: g.p_home ?? null, p_draw: g.p_draw ?? null, p_away: g.p_away ?? null }) satisfies PlayedGame);
+      const round = afterRoundPost({ prediction, previous: previousForecast(dir, prediction.matchday), upcoming, games });
       if (round) posts.push(round);
+      const next = roundPreviewPost({ prediction, upcoming });
+      if (next) posts.push(next);
       posts.push(...duelPosts({ prediction, upcoming }));
-      evaluated.add('liga-round').add('liga-duel');
+      evaluated.add('liga-round').add('liga-preview').add('liga-duel');
     } else {
       notes.push(`Liga: the live site serves ${file} of ${live?.timestamp ?? '(no answer)'}, this checkout ${prediction.timestamp}; Liga waits for the deploy.`);
     }
@@ -219,10 +227,12 @@ async function candidates(handledPolls: Set<string>): Promise<{ posts: SocialPos
     for (const poll of nowcast.file.polls) entities.add(poll.pollster);
     const live = await liveJson('/data/elections/legislative-nowcast/nowcast.json');
     if (live === undefined || live?.run?.id === nowcast.file.run.id) {
-      const overview = nowcastOverview(nowcast, 'pt');
-      const post = nowcastPost({ file: nowcast.file, overview, handled: handledPolls, outletOf: url => pollOutlet(url)?.pt ?? null });
-      if (post) posts.push(post);
-      evaluated.add('nowcast');
+      const figures = await loadNowcastFigures(nowcast);
+      if (figures) {
+        const post = nowcastPost({ file: nowcast.file, figures, images: await loadNowcastImages(nowcast, figures, nowcastsPosted), turn: nowcastsPosted, handled, outletOf: url => pollOutlet(url)?.pt ?? null });
+        if (post) posts.push(post);
+        evaluated.add('nowcast');
+      } else notes.push('Nowcast: the published estimates (history.json) did not load; the nowcast waits.');
     } else {
       notes.push(`Nowcast: the live site serves run ${live?.run?.id ?? '(no answer)'}, this checkout ${nowcast.file.run.id}; the nowcast waits for the deploy.`);
     }
@@ -231,16 +241,19 @@ async function candidates(handledPolls: Set<string>): Promise<{ posts: SocialPos
   return { posts: posts.filter(p => now < Date.parse(p.expiresAt)), evaluated, notes };
 }
 
-/* -------------------------------------------------------------- cards --- */
-
-async function renderPostCard(post: SocialPost, scale = 2): Promise<{ png: Buffer; aspect: { width: number; height: number } } | null> {
-  if (!post.card) return null;
-  if (post.card.kind === 'liga') {
-    const { matchday } = post.card.data as { matchday: number };
-    return { png: await renderMatchdayCard(loadForecast(matchday), { scale }), aspect: { width: CARD_WIDTH, height: LIGA_CARD_HEIGHT } };
-  }
-  return { png: await renderNowcastCard(post.card.data, { scale }), aspect: { width: CARD_WIDTH, height: NOWCAST_CARD_HEIGHT } };
+/** The opening post's images: the seats and the votes of the estimate its words quote. */
+async function openingImages(): Promise<PostImage[]> {
+  const nowcast = await loadLegislativeNowcast();
+  const figures = OPENING && nowcast.available ? await loadNowcastFigures(nowcast, OPENING.estimate) : null;
+  if (OPENING && !figures) throw new Error(`the estimate of ${OPENING.estimate} the opening post draws did not load`);
+  // The quieter of the two headlines about the seats is the change since the election, which the words lead with.
+  return figures ? [seatsImage(figures, 1), votesImage(figures)] : [];
 }
+
+/* ------------------------------------------------------------- images --- */
+
+const ASPECT = { width: IMAGE_SIZE.width, height: IMAGE_SIZE.height };
+const renderImages = (post: SocialPost, scale = 2) => post.images.map(image => ({ png: render(drawPostImage(image), scale), alt: image.alt, aspect: ASPECT }));
 
 /* -------------------------------------------------------------- texts --- */
 
@@ -262,9 +275,8 @@ function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: 
   const when = mode === 'approve'
     ? `**Ready from ${lisbon(postAt)} (Lisbon).** Add the \`approved\` label to post it to ${targets()}; close the issue to drop it.`
     : `**Goes out ${lisbon(postAt)} (Lisbon)** to ${targets()}, unless you close this issue or add the \`hold\` label.`;
-  const card = !post.card ? 'No card: the networks show the linked page\'s own preview.'
-    : process.env.SOCIAL_RUN_URL ? `The card is in the artifacts of the run that drafted this (${process.env.SOCIAL_RUN_URL}); to see it here: \`npx tsx scripts/social.mts --out social-out\`.`
-      : 'To see the card: `npx tsx scripts/social.mts --out social-out`.';
+  const images = post.images.length === 0 ? 'No image: the networks show the linked page\'s own preview.'
+    : `Images: ${post.images.map(i => `"${i.title}"`).join(' and ')}. To see them: \`npx tsx scripts/social.mts --out social-out\`, or the artifacts of the latest "Social posts (dry run)".`;
   return [
     when,
     '',
@@ -278,7 +290,8 @@ function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: 
       : rewrite ? [`Template text: ${rewrite.note}.`]
         : post.kind === 'opening' ? ['The text you approved, word for word: it is never reworded.']
           : ['Template text. A reworded version may replace it within the hour (Gemini Neon, run on the owner\'s Mac); the template goes out if it does not.']),
-    post.alt ? `${card} Alt text: ${post.alt}` : card,
+    images,
+    ...post.images.map(i => `Alt text: ${i.alt}`),
     '',
     marker(template, hash, postAt, rewrite?.paragraphs ?? null),
   ].join('\n');
@@ -300,8 +313,8 @@ async function networkRecord(issueNumber: number) {
   const comments: Array<{ body?: string; user?: { login: string } | null }> = [];
   for (let page = 1; page <= 10; page++) {
     const batch = await github('GET', `/issues/${issueNumber}/comments?per_page=100&page=${page}`) as typeof comments;
-    // Only this workflow's own comments count.
-    comments.push(...batch.filter(c => c.user?.login === BOT));
+    // Only the scheduler's own comments count.
+    comments.push(...batch.filter(c => writtenByScheduler(c.user?.login, approver)));
     if (batch.length < 100) break;
   }
   return readNetworkRecord(comments.map(c => c.body ?? ''));
@@ -329,12 +342,12 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
     if (problems.length === 0) post = withWords(post, entry.words);
     else console.log(`#${entry.number}: its rewrite fails a check (${problems.join('; ')}); the template goes out.`);
   }
-  const card = await renderPostCard(post);
-  const small = card && card.png.length > BLUESKY_MAX_BYTES ? await renderPostCard(post, 1) : card;
+  const images = renderImages(post);
+  const small = images.some(i => i.png.length > BLUESKY_MAX_BYTES) ? renderImages(post, 1) : images;
   const networks: Array<['Bluesky' | 'X', () => Promise<{ url?: string; skipped?: string }>]> = [
-    ['Bluesky', () => postToBluesky({ text: fitTo('bluesky', post), png: small?.png ?? null, alt: post.alt, aspect: small?.aspect, link: post.link })],
+    ['Bluesky', () => postToBluesky({ text: fitTo('bluesky', post), images: small, link: post.link })],
     // On the owner's Mac, X goes through its browser (scripts/lib/social-x-browser.mjs), not the paid API.
-    ['X', () => (xBrowserConfigured() ? postToXBrowser : postToX)({ text: fitTo('x', post), png: card?.png ?? null, alt: post.alt })],
+    ['X', () => (xBrowserConfigured() ? postToXBrowser : postToX)({ text: fitTo('x', post), images })],
   ];
   const lines: string[] = [];
   let failed = false;
@@ -384,14 +397,9 @@ function recentOf(ledger: LedgerEntry[], post: SocialPost): string[] {
     .map(e => recentText({ paragraphs: e.words!.map(text => ({ text, drop: null })), link: '' }));
 }
 
-/**
- * The lines only the scheduler's own run knows (the mode's "when" line, the link
- * to the run with the card), taken from the body it wrote.
- */
+/** The line only the scheduler's own run knows (the mode's "when" line), taken from the body it wrote. */
 function keepRunLines(body: string, written: string): string {
-  const old = written.split('\n');
-  const card = old.find(l => l.startsWith('The card is in') || l.startsWith('No card:'));
-  return body.split('\n').map((line, i) => (i === 0 ? old[0] : card && (line.startsWith('The card is in') || line.startsWith('No card:')) ? card : line)).join('\n');
+  return [written.split('\n')[0], ...body.split('\n').slice(1)].join('\n');
 }
 
 /**
@@ -473,12 +481,13 @@ async function main() {
     ledger = readLedger(await socialIssues());
     for (const entry of ledger) if (entry.open && entry.approved && mode === 'approve') entry.approved = await approvedByApprover(entry.number);
   }
-  // Polls a post named, or a person stopped: never posted again.
-  const handled = new Set(ledger.filter(e => e.kind === 'nowcast' && (e.outcome === 'posted' || e.outcome === 'stopped')).flatMap(e => e.keys));
-  const found = await candidates(handled);
+  const found = await candidates(ledger);
   for (const note of found.notes) console.log(note);
   // Nothing goes out before the opening post (src/lib/social/opening.ts).
-  const { posts, evaluated, note: gate } = gateOnOpening(found, ledger, OPENING, now);
+  const gated = gateOnOpening(found, ledger, OPENING, now, await openingImages());
+  const { evaluated, note: gate } = gated;
+  // A dry run may look past the gate; a run that posts never does.
+  const posts = has('--all') && !tick && !rewordRun ? [...new Set([...gated.posts, ...found.posts])] : gated.posts;
   if (gate) console.log(gate);
 
   // A post that cannot fit a network is left out (and logged), never allowed to stop the others.
@@ -493,17 +502,14 @@ async function main() {
   const outDir = arg('--out');
   for (const { post } of list) {
     console.log(`\n=== ${post.id} (${post.kind}), from ${lisbon(Date.parse(post.notBefore))} to ${lisbon(Date.parse(post.expiresAt))}\n${post.why}`);
-    console.log(`--- Bluesky\n${fitTo('bluesky', post)}\n--- X\n${fitTo('x', post)}\n--- alt\n${post.alt}`);
+    console.log(`--- Bluesky\n${fitTo('bluesky', post)}\n--- X\n${fitTo('x', post)}\n--- images\n${post.images.map(i => `${i.kind}: ${i.alt}`).join('\n')}`);
     if (has('--rewrite') && post.kind !== 'opening') {
       const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
       console.log(`--- rewrite (${rewriteModel()}): ${rewrite.note}${rewrite.paragraphs ? `\n${fitTo('x', withWords(post, rewrite.paragraphs))}` : ''}`);
     }
     if (outDir) {
-      const card = await renderPostCard(post);
-      if (card) {
-        fs.mkdirSync(outDir, { recursive: true });
-        fs.writeFileSync(path.join(outDir, `${post.id}.png`), card.png);
-      }
+      fs.mkdirSync(outDir, { recursive: true });
+      renderImages(post).forEach(({ png }, i) => fs.writeFileSync(path.join(outDir, `${post.id}-${i + 1}.png`), png));
     }
   }
 

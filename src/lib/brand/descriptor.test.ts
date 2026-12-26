@@ -31,7 +31,7 @@ describe('brand descriptor', () => {
     const surfaces = {
       'src/components/SiteFooter.tsx': /brandDescriptor\(locale\)/,
       'src/app/[locale]/feed.xml/route.ts': /brandDescriptor\(locale\)/,
-      'scripts/generate-og-images.mjs': /descriptor\.json/,
+      'scripts/lib/images/previews.mts': /brandLine\(locale\)/,
       'scripts/generate-social-kit.mjs': /descriptor\.json/,
     };
     for (const [file, reference] of Object.entries(surfaces)) {
@@ -41,8 +41,6 @@ describe('brand descriptor', () => {
         expect(source, `${file} retypes "${copy}"`).not.toContain(copy);
       }
     }
-    expect(read('scripts/generate-og-images.mjs')).toMatch(/brandStandfirst: BRAND_COPY\.descriptor\.pt/);
-    expect(read('scripts/generate-og-images.mjs')).toMatch(/brandStandfirst: BRAND_COPY\.descriptor\.en/);
     expect(read('scripts/generate-social-kit.mjs')).toMatch(/descriptor: BRAND_COPY\.descriptor\.pt/);
     expect(read('scripts/generate-social-kit.mjs')).toMatch(/tagline: BRAND_COPY\.line\.pt/);
   });

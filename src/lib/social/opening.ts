@@ -12,14 +12,16 @@
  * accounts reopen only with a text the owner wants out. A new text needs a new id,
  * never one used before, since the ledger knows each id once.
  */
+import type { PostImage } from './images';
 import type { SocialPost } from './post';
 
 export interface OpeningText {
   /** The ledger id, one post ever ("opening-2026-12"). */
   id: string;
   paragraphs: string[];
-  /** The page it links to, absolute; the network shows that page's own preview. */
   link: string;
+  /** The published estimate its images draw (a date of history.json): the one its words quote. */
+  estimate: string;
 }
 
 /**
@@ -33,19 +35,19 @@ export const OPENING: OpeningText | null = {
     'Voltamos a publicar sempre que um modelo muda.',
   ],
   link: 'https://estimador.pt/pt/eleicoes/proximas-legislativas/',
+  estimate: '2026-12-22',
 };
 
 /** A year: the post has no news in it to go stale. */
 const OPENING_LIFETIME_MS = 365 * 24 * 3600_000;
 
-export function openingPost(opening: OpeningText, now: number): SocialPost {
+export function openingPost(opening: OpeningText, now: number, images: PostImage[] = []): SocialPost {
   return {
     id: opening.id,
     kind: 'opening',
     paragraphs: opening.paragraphs.map(text => ({ text, drop: null })),
     link: opening.link,
-    alt: '',
-    card: null,
+    images,
     notBefore: new Date(now).toISOString(),
     expiresAt: new Date(now + OPENING_LIFETIME_MS).toISOString(),
     keys: [],
@@ -68,12 +70,13 @@ export function gateOnOpening(
   ledger: Array<{ id: string; outcome?: string }>,
   opening: OpeningText | null,
   now: number,
+  images: PostImage[] = [],
 ): { posts: SocialPost[]; evaluated: Set<string>; note: string | null } {
   if (openingPosted(ledger, opening)) return { ...found, note: null };
   if (!opening) return { posts: [], evaluated: new Set(), note: 'No opening post yet (src/lib/social/opening.ts): nothing is drafted or posted.' };
   const stopped = ledger.some(e => e.id === opening.id && e.outcome !== undefined);
   return {
-    posts: [openingPost(opening, now)],
+    posts: [openingPost(opening, now, images)],
     evaluated: new Set(['opening']),
     note: stopped
       ? `The opening post ${opening.id} was closed without going out: nothing is posted until opening.ts has a new text with a new id.`

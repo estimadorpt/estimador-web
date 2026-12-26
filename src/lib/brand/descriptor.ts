@@ -3,8 +3,7 @@
  *
  * CLAUDE.md ("Communications") promises one line, one descriptor and the bios,
  * used identically everywhere they appear. They live in descriptor.json so the
- * Node generators (scripts/generate-og-images.mjs, scripts/generate-social-kit.mjs)
- * can read the same file the app imports, the way they already read
+ * plain Node generator (scripts/generate-social-kit.mjs) can read the same file the app imports, the way they already read
  * geometry.json. descriptor.test.ts holds every surface that prints them to
  * these strings; a new surface imports from here rather than retyping them.
  */

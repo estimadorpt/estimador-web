@@ -79,13 +79,13 @@ async function refuseCookies(page) {
 const normalise = (text) => text.replace(/\s+/g, ' ').trim();
 
 /**
- * Posts `text` (with the card, when there is one) as @estimadorpt. Returns the
+ * Posts `text` (with `images`, each a { png, alt }) as @estimadorpt. Returns the
  * post's address; when the post went out but its address cannot be read, the
  * profile's, so the ledger still counts it as posted and never posts it twice.
  * With `dryRun` it writes the post, saves a screenshot to `dryRun` and stops
  * before the button.
  */
-export async function postToXBrowser({ text, png, alt, dryRun = null, env = process.env }) {
+export async function postToXBrowser({ text, images = [], dryRun = null, env = process.env }) {
   const context = await openXBrowser({ env });
   try {
     const page = context.pages()[0] ?? await context.newPage();
@@ -105,17 +105,17 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
     const typed = (await box.inputValue()).trimEnd();
     if (typed !== text.trimEnd()) throw new Error(`the X editor holds other text than the post: "${typed.slice(0, 120)}…"`);
 
-    if (png) {
-      await composer.locator('input[type="file"]').first().setInputFiles({ name: 'estimador.png', mimeType: 'image/png', buffer: png });
-      await composer.locator('img[alt^="Preview of "]').first().waitFor({ timeout: 60_000 });
-      if (alt) await addAltText(page, composer, alt);
+    if (images.length) {
+      await composer.locator('input[type="file"]').first().setInputFiles(images.map(({ png }, i) => ({ name: `estimador-${i + 1}.png`, mimeType: 'image/png', buffer: png })));
+      await composer.locator('img[alt^="Preview of "]').nth(images.length - 1).waitFor({ timeout: 60_000 });
+      await describeImages(page, composer, images.map(i => i.alt));
     }
 
     const button = composer.getByRole('button', { name: 'Post', exact: true });
     await button.waitFor({ timeout: 30_000 });
-    // The button waits for the card to load; a post that is too long never enables it.
+    // The button waits for the images to load; a post that is too long never enables it.
     for (let i = 0; i < 60 && !await button.isEnabled(); i++) await page.waitForTimeout(1_000);
-    if (!await button.isEnabled()) throw new Error('X\'s post button is disabled (too long, or the card did not load)');
+    if (!await button.isEnabled()) throw new Error('X\'s post button is disabled (too long, or an image did not load)');
     if (dryRun) {
       await page.screenshot({ path: dryRun });
       return { skipped: `dry run, screenshot in ${dryRun}` };
@@ -140,15 +140,18 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
   }
 }
 
-/** The card's description, through X's own media editor. */
-async function addAltText(page, composer, alt) {
-  await composer.getByRole('button', { name: 'Add description' }).click({ timeout: 15_000 });
-  // On its first use X lays a tip over the editor, which hides the field from its role: find it by label.
-  const field = page.locator('textarea[aria-label="Description"]').first();
-  await field.waitFor({ timeout: 15_000 });
-  await field.fill(alt);
-  await page.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 15_000 });
-  await composer.getByRole('button', { name: /^Image description: / }).waitFor({ timeout: 15_000 });
+/** Each image's description, through X's own media editor: the first image still without one is the next in order. */
+async function describeImages(page, composer, alts) {
+  for (const [i, alt] of alts.entries()) {
+    await composer.getByRole('button', { name: 'Add description', exact: true }).first().click({ timeout: 15_000 });
+    // On its first use X lays a tip over the editor, which hides the field from its role: find it by label.
+    const field = page.locator('textarea[aria-label="Description"]').first();
+    await field.waitFor({ timeout: 15_000 });
+    // X takes a thousand characters.
+    await field.fill(alt.slice(0, 1000));
+    await page.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 15_000 });
+    await composer.getByRole('button', { name: /^Image description: / }).nth(i).waitFor({ timeout: 15_000 });
+  }
 }
 
 /**

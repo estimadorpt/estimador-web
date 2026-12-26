@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPageMetadata, resolveOgImageAlt, siteTitle, TITLE_SUFFIX, type OgManifest } from './metadata';
+import { createPageMetadata, siteTitle, TITLE_SUFFIX } from './metadata';
 
 describe('page titles', () => {
   it('appends the one site suffix to a bare title', () => {
@@ -41,23 +41,5 @@ describe('page titles', () => {
   it('marks a page noindex when asked', () => {
     const metadata = createPageMetadata({ locale: 'pt', path: '/economia', title: 'x', description: 'y', index: false });
     expect(metadata.robots).toEqual({ index: false, follow: true });
-  });
-});
-
-describe('og:image:alt (SPV-04)', () => {
-  const manifest: OgManifest = {
-    files: { pt: 'og-image-pt-aaaa1111.png' },
-    cards: { pt: { '/desporto/liga': 'og-image-liga-pt-cccc3333.png' } },
-    alt: { 'og-image-liga-pt-cccc3333.png': 'Liga Portugal 2026-27 depois da jornada 7: probabilidade de título, Porto 51%.' },
-  };
-
-  it('describes the card a page shares, not the page', () => {
-    expect(resolveOgImageAlt(manifest, 'pt', '/desporto/liga/jogo/porto-alverca', 'Porto – Alverca | estimador.pt'))
-      .toBe('Liga Portugal 2026-27 depois da jornada 7: probabilidade de título, Porto 51%.');
-  });
-
-  it('falls back to the title when the card has no description', () => {
-    expect(resolveOgImageAlt(manifest, 'pt', '/sobre', 'Sobre | estimador.pt')).toBe('Sobre | estimador.pt');
-    expect(resolveOgImageAlt(null, 'pt', '/desporto/liga', 'Liga | estimador.pt')).toBe('Liga | estimador.pt');
   });
 });
