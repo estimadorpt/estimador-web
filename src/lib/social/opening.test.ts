@@ -8,6 +8,7 @@ const sample: OpeningText = {
   id: 'opening-test',
   paragraphs: ['O estimador.pt publica dados e modelos sobre Portugal.', 'Daqui em diante, um post quando um modelo muda.'],
   link: 'https://estimador.pt/pt/',
+  estimate: '2026-12-22',
 };
 
 describe('the opening post', () => {

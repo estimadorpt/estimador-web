@@ -236,8 +236,7 @@ function rule(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, 
 }
 
 /**
- * Lays the model out in the instrument's grammar, as the population link
- * card does (scripts/lib/og-cards.mjs): the signature top left; the section
+ * Lays the model out in the instrument's grammar: the signature top left; the section
  * over an ink rule; the parish's name and its place on the left; on the
  * right, the lone tick of a single model run before the facts, set as a
  * ruled register (an ink rule on top, hairlines between rows, no panel); and

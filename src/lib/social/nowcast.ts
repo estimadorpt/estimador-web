@@ -5,19 +5,19 @@
  * corrections: a poll's date or figures fixed, a row merged. They move the
  * seats by a seat or two and are not news. A new poll is: one post per poll
  * the estimate takes in, naming the poll as published (pollster, outlet,
- * fieldwork, sample, its top three) and what the estimate gives with it, in
- * the words of the page it links to. Polls whose fieldwork ended more than
+ * fieldwork, sample, its top three) and what changed in the estimate since the
+ * last one, with every party's seats and votes in the images (the owner, 26 December 2026:
+ * "people want to see changes from last model runs"). Polls whose fieldwork ended more than
  * 14 days before the estimate (a late entry in the feed) are not posted.
  *
  * Two polls taken in before the first one went out share one post: the draft
  * of the first is replaced by a draft that names both.
  */
 import { formatShortDate } from '@/lib/football-format';
-import { formatElectionNumber, formatElectionShortDate } from '@/lib/election-display';
-import { partyColors } from '@/lib/config/colors';
+import { formatElectionNumber } from '@/lib/election-display';
 import { partyName, pollsterArt } from '@/lib/nowcast-copy';
-import type { NowcastOverview } from '@/lib/nowcast-overview';
 import type { NowcastFile, NowcastPoll } from '@/lib/legislative-nowcast';
+import { seatChanges, seatsTitle, type NowcastFigures, type PostImage } from './images';
 import { lisbonInstant } from './schedule';
 import { slugify, type Paragraph, type SocialPost } from './post';
 import { SITE } from './liga';
@@ -70,25 +70,17 @@ export function newPolls(file: NowcastFile, handled: ReadonlySet<string>): Nowca
   return handled.size === 0 ? fresh.filter(p => p.fieldwork_end === fresh[0]?.fieldwork_end) : fresh;
 }
 
-/** The overview's standfirst, cut into its sentences (seats, majority, first place). */
-export function ledeSentences(lede: string): string[] {
-  return lede.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚ])/).map(s => s.trim()).filter(Boolean);
-}
-
-export interface NowcastCardData {
-  title: string;
-  asOf: string;
-  lastPoll: string;
-  rows: Array<{ party: string; name: string; color: string; seats: number; lo: number; hi: number; before: number | null }>;
-}
-
 /**
  * The post for the polls the estimate took in since the last post, or null
  * when there are none. `outletOf` names the outlet from a poll's source link.
  */
-export function nowcastPost({ file, overview, handled, outletOf }: {
+export function nowcastPost({ file, figures, images, turn = 0, handled, outletOf }: {
   file: NowcastFile;
-  overview: Pick<NowcastOverview, 'title' | 'lede' | 'rows'>;
+  /** Today's estimate as published and the one it is compared with. */
+  figures: NowcastFigures;
+  images: PostImage[];
+  /** How many nowcast posts went out before this one: it alternates the headline and the second image. */
+  turn?: number;
   handled: ReadonlySet<string>;
   outletOf: (url: string | null) => string | null;
 }): SocialPost | null {
@@ -97,43 +89,31 @@ export function nowcastPost({ file, overview, handled, outletOf }: {
   const [newest] = fresh;
   const parties = file.parties;
 
-  const paragraphs: Paragraph[] = [{ text: `${overview.title}.`, drop: null }];
+  const { today, before } = figures;
+  // The first image has this as its headline: when the words run long it is the first to go.
+  const paragraphs: Paragraph[] = [{ text: `${seatsTitle(today, before, figures.seats2025, figures.year, 'pt', turn)}.`, drop: 1 }];
   if (fresh.length <= 2) {
     fresh.forEach((poll, i) => paragraphs.push({
       text: pollSentence(poll, parties, outletOf(poll.source_url), { lead: i === 0 ? (fresh.length === 1 ? 'A nova sondagem' : 'A sondagem mais recente') : 'A sondagem' }),
-      // The first poll stays; a second one goes first when the post is long.
-      drop: i === 0 ? null : 1,
+      // The first poll stays; a second one goes when the post is long.
+      drop: i === 0 ? null : 0,
     }));
   } else {
     const names = [...new Set(fresh.map(p => ofPollster(p.pollster)))];
     const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
     paragraphs.push({ text: `Entraram na estimativa ${fresh.length} novas sondagens, ${list}.`, drop: null });
   }
-  const [a, b, c] = overview.rows;
-  if (a && b && c) {
-    paragraphs.push({
-      text: `A estimativa dá ${a.seats} deputados ${partyTo(a.party)}, ${b.seats} ${partyTo(b.party)} e ${c.seats} ${partyTo(c.party)}.`,
-      drop: 3,
-    });
+  if (before) {
+    paragraphs.push({ text: `Na nossa estimativa, ${seatChanges(today, before)}.`, drop: null });
   }
-  const [, majority, first] = ledeSentences(overview.lede);
-  if (first) paragraphs.push({ text: first, drop: 2 });
-  if (majority) paragraphs.push({ text: majority, drop: 0 });
 
   const expires = lisbonInstant(file.run.as_of, 23 * 60 + 59) + NOWCAST_POST_LIFE_DAYS * DAY;
-  const card: NowcastCardData = {
-    title: overview.title,
-    asOf: file.run.as_of,
-    lastPoll: file.run.last_poll,
-    rows: overview.rows.slice(0, 5).map(r => ({ party: r.party, name: partyName(r.party), color: (partyColors as Record<string, string>)[r.party] ?? '#8a8a8a', seats: r.seats, lo: r.lo, hi: r.hi, before: r.before })),
-  };
   return {
     id: `legislativas-${newest.fieldwork_end}-${slugify(newest.pollster)}${fresh.length > 1 ? `-${fresh.length}` : ''}`,
     kind: 'nowcast',
     paragraphs,
     link: NOWCAST_PAGE,
-    alt: `${overview.title}. O gráfico da estimativa de ${formatElectionShortDate(file.run.as_of, 'pt')} para as próximas legislativas mostra os deputados dos cinco maiores partidos, a margem de 90% e o resultado de 2025.`,
-    card: { kind: 'nowcast', data: card },
+    images,
     notBefore: new Date(Date.parse(file.run.as_of)).toISOString(),
     expiresAt: new Date(expires).toISOString(),
     // Every poll the estimate holds is behind the figures this post prints, so

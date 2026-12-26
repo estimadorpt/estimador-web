@@ -59,22 +59,23 @@ const WARN_SHARE = { totalBytes: 190 / 220, files: 11_500 / 13_000 };
 
 /** The families that grow during a season or with a release, by path prefix. */
 const FAMILIES = [
-  ['match pages', /^(pt|en)\/desporto\/liga\/jogo\//],
+  ['match pages', /^(og\/)?(pt|en)\/desporto\/liga\/jogo\//],
   ['player pages', /^(pt|en)\/desporto\/liga\/jogador\//],
   ['club pages', /^(pt|en)\/desporto\/liga\/[a-z-]+\/index\.(html|txt)$/],
+  ['link previews', /^og\//],
   ['Liga data', /^data\/football\//],
   ['population data', /^data\/population\//],
   ['geography', /^data\/population-geography\//],
   ['scripts and styles', /^_next\//],
 ];
 
-/** The games of a Primeira Liga season: every one keeps a page in each language (an .html and a .txt). */
+/** The games of a Primeira Liga season: every one keeps a page in each language (an .html, a .txt and its link preview). */
 const SEASON_GAMES = 306;
 
 /** The export's size once every game of the season has its page, at the size of today's match pages. */
 function seasonEnd(total, matchPages) {
   if (matchPages.files === 0) return total;
-  const missing = Math.max(0, SEASON_GAMES * 4 - matchPages.files);
+  const missing = Math.max(0, SEASON_GAMES * 6 - matchPages.files);
   return total + missing * (matchPages.bytes / matchPages.files);
 }
 

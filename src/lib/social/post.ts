@@ -1,6 +1,6 @@
 /**
  * A social post as the scheduler handles it (scripts/social.mts): its words in
- * paragraphs, the one link it carries, the card it attaches and the window in
+ * paragraphs, the one link it carries, the images it attaches and the window in
  * which it is still true.
  *
  * Every fact comes from a template filled with the figures, findings and
@@ -10,8 +10,9 @@
  * template's facts, and the template is the fallback.
  */
 import { createHash } from 'node:crypto';
+import type { PostImage } from './images';
 
-export type SocialKind = 'liga-round' | 'liga-duel' | 'nowcast' | 'opening';
+export type SocialKind = 'liga-round' | 'liga-preview' | 'liga-duel' | 'nowcast' | 'opening';
 
 /**
  * One paragraph. `drop` orders what goes when a network's limit is short:
@@ -29,10 +30,11 @@ export interface SocialPost {
   paragraphs: Paragraph[];
   /** The page the post links to, absolute. */
   link: string;
-  /** Alt text of the card, or of the linked page's own preview. */
-  alt: string;
-  /** The card to draw and attach; null lets the network show the page's own preview. */
-  card: { kind: 'liga' | 'nowcast'; data: unknown } | null;
+  /**
+   * The images to draw and attach (images.ts), one or two, each with its own alt text. With
+   * none, the network shows the linked page's own preview.
+   */
+  images: PostImage[];
   /** The earliest instant the post may go out (ISO). */
   notBefore: string;
   /** After this instant the post is no longer true or no longer timely (ISO). */
@@ -42,6 +44,9 @@ export interface SocialPost {
   /** Why it is due, in English, for the draft's reader (the owner). */
   why: string;
 }
+
+/** X shows two portrait images whole; it cuts three or four into strips. */
+export const MAX_IMAGES = 2;
 
 export type Network = 'x' | 'bluesky';
 
@@ -85,12 +90,13 @@ export function fullText(post: Pick<SocialPost, 'paragraphs' | 'link'>): string 
 }
 
 /**
- * A fingerprint of what each network would receive and what the card would
+ * A fingerprint of what each network would receive and what the images
  * show: a draft whose fingerprint changes before it goes out is redrafted and
  * its clock restarted, so what was announced is what is posted.
  */
 export function postHash(post: SocialPost): string {
-  const texts = { x: fitTo('x', post), bluesky: fitTo('bluesky', post), alt: post.alt, card: post.card };
+  if (post.images.length > MAX_IMAGES) throw new Error(`${post.id}: ${post.images.length} images, ${MAX_IMAGES} at most`);
+  const texts = { x: fitTo('x', post), bluesky: fitTo('bluesky', post), images: post.images };
   return createHash('sha256').update(JSON.stringify(texts)).digest('hex').slice(0, 16);
 }
 

@@ -5,13 +5,12 @@ import { Action } from '@/components/brand/Action';
 import { TextLink } from '@/components/brand/TextLink';
 import { ForecastRecord } from '@/components/ForecastRecord';
 import { createPageMetadata } from '@/lib/metadata';
-import { partyColors } from '@/lib/config/colors';
-import { OFFICIAL_RESULTS, PRESIDENTIAL_2026, PRESIDENTIAL_2026_SECOND_ROUND_DATE, PRESIDENTIAL_2026_VOTES, PARLIAMENTARY_2025, PARLIAMENTARY_2025_FORECAST_CUTOFF, PARLIAMENTARY_2025_SEATS } from '@/lib/config/elections';
-import { formatElectionLongDate, formatElectionProbability, PARLIAMENTARY_PARTY_ORDER } from '@/lib/election-display';
+import { OFFICIAL_RESULTS, PRESIDENTIAL_2026, PRESIDENTIAL_2026_SECOND_ROUND_DATE, PARLIAMENTARY_2025, PARLIAMENTARY_2025_FORECAST_CUTOFF } from '@/lib/config/elections';
+import { formatElectionLongDate, formatElectionProbability } from '@/lib/election-display';
 import { likeliestWinner, mostSeats, partyWithArticle } from '@/lib/election-findings';
 import { NIGHTS } from '@/lib/election-night';
-import { runoffLines, seatLines, trendLines, type PastForecast } from '@/lib/forecast-record';
 import { loadSecondRoundData, loadPresidentialData, loadForecastData } from '@/lib/utils/data-loader';
+import { loadForecastRecord } from '@/lib/utils/forecast-record-loader';
 import { setRequestLocale } from '@/i18n/request-locale';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -69,23 +68,7 @@ export default async function Archive({ params }: { params: Promise<{ locale: st
     },
   ];
   // What each forecast said beside what happened; left out while a file is missing.
-  const record: PastForecast[] = parliamentary.seatData.length > 0 && first.available && second.simulations ? [
-    {
-      id: 'parliamentary-2025', date: PARLIAMENTARY_2025.date, cutoff: PARLIAMENTARY_2025_FORECAST_CUTOFF, unit: 'seats',
-      rows: seatLines(parliamentary.seatData, PARLIAMENTARY_PARTY_ORDER, PARLIAMENTARY_2025_SEATS, party => partyColors[party as keyof typeof partyColors]),
-      independent: PARLIAMENTARY_PARTY_ORDER.length,
-    },
-    {
-      id: 'presidential-2026-first', date: PRESIDENTIAL_2026.date, cutoff: first.forecast.updated_at, unit: 'votes',
-      rows: trendLines(first.trends.candidates, PRESIDENTIAL_2026_VOTES.first),
-      independent: Object.keys(PRESIDENTIAL_2026_VOTES.first).length,
-    },
-    {
-      id: 'presidential-2026-second', date: PRESIDENTIAL_2026_SECOND_ROUND_DATE, cutoff: second.forecast.updated_at, unit: 'votes',
-      rows: runoffLines(second.simulations.candidates, PRESIDENTIAL_2026_VOTES.second),
-      independent: 1,
-    },
-  ] : [];
+  const record = await loadForecastRecord();
   const guide = pt
     ? [
       'Cada previsão fecha na data indicada e não entra nenhuma sondagem posterior. Percentagem de votos e probabilidade de vitória são coisas distintas. Um candidato com 30% dos votos pode ter mais de 90% de probabilidade de ficar em primeiro.',

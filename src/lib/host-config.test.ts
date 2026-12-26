@@ -127,14 +127,14 @@ describe('host config', () => {
     expect(fs.statSync(path.join(process.cwd(), 'staticwebapp.config.json')).size).toBeLessThan(20 * 1024);
   });
 
-  it('serves hashed cards as immutable, and the retained names (stand-ins) as revalidating (FRESH-V4)', () => {
-    const manifest: { cards: Record<string, Record<string, string>>; retained?: string[] } = JSON.parse(
-      fs.readFileSync(path.join(process.cwd(), 'public/og-manifest.json'), 'utf8'));
-    for (const card of Object.values(manifest.cards).flatMap(cards => Object.values(cards))) {
-      expect(firstMatch(`/${card}`)?.headers?.['cache-control'], card).toContain('immutable');
+  it('answers the addresses of the old share cards with the site’s own preview', () => {
+    // Shared links and caches still hold /og-image-…-{hash}.png from before December 2026.
+    for (const card of ['/og-image-pt.png', '/og-image-liga-pt-12dc3700.png', '/og-image-artigo-uma-nota-en-bcb94dfd.png']) {
+      expect(firstMatch(card)?.redirect, card).toBe('/brand/preview-pt.png');
+      expect(firstMatch(card)?.statusCode, card).toBe(301);
     }
-    for (const name of manifest.retained ?? []) {
-      expect(firstMatch(`/${name}`)?.headers?.['cache-control'], name).toBe('public, max-age=0, must-revalidate');
-    }
+    expect(firstMatch('/og-image-en.png')?.redirect).toBe('/brand/preview-en.png');
+    // The previews themselves carry a version in their address and may be redrawn at any deploy.
+    expect(firstMatch('/og/pt/desporto/liga.png')?.headers?.['cache-control']).toBeUndefined();
   });
 });

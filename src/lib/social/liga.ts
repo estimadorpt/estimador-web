@@ -1,25 +1,23 @@
 /**
- * When Liga Portugal posts, and what they say.
+ * When Liga Portugal posts, and what the posts say (the owner, 26 December 2026: "maybe also
+ * end of jornada, beginning of next summary?").
  *
- * The forecast file of a round (mdNN) is rewritten after every game of it, so
- * a forecast is news once, when its round is over: one post per round, the
- * morning after its last game, with the title finding and how the race moved
- * since the round before. A post made after the first game (what the drafts
- * of November and December did) is out of date by the next evening.
- *
- * A game between two clubs in the same race (both with 2% of the title or
- * more, or both with 10% of relegation or more) gets a post of its own on the
- * day, before kickoff, with what each result does to the club it moves most
- * (the match page's stake). A favourite against a club outside its race also
- * moves the title by 20 points, so the stake alone would pick nearly every game.
+ * - The end of a round. The forecast file (mdNN) is rewritten after every game, so it is news
+ *   once, when its round is over: one post, with every result beside the chance the forecast had
+ *   given it and how the title race moved, and a second image of whatever moved most.
+ * - The start of a round, on the morning of its first game: every game with its three chances
+ *   and what the biggest one decides.
+ * - A title duel (two clubs with 2% of the title or more) on its own day, one a round at most,
+ *   and never on the day the round opens, when the preview already leads with it. Relegation
+ *   duels are in the preview.
  */
 import { teamDisplayName, teamWithArticle } from '@/lib/config/football';
-import { titleFinding } from '@/lib/football-finding';
-import { formatPercent } from '@/lib/football-format';
+import { formatKickoffShort, formatPercent, matchLabel } from '@/lib/football-format';
 import { clubStake, type ClubStake } from '@/lib/football-stakes';
 import { forecastStatusInput, nextRoundTiming } from '@/lib/football-status';
 import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
 import type { LigaPrediction } from '@/types/football';
+import { bigGame, contenders, duelImage, featuredGame, fixturesImage, fixturesTitle, roundImages, roundTitle, stakeLines, type PlayedGame, type PostImage } from './images';
 import { lisbonClock, lisbonInstant } from './schedule';
 import type { Paragraph, SocialPost } from './post';
 
@@ -31,7 +29,7 @@ const HOUR = 3_600_000;
 const ROUND_POST_LIFE_MS = 4 * 24 * HOUR;
 /** Clubs in the same title race: both at 2% or more. */
 export const TITLE_DUEL_MIN = 0.02;
-/** Clubs in the same relegation fight: both at 10% or more. */
+/** Clubs in the same relegation fight: both at 10% or more (no post of its own). */
 export const RELEGATION_DUEL_MIN = 0.1;
 /** A preview goes out from 09:00 on the day and no later than 90 minutes before kickoff. */
 const DUEL_LAST_CALL_MS = 1.5 * HOUR;
@@ -39,6 +37,8 @@ const DUEL_LAST_CALL_MS = 1.5 * HOUR;
 const DECIDED = 0.9995;
 
 const pct = (p: number) => formatPercent(p, 'pt');
+/** A round's ledger id, which its preview's and its duel's ids begin with. */
+const roundId = (season: string, round: number) => `liga-${season}-j${String(round).padStart(2, '0')}`;
 
 /** "o Porto passou de 63% para 66% e o Benfica de 31% para 29%". */
 function movesClause(moves: Array<{ team: string; before: number; now: number }>): string {
@@ -90,10 +90,12 @@ export function titleMoves(current: LigaPrediction, previous: LigaPrediction | n
  * still being played (or the title is decided, or it is the pre-season file).
  * `previous` is the forecast of the round before, as it stood when that round ended.
  */
-export function afterRoundPost({ prediction, previous, upcoming }: {
+export function afterRoundPost({ prediction, previous, upcoming, games }: {
   prediction: LigaPrediction;
   previous: LigaPrediction | null;
   upcoming: UpcomingFixture[];
+  /** The round's games with the chances frozen before it; the forecast's own results stand in when there are none. */
+  games?: readonly PlayedGame[];
 }): SocialPost | null {
   if (prediction.matchday < 1) return null;
   const status = forecastStatusInput(prediction, upcoming);
@@ -105,28 +107,28 @@ export function afterRoundPost({ prediction, previous, upcoming }: {
   if (!leader || leader.p_champion >= DECIDED) return null;
 
   const md = prediction.matchday;
-  const when = seen && left > 0
-    ? `Depois de ${seen.played} dos ${seen.total} jogos da jornada ${md}`
-    : `Depois da jornada ${md}`;
-  const postponedNote = seen && left > 0 ? (left === 1 ? ' Foi adiado um jogo.' : ` Foram adiados ${left} jogos.`) : '';
+  const postponedNote = left === 1 ? ' Foi adiado um jogo.' : left > 1 ? ` Foram adiados ${left} jogos.` : '';
   const { rows, moved } = titleMoves(prediction, previous);
   const race = moved.length > 0 ? movesClause(moved) : holdsClause(rows.slice(0, 3));
-  const finding = `${titleFinding(leader.team, leader.p_champion, 'pt')}.`;
+  const results: PlayedGame[] = games?.length ? [...games] : ((prediction.matchday_results ?? []) as Array<Omit<PlayedGame, 'kickoff' | 'p_home' | 'p_draw' | 'p_away'>>)
+    .map(g => ({ ...g, kickoff: null, p_home: null, p_draw: null, p_away: null }));
   const paragraphs: Paragraph[] = [
-    { text: finding, drop: null },
-    { text: `${when}, ${race}.${postponedNote}`, drop: 1 },
+    { text: `${roundTitle(contenders(prediction), results, md)}.${postponedNote}`, drop: null },
+    { text: `Nas hipóteses de título, ${race}.`, drop: null },
   ];
+  // The derby or the clássico of the next round, when there is one.
+  const ahead = upcoming.find(f => !f.postponed && f.matchday === md + 1 && f.kickoff && f.kickoffConfirmed && bigGame(f));
+  if (ahead) paragraphs.push({ text: `Na jornada ${md + 1} há ${bigGame(ahead)}. O ${matchLabel(teamDisplayName(ahead.home), teamDisplayName(ahead.away))} joga-se ${formatKickoffShort(ahead.kickoff, 'pt')}.`, drop: 1 });
 
   const published = Date.parse(prediction.timestamp);
   const nextStart = nextRoundTiming(prediction, upcoming).startsAt;
   const expires = Math.min(published + ROUND_POST_LIFE_MS, nextStart ? Date.parse(nextStart) : Infinity);
   return {
-    id: `liga-${prediction.season}-j${String(md).padStart(2, '0')}`,
+    id: roundId(prediction.season, md),
     kind: 'liga-round',
     paragraphs,
     link: LIGA_PAGE,
-    alt: `${finding} O gráfico da Liga Portugal depois da jornada ${md} mostra a probabilidade de título de cada candidato, de 0 a 100%, e a variação desde a jornada anterior.`,
-    card: { kind: 'liga', data: { matchday: md } },
+    images: results.length ? roundImages(prediction, previous, results) : [],
     notBefore: new Date(published).toISOString(),
     expiresAt: new Date(expires).toISOString(),
     keys: [],
@@ -146,23 +148,71 @@ export function duelRace(prediction: LigaPrediction, home: string, away: string)
   return null;
 }
 
-/** The preview posts for the duels among the games still to play in the latest forecast. */
+/** Kickoff as a preview says it: "hoje às 20:45", or its day when it is another. */
+const clock = (ms: number) => { const { minutes } = lisbonClock(ms); return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`; };
+
+/**
+ * The round to come, on the morning of its first game; null while the round before it is being
+ * played, or while a kickoff of its first day is not confirmed.
+ */
+export function roundPreviewPost({ prediction, upcoming }: { prediction: LigaPrediction; upcoming: UpcomingFixture[] }): SocialPost | null {
+  const { round, startsAt } = nextRoundTiming(prediction, upcoming);
+  if (round === null || !startsAt || round === prediction.matchday) return null;
+  const games = upcoming.filter(f => f.matchday === round && !f.postponed && !f.played && f.p_home !== null);
+  const first = games.filter(f => f.kickoffConfirmed && f.kickoff && Date.parse(f.kickoff) === Date.parse(startsAt));
+  // Half a round priced is not a round: the feed is still being filled.
+  if (first.length === 0 || games.length < 5) return null;
+  const start = Date.parse(startsAt);
+  const day = lisbonClock(start).day;
+  const featured = featuredGame(games);
+  const row = (team: string) => prediction.table.find(r => r.team === team);
+  const stake = stakeLines(featured, (team, metric) => row(team)?.[metric] ?? 0);
+  const label = (f: UpcomingFixture) => matchLabel(teamDisplayName(f.home), teamDisplayName(f.away));
+  const paragraphs: Paragraph[] = [{ text: `${fixturesTitle(featured, round)}.`, drop: null }];
+  if (stake.length) paragraphs.push({ text: stake.join(' '), drop: 1 });
+  const opens = `A jornada ${round} começa hoje às ${clock(start)} com o ${label(first[0])}.`;
+  const elsewhere = featured && !first.includes(featured) && featured.kickoff && featured.kickoffConfirmed
+    ? ` O ${label(featured)} joga-se ${formatKickoffShort(featured.kickoff, 'pt')}.` : '';
+  paragraphs.push({ text: `${opens}${elsewhere}`, drop: null });
+  return {
+    id: `${roundId(prediction.season, round)}-antes`,
+    kind: 'liga-preview',
+    paragraphs,
+    link: LIGA_PAGE,
+    images: [fixturesImage(prediction, games, round)],
+    notBefore: new Date(lisbonInstant(day, 9 * 60)).toISOString(),
+    expiresAt: new Date(start - DUEL_LAST_CALL_MS).toISOString(),
+    keys: [],
+    why: `Matchday ${round} opens at ${startsAt} with ${label(first[0])}.`,
+  };
+}
+
+/**
+ * The title duels among the games to come: the one with most at stake of each round, on its own
+ * day. None on the day its round opens (the round's preview leads with it).
+ */
 export function duelPosts({ prediction, upcoming }: { prediction: LigaPrediction; upcoming: UpcomingFixture[] }): SocialPost[] {
   const posts: SocialPost[] = [];
+  const { startsAt } = nextRoundTiming(prediction, upcoming);
+  const opening = startsAt ? lisbonClock(Date.parse(startsAt)).day : null;
+  const best = new Map<number, number>();
   for (const fixture of upcoming) {
     if (fixture.postponed || !fixture.kickoffConfirmed || !fixture.kickoff || !fixture.scenario || fixture.played) continue;
     const race = duelRace(prediction, fixture.home, fixture.away);
-    if (!race) continue;
-    const metric = race === 'title' ? 'p_champion' : 'p_relegation';
+    if (race !== 'title' || lisbonClock(Date.parse(fixture.kickoff)).day === opening) continue;
+    const metric = 'p_champion';
     const stakes = [fixture.home, fixture.away]
       .map(team => clubStake(fixture.scenario, { only: team }))
       .filter((s): s is NonNullable<typeof s> => s !== null && s.metric === metric)
       .sort((a, b) => b.spread - a.spread);
-    if (stakes.length === 0) continue;
+    if (stakes.length === 0 || stakes[0].spread <= (best.get(fixture.matchday) ?? 0)) continue;
+    const earlier = posts.findIndex(p => p.id.startsWith(roundId(prediction.season, fixture.matchday)));
+    if (earlier >= 0) posts.splice(earlier, 1);
+    best.set(fixture.matchday, stakes[0].spread);
 
     const kickoff = Date.parse(fixture.kickoff);
-    const { day, minutes } = lisbonClock(kickoff);
-    const time = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+    const { day } = lisbonClock(kickoff);
+    const time = clock(kickoff);
     const [home, away] = [teamDisplayName(fixture.home), teamDisplayName(fixture.away)];
     const paragraphs: Paragraph[] = [
       // A sentence names what the share is of unless the one before it already did.
@@ -174,12 +224,11 @@ export function duelPosts({ prediction, upcoming }: { prediction: LigaPrediction
       paragraphs.push({ text: `O modelo dá ${pct(fixture.p_home)} ${teamWithArticle(fixture.home, 'a')}, ${pct(fixture.p_draw)} ao empate e ${pct(fixture.p_away)} ${teamWithArticle(fixture.away, 'a')}.`, drop: 1 });
     }
     posts.push({
-      id: `liga-${prediction.season}-j${String(fixture.matchday).padStart(2, '0')}-${fixture.slug}`,
+      id: `${roundId(prediction.season, fixture.matchday)}-${fixture.slug}`,
       kind: 'liga-duel',
       paragraphs,
       link: `${SITE}/pt/desporto/liga/jogo/${fixture.slug}/`,
-      alt: `O gráfico do estimador.pt mostra ${race === 'title' ? 'as hipóteses de título' : 'o risco de despromoção'} ${teamWithArticle(fixture.home, 'de')} e ${teamWithArticle(fixture.away, 'de')} para cada resultado do jogo.`,
-      card: null,
+      images: [duelImage(prediction, fixture)].filter((i): i is PostImage => i !== null),
       notBefore: new Date(lisbonInstant(day, 9 * 60)).toISOString(),
       expiresAt: new Date(kickoff - DUEL_LAST_CALL_MS).toISOString(),
       keys: [],

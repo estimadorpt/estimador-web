@@ -4,7 +4,8 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { MunicipalityPage } from '@/components/municipality/MunicipalityPage';
 import { NowcastNav } from '@/components/nowcast/NowcastNav';
 import { setRequestLocale } from '@/i18n/request-locale';
-import { feedAlternates, getOgImageAlt, getOgImageSize, getOgImageUrl, siteTitle, SITE_URL } from '@/lib/metadata';
+import { feedAlternates, siteTitle, SITE_URL } from '@/lib/metadata';
+import { previewImage } from '@/lib/previews';
 import { MUNICIPALITIES_HUB } from '@/lib/municipalities/routes';
 import { municipalityShellScript } from '@/lib/municipalities/shell-script';
 import { loadMunicipalityIndex } from '@/lib/utils/municipality-loader';
@@ -31,15 +32,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const description = pt
     ? 'Quem ficaria em primeiro em cada um dos 308 concelhos se as legislativas fossem hoje, e como cada um vota desde 2009.'
     : 'Who would come first in each of the 308 municipalities if the election were held today, and how each has voted since 2009.';
-  const image = getOgImageUrl(locale, MUNICIPALITIES_HUB);
-  const imageAlt = getOgImageAlt(locale, MUNICIPALITIES_HUB, title);
+  const image = previewImage(locale, MUNICIPALITIES_HUB);
   return {
     metadataBase: new URL(SITE_URL),
     title,
     description,
     alternates: { types: feedAlternates(locale) },
-    openGraph: { title, description, siteName: 'estimador.pt', locale: pt ? 'pt_PT' : 'en_GB', type: 'website', images: [{ url: image, ...getOgImageSize(), alt: imageAlt }] },
-    twitter: { card: 'summary_large_image', title, description, images: [{ url: image, alt: imageAlt }] },
+    openGraph: { title, description, siteName: 'estimador.pt', locale: pt ? 'pt_PT' : 'en_GB', type: 'website', images: [image] },
+    twitter: { card: 'summary_large_image', title, description, images: [{ url: image.url, alt: image.alt }] },
   };
 }
 

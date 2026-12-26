@@ -71,13 +71,12 @@ season's first fixtures are published:
 2. Update `src/app/sitemap.ts` and the match-page grouping in `scripts/smoke-check.mjs`.
 3. Check the share card: `NO_SECTION_CARD` in `src/lib/metadata.ts` excludes
    `/desporto/liga/\d{4}-\d{2}` (the season reviews) from the Liga card, so a season in the
-   path would drop match pages to the general card unless the pattern changes.
+   path would drop match pages to the general preview unless the pattern changes.
 4. Keep the old addresses working with small pages at the old paths: each answers 200,
    carries a canonical to the new address and has a first script that replaces the address
    (the 404's `locale-redirect` pattern). A 301 per match does not fit, at any point in the
    season: SWA cannot reuse a wildcard capture, so it takes one route per match and locale,
-   about 170 bytes each in the config's own formatting (`JSON.stringify(config, null, 2)`,
-   as `generate-og-images.mjs` writes it). The 72 fixtures of J1–J8 are 144 routes, about
+   about 170 bytes each in the config's own formatting (`JSON.stringify(config, null, 2)`). The 72 fixtures of J1–J8 are 144 routes, about
    24 KB; a full season is 306 per locale, 612 routes, about 100 KB. The host's limit is
    20 KB and `staticwebapp.config.json` is already 16 KB, so about 4 KB are left. No
    shorter formatting saves it: the old and new paths alone are about 80 bytes a route,
