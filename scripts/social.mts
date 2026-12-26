@@ -15,9 +15,9 @@
  *       The same, then does it: drafts, redrafts, drops and posts.
  *   npx tsx scripts/social.mts --reword
  *       On the owner's Mac (scripts/social-reword-mac.sh, hourly, after --tick): asks Gemini
- *       Neon to reword each open draft that has no rewrite yet, and writes the
- *       words that pass the checks into its issue. The scheduler posts them if
- *       they still pass at posting time; otherwise the template goes out.
+ *       Neon to reword each open draft that has no rewrite yet and to write its
+ *       images' headlines, and puts what passes the checks into its issue. The
+ *       scheduler uses it if it still passes at posting time, else the template.
  *
  * Env: GITHUB_TOKEN, GITHUB_REPOSITORY (owner/name), SOCIAL_MODE
  * (off|approve|veto|auto), SOCIAL_APPROVER (default bernardocaldas: the Mac's
@@ -25,7 +25,7 @@
  * networks' secrets (scripts/lib/social-networks.mjs) and, for --reword
  * and --rewrite, the agy CLI and SOCIAL_LLM_MODEL (scripts/lib/social-rewrite.mts).
  *   --all       in a dry run, also the posts that wait for the opening one.
- *   --rewrite   in a dry run, also ask the model for each post's rewrite.
+ *   --rewrite   in a dry run, also ask the model for each post's rewrite and headlines.
  */
 
 import fs from 'node:fs';
@@ -42,6 +42,7 @@ import { nowcastPost } from '@/lib/social/nowcast';
 import { gateOnOpening, OPENING } from '@/lib/social/opening';
 import { fitTo, fullText, postHash, type SocialPost } from '@/lib/social/post';
 import { postingLine, readNetworkRecord, writtenByScheduler } from '@/lib/social/record';
+import { checkHeadline, RECENT_HEADLINES, withHeadlines } from '@/lib/social/headlines';
 import { checkRewrite, recentText, RECENT_POSTS, withWords } from '@/lib/social/rewrite';
 import { markerLine, parseMode, plan, readMarker, type Action, type Candidate, type LedgerEntry, type SocialMode } from '@/lib/social/plan';
 import type { LigaPrediction } from '@/types/football';
@@ -49,7 +50,7 @@ import { POST as IMAGE_SIZE, render } from './lib/images/canvas.mts';
 import { drawPostImage } from './lib/images/posts.mts';
 import { configuredNetworks, postToBluesky, postToX } from './lib/social-networks.mjs';
 import { postToXBrowser, xBrowserConfigured } from './lib/social-x-browser.mjs';
-import { rewriteModel, rewritePost } from './lib/social-rewrite.mts';
+import { rewriteModel, rewritePost, writeHeadlines } from './lib/social-rewrite.mts';
 
 /** The mode when the SOCIAL_MODE variable is not set. */
 // The owner's choice (23 December 2026, "Post unless I stop it"): posts go out at their time unless
@@ -139,6 +140,9 @@ function readLedger(issues: Issue[]): LedgerEntry[] {
       hold: labels.has('hold'),
       approved: labels.has('approved'),
       words: Array.isArray(marker.words) ? marker.words.map(String) : undefined,
+      // A draft made before the marker held them has its headlines in the "Images:" line.
+      titles: Array.isArray(marker.titles) ? marker.titles.map(String)
+        : [...(issue.body ?? '').match(/^Images: (".*"(?: and ".*")*)\. To see them/m)?.[1].matchAll(/"([^"]+)"/g) ?? []].map(m => m[1]),
     });
   }
   return entries;
@@ -255,12 +259,24 @@ async function openingImages(): Promise<PostImage[]> {
 const ASPECT = { width: IMAGE_SIZE.width, height: IMAGE_SIZE.height };
 const renderImages = (post: SocialPost, scale = 2) => post.images.map(image => ({ png: render(drawPostImage(image), scale), alt: image.alt, aspect: ASPECT }));
 
+/** Whether an image can be drawn with this headline: a long one that would break badly throws. */
+function fits(post: SocialPost, image: number, title: string): boolean {
+  try { drawPostImage({ ...post.images[image], title }); return true; } catch { return false; }
+}
+
 /* -------------------------------------------------------------- texts --- */
 
-interface Rewrite { paragraphs: string[] | null; note: string }
+/** What the model gave a post: its words, its images' headlines, either, or neither. */
+interface Rewrite { paragraphs: string[] | null; titles: string[] | null; note: string }
 
-function marker(post: SocialPost, hash: string, postAt: number, words: string[] | null) {
-  return markerLine({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys, ...(words ? { words } : {}) });
+const titlesOf = (post: SocialPost) => post.images.map(i => i.title);
+const rewritten = (template: SocialPost, { paragraphs, titles }: Rewrite) => {
+  const post = paragraphs ? withWords(template, paragraphs) : template;
+  return titles ? withHeadlines(post, titles) : post;
+};
+
+function marker(post: SocialPost, hash: string, postAt: number, words: string[] | null, titles: string[]) {
+  return markerLine({ v: 2, id: post.id, kind: post.kind, hash, postAt: new Date(postAt).toISOString(), expiresAt: post.expiresAt, keys: post.keys, ...(words ? { words } : {}), titles });
 }
 
 /** The networks this run can post to, in words ("Bluesky and X"); both while none is set up. */
@@ -271,7 +287,7 @@ function targets(): string {
 }
 
 function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: Rewrite | null): string {
-  const post = rewrite?.paragraphs ? withWords(template, rewrite.paragraphs) : template;
+  const post = rewrite ? rewritten(template, rewrite) : template;
   const when = mode === 'approve'
     ? `**Ready from ${lisbon(postAt)} (Lisbon).** Add the \`approved\` label to post it to ${targets()}; close the issue to drop it.`
     : `**Goes out ${lisbon(postAt)} (Lisbon)** to ${targets()}, unless you close this issue or add the \`hold\` label.`;
@@ -291,9 +307,10 @@ function issueBody(template: SocialPost, hash: string, postAt: number, rewrite: 
         : post.kind === 'opening' ? ['The text you approved, word for word: it is never reworded.']
           : ['Template text. A reworded version may replace it within the hour (Gemini Neon, run on the owner\'s Mac); the template goes out if it does not.']),
     images,
+    ...(rewrite?.titles ? [`Image headlines by ${rewriteModel()}. The rules' own, used if a check fails at posting time: ${titlesOf(template).map(t => `"${t}"`).join(' and ')}.`] : []),
     ...post.images.map(i => `Alt text: ${i.alt}`),
     '',
-    marker(template, hash, postAt, rewrite?.paragraphs ?? null),
+    marker(template, hash, postAt, rewrite?.paragraphs ?? null, titlesOf(post)),
   ].join('\n');
 }
 
@@ -342,6 +359,15 @@ async function publish(entry: LedgerEntry, post: SocialPost) {
     if (problems.length === 0) post = withWords(post, entry.words);
     else console.log(`#${entry.number}: its rewrite fails a check (${problems.join('; ')}); the template goes out.`);
   }
+  post = withHeadlines(post, post.images.map((image, i) => {
+    const title = entry.titles?.[i];
+    // The opening post's images are the ones the owner saw.
+    if (!title || title === image.title || entry.titles!.length !== post.images.length || post.kind === 'opening') return image.title;
+    const problems = entities.size ? checkHeadline(post, i, title, [], entities) : ['no club, party or pollster names were loaded'];
+    if (!problems.length && !fits(post, i, title)) problems.push('it does not fit the image');
+    if (problems.length) console.log(`#${entry.number}: the headline "${title}" fails a check (${problems.join('; ')}); the rule's own is used.`);
+    return problems.length ? image.title : title;
+  }));
   const images = renderImages(post);
   const small = images.some(i => i.png.length > BLUESKY_MAX_BYTES) ? renderImages(post, 1) : images;
   const networks: Array<['Bluesky' | 'X', () => Promise<{ url?: string; skipped?: string }>]> = [
@@ -397,6 +423,24 @@ function recentOf(ledger: LedgerEntry[], post: SocialPost): string[] {
     .map(e => recentText({ paragraphs: e.words!.map(text => ({ text, drop: null })), link: '' }));
 }
 
+/** The headlines on the last posts' images, of any kind: a reader of the account sees them in one list. */
+function recentHeadlines(ledger: LedgerEntry[], post: SocialPost): string[] {
+  return ledger
+    .filter(e => e.id !== post.id && e.titles && (e.open || e.outcome === 'posted'))
+    .sort((a, b) => b.number - a.number)
+    .slice(0, RECENT_HEADLINES)
+    .flatMap(e => e.titles!);
+}
+
+/** The model's words and headlines for a post; what `have` already holds is kept. */
+async function askModel(post: SocialPost, ledger: LedgerEntry[], have: { words?: string[]; titles?: string[] } = {}): Promise<Rewrite> {
+  const text = have.words ? { paragraphs: have.words, note: `rewritten by ${rewriteModel()}` } : await rewritePost(post, { recent: recentOf(ledger, post), entities });
+  const heads = have.titles ? { titles: have.titles, note: 'kept' }
+    : await writeHeadlines(text.paragraphs ? withWords(post, text.paragraphs) : post, { recent: recentHeadlines(ledger, post), entities, fits: (i, title) => fits(post, i, title) });
+  console.log(`${post.id}: text ${text.note}; headlines ${heads.note}`);
+  return { paragraphs: text.paragraphs, titles: heads.titles, note: text.note };
+}
+
 /** The line only the scheduler's own run knows (the mode's "when" line), taken from the body it wrote. */
 function keepRunLines(body: string, written: string): string {
   return [written.split('\n')[0], ...body.split('\n').slice(1)].join('\n');
@@ -404,7 +448,7 @@ function keepRunLines(body: string, written: string): string {
 
 /**
  * --reword: each open draft whose figures are still the data's and which has no
- * rewrite gets one. The issue is read again just before it is written, so a
+ * rewrite, or no headline of the model's on its images, gets one. The issue is read again just before it is written, so a
  * redraft made meanwhile by the scheduler is never overwritten.
  */
 async function reword(list: Candidate[], ledger: LedgerEntry[]) {
@@ -412,15 +456,21 @@ async function reword(list: Candidate[], ledger: LedgerEntry[]) {
     const entry = ledger.find(e => e.open && e.scheduled && e.id === post.id);
     // The opening post's words are the owner's own, never reworded.
     if (post.kind === 'opening') continue;
-    if (!entry || entry.hash !== hash || entry.words || entry.postAt === undefined) continue;
+    if (!entry || entry.hash !== hash || entry.postAt === undefined) continue;
+    // A draft starts with the rules' headlines; different ones are the model's.
+    const titles = entry.titles?.some((title, i) => title !== post.images[i]?.title) ? entry.titles : undefined;
+    if (entry.words && (titles || !post.images.length)) continue;
     if (entry.postAt - now < 15 * 60_000) { console.log(`#${entry.number}: due within 15 minutes; left as the template.`); continue; }
-    const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
-    console.log(`#${entry.number} ${post.id}: ${rewrite.note}`);
-    if (!rewrite.paragraphs) continue;
+    const rewrite = await askModel(post, ledger, { words: entry.words, titles });
+    // Nothing the draft does not already have.
+    if ((!rewrite.paragraphs || entry.words) && (!rewrite.titles || titles)) continue;
     const fresh = await github('GET', `/issues/${entry.number}`) as Issue;
-    const marker = readMarker(fresh.body ?? '') as { hash?: string; words?: unknown } | null | undefined;
-    if (fresh.state !== 'open' || marker?.hash !== hash || marker.words) { console.log(`#${entry.number}: changed meanwhile; not written.`); continue; }
+    const marker = readMarker(fresh.body ?? '') as { hash?: string; words?: unknown; titles?: unknown } | null | undefined;
+    const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    if (fresh.state !== 'open' || marker?.hash !== hash || !same(marker.words, entry.words) || !same(marker.titles, entry.titles)) { console.log(`#${entry.number}: changed meanwhile; not written.`); continue; }
     await github('PATCH', `/issues/${entry.number}`, { body: keepRunLines(issueBody(post, hash, entry.postAt, rewrite), fresh.body ?? '') });
+    // The next draft of this run differs from this one too.
+    Object.assign(entry, { words: rewrite.paragraphs ?? undefined, titles: titlesOf(rewritten(post, rewrite)) });
     console.log(`#${entry.number}: reworded.`);
   }
 }
@@ -500,16 +550,22 @@ async function main() {
     }
   });
   const outDir = arg('--out');
+  // The ledger as the model sees it: what this run wrote counts too.
+  const written = [...ledger];
   for (const { post } of list) {
+    let shown = post;
     console.log(`\n=== ${post.id} (${post.kind}), from ${lisbon(Date.parse(post.notBefore))} to ${lisbon(Date.parse(post.expiresAt))}\n${post.why}`);
     console.log(`--- Bluesky\n${fitTo('bluesky', post)}\n--- X\n${fitTo('x', post)}\n--- images\n${post.images.map(i => `${i.kind}: ${i.alt}`).join('\n')}`);
     if (has('--rewrite') && post.kind !== 'opening') {
-      const rewrite = await rewritePost(post, { recent: recentOf(ledger, post), entities });
-      console.log(`--- rewrite (${rewriteModel()}): ${rewrite.note}${rewrite.paragraphs ? `\n${fitTo('x', withWords(post, rewrite.paragraphs))}` : ''}`);
+      const rewrite = await askModel(post, written);
+      shown = rewritten(post, rewrite);
+      console.log(`--- as ${rewriteModel()} writes it\n${fitTo('x', shown)}\nImage headlines: ${titlesOf(shown).join(' | ')}`);
+      // The next post of this run differs from this one too.
+      written.push({ number: Number.MAX_SAFE_INTEGER, id: post.id, kind: post.kind, scheduled: false, open: true, keys: [], hold: false, approved: false, words: rewrite.paragraphs ?? undefined, titles: titlesOf(shown) });
     }
     if (outDir) {
       fs.mkdirSync(outDir, { recursive: true });
-      renderImages(post).forEach(({ png }, i) => fs.writeFileSync(path.join(outDir, `${post.id}-${i + 1}.png`), png));
+      renderImages(shown).forEach(({ png }, i) => fs.writeFileSync(path.join(outDir, `${post.id}-${i + 1}.png`), png));
     }
   }
 
