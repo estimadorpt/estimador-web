@@ -162,7 +162,7 @@ export function CrossExplorer({ opening, locale }: { opening: Table; locale: Loc
               {now?.tooSmall && <p className="mt-1 text-sm text-ink">{PAGE.tooSmall[locale]}</p>}
               <CrossTable table={table} view={view} country={!place} onChoose={next => choose({ cell: next })} locale={locale} />
               <p className="mt-2 max-w-3xl text-xs text-graphite">
-                {marginNote(locale)}{place && isAboutHome(view.rows, view.columns) ? ` ${AT_HOME_NOTE[locale]}` : ''}{isPublished(view.rows, view.columns) ? ` ${PAGE.published[locale]}` : ''}
+                {marginNote(place !== null, locale)}{place && isAboutHome(view.rows, view.columns) ? ` ${AT_HOME_NOTE[locale]}` : ''}{isPublished(view.rows, view.columns) ? ` ${PAGE.published[locale]}` : ''}
               </p>
             </>
           ) : failed ? (

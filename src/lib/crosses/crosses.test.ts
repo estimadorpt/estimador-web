@@ -80,7 +80,7 @@ describe('the words', () => {
       expect(text).toMatch(/^(Em|In) Portugal, .*25% .*\.$/);
       expect(text).not.toMatch(/undefined|·|—| {2}|,,|\bnull\b/);
     }
-    expect(JSON.stringify([PAGE, marginNote('pt'), marginNote('en')])).not.toMatch(/[·—]/);
+    expect(JSON.stringify([PAGE, marginNote(true, 'pt'), marginNote(false, 'en')])).not.toMatch(/[·—]/);
   });
   it('name the parish and its municipality', () => {
     expect(finding('sex', 'nationality', [0, 0], row, { name: 'Belém', of: 'Lisboa' }, 'pt')).toContain('Belém, Lisboa,');

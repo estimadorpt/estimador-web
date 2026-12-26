@@ -295,10 +295,10 @@ export const PAGE = {
   link: { pt: 'Descarregar a população completa', en: 'Download the full population' },
 } as const;
 
-/** What the margin column means, under the table. */
-export const marginNote = (locale: Locale) => (locale === 'pt'
-  ? 'Cada linha mostra as percentagens dentro desse grupo. Nove em cada dez valores ficam dentro da margem indicada, em pontos, face às tabelas do INE.'
-  : 'Each row shows shares within that group. Nine in ten figures fall within the margin shown, in points, of INE’s own tables.');
+/** What the margin column means, under the table: a place was compared with INE's tables, the country with the Census sample. */
+export const marginNote = (inPlace: boolean, locale: Locale) => (locale === 'pt'
+  ? `Cada linha mostra as percentagens dentro desse grupo. Nove em cada dez valores ficam dentro da margem indicada, em pontos, face ${inPlace ? 'às tabelas do INE' : 'à amostra pública dos Censos'}.`
+  : `Each row shows shares within that group. Nine in ten figures fall within the margin shown, in points, of ${inPlace ? 'INE’s own tables' : 'the public Census sample'}.`);
 
 /** Added in a place when a question is about the people somebody lives with. */
 export const AT_HOME_NOTE: Text = {
