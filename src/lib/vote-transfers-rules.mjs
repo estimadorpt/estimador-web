@@ -22,6 +22,19 @@ function rowProblems(name, rows, groups, columns) {
   });
 }
 
+/** @returns {string[]} */
+function monthProblems(file, now) {
+  const { dates, to, change } = isObject(file.months) ? file.months : {};
+  const large = file.parties.slice(0, 3);
+  if (!Array.isArray(dates) || dates.length < 2 || !dates.every(isDay) || dates.some((d, i) => i > 0 && d <= dates[i - 1])) return ['months: dates missing or out of order'];
+  if (dates.at(-1) !== file.run.as_of) return ['months: the last date is not the estimate\'s'];
+  if (!large.every(p => isObject(to?.[p]) && now.every(c => Array.isArray(to[p][c]) && to[p][c].length === dates.length))) return ['months: a party without a figure for each date'];
+  return [
+    ...dates.flatMap((d, i) => rowProblems(`months ${d}`, Object.fromEntries(large.map(p => [p, Object.fromEntries(now.map(c => [c, to[p][c][i]]))])), large, now)),
+    ...(large.every(p => now.every(c => isRange(change?.[p]?.[c]))) ? [] : ['months: a change is missing or outside its range']),
+  ];
+}
+
 /**
  * What is wrong with `vote_transfers.json`; empty when the page can draw it.
  * @param {any} file
@@ -42,12 +55,16 @@ export function transferProblems(file) {
   if (!asked.every(g => before.includes(g) && file.people[g] >= MIN_PEOPLE) || Object.keys(file.to ?? {}).length !== asked.length) problems.push(`to: a group with fewer than ${MIN_PEOPLE} people interviewed`);
   if (!Array.isArray(file.net) || !file.net.every(n => isRange(n?.points))) problems.push('net: a figure is missing or outside its range');
   if (!file.parties.slice(0, 3).every(p => Number.isFinite(file.if_nobody_forgot?.[p]?.[p]))) problems.push('if_nobody_forgot: a party has no figure');
+  if (file.run.memory !== undefined && !isRange(file.run.memory)) problems.push('run: the share who forget is outside its range');
+  if (file.months !== undefined) problems.push(...monthProblems(file, now));
+  if (file.least_changed !== undefined && !(Array.isArray(file.least_changed) && file.least_changed.length > 0 && file.least_changed.every(l => Number.isInteger(l?.from) && Number.isInteger(l?.to) && l.people > 0 && l.people < 100))) problems.push('least_changed: a pair without its years or its figure');
   if (!Array.isArray(file.history ?? [])) return [...problems, 'history: not a list'];
   for (const pair of file.history ?? []) {
     if (!isObject(pair) || !Number.isInteger(pair.from) || !Number.isInteger(pair.to)) return [...problems, 'history: a pair without its years'];
     const name = `${pair.from} to ${pair.to}`;
     problems.push(...rowProblems(name, pair.again, file.parties, now));
     if (!Array.isArray(pair.net) || !pair.net.every(f => isRange(f?.votes))) problems.push(`${name}: a balance is missing or outside its range`);
+    if (pair.came !== undefined) problems.push(...rowProblems(`${name}, where they came from`, pair.came, file.parties, before));
   }
   return problems;
 }

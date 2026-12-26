@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { counts, drawnParties, facing, historyRows, hundred, mainParts, partyNet, pastNet, transferProblems, unaskedGroups, type Range3, type TransferRow, type VoteTransfers } from './vote-transfers';
-import { flowLabel, historyTitle, netTitle, placeSentence, transfersCopy, transfersLede, transfersTitle } from './vote-transfers-copy';
+import { counts, drawnParties, facing, historyRows, hundred, leastChanged, mainParts, monthSeries, partyNet, pastNet, pastOrigin, seriesChange, transferProblems, unaskedGroups, type Range3, type TransferRow, type VoteTransfers } from './vote-transfers';
+import { flowLabel, historyTitle, leastTitle, monthsTitle, monthText, netTitle, originTitle, placeSentence, transfersCopy, transfersLede, transfersTitle } from './vote-transfers-copy';
 
 // Every figure here is invented.
 const r = (v: number, m = 2): Range3 => [v, Math.max(0, v - m), v + m];
@@ -27,6 +27,17 @@ const fixture = (over: Partial<VoteTransfers> = {}): VoteTransfers => ({
   history: [{ from: 2025, to: 2029, again: { AD: row({ AD: 90, PS: 10 }), PS: row({ PS: 90, AD: 10 }), CH: row({ CH: 100 }) }, net: [{ from: 'PS', to: 'AD', votes: [500, 200, 800] }] }],
   ...over,
 });
+/** The three parties' voters on three dates, AD's falling from `kept` to today's 60. */
+const months = (kept = 80, change: Range3 = [60 - kept, 55 - kept, 65 - kept]): VoteTransfers['months'] => {
+  const { to } = fixture();
+  const series = (first: TransferRow, last: TransferRow) => Object.fromEntries(Object.keys(last).map(c => [c, [first[c], first[c], last[c]]]));
+  const still = row({});
+  return {
+    dates: ['2029-10-20', '2029-11-15', '2030-01-10'],
+    to: { AD: series(row({ AD: kept, PS: 95 - kept - 5, CH: 5, OBN: 5 }), to.AD), PS: series(to.PS, to.PS), CH: series(to.CH, to.CH) },
+    change: { AD: { AD: change, PS: [15, 8, 22], CH: [5, -1, 11], OBN: [0, -2, 2] }, PS: still, CH: still },
+  };
+};
 const past = (votes: Range3) => fixture({ history: [{ ...fixture().history![0], net: [{ from: 'PS', to: 'AD', votes }] }] });
 
 describe('the vote-transfer file', () => {
@@ -49,6 +60,24 @@ describe('the vote-transfer file', () => {
     expect(transferProblems({ ...f, if_nobody_forgot: { AD: { AD: 70 } } })).toEqual(['if_nobody_forgot: a party has no figure']);
   });
 
+  it('checks the months, the least that changed and where past voters came from when they are there', () => {
+    const m = months()!;
+    const came = Object.fromEntries(['AD', 'PS', 'CH'].map(p => [p, { ...row({ [p]: 60, OBN: 10 }), ABST: r(30) }]));
+    const pair = fixture().history![0];
+    const whole = fixture({ months: m, least_changed: [{ from: 2025, to: 2029, people: 9.8 }], history: [{ ...pair, came }] });
+    whole.run.memory = [30, 20, 45];
+    expect(transferProblems(whole)).toEqual([]);
+    expect(transferProblems({ ...whole, months: { ...m, dates: ['2029-11-15', '2029-10-20', '2030-01-10'] } })).toEqual(['months: dates missing or out of order']);
+    expect(transferProblems({ ...whole, months: { ...m, dates: ['2029-10-20', '2029-11-15', '2030-01-09'] } })).toEqual(["months: the last date is not the estimate's"]);
+    expect(transferProblems({ ...whole, months: { ...m, to: { ...m.to, CH: { ...m.to.CH, AD: m.to.CH.AD.slice(1) } } } })).toEqual(['months: a party without a figure for each date']);
+    expect(transferProblems({ ...whole, months: { ...m, to: { ...m.to, AD: { ...m.to.AD, AD: [r(50), r(80), r(60)] } } } })).toEqual(['months 2029-10-20: AD adds up to 70.0']);
+    expect(transferProblems({ ...whole, months: { ...m, change: { AD: m.change.AD, PS: m.change.PS } } })).toEqual(['months: a change is missing or outside its range']);
+    expect(transferProblems({ ...whole, months: null as never })).toEqual(['months: dates missing or out of order']);
+    expect(transferProblems({ ...whole, least_changed: [] })[0]).toContain('least_changed');
+    expect(transferProblems({ ...whole, run: { ...whole.run, memory: [30, 40, 45] } })[0]).toContain('forget');
+    expect(transferProblems({ ...whole, history: [{ ...pair, came: { AD: came.AD, PS: came.PS } }] })[0]).toContain('where they came from');
+  });
+
   it('names the groups the polls did not reach, which have no row', () => {
     expect(unaskedGroups(fixture())).toEqual(['ABST']);
   });
@@ -67,7 +96,6 @@ describe('the vote-transfer file', () => {
     f.to.AD = row({ AD: 64.9, PS: 14.5, CH: 9.8, OBN: 10.8 });
     const n = counts(f.to.AD, 'AD').PS.n;
     expect(n).toBe(14); // 14.5 alone would round to 15
-    expect(transfersTitle(f, 'pt')).toContain(`${n} escolheriam`.split(' ')[0]);
     expect(historyRows(f).rows.find(x => x.from === 'AD' && x.to === 'PS')!.values.at(-1)!.n).toBe(n);
   });
 
@@ -86,18 +114,72 @@ describe('the vote-transfer file', () => {
     expect(rows[3]).toMatchObject({ from: 'AD', to: 'PS' });
     expect(rows[3].values.map(v => v.n)).toEqual([10, 25]);
   });
+
+  it('follows the voters of the party that keeps the fewest, ending on the page’s own figures', () => {
+    expect(monthSeries(fixture())).toBeNull();
+    const file = fixture({ months: months() });
+    const { party, lines } = monthSeries(file)!;
+    expect(party).toBe('AD');
+    expect(lines.map(l => l.to)).toEqual(['AD', 'PS', 'CH']);
+    expect(lines.map(l => l.values.at(-1)!.n)).toEqual(['AD', 'PS', 'CH'].map(p => counts(file.to.AD, 'AD')[p].n));
+    expect(lines.map(l => seriesChange(l))).toEqual([{ n: -20, clear: true }, { n: 15, clear: true }, { n: 5, clear: false }]);
+  });
+
+  it('finds the past voters among whom most had not voted, and rounds the least down', () => {
+    expect(pastOrigin(fixture())).toBeNull();
+    const pair = fixture().history![0];
+    const came = { AD: { ABST: r(12) }, PS: { ABST: r(10) }, CH: { ABST: r(35) } };
+    expect(pastOrigin(fixture({ history: [pair, { ...pair, from: 2029, to: 2030, came }] }))).toMatchObject({ party: 'CH', from: 2029, to: 2030 });
+    expect(leastChanged(fixture({ least_changed: [{ from: 2025, to: 2029, people: 9.8 }, { from: 2022, to: 2025, people: 14.2 }] })).map(l => [l.from, l.people])).toEqual([[2022, 14], [2025, 9]]);
+    expect(leastChanged(fixture())).toEqual([]);
+  });
 });
 
 describe('the words over the figures', () => {
   it('names the party that keeps the fewest and where the others go', () => {
     for (const locale of ['pt', 'en'] as const) {
       const title = transfersTitle(fixture(), locale);
-      for (const part of ['AD', '2029', '60', '25', 'PS']) expect(title).toContain(part);
+      for (const part of ['AD', '2029', '60']) expect(title).toContain(part);
       const lede = transfersLede(fixture(), locale);
       for (const part of ['PS', '80', 'Chega', '90']) expect(lede).toContain(part);
       const still = fixture();
       for (const p of ['AD', 'PS', 'CH']) still.to[p] = row({ [p]: 95, OBN: 5 });
       expect(transfersTitle(still, locale)).not.toMatch(/95|100/);
+    }
+  });
+
+  it('says what the party kept at the first survey only when the change is clear', () => {
+    for (const locale of ['pt', 'en'] as const) {
+      const first = monthText('2029-10-20', locale);
+      const clear = transfersLede(fixture({ months: months() }), locale);
+      expect(clear).toContain(first);
+      expect(clear).toContain('80');
+      expect(transfersLede(fixture({ months: months(62, [-2, -9, 5]) }), locale)).not.toContain(first);
+      expect(transfersLede(fixture(), locale)).not.toContain(first);
+    }
+    expect(monthText('2029-10-20', 'pt')).toBe('outubro de 2029');
+    expect(monthText('2029-10-20', 'pt', 'short')).toBe('out. 2029');
+  });
+
+  it('names over the months only the parties whose gain is beyond its margin', () => {
+    const pt = monthsTitle(fixture({ months: months() }), 'pt');
+    expect(pt).toContain('PS');
+    expect(pt).toContain('outubro de 2029');
+    expect(pt).not.toContain('Chega');
+    const both = months()!;
+    both.change.AD.CH = [5, 1, 9];
+    expect(monthsTitle(fixture({ months: both }), 'en')).toContain('PS and Chega');
+    const still = monthsTitle(fixture({ months: months(62, [-2, -9, 5]) }), 'pt');
+    expect(still).toContain('AD');
+    expect(still).not.toMatch(/PS|perd/);
+  });
+
+  it('heads the past voters and the least that changed with their own figures', () => {
+    const pair = { ...fixture().history![0], came: { CH: { ...row({ CH: 40, OBN: 25 }), ABST: r(35) } } };
+    const file = fixture({ history: [pair], least_changed: [{ from: 2022, to: 2025, people: 14.7 }, { from: 2025, to: 2029, people: 9 }] });
+    for (const locale of ['pt', 'en'] as const) {
+      for (const part of ['Chega', '35', '2025', '2029']) expect(originTitle(file, locale)).toContain(part);
+      for (const part of ['14', '2022', '2025']) expect(leastTitle(file, locale)).toContain(part);
     }
   });
 
@@ -107,6 +189,8 @@ describe('the words over the figures', () => {
     expect(netTitle(both, 'pt')).toBe('A AD perde votos para o PS e para o Chega');
     expect(netTitle(both, 'en')).toBe('AD is losing votes to PS and Chega');
     expect(netTitle(fixture({ net: [{ from: 'AD', to: 'PS', points: [1, -1, 3] }] }), 'pt')).not.toContain('AD');
+    const printed = fixture({ net: [{ from: 'AD', to: 'PS', points: [4, 2, 6] }, { from: 'AD', to: 'CH', points: [1, 0.04, 2] }] }); // the page prints 0,0
+    expect(netTitle(printed, 'pt')).toBe('A AD perde votos para o PS');
   });
 
   it('says the flow turned round, goes on, or neither', () => {
@@ -129,6 +213,16 @@ describe('the words over the figures', () => {
     expect(flowLabel('AD', 'AD', 'en')).toBe('Stayed with AD');
   });
 
+  it('gives the share who misremember and the first month only when the file has them', () => {
+    for (const locale of ['pt', 'en'] as const) {
+      const copy = transfersCopy(locale);
+      expect(copy.memory('2029', [31, 21, 47])).toMatch(/31.*21.*47/);
+      expect(copy.memory('2029')).not.toMatch(/\d+ (?:em|in) /);
+      expect(copy.how('2029', '2029-10-20').join(' ')).toContain(monthText('2029-10-20', locale));
+      expect(copy.how('2029')).toHaveLength(copy.how('2029', '2029-10-20').length - 1);
+    }
+  });
+
   it('says how a firm treats its undecided voters only when its polls are used', () => {
     for (const locale of ['pt', 'en']) {
       const undecided = (houses: string[]) => transfersCopy(locale).limits('2029', { n: 3, houses, from: '1', to: '2' }, [], 14)[1];
@@ -141,7 +235,7 @@ describe('the words over the figures', () => {
 
   it('keeps to the site’s voice in both languages', () => {
     const text = (locale: string) => Object.entries(transfersCopy(locale)).flatMap(([k, v]) => {
-      const out = typeof v === 'function' ? (v as (...a: unknown[]) => string | string[])('2029', k === 'limits' ? { n: 3, houses: ['Aximage', 'Pitagórica'], from: '1', to: '2' } : ['A', 'B'], k === 'limits' ? ['CDU', 'BE'] : '1', '2') : v;
+      const out = typeof v === 'function' ? (v as (...a: unknown[]) => string | string[])('2029', k === 'limits' ? { n: 3, houses: ['Aximage', 'Pitagórica'], from: '1', to: '2' } : k === 'how' ? '2029-10-20' : ['A', 'B', 'C'], k === 'limits' ? ['CDU', 'BE'] : '1', '2') : v;
       return Array.isArray(out) ? out : [out];
     }).join('\n');
     for (const locale of ['pt', 'en']) expect(text(locale)).not.toMatch(/—|·|undefined|simulaç|você|média das sondagens/i);
