@@ -64,8 +64,8 @@ export const WORDS: Record<QuestionId, Words> = {
   partnerIndustry: {
     label: { pt: 'o setor do companheiro', en: 'partner’s sector' },
     answers: SECTORS.map(([pt, ptIn, en, enIn]) => a(
-      [pt, `cujo companheiro trabalha ${ptIn}`, `têm um companheiro que trabalha ${ptIn}`],
-      [en, `whose partner works ${enIn}`, `have a partner who works ${enIn}`])),
+      [pt, `cujo companheiro trabalha ${ptIn}`, `têm o companheiro a trabalhar ${ptIn}`],
+      [en, `whose partner works ${enIn}`, `have a partner working ${enIn}`])),
   },
   parentsEducation: {
     label: { pt: 'a escolaridade dos pais com quem vivem', en: 'education of parents at home' },
@@ -211,7 +211,7 @@ const WHO: Record<string, Text> = {
   'adult+pair': { pt: 'pessoas com 25 ou mais anos cujo companheiro trabalha', en: 'people aged 25 or over whose partner works' },
   'couple+pair': { pt: 'pessoas cujo companheiro trabalha', en: 'people whose partner works' },
   'pair+parent': { pt: 'pessoas que vivem com o pai ou a mãe e cujo companheiro trabalha', en: 'people living with a parent whose partner works' },
-  'pair+worker': { pt: 'pessoas que trabalham e cujo companheiro também trabalha', en: 'people who work and whose partner works too' },
+  'pair+worker': { pt: 'pessoas que trabalham e cujo companheiro também trabalha', en: 'working people whose partner also works' },
   'couple+worker': { pt: 'pessoas que trabalham e vivem em casal', en: 'people who work and live with a partner' },
   'parent+worker': { pt: 'pessoas que trabalham e vivem com o pai ou a mãe', en: 'people who work and live with a parent' },
 };
@@ -224,8 +224,6 @@ const EXTRA_PT: Record<string, string> = {
   'adult+parent': ', entre as que têm 25 ou mais anos e vivem com o pai ou a mãe',
   'adult+worker': ', entre as que têm 25 ou mais anos e trabalham',
   'couple+parent': ', entre as que vivem em casal e com o pai ou a mãe',
-  pair: ', entre as que têm um companheiro que trabalha',
-  'adult+pair': ', entre as que têm 25 ou mais anos e um companheiro que trabalha',
   'couple+worker': ', entre as que trabalham e vivem em casal',
   'parent+worker': ', entre as que trabalham e vivem com o pai ou a mãe',
 };
@@ -257,9 +255,15 @@ export function finding(rows: QuestionId, columns: QuestionId, cell: readonly [n
     .filter((x, i, all): x is Asked => x !== undefined && all.indexOf(x) === i && (x === 'adult' || x !== ASKED[rows]) && !implied(x, rows, cell[0]))
     .sort();
   const p = percent({ homes: row.counts[cell[1]], of: row.total }, locale);
+  if (extra.includes('pair')) {
+    const adult = extra.includes('adult'), both = ASKED[rows] === 'worker', named = rows === 'partnerEducation';
+    return locale === 'pt'
+      ? `${starting(place, locale)}, das pessoas ${group}${adult ? ', com 25 ou mais anos' : ''} e ${named ? '' : 'cujo companheiro '}${both ? 'também ' : ''}trabalha, ${p} ${says}.`
+      : `${starting(place, locale)}, of people${adult ? ' aged 25 or over' : ''} ${group} and ${named ? '' : 'whose partner '}${both ? 'also ' : ''}works, ${p} ${says}.`;
+  }
   if (locale === 'pt') return `${starting(place, locale)}, das pessoas ${group}${EXTRA_PT[extra.join('+')] ?? ''}, ${p} ${says}.`;
   const subject = `${extra.includes('worker') ? 'working people' : 'people'}${extra.includes('adult') ? ' aged 25 or over' : ''}`;
-  const home = [extra.includes('couple') && 'a partner', extra.includes('pair') && 'a partner who works', extra.includes('parent') && 'a parent'].filter(Boolean).join(' and ');
+  const home = [extra.includes('couple') && 'a partner', extra.includes('parent') && 'a parent'].filter(Boolean).join(' and ');
   return `${starting(place, locale)}, of ${subject} ${group}${home && `, among those living with ${home}`}, ${p} ${says}.`;
 }
 
@@ -328,7 +332,7 @@ export const quote = (sentence: string, locale: Locale) =>
 /** The pairs offered ready made, the first being the one the page opens on. */
 export const READY: ReadonlyArray<{ rows: QuestionId; columns: QuestionId; cell: readonly [number, number]; words: Text }> = [
   { rows: 'education', columns: 'partnerEducation', cell: [3, 3], words: { pt: 'Quem tem curso superior vive em casal com quem também tem?', en: 'Do graduates have partners with degrees?' } },
-  { rows: 'industry', columns: 'partnerIndustry', cell: [0, 0], words: { pt: 'Quem vive em casal trabalha no mesmo setor?', en: 'Do couples work in the same sector?' } },
+  { rows: 'industry', columns: 'partnerIndustry', cell: [6, 6], words: { pt: 'Quem vive em casal trabalha no mesmo setor?', en: 'Do couples work in the same sector?' } },
   { rows: 'youngest', columns: 'place', cell: [0, 0], words: { pt: 'Quem vive com crianças pequenas trabalha mais a partir de casa?', en: 'Do people living with small children work from home more?' } },
   { rows: 'job', columns: 'partnerJob', cell: [1, 0], words: { pt: 'Num casal, quando um está desempregado, o outro trabalha?', en: 'When one partner is unemployed, does the other work?' } },
   { rows: 'occupation', columns: 'tenure', cell: [8, 1], words: { pt: 'Em que profissões se vive mais em casa arrendada?', en: 'In which jobs do people most often live in rented homes?' } },
@@ -342,13 +346,13 @@ export const METHOD: Record<Locale, readonly string[]> = {
     'O modelo aprendeu como as respostas andam juntas numa amostra pública dos Censos, que só indica a região. Depois ajustou cada freguesia aos totais que o INE publica para ela. Uma diferença local face à região só aparece se estiver nesses totais.',
     'Medimos a margem em tabelas do INE que o modelo não conhecia, sobre casa própria ou arrendada por tamanho e tipo de família, profissão por setor e idade, e nacionalidade por idade. Um em cada dez valores afasta-se mais do que a margem, e os casos mais extremos passaram dos 15 pontos. No país, a margem foi medida face à amostra dos Censos. As respostas sobre o companheiro, os pais e os filhos só podem ser verificadas por região, porque o INE não as publica. Por região, quase todas ficam a menos de 3 pontos da amostra. No setor do companheiro, a maior diferença chegou aos 13 pontos, no Alentejo, entre quem trabalha em hotéis e restaurantes.',
     'Os números são de abril de 2021 e contam as pessoas com 15 ou mais anos em casas particulares. Quem vive em lares, prisões ou outros alojamentos coletivos fica de fora. A escolaridade só é perguntada a partir dos 25 anos. Quando uma freguesia tem menos de 500 pessoas com 15 ou mais anos, mostramos o concelho. Grupos com menos de 100 pessoas não mostram percentagem.',
-    'Companheiro inclui marido, mulher ou parceiro sem casamento, de qualquer sexo. O setor do companheiro só conta casais em que o companheiro trabalha. A pergunta sobre a criança mais nova refere-se à pessoa mais nova com menos de 18 anos na casa, seja filho, irmão, neto ou outro morador.',
+    'Companheiro inclui marido, mulher ou parceiro sem casamento, de qualquer sexo. O setor do companheiro só conta pessoas que vivem em casal e cujo companheiro trabalha. A pergunta sobre a criança mais nova refere-se à pessoa mais nova com menos de 18 anos na casa, seja filho, irmão, neto ou outro morador.',
   ],
   en: [
     'INE publishes tables for every parish, almost always one question at a time, by sex and age. Our model generated a full population, home by home, that matches those tables. These figures count that population, so almost any two of the 22 questions can be combined.',
     'The model learned how answers go together from a public Census sample that only gives the region. It then adjusted each parish to the totals INE publishes for it. Any local difference from the region only shows if it appears in those totals.',
     'We measured the margin on INE tables the model had not seen, covering owned or rented homes by family size and type, occupation by sector and by age, and nationality by age. One figure in ten is further off than the margin, and the most extreme were over 15 points out. For Portugal as a whole, the margin was measured against the Census sample. Answers about partners, parents and children can only be checked by region, because INE does not publish them. At regional level, almost all are within 3 points of the sample. For partner’s sector, the largest gap was 13 points, among hotel and restaurant workers in Alentejo.',
     'The figures are for April 2021 and count people aged 15 or over in private homes. People in care homes, prisons and other collective quarters are not counted. Education is asked from age 25. For parishes with fewer than 500 people aged 15 or over, we show the municipality. Groups of fewer than 100 people show no percentage.',
-    'Partner covers husbands, wives and unmarried partners of either sex. Partner’s sector only counts people whose partner works. The question on the youngest under-18 counts the youngest person under 18 in the home, whether that is a son or daughter, a sibling, a grandchild or someone else.',
+    'Partner covers husbands, wives and unmarried partners of either sex. Partner’s sector only counts people living with a partner who works. The question on the youngest under-18 counts the youngest person under 18 in the home, whether that is a son or daughter, a sibling, a grandchild or someone else.',
   ],
 };

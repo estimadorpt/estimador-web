@@ -761,7 +761,8 @@ was that its clues are census marginals, which need no synthetic population.
   order and the pairs left out are `src/lib/crosses/questions.ts` (`goTogether`; who one lives with and transport is out,
   because the population misses it by 5 to 8 points), the words `src/lib/crosses/copy.ts`. The margin of each row (`margin`) was
   measured: against INE's tables outside the fit for places, against the census sample for the country; change it only with
-  a new test. Groups under 100 people have no shares and parishes under 500 people show their municipality.
+  a new test. The method note's largest gap for the partner's sector (13 points, 26 December 2026) is from that sample too, on
+  the owner's Mac: measure it again at each release bump. Groups under 100 people have no shares and parishes under 500 people show their municipality.
 - **Parish shell + rewrite**: one exported shell per locale
   (`generateStaticParams` → `[{ code: '_' }]`); `staticwebapp.config.json` rewrites
   every `/{locale}/populacao/freguesia/*` to it (except the shell's own `_/index.txt`

@@ -86,6 +86,12 @@ describe('the words', () => {
     }
     expect(JSON.stringify([PAGE, marginNote(true, 'pt'), marginNote(false, 'en')])).not.toMatch(/[·—]/);
   });
+  it('say that the partner works when the question is about their sector', () => {
+    const t = { total: 1000, counts: Array(8).fill(125) as number[] };
+    expect(finding('industry', 'partnerIndustry', [2, 1], t, null, 'pt')).toBe('Em Portugal, das pessoas que trabalham na construção e cujo companheiro também trabalha, 13% têm o companheiro a trabalhar na indústria e energia.');
+    expect(finding('education', 'partnerIndustry', [3, 1], t, null, 'en')).toBe('In Portugal, of people aged 25 or over with a degree and whose partner works, 13% have a partner working in industry and energy.');
+    expect(finding('partnerIndustry', 'industry', [0, 0], t, null, 'pt')).toContain('entre as que trabalham');
+  });
   it('name the parish and its municipality', () => {
     expect(finding('sex', 'nationality', [0, 0], row, { name: 'Belém', of: 'Lisboa' }, 'pt')).toContain('Belém, Lisboa,');
   });
