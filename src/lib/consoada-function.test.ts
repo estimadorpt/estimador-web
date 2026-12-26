@@ -48,6 +48,17 @@ describe('the Consoada function', () => {
     expect(sent.messages[0].content).not.toContain('Alentejo');
   });
 
+  it('asks again without the secrets when the content filter refuses', async () => {
+    const ok = model(JSON.stringify(SCENE));
+    const fetch = vi.fn().mockImplementationOnce(async () => new Response('{}', { status: 400 })).mockImplementation(ok);
+    vi.stubGlobal('fetch', fetch);
+    expect((await post('1.0.0.4', ask({ pessoas: PEOPLE.map(p => ({ ...p, segredo: 'Roubou o presunto' })) }))).status).toBe(200);
+    const sent = fetch.mock.calls.map(c => (c[1] as { body: string }).body);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).toContain('presunto');
+    expect(sent[1]).not.toContain('presunto');
+  });
+
   it('refuses an incomplete request and reports a model that answers badly', async () => {
     vi.stubGlobal('fetch', model('não'));
     expect((await post('1.0.0.3', null)).status).toBe(401);

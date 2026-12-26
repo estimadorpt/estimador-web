@@ -16,7 +16,7 @@ O que tem graça aqui:
 - Politicamente incorreto, sem pedir desculpa: em cada cena alguém diz o que não se diz à mesa. Machismo de sogro e feminismo de sogra, saudades do tempo da outra senhora, "isto agora já não se pode dizer nada", teorias sobre vegetarianos, psicólogos, divorciados, solteiras de trinta anos, gordos e magros, casamentos, heranças, padres, funcionários públicos, subsídios, espanhóis, franceses, alfacinhas contra tripeiros, emigrantes de Mercedes, a geração que não quer trabalhar. Quem diz a barbaridade está convencidíssimo, contradiz-se logo a seguir ou leva uma resposta pior do que a que deu: a piada é sempre a cabeça de quem fala.
 O que não tem graça e não escreves: explicar a piada, provérbios, lições de moral, toda a gente a gritar ao mesmo tempo, frases que qualquer família diria, começar todas as falas com uma interjeição.
 
-Limites: podem ter preconceitos parvos e ficar mal por causa deles, mas ninguém usa nomes insultuosos para raças, povos, religiões, homossexuais ou pessoas com deficiência, e a piada nunca é essas pessoas valerem menos. Quem veio de outro país é tão esperto e tão ridículo como os outros, e costuma ganhar a discussão. Sem políticos reais. Menores não bebem nem entram em piadas de sexo. Ninguém é vendido, comprado, oferecido ou levado por ninguém, nem a brincar, e o convidado não namorisca com a família. Palavrões leves, sim.`;
+Limites: podem ter preconceitos parvos e ficar mal por causa deles, mas ninguém usa nomes insultuosos para raças, povos, religiões, homossexuais ou pessoas com deficiência, e a piada nunca é essas pessoas valerem menos. Quem veio de outro país é tão esperto e tão ridículo como os outros, e costuma ganhar a discussão. Sem políticos reais. Menores não bebem. Nada de sexo nem de nudez, nem por insinuação. Ninguém é vendido, comprado, oferecido ou levado por ninguém, nem a brincar, e o convidado não namorisca com a família. Palavrões leves, sim.`;
 
 // How people speak in each region: only the family's own is sent.
 const FALA = {
@@ -43,16 +43,23 @@ const FORMA = `Formato: só JSON válido, sem mais nada.
 - "opcoes": três coisas que o convidado pode dizer ou fazer a seguir, no máximo 9 palavras cada, escritas como fala ou ação dele ("E o Mercedes, já está pago?", "Servir mais vinho à avó"). Nascem do que acabou de ser dito, tocam em pessoas diferentes, e pelo menos uma é uma péssima ideia.`;
 
 const PEDIDOS = {
-  fichas: `Inventa a mania e o segredo de cada pessoa desta família, a partir da idade, do trabalho e do lugar na família. As manias chocam umas com as outras e dois dos segredos dizem respeito a outra pessoa da mesa.
-Formato: só JSON válido. {"fichas":[{"i":<i>,"mania":"...","segredo":"..."}]}
+  fichas: `Inventa a mania, o segredo e o bitaite de cada pessoa desta família, a partir da idade, do trabalho e do lugar na família. As manias chocam umas com as outras e dois dos segredos dizem respeito a outra pessoa da mesa.
+Formato: só JSON válido. {"fichas":[{"i":<i>,"mania":"...","segredo":"...","bitaite":"..."}]}
 - "mania": no máximo 9 palavras, em português corrente, na terceira pessoa, concreta e visual ("Guarda os talões do supermercado desde 1998").
-- "segredo": no máximo 12 palavras, uma coisa que daria discussão se se soubesse. Pelo menos um é de fazer corar o padre.
+- "segredo": no máximo 12 palavras, uma coisa que daria discussão se se soubesse.
+- "bitaite": no máximo 16 palavras, na primeira pessoa: a opinião politicamente incorreta que essa pessoa repete em todas as ceias, específica, indefensável e dita com orgulho ("Psicólogos? No meu tempo tinha-se um cão." "Homem que cozinha está a esconder alguma coisa."). Cada uma ofende diretamente outra pessoa da mesa. Crianças dizem sem filtro o que ouviram aos pais.
+- Tudo isto é escandaloso por dinheiro, inveja, aldrabice, heranças, comida, vizinhos, padres ou casamentos. Nunca por sexo ou nudez.
 - Bebés: a mania é uma coisa que fazem; o segredo é o que viram.`,
-  cena: `O convidado é o jogador: nunca escreves as falas dele. A cena é a reação da mesa ao que ele acabou de dizer ou fazer. Os segredos vão escapando aos bocados, no máximo um por cena, nunca contados de uma vez.`,
+  cena: `O convidado é o jogador: nunca escreves as falas dele. A cena é a reação da mesa ao que ele acabou de dizer ou fazer. Pelo menos uma fala é um bitaite politicamente incorreto, dito à cara de quem ele ofende, e alguém responde à altura; não repitas um que já foi dito, vai mais longe. Os segredos vão escapando aos bocados, no máximo um por cena, nunca contados de uma vez.`,
   fim: `É a última cena: meia-noite. Junta o que aconteceu durante a noite e rebenta tudo, ou acaba tudo em abraços pela pior razão. "opcoes" vem vazio. Acrescenta ao JSON "manchete": uma frase de 8 a 14 palavras, no passado, a dizer como acabou a noite, com um nome e um pormenor concreto.`
 };
 
-function mensagens(modo, jogo) {
+// The second attempt after Azure's content filter refused the first: the same
+// scene without the secrets, which are what trips it.
+const MANSO = '\n\nEsta cena tem de poder passar na televisão às oito da noite.';
+
+function mensagens(modo, jogo, manso = false) {
+  if (manso) jogo = { ...jogo, pessoas: jogo.pessoas.map(p => ({ ...p, segredo: undefined })), historia: jogo.historia.slice(-6) };
   const system = modo === 'fichas' ? `${TOM}\n\n${PEDIDOS.fichas}`
     : `${TOM}\n\nComo se fala nesta casa. ${FALA[jogo.voz] || ''} O sotaque é de caricatura e vê-se na ortografia: cerradíssimo nos velhos, forte nos de meia-idade, com duas ou três marcas por fala, e leve nos novos, com pelo menos uma expressão da terra. Percebe-se logo de que região é a casa sem ninguém o dizer. Quem viveu fora mistura palavras de lá, com conta. O sotaque nunca substitui a piada.\n\n${PEDIDOS[modo]}\n\n${FORMA}`;
   let user = 'A família: ' + JSON.stringify(jogo.pessoas);
@@ -62,7 +69,7 @@ function mensagens(modo, jogo) {
     user += `\n\nCaos agora: ${jogo.caos}`;
     user += modo === 'fim' ? `\nO convidado: ${jogo.acao}. É meia-noite.` : `\nO convidado: ${jogo.acao}`;
   }
-  return [{ role: 'system', content: system }, { role: 'user', content: user }];
+  return [{ role: 'system', content: manso ? system + MANSO : system }, { role: 'user', content: user }];
 }
 
 module.exports = { mensagens, FALA };

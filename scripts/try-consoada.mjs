@@ -24,7 +24,7 @@ for (const voz of voices.length ? voices : ['tripeiro']) {
   };
   console.log(`\n================ ${voz}`);
   try {
-    for (const f of (await ask('fichas')).fichas) { Object.assign(pessoas[f.i], { mania: f.mania, segredo: f.segredo }); console.log(`${pessoas[f.i].nome}, ${pessoas[f.i].papel}, ${pessoas[f.i].retrato}\n     ${f.mania} / ${f.segredo}`); }
+    for (const f of (await ask('fichas')).fichas) { Object.assign(pessoas[f.i], { mania: f.mania, segredo: f.segredo, bitaite: f.bitaite }); console.log(`${pessoas[f.i].nome}, ${pessoas[f.i].papel}, ${pessoas[f.i].retrato}\n     ${f.mania} / ${f.segredo} / «${f.bitaite}»`); }
     for (let n = 0; n < 4; n++) {
       const modo = n === 3 ? 'fim' : 'cena', r = await ask(modo);
       console.log(`\n>> ${acao}`); historia.push('[Convidado] ' + acao);

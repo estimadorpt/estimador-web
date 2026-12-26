@@ -21,7 +21,7 @@ async function pedir(modo, extra = {}) {
     body: JSON.stringify({
       pass: ler('consoada:pass'), modo, voz: j.v, caos: j.caos, historia: j.historia,
       fora: j.ppl.filter(p => j.estado[p.i].fora).map(p => p.name),
-      pessoas: j.ppl.map(p => ({ nome: p.name, papel: p.role, retrato: describe(p), mirandes: p.mwl, mania: p.mania, segredo: p.segredo, copos: j.estado[p.i].copos })),
+      pessoas: j.ppl.map(p => ({ nome: p.name, papel: p.role, retrato: describe(p), mirandes: p.mwl, mania: p.mania, segredo: p.segredo, bitaite: p.bitaite, copos: j.estado[p.i].copos })),
       ...extra
     })
   });
@@ -104,7 +104,7 @@ async function comecar() {
   let fichas;
   try { fichas = await esperar(insistir(() => pedir('fichas'))); } catch (e) { return falhou(e); }
   if (minha !== noite) return;
-  for (const f of fichas.fichas) Object.assign(j.ppl[f.i], { mania: f.mania, segredo: f.segredo });
+  for (const f of fichas.fichas) Object.assign(j.ppl[f.i], { mania: f.mania, segredo: f.segredo, bitaite: f.bitaite });
   const chegada = insistir(() => pedir('cena', { acao: `Acaba de entrar e senta-se à mesa. É a primeira vez que vem a esta casa (${REGIONS[j.v]}).` })); chegada.catch(() => {});
   ecra = 'sala'; document.body.dataset.ecra = 'sala'; som.porta(); medir(); pintarNomes();
   for (const p of [...j.ppl].sort((a, b) => a.ordem - b.ordem)) {
@@ -175,7 +175,7 @@ function tocar(p) {
   if (!responder) return;
   j.foco = p.i; som.voz(p, 'normal'); mostrar('vpessoa');
   retrato($('retrato2'), p, j.estado[p.i].cara, false, frame, j.estado[p.i]);
-  $('pnome').textContent = p.name; $('pnome').style.color = p.color; $('pmania').textContent = p.mania || '';
+  $('pnome').textContent = p.name; $('pnome').style.color = p.color; $('pmania').textContent = [p.mania, p.bitaite && `«${p.bitaite}»`].filter(Boolean).join('. ');
   const art = p.sex === 'M' ? 'a' : 'o', menor = p.age < 18;
   const acoes = menor
     ? [['Dar doces às escondidas', `Dá doces às escondidas a ${p.name}`], ['Perguntar o que viu', `Pergunta a ${p.name} o que é que anda a ver cá em casa`]]

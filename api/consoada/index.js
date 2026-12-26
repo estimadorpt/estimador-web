@@ -66,6 +66,7 @@ function readGame(body) {
     if (p.mirandes === true) out.mirandes = true;
     if (p.mania) out.mania = clean(p.mania, 120);
     if (p.segredo) out.segredo = clean(p.segredo, 160);
+    if (p.bitaite) out.bitaite = clean(p.bitaite, 160);
     if (p.copos) out.copos_de_vinho = Math.min(9, Number(p.copos) || 0);
     return out;
   });
@@ -80,7 +81,7 @@ function readGame(body) {
 function readAnswer(modo, answer, n) {
   const id = v => Number.isInteger(v) && v >= 0 && v < n;
   if (modo === 'fichas') {
-    const fichas = list(answer.fichas).filter(f => f && id(f.i)).map(f => ({ i: f.i, mania: clean(f.mania, 120), segredo: clean(f.segredo, 160) }));
+    const fichas = list(answer.fichas).filter(f => f && id(f.i)).map(f => ({ i: f.i, mania: clean(f.mania, 120), segredo: clean(f.segredo, 160), bitaite: clean(f.bitaite, 160) }));
     return fichas.length ? { fichas } : null;
   }
   const falas = list(answer.falas).slice(0, 8).filter(f => f && clean(f.texto, 1)).map(f => ({
@@ -114,14 +115,19 @@ module.exports = async function (context, req) {
 
   const signal = AbortSignal.timeout(BUDGET_MS);
   try {
-    const r = await fetch(`${endpoint.replace(/\/+$/, '')}/openai/v1/chat/completions`, {
+    const ask = manso => fetch(`${endpoint.replace(/\/+$/, '')}/openai/v1/chat/completions`, {
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'api-key': key },
       body: JSON.stringify({
-        model: deployment, messages: mensagens(modo, game), response_format: { type: 'json_object' },
+        model: deployment, messages: mensagens(modo, game, manso), response_format: { type: 'json_object' },
         max_completion_tokens: 1500, reasoning_effort: effort || 'low'
       })
     });
+    let r = await ask(false);
+    if (r.status === 400) { // Azure's content filter: once more, tamer
+      context.log.warn('consoada: refused, asking again: ' + (await r.text()).slice(0, 120));
+      r = await ask(true);
+    }
     if (!r.ok) {
       context.log.warn(`consoada: model answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
       return json(context, 502, { erro: 'o modelo falhou' });
