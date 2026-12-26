@@ -729,7 +729,8 @@ was that its clues are census marginals, which need no synthetic population.
   - **Any figure may be calculated from the published files**, by a tested script kept in this repository, and
     is shown with what it is a share of. Counts are printed to three figures.
   - **Maps** may colour municipalities by a figure, in four or five bands. Parishes only by a figure fitted to
-    INE's own tables (or by size, as the parish map does).
+    INE's own tables (or by size, as the parish map does). A parish's own crossings may be shown as a table with their
+    margin, published by INE or not (`/populacao/cruzar`, owner, 26 December 2026).
   - **Comparisons**: free for figures fitted to INE's tables. For figures about households, name a difference
     between two municipalities only from 10 points up, until a second run of the model measures the noise.
   - **Order**: municipalities may be sorted, and the highest and lowest shown, without numbered places and only

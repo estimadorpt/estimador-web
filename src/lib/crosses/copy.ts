@@ -262,6 +262,12 @@ export const marginNote = (locale: Locale) => (locale === 'pt'
   ? 'Percentagens de cada linha. A margem é a distância, em pontos, a que ficam nove em cada dez valores quando os comparamos com tabelas do INE.'
   : 'Shares of each row. The margin is how far, in points, nine in ten figures are from INE’s own tables.');
 
+/** Added in a place when a question is about the people somebody lives with. */
+export const AT_HOME_NOTE: Text = {
+  pt: 'O INE não publica respostas sobre as pessoas com quem se vive, por isso aqui a margem é a que medimos noutras perguntas.',
+  en: 'INE publishes no answers about the people somebody lives with, so here the margin is the one we measured on other questions.',
+};
+
 export const quote = (sentence: string, locale: Locale) =>
   `${sentence} ${locale === 'pt' ? 'Estimativa do estimador.pt para 2021, a partir dos Censos.' : 'estimador.pt estimate for 2021, based on the Census.'}`;
 

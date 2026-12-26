@@ -43,6 +43,10 @@ export interface CrossesIndex {
 export interface Row { total: number; counts: readonly number[] }
 export type Table = readonly Row[];
 
+/** Questions about the people somebody lives with: INE publishes no table of them, so their margin in a place is the one measured on other questions. */
+const AT_HOME = new Set<QuestionId>(['family', 'partnerEducation', 'partnerJob', 'parentsEducation', 'youngest']);
+export const isAboutHome = (a: QuestionId, b: QuestionId) => AT_HOME.has(a) || AT_HOME.has(b);
+
 /** Questions asked only of some people; the rest are in none of their tables. */
 export type Asked = 'couple' | 'parent' | 'worker' | 'adult';
 export const ASKED: Partial<Record<QuestionId, Asked>> = {

@@ -10,9 +10,9 @@ import { Ends } from '@/components/population/homes/Ends';
 import { ParishSearch } from '@/components/population/ParishSearch';
 import { Square } from '@/components/viz/Square';
 import { BRAND } from '@/lib/brand';
-import { PAGE, READY, WORDS, finding, inCountry, marginNote, quote, whoIsIn, type Named } from '@/lib/crosses/copy';
+import { AT_HOME_NOTE, PAGE, READY, WORDS, finding, inCountry, marginNote, quote, whoIsIn, type Named } from '@/lib/crosses/copy';
 import {
-  CROSSES_DATA, FEWEST, QUESTIONS, goTogether, indexProblem, isPublished, margin, pairFile, pairTables, parishTable, readViewHash, share, unpack, viewHash,
+  CROSSES_DATA, FEWEST, QUESTIONS, goTogether, indexProblem, isAboutHome, isPublished, margin, pairFile, pairTables, parishTable, readViewHash, share, unpack, viewHash,
   type CrossesIndex, type QuestionId, type Table, type View,
 } from '@/lib/crosses/questions';
 import { about, bandLabels, percent } from '@/lib/homes/copy';
@@ -162,7 +162,7 @@ export function CrossExplorer({ opening, locale }: { opening: Table; locale: Loc
               {now?.tooSmall && <p className="mt-1 text-sm text-ink">{PAGE.tooSmall[locale]}</p>}
               <CrossTable table={table} view={view} country={!place} onChoose={next => choose({ cell: next })} locale={locale} />
               <p className="mt-2 max-w-3xl text-xs text-graphite">
-                {marginNote(locale)}{isPublished(view.rows, view.columns) ? ` ${PAGE.published[locale]}` : ''}
+                {marginNote(locale)}{place && isAboutHome(view.rows, view.columns) ? ` ${AT_HOME_NOTE[locale]}` : ''}{isPublished(view.rows, view.columns) ? ` ${PAGE.published[locale]}` : ''}
               </p>
             </>
           ) : failed ? (
