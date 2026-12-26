@@ -71,7 +71,7 @@ function readGame(body) {
     return out;
   });
   return {
-    pessoas, voz: clean(body.voz, 20), acao: clean(body.acao, 200), caos: percent(body.caos),
+    pessoas, voz: clean(body.voz, 20), assunto: clean(body.assunto, 240), acao: clean(body.acao, 200), caos: percent(body.caos),
     historia: list(body.historia).slice(-26).map(s => clean(s, 260)).filter(Boolean),
     fora: list(body.fora).slice(0, 9).map(s => clean(s, 40)).filter(Boolean)
   };
@@ -82,7 +82,7 @@ function readAnswer(modo, answer, n) {
   const id = v => Number.isInteger(v) && v >= 0 && v < n;
   if (modo === 'fichas') {
     const fichas = list(answer.fichas).filter(f => f && id(f.i)).map(f => ({ i: f.i, mania: clean(f.mania, 120), segredo: clean(f.segredo, 160), bitaite: clean(f.bitaite, 160) }));
-    return fichas.length ? { fichas } : null;
+    return fichas.length ? { fichas, assunto: clean(answer.assunto, 240) } : null;
   }
   const falas = list(answer.falas).slice(0, 8).filter(f => f && clean(f.texto, 1)).map(f => ({
     quem: id(f.quem) ? f.quem : null, texto: clean(f.texto, 260), trad: clean(f.trad, 260) || undefined,
