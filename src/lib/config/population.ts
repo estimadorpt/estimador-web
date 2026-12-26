@@ -86,6 +86,7 @@ export const LICENCE_URL: Record<PopulationLicence, { pt: string; en: string }> 
 /** Site routes of the population section (locale-less, trailing slash added by links). */
 export const POPULATION_ROUTES = {
   hub: '/populacao',
+  homes: '/populacao/casas',
   parish: (code: string) => `/populacao/freguesia/${code}`,
   region: (slug: string) => `/populacao/regiao/${slug}`,
   quality: '/populacao/qualidade',

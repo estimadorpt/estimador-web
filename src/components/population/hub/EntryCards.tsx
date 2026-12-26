@@ -1,5 +1,6 @@
 import { Action } from '@/components/brand/Action';
 import { POPULATION_DOWNLOADS, POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
+import { PAGE } from '@/lib/homes/copy';
 import type { Locale } from '@/lib/population/labels';
 
 interface Entry {
@@ -15,6 +16,14 @@ interface Entry {
 function entries(locale: Locale): Entry[] {
   const pt = locale === 'pt';
   return [
+    {
+      key: 'homes',
+      kicker: PAGE.tab[locale],
+      title: PAGE.title[locale],
+      text: PAGE.lede[locale],
+      action: pt ? 'Fazer uma pergunta' : 'Ask a question',
+      href: POPULATION_ROUTES.homes,
+    },
     {
       key: 'quality',
       kicker: pt ? 'Qualidade' : 'Quality',
@@ -50,13 +59,13 @@ function entries(locale: Locale): Entry[] {
 }
 
 /**
- * Where to go next: quality, data and method (the explainer is linked from the
+ * Where to go next: the homes question, quality, data and method (the explainer is linked from the
  * hero, where a first-time reader starts). Each is a ruled entry (a rule above,
  * the name, a line, one action), not a card.
  */
 export function EntryCards({ locale }: { locale: Locale }) {
   return (
-    <ul className="grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
       {entries(locale).map(entry => (
         <li key={entry.key} className="flex flex-col border-t border-rule pt-3">
           <p className="mb-1 text-xs text-graphite">{entry.kicker}</p>

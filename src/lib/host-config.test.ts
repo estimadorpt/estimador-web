@@ -44,7 +44,7 @@ describe('host config', () => {
   });
 
   it('answers the shareable pages typed without a locale with a 301 (SP-12)', () => {
-    for (const page of ['/populacao/dados', '/desporto/liga/jogadores', '/marca']) {
+    for (const page of ['/populacao/dados', '/populacao/casas', '/desporto/liga/jogadores', '/marca']) {
       const rule = firstMatch(page);
       expect(rule?.redirect, page).toBe(`/pt${page}/`);
       expect(rule?.statusCode, page).toBe(301);

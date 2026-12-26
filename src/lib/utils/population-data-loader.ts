@@ -7,6 +7,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { POPULATION_DATA_DIR } from '@/lib/config/population';
+import { HOMES_DATA, homesProblem, type HomesFile } from '@/lib/homes/question';
 import { assertPublishable } from '@/lib/population/contract';
 import type {
   NationalRecord,
@@ -38,3 +39,11 @@ export const loadPopulationNational = () => read<NationalRecord>('national.json'
 export const loadPopulationScorecard = () => read<PopulationScorecard>('scorecard.json');
 export const loadPopulationRelease = () => read<PopulationReleaseInfo>('release.json');
 export const loadParishRecord = (code: string) => read<ParishRecord>(`parish/${code}.json`);
+
+/** The counts behind /populacao/casas. The page is nothing without them, so a bad file stops the build. */
+export async function loadHomes(): Promise<HomesFile> {
+  const file = JSON.parse(await fs.readFile(path.join(process.cwd(), 'public', HOMES_DATA), 'utf8')) as HomesFile;
+  const problem = homesProblem(file);
+  if (problem) throw new Error(`${HOMES_DATA}: ${problem}`);
+  return file;
+}
