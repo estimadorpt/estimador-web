@@ -25,49 +25,13 @@
       }
     },
     {
-      "route": "/og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-en-c77081bc.png",
+      "route": "/og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-en-bcb94dfd.png",
       "headers": {
         "cache-control": "public, max-age=0, must-revalidate"
       }
     },
     {
-      "route": "/og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-pt-9efafcce.png",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "route": "/og-image-liga-en-591bafbd.png",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "route": "/og-image-liga-pt-d7ca5b0d.png",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "route": "/og-image-populacao-en-95ea0ee3.png",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "route": "/og-image-populacao-pt-dc0241b5.png",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "route": "/og-image-simulador-en-c34e065f.png",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "route": "/og-image-simulador-pt-70f0a099.png",
+      "route": "/og-image-artigo-as-regras-da-habitacao-mudam-a-meio-dos-projetos-pt-fa8d85d7.png",
       "headers": {
         "cache-control": "public, max-age=0, must-revalidate"
       }
@@ -435,6 +399,36 @@
     {
       "route": "/en/desporto/liga/simulador",
       "redirect": "/en/desporto/liga/",
+      "statusCode": 301
+    },
+    {
+      "route": "/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos",
+      "redirect": "/pt/",
+      "statusCode": 301
+    },
+    {
+      "route": "/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos/",
+      "redirect": "/pt/",
+      "statusCode": 301
+    },
+    {
+      "route": "/pt/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos",
+      "redirect": "/pt/",
+      "statusCode": 301
+    },
+    {
+      "route": "/pt/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos/",
+      "redirect": "/pt/",
+      "statusCode": 301
+    },
+    {
+      "route": "/en/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos",
+      "redirect": "/en/",
+      "statusCode": 301
+    },
+    {
+      "route": "/en/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos/",
+      "redirect": "/en/",
       "statusCode": 301
     },
     {
