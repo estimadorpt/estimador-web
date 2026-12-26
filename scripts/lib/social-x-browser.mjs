@@ -4,15 +4,19 @@
  * allow suspension for scripting its website). Used by scripts/social.mts when
  * SOCIAL_X_BROWSER=1.
  *
- * The browser is the Mac's own Google Chrome, run headless (no window) on a
- * profile of its own (X_PROFILE), never the owner's everyday profile: he signs
- * in to @estimadorpt there once, with scripts/social-x-login.mts, and the
- * profile keeps the session. A run that finds another account, or none,
- * refuses to post.
+ * The browser is the Mac's own Google Chrome on a profile of its own, never the
+ * owner's everyday profile: he signs in to @estimadorpt there once, with
+ * scripts/social-x-login.mts, and the profile keeps the session. A run that
+ * finds another account, or none, refuses to post.
  *
- * Env: SOCIAL_X_PROFILE (the profile folder), SOCIAL_X_CHROME (a Chrome binary
- * in place of the installed Google Chrome) and SOCIAL_X_BASE (another address
- * for x.com), both for tests.
+ * Its window is on screen for the seconds a post takes, and only then (owner,
+ * 26 Dec 2026): X answers a headless Chrome with an error page. Nothing here
+ * disguises the automation, and nothing should: if X refuses the window too,
+ * the post goes on hold.
+ *
+ * Env, for tests: SOCIAL_X_PROFILE (the profile folder), SOCIAL_X_CHROME (a
+ * Chrome binary in place of the installed Google Chrome), SOCIAL_X_BASE
+ * (another address for x.com) and SOCIAL_X_HEADLESS=1 (no window).
  */
 
 import fs from 'node:fs';
@@ -33,29 +37,40 @@ export function xBrowserConfigured(env = process.env) {
   return env.SOCIAL_X_BROWSER === '1';
 }
 
-/** The profile's browser, headless unless a person has to see it (the sign-in). */
-export async function openXBrowser({ headless = true, env = process.env } = {}) {
+/** The profile's browser, in a window (see above). */
+export async function openXBrowser({ env = process.env } = {}) {
   const { chromium } = await import('playwright-core');
   const dir = xProfile(env);
   fs.mkdirSync(dir, { recursive: true });
   return chromium.launchPersistentContext(dir, {
     ...(env.SOCIAL_X_CHROME ? { executablePath: env.SOCIAL_X_CHROME } : { channel: 'chrome' }),
-    headless,
+    headless: env.SOCIAL_X_HEADLESS === '1',
     viewport: { width: 1280, height: 900 },
   });
 }
 
-/** The handle the X page is signed in as, or null. */
+/**
+ * The handle the X page is signed in as, or null. It is read from the menu's
+ * Profile link: the account button at the foot of the menu shows the handle
+ * only on a wide window.
+ */
 export async function signedInAs(page, env = process.env) {
   await page.goto(`${base(env)}/home`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-  const account = page.locator('[data-testid="SideNav_AccountSwitcher_Button"]').first();
+  const profile = page.locator('a[data-testid="AppTabBar_Profile_Link"]').first();
   try {
-    await account.waitFor({ timeout: 30_000 });
+    await profile.waitFor({ state: 'attached', timeout: 30_000 });
   } catch {
     return null;
   }
-  const handle = (await account.innerText()).match(/@(\w+)/)?.[1];
-  return handle ?? null;
+  const handle = (await profile.getAttribute('href'))?.match(/^\/(\w+)\/?$/)?.[1] ?? null;
+  if (handle) await refuseCookies(page);
+  return handle;
+}
+
+/** X's cookie banner covers the foot of the window until it is answered; the answer is no. */
+async function refuseCookies(page) {
+  const refuse = page.getByRole('button', { name: /refuse|recusar|rejeitar/i }).first();
+  await refuse.click({ timeout: 5_000 }).catch(() => {});
 }
 
 const normalise = (text) => text.replace(/\s+/g, ' ').trim();

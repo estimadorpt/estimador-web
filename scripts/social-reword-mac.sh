@@ -1,7 +1,7 @@
 #!/bin/bash
 # The social scheduler's hourly run, on the owner's Mac (launchd,
 # ops/launchd/pt.estimador.social-reword.plist): first the tick, which drafts,
-# drops and posts what is due, posting to X through a headless Chrome on a
+# drops and posts what is due, posting to X through a Chrome window on a
 # profile of its own (scripts/lib/social-x-browser.mjs; sign it in once with
 # `npx tsx scripts/social-x-login.mts`); then Gemini Neon rewords the open
 # drafts (GitHub Actions has no Gemini and no way to X without the paid API).
