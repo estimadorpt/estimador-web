@@ -7,6 +7,8 @@
 <title>Consoada ao calhas</title>
 <link rel="icon" href="data:,">
 <style>
+/* A hidden toy outside the site's chrome: its retro palette and type are
+   deliberate, not a departure from the brand guide to fix. */
 :root{--bg:#1b1b2f;--ink:#f4f1de;--soft:#b9b4a2;--rule:#3a3a5c;--box:#24244a;--red:#e63946;--gold:#ffd166;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -76,7 +78,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
         <button id="all" type="button">Mostrar tudo</button>
       </div>
       <div class="gate" id="gate" hidden>
-        <div><label for="pass">Palavra-passe do grupo</label><input id="pass" type="text" autocomplete="off"></div>
+        <div><label for="pass">Palavra-passe do grupo</label><input id="pass" type="password" autocomplete="off"></div>
         <button id="llm" type="button">Entrar e pôr o modelo a escrever</button>
       </div>
       <p class="status" id="status" aria-live="polite"></p>
@@ -87,7 +89,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
     </section>
   </div>
 
-  <p class="note">As famílias vêm da população sintética estimador.pt v1.2.0, gerada a partir dos Censos 2021 do INE (CC BY 4.0). Ninguém aqui existe: cada casa é inventada pelo modelo, só a estatística é do país. O mirandês e os sotaques são caricatura, escritos por quem não nasceu lá; os de lá que nos perdoem.</p>
+  <p class="note">As famílias vêm da população sintética estimador.pt v1.2.0, licença CC BY-NC 4.0, gerada a partir dos Censos 2021 do INE (dados do INE em CC BY 4.0). Ninguém aqui existe: cada casa é inventada pelo modelo, só a estatística é do país. O mirandês e os sotaques são caricatura, escritos por quem não nasceu lá; os de lá que nos perdoem.</p>
 </main>
 <script src="app.js"></script>
 </body>

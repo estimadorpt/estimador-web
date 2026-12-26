@@ -9,12 +9,15 @@
 //   ESTIMADOR_AI_DEPLOYMENT  the model deployment's name
 //   CONSOADA_PASSPHRASE      what the friends type
 // GET answers 200 when the four are set (the page then shows its model button)
-// and 503 otherwise. Each instance also caps its own use: 20 dinners an hour per
-// address and 300 a day in all.
+// and 503 otherwise. Each instance also caps its own use, best effort and in
+// memory (a cold start or a second instance starts afresh): 20 dinners and 10
+// wrong passphrases an hour per address, 300 dinners a day in all.
 
 const HOURLY_PER_IP = 20;
+const WRONG_PER_IP = 10;
 const DAILY_TOTAL = 300;
 const seen = new Map();
+const wrong = new Map();
 let day = '', today = 0;
 
 const SYSTEM = `És o argumentista de uma comédia de Natal portuguesa, para um grupo de amigos (não é para publicar). Escreves a consoada de 24 de dezembro de uma família que te é dada: nomes, idades, papéis, empregos e terra são fixos, não inventes outras pessoas à mesa (podes falar de ausentes).
@@ -40,15 +43,35 @@ function json(context, status, body) {
   context.res = { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(body) };
 }
 
+function recent(map, ip, now) {
+  for (const [k, v] of map) if (!v.some(t => now - t < 3600e3)) map.delete(k);
+  return (map.get(ip) || []).filter(t => now - t < 3600e3);
+}
+
 function allowed(ip) {
   const now = Date.now();
   const d = new Date().toISOString().slice(0, 10);
   if (d !== day) { day = d; today = 0; }
   if (today >= DAILY_TOTAL) return 'o jantar de hoje já esgotou, volta amanhã';
-  const list = (seen.get(ip) || []).filter(t => now - t < 3600e3);
+  const list = recent(seen, ip, now);
   if (list.length >= HOURLY_PER_IP) return 'já jantaste muito esta hora, descansa um bocado';
   list.push(now); seen.set(ip, list); today++;
   return null;
+}
+
+// Static Web Apps appends the caller's address to x-forwarded-for, so the
+// last entry is the one a client cannot set.
+function address(req) {
+  const h = req.headers || {};
+  const fwd = String(h['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
+  const raw = String(h['x-client-ip'] || fwd[fwd.length - 1] || 'x');
+  return /^\d+\.\d+\.\d+\.\d+:\d+$/.test(raw) ? raw.replace(/:\d+$/, '') : raw;
+}
+
+function same(a, b) {
+  const crypto = require('crypto');
+  const h = s => crypto.createHash('sha256').update(s.trim().toLowerCase()).digest();
+  return crypto.timingSafeEqual(h(a), h(b));
 }
 
 function clean(s, n) { return typeof s === 'string' ? s.slice(0, n) : ''; }
@@ -59,10 +82,16 @@ module.exports = async function (context, req) {
   if (req.method === 'GET') return json(context, 200, { ok: true });
 
   const body = req.body || {};
-  if (typeof body.pass !== 'string' || body.pass.trim().toLowerCase() !== pass.trim().toLowerCase()) return json(context, 401, { error: 'palavra-passe errada' });
+  const ip = address(req);
+  const now = Date.now();
+  const misses = recent(wrong, ip, now);
+  if (misses.length >= WRONG_PER_IP) return json(context, 429, { error: 'demasiadas tentativas, espera uma hora' });
+  if (typeof body.pass !== 'string' || !same(body.pass, pass)) {
+    misses.push(now); wrong.set(ip, misses);
+    return json(context, 401, { error: 'palavra-passe errada' });
+  }
   const people = Array.isArray(body.pessoas) ? body.pessoas.slice(0, 10) : [];
   if (people.length < 2) return json(context, 400, { error: 'família vazia' });
-  const ip = String(req.headers['x-forwarded-for'] || req.headers['x-client-ip'] || 'x').split(',')[0].split(':')[0].trim();
   const no = allowed(ip);
   if (no) return json(context, 429, { error: no });
 
@@ -103,7 +132,12 @@ module.exports = async function (context, req) {
     const j = await r.json();
     const text = j.choices?.[0]?.message?.content || '';
     let parsed;
-    try { parsed = JSON.parse(text); } catch { parsed = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); }
+    try { parsed = JSON.parse(text); } catch {
+      try { parsed = JSON.parse(text.slice(Math.max(0, text.indexOf('{')), text.lastIndexOf('}') + 1)); } catch {
+        context.log.warn('consoada: the model did not answer JSON');
+        return json(context, 502, { error: 'o modelo baralhou-se' });
+      }
+    }
     const ids = new Set(family.pessoas.map(p => p.i));
     const lines = (parsed.lines || []).slice(0, 60).filter(l => l && typeof l.text === 'string').map(l => ({
       who: ids.has(l.who) ? l.who : null, text: l.text.slice(0, 600), gloss: typeof l.gloss === 'string' && l.gloss ? l.gloss.slice(0, 600) : undefined
