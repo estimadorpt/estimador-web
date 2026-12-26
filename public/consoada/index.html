@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Consoada ao calhas</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#5e5e5e;--rule:#d9d9d9;--field:#f4f4f4;--red:#b3122a;--cloth:#f7f3ea;--wood:#6b4a2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:44px;line-height:1.05;margin:8px 0 6px;font-weight:700}
+h2{font-size:20px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 10px}
+.lede{color:var(--soft);max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:18px 0 20px;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+label{display:block;font-size:12px;color:var(--soft)}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:0 12px;border-radius:0}
+button{cursor:pointer;font-weight:600}
+button.main{background:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}}
+.where{font-size:14px;color:var(--soft);margin-bottom:6px}
+.where b{color:var(--ink)}
+svg{display:block;width:100%;height:auto}
+.guests{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--rule)}
+.guests li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.guests .sq{width:12px;height:12px;margin-top:5px}
+.guests b{font-weight:600}
+.guests span{color:var(--soft)}
+.talk{border-top:1px solid var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.lines{list-style:none;padding:0;margin:0}
+.lines li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);animation:in .25s ease-out}
+.lines li.stage{grid-template-columns:minmax(0,1fr);color:var(--soft);font-style:italic}
+.lines .sq{width:10px;height:10px;margin-top:7px}
+.who{font-size:12px;color:var(--soft)}
+.who b{color:var(--ink);font-weight:600;font-size:14px}
+.gloss{display:block;font-size:13px;color:var(--soft);font-style:italic;margin-top:2px}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lines li{animation:none}}
+.note{font-size:12px;color:var(--soft);margin-top:28px;border-top:1px solid var(--rule);padding-top:10px;max-width:80ch}
+.status{font-size:14px;color:var(--soft);min-height:1.5em}
+.gate{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.gate[hidden]{display:none}
+.gate input{width:14em}
+</style>
+</head>
+<body>
+<main>
+  <p class="where">Só para os amigos. Não partilhes fora do grupo.</p>
+  <h1>Consoada ao calhas</h1>
+  <p class="lede">Sorteamos uma casa a sério da população sintética de Portugal (Censos 2021): a freguesia, as idades, os empregos e quem é casado com quem são do modelo. O resto é exagero nosso.</p>
+
+  <div class="bar">
+    <div><label for="reg">Região</label><select id="reg"></select></div>
+    <button id="draw" class="main" type="button">Sortear uma família</button>
+    <button id="again" type="button">Outro jantar, a mesma família</button>
+  </div>
+
+  <div class="grid">
+    <section aria-labelledby="fam-h">
+      <h2 id="fam-h">À mesa</h2>
+      <p class="where" id="place"></p>
+      <svg id="table" viewBox="0 0 520 380" role="img" aria-label="A mesa da consoada"></svg>
+      <ul class="guests" id="guests"></ul>
+    </section>
+    <section class="talk" aria-labelledby="talk-h">
+      <h2 id="talk-h" style="margin-top:10px">A conversa</h2>
+      <div class="controls">
+        <button id="play" type="button">Pausa</button>
+        <button id="all" type="button">Mostrar tudo</button>
+      </div>
+      <div class="gate" id="gate" hidden>
+        <div><label for="pass">Palavra-passe do grupo</label><input id="pass" type="text" autocomplete="off"></div>
+        <button id="llm" type="button">Entrar e pôr o modelo a escrever</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <ol class="lines" id="lines" aria-live="polite"></ol>
+    </section>
+  </div>
+
+  <p class="note">As famílias vêm da população sintética estimador.pt v1.2.0, gerada a partir dos Censos 2021 do INE (CC BY 4.0). Ninguém aqui existe: cada casa é inventada pelo modelo, só a estatística é do país. O mirandês e os sotaques são caricatura, escritos por quem não nasceu lá; os de lá que nos perdoem.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
