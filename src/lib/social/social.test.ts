@@ -2,13 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
-import { nowcastOverview } from '@/lib/nowcast-overview';
 import { pollOutlet } from '@/lib/nowcast-polls';
-import { partyName } from '@/lib/nowcast-copy';
+import { loadNowcastFigures, loadNowcastImages } from '@/lib/utils/social-loader';
 import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
 import type { LigaPrediction } from '@/types/football';
-import { afterRoundPost, duelPosts, duelRace, titleMoves } from './liga';
-import { ledeSentences, newPolls, nowcastPost, pollKey, pollSentence } from './nowcast';
+import { afterRoundPost, duelPosts, duelRace, roundPreviewPost, titleMoves } from './liga';
+import { newPolls, nowcastPost, pollKey, pollSentence } from './nowcast';
 import { blueskyLength, fitTo, postHash, xLength, type SocialPost } from './post';
 import { DRAFT_LEAD_MS, parseMode, plan, type Candidate, type LedgerEntry } from './plan';
 import { inWindow, lisbonClock, lisbonInstant, nextSlot, SETTLE_MS, SPACING_MS } from './schedule';
@@ -49,8 +48,7 @@ const post = (id: string, over: Partial<SocialPost> = {}): SocialPost => ({
   kind: 'liga-round',
   paragraphs: [{ text: 'O Porto é campeão em quase 7 de cada 10 simulações.', drop: null }],
   link: 'https://estimador.pt/pt/desporto/liga/',
-  alt: 'Cartão.',
-  card: null,
+  images: [],
   notBefore: '2026-12-22T23:04:00Z',
   expiresAt: '2026-12-27T15:30:00Z',
   keys: [],
@@ -61,7 +59,7 @@ const candidate = (p: SocialPost): Candidate => ({ post: p, hash: postHash(p) })
 const entry = (id: string, over: Partial<LedgerEntry> = {}): LedgerEntry => ({
   number: 1, id, scheduled: true, open: true, kind: 'liga-round', keys: [], hold: false, approved: false, ...over,
 });
-const everything = new Set(['liga-round', 'liga-duel', 'nowcast']);
+const everything = new Set(['liga-round', 'liga-preview', 'liga-duel', 'nowcast']);
 
 describe('the scheduler', () => {
   const now = at('2026-12-23T21:00:00Z');
@@ -175,6 +173,9 @@ describe('the Liga posts', () => {
       expect(xLength(fitTo('x', p))).toBeLessThanOrEqual(280);
       expect(blueskyLength(fitTo('bluesky', p))).toBeLessThanOrEqual(300);
       expect(fitTo('x', p).startsWith(p.paragraphs[0].text)).toBe(true);
+      expect(p.images.map(i => i.kind)[0]).toBe('round');
+      expect(p.images).toHaveLength(2);
+      expect(() => postHash(p)).not.toThrow();
     }
     expect(rounds.filter(r => r.post).length).toBeGreaterThan(rounds.length / 2);
   });
@@ -185,10 +186,10 @@ describe('the Liga posts', () => {
     expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: [] })).toBeNull();
     // ... unless what is left of it was postponed.
     const postponed = [{ home: 'A', away: 'B', matchday: latest.matchday, postponed: true, kickoff: null }] as unknown as UpcomingFixture[];
-    expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: postponed })?.paragraphs[1].text).toContain('Foi adiado um jogo.');
+    expect(afterRoundPost({ prediction: midRound, previous: null, upcoming: postponed })?.paragraphs[0].text).toContain('Foi adiado um jogo.');
     const twoLeft = { ...latest, matches_remaining: [{ home: 'A', away: 'B', matchday: latest.matchday }, { home: 'C', away: 'D', matchday: latest.matchday }] } as unknown as LigaPrediction;
     const bothPostponed = [...postponed, { home: 'C', away: 'D', matchday: latest.matchday, postponed: true, kickoff: null }] as unknown as UpcomingFixture[];
-    expect(afterRoundPost({ prediction: twoLeft, previous: null, upcoming: bothPostponed })?.paragraphs[1].text).toMatch(/ Foram adiados 2 jogos\.$/);
+    expect(afterRoundPost({ prediction: twoLeft, previous: null, upcoming: bothPostponed })?.paragraphs[0].text).toMatch(/ Foram adiados 2 jogos\.$/);
   });
 
   it('say how the race moved, in the shares the card prints', () => {
@@ -205,19 +206,42 @@ describe('the Liga posts', () => {
   });
 });
 
-describe('a duel preview', () => {
-  it('is due on the day of the game and stops 90 minutes before kickoff', async () => {
-    const { loadLigaData, loadUpcomingFixtures } = await import('@/lib/utils/football-data-loader');
-    const { prediction } = await loadLigaData();
-    const posts = duelPosts({ prediction: prediction as LigaPrediction, upcoming: await loadUpcomingFixtures() });
+describe('the posts before games', async () => {
+  const { loadLigaData, loadUpcomingFixtures } = await import('@/lib/utils/football-data-loader');
+  const prediction = (await loadLigaData()).prediction as LigaPrediction;
+  const upcoming = await loadUpcomingFixtures();
+
+  it('announce a round on the morning of its first game, with every game in the image', () => {
+    const p = roundPreviewPost({ prediction, upcoming });
+    if (!p) return;
+    expect(lisbonClock(Date.parse(p.notBefore)).minutes).toBe(9 * 60);
+    expect(Date.parse(p.expiresAt)).toBeGreaterThan(Date.parse(p.notBefore));
+    for (const net of ['x', 'bluesky'] as const) VOICE(fitTo(net, p));
+    expect(fitTo('x', p)).toMatch(/A jornada \d+ começa hoje às \d\d:\d\d com o .+ – .+\./);
+    expect(p.images).toHaveLength(1);
+    expect(p.images[0].kind).toBe('fixtures');
+  });
+
+  it('wait for the round before to end', () => {
+    const next = upcoming.find(f => !f.postponed);
+    if (!next) return;
+    const playing = { ...prediction, matchday: next.matchday, matches_remaining: [{ home: next.home, away: next.away, matchday: next.matchday }] } as unknown as LigaPrediction;
+    expect(roundPreviewPost({ prediction: playing, upcoming })).toBeNull();
+  });
+
+  it('announce at most one title duel a round, on its day and never on the day the round opens', () => {
+    const posts = duelPosts({ prediction, upcoming });
+    const opens = roundPreviewPost({ prediction, upcoming });
+    expect(new Set(posts.map(p => /-j\d+/.exec(p.id)![0])).size).toBe(posts.length);
     for (const p of posts) {
       expect(lisbonClock(Date.parse(p.notBefore)).minutes).toBe(9 * 60);
+      expect(p.notBefore).not.toBe(opens?.notBefore);
       expect(Date.parse(p.expiresAt)).toBeGreaterThan(Date.parse(p.notBefore));
       VOICE(fitTo('x', p));
-      expect(p.paragraphs[0].text).toMatch(/^(O|A) .+ tem \d.* de (hipóteses de título|risco de despromoção) se ganhar, .* se empatar e .* se perder\./);
+      expect(p.paragraphs[0].text).toMatch(/^(O|A) .+ tem \d.* de hipóteses de título se ganhar, .* se empatar e .* se perder\./);
       expect(p.paragraphs[1].text).toMatch(/^(O|A) .+ recebe (o|a) .+ hoje às \d\d:\d\d\.$/);
       if (p.paragraphs[2]) expect(p.paragraphs[2].text).toMatch(/^O modelo dá \S+ (ao|à) .+, \S+ ao empate e \S+ (ao|à) .+\.$/);
-      expect(p.alt).toMatch(/^O gráfico do estimador\.pt mostra (as hipóteses de título|o risco de despromoção) (do|da) .+ e (do|da) .+ para cada resultado do jogo\.$/);
+      expect(p.images.map(i => i.kind)).toEqual(['duel']);
     }
   });
 });
@@ -227,7 +251,9 @@ describe('a duel preview', () => {
 describe('the nowcast post', async () => {
   const nowcast = await loadLegislativeNowcast();
   if (!nowcast.available) throw new Error('the nowcast files did not load');
-  const overview = nowcastOverview(nowcast, 'pt');
+  const figures = await loadNowcastFigures(nowcast);
+  if (!figures) throw new Error('the published estimates did not load');
+  const images = await loadNowcastImages(nowcast, figures, 0);
   const outletOf = (url: string | null) => pollOutlet(url)?.pt ?? null;
 
   it('names the latest poll only on the first post, and every poll not yet posted after that', () => {
@@ -239,12 +265,14 @@ describe('the nowcast post', async () => {
     handled.delete(pollKey(latest));
     expect(newPolls(nowcast.file, handled)).toEqual([latest]);
     // Once posted, every poll behind the estimate counts as named.
-    expect(new Set(nowcastPost({ file: nowcast.file, overview, handled: new Set(), outletOf })?.keys)).toEqual(new Set(nowcast.file.polls.map(pollKey)));
+    expect(new Set(nowcastPost({ file: nowcast.file, figures, images, handled: new Set(), outletOf })?.keys)).toEqual(new Set(nowcast.file.polls.map(pollKey)));
   });
 
-  it('leads with the page’s own headline and fits both networks', () => {
-    const p = nowcastPost({ file: nowcast.file, overview, handled: new Set(), outletOf })!;
-    expect(p.paragraphs[0].text).toBe(`${overview.title}.`);
+  it('gives the poll and what changed in the estimate since the last one, and fits both networks', () => {
+    const p = nowcastPost({ file: nowcast.file, figures, images, handled: new Set(), outletOf })!;
+    expect(p.paragraphs[0].text).toBe(`${images[0].title}.`);
+    expect(p.images).toHaveLength(2);
+    if (figures.before) expect(fitTo('x', p)).toContain('Na nossa estimativa, ');
     for (const text of [fitTo('x', p), fitTo('bluesky', p)]) {
       VOICE(text);
       expect(text).toContain('sondagem');
@@ -252,30 +280,25 @@ describe('the nowcast post', async () => {
     // Every poll of the estimate, posted alone, fits too.
     for (const poll of nowcast.file.polls) {
       const handled = new Set(nowcast.file.polls.filter(q => q !== poll).map(pollKey));
-      const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: poll.fieldwork_end } }, overview, handled, outletOf });
+      const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: poll.fieldwork_end } }, figures, images, handled, outletOf });
       if (one) expect(xLength(fitTo('x', one))).toBeLessThanOrEqual(280);
     }
   });
 
-  it('names three or more new polls together and gives the seats with their articles', () => {
+  it('names three or more new polls together', () => {
     // Three polls in the estimate's last week, whatever the live feed holds.
     const [base] = nowcast.file.polls;
     const day = nowcast.file.run.as_of.slice(0, 10);
     const polls = ['Pitagórica', 'Intercampus', 'CESOP'].map(pollster => ({ ...base, pollster, fieldwork_end: day }));
     const file = { ...nowcast.file, polls };
     const handled = new Set(['nothing posted yet|1900-01-01']);
-    const p = nowcastPost({ file, overview, handled, outletOf })!;
+    const p = nowcastPost({ file, figures, images, handled, outletOf })!;
     const texts = p.paragraphs.map(q => q.text);
     expect(texts[1]).toBe('Entraram na estimativa 3 novas sondagens, do CESOP, da Intercampus e da Pitagórica.');
     // Three releases of one tracker name it once.
     const tracker = [6, 3, 0].map(back => new Date(Date.parse(day) - back * 86_400_000).toISOString().slice(0, 10)).map(fieldwork_end => ({ ...base, pollster: 'Pitagórica', fieldwork_end }));
-    const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: day }, polls: tracker }, overview, handled, outletOf })!;
+    const one = nowcastPost({ file: { ...nowcast.file, run: { ...nowcast.file.run, as_of: day }, polls: tracker }, figures, images, handled, outletOf })!;
     expect(one.paragraphs[1].text).toBe('Entraram na estimativa 3 novas sondagens, da Pitagórica.');
-    const seats = texts.find(t => t.startsWith('A estimativa dá '))!;
-    const [a, b, c] = overview.rows;
-    const to = (party: string) => `${['AD', 'IL', 'CDU'].includes(party) ? 'à' : 'ao'} ${partyName(party)}`;
-    expect(seats).toBe(`A estimativa dá ${a.seats} deputados ${to(a.party)}, ${b.seats} ${to(b.party)} e ${c.seats} ${to(c.party)}.`);
-    expect(p.alt.startsWith(`${overview.title}. O gráfico da estimativa de `)).toBe(true);
   });
 
   it('prints a poll as published', () => {
@@ -284,12 +307,6 @@ describe('the nowcast post', async () => {
       .toBe('A nova sondagem da Pitagórica para a CNN Portugal dá 28,7% ao PS, 26,3% à AD e 25,6% ao Chega (23 nov. a 18 dez., 804 entrevistas).');
     expect(pollSentence({ ...poll, pollster: 'ICS/ISCTE', sample_size: 1004 }, ['PS'], null, { lead: 'A sondagem' }))
       .toBe('A sondagem do ICS/ISCTE dá 28,7% ao PS (23 nov. a 18 dez., 1\u00a0004 entrevistas).');
-  });
-
-  it('cuts the standfirst into its three sentences', () => {
-    const sentences = ledeSentences(overview.lede);
-    expect(sentences).toHaveLength(3);
-    expect(sentences[0]).toMatch(/deputados/);
   });
 });
 
@@ -322,24 +339,19 @@ describe('fitting a long post', () => {
   });
 });
 
-describe('the Liga card script', () => {
-  it('prints changes in points as the site does', async () => {
-    const { formatPp } = await import('@/lib/football-format');
-    const card = await import('../../../scripts/lib/liga-social-card.mjs');
-    for (let i = -400; i <= 400; i++) {
-      const delta = i / 1000;
-      expect(card.formatPp(delta, 'pt')).toBe(formatPp(delta, 'pt'));
-      expect(card.formatPp(delta, 'en')).toBe(formatPp(delta, 'en'));
-    }
-  });
-});
-
 describe('the network record on a post’s issue', async () => {
-  const { readNetworkRecord, postingLine } = await import('./record');
+  const { postingLine, readNetworkRecord, writtenByScheduler } = await import('./record');
   it('tells posted, failed and unfinished calls apart', () => {
     expect(readNetworkRecord([postingLine('Bluesky'), 'Posted:\n- Bluesky: https://bsky.app/profile/x/post/1', postingLine('X')]))
       .toEqual({ done: new Set(['Bluesky']), unknown: new Set(['X']) });
     expect(readNetworkRecord([postingLine('X'), 'Summary:\n- Bluesky: skipped, no secret\n- X: failed, HTTP 402'])).toEqual({ done: new Set(), unknown: new Set() });
     expect(readNetworkRecord(['A note that mentions Posting to X... in the middle of a line'])).toEqual({ done: new Set(), unknown: new Set() });
+  });
+  it('is written by the workflow or by the owner’s own account (the Mac’s token), never by anyone else', () => {
+    expect(writtenByScheduler('github-actions[bot]', 'bernardocaldas')).toBe(true);
+    expect(writtenByScheduler('BernardoCaldas', 'bernardocaldas')).toBe(true);
+    expect(writtenByScheduler('someone', 'bernardocaldas')).toBe(false);
+    expect(writtenByScheduler(null, 'bernardocaldas')).toBe(false);
+    expect(writtenByScheduler(undefined, '')).toBe(false);
   });
 });

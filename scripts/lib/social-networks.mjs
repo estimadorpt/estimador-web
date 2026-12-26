@@ -51,10 +51,10 @@ export async function pagePreview(url) {
 }
 
 /**
- * Posts to Bluesky. With `png`, the card is attached with its alt text;
- * without, the link gets the page's own preview (Bluesky draws none by itself).
+ * Posts to Bluesky. `images` ({ png, alt, aspect }) are attached with their alt
+ * texts; with none, the link gets the page's own preview (Bluesky draws none by itself).
  */
-export async function postToBluesky({ text, png, alt, aspect, link }) {
+export async function postToBluesky({ text, images = [], link }) {
   const { BLUESKY_HANDLE: identifier, BLUESKY_APP_PASSWORD: password } = process.env;
   if (!identifier || !password) return { skipped: 'no BLUESKY_HANDLE / BLUESKY_APP_PASSWORD secret' };
   const base = 'https://bsky.social/xrpc';
@@ -72,8 +72,10 @@ export async function postToBluesky({ text, png, alt, aspect, link }) {
   };
 
   let embed;
-  if (png) {
-    embed = { $type: 'app.bsky.embed.images', images: [{ alt, image: await upload(png, 'image/png'), aspectRatio: aspect }] };
+  if (images.length) {
+    const uploaded = [];
+    for (const { png, alt, aspect } of images) uploaded.push({ alt, image: await upload(png, 'image/png'), aspectRatio: aspect });
+    embed = { $type: 'app.bsky.embed.images', images: uploaded };
   } else if (link) {
     const preview = await pagePreview(link);
     let thumb;
@@ -125,22 +127,22 @@ export function oauthHeader(method, url, keys, { nonce = crypto.randomBytes(16).
 }
 
 /**
- * Posts to X. With `png`, the card is attached; without, X draws the link's
+ * Posts to X. `images` ({ png, alt }) are attached; with none, X draws the link's
  * own preview from the page's tags. A post with a link costs more on X's
  * pay-per-use plan (about $0.20 in December 2026); every post here has one.
  */
-export async function postToX({ text, png, alt }) {
+export async function postToX({ text, images = [] }) {
   const keys = {
     apiKey: process.env.X_API_KEY, apiSecret: process.env.X_API_SECRET,
     accessToken: process.env.X_ACCESS_TOKEN, accessSecret: process.env.X_ACCESS_SECRET,
   };
   if (Object.values(keys).some(value => !value)) return { skipped: 'no X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_SECRET secret' };
 
-  let media;
-  if (png) {
+  const ids = [];
+  for (const { png, alt } of images) {
     const uploadUrl = 'https://api.x.com/2/media/upload';
     const form = new FormData();
-    form.append('media', new Blob([png], { type: 'image/png' }), 'card.png');
+    form.append('media', new Blob([png], { type: 'image/png' }), 'estimador.png');
     form.append('media_category', 'tweet_image');
     const upload = await json('X upload', await fetch(uploadUrl, { method: 'POST', headers: { authorization: oauthHeader('POST', uploadUrl, keys) }, body: form }));
     const mediaId = upload?.data?.id ?? upload?.media_id_string;
@@ -151,14 +153,14 @@ export async function postToX({ text, png, alt }) {
       headers: { authorization: oauthHeader('POST', metadataUrl, keys), 'content-type': 'application/json' },
       body: JSON.stringify({ id: mediaId, metadata: { alt_text: { text: alt.slice(0, 1000) } } }),
     }));
-    media = { media_ids: [mediaId] };
+    ids.push(mediaId);
   }
 
   const tweetUrl = 'https://api.x.com/2/tweets';
   const tweet = await json('X post', await fetch(tweetUrl, {
     method: 'POST',
     headers: { authorization: oauthHeader('POST', tweetUrl, keys), 'content-type': 'application/json' },
-    body: JSON.stringify({ text, ...(media ? { media } : {}) }),
+    body: JSON.stringify({ text, ...(ids.length ? { media: { media_ids: ids } } : {}) }),
   }));
   if (!tweet?.data?.id) throw new Error(`X post failed: ${JSON.stringify(tweet)}`);
   return { url: `https://x.com/i/status/${tweet.data.id}` };

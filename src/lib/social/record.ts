@@ -19,3 +19,11 @@ export function readNetworkRecord(bodies: readonly string[]): { done: Set<Networ
   }
   return { done, unknown: new Set([...tried].filter(n => !done.has(n) && !failed.has(n))) };
 }
+
+/**
+ * Whether an issue or a comment is the scheduler's own. It writes as whoever's token it runs
+ * with: the workflow's bot, or, on the owner's Mac, the owner's own account. What anybody else
+ * writes on the public repository is never read as the record.
+ */
+export const writtenByScheduler = (login: string | null | undefined, owner: string): boolean =>
+  login === 'github-actions[bot]' || (Boolean(login) && login!.toLowerCase() === owner.toLowerCase());
