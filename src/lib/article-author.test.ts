@@ -12,11 +12,13 @@ describe('article byline as schema.org', () => {
     expect(articleAuthor('Ana Silva')).toEqual({ '@type': 'Person', name: 'Ana Silva' });
   });
 
-  it('gives every published piece an Organization author', () => {
-    const published = SITE_LOCALES.flatMap(locale => getMDXArticlesByLocale(locale));
-    expect(published.length).toBeGreaterThan(0);
+  // Drafts included: every piece is signed before it is published, and the
+  // check must not go quiet while nothing is published.
+  it('gives every piece an Organization author', () => {
+    const pieces = SITE_LOCALES.flatMap(locale => getMDXArticlesByLocale(locale, { includeDrafts: true }));
+    expect(pieces.length).toBeGreaterThan(0);
     for (const locale of SITE_LOCALES) {
-      for (const article of getMDXArticlesByLocale(locale)) {
+      for (const article of getMDXArticlesByLocale(locale, { includeDrafts: true })) {
         expect(articleAuthor(article.author)['@type'], `${locale}/${article.slug}`).toBe('Organization');
       }
     }
