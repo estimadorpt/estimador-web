@@ -45,7 +45,7 @@ import { groupName, transfersTitle } from '@/lib/vote-transfers-copy';
 import { ALL, readGroup, type Level } from '@/lib/voter-groups';
 import { bandHead, LEVEL_HEADS, pageTitle } from '@/lib/voter-groups-copy';
 import { GRAPHITE, PREVIEW, sidePreview, text, widePreview, type Image } from './canvas.mts';
-import { bands, coupon, figures, grid, hemicycle, key, lines, oneOut, parishMap, places, ranking, regionMap, seatMap, sumBars, tallies, threeWay } from './preview-drawings.mts';
+import { bands, bandScale, coupon, figures, grid, hemicycle, key, lines, oneOut, parishMap, places, ranking, regionMap, seatMap, sumBars, tallies, threeWay } from './preview-drawings.mts';
 import { hundredSquares, municipalityMap, trendDrawing } from './posts.mts';
 
 export interface Preview { route: string; title: string; alt: string; image: () => Image }
@@ -320,7 +320,7 @@ async function homesPreview(locale: PreviewLocale, foot: string): Promise<Previe
   const title = homesFinding(READY.school, answer, null, locale).replace(/^Em Portugal, em /, 'Em ').replace(/^In Portugal, /, '').replace(/\. .*$/, '');
   const ink = (band: number) => { const v = Math.round(255 - 238 * (0.1 + (0.9 * band) / Math.max(1, labels.length - 1))).toString(16).padStart(2, '0'); return `#${v}${v}${v}`; };
   return preview(POPULATION_ROUTES.homes, title, locale === 'pt' ? 'Mapa dos 308 concelhos, mais escuro onde a percentagem é maior.' : 'Map of the 308 municipalities, darker where the share is higher.',
-    () => sidePreview({ title, foot, split: 740, under: box => key(labels.map((name, i) => ({ name, color: ink(i) })), box, { size: 25, step: 1.4 }),
+    () => sidePreview({ title, foot, split: 740, under: box => bandScale(labels, ink, box),
       draw: () => municipalityMap(Object.fromEntries(answer.places.filter(p => p.of >= FEWEST).map(p => [p.code, ink(bandOf(p, cuts))])), 790, 24, 500) }));
 }
 

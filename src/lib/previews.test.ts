@@ -71,6 +71,7 @@ describe('the drawings', () => {
   const drawings: Record<string, (box: Parameters<typeof draw.oneOut>[0]) => string> = {
     figures: box => draw.figures([{ name: 'Um nome comprido', value: '4 149 096', note: '−27 que em 2025', color: red }, { name: 'B', value: '7', color: blue }], box),
     key: box => draw.key(Array.from({ length: 20 }, (_, i) => ({ name: `Partido ${i}`, color: red, value: i })), box),
+    bandScale: box => draw.bandScale(['menos de 45%', '45 a 50%', '50% ou mais'], () => red, box),
     lines: box => draw.lines([{ name: 'Porto', color: blue, end: '>99%', points: [[0, 0.2], [1, 0.99]] }, { name: 'Sporting', color: red, end: '<0,1%', points: [[0, 0.8], [1, 0.0001]] }, { name: '', tag: 'Antes', color: red, end: '', points: [[0, 0.5], [0.5, 0.4]] }], { max: 1, ticks: [[0, ''], [0.5, '50%']], from: 'antes', to: 'agora' }, box),
     tallies: box => draw.tallies([{ name: 'Legislativas', inside: [true, false, true] }, { name: 'Outra', inside: [true] }], box),
     sumBars: box => draw.sumBars([{ name: 'A e B', parts: [{ color: red, value: 74 }, { color: blue, value: 64 }] }], 116, 150, box),
