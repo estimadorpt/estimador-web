@@ -285,13 +285,13 @@ export const METHOD: Record<Locale, readonly string[]> = {
   pt: [
     'O INE publica tabelas para cada freguesia, quase sempre com uma pergunta de cada vez, por sexo e idade. O nosso modelo gerou uma população completa, casa a casa, que respeita essas tabelas. Aqui contamos essa população, por isso qualquer pergunta se pode cruzar com outra.',
     'O modelo aprende como as respostas andam juntas numa amostra pública dos Censos, que só diz a região. Depois acerta cada freguesia com os totais que o INE publica para ela. O que uma terra tem de diferente do resto da região só aparece se estiver nesses totais.',
-    'Para medir a margem usámos tabelas do INE que o modelo não conhecia: a casa própria ou arrendada por tamanho e tipo de família, a profissão por setor e idade, e a nacionalidade por idade. Num em cada dez valores a distância é maior do que a margem, e nos casos mais extremos passou dos 15 pontos. No país comparámos com a amostra dos Censos.',
+    'Para medir a margem usámos tabelas do INE que o modelo não conhecia: a casa própria ou arrendada por tamanho e tipo de família, a profissão por setor e idade, e a nacionalidade por idade. Num em cada dez valores a distância é maior do que a margem, e nos casos mais extremos passou dos 15 pontos. No país comparámos com a amostra dos Censos. As respostas do companheiro, dos pais e dos filhos só se podem verificar por região, porque o INE não as publica: aí ficam quase sempre a menos de 3 pontos da amostra.',
     'Contam as pessoas de 15 ou mais anos que vivem em casas. Quem vive em lares, prisões e outros alojamentos coletivos fica de fora. Os números são de abril de 2021.',
   ],
   en: [
     'INE publishes tables for every parish, almost always one question at a time, by sex and age. Our model generated a complete population, home by home, that matches those tables. Here we count that population, so any question can be crossed with another.',
     'The model learns how answers go together from a public sample of the Census, which only gives the region. It then adjusts each parish to the totals INE publishes for it. Whatever sets a place apart from its region only shows if it is in those totals.',
-    'To measure the margin we used INE tables the model had not seen: owned or rented homes by family size and type, occupation by sector and age, and nationality by age. One figure in ten is further off than the margin, and the most extreme were over 15 points out. For the country we compared with the Census sample.',
+    'To measure the margin we used INE tables the model had not seen: owned or rented homes by family size and type, occupation by sector and age, and nationality by age. One figure in ten is further off than the margin, and the most extreme were over 15 points out. For the country we compared with the Census sample. The answers of partners, parents and children can only be checked by region, because INE does not publish them: there they are nearly always within 3 points of the sample.',
     'We count people aged 15 or over who live in homes. Care homes, prisons and other collective quarters are left out. The figures are for April 2021.',
   ],
 };
