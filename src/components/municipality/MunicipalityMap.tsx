@@ -1,21 +1,19 @@
 'use client';
 
-import { useState, type MouseEvent } from 'react';
+import { useState } from 'react';
 import { ChoiceGroup } from '@/components/brand/Choice';
 import { TextLink } from '@/components/brand/TextLink';
 import { Square } from '@/components/viz/Square';
-import { BRAND, FONT_STACK } from '@/lib/brand';
 import { formatElectionProbability } from '@/lib/election-display';
 import { wonWords } from '@/lib/municipalities/copy';
 import type { HubRow } from '@/lib/municipalities/hub';
 import { cameFirst } from '@/lib/municipalities/lists';
-import { ISLAND_LABELS, MUNICIPALITY_AT, MUNICIPALITY_BORDERS, MUNICIPALITY_COAST, MUNICIPALITY_MAP, nearestMunicipality } from '@/lib/municipalities/map';
+import { MUNICIPALITY_AT, MUNICIPALITY_MAP } from '@/lib/municipalities/map';
 import { municipalityHref } from '@/lib/municipalities/routes';
 import { art, partyName } from '@/lib/nowcast-copy';
+import { MapGround } from './MapGround';
 import { listColour, ListSquare } from './marks';
 
-/** How far (in the drawing's units) a tap may land from a square and still choose it. */
-const REACH = 14;
 /** A place with a leader but no clear favourite: the party's colour, pale. */
 const PALE = 0.38;
 
@@ -33,30 +31,10 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
   const place = rows.find(r => r.code === chosen);
   const title: Record<When, string> = { before: year, now: pt ? 'Se fosse hoje' : 'If held today' };
 
-  const pick = (e: MouseEvent<SVGSVGElement>) => {
-    const ctm = e.currentTarget.getScreenCTM();
-    if (!ctm) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
-    const code = nearestMunicipality(p.x, p.y, REACH);
-    if (code) setChosen(code);
-  };
   const map = (view: When) => (
     <figure key={view} className={`min-w-0 ${view === when ? '' : 'max-sm:hidden'}`}>
       <figcaption className="mb-2 text-sm font-semibold text-ink max-sm:sr-only">{title[view]}</figcaption>
-      <svg
-        viewBox={`0 0 ${MUNICIPALITY_MAP.width} ${MUNICIPALITY_MAP.height}`}
-        className="mx-auto block h-auto max-h-[78vh] w-full max-w-[26rem] cursor-pointer sm:max-h-none"
-        aria-hidden="true"
-        focusable="false"
-        onClick={pick}
-      >
-        <path d={MUNICIPALITY_BORDERS} fill="none" stroke={BRAND.line} strokeWidth={0.6} strokeLinejoin="round" />
-        <path d={MUNICIPALITY_COAST} fill="none" stroke={BRAND.muted} strokeWidth={0.8} strokeLinejoin="round" strokeLinecap="round" />
-        {(['azores', 'madeira'] as const).map(island => (
-          <text key={island} x={ISLAND_LABELS[island][0]} y={ISLAND_LABELS[island][1]} fontFamily={FONT_STACK} fontSize={12} fill={BRAND.muted}>
-            {island === 'azores' ? (pt ? 'Açores' : 'Azores') : 'Madeira'}
-          </text>
-        ))}
+      <MapGround locale={locale} chosen={chosen} onChoose={setChosen} className="max-h-[78vh] max-w-[26rem] sm:max-h-none">
         {rows.map(r => {
           const at = MUNICIPALITY_AT[r.code];
           const lead = view === 'before' ? cameFirst(r.before.party)[0] : r.now?.party;
@@ -64,10 +42,7 @@ export function MunicipalityMap({ rows, year, locale }: { rows: readonly HubRow[
           const pale = view === 'now' && !r.now?.favourite;
           return <Square key={r.code} cx={at[0]} cy={at[1]} side={MUNICIPALITY_MAP.size} fill={listColour(lead)} fillOpacity={pale ? PALE : undefined} />;
         })}
-        {place && MUNICIPALITY_AT[place.code] && (
-          <Square cx={MUNICIPALITY_AT[place.code][0]} cy={MUNICIPALITY_AT[place.code][1]} side={MUNICIPALITY_MAP.size + 3} fill="none" stroke={BRAND.ink} strokeWidth={2} />
-        )}
-      </svg>
+      </MapGround>
     </figure>
   );
   const parties = [...new Set(rows.flatMap(r => [...cameFirst(r.before.party), ...(r.now ? [r.now.party] : [])]))];

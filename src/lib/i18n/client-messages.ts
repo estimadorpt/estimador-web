@@ -18,7 +18,7 @@ import type { AbstractIntlMessages } from 'next-intl';
 export const CLIENT_MESSAGE_KEYS = [
   'nav.home', 'nav.population', 'nav.economics', 'nav.economicsPreparing', 'nav.sport', 'nav.liga',
   'nav.elections', 'nav.about', 'nav.game',
-  'nav.populationSearch', 'nav.populationData', 'nav.populationQuality', 'nav.populationMethodology',
+  'nav.populationSearch', 'nav.populationHomes', 'nav.populationData', 'nav.populationQuality', 'nav.populationMethodology',
   'elections.navNowcast', 'elections.navSimulator', 'elections.navVoters', 'elections.navRatings', 'elections.navPresidential', 'elections.navParliamentary', 'elections.navArchiveGuide',
   'elections.navMethodology',
   'articles.title', 'about.title', 'nav.methodology',

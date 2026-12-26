@@ -75,7 +75,7 @@ export function howToReadItems({ place, record, meta, locale, fallbackName, muni
       body: pt ? 'Esta categoria não consta desta resposta. Não significa zero.' : 'This category is missing from this answer. It does not mean zero.',
     });
   }
-  // HONESTY.singleRun in words a first-time reader can act on.
+  // One run of the model, in words a first-time reader can act on.
   items.push({
     term: pt ? 'Estimativa única, sem margem' : 'Single estimate, no margin',
     body: pt

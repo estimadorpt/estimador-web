@@ -26,6 +26,7 @@ export const COPY_REVISED: Readonly<Record<string, string>> = {
   '/desporto/liga/2025-26': '2026-12-22',
   '/desporto/liga/jogadores': '2026-12-22',
   '/desporto/liga/modelo': '2026-12-22',
+  '/populacao/casas': '2026-12-26',
   '/populacao/metodologia': '2026-12-22',
   '/populacao/qualidade': '2026-12-22',
   '/populacao/dados': '2026-12-22',

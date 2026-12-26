@@ -32,6 +32,15 @@ export function key(items: ReadonlyArray<{ name: string; color: string; value?: 
   }).join('');
 }
 
+/** A map's bands in one row, lightest first, with the first and the last named. */
+export function bandScale(labels: readonly string[], color: (band: number) => string, box: Box): string {
+  if (labels.length < 2) return '';
+  const size = 28, side = 30, y = box.y + 12, base = y + side * 0.82, first = measure(labels[0], size, 600);
+  const x = box.x + first + 16;
+  return text(box.x, base, labels[0], { size, weight: 600 }) + labels.map((_, i) => square(x + i * (side + 6), y, side, color(i))).join('')
+    + text(x + labels.length * (side + 6) + 10, base, labels.at(-1)!, { size, weight: 600 });
+}
+
 export interface Line { name: string; color: string; end: string; points: ReadonlyArray<readonly [x: number, y: number]>; width?: number; tag?: string }
 
 /** Lines that end in a square with their name and last value beside them, or a `tag` under it. `ticks` are the scale's lines. */

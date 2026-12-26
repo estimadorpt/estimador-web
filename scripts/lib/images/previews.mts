@@ -28,6 +28,8 @@ import { inOffice } from '@/lib/popularity';
 import { governmentTitle, shortName } from '@/lib/popularity-copy';
 import { formatCount } from '@/lib/population/format';
 import { formatErrorPercent } from '@/lib/population/labels';
+import { bandLabels, finding as homesFinding } from '@/lib/homes/copy';
+import { bandCuts, bandOf, FEWEST, READY, readQuestion } from '@/lib/homes/question';
 import { indexPlaces, ofRegion, regionSlug } from '@/lib/population/places';
 import { clubHeadline, gameHeadline, gaveWords, type Chances, type PreviewLocale } from '@/lib/preview-words';
 import { inSeatOrder } from '@/lib/simulator/hemicycle';
@@ -36,14 +38,14 @@ import { loadElectionNight, loadForecastData, loadLegislativeNowcast, loadNowcas
 import { loadLigaData, loadLigaHistorical, loadLigaPlayersDetail, loadPlayedFixtures, loadSeasonReview, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
 import { loadForecastRecord } from '@/lib/utils/forecast-record-loader';
 import { loadNowcastHundred } from '@/lib/utils/home-loader';
-import { loadPopulationMeta, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
+import { loadHomes, loadPopulationMeta, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
 import { loadHubRows, loadNowcastFigures, pollDots } from '@/lib/utils/social-loader';
 import { drawnParties, hundred as hundredVoters } from '@/lib/vote-transfers';
 import { groupName, transfersTitle } from '@/lib/vote-transfers-copy';
 import { ALL, readGroup, type Level } from '@/lib/voter-groups';
 import { bandHead, LEVEL_HEADS, pageTitle } from '@/lib/voter-groups-copy';
 import { GRAPHITE, PREVIEW, sidePreview, text, widePreview, type Image } from './canvas.mts';
-import { bands, coupon, figures, grid, hemicycle, key, lines, oneOut, parishMap, places, ranking, regionMap, seatMap, sumBars, tallies, threeWay } from './preview-drawings.mts';
+import { bands, bandScale, coupon, figures, grid, hemicycle, key, lines, oneOut, parishMap, places, ranking, regionMap, seatMap, sumBars, tallies, threeWay } from './preview-drawings.mts';
 import { hundredSquares, municipalityMap, trendDrawing } from './posts.mts';
 
 export interface Preview { route: string; title: string; alt: string; image: () => Image }
@@ -311,6 +313,17 @@ async function ligaPreviews(locale: PreviewLocale): Promise<Preview[]> {
 
 /* ------------------------------------------------------- the population --- */
 
+/** The question the page of homes opens on, with its answer and its map in the page's own bands of ink. */
+async function homesPreview(locale: PreviewLocale, foot: string): Promise<Preview> {
+  const answer = readQuestion(await loadHomes(), READY.school), cuts = bandCuts(answer.places), labels = bandLabels(cuts, locale);
+  // The country and the percentage are left to the page: the sentence has to be read at a glance.
+  const title = homesFinding(READY.school, answer, null, locale).replace(/^Em Portugal, em /, 'Em ').replace(/^In Portugal, /, '').replace(/\. .*$/, '');
+  const ink = (band: number) => { const v = Math.round(255 - 238 * (0.1 + (0.9 * band) / Math.max(1, labels.length - 1))).toString(16).padStart(2, '0'); return `#${v}${v}${v}`; };
+  return preview(POPULATION_ROUTES.homes, title, locale === 'pt' ? 'Mapa dos 308 concelhos, mais escuro onde a percentagem é maior.' : 'Map of the 308 municipalities, darker where the share is higher.',
+    () => sidePreview({ title, foot, split: 740, under: box => bandScale(labels, ink, box),
+      draw: () => municipalityMap(Object.fromEntries(answer.places.filter(p => p.of >= FEWEST).map(p => [p.code, ink(bandOf(p, cuts))])), 790, 24, 500) }));
+}
+
 async function populationPreviews(locale: PreviewLocale): Promise<Preview[]> {
   const pt = locale === 'pt';
   const [data, meta] = await Promise.all([loadPopulationPlaces(), loadPopulationMeta()]);
@@ -330,6 +343,7 @@ async function populationPreviews(locale: PreviewLocale): Promise<Preview[]> {
     out.push(preview(POPULATION_ROUTES.region(regionSlug(region.name)), title, pt ? 'Mapa com um quadrado por freguesia.' : 'Map with one square for each parish.',
       () => sidePreview({ title, foot, split: 620, draw: box => regionMap(own, box) })));
   }
+  out.push(await homesPreview(locale, foot));
   const files = pt ? `${n(meta.counts.persons)} pessoas sintéticas para descarregar` : `${n(meta.counts.persons)} synthetic people to download`;
   out.push(preview(POPULATION_ROUTES.data, files, pt ? `Versão ${POPULATION_RELEASE}, uso não comercial.` : `Release ${POPULATION_RELEASE}, non-commercial use.`,
     () => widePreview({ title: files, foot: pt ? `Versão ${POPULATION_RELEASE}, a partir dos Censos 2021` : `Release ${POPULATION_RELEASE}, from the 2021 Census`, draw: box => figures([

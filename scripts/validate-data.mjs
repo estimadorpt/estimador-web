@@ -491,6 +491,15 @@ for (const entry of fs.readdirSync(path.join(DATA, 'population'), { withFileType
   problems.push(`population/${entry.name}: only v${POPULATION_RELEASE} lives here; remove it whole (the sync does)`);
 }
 
+// The counts behind /populacao/casas (scripts/build-homes.py), from the same release.
+feed(`homes/homes-v${POPULATION_RELEASE}.json`, file => {
+  if (!isObject(file) || !Array.isArray(file.places) || !Array.isArray(file.kinds)) return 'not a homes file';
+  if (file.release !== POPULATION_RELEASE) return `release ${file.release}, site expects ${POPULATION_RELEASE}`;
+  if (file.places.length !== 308) return `${file.places.length} municipalities, expected 308`;
+  const counted = file.places.reduce((sum, place) => sum + place[3].reduce((a, b) => a + b, 0), 0);
+  return counted === file.homes ? null : `${counted} homes counted, the file says ${file.homes}`;
+});
+
 // ---- report ----------------------------------------------------------------
 
 for (const note of notes) console.warn(`optional  ${note}`);
