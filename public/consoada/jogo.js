@@ -189,7 +189,7 @@ function pintarNomes() {
   $('gente').replaceChildren(...j.ppl.filter(p => !j.estado[p.i].fora).map(p => {
     const [x, y] = cena.lugar(p.ordem, j.ppl.length), b = document.createElement('button');
     b.style.left = x * cena.z + 'px'; b.style.top = (y - 30) * cena.z + 'px'; b.style.width = 24 * cena.z + 'px'; b.style.height = 30 * cena.z + 'px';
-    b.setAttribute('aria-label', `Falar com ${p.name}`); const s = document.createElement('span'); s.textContent = p.name.split(' ').slice(0, 2).join(' '); b.append(s); b.onclick = ev => { ev.stopPropagation(); tocar(p); }; return b;
+    b.setAttribute('aria-label', `Falar com ${p.name}`); const s = document.createElement('span'); s.textContent = p.name.replace(/ da .*/, ''); b.append(s); b.onclick = ev => { ev.stopPropagation(); tocar(p); }; return b;
   }));
 }
 
