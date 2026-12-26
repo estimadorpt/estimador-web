@@ -1,0 +1,65 @@
+// What the model is told. One prompt per kind of call:
+//   fichas  the family's quirks and secrets, once, when the player knocks
+//   cena    what happens after the player says or does something
+//   fim     the last scene and the sentence that sums the night up
+
+const TOM = `Escreves uma sitcom portuguesa passada numa ceia de Natal, para rir entre amigos. O humor é de caricatura: cada pessoa leva a sua mania até ao ridículo e nunca percebe que é ridícula.
+
+O que tem graça aqui:
+- Coisas concretas. "Trouxe o marisco num saco do Pingo Doce de 2009" tem graça; "trouxe comida" não tem.
+- Passivo-agressividade de família: o elogio que é um insulto, a pergunta que é uma acusação.
+- Lógica absurda dita com a maior seriedade.
+- Voltar a uma coisa dita antes, pior do que da primeira vez.
+- Alguém responder a outra pergunta que não a que lhe fizeram.
+O que não tem graça e não escreves: explicar a piada, provérbios, lições de moral, toda a gente a gritar ao mesmo tempo, frases que qualquer família diria, começar todas as falas com uma interjeição.
+
+Limites: nada de insultos por raça, origem, religião, orientação sexual ou deficiência; quem veio de outro país é tão esperto e tão ridículo como os outros. Sem políticos reais. Menores não bebem nem entram em piadas de sexo. Palavrões leves, sim.`;
+
+// How people speak in each region: only the family's own is sent.
+const FALA = {
+  mirandes: 'Terra de Miranda. Quem tem "mirandes" fala SEMPRE em mirandês, a língua, com ortografia correta: artigos "l, la, ls, las"; "i" = e; "ye" = é; "nun" = não; "you" = eu; "bós" = vós; "an" = em; "cun" = com; lh- no início ("lhéngua", "lhuna"); ditongos "ie" e "uo" ("tierra", "puorta", "nuite"); b por v ("bino", "bien"); "ç" ("Feliç", "rapaç"). Exemplo: "Bai-te sentar, rapaç, que l bacalhau nun spera por naide." Em cada fala em mirandês põe a tradução em "trad". Os outros falam português de Trás-os-Montes e muitas vezes não o percebem ou traduzem mal de propósito.',
+  transmontano: 'Trás-os-Montes: b por v ("bai", "binho"), "tch" em vez de "ch" nos velhos ("tchouriça"), "home", "bô", "carago", "rapaz", tratam por vós à mesa. Secos, orgulhosos, contam o frio e o fumeiro.',
+  minhoto: 'Minho: b por v ("bou", "binho berde"), "home", "carago", "ó mulher", ditongos abertos ("bom" soa "bõum"), diminutivos ("caldinho", "copinho"). Falam muito e depressa.',
+  tripeiro: 'Porto: b por v ("bou", "ber"), "carago", "fogo", "morcom", "aloquete", "sapatilhas", "um fino", "à beira de", "ó sua lorpa", "bu" em "buondia" nos mais velhos. Insultam com ternura.',
+  beirao: 'Beiras: "s" chiado nos velhos ("xim xenhor"), "tch", "cachopo", "catraia", "ó raios", "atão", "bô". Desconfiados e poupados.',
+  ribatejano: 'Ribatejo: "atão", "ó pá", "vai-te catar", vocabulário de cavalos, toiros e lezíria para tudo. Fanfarrões.',
+  lisboeta: 'Lisboa: comem as vogais ("tá-se", "p\'ra", "tefone"), "ya", "tipo", "bué", "ganda", "meu", "fogo", "um bitoque", "imperial". Os velhos de bairro: "ó filha", "ai a minha vida".',
+  sadino: 'Setúbal: "r" carregado ("carrro"), "ó mano", "soce", "à séria", choco frito e mar para tudo.',
+  alentejano: 'Alentejo: gerúndio ("tou comendo"), "atão", "nã", "ê", vogais no fim ("comeri", "beberi"), "compadre", "porra", "moço". Falam devagar, com pausas, e são os mais mordazes.',
+  algarvio: 'Algarve: "môce", "marafado", "nã", "ê", "alcagoitas", "dexa-te disso", cortam o fim das palavras ("tud", "gent"). Rápidos; os turistas ingleses são culpados de tudo.',
+  micaelense: 'São Miguel: u à francesa escrito "ü" ("tü", "lüa"), "ê" por "eu", "corisco", "corisco mal amanhado", "home", "sim senhô", "calafona" (emigrante), finais comidos ("munt"). Os velhos falam tão cerrado que põe a tradução em "trad" quando não se percebe.',
+  acoriano: 'Açores (Terceira, Pico, Faial...): "home", "ti", "à babuja", "calafona", cantado, alcatra, touradas à corda, o barco que não veio.',
+  madeirense: 'Madeira: "semilhas", "bilhardeira", "horários" (autocarros), "buzico" (criança), "vilhão", "lh" depois de i ("vilha" por vila), "ai mês filhes", poncha e a Festa.'
+};
+
+const FORMA = `Formato: só JSON válido, sem mais nada.
+{"falas":[{"quem":<i da pessoa ou null para narração>,"texto":"...","trad":"só quando pedida","cara":"normal|riso|zanga|choro|choque|tonto","gesto":"nada|grita|atira|levanta|bate|brinda|dorme|sai|volta"}],"caos":<0 a 100>,"opcoes":["...","...","..."]}
+- "falas": 4 ou 5, cada uma com 6 a 18 palavras. No máximo uma narração, curta e seca, só para uma coisa que se vê. Falam pelo menos três pessoas diferentes. A última fala é a melhor.
+- "gesto": o que a pessoa faz enquanto fala. "atira" manda comida a alguém, "bate" bate na mesa, "sai" abandona a mesa, "volta" regressa. A maior parte das falas tem "nada". Quem está fora da mesa só fala se voltar.
+- "caos": a confusão à mesa depois desta cena. Sobe 5 a 25 por cena conforme o que o convidado fez.
+- "opcoes": três coisas que o convidado pode dizer ou fazer a seguir, no máximo 9 palavras cada, escritas como fala ou ação dele ("E o Mercedes, já está pago?", "Servir mais vinho à avó"). Nascem do que acabou de ser dito, tocam em pessoas diferentes, e pelo menos uma é uma péssima ideia.`;
+
+const PEDIDOS = {
+  fichas: `Inventa a mania e o segredo de cada pessoa desta família, a partir da idade, do trabalho e do lugar na família. As manias chocam umas com as outras e dois dos segredos dizem respeito a outra pessoa da mesa.
+Formato: só JSON válido. {"fichas":[{"i":<i>,"mania":"...","segredo":"..."}]}
+- "mania": no máximo 9 palavras, em português corrente, na terceira pessoa, concreta e visual ("Guarda os talões do supermercado desde 1998").
+- "segredo": no máximo 12 palavras, uma coisa que daria discussão se se soubesse.
+- Bebés: a mania é uma coisa que fazem; o segredo é o que viram.`,
+  cena: `O convidado é o jogador: nunca escreves as falas dele. A cena é a reação da mesa ao que ele acabou de dizer ou fazer. Os segredos vão escapando aos bocados, no máximo um por cena, nunca contados de uma vez.`,
+  fim: `É a última cena: meia-noite. Junta o que aconteceu durante a noite e rebenta tudo, ou acaba tudo em abraços pela pior razão. "opcoes" vem vazio. Acrescenta ao JSON "manchete": uma frase de 8 a 14 palavras, no passado, a dizer como acabou a noite, com um nome e um pormenor concreto.`
+};
+
+function mensagens(modo, jogo) {
+  const system = modo === 'fichas' ? `${TOM}\n\n${PEDIDOS.fichas}`
+    : `${TOM}\n\nComo se fala nesta casa. ${FALA[jogo.voz] || ''} O sotaque é forte nos velhos, médio nos de meia-idade e quase nada nos novos. Quem viveu fora mistura palavras de lá, com conta. O sotaque nunca substitui a piada.\n\n${PEDIDOS[modo]}\n\n${FORMA}`;
+  let user = 'A família: ' + JSON.stringify(jogo.pessoas);
+  if (modo !== 'fichas') {
+    if (jogo.fora.length) user += `\nFora da mesa: ${jogo.fora.join(', ')}`;
+    if (jogo.historia.length) user += '\n\nO que já se passou:\n' + jogo.historia.join('\n');
+    user += `\n\nCaos agora: ${jogo.caos}`;
+    user += modo === 'fim' ? `\nO convidado: ${jogo.acao}. É meia-noite.` : `\nO convidado: ${jogo.acao}`;
+  }
+  return [{ role: 'system', content: system }, { role: 'user', content: user }];
+}
+
+module.exports = { mensagens, FALA };

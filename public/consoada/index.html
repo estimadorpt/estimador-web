@@ -2,95 +2,103 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Consoada ao calhas</title>
+<title>Consoada</title>
 <link rel="icon" href="data:,">
 <style>
-/* A hidden toy outside the site's chrome: its retro palette and type are
-   deliberate, not a departure from the brand guide to fix. */
-:root{--bg:#1b1b2f;--ink:#f4f1de;--soft:#b9b4a2;--rule:#3a3a5c;--box:#24244a;--red:#e63946;--gold:#ffd166;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
-h1{font:700 44px/1.05 var(--mono);margin:8px 0 8px;color:var(--gold);text-shadow:4px 4px 0 var(--red);letter-spacing:-1px}
-h2{font:700 18px/1.2 var(--mono);margin:0 0 10px;color:var(--gold)}
-p{margin:0 0 10px}
-.lede{color:var(--soft);max-width:62ch}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0 22px;padding:14px 0;border-top:2px dashed var(--rule);border-bottom:2px dashed var(--rule)}
-label{display:block;font:12px var(--mono);color:var(--soft);margin-bottom:2px}
-select,input,button{font:600 15px var(--mono);min-height:44px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 12px;border-radius:0}
-button{cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-button.main{background:var(--red);border-color:var(--red);color:#fff;box-shadow:3px 3px 0 var(--gold)}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 28px;align-items:start}
-.stagewrap{grid-column:1;grid-row:1}.talk{grid-column:2;grid-row:1 / span 2}.guestwrap{grid-column:1;grid-row:2}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stagewrap,.talk,.guestwrap{grid-column:1;grid-row:auto}.stagewrap{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px}.stagewrap h2{display:none}.stagewrap .where{margin-bottom:6px}.guestwrap{order:-1}h1{font-size:30px}}
-.where{font:13px/1.5 var(--mono);color:var(--soft);margin-bottom:8px}
-.where b{color:var(--ink)}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--red);background:#16302b}
-.guests{list-style:none;margin:16px 0 0;padding:0}
-.guests li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px dashed var(--rule);font-size:14px}
-.guests .sq{width:12px;height:12px;margin-top:5px}
-.guests b{font-weight:600}
-.guests span{color:var(--soft)}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
-.lines{list-style:none;padding:0;margin:0}
-.lines li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:10px 12px;margin:0 0 10px;background:var(--box);border:2px solid var(--ink);box-shadow:3px 3px 0 #000;animation:in .2s steps(3)}
-.lines li.stage{grid-template-columns:minmax(0,1fr);background:transparent;border:2px dashed var(--rule);box-shadow:none;color:var(--soft);font-style:italic}
-.lines .sq{width:10px;height:10px;margin-top:7px}
-.who{font:12px var(--mono);color:var(--soft)}
-.who b{color:var(--gold);font-weight:700;font-size:13px}
-.gloss{display:block;font-size:13px;color:var(--soft);font-style:italic;margin-top:2px}
-@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.lines li{animation:none}}
-.note{font-size:12px;color:var(--soft);margin-top:28px;border-top:2px dashed var(--rule);padding-top:10px;max-width:80ch}
-.status{font:13px var(--mono);color:var(--gold);min-height:1.5em}
-.gate{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:8px}
-.gate[hidden]{display:none}
-.gate input{width:14em}
+/* A hidden game outside the site's chrome: its look is its own on purpose. */
+@font-face{font-family:Pixel;src:url(fontes/vt323-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Pixel;src:url(fontes/vt323-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;color:#f4f1de;font:400 23px/1.15 Pixel,ui-monospace,monospace}
+body{position:fixed;inset:0;touch-action:manipulation}
+button,input{font:inherit;color:inherit;border-radius:0}
+#cena{position:absolute;left:0;top:0;image-rendering:pixelated}
+h1{position:absolute;top:max(8vh,env(safe-area-inset-top));left:0;right:0;margin:0;text-align:center;font-size:min(25vw,21vh,190px);line-height:.8;color:#ffd166;text-shadow:4px 4px 0 #7a1f1f;pointer-events:none}
+[data-ecra=sala] h1{display:none}
+#caixa{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));width:min(760px,calc(100vw - 16px))}
+[data-ecra=sala] #caixa{height:216px;background:#14142b;border:4px solid #f4f1de;box-shadow:0 0 0 4px #14142b}
+#vfala{display:grid;grid-template-columns:auto 1fr;gap:12px;height:100%;padding:12px;cursor:pointer;user-select:none;align-content:start}
+#retrato,#retrato2{width:96px;height:96px;image-rendering:pixelated;border:3px solid #f4f1de}
+#vfala>div{min-width:0;grid-column:2}
+#retrato[hidden]+div{grid-column:1/3}
+#nome,#pnome{font-size:27px;line-height:1}
+#sub{font-size:18px;color:#b9b4d2;line-height:1.2}
+#texto{margin:4px 0 0;font-size:25px;line-height:1.05}
+#texto.narra{color:#b9b4d2;text-align:center;padding-top:36px}
+#texto.mastiga{font-size:48px;text-align:center;line-height:1;padding-top:44px}
+#trad{margin:6px 0 0;font-size:20px;color:#ffd166;line-height:1.2}
+#segue{position:absolute;right:14px;bottom:8px;width:14px;height:10px;background:#ffd166;clip-path:polygon(0 0,100% 0,50% 100%);animation:s .8s steps(2) infinite}
+@keyframes s{50%{transform:translateY(4px)}}
+#vescolha,#vpessoa{height:100%;padding:8px;display:flex;flex-direction:column;gap:6px}
+#opcoes,#acoes{display:flex;flex-direction:column;gap:6px;flex:1}
+#opcoes button,#acoes button{flex:1;min-height:44px;text-align:left;padding:4px 12px;background:#24244a;border:0;font-size:23px;line-height:1;cursor:pointer}
+#opcoes button:hover,#acoes button:hover,:focus-visible{outline:3px solid #ffd166;outline-offset:-3px}
+#livre{display:flex}
+#digo{flex:1;min-width:0;height:44px;background:#0b1026;border:2px solid #5a5a8c;border-right:0;padding:0 10px}
+#digo::placeholder{color:#a5a0c0}
+#livre button{width:64px;background:#e63946;border:0}
+#vpessoa{display:grid;grid-template-columns:auto 1fr;gap:8px;align-content:start}
+#retrato2{width:64px;height:64px}
+#pmania{margin:2px 0 0;font-size:20px;color:#b9b4d2;line-height:1.15}
+#acoes{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#acoes #volta{background:none;color:#b9b4d2}
+#gente button{position:absolute;transform:translateX(-50%);background:none;border:0;padding:0;pointer-events:none}
+#gente span{position:absolute;left:50%;top:-19px;transform:translateX(-50%);white-space:nowrap;font-size:18px;line-height:1;padding:2px 4px;background:#14142b;opacity:0}
+[data-vez=tu] #gente button{pointer-events:auto;cursor:pointer}
+[data-vez=tu] #gente span{opacity:1}
+#hud{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;display:flex;gap:8px;align-items:center}
+#confusao{display:none;width:110px;height:16px;border:3px solid #f4f1de;background:#14142b}
+[data-ecra=sala] #confusao{display:block}
+#barra{display:block;height:100%;width:var(--v,5%);background:linear-gradient(90deg,#06d6a0,#ffd166 50%,#e63946) 0/104px 100%;transition:width .4s steps(6)}
+#mudo{width:44px;height:44px;background:#14142b;border:3px solid #f4f1de;cursor:pointer;font-size:22px;line-height:1}
+#mudo[aria-pressed=true]{color:#6a6a8c;text-decoration:line-through}
+#vporta{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+[data-ecra=sala] #vporta{justify-content:center;height:100%}
+#pass{height:52px;width:min(320px,80vw);text-align:center;background:#14142b;border:3px solid #f4f1de}
+.grande{min-height:56px;padding:0 28px;font-size:30px;background:#e63946;border:0;box-shadow:0 5px 0 #7a1f1f;cursor:pointer}
+.grande:active{transform:translateY(5px);box-shadow:none}
+#aviso{margin:0;min-height:1.3em;color:#ffd166}
+[data-ecra=sala] #caixa[data-vista=vfim]{height:auto;max-height:70vh;overflow:auto}
+#vfim{padding:16px;text-align:center}
+#manchete{margin:0 0 12px;font-size:32px;line-height:1;color:#ffd166}
+#segredos{list-style:none;margin:0 0 16px;padding:0;text-align:left;font-size:21px;line-height:1.05}
+#segredos li{margin:5px 0}
+#credito{margin:4px 0 0;font-size:16px;line-height:1.1;text-align:center;background:#0b1026;padding:4px 8px}
+#credito a{color:inherit}
+[data-ecra=sala] #credito{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){#segue{animation:none}#barra{transition:none}}
 </style>
 </head>
-<body>
+<body data-ecra="porta">
 <main>
-  <p class="where">Só para os amigos. Não partilhes fora do grupo.</p>
-  <h1>Consoada ao calhas</h1>
-  <p class="lede">Sorteamos uma casa a sério da população sintética de Portugal (Censos 2021): a freguesia, as idades, os empregos e quem é casado com quem são do modelo. O resto é exagero nosso.</p>
-
-  <div class="bar">
-    <div><label for="reg">Região</label><select id="reg"></select></div>
-    <button id="draw" class="main" type="button">Sortear uma família</button>
-    <button id="again" type="button">Outro jantar, a mesma família</button>
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <h1>Consoada</h1>
+  <div id="gente"></div>
+  <div id="hud">
+    <div id="confusao" role="progressbar" aria-label="Confusão" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5"><i id="barra"></i></div>
+    <button id="mudo" type="button" aria-label="Sem som" aria-pressed="false">♪</button>
   </div>
-
-  <div class="grid">
-    <section aria-labelledby="fam-h" class="stagewrap">
-      <h2 id="fam-h">À mesa</h2>
-      <p class="where" id="place"></p>
-      <canvas id="scene" role="img" aria-label="A família à mesa da consoada, em pixel art"></canvas>
-    </section>
-    <section class="talk" aria-labelledby="talk-h">
-      <h2 id="talk-h">A conversa</h2>
-      <div class="controls">
-        <button id="play" type="button">Pausa</button>
-        <button id="all" type="button">Mostrar tudo</button>
-      </div>
-      <div class="gate" id="gate" hidden>
-        <div><label for="pass">Palavra-passe do grupo</label><input id="pass" type="password" autocomplete="off"></div>
-        <button id="llm" type="button">Entrar e pôr o modelo a escrever</button>
-      </div>
-      <p class="status" id="status" aria-live="polite"></p>
-      <ol class="lines" id="lines" aria-live="polite"></ol>
-    </section>
-    <section class="guestwrap" aria-label="Quem está à mesa">
-      <ul class="guests" id="guests"></ul>
-    </section>
+  <p id="dito" class="sr" aria-live="polite"></p>
+  <div id="caixa">
+    <form id="vporta">
+      <p id="aviso" role="status"></p>
+      <div id="senha"><input id="pass" type="password" autocomplete="off" aria-label="Palavra-passe" placeholder="palavra-passe"></div>
+      <button id="bater" class="grande">Bater à porta</button>
+      <p id="credito"><a href="/pt/populacao/dados/">População sintética estimador.pt</a>, CC BY-NC 4.0. Censos 2021, INE, CC BY 4.0. Nomes e falas inventados por um modelo de linguagem.</p>
+    </form>
+    <div id="vfala" hidden><canvas id="retrato" width="32" height="32"></canvas><div><div id="nome"></div><div id="sub"></div><p id="texto"></p><p id="trad"></p></div><i id="segue"></i></div>
+    <div id="vescolha" hidden>
+      <div id="opcoes"></div>
+      <form id="livre"><input id="digo" maxlength="140" autocomplete="off" aria-label="Dizer outra coisa" placeholder="Dizer outra coisa"><button>Diz</button></form>
+    </div>
+    <div id="vpessoa" hidden><canvas id="retrato2" width="32" height="32"></canvas><div><div id="pnome"></div><p id="pmania"></p></div><div id="acoes"></div></div>
+    <div id="vfim" hidden><p id="manchete"></p><ul id="segredos"></ul><button id="outra" class="grande" type="button">Outra família</button></div>
   </div>
-
-  <p class="note">As famílias vêm da população sintética estimador.pt v1.2.0, licença CC BY-NC 4.0, gerada a partir dos Censos 2021 do INE (dados do INE em CC BY 4.0). Ninguém aqui existe: cada casa é inventada pelo modelo, só a estatística é do país. O mirandês e os sotaques são caricatura, escritos por quem não nasceu lá; os de lá que nos perdoem.</p>
 </main>
-<script src="app.js"></script>
+<script type="module" src="jogo.js"></script>
 </body>
 </html>
