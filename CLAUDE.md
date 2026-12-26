@@ -768,7 +768,7 @@ was that its clues are census marginals, which need no synthetic population.
     nouns ("Setor", "Situação familiar"), and a sentence is made from the words of each answer: a new question needs a name, a group and
     a "says" for each answer, in both languages, that read well in `finding`.
   - **Margin** (`margin`): measured by the size of the group; three and four questions were no further off than two in groups of the same
-    size (900 random tables against the census sample, its own noise taken out). Change it only with a new test, and repeat it on the owner's
+    size (900 random tables against the census sample, its own noise taken out: `scripts/crosses-margin/`, with the results). Change it only with a new test, and repeat it on the owner's
     Mac at each release bump, with the method note's largest gap for the partner's sector (13 points). Groups under 100 people are left out,
     and parishes under 500 people show their municipality.
 - **Parish shell + rewrite**: one exported shell per locale
