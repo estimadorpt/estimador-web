@@ -104,6 +104,18 @@ def build(folder: Path) -> dict[str, bytes]:
         ) group by all;
         create table m as select freguesia, id, min(age) as youngest from p group by all;
     """)
+    # The links count from 0 in the home's own order of rows. If a release changed that, everyone would be paired with
+    # somebody else and no total would show it.
+    broken = db.execute("""
+        select count(*) filter (p.spouse is not null and s.spouse is distinct from p.pos),
+            count(*) filter (p.pa is not null and (a.age is null or a.age <= p.age)), count(*) filter (p.pb is not null and (b.age is null or b.age <= p.age))
+        from p left join p s on s.freguesia = p.freguesia and s.id = p.id and s.pos = p.spouse
+            left join p a on a.freguesia = p.freguesia and a.id = p.id and a.pos = p.pa
+            left join p b on b.freguesia = p.freguesia and b.id = p.id and b.pos = p.pb
+    """).fetchone()
+    # The release itself has a few dozen parents who are no older than their child, among millions.
+    if broken[0] or broken[1] + broken[2] > 200:
+        raise SystemExit(f'links that do not hold (partner, parents not older): {broken}')
     answers = ', '.join(f'({sql})::utinyint as {name}' for name, _, sql in QUESTIONS)
     data = db.execute(f"""
         select p.freguesia, {answers} from p join h using (freguesia, id) join m using (freguesia, id)

@@ -10,12 +10,12 @@ import { Ends } from '@/components/population/homes/Ends';
 import { ParishSearch } from '@/components/population/ParishSearch';
 import { Square } from '@/components/viz/Square';
 import { BRAND } from '@/lib/brand';
-import { PAGE, READY, WORDS, finding, inCountry, marginNote, peopleCount, quote, whoIsIn, type Named } from '@/lib/crosses/copy';
+import { PAGE, READY, WORDS, finding, inCountry, marginNote, quote, whoIsIn, type Named } from '@/lib/crosses/copy';
 import {
   CROSSES_DATA, FEWEST, QUESTIONS, goTogether, indexProblem, isPublished, margin, pairFile, pairTables, parishTable, readViewHash, share, unpack, viewHash,
   type CrossesIndex, type QuestionId, type Table, type View,
 } from '@/lib/crosses/questions';
-import { bandLabels, percent } from '@/lib/homes/copy';
+import { about, bandLabels, percent } from '@/lib/homes/copy';
 import { bandCuts, bandOf, type PlaceAnswer } from '@/lib/homes/question';
 import { MUNICIPALITY_AT, MUNICIPALITY_MAP } from '@/lib/municipalities/map';
 import type { Locale } from '@/lib/population/labels';
@@ -272,7 +272,7 @@ function CrossTable({ table, view, country, onChoose, locale }: { table: Table; 
   );
 }
 
-const peopleOnly = (n: number, locale: Locale) => (n < 10 ? (locale === 'pt' ? 'menos de 10' : 'under 10') : peopleCount(n, locale).replace(/( de)? (pessoas|people)$/, ''));
+const peopleOnly = (n: number, locale: Locale) => (n < 10 ? (locale === 'pt' ? 'menos de 10' : 'under 10') : about(n, locale));
 
 function Margin({ total, country }: { total: number; country: boolean }) {
   return <td className="tnum whitespace-nowrap border-b border-grid px-1.5 py-1.5 sm:px-2 text-right text-graphite">±{margin(total, country)}</td>;

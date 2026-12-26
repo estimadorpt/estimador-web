@@ -3,7 +3,7 @@
  * ("pessoas com curso superior") and the words that say it of a group ("têm curso superior"), so the
  * finding of any cell of any pair is a sentence.
  */
-import { about, inPlace, percent } from '@/lib/homes/copy';
+import { inPlace, percent } from '@/lib/homes/copy';
 import type { Locale } from '@/lib/population/labels';
 import { ASKED, type Asked, type QuestionId, type Row } from './questions';
 
@@ -213,12 +213,6 @@ export function finding(rows: QuestionId, columns: QuestionId, cell: readonly [n
 export const inCountry = (cell: number, row: Row, locale: Locale) => {
   const p = percent({ homes: row.counts[cell], of: row.total }, locale);
   return locale === 'pt' ? `No país são ${p}.` : `In the whole country it is ${p}.`;
-};
-
-export const peopleCount = (n: number, locale: Locale) => {
-  const text = about(n, locale);
-  const pt = locale === 'pt';
-  return `${text}${/milh/.test(text) ? ' de' : ''} ${pt ? 'pessoas' : 'people'}`;
 };
 
 export const PAGE = {
