@@ -88,6 +88,7 @@ export const POPULATION_ROUTES = {
   hub: '/populacao',
   homes: '/populacao/casas',
   crosses: '/populacao/cruzar',
+  couples: '/populacao/casais',
   parish: (code: string) => `/populacao/freguesia/${code}`,
   region: (slug: string) => `/populacao/regiao/${slug}`,
   quality: '/populacao/qualidade',

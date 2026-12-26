@@ -9,6 +9,7 @@ import path from 'path';
 import { gunzipSync } from 'zlib';
 import { POPULATION_DATA_DIR } from '@/lib/config/population';
 import { CROSSES_DATA, indexProblem, pairFile, pairTables, unpack, type QuestionId, type Table } from '@/lib/crosses/questions';
+import { COUPLES_DATA, couplesProblem, type CouplesFile } from '@/lib/couples/couples';
 import { HOMES_DATA, homesProblem, type HomesFile } from '@/lib/homes/question';
 import { assertPublishable } from '@/lib/population/contract';
 import type {
@@ -56,4 +57,12 @@ export async function loadCross(rows: QuestionId, columns: QuestionId): Promise<
   const problem = indexProblem(JSON.parse(await fs.readFile(path.join(folder, 'index.json'), 'utf8')));
   if (problem) throw new Error(`${CROSSES_DATA}: ${problem}`);
   return pairTables(unpack(gunzipSync(await fs.readFile(path.join(folder, pairFile(rows, columns))))), rows, columns)[0];
+}
+
+/** The counts behind /populacao/casais, which the page carries whole. A bad file stops the build. */
+export async function loadCouples(): Promise<CouplesFile> {
+  const file = JSON.parse(await fs.readFile(path.join(process.cwd(), COUPLES_DATA), 'utf8')) as CouplesFile;
+  const problem = couplesProblem(file);
+  if (problem) throw new Error(`${COUPLES_DATA}: ${problem}`);
+  return file;
 }

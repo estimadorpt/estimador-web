@@ -426,6 +426,11 @@
       "statusCode": 301
     },
     {
+      "route": "/populacao/casais",
+      "redirect": "/pt/populacao/casais/",
+      "statusCode": 301
+    },
+    {
       "route": "/populacao/dados",
       "redirect": "/pt/populacao/dados/",
       "statusCode": 301

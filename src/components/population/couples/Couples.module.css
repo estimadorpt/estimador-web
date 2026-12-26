@@ -1,0 +1,39 @@
+/* One partner out of a hundred: ink for a couple as it is, hollow once the couples are shuffled. */
+.square,
+.mark,
+.key {
+  box-sizing: border-box;
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  forced-color-adjust: none;
+}
+.square {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  transition: transform 700ms ease-in-out, background-color 300ms;
+}
+.mark {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+}
+.key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+.square.hollow,
+.mark.hollow,
+.key.hollow {
+  background: var(--color-paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .square {
+    transition: none;
+  }
+}

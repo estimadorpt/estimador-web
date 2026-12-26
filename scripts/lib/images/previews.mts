@@ -28,6 +28,8 @@ import { inOffice } from '@/lib/popularity';
 import { governmentTitle, shortName } from '@/lib/popularity-copy';
 import { formatCount } from '@/lib/population/format';
 import { formatErrorPercent } from '@/lib/population/labels';
+import { ANSWERS as COUPLE_ANSWERS, PAGE as COUPLES_PAGE, finding as coupleFinding } from '@/lib/couples/copy';
+import { OPENING as COUPLES_OPENING, partnersOf } from '@/lib/couples/couples';
 import { finding as crossFinding, WORDS as CROSS_WORDS } from '@/lib/crosses/copy';
 import { bandLabels, finding as homesFinding } from '@/lib/homes/copy';
 import { bandCuts, bandOf, FEWEST, READY, readQuestion } from '@/lib/homes/question';
@@ -39,7 +41,7 @@ import { loadElectionNight, loadForecastData, loadLegislativeNowcast, loadNowcas
 import { loadLigaData, loadLigaHistorical, loadLigaPlayersDetail, loadPlayedFixtures, loadSeasonReview, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
 import { loadForecastRecord } from '@/lib/utils/forecast-record-loader';
 import { loadNowcastHundred } from '@/lib/utils/home-loader';
-import { loadCross, loadHomes, loadPopulationMeta, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
+import { loadCouples, loadCross, loadHomes, loadPopulationMeta, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
 import { loadHubRows, loadNowcastFigures, pollDots } from '@/lib/utils/social-loader';
 import { drawnParties, hundred as hundredVoters } from '@/lib/vote-transfers';
 import { groupName, transfersTitle } from '@/lib/vote-transfers-copy';
@@ -334,6 +336,14 @@ async function crossesPreview(locale: PreviewLocale, foot: string): Promise<Prev
     () => widePreview({ title, foot, draw: box => figures(CROSS_WORDS.partnerEducation.answers.map((a, i) => ({ name: a[locale][0], value: formatPercent(row.counts[i] / row.total, locale), color: '#111111' })), box) }));
 }
 
+/** The people the couples page opens on: who they live with, and who they would live with at random. */
+async function couplesPreview(locale: PreviewLocale, foot: string): Promise<Preview> {
+  const partners = partnersOf((await loadCouples()).tables, COUPLES_OPENING);
+  const title = coupleFinding(COUPLES_OPENING, partners, locale).replace(/\.$/, '');
+  return preview(POPULATION_ROUTES.couples, title, COUPLES_PAGE.now[locale],
+    () => widePreview({ title, foot, draw: box => figures(COUPLE_ANSWERS.edu.map((a, i) => ({ name: a.name[locale], value: formatPercent(partners.real[i], locale), color: '#111111' })), box) }));
+}
+
 async function populationPreviews(locale: PreviewLocale): Promise<Preview[]> {
   const pt = locale === 'pt';
   const [data, meta] = await Promise.all([loadPopulationPlaces(), loadPopulationMeta()]);
@@ -353,7 +363,7 @@ async function populationPreviews(locale: PreviewLocale): Promise<Preview[]> {
     out.push(preview(POPULATION_ROUTES.region(regionSlug(region.name)), title, pt ? 'Mapa com um quadrado por freguesia.' : 'Map with one square for each parish.',
       () => sidePreview({ title, foot, split: 620, draw: box => regionMap(own, box) })));
   }
-  out.push(await homesPreview(locale, foot), await crossesPreview(locale, foot));
+  out.push(await homesPreview(locale, foot), await crossesPreview(locale, foot), await couplesPreview(locale, foot));
   const files = pt ? `${n(meta.counts.persons)} pessoas sintéticas para descarregar` : `${n(meta.counts.persons)} synthetic people to download`;
   out.push(preview(POPULATION_ROUTES.data, files, pt ? `Versão ${POPULATION_RELEASE}, uso não comercial.` : `Release ${POPULATION_RELEASE}, non-commercial use.`,
     () => widePreview({ title: files, foot: pt ? `Versão ${POPULATION_RELEASE}, a partir dos Censos 2021` : `Release ${POPULATION_RELEASE}, from the 2021 Census`, draw: box => figures([

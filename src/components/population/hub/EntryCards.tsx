@@ -2,6 +2,7 @@ import { Action } from '@/components/brand/Action';
 import { POPULATION_DOWNLOADS, POPULATION_RELEASE, POPULATION_ROUTES } from '@/lib/config/population';
 import { PAGE } from '@/lib/homes/copy';
 import { PAGE as CROSSES } from '@/lib/crosses/copy';
+import { PAGE as COUPLES } from '@/lib/couples/copy';
 import type { Locale } from '@/lib/population/labels';
 
 interface Entry {
@@ -32,6 +33,14 @@ function entries(locale: Locale): Entry[] {
       text: CROSSES.lede[locale],
       action: pt ? 'Cruzar perguntas' : 'Combine questions',
       href: POPULATION_ROUTES.crosses,
+    },
+    {
+      key: 'couples',
+      kicker: COUPLES.tab[locale],
+      title: COUPLES.title[locale],
+      text: COUPLES.lede[locale],
+      action: pt ? 'Ver os casais' : 'See the couples',
+      href: POPULATION_ROUTES.couples,
     },
     {
       key: 'quality',
@@ -68,7 +77,7 @@ function entries(locale: Locale): Entry[] {
 }
 
 /**
- * Where to go next: the homes question, the crosstab, quality, data and method (the explainer is linked from the
+ * Where to go next: the homes question, the crosstab, the couples, quality, data and method (the explainer is linked from the
  * hero, where a first-time reader starts). Each is a ruled entry (a rule above,
  * the name, a line, one action), not a card.
  */

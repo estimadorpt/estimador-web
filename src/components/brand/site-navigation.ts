@@ -44,6 +44,7 @@ export interface NavLabels {
   populationSearch: string;
   populationHomes: string;
   populationCrosses: string;
+  populationCouples: string;
   populationData: string;
   populationQuality: string;
   populationMethodology: string;
@@ -76,6 +77,7 @@ export const NAV_LABEL_KEYS: Record<keyof NavLabels, string> = {
   populationSearch: 'nav.populationSearch',
   populationHomes: 'nav.populationHomes',
   populationCrosses: 'nav.populationCrosses',
+  populationCouples: 'nav.populationCouples',
   populationData: 'nav.populationData',
   populationQuality: 'nav.populationQuality',
   populationMethodology: 'nav.populationMethodology',
@@ -118,6 +120,7 @@ export function siteNavigation(
         { href: POPULATION_ROUTES.hub, label: labels.populationSearch },
         { href: POPULATION_ROUTES.homes, label: labels.populationHomes },
         { href: POPULATION_ROUTES.crosses, label: labels.populationCrosses },
+        { href: POPULATION_ROUTES.couples, label: labels.populationCouples },
         { href: POPULATION_ROUTES.data, label: labels.populationData },
         { href: POPULATION_ROUTES.quality, label: labels.populationQuality },
         { href: POPULATION_ROUTES.methodology, label: labels.populationMethodology },

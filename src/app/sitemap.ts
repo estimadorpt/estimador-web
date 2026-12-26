@@ -66,6 +66,7 @@ const ROUTE_HINTS: Record<string, { changeFrequency: Frequency; priority: number
   '/populacao': { changeFrequency: 'monthly', priority: 0.9 },
   '/populacao/casas': { changeFrequency: 'monthly', priority: 0.8 },
   '/populacao/cruzar': { changeFrequency: 'monthly', priority: 0.8 },
+  '/populacao/casais': { changeFrequency: 'monthly', priority: 0.8 },
   '/populacao/qualidade': { changeFrequency: 'monthly', priority: 0.6 },
   '/populacao/dados': { changeFrequency: 'monthly', priority: 0.6 },
   '/populacao/metodologia': { changeFrequency: 'monthly', priority: 0.5 },
