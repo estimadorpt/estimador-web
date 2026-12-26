@@ -423,7 +423,8 @@ the artifact together.
     20:00). The address carries `?v=` and a hash of the image, so a network fetches it again only when it changed. A new
     page with a finding gets a builder; look at it with `npm run og -- --out /tmp/x --only <route>`.
     A parish and a município have their section's: their pages are one exported shell each.
-  - **Posts** (1080×1350, one or two to a post: X shows two portrait images whole, side by side, and crops three):
+  - **Posts** (1080×1350, one or two to a post: X shows two portrait images whole, side by side, and crops three; its
+    "ALT" badge covers the lower left corner, so the signature is at the right and nothing is beside it):
     `src/lib/social/images.ts` decides what they say, `posts.mts` draws them. **The plain update comes first, with
     what changed since the last run** (owner, 26 December 2026: "people want to see changes from last model
     runs"): every party's seats, then its votes; every result of the round with the chance we gave it, then what
