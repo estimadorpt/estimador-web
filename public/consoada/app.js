@@ -207,7 +207,7 @@ const JOB = {
 const jobOf = c => c ? (JOB[c] || JOB[c.slice(0, 2)] || JOB[c.slice(0, 1)] || 'trabalhador') : null;
 const fem = (w, sex) => {
   if (sex !== 'M' || !w) return w;
-  const swaps = [['diretor-geral', 'diretora-geral'], ['diretor', 'diretora'], ['engenheiro', 'engenheira'], ['médico', 'médica'], ['enfermeiro', 'enfermeira'],
+  const swaps = [['diretor-geral', 'diretora-geral'], ['administrativo', 'administrativa'], ['diretor', 'diretora'], ['engenheiro', 'engenheira'], ['médico', 'médica'], ['enfermeiro', 'enfermeira'],
     ['professor', 'professora'], ['educador', 'educadora'], ['formador', 'formadora'], ['programador', 'programadora'], ['informático', 'informática'],
     ['advogado', 'advogada'], ['bibliotecário', 'bibliotecária'], ['sociólogo', 'socióloga'], ['técnico', 'técnica'], ['encarregado', 'encarregada'],
     ['auxiliar', 'auxiliar'], ['vendedor', 'vendedora'], ['secretário', 'secretária'], ['funcionário', 'funcionária'], ['empregado', 'empregada'],
@@ -223,7 +223,7 @@ const fem = (w, sex) => {
 };
 
 // ---------------------------------------------------------------- people
-const COLORS = ['#b3122a', '#1f5f3f', '#1d4f91', '#c77700', '#6a2c70', '#2f7f86', '#8a5a1f', '#5e5e5e', '#a83d75'];
+const COLORS = ['#e63946', '#2a9d8f', '#4f86c6', '#f4a261', '#9b5de5', '#06d6a0', '#f15bb5', '#c9a227', '#8ecae6'];
 
 function buildFamily(h) {
   const n = h.p.length;
@@ -673,32 +673,137 @@ function script(fam) {
 }
 
 // ---------------------------------------------------------------- drawing
-function drawTable(fam, speaking) {
-  const n = fam.ppl.length, cx = 260, cy = 190, rx = 150, ry = 92;
-  const seats = fam.ppl.map((p, k) => {
-    const a = -Math.PI / 2 + (2 * Math.PI * k) / n;
-    return { p, x: cx + (rx + 52) * Math.cos(a), y: cy + (ry + 52) * Math.sin(a), px: cx + (rx - 28) * Math.cos(a), py: cy + (ry - 22) * Math.sin(a) };
-  });
-  const size = p => p.age < 6 ? 16 : p.age < 13 ? 20 : 26;
-  let s = `<ellipse cx="${cx}" cy="${cy + 6}" rx="${rx + 8}" ry="${ry + 8}" fill="#e7dfcf"/>`;
-  s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#111" stroke-width="1"/>`;
-  s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx - 14}" ry="${ry - 12}" fill="none" stroke="#b3122a" stroke-width="1" stroke-dasharray="2 5"/>`;
-  // the dish and the candles
-  s += `<ellipse cx="${cx}" cy="${cy}" rx="46" ry="22" fill="#f4f4f4" stroke="#111"/><path d="M${cx - 30} ${cy} q30 -16 60 0 q-30 14 -60 0z" fill="#e8d6a8" stroke="#8a5a1f"/>`;
-  for (const dx of [-70, 70]) s += `<rect x="${cx + dx - 3}" y="${cy - 18}" width="6" height="18" fill="#b3122a"/><path d="M${cx + dx} ${cy - 30} q5 7 0 11 q-5 -4 0 -11z" fill="#ffd400" stroke="#c77700"/>`;
-  for (const t of seats) {
-    s += `<circle cx="${t.px}" cy="${t.py}" r="13" fill="#fff" stroke="#111" stroke-width="1"/><circle cx="${t.px}" cy="${t.py}" r="8" fill="none" stroke="#d9d9d9"/>`;
-    const z = size(t.p), on = speaking === t.p.i;
-    if (on) s += `<rect x="${t.x - z / 2 - 6}" y="${t.y - z / 2 - 6}" width="${z + 12}" height="${z + 12}" fill="none" stroke="#b3122a" stroke-width="3"/>`;
-    s += `<rect x="${t.x - z / 2}" y="${t.y - z / 2}" width="${z}" height="${z}" fill="${t.p.color}"/>`;
-    if (t.p.age >= 65) s += `<rect x="${t.x - z / 2}" y="${t.y - z / 2}" width="${z}" height="${z / 4}" fill="#d9d9d9"/>`;
-    const below = t.y > cy;
-    const ly = below ? t.y + z / 2 + 15 : t.y - z / 2 - 20;
-    s += `<text x="${t.x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${on ? 700 : 600}" fill="#111">${esc(t.p.name)}</text>`;
-    s += `<text x="${t.x}" y="${ly + 13}" text-anchor="middle" font-size="12" fill="#5e5e5e">${esc(t.p.role.replace(/^(o|a) /, ''))}, ${t.p.age}</text>`;
-  }
-  $('table').innerHTML = s;
+// The dinner as low-res pixel art: a 192 x 120 canvas scaled up with
+// image-rendering: pixelated. Everyone sits behind one long table, facing us.
+const W = 192, H = 120;
+const cv = $('scene'), cx = cv.getContext('2d');
+cv.width = W; cv.height = H;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SKIN = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'];
+const HAIR = ['#2b1d14', '#4a2f1b', '#7a4a21', '#c9a227', '#1a1a1a', '#8b3a1a'];
+const WEATHER = { minhoto: 'rain', micaelense: 'rain', acoriano: 'rain', mirandes: 'snow', transmontano: 'snow', beirao: 'snow' };
+let speakingNow = -1, frame = 0, flakes = [];
+
+function px(x, y, w, h, c) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w, h); }
+
+function looks(p) {
+  // Fixed per person: drawn from the person's own index and age, not the dinner's random.
+  const h = (p.i * 7919 + p.age * 104729) % 9973;
+  const dark = ['AO', 'CV', 'GW', 'ST', 'MZ', 'AFR'].includes(p.born);
+  return {
+    skin: dark ? SKIN[3] : p.born === 'SASIA' ? SKIN[2] : SKIN[h % 3 === 0 ? 4 : h % 2],
+    hair: p.age >= 68 ? '#e8e8e8' : p.age >= 55 ? (h % 2 ? '#a0a0a0' : HAIR[h % HAIR.length]) : HAIR[h % HAIR.length],
+    bald: p.sex === 'H' && p.age >= 50 && h % 3 === 0,
+    beard: p.sex === 'H' && p.age >= 25 && h % 4 === 1,
+    glasses: p.age >= 50 ? h % 2 === 0 : h % 5 === 0,
+    bun: p.sex === 'M' && p.age >= 65 && h % 2 === 0
+  };
 }
+
+function person(p, x, base, talking) {
+  const L = looks(p), small = p.age < 6 ? 4 : p.age < 13 ? 2 : 0;
+  const bob = talking && !still && frame % 4 < 2 ? -1 : 0;
+  const top = base - 26 + small * 3 + bob;
+  x = Math.round(x);
+  // body: a Christmas jumper in the person's colour, with a white band and a star
+  const bw = 16 - small * 2;
+  px(x - bw / 2, top + 11, bw, 16, p.color);
+  px(x - bw / 2, top + 16, bw, 2, '#f4f1de');
+  px(x - 1, top + 20, 2, 2, frame % 6 < 3 || still ? '#ffd166' : '#f4f1de');
+  px(x - bw / 2 - 2, top + 13, 2, 9, p.color); px(x + bw / 2, top + 13, 2, 9, p.color);
+  // head 10 x 10
+  px(x - 5, top, 10, 10, L.skin);
+  px(x - 6, top + 4, 1, 2, L.skin); px(x + 5, top + 4, 1, 2, L.skin);
+  // hair
+  if (!L.bald) {
+    px(x - 5, top - 2, 10, 3, L.hair);
+    px(x - 5, top + 1, 2, 2, L.hair); px(x + 3, top + 1, 2, 2, L.hair);
+    if (p.sex === 'M' && !L.bun) { px(x - 6, top - 1, 2, 11, L.hair); px(x + 4, top - 1, 2, 11, L.hair); }
+    if (L.bun) px(x - 2, top - 5, 4, 3, L.hair);
+  } else { px(x - 6, top + 2, 1, 4, L.hair); px(x + 5, top + 2, 1, 4, L.hair); }
+  // eyes, glasses, beard, mouth
+  const blink = !still && (frame + p.i * 5) % 40 === 0;
+  if (!blink) { px(x - 3, top + 4, 2, 2, '#111'); px(x + 1, top + 4, 2, 2, '#111'); }
+  else { px(x - 3, top + 5, 2, 1, '#111'); px(x + 1, top + 5, 2, 1, '#111'); }
+  if (L.glasses) { px(x - 4, top + 3, 4, 1, '#222'); px(x, top + 3, 4, 1, '#222'); }
+  if (L.beard) px(x - 4, top + 7, 8, 4, L.hair === '#e8e8e8' ? '#dcdcdc' : L.hair);
+  const open = talking && !still && frame % 2 === 0;
+  px(x - 1, top + 8, 3, open ? 2 : 1, open ? '#5a1a1a' : '#8a3b2b');
+  // a teenager's phone glows on the table
+  if (p.kind === 'teen') { px(x + 3, base + 1, 4, 3, '#111'); px(x + 4, base + 1, 2, 2, frame % 8 < 4 ? '#7df9ff' : '#4cc9f0'); }
+  // a speech bubble with three dots
+  if (talking) {
+    const by = top - 13;
+    px(x - 7, by, 15, 8, '#f4f1de'); px(x - 1, by + 8, 3, 2, '#f4f1de');
+    for (let d = 0; d < 3; d++) px(x - 5 + d * 4, by + 3, 2, 2, still || (frame >> 1) % 3 >= d ? '#111' : '#bbb');
+  }
+}
+
+function room(v) {
+  // wall and wallpaper
+  px(0, 0, W, H, '#16302b');
+  for (let x = 0; x < W; x += 8) px(x, 0, 1, 70, '#1d3c35');
+  px(0, 70, W, 2, '#0e201c');
+  // floor
+  px(0, 72, W, H - 72, '#5a3825');
+  for (let y = 76; y < H; y += 6) px(0, y, W, 1, '#4a2d1e');
+  // window with the region's weather
+  px(14, 10, 36, 30, '#3b2416'); px(16, 12, 32, 26, '#0b1026');
+  px(40, 15, 4, 4, '#f4f1de');
+  const w = WEATHER[v];
+  if (!flakes.length) for (let k = 0; k < 18; k++) flakes.push([16 + Math.random() * 32, 12 + Math.random() * 26]);
+  for (const f of flakes) {
+    if (!still) { f[1] += w === 'rain' ? 2 : 0.5; if (w === 'snow') f[0] += Math.sin((frame + f[1]) / 5) * 0.3; if (f[1] > 37) f[1] = 12; }
+    if (w === 'rain') px(f[0], f[1], 1, 2, '#6c8ebf');
+    else if (w === 'snow') px(f[0], f[1], 1, 1, '#ffffff');
+    else if ((f[0] * 7 + f[1]) % 3 < 1) px(f[0], f[1] - 0, 1, 1, frame % 20 < 10 || still ? '#ffd166' : '#8a7a3a');
+  }
+  px(31, 12, 2, 26, '#3b2416'); px(16, 24, 32, 2, '#3b2416');
+  // a framed portrait of an ancestor
+  px(80, 14, 16, 20, '#c9a227'); px(82, 16, 12, 16, '#2a1a10'); px(85, 19, 6, 6, '#e0ac69'); px(84, 25, 8, 6, '#333');
+  // the tree, with lights that blink
+  const tx = 168;
+  px(tx - 1, 62, 3, 10, '#5a3825');
+  for (let r = 0; r < 6; r++) px(tx - 3 - r * 2, 22 + r * 7, 7 + r * 4, 8, r % 2 ? '#1f6b3a' : '#24813f');
+  px(tx - 1, 18, 3, 3, '#ffd166');
+  const bulbs = [[-4, 30], [3, 34], [-7, 44], [6, 47], [-10, 56], [9, 58], [0, 52], [-2, 40]];
+  bulbs.forEach(([bx, by], k) => px(tx + bx, by, 2, 2, (k + (still ? 0 : frame >> 2)) % 3 === 0 ? '#e63946' : (k + (still ? 0 : frame >> 2)) % 3 === 1 ? '#ffd166' : '#4cc9f0'));
+  px(tx - 14, 66, 7, 6, '#e63946'); px(tx - 11, 66, 1, 6, '#ffd166'); px(tx + 8, 67, 6, 5, '#4cc9f0'); px(tx + 10, 67, 1, 5, '#f4f1de');
+}
+
+function table(fam) {
+  // the long table and its cloth
+  px(8, 78, 176, 4, '#f4f1de'); px(8, 82, 176, 10, '#e9e3cf');
+  for (let x = 10; x < 184; x += 6) px(x, 91, 3, 1, '#e63946');
+  px(14, 92, 4, 22, '#3b2416'); px(174, 92, 4, 22, '#3b2416');
+  // dinner: the cod, a bottle, candles
+  px(84, 74, 24, 5, '#d9d9d9'); px(87, 72, 18, 4, '#e8d6a8'); px(89, 71, 12, 2, '#f0e2bd');
+  px(122, 64, 4, 14, '#1f5f3f'); px(123, 61, 2, 3, '#1f5f3f'); px(123, 68, 2, 4, '#f4f1de');
+  for (const x of [60, 132]) {
+    px(x, 68, 2, 10, '#e63946');
+    const f = still ? 0 : frame % 3;
+    px(x - (f === 1 ? 1 : 0), 64 + (f === 2 ? 1 : 0), 2, 3, '#ffd166'); px(x, 66, 1, 1, '#fff3b0');
+  }
+  // the dog under the table, waiting for bacalhau
+  px(30, 104, 10, 5, '#8b5a2b'); px(38, 101, 5, 5, '#8b5a2b'); px(41, 102, 1, 1, '#111'); px(29, 103, 2, 2, '#8b5a2b');
+}
+
+function drawScene() {
+  if (!fam) return;
+  room(fam.h.v);
+  const n = fam.ppl.length, left = n > 6 ? 22 : 34, right = n > 6 ? 170 : 158;
+  const order = fam.ppl;
+  order.forEach((p, k) => {
+    const x = n === 1 ? (left + right) / 2 : left + ((right - left) * k) / (n - 1);
+    person(p, x, 78, speakingNow === p.i);
+  });
+  table(fam);
+  // plates in front of each person
+  order.forEach((p, k) => { const x = n === 1 ? 96 : left + ((right - left) * k) / (n - 1); px(x - 3, 79, 7, 2, '#ffffff'); px(x - 2, 79, 5, 1, '#e8d6a8'); });
+}
+
+function drawTable(f, speaking) { speakingNow = speaking; drawScene(); }
+if (!still) setInterval(() => { frame++; drawScene(); }, 140);
 
 // ---------------------------------------------------------------- state
 let DATA = null, fam = null, lines = [], shown = 0, timer = null, playing = true;

@@ -7,45 +7,46 @@
 <title>Consoada ao calhas</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#fff;--ink:#111;--soft:#5e5e5e;--rule:#d9d9d9;--field:#f4f4f4;--red:#b3122a;--cloth:#f7f3ea;--wood:#6b4a2f}
+:root{--bg:#1b1b2f;--ink:#f4f1de;--soft:#b9b4a2;--rule:#3a3a5c;--box:#24244a;--red:#e63946;--gold:#ffd166;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:44px;line-height:1.05;margin:8px 0 6px;font-weight:700}
-h2{font-size:20px;margin:0 0 8px;font-weight:700}
+h1{font:700 44px/1.05 var(--mono);margin:8px 0 8px;color:var(--gold);text-shadow:4px 4px 0 var(--red);letter-spacing:-1px}
+h2{font:700 18px/1.2 var(--mono);margin:0 0 10px;color:var(--gold)}
 p{margin:0 0 10px}
 .lede{color:var(--soft);max-width:62ch}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:18px 0 20px;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
-label{display:block;font-size:12px;color:var(--soft)}
-select,input,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:0 12px;border-radius:0}
-button{cursor:pointer;font-weight:600}
-button.main{background:var(--ink);color:#fff}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}}
-.where{font-size:14px;color:var(--soft);margin-bottom:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0 22px;padding:14px 0;border-top:2px dashed var(--rule);border-bottom:2px dashed var(--rule)}
+label{display:block;font:12px var(--mono);color:var(--soft);margin-bottom:2px}
+select,input,button{font:600 15px var(--mono);min-height:44px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 12px;border-radius:0}
+button{cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.main{background:var(--red);border-color:var(--red);color:#fff;box-shadow:3px 3px 0 var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+.stagewrap{grid-column:1;grid-row:1}.talk{grid-column:2;grid-row:1 / span 2}.guestwrap{grid-column:1;grid-row:2}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stagewrap,.talk,.guestwrap{grid-column:1;grid-row:auto}.stagewrap{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px}.stagewrap h2{display:none}.stagewrap .where{margin-bottom:6px}.guestwrap{order:-1}h1{font-size:30px}}
+.where{font:13px/1.5 var(--mono);color:var(--soft);margin-bottom:8px}
 .where b{color:var(--ink)}
-svg{display:block;width:100%;height:auto}
-.guests{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--rule)}
-.guests li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--red);background:#16302b}
+.guests{list-style:none;margin:16px 0 0;padding:0}
+.guests li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px dashed var(--rule);font-size:14px}
 .guests .sq{width:12px;height:12px;margin-top:5px}
 .guests b{font-weight:600}
 .guests span{color:var(--soft)}
-.talk{border-top:1px solid var(--ink)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
 .lines{list-style:none;padding:0;margin:0}
-.lines li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);animation:in .25s ease-out}
-.lines li.stage{grid-template-columns:minmax(0,1fr);color:var(--soft);font-style:italic}
+.lines li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:10px 12px;margin:0 0 10px;background:var(--box);border:2px solid var(--ink);box-shadow:3px 3px 0 #000;animation:in .2s steps(3)}
+.lines li.stage{grid-template-columns:minmax(0,1fr);background:transparent;border:2px dashed var(--rule);box-shadow:none;color:var(--soft);font-style:italic}
 .lines .sq{width:10px;height:10px;margin-top:7px}
-.who{font-size:12px;color:var(--soft)}
-.who b{color:var(--ink);font-weight:600;font-size:14px}
+.who{font:12px var(--mono);color:var(--soft)}
+.who b{color:var(--gold);font-weight:700;font-size:13px}
 .gloss{display:block;font-size:13px;color:var(--soft);font-style:italic;margin-top:2px}
 @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.lines li{animation:none}}
-.note{font-size:12px;color:var(--soft);margin-top:28px;border-top:1px solid var(--rule);padding-top:10px;max-width:80ch}
-.status{font-size:14px;color:var(--soft);min-height:1.5em}
-.gate{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.note{font-size:12px;color:var(--soft);margin-top:28px;border-top:2px dashed var(--rule);padding-top:10px;max-width:80ch}
+.status{font:13px var(--mono);color:var(--gold);min-height:1.5em}
+.gate{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:8px}
 .gate[hidden]{display:none}
 .gate input{width:14em}
 </style>
@@ -63,14 +64,13 @@ svg{display:block;width:100%;height:auto}
   </div>
 
   <div class="grid">
-    <section aria-labelledby="fam-h">
+    <section aria-labelledby="fam-h" class="stagewrap">
       <h2 id="fam-h">À mesa</h2>
       <p class="where" id="place"></p>
-      <svg id="table" viewBox="0 0 520 380" role="img" aria-label="A mesa da consoada"></svg>
-      <ul class="guests" id="guests"></ul>
+      <canvas id="scene" role="img" aria-label="A família à mesa da consoada, em pixel art"></canvas>
     </section>
     <section class="talk" aria-labelledby="talk-h">
-      <h2 id="talk-h" style="margin-top:10px">A conversa</h2>
+      <h2 id="talk-h">A conversa</h2>
       <div class="controls">
         <button id="play" type="button">Pausa</button>
         <button id="all" type="button">Mostrar tudo</button>
@@ -81,6 +81,9 @@ svg{display:block;width:100%;height:auto}
       </div>
       <p class="status" id="status" aria-live="polite"></p>
       <ol class="lines" id="lines" aria-live="polite"></ol>
+    </section>
+    <section class="guestwrap" aria-label="Quem está à mesa">
+      <ul class="guests" id="guests"></ul>
     </section>
   </div>
 
