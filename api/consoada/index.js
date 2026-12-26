@@ -72,6 +72,7 @@ function address(req) {
 }
 
 function same(a, b) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- the function is CommonJS
   const crypto = require('crypto');
   const h = s => crypto.createHash('sha256').update(s.trim().toLowerCase()).digest();
   return crypto.timingSafeEqual(h(a), h(b));

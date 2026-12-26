@@ -226,7 +226,6 @@ const fem = (w, sex) => {
 const COLORS = ['#e63946', '#2a9d8f', '#4f86c6', '#f4a261', '#9b5de5', '#06d6a0', '#f15bb5', '#c9a227', '#8ecae6'];
 
 function buildFamily(h) {
-  const n = h.p.length;
   const ppl = h.p.map((r, i) => ({
     i, sex: r[0], age: r[1], marital: r[2], udf: r[3] === 1, educ: r[4], emp: r[5], occ: r[6], ind: r[7], sitprof: r[8],
     transport: r[9], relig: r[10], nat: r[11], born: r[12], abroad: r[13], pa: r[14], pb: r[15], sp: r[16], color: COLORS[i % COLORS.length]
