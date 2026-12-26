@@ -382,27 +382,12 @@
       "statusCode": 301
     },
     {
-      "route": "/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos/",
-      "redirect": "/pt/",
-      "statusCode": 301
-    },
-    {
       "route": "/pt/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos",
       "redirect": "/pt/",
       "statusCode": 301
     },
     {
-      "route": "/pt/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos/",
-      "redirect": "/pt/",
-      "statusCode": 301
-    },
-    {
       "route": "/en/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos",
-      "redirect": "/en/",
-      "statusCode": 301
-    },
-    {
-      "route": "/en/artigos/as-regras-da-habitacao-mudam-a-meio-dos-projetos/",
       "redirect": "/en/",
       "statusCode": 301
     },

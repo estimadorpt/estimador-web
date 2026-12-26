@@ -19,6 +19,25 @@ function firstMatch(url: string): Route | undefined {
 }
 
 describe('host config', () => {
+  // Azure refuses the whole deploy when two rules name one route, and it
+  // counts "/x" and "/x/" as the same route (26 December 2026).
+  it('names every route once, a trailing slash aside', () => {
+    const seen = new Set<string>();
+    const repeated = routes
+      .map(rule => rule.route.replace(/\/$/, '') || '/')
+      .filter(route => (seen.has(route) ? true : (seen.add(route), false)));
+    expect(repeated).toEqual([]);
+  });
+
+  it('sends the withdrawn housing article to the homepage of its language', () => {
+    const slug = 'as-regras-da-habitacao-mudam-a-meio-dos-projetos';
+    expect(firstMatch(`/artigos/${slug}`)?.redirect).toBe('/pt/');
+    for (const locale of ['pt', 'en']) {
+      expect(firstMatch(`/${locale}/artigos/${slug}/`)?.redirect).toBe(`/${locale}/`);
+      expect(firstMatch(`/${locale}/artigos/${slug}`)?.statusCode).toBe(301);
+    }
+  });
+
   it('sends clubs that left the first tier somewhere real (FR-02)', () => {
     for (const locale of ['pt', 'en']) {
       expect(firstMatch(`/${locale}/desporto/liga/avs/`)?.redirect).toBe(`/${locale}/desporto/liga/2025-26/`);
