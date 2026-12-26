@@ -24,8 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /**
- * The crosstab: any two questions about people and who they live with, in the country, a municipality or a
- * parish. What INE's tables, mostly one question at a time, cannot answer (owner's ask, 26 December 2026).
+ * The crosstab: any number of questions about people and who they live with, in rows, columns and filters, in
+ * the country, a municipality or a parish. What INE's tables, mostly one question at a time, cannot answer
+ * (owner's ask, 26 December 2026).
  */
 export default async function CrossesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;

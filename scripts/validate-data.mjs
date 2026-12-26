@@ -500,13 +500,13 @@ feed(`homes/homes-v${POPULATION_RELEASE}.json`, file => {
   return counted === file.homes ? null : `${counted} homes counted, the file says ${file.homes}`;
 });
 
-// The counts behind /populacao/cruzar (scripts/build-crosses.py): a file for each pair of questions and municipality.
+// The counts behind /populacao/cruzar (scripts/build-crosses.py): the people's answers, a file for each question, and the tables already counted.
 feed(`crosses/v${POPULATION_RELEASE}/index.json`, index => {
   if (!isObject(index) || !Array.isArray(index.places) || !Array.isArray(index.questions)) return 'not a crosses index';
   if (index.release !== POPULATION_RELEASE) return `release ${index.release}, site expects ${POPULATION_RELEASE}`;
   if (index.places.length !== 308) return `${index.places.length} municipalities, expected 308`;
-  const n = index.questions.length;
-  const files = [...index.places.map(([code]) => code), ...Array.from({ length: n * n }, (_, k) => [Math.floor(k / n), k % n]).filter(([i, j]) => i < j).map(p => p.join('-'))];
+  const names = index.questions.map(([name]) => name);
+  const files = [...names, ...names.flatMap((a, i) => names.slice(i + 1).map(b => `${a}-${b}`)), ...(index.ready ?? [])];
   const missing = files.filter(file => !fs.existsSync(path.join(DATA, `crosses/v${POPULATION_RELEASE}/${file}.bin`)));
   return missing.length ? `${missing.length} files are missing: ${missing.slice(0, 3).join(', ')}` : null;
 });

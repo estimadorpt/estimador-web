@@ -8,7 +8,8 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { gunzipSync } from 'zlib';
 import { POPULATION_DATA_DIR } from '@/lib/config/population';
-import { CROSSES_DATA, indexProblem, pairFile, pairTables, unpack, type QuestionId, type Table } from '@/lib/crosses/questions';
+import { readyFile, readyTables, unpack } from '@/lib/crosses/count';
+import { CROSSES_DATA, indexProblem, type CrossesIndex, type QuestionId } from '@/lib/crosses/questions';
 import { HOMES_DATA, homesProblem, type HomesFile } from '@/lib/homes/question';
 import { assertPublishable } from '@/lib/population/contract';
 import type {
@@ -50,10 +51,13 @@ export async function loadHomes(): Promise<HomesFile> {
   return file;
 }
 
-/** A pair of questions in the whole country, which /populacao/cruzar opens on. A bad file stops the build. */
-export async function loadCross(rows: QuestionId, columns: QuestionId): Promise<Table> {
+/** A ready table of the whole country, such as the one /populacao/cruzar opens on. A bad file stops the build. */
+export async function loadCross(rows: readonly QuestionId[], columns: readonly QuestionId[]): Promise<number[]> {
   const folder = path.join(process.cwd(), 'public', CROSSES_DATA);
-  const problem = indexProblem(JSON.parse(await fs.readFile(path.join(folder, 'index.json'), 'utf8')));
+  const index = JSON.parse(await fs.readFile(path.join(folder, 'index.json'), 'utf8')) as CrossesIndex;
+  const problem = indexProblem(index);
   if (problem) throw new Error(`${CROSSES_DATA}: ${problem}`);
-  return pairTables(unpack(gunzipSync(await fs.readFile(path.join(folder, pairFile(rows, columns))))), rows, columns)[0];
+  const cross = { rows, columns, only: [] }, ready = readyFile(cross, index.ready);
+  if (!ready) throw new Error(`${CROSSES_DATA}: no table of ${[...rows, ...columns].join(', ')}`);
+  return [...readyTables(unpack(gunzipSync(await fs.readFile(path.join(folder, ready.file)))), ready.order, cross)[0]];
 }

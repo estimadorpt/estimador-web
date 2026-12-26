@@ -80,12 +80,16 @@ export const READY_WORDS: Record<Ready, Text> = {
 export const wordsOf = <P extends Part>(part: P, choice: Choice<P>, locale: Locale) => (WORDS[part] as Record<string, Text>)[choice][locale];
 export const choicesOf = <P extends Part>(part: P) => CHOICES[part] as readonly Choice<P>[];
 
+/** Counts have three figures, and none is finer than ten. */
+export const toThreeFigures = (n: number) => {
+  const step = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(n, 1))) - 2);
+  return Math.round(n / step) * step;
+};
 /** A modelled count, to three figures: "426 mil", "4,15 milhões", "6 330"; to the ten below a thousand. */
 export function about(n: number, locale: Locale): string {
   if (n === 0) return locale === 'pt' ? 'nenhuma' : 'none';
   if (n < 10) return locale === 'pt' ? 'menos de 10' : 'fewer than 10';
-  const step = 10 ** Math.max(1, Math.floor(Math.log10(n)) - 2);
-  const round = Math.round(n / step) * step;
+  const round = toThreeFigures(n);
   const decimal = (x: number) => String(x).replace('.', locale === 'pt' ? ',' : '.');
   if (round >= 1e6) return `${decimal(round / 1e6)}\u00a0${locale === 'pt' ? (round >= 2e6 ? 'milhões' : 'milhão') : 'million'}`;
   if (locale === 'pt' && round >= 1e4) return `${decimal(round / 1e3)}\u00a0mil`;

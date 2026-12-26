@@ -1,139 +1,145 @@
 /**
- * The crosstab (/populacao/cruzar): two questions about the people of 15 or more in private homes, and
- * the share of each group that gives each answer, in the country, a municipality or a parish. The counts
- * are `public/data/crosses/v…/` (scripts/build-crosses.py), read here from their packed bytes.
+ * The crosstab (/populacao/cruzar): any questions about the people of 15 or more in private homes, some in
+ * the rows, some in the columns and some choosing who is counted, in the country, a municipality or a
+ * parish. The people are `public/data/crosses/v…/` (scripts/build-crosses.py); `count.ts` counts them.
  */
 import { POPULATION_RELEASE } from '@/lib/config/population';
 
 export const CROSSES_DATA = `/data/crosses/v${POPULATION_RELEASE}`;
 
-/** The questions and how many answers each has, in the files' order. */
+/** The questions and how many answers each has, as the files number them. */
 export const SIZES = {
   family: 6, partnerEducation: 4, partnerJob: 4, partnerIndustry: 8, parentsEducation: 4, youngest: 4, sex: 2, age: 7, education: 4, job: 6, occupation: 10,
   industry: 8, contract: 3, place: 5, transport: 5, income: 5, marital: 4, nationality: 2, tenure: 3, rooms: 4, built: 5, access: 2,
 } as const;
 export type QuestionId = keyof typeof SIZES;
 export const QUESTIONS = Object.keys(SIZES) as QuestionId[];
+export const isQuestion = (q: string): q is QuestionId => Object.hasOwn(SIZES, q);
 
-/** Every pair the files hold, in their order: i before j. */
-const PAIRS = QUESTIONS.flatMap((a, i) => QUESTIONS.slice(i + 1).map(b => [a, b] as const));
-const CELLS = PAIRS.reduce((sum, [a, b]) => sum + SIZES[a] * SIZES[b], 0);
-const START = new Map<string, number>();
-PAIRS.reduce((at, [a, b]) => { START.set(`${a}.${b}`, at); return at + SIZES[a] * SIZES[b]; }, 0);
-
-/** Pairs INE publishes itself, for every parish: the model was fitted to these tables. */
-const PUBLISHED = new Set<string>([
-  ...(['age', 'education', 'job', 'occupation', 'industry', 'contract', 'place', 'transport', 'income', 'marital', 'nationality'] as const).map(q => `sex.${q}`),
-  ...(['education', 'job', 'contract', 'income', 'marital'] as const).map(q => `age.${q}`),
-  'education.job', 'job.income',
-]);
-export const isPublished = (a: QuestionId, b: QuestionId) => PUBLISHED.has(`${a}.${b}`) || PUBLISHED.has(`${b}.${a}`);
+/** The questions as the page lists them. */
+export const TOPICS = [
+  { id: 'person', questions: ['sex', 'age', 'education', 'marital', 'nationality', 'income'] },
+  { id: 'work', questions: ['job', 'occupation', 'industry', 'contract', 'place', 'transport'] },
+  { id: 'family', questions: ['family', 'youngest', 'partnerEducation', 'partnerJob', 'partnerIndustry', 'parentsEducation'] },
+  { id: 'home', questions: ['tenure', 'rooms', 'built', 'access'] },
+] as const satisfies ReadonlyArray<{ id: string; questions: readonly QuestionId[] }>;
+export type TopicId = (typeof TOPICS)[number]['id'];
 
 export interface CrossesIndex {
-  schema: 1;
+  schema: 2;
   release: string;
   /** People of 15 or more in private homes. */
   people: number;
   questions: ReadonlyArray<readonly [string, number]>;
-  /** Municipality code, name and its parishes (code, name), in the files' order. A parish of under 500 people of 15 or more is not there. */
-  places: ReadonlyArray<readonly [string, string, ReadonlyArray<readonly [string, string]>]>;
+  /** Tables of more than two questions that are already counted. */
+  ready: readonly string[];
+  /** In the files' order: a municipality's code, name and people, and its parishes of 500 people or more, with theirs. */
+  places: ReadonlyArray<readonly [string, string, number, ReadonlyArray<readonly [string, string, number]>]>;
 }
 
-/** A group (one answer to the first question) and how many of it give each answer to the second. */
-export interface Row { total: number; counts: readonly number[] }
-export type Table = readonly Row[];
-
-/** Questions about the people somebody lives with: INE publishes no table of them, so their margin in a place is the one measured on other questions. */
+/** Questions about the people somebody lives with: INE publishes no table of them. */
 const AT_HOME = new Set<QuestionId>(['family', 'partnerEducation', 'partnerJob', 'partnerIndustry', 'parentsEducation', 'youngest']);
-export const isAboutHome = (a: QuestionId, b: QuestionId) => AT_HOME.has(a) || AT_HOME.has(b);
+export const isAboutHome = (questions: readonly QuestionId[]) => questions.some(q => AT_HOME.has(q));
 
 /** Questions asked only of some people, a 'pair' being somebody whose partner works; the rest are in none of their tables. */
-export type Asked = 'couple' | 'pair' | 'parent' | 'worker' | 'adult';
+export type Asked = 'adult' | 'worker' | 'couple' | 'pair' | 'parent';
 export const ASKED: Partial<Record<QuestionId, Asked>> = {
   partnerEducation: 'couple', partnerJob: 'couple', partnerIndustry: 'pair', parentsEducation: 'parent', education: 'adult',
   occupation: 'worker', industry: 'worker', contract: 'worker', place: 'worker', transport: 'worker',
 };
 /** People living alone drive to work 5 points less often here than in the census sample, 8 in some regions: not offered. */
-const isTooFar = (a: QuestionId, b: QuestionId) => (a === 'family' && b === 'transport') || (a === 'transport' && b === 'family');
+const isTooFar = (a: QuestionId, b: QuestionId) => a === 'family' && b === 'transport';
 /** What people do is one answer for everyone asked about their work, and what a partner does for everyone asked about theirs. */
 const follows = (a: QuestionId, b: QuestionId) => (a === 'job' && ASKED[b] === 'worker') || (a === 'partnerJob' && ASKED[b] === 'pair');
 /** Whether two questions say something together. */
-export const goTogether = (a: QuestionId, b: QuestionId) => a !== b && !isTooFar(a, b) && !follows(a, b) && !follows(b, a);
+export const goTogether = (a: QuestionId, b: QuestionId) => a !== b && ![[a, b], [b, a]].some(([x, y]) => isTooFar(x, y) || follows(x, y));
 
-const inOrder = (a: QuestionId, b: QuestionId) => QUESTIONS.indexOf(a) < QUESTIONS.indexOf(b);
+/** Shares of each row's group, of each column's, of everyone in the table, or the people themselves. */
+export const MEASURES = ['rows', 'columns', 'all', 'people'] as const;
+export type Measure = (typeof MEASURES)[number];
+/** Only people who gave one of these answers are counted. With none, the question leaves nobody out. */
+export interface Only { question: QuestionId; answers: readonly number[] }
+/** What is counted: a table, whatever the place. */
+export interface Cross { rows: readonly QuestionId[]; columns: readonly QuestionId[]; only: readonly Only[] }
+/** A figure of the table: the answers of its row and of its column. A row with fewer answers than questions is the subtotal of theirs. */
+export interface Cell { row: readonly number[]; column: readonly number[] }
+export interface View extends Cross { measure: Measure; /** Four digits for a municipality, six characters for a parish. */ place: string | null; cell: Cell | null }
 
-/** The file with a pair's table for the country and every municipality. */
-export const pairFile = (a: QuestionId, b: QuestionId) => {
-  const [i, j] = [QUESTIONS.indexOf(a), QUESTIONS.indexOf(b)].sort((x, y) => x - y);
-  return `${i}-${j}.bin`;
-};
+export const usedBy = ({ rows, columns, only }: Cross): QuestionId[] => [...rows, ...columns, ...only.map(o => o.question)];
+/** The filters that leave somebody out. */
+export const filtersOf = (cross: Cross) => cross.only.filter(o => o.answers.length > 0 && o.answers.length < SIZES[o.question]);
+export const sizeOf = (questions: readonly QuestionId[]) => questions.reduce((n, q) => n * SIZES[q], 1);
+/** The most groups and columns a table can have. */
+export const MOST = { rows: 2400, columns: 60, cells: 24000 } as const;
+const fits = (rows: readonly QuestionId[], columns: readonly QuestionId[]) =>
+  sizeOf(rows) <= MOST.rows && sizeOf(columns) <= MOST.columns && sizeOf(rows) * sizeOf(columns) <= MOST.cells;
+export const PARTS = ['rows', 'columns', 'only'] as const;
+export type Part = (typeof PARTS)[number];
 
-/** Counts from an unzipped file: all the low bytes, then the next ones. */
-export function unpack(bytes: Uint8Array): Uint32Array {
-  const n = bytes.length / 4;
-  if (!Number.isInteger(n)) throw new Error('not a crosses file');
-  return Uint32Array.from({ length: n }, (_, i) => bytes[i] + bytes[n + i] * 256 + bytes[2 * n + i] * 65536 + bytes[3 * n + i] * 16777216);
+/** The questions that can go in a part of the table, in the place of `instead` when it is given. */
+export function choices(cross: Cross, part: Part, instead?: QuestionId): QuestionId[] {
+  const others = usedBy(cross).filter(q => q !== instead);
+  const put = (list: readonly QuestionId[], q: QuestionId) => (instead ? list.map(x => (x === instead ? q : x)) : [...list, q]);
+  return QUESTIONS.filter(q => others.every(o => goTogether(q, o))
+    && (part === 'only' || fits(part === 'rows' ? put(cross.rows, q) : cross.rows, part === 'columns' ? put(cross.columns, q) : cross.columns)));
 }
-
-function tableAt(counts: Uint32Array, start: number, rows: QuestionId, columns: QuestionId): Table {
-  const flip = !inOrder(rows, columns);
-  const [m, n] = [SIZES[rows], SIZES[columns]];
-  return Array.from({ length: m }, (_, r) => {
-    const row = Array.from({ length: n }, (_, c) => counts[start + (flip ? c * m + r : r * n + c)]);
-    return { total: row.reduce((a, b) => a + b, 0), counts: row };
-  });
-}
-
-/** A pair's tables from its own file: the country, then each municipality. */
-export function pairTables(counts: Uint32Array, rows: QuestionId, columns: QuestionId, places = 309): Table[] {
-  const cells = SIZES[rows] * SIZES[columns];
-  if (counts.length !== places * cells) throw new Error('not the file of this pair');
-  return Array.from({ length: places }, (_, p) => tableAt(counts, p * cells, rows, columns));
-}
-
-/** A pair's table in one parish, from its municipality's file; `at` is the parish's place in the index. */
-export function parishTable(counts: Uint32Array, at: number, rows: QuestionId, columns: QuestionId): Table {
-  if (counts.length % CELLS !== 0 || (at + 1) * CELLS > counts.length) throw new Error('not the file of this municipality');
-  const key = inOrder(rows, columns) ? `${rows}.${columns}` : `${columns}.${rows}`;
-  return tableAt(counts, at * CELLS + START.get(key)!, rows, columns);
-}
-
-export const share = (row: Row, column: number) => (row.total > 0 ? (100 * row.counts[column]) / row.total : 0);
 
 /** A group with fewer people than this has no shares. */
 export const FEWEST = 100;
 
 /**
- * How far nine in ten shares are from INE's, in points, by the size of the group: measured on INE tables
- * the model was never fitted to (tenure by household, occupation by industry and age, nationality by age)
- * in the 308 municipalities and, for tenure, in the parishes. The country is against the census sample,
- * pair by pair, the questions about the people one lives with included.
+ * How far nine in ten shares are from the Census's, in points, by the size of the group and not by how many
+ * questions make it. Measured on 26 December 2026 against the census sample, its own noise taken out, on 900
+ * random tables of two, three and four questions in the country and the seven regions; and, in places, on INE
+ * tables the model was never fitted to, which allow no less than 3.
  */
-export function margin(total: number, country: boolean): number {
-  if (country) return 2;
-  return total >= 2000 ? 3 : total >= 500 ? 4 : 5;
+export function margin(people: number, country: boolean): number {
+  if (people >= 10000 && country) return 2;
+  return people >= 2000 ? 3 : people >= 500 ? 5 : 8;
 }
 
-export interface View { rows: QuestionId; columns: QuestionId; /** Four digits for a municipality, six characters for a parish. */ place: string | null; cell: readonly [number, number] | null }
+/** The view in the address: `#sex-education.partnerEducation~1009~03.3~age_12~columns`. */
+export function viewHash({ rows, columns, only, place, cell, measure }: View): string {
+  const parts = [
+    `${rows.join('-')}.${columns.join('-')}`, place ?? '', cell ? `${cell.row.join('')}.${cell.column.join('')}` : '',
+    only.map(o => `${o.question}_${o.answers.join('')}`).join('-'), measure === 'rows' ? '' : measure,
+  ];
+  while (parts.at(-1) === '') parts.pop();
+  return `#${parts.join('~')}`;
+}
 
-/** The view in the address: `#education.partnerEducation~1009~3.3`. */
-export const viewHash = ({ rows, columns, place, cell }: View) =>
-  `#${rows}.${columns}${place || cell ? `~${place ?? ''}` : ''}${cell ? `~${cell.join('.')}` : ''}`;
+const digits = (text: string, questions: readonly QuestionId[], whole: boolean): number[] | null => {
+  const answers = [...text].map(Number);
+  const right = (whole ? answers.length === questions.length : answers.length > 0 && answers.length <= questions.length)
+    && answers.every((n, i) => Number.isInteger(n) && n < SIZES[questions[i]]);
+  return right ? answers : null;
+};
 
 export function readViewHash(hash: string): View | null {
   // Some apps escape the "~" of a shared link.
-  const [pair, place = '', cell = ''] = hash.replace(/^#/, '').replace(/%7e/gi, '~').split('~');
-  const [rows, columns, more] = pair.split('.') as QuestionId[];
-  if (more !== undefined || !Object.hasOwn(SIZES, rows) || !columns || !Object.hasOwn(SIZES, columns) || !goTogether(rows, columns)) return null;
-  const at = /^(\d)\.(\d)$/.exec(cell);
-  const found = at && Number(at[1]) < SIZES[rows] && Number(at[2]) < SIZES[columns] ? [Number(at[1]), Number(at[2])] as const : null;
-  return { rows, columns, place: /^\d{4}([0-9A-Z]{2})?$/.test(place) ? place : null, cell: found };
+  const [table, place = '', cell = '', filters = '', measure = ''] = hash.replace(/^#/, '').replace(/%7e/gi, '~').split('~');
+  const sides = table.split('.').map(side => side.split('-'));
+  if (sides.length !== 2 || !sides.flat().every(isQuestion)) return null;
+  const [rows, columns] = sides as QuestionId[][];
+  const only = filters.split('-').flatMap((filter): Only[] => {
+    const [question, answers = ''] = filter.split('_');
+    return isQuestion(question) && /^\d*$/.test(answers)
+      ? [{ question, answers: [...new Set([...answers].map(Number))].filter(n => n < SIZES[question]).sort() }] : [];
+  });
+  const used = usedBy({ rows, columns, only });
+  if (!used.every((q, i) => used.slice(i + 1).every(o => goTogether(q, o))) || !fits(rows, columns)) return null;
+  const [row, column] = cell.split('.').map((text, i) => digits(text, i ? columns : rows, i === 1));
+  return {
+    rows, columns, only, place: /^\d{4}([0-9A-Z]{2})?$/.test(place) ? place : null, cell: row && column ? { row, column } : null,
+    measure: MEASURES.find(m => m === measure) ?? 'rows',
+  };
 }
 
 /** What is wrong with an index, or null: the build and the browser refuse one they cannot read. */
 export function indexProblem(value: unknown): string | null {
   const index = value as CrossesIndex;
-  if (index?.schema !== 1 || !Array.isArray(index.questions) || !Array.isArray(index.places)) return 'not a crosses index';
+  if (index?.schema !== 2 || !Array.isArray(index.questions) || !Array.isArray(index.ready) || !Array.isArray(index.places)) return 'not a crosses index';
   if (JSON.stringify(index.questions) !== JSON.stringify(Object.entries(SIZES))) return 'its questions are not the page’s';
+  if (index.places.reduce((sum, place) => sum + place[2], 0) !== index.people) return 'its places do not add up to its people';
   return index.places.length === 308 ? null : `${index.places.length} municipalities, expected 308`;
 }
