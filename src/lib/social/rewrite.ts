@@ -14,7 +14,7 @@ import { fitTo, fullText, type SocialPost } from './post';
 export const RECENT_POSTS = 6;
 
 /** The voice, as the site's copy rules give it (CLAUDE.md, "Communications"). */
-const VOICE = [
+export const VOICE = [
   'Português de Portugal. Se te dirigires ao leitor, trata-o por tu.',
   'Frases curtas e simples, cada uma com um facto. O resultado primeiro.',
   'Sem travessões, sem pontos médios (·), sem pontos de exclamação, sem perguntas, sem emojis, sem hashtags.',
@@ -26,7 +26,7 @@ const VOICE = [
 ];
 
 /** Number words a rewrite could use to slip in a figure the template does not give. */
-const NUMBER_WORDS = [
+export const NUMBER_WORDS = [
   'zero', 'dois', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze',
   'catorze', 'quinze', 'dezasseis', 'dezassete', 'dezoito', 'dezanove', 'vinte', 'trinta', 'quarenta', 'cinquenta',
   'sessenta', 'setenta', 'oitenta', 'noventa', 'cem', 'cento', 'mil', 'milhão', 'metade', 'terço', 'terços',
@@ -34,12 +34,12 @@ const NUMBER_WORDS = [
   'terceira', 'último', 'última', 'todos', 'nenhum', 'nenhuma',
 ];
 
-const NUMBER = /\d+(?:[.,\u00a0 ]\d+)*%?/g;
+export const NUMBER = /\d+(?:[.,\u00a0 ]\d+)*%?/g;
 const WORD = new RegExp('[\\p{L}][\\p{L}\\p{M}\'’-]*', 'gu');
 const PICTOGRAPH = new RegExp('\\p{Extended_Pictographic}', 'u');
 const CAPITAL = new RegExp('^\\p{Lu}', 'u');
 
-const words = (text: string) => text.match(WORD) ?? [];
+export const words = (text: string) => text.match(WORD) ?? [];
 const numbers = (text: string) => (text.match(NUMBER) ?? []).map(n => n.replace(/[\u00a0 ]/g, ''));
 
 /** The paragraphs a rewrite returns, as a post: none is dropped, the link and card stay. */
@@ -70,26 +70,15 @@ export function requiredText(post: SocialPost): string {
 }
 
 /**
- * What is wrong with a rewrite, or nothing. `entities` are the names of every
- * club, party and pollster the data know: a rewrite may name only those the
- * template names.
+ * What a model's text says that `source` does not (a figure, a number word, a name), and where it
+ * leaves the site's voice. A post's words and an image's headline are both held to it.
  */
-export function checkRewrite(post: SocialPost, paragraphs: string[], entities: Iterable<string> = []): string[] {
+export function checkFacts(source: string, text: string, kind: SocialPost['kind'], entities: Iterable<string>): string[] {
   const problems: string[] = [];
-  if (!Array.isArray(paragraphs) || paragraphs.length === 0 || paragraphs.length > 4 || paragraphs.some(p => typeof p !== 'string' || !p.trim())) {
-    return ['the rewrite has no text, or more than four paragraphs'];
-  }
-  const source = templateText(post);
-  const text = paragraphs.join('\n\n');
-
   if (/https?:\/\/|estimador\.pt\//i.test(text)) problems.push('it writes a link (the link is added after it)');
   const known = new Set(numbers(source));
   const strange = numbers(text).filter(n => !known.has(n));
   if (strange.length) problems.push(`figures the template does not give: ${[...new Set(strange)].join(', ')}`);
-  // And it keeps every figure of the paragraphs the template always prints (a kickoff time, a poll's dates and interviews).
-  const written = new Set(numbers(text));
-  const missing = numbers(requiredText(post)).filter(n => !written.has(n));
-  if (missing.length) problems.push(`figures it leaves out: ${[...new Set(missing)].join(', ')}`);
 
   const sourceWords = new Set(words(source).map(w => w.toLowerCase()));
   const numberWords = words(text).map(w => w.toLowerCase()).filter(w => NUMBER_WORDS.includes(w) && !sourceWords.has(w));
@@ -110,9 +99,28 @@ export function checkRewrite(post: SocialPost, paragraphs: string[], entities: I
   if (/[—·!?#]/.test(text) || PICTOGRAPH.test(text)) problems.push('a dash, middle dot, exclamation mark, question, hashtag or emoji');
   // The issue prints the words inside code fences; a backtick would break them.
   if (text.includes('`')) problems.push('a backtick');
-  if (post.kind === 'nowcast' && /simula[cç][oõ]es/i.test(text)) problems.push('"simulações" in a nowcast post');
+  if (kind === 'nowcast' && /simula[cç][oõ]es/i.test(text)) problems.push('"simulações" in a nowcast post');
   if (/m[ée]dia das sondagens/i.test(text)) problems.push('"média das sondagens"');
   if (/\bvocê/i.test(text)) problems.push('"você"');
+  return problems;
+}
+
+/**
+ * What is wrong with a rewrite, or nothing. `entities` are the names of every
+ * club, party and pollster the data know: a rewrite may name only those the
+ * template names.
+ */
+export function checkRewrite(post: SocialPost, paragraphs: string[], entities: Iterable<string> = []): string[] {
+  const problems: string[] = [];
+  if (!Array.isArray(paragraphs) || paragraphs.length === 0 || paragraphs.length > 4 || paragraphs.some(p => typeof p !== 'string' || !p.trim())) {
+    return ['the rewrite has no text, or more than four paragraphs'];
+  }
+  const text = paragraphs.join('\n\n');
+  problems.push(...checkFacts(templateText(post), text, post.kind, entities));
+  // It keeps every figure of the paragraphs the template always prints (a kickoff time, a poll's dates and interviews).
+  const written = new Set(numbers(text));
+  const missing = numbers(requiredText(post)).filter(n => !written.has(n));
+  if (missing.length) problems.push(`figures it leaves out: ${[...new Set(missing)].join(', ')}`);
 
   try {
     fitTo('x', withWords(post, paragraphs));

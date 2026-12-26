@@ -441,6 +441,10 @@ the artifact together.
     posts vary (owner, 23 December 2026: "do it locally using Gemini locally"), kept only when every figure, number word
     and name is the template's and a second call finds nothing moved, checked again at posting time, else the template goes
     out (`src/lib/social/rewrite.ts`).
+    The images' headlines are Gemini's too (owner, 26 December 2026, of the ones the rules write: "They will get
+    repetitive, that's the issue"): several offered per image, from the figures the drawing shows and with the last
+    posts' headlines in view; one is used when its figures and names are the image's, it is not built or opened like a
+    recent one, it fits, and a second call finds it true (`src/lib/social/headlines.ts`). Else the rule's own.
   - **The owner's say**: each post is a `social` issue; by default it goes out at its time unless he closes it or adds
     `hold` (23 December 2026: "Post unless I stop it"; `SOCIAL_MODE` veto; approve waits for his `approved` label;
     auto, off; `docs/brand/social-kit.md`). Nothing goes out before the opening post, the text he approved word for word in
