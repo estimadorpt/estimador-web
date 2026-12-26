@@ -1,0 +1,6 @@
+{
+  "name": "estimador-api",
+  "private": true,
+  "description": "Managed functions of the Static Web App. Only the hidden Christmas dinner game (/consoada) uses one.",
+  "engines": { "node": ">=20" }
+}
