@@ -98,13 +98,13 @@ export function LeastBlock({ file, locale }: Props) {
           <tr className="border-b border-ink text-xs text-graphite">
             <th scope="col" className="pb-1 text-left font-normal"><span className="sr-only">{copy.electionsHead}</span></th>
             <th scope="col" className="pb-1 pl-3 text-right font-normal">{copy.leastHead}</th>
-            <td className="w-[11rem]" />
+            <td className="w-[11rem] max-sm:w-[7rem]" />
           </tr>
         </thead>
         <tbody>
           {rows.map(r => (
             <tr key={r.to} className="border-b border-grid">
-              <th scope="row" className="py-2 text-left text-base font-normal text-ink">{copy.period(r.from, r.to)}</th>
+              <th scope="row" className="whitespace-nowrap py-2 text-left text-base font-normal text-ink">{copy.period(r.from, r.to)}</th>
               <td className="pl-3 text-right font-display text-lg font-bold tabular-nums text-ink">{r.people}</td>
               <td className="pl-4"><ProbBar p={r.people / 100} /></td>
             </tr>
