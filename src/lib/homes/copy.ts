@@ -2,9 +2,10 @@
  * Every word of /populacao/casas: the parts of the sentence the reader edits, and the findings written
  * from them. A finding is put together from the same parts, so any question reads as a sentence.
  */
+import { WITH_ARTICLE } from '@/lib/municipalities/in-place';
 import { formatCount } from '@/lib/population/format';
 import type { Locale } from '@/lib/population/labels';
-import { CHOICES, asksSomething, share, type Answer, type Choice, type Part, type Question, type Ready } from './question';
+import { CHOICES, FEWEST, asksSomething, share, type Answer, type Choice, type Part, type Question, type Ready } from './question';
 
 type Text = Record<Locale, string>;
 
@@ -120,23 +121,39 @@ const joined = (n: string, what: string, locale: Locale) => `${n}${locale === 'p
 /** The count that heads the answer: "426 mil casas". */
 export const homesCount = (n: number, locale: Locale) => (locale === 'pt' ? joined(n === 0 ? 'Nenhuma' : about(n, locale), n === 0 ? 'casa' : 'casas', locale) : `${n === 0 ? 'No' : about(n, locale)} homes`);
 
+/** "das 766 mil casas", "do 1,11 milhão de casas", "dos 2,67 milhões de casas". */
+const ofThe = (n: number, homes: string) => {
+  const text = joined(about(n, 'pt'), homes, 'pt');
+  return `${text.includes('milhão') ? 'do' : text.includes('milhões') ? 'dos' : 'das'} ${text}`;
+};
+
+/** "Em Leiria", "No Porto", "Na Calheta (Açores)", "In Porto"; the Lagoa in the Azores takes an article, the other does not. */
+function inPlace(name: string, locale: Locale): string {
+  if (locale === 'en') return `In ${name}`;
+  const article = name === 'Lagoa (Açores)' ? 'na' : name === 'Lagoa' ? 'em' : WITH_ARTICLE[name.replace(/ \(.*\)$/, '')] ?? 'em';
+  return `${article.charAt(0).toUpperCase()}${article.slice(1)} ${name}`;
+}
+
 /** The answer as a sentence that stands on its own, for the country (`place` null) or for a municipality. */
 export function finding(q: Question, a: Answer, place: string | null, locale: Locale): string {
   const pt = locale === 'pt';
   const homes = homesOf(q, locale);
   const where = place ?? 'Portugal';
-  if (a.of === 0) return pt ? `Não há ${homes} em ${where}.` : `There are no ${homes} in ${where}.`;
+  const there = inPlace(where, locale);
+  if (a.of === 0) return pt ? `${there} não há ${homes}.` : `There are no ${homes} in ${where}.`;
   if (!asksSomething(q)) {
-    if (a.homes === a.of) return pt ? `Em ${where} há ${joined(about(a.homes, locale), 'casas habitadas', locale)}.` : `${where} has ${about(a.homes, locale)} occupied homes.`;
+    if (a.homes === a.of) return pt ? `${there} há ${joined(about(a.homes, locale), 'casas habitadas', locale)}.` : `${where} has ${about(a.homes, locale)} occupied homes.`;
     return pt
-      ? `Em ${where} há ${joined(about(a.homes, locale), homes, locale)}, ${percent(a, locale)} do total.`
+      ? `${there} há ${joined(about(a.homes, locale), homes, locale)}, ${percent(a, locale)} do total.`
       : `${where} has ${about(a.homes, locale)} ${homes}, ${percent(a, locale)} of the total.`;
   }
+  // Too few homes for a share, as on the map and in the table.
+  if (a.of < FEWEST) return pt ? `${there} há menos de ${FEWEST} ${homes}, poucas para uma percentagem.` : `${where} has fewer than ${FEWEST} ${homes}, too few for a share.`;
   const what = asked(q, locale);
-  if (a.homes === 0) return pt ? `Em ${where}, em nenhuma das ${homes} ${what}.` : `In ${where}, none of the ${homes} have ${what}.`;
+  if (a.homes === 0) return pt ? `${there}, em nenhuma das ${homes} ${what}.` : `${there}, none of the ${homes} have ${what}.`;
   return pt
-    ? `Em ${where}, em ${about(a.homes, locale)} das ${joined(about(a.of, locale), homes, locale)}, ${what}. São ${percent(a, locale)}.`
-    : `In ${where}, ${about(a.homes, locale)} of the ${about(a.of, locale)} ${homes} have ${what}. That is ${percent(a, locale)}.`;
+    ? `${there}, em ${about(a.homes, locale)} ${ofThe(a.of, homes)}, ${what}. São ${percent(a, locale)}.`
+    : `${there}, ${about(a.homes, locale)} of the ${about(a.of, locale)} ${homes} have ${what}. That is ${percent(a, locale)}.`;
 }
 
 /** The sentence with its source, to paste. */

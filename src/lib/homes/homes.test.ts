@@ -106,4 +106,13 @@ describe('the words', () => {
       if (choice !== 'any') expect(text).toContain((WORDS[part] as Record<string, Record<string, string>>)[choice][locale]);
     }
   });
+  it('name the place and the total as Portuguese does', () => {
+    const q = { ...EVERY_HOME, work: 'jobless' } as Question;
+    const say = (of: number, place: string | null) => finding(q, { homes: Math.ceil(of / 10), of }, place, 'pt');
+    expect(say(1_110_000, null)).toMatch(/^Em Portugal, em 111\u00a0mil do 1,11\u00a0milhão de casas, /);
+    expect(say(2_670_000, null)).toContain(' dos 2,67\u00a0milhões de casas, ');
+    expect(say(5000, 'Fundão')).toMatch(/^No Fundão, em 500 das 5\u00a0000 casas, /);
+    expect(['Lagoa', 'Lagoa (Açores)', 'Calheta (Madeira)', 'Leiria'].map(p => say(5000, p).split(',')[0])).toEqual(['Em Lagoa', 'Na Lagoa (Açores)', 'Na Calheta (Madeira)', 'Em Leiria']);
+    expect(say(60, 'Corvo')).toBe('No Corvo há menos de 100 casas, poucas para uma percentagem.');
+  });
 });

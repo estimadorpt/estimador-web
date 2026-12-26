@@ -93,6 +93,7 @@ def build(folder: Path) -> str:
     rank = {bits: i for i, bits in enumerate(kinds)}
     lines = []
     for code, (name, homes) in places.items():
+        name = name.replace('(R.A.A.)', '(Açores)').replace('(R.A.M.)', '(Madeira)')
         have = sorted((rank[bits], n) for bits, n in homes.items())
         steps = [r - before for before, (r, _) in zip([-1, *(r for r, _ in have)], have)]
         lines.append(json.dumps([code, name, steps, [n for _, n in have]], ensure_ascii=False, separators=(',', ':')))
