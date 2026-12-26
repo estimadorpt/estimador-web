@@ -160,17 +160,21 @@ export const PREVIEW = { width: 1200, height: 630, margin: 56 } as const;
 
 /**
  * A post's image. Two portrait images side by side lose a strip at the top and the foot in X's
- * feed, so nothing sits in the outer 58 pixels. `note` is the line that says how to read it.
+ * feed, so nothing sits in the outer 58 pixels. X also lays its "ALT" badge over the lower left
+ * corner (up to 260 across, from 1199 down, measured on the first post), so the signature is on
+ * the right with nothing beside it, and the words end above. `note` is the line that says how to read it.
  */
 export function postImage({ title, note = '', source, draw }: { title: string; note?: string; source: string; draw: (box: Box) => string }): Image {
   const { width: W, height: H, margin: M } = POST;
   const head = headline(title, { x: M, top: 72, width: W - 2 * M, steps: [{ lines: 2, max: 98, min: 80 }, { lines: 3, max: 84, min: 60 }, { lines: 1, max: 98, min: 60 }, { lines: 4, max: 60, min: 40 }] });
-  const body = draw({ x: M, y: head.bottom + 44, width: W - 2 * M, bottom: note ? 1162 : 1200 });
+  const body = draw({ x: M, y: head.bottom + 44, width: W - 2 * M, bottom: note ? 1104 : 1142 });
+  const height = 42;
   return {
     width: W, height: H,
     svg: head.svg + body
-      + (note ? text(M, 1206, note, { size: 31, fill: GRAPHITE, maxWidth: W - 2 * M }) : '')
-      + logo(M, 1240, 42) + text(W - M, 1274, source, { size: 29, fill: GRAPHITE, anchor: 'end', maxWidth: 580 }),
+      + (note ? text(M, 1146, note, { size: 31, fill: GRAPHITE, maxWidth: W - 2 * M }) : '')
+      + text(M, 1186, source, { size: 29, fill: GRAPHITE, maxWidth: W - 2 * M })
+      + logo(W - M - height * wordmark.WORDMARK_WIDTH / wordmark.WORDMARK_HEIGHT, 1240, height),
   };
 }
 

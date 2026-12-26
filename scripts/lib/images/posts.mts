@@ -112,7 +112,7 @@ const hundred: Drawing<'hundred'> = ({ groups }, box) => {
   const side = Math.min(box.bottom - box.y, 744), x = box.x + side + 48;
   let out = hundredSquares(box.x, box.y, side, groups), before = 0;
   const wanted = groups.map(g => { const y = box.y + (side * before) / 100; before += g.count; return y; });
-  const at = apart(wanted, 124, box.y, box.y + side - 84);
+  const at = apart(wanted, 124, box.y, box.y + side - 108);
   groups.forEach((g, i) => {
     out += text(x, at[i] + 62, g.count, { size: 88, weight: 700, tracking: -0.02 }) + text(x, at[i] + 102, g.name, { size: 36, weight: 600, maxWidth: right(box) - x });
   });

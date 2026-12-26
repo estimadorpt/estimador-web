@@ -140,6 +140,9 @@ export async function postToXBrowser({ text, images = [], dryRun = null, env = p
   }
 }
 
+/** Looks at the profile for a new post before giving up on its address. */
+const FIND_TRIES = 4;
+
 /** The name an image is attached under: X's button to edit it carries the name. */
 const fileName = i => `estimador-${i + 1}.png`;
 
@@ -174,18 +177,24 @@ async function describeImages(page, composer, alts) {
  */
 async function findPost(page, text, env) {
   const start = normalise(text.replace(/https?:\/\/\S+/g, ''));
-  try {
-    await page.goto(`${base(env)}/${X_HANDLE}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await page.locator('article [lang]').first().waitFor({ timeout: 30_000 });
-    for (const article of await page.locator('article').all()) {
-      const words = normalise(await article.locator('[lang]').first().innerText({ timeout: 2_000 }).catch(() => ''));
-      if (!start || !words.startsWith(start)) continue;
-      const href = await article.locator(`a[href*="/${X_HANDLE}/status/" i]`).first().getAttribute('href', { timeout: 2_000 }).catch(() => null);
-      const status = href?.match(/\/\w+\/status\/\d+/)?.[0];
-      if (status) return `https://x.com${status}`;
+  if (!start) return null;
+  // The profile can take a little while to list a new post (the first one, on 26 December 2026, was missed).
+  for (let attempt = 0; attempt < FIND_TRIES; attempt++) {
+    try {
+      if (attempt) await page.waitForTimeout(8_000);
+      await page.goto(`${base(env)}/${X_HANDLE}`, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+      await page.locator('article a[href*="/status/"]').first().waitFor({ timeout: 15_000 });
+      for (const article of await page.locator('article').all()) {
+        // The whole article: X may not have marked a new post's language yet, so its words have no element of their own to ask for.
+        const words = normalise(await article.innerText({ timeout: 2_000 }).catch(() => ''));
+        if (!words.includes(start)) continue;
+        const href = await article.locator(`a[href*="/${X_HANDLE}/status/" i]`).first().getAttribute('href', { timeout: 2_000 }).catch(() => null);
+        const status = href?.match(/\/\w+\/status\/\d+/)?.[0];
+        if (status) return `https://x.com${status}`;
+      }
+    } catch {
+      // The post went out; only its address is unknown.
     }
-  } catch {
-    // The post went out; only its address is unknown.
   }
   return null;
 }
