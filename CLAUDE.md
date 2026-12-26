@@ -116,7 +116,7 @@ season would have stopped the deploys in February.
 The project deploys automatically to Azure Static Web Apps via GitHub Actions when pushing to `main`. The deployment uses:
 - `AZURE_DEPLOYMENT_TOKEN` secret for Azure authentication
 - Static export configuration (`output: 'export'` in next.config.js)
-- Builds to `out/` directory
+- Builds to `out/` directory, and `api_location: "api"` sends the one server function with it (see "Consoada, the hidden game")
 - A pull request runs the same checks and build, then tries a preview upload; the Free plan's three staging environments are usually held by open pull requests, so a refused preview only warns (`continue-on-error` on pull requests) and never fails the run. On `main` the upload is the deploy and must succeed.
 
 **Freshness.** A static export stands still without anyone noticing: from 24 October to
@@ -627,6 +627,22 @@ as the reader scrolls**, on one skeleton (`src/components/method/`):
 margin (with the reading rule's mark) and how it is tested. A page's text avoids statistical terms
 in the steps and leaves them to the rows. Forecast pages change with their data, so no test or
 sentence pins a value.
+
+## Consoada, the hidden game
+
+`/consoada/` (owner, 26 December 2026: "a hidden for fun game for my friends", "not for the wider public") is a pixel-art
+Christmas dinner: the player is the guest of a family drawn from the synthetic population and a language model writes what
+they say, in the region's speech. It is not part of the site: plain files in `public/consoada/`, outside Next, the brand
+guide and the copy rules, noindex, linked from nowhere; never add it to the menus, the sitemap or a post. It is the one
+exception to the population's rule against stories about a household, on his word, so `familias.json`
+(`scripts/build-consoada.py`, `--check`) carries only a region of speech: no parish, municipality or religion.
+
+- **`api/consoada`** is the site's only server code, a managed function (Node 20, no dependencies, stops at 45 s). It needs
+  `ESTIMADOR_AI_ENDPOINT`, `ESTIMADOR_AI_KEY`, `ESTIMADOR_AI_DEPLOYMENT` and `CONSOADA_PASSPHRASE` in the Static Web App's
+  settings, never in this public repository. The model is the site's shared Azure resource, `estimador-ai`.
+- `guiao.js` is what the model is told (humour, each region's speech, the format). To judge a change, read whole dinners:
+  `node scripts/try-consoada.mjs` plays them in the terminal with those variables set.
+- The page writes no jokes of its own. While the player reads, it already asks for the scene after each of the three choices.
 
 ## Population section
 
