@@ -25,9 +25,9 @@ const FIELDS: readonly Answer[] = ([
   ['Transportes', 'nos transportes', 'Transport', 'in transport'],
   ['Hotéis e restaurantes', 'em hotéis ou restaurantes', 'Hotels and restaurants', 'in hotels or restaurants'],
   ['Informática e média', 'na informática ou nos média', 'Tech and media', 'in tech or media'],
-  ['Bancos e imobiliário', 'em bancos, seguros ou imobiliárias', 'Banking and property', 'in banking, insurance or property'],
+  ['Banca e imobiliário', 'na banca, nos seguros ou no imobiliário', 'Banking and property', 'in banking, insurance or property'],
   ['Consultoria e ciência', 'em consultoria, engenharia ou ciência', 'Consulting and science', 'in consulting, engineering or science'],
-  ['Limpeza e segurança', 'na limpeza, segurança ou outros serviços a empresas', 'Cleaning and security', 'in cleaning, security or other support services'],
+  ['Limpeza e segurança', 'em limpeza, segurança ou apoio a empresas', 'Cleaning and security', 'in cleaning, security or business support'],
   ['Administração pública', 'na administração pública ou na defesa', 'Public administration', 'in public administration or defence'],
   ['Ensino', 'no ensino', 'Education', 'in education'],
   ['Saúde e apoio social', 'na saúde ou no apoio social', 'Health and social care', 'in health or social care'],
@@ -55,11 +55,21 @@ export function finding(me: Me, partners: Partners, locale: Locale): string {
   const works = me.trait === 'field';
   if (locale === 'pt') {
     const she = me.who === 'woman';
-    const partnered = works ? ` e ${she ? 'cujo companheiro' : 'cuja companheira'} também trabalha` : ' que vivem em casal';
-    return `De cada 100 ${PEOPLE[me.who].pt}${age} ${answer}${partnered}, ${real} vivem com ${she ? 'um homem' : 'uma mulher'} ${works ? 'da mesma área' : 'com a mesma escolaridade'}. Ao acaso, seriam ${chance}.`;
+    const join = !works && (me.age === '15' || me.age === '65') ? ' e ' : ' ';
+    const group = works
+      ? `${answer} e ${she ? 'cujo companheiro' : 'cuja companheira'} também trabalha`
+      : `${answer} que vivem em casal`;
+    const match = works
+      ? `${real === 1 ? 'vive' : 'vivem'} com ${she ? 'um homem' : 'uma mulher'} da mesma área`
+      : `${real === 1 ? 'tem' : 'têm'} a mesma escolaridade que ${she ? 'o companheiro' : 'a companheira'}`;
+    return `De cada 100 ${PEOPLE[me.who].pt}${age}${join}${group}, ${real} ${match}. Ao acaso, ${chance <= 1 ? 'seria' : 'seriam'} ${chance}.`;
   }
   const partner = me.who === 'woman' ? 'a man' : 'a woman';
-  return `Of every 100 ${PEOPLE[me.who].en}${age} ${answer} ${works ? 'whose partner also works' : 'who live with a partner'}, ${real} live with ${partner} ${works ? 'in the same field' : 'with the same level of education'}. At random it would be ${chance}.`;
+  const group = works ? 'whose partner also works' : 'who live in a couple';
+  const match = works
+    ? `${real === 1 ? 'lives' : 'live'} with ${partner} in the same field`
+    : `${real === 1 ? 'has' : 'have'} a partner with the same level of education`;
+  return `Of every 100 ${PEOPLE[me.who].en}${age} ${answer} ${group}, ${real} ${match}. At random, ${chance} would.`;
 }
 
 /** The largest leap over chance among the fields of work, as the heading of their list. */
@@ -68,72 +78,81 @@ export function fieldsTitle(list: ReadonlyArray<{ field: number; real: number; c
   const times = Math.floor(top.real / top.chance);
   const where = FIELDS[top.field].of[locale];
   return locale === 'pt'
-    ? `${who === 'woman' ? 'As mulheres' : 'Os homens'} ${where} vivem com alguém da mesma área ${times} vezes mais do que ao acaso`
-    : `${who === 'woman' ? 'Women' : 'Men'} ${where} are ${times} times likelier than chance to live with someone in the same field`;
+    ? `Há ${times} vezes mais ${PEOPLE[who].pt} ${where} a viver com alguém da mesma área do que ao acaso`
+    : `${who === 'woman' ? 'Women' : 'Men'} ${where} live with someone in the same field ${times} times as often as at random`;
 }
 
 /** What is measured in a municipality. */
 export const MEASURES = [
-  { key: 'edu', name: { pt: 'Têm a mesma escolaridade', en: 'Same level of education' } },
-  { key: 'she', name: { pt: 'A mulher estudou mais', en: 'She has more education' } },
-  { key: 'field', name: { pt: 'Trabalham na mesma área', en: 'Work in the same field' } },
+  { key: 'edu', name: { pt: 'Têm a mesma escolaridade', en: 'Both have the same education' } },
+  { key: 'she', name: { pt: 'A mulher tem mais escolaridade', en: 'The woman has more education' } },
+  { key: 'field', name: { pt: 'Trabalham na mesma área', en: 'Both work in the same field' } },
 ] as const;
+const PLACE_MEASURES: readonly Text[] = [
+  { pt: 'casais com a mesma escolaridade', en: 'couples with the same level of education' },
+  { pt: 'casais em que a mulher tem mais escolaridade', en: 'couples where the woman has more education' },
+  { pt: 'casais que trabalham na mesma área', en: 'couples who work in the same field' },
+];
 /** A gap between a municipality and the country is only put into words from this many points. */
 const GAP = 10;
 export function placeNote(place: Place, all: Place, locale: Locale): string | null {
   const gaps = ([['sameEdu', 0], ['sheMore', 1], ['sameField', 2]] as const).map(([key, i]) => ({ i, by: Math.round(100 * place[key]) - Math.round(100 * all[key]) }));
   const widest = gaps.sort((a, b) => Math.abs(b.by) - Math.abs(a.by))[0];
   if (Math.abs(widest.by) < GAP) return null;
-  const measure = MEASURES[widest.i].name[locale];
+  const group = PLACE_MEASURES[widest.i][locale];
   const where = inPlace(place.name, locale);
+  const diff = Math.abs(widest.by);
   return locale === 'pt'
-    ? `${where}, a diferença maior para o país é em «${measure.toLowerCase()}»: ${Math.abs(widest.by)} pontos ${widest.by > 0 ? 'acima' : 'abaixo'}.`
-    : `${where}, the widest gap with the country is in “${measure.toLowerCase()}”: ${Math.abs(widest.by)} points ${widest.by > 0 ? 'higher' : 'lower'}.`;
+    ? `${where}, a percentagem de ${group} fica ${diff} pontos ${widest.by > 0 ? 'acima' : 'abaixo'} da de Portugal.`
+    : `${where}, the share of ${group} is ${diff} points ${widest.by > 0 ? 'higher' : 'lower'} than in Portugal as a whole.`;
 }
 
 export const PAGE = {
   tab: { pt: 'Casais', en: 'Couples' },
-  title: { pt: 'Quem vive com quem', en: 'Who lives with whom' },
+  title: { pt: 'Quem vive com quem em Portugal', en: 'Who lives with whom in Portugal' },
   lede: {
-    pt: 'Vê com quem vivem as pessoas como tu. Depois baralha todos os casais do país e compara.',
-    en: 'See who people like you live with. Then shuffle every couple in the country and compare.',
+    pt: 'Nos 2,5 milhões de casais do país, ter a mesma escolaridade ou trabalhar na mesma área é mais comum do que seria ao acaso.',
+    en: 'Among the country’s 2.5 million couples, having the same education or working in the same field is more common than it would be at random.',
   },
-  meta: { pt: 'Estimativa do modelo para abril de 2021, a partir dos Censos', en: 'Model estimate for April 2021, based on the Census' },
+  meta: { pt: 'Estimativa do modelo para abril de 2021, com base nos Censos', en: 'Model estimate for April 2021, from the Census' },
   description: {
-    pt: 'A escolaridade e a área de trabalho dos casais em Portugal, comparadas com o que seria se os pares fossem feitos ao acaso.',
-    en: 'The education and field of work of couples in Portugal, compared with what they would be if couples were paired at random.',
+    pt: 'Quem vive com quem nos 2,5 milhões de casais em Portugal, por escolaridade e área de trabalho, em comparação com pares ao acaso.',
+    en: 'Who lives with whom among Portugal’s 2.5 million couples, by education and field of work, compared with random pairing.',
   },
   iam: { pt: 'Sou', en: 'I am' }, and: { pt: 'e', en: 'and' },
   who: { pt: 'Mulher ou homem', en: 'Woman or man' }, age: { pt: 'Idade', en: 'Age' }, answer: { pt: 'Escolaridade ou área de trabalho', en: 'Education or field of work' },
   trait: { pt: 'O que comparar', en: 'What to compare' },
-  now: { pt: '100 companheiros de pessoas como tu', en: '100 partners of people like you' },
-  then: { pt: '100 companheiros ao acaso', en: '100 partners at random' },
+  now: { pt: 'Com quem vivem 100 pessoas como tu', en: '100 partners of people like you' },
+  then: { pt: 'Com quem viveriam ao acaso', en: '100 partners at random' },
   shuffle: { pt: 'Baralhar os casais', en: 'Shuffle the couples' },
   undo: { pt: 'Voltar aos casais', en: 'Back to the couples' },
   real: { pt: 'Casais', en: 'Couples' }, chance: { pt: 'Ao acaso', en: 'At random' },
-  fieldsNote: { pt: 'De cada 100 com companheiro que também trabalha, quantos partilham a área, e quantas vezes mais isso acontece do que ao acaso. Escolhe uma área para ver os 100.', en: 'Out of 100 whose partner also works, how many share the field, and how many times more often than at random. Pick a field to see all 100.' },
+  fieldsNote: {
+    pt: 'Em cada área, nos casais em que ambos trabalham, quantas pessoas em 100 vivem com alguém da mesma área e quantas vezes mais isso acontece do que ao acaso.',
+    en: 'In each field, among couples where both work, the share with a partner in the same field and how many times as often as at random.',
+  },
   place: { pt: 'Os casais do teu concelho', en: 'Couples in your municipality' },
   search: { pt: 'Procurar concelho ou freguesia', en: 'Find a municipality or parish' },
   portugal: { pt: 'Portugal', en: 'Portugal' },
   few: { pt: 'poucos casais', en: 'too few couples' },
-  method: { pt: 'Como chegámos a estes números', en: 'How we worked this out' },
+  method: { pt: 'Como estimámos estes números', en: 'How we estimated these figures' },
   source: { pt: 'População gerada pelo estimador.pt a partir dos Censos 2021 (INE).', en: 'Population generated by estimador.pt from the 2021 Census (INE).' },
-  link: { pt: 'Fazer download da população completa', en: 'Download the full population' },
+  link: { pt: 'Descarregar a população completa', en: 'Download the full population' },
 } as const;
 
 export const METHOD: Record<Locale, readonly string[]> = {
   pt: [
-    'O INE não publica tabelas sobre os dois membros de um casal. O nosso modelo gerou uma população completa, casa a casa, que bate certo com as tabelas de cada freguesia, e estes números contam os 2,5 milhões de casais dessa população.',
-    'Ao baralhar, cada pessoa fica no seu concelho e com alguém do mesmo grupo de idade do seu companheiro. Só muda o par. Os valores ao acaso são a média de todas as formas de o fazer.',
-    'A área de trabalho só conta casais em que ambos trabalham. O nosso modelo juntava alguns setores demasiadas ou poucas vezes, até 8 pontos na agricultura, por isso no país usamos os pares da amostra pública dos Censos, ajustados ao número de homens e mulheres de cada área.',
-    'A escolaridade compara quatro níveis: até ao 2.º ciclo, 3.º ciclo, secundário e superior. Por região, estes números ficam a menos de 2 pontos da amostra dos Censos.',
-    'Contamos casais de um homem e uma mulher, casados ou não, que vivem numa casa particular.',
+    'O INE não publica tabelas sobre os dois membros de um casal. O modelo gerou uma população completa para abril de 2021, casa a casa. Os totais de cada freguesia seguem de perto as tabelas que o INE publica. Contamos os 2,5 milhões de casais dessa população. Cada casal é formado por um homem e uma mulher, casados ou não, a viver numa casa particular.',
+    'Ao baralhar, todos ficam no seu concelho e com alguém do mesmo grupo de idade da pessoa com quem vivem. Só muda quem vive com quem. Os valores ao acaso são a média de todas as formas de o fazer.',
+    'A área de trabalho só conta casais em que ambos trabalham. Em algumas áreas, o modelo juntava pessoas vezes a mais ou vezes a menos, até 8 pontos na agricultura. Por isso, no país, os pares por área vêm da amostra pública dos Censos, ajustados ao número de homens e mulheres em cada área. Os números por concelho vêm do modelo.',
+    'Os quatro níveis de escolaridade são até ao 2.º ciclo, 3.º ciclo, secundário e superior. Por região, a diferença para a amostra dos Censos não passa de 2 pontos.',
+    'Partilhar a escolaridade ou a área de trabalho não explica por que razão duas pessoas vivem juntas.',
   ],
   en: [
-    'INE publishes no tables about both members of a couple. Our model generated a full population, home by home, that matches the tables of every parish, and these figures count its 2.5 million couples.',
-    'When we shuffle, everybody stays in their municipality and with somebody in the same age group as their partner. Only the match changes. The figures at random are the average of every way of doing it.',
-    'Field of work counts only couples where both work. Our model paired some fields too often or too seldom, by up to 8 points in farming, so for the country we use the pairs in the public Census sample, adjusted to the number of men and women in each field.',
-    'Education compares four levels: up to 6 years, 9 years, secondary and a degree. By region, these figures are within 2 points of the Census sample.',
-    'We count couples of a man and a woman, married or not, who live in a private home.',
+    'INE publishes no tables about both members of a couple. Our model generated a full population for April 2021, home by home. Its totals closely follow the tables INE publishes for each parish. The figures count the 2.5 million couples in that population. Each couple is a man and a woman, married or not, living in a private home.',
+    'When couples are shuffled, everybody stays in their municipality and with somebody in the same age group as their partner. Only the pairing changes. The figures at random are the average of every way of doing it.',
+    'Field of work counts only couples where both work. The model paired some fields too often or too seldom, by up to 8 points in farming. For the country, who lives with whom by field comes from the public Census sample, adjusted to the number of men and women in each field. The municipality figures come from the model.',
+    'The four levels of education are up to 6 years, 9 years, secondary and a degree. By region, these figures are within 2 points of the Census sample.',
+    'Sharing a level of education or a field of work does not explain why two people live together.',
   ],
 };

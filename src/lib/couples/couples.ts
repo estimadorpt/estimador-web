@@ -42,11 +42,11 @@ export function partnersOf(tables: Tables, { trait, who, age, answer }: Me): Par
   return { total: sum(real), real: real.map(x => x / sum(real)), chance: chance.map(x => x / sum(chance)) };
 }
 
-/** Each field of work: how many of its people have a partner in it, most times above chance first. */
-export function fields(tables: Tables, who: Who): Array<{ field: number; real: number; chance: number }> {
+/** Each field of work: how many of its people have a partner in it, most times above chance first. `of100` has the same two figures as the hundred squares count them, so the list and the sentence never differ. */
+export function fields(tables: Tables, who: Who): Array<{ field: number; real: number; chance: number; of100: readonly [number, number] }> {
   return Array.from({ length: SIZES.field }, (_, field) => {
     const p = partnersOf(tables, { trait: 'field', who, age: 'all', answer: field });
-    return { field, real: p.real[field], chance: p.chance[field] };
+    return { field, real: p.real[field], chance: p.chance[field], of100: [hundred(p.real)[field], hundred(p.chance)[field]] as const };
   }).sort((a, b) => b.real / b.chance - a.real / a.chance);
 }
 

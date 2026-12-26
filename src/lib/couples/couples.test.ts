@@ -49,11 +49,14 @@ describe('the couples page', () => {
   it('orders the fields by how far above chance they are', async () => {
     const list = fields((await loadCouples()).tables, 'man');
     expect(list).toHaveLength(14);
+    for (const f of list) expect(hundred(partnersOf((await loadCouples()).tables, { trait: 'field', who: 'man', age: 'all', answer: f.field }).real)[f.field]).toBe(f.of100[0]);
     list.slice(1).forEach((f, i) => expect(f.real / f.chance).toBeLessThanOrEqual(list[i].real / list[i].chance));
     expect(fieldsTitle([{ field: 0, real: 0.5, chance: 0.11 }], 'man', 'pt')).toContain('4 vezes');
   });
 
   it('writes the finding from any choice', () => {
+    const young = { ...OPENING, age: '15' as const };
+    expect(finding(young, { total: 1000, real: [0, 0.1, 0.3, 0.6], chance: [0.1, 0.2, 0.4, 0.3] }, 'pt')).toContain('com menos de 35 anos e com curso superior que vivem em casal, 60 têm');
     const says = finding(OPENING, { total: 1000, real: [0, 0.1, 0.3, 0.6], chance: [0.1, 0.2, 0.4, 0.3] }, 'pt');
     expect(says).toContain('60');
     expect(says).toContain('30');

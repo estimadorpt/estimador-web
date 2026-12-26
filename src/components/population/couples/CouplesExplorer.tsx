@@ -92,13 +92,13 @@ export function CouplesExplorer({ tables, places, locale }: { tables: Tables; pl
             return (
               <li key={f.field} className="border-b border-grid">
                 <button
-                  type="button" aria-pressed={on} aria-label={`${name}: ${PAGE.real[locale]} ${whole(f.real)}, ${PAGE.chance[locale].toLowerCase()} ${whole(f.chance)}, ${times(f.real / f.chance, locale)}`}
+                  type="button" aria-pressed={on} aria-label={`${name}: ${PAGE.real[locale]} ${f.of100[0]}%, ${PAGE.chance[locale].toLowerCase()} ${f.of100[1]}%, ${times(f.real / f.chance, locale)}`}
                   onClick={() => choose({ trait: 'field', answer: f.field })}
                   className="grid min-h-11 w-full cursor-pointer grid-cols-[8rem_minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-2 text-left text-sm text-ink hover:bg-field sm:grid-cols-[11rem_minmax(0,1fr)_3rem_3rem]"
                 >
                   <span className={on ? 'font-bold' : 'font-semibold'}>{name}</span>
                   <Gap real={f.real} chance={f.chance} />
-                  <span className="tnum text-right text-base font-bold">{whole(f.real)}</span>
+                  <span className="tnum text-right text-base font-bold">{f.of100[0]}%</span>
                     <span className="tnum text-right text-graphite">{times(f.real / f.chance, locale)}</span>
                 </button>
               </li>
