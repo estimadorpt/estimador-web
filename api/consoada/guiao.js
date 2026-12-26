@@ -90,7 +90,7 @@ const MANSO = '\n\nEsta cena tem de poder passar na televisão às oito da noite
 function mensagens(modo, jogo, manso = false) {
   if (manso) jogo = { ...jogo, pessoas: jogo.pessoas.map(p => ({ ...p, segredo: undefined })), historia: jogo.historia.slice(-6) };
   const system = modo === 'fichas' ? `${TOM}\n\n${PEDIDOS.fichas}`
-    : `${TOM}\n\nComo se fala nesta casa. ${FALA[jogo.voz] || ''} O sotaque é de caricatura e vê-se na ortografia: forte nos velhos, com duas ou três marcas por fala, e leve nos outros, com uma ou duas. Uma fala com sotaque lê-se à primeira: se a grafia atrapalha, tira marcas. Percebe-se logo de que região é a casa sem ninguém o dizer. Quem viveu fora mistura palavras de lá, com conta. O sotaque nunca substitui a piada.\n\n${PEDIDOS[modo]}\n\n${FORMA}`;
+    : `${TOM}\n\nComo se fala nesta casa. ${FALA[jogo.voz] || ''} O sotaque é de caricatura e vê-se na ortografia: forte nos velhos, com duas ou três marcas por fala, e leve nos outros, com uma ou duas. Uma fala com sotaque lê-se à primeira: se a grafia atrapalha, tira marcas. Percebe-se logo de que região é a casa sem ninguém o dizer. Quem viveu fora mistura palavras de lá, com conta. Quem nasceu no Brasil fala português do Brasil, com uma ou outra expressão da terra que apanhou cá. O sotaque nunca substitui a piada.\n\n${PEDIDOS[modo]}\n\n${FORMA}`;
   let user = 'A família: ' + JSON.stringify(jogo.pessoas);
   if (modo === 'fichas') user += `\n\nEsta noite o assunto é sobre: ${TEMAS[Math.floor(Math.random() * TEMAS.length)]}.`;
   if (jogo.assunto) user += `\n\nO assunto da noite: ${jogo.assunto}`;
