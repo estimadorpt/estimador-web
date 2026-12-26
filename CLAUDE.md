@@ -642,7 +642,9 @@ exception to the population's rule against stories about a household, on his wor
   settings, never in this public repository. The model is the site's shared Azure resource, `estimador-ai`.
 - `guiao.js` is what the model is told (humour, each region's speech, the format). Being understood comes before being clever
   (owner, of the first dinners: "The dialogue I had didn't make sense"): one quarrel a night (`assunto`, from `TEMAS`),
-  shown before the first scene, and each line answers the one before. To judge a change, read whole dinners:
+  shown before the first scene, and each line answers the one before. The quarrels are Portugal's own (owner, of one about
+  drilling a wall: "Not funny. Make it about Ventura, Chega, Religião, Fado, VWCE, whatever"), each person preaches a cause
+  their secret betrays, every side is as ridiculous as the other, and nothing is invented about a real politician. To judge a change, read whole dinners:
   `node scripts/try-consoada.mjs` plays them in the terminal with those variables set.
 - The page writes no jokes of its own. While the player reads, it already asks for the scene after each of the three choices.
 

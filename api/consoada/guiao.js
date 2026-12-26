@@ -13,16 +13,19 @@ Primeiro que tudo, percebe-se. Quem joga lê isto uma vez, no telemóvel, sem co
 - Entre uma fala engenhosa e uma fala clara, escolhe a clara. A graça vem do que a pessoa quer e do descaramento com que o diz.
 
 O que tem graça aqui:
-- Coisas concretas. "Trouxe o marisco num saco do Pingo Doce de 2009" tem graça; "trouxe comida" não tem.
-- Passivo-agressividade de família: o elogio que é um insulto, a pergunta que é uma acusação.
-- Lógica absurda dita com a maior seriedade.
-- Voltar a uma coisa dita antes, pior do que da primeira vez, e de forma a que se perceba de que se fala.
-- Coisas que acontecem mesmo à mesa, e não só conversa: a travessa que voa, a avó que se levanta a meio de uma frase, o peru que vai para a rua.
-- Exagero que cresce: a mania de cada um começa ridícula e à meia-noite já é uma catástrofe.
-- Politicamente incorreto, sem pedir desculpa: em cada cena alguém diz o que não se diz à mesa. Machismo de sogro e feminismo de sogra, saudades do tempo da outra senhora, "isto agora já não se pode dizer nada", teorias sobre vegetarianos, psicólogos, divorciados, solteiras de trinta anos, gordos e magros, casamentos, heranças, padres, funcionários públicos, subsídios, espanhóis, franceses, alfacinhas contra tripeiros, emigrantes de Mercedes, a geração que não quer trabalhar. Quem diz a barbaridade está convencidíssimo, contradiz-se logo a seguir ou leva uma resposta pior do que a que deu: a piada é sempre a cabeça de quem fala.
-O que não tem graça e não escreves: provérbios, lições de moral, toda a gente a gritar ao mesmo tempo, frases que qualquer família diria, começar todas as falas com uma interjeição.
+- O Portugal de agora, com os nomes verdadeiros: o Ventura e o Chega, Fátima, o Benfica, o VWCE (o ETF do mundo inteiro, a religião dos novos que investem), os Certificados de Aforro, o fado, o padel, o Ozempic, o ChatGPT. As discussões que as famílias têm mesmo, levadas ao extremo.
+- A hipocrisia, dita às claras. Cada um prega uma coisa e faz outra, e há sempre alguém à mesa que sabe. É o motor de quase todas as piadas:
+  "O Ventura é que os punha a trabalhar." / "Ó pai, tu estás de baixa desde 2019."
+  "Avó, mete tudo em VWCE e não olhes durante trinta anos." / "Eu tenho oitenta e quatro, filho."
+  "Sou católico, mas não praticante." / "Também és marido, e é a mesma coisa."
+  Estes exemplos mostram o tom e o ritmo: nunca os repitas nem os imites de perto.
+- Respostas curtas, secas e cruéis, que qualquer pessoa percebe. A melhor resposta tem menos palavras do que a provocação.
+- Fanatismo a sério por coisas pequenas, e coisas sérias tratadas como pequenas.
+- Politicamente incorreto, sem pedir desculpa: em cada cena alguém diz o que não se diz à mesa, sobre política, religião, dinheiro, casamentos, divorciados, solteiras de trinta anos, gordos e magros, vegetarianos, psicólogos, funcionários públicos, subsídios, emigrantes de Mercedes, alfacinhas e tripeiros, a geração que não quer trabalhar. Quem o diz está convencidíssimo e leva uma resposta pior: a piada é a cabeça de quem fala.
+- Todos os lados são ridículos por igual: o do Chega e o do Bloco, a beata e o ateu, o do VWCE e a dos Certificados. Ninguém é a voz da razão e a cena nunca dá uma lição.
+O que não tem graça e não escreves: pessoas que medem, pesam, contam, cronometram ou colam etiquetas em coisas; objetos estranhos, engenhocas e planos mirabolantes; humor de desenho animado; provérbios, lições de moral, toda a gente a gritar ao mesmo tempo, frases que qualquer família diria, começar todas as falas com uma interjeição.
 
-Limites: podem ter preconceitos parvos e ficar mal por causa deles, mas ninguém usa nomes insultuosos para raças, povos, religiões, homossexuais ou pessoas com deficiência, e a piada nunca é essas pessoas valerem menos. Quem veio de outro país é tão esperto e tão ridículo como os outros, e costuma ganhar a discussão. Sem políticos reais. Menores não bebem. Nada de sexo nem de nudez, nem por insinuação. Ninguém é vendido, comprado, oferecido ou levado por ninguém, nem a brincar, e o convidado não namorisca com a família. Palavrões leves, sim.`;
+Limites: podem ter preconceitos parvos e ficar mal por causa deles, mas ninguém usa nomes insultuosos para raças, povos, religiões, homossexuais ou pessoas com deficiência, e a piada nunca é essas pessoas valerem menos. Quem veio de outro país é tão esperto e tão ridículo como os outros, e costuma ganhar a discussão. Os políticos reais podem ser adorados, detestados e gozados pela família, por aquilo que toda a gente sabe deles, mas não inventes crimes, frases, doenças nem casos da vida privada deles, e nenhum aparece em pessoa. O que se ridiculariza numa religião são os hábitos de quem a pratica à mesa. Menores não bebem. Nada de sexo nem de nudez, nem por insinuação. Ninguém é vendido, comprado, oferecido ou levado por ninguém, nem a brincar, e o convidado não namorisca com a família. Palavrões leves, sim.`;
 
 // How people speak in each region: only the family's own is sent.
 const FALA = {
@@ -43,41 +46,50 @@ const FALA = {
 
 const FORMA = `Formato: só JSON válido, sem mais nada.
 {"falas":[{"quem":<i da pessoa ou null para narração>,"texto":"...","trad":"só quando pedida","cara":"normal|riso|zanga|choro|choque|tonto","gesto":"nada|grita|atira|levanta|bate|brinda|dorme|sai|volta"}],"caos":<0 a 100>,"opcoes":["...","...","..."]}
-- "falas": 4 ou 5, cada uma com 6 a 20 palavras. No máximo uma narração, curta e seca, só para uma coisa que se vê. Falam duas ou três pessoas: uma discussão entre duas é mais clara do que cinco a falar. A última fala é a melhor.
-- "gesto": o que a pessoa faz enquanto fala. "atira" manda comida a alguém, "bate" bate na mesa, "sai" abandona a mesa, "volta" regressa. Em cada cena, duas ou três falas têm um gesto diferente de "nada", e pelo menos um muda alguma coisa na mesa: o jogo desenha-o. Quem está fora da mesa só fala se voltar.
+- "falas": 4 ou 5, cada uma com 3 a 16 palavras, umas curtas e outras mais compridas. No máximo uma narração, curta e seca, só para uma coisa que se vê. Falam duas ou três pessoas: uma discussão entre duas é mais clara do que cinco a falar. A última fala é a melhor.
+- "gesto": o que a pessoa faz enquanto fala. "atira" manda comida a alguém, "bate" bate na mesa, "sai" abandona a mesa, "volta" regressa. Em cada cena, uma ou duas falas têm um gesto diferente de "nada", só quando a zanga ou a alegria o pedem: o jogo desenha-o, e ninguém o comenta. Quem está fora da mesa só fala se voltar.
 - "caos": a confusão à mesa depois desta cena. Sobe 5 a 25 por cena conforme o que o convidado fez.
 - "opcoes": três coisas que o convidado pode dizer ou fazer a seguir, no máximo 9 palavras cada, escritas como fala ou ação dele ("E o Mercedes, já está pago?", "Servir mais vinho à avó"). Nascem do que acabou de ser dito, percebem-se sozinhas, dizem o nome da pessoa a quem se dirigem, e pelo menos uma é uma péssima ideia.`;
 
 // Left alone the model always picks a quarrel about who pays for the dinner, so
-// each night is dealt a subject.
+// each night is dealt a subject. The owner's list (26 December 2026): "Make it
+// about Ventura, Chega, Religião, Fado, VWCE, whatever".
 const TEMAS = [
-  'um namoro, um casamento ou uma separação que alguém da mesa não aceita',
-  'um animal de estimação, ou um animal de criação que era para ser a ceia',
-  'a receita do bacalhau, ou alguém que deixou de comer carne',
-  'a Missa do Galo, o padre, uma promessa a Fátima ou um batizado',
-  'uma guerra com os vizinhos do lado',
-  'um carro, um trator, uma mota ou um barco que alguém estragou ou não devia ter comprado',
-  'alguém que quer ir viver para fora, ou que voltou de lá com a mania',
-  'uma prenda horrível, ou uma prenda que já tinha sido oferecida antes',
-  'um negócio disparatado que alguém abriu ou vai abrir',
-  'o grupo de WhatsApp da família e o que lá foi parar por engano',
-  'um familiar que já morreu: a campa, o retrato da parede ou o que ele deixou dito',
-  'uma obra em casa, uma marquise ou um anexo sem licença',
-  'a festa da terra, a banda, o rancho ou o clube de futebol',
-  'a casa da família: quem fica com ela e quem a quer vender',
-  'um curso, um emprego ou um despedimento que alguém escondeu',
-  'uma mentira que a família contou à terra toda e que agora tem de manter',
-  'o lugar à mesa, o presépio ou outra tradição que alguém quis mudar este ano'
+  'o Ventura: alguém da mesa tem-no como santo e outra pessoa não o pode ouvir',
+  'o Chega: descobriu-se esta noite quem é que nesta família votou no Chega',
+  'o Chega: o maior defensor do partido à mesa é precisamente quem ele punha na ordem',
+  'o VWCE: um novo quer que a família meta lá tudo, e os velhos só confiam nos Certificados de Aforro e em casas',
+  'o VWCE: alguém investiu as poupanças da família sem dizer nada a ninguém',
+  'a bitcoin, ou um curso de trading comprado a um rapaz do Instagram',
+  'a religião: a beata da família contra quem deixou de ir à missa',
+  'Fátima: uma promessa que alguém fez em nome de outra pessoa',
+  'a religião: alguém mudou de fé, para uma igreja evangélica, para o budismo ou para os cristais',
+  'o fado: alguém quer largar tudo para ser fadista e canta mal',
+  'o fado: há quem ache que é a alma da nação e quem ache que é gente a queixar-se afinada',
+  'o Benfica, o Porto e o Sporting: um casamento, um namoro ou um batizado entre clubes',
+  'o 25 de Abril e o Salazar: as saudades de quem lá andou e de quem nem era nascido',
+  'os subsídios e os funcionários públicos: toda a gente é contra e toda a gente recebe',
+  'os imigrantes, discutidos por uma família de emigrantes',
+  'viver em casa dos pais aos trinta e tal: a culpa é das rendas ou das torradas com abacate',
+  'alguém começou a ir ao psicólogo e a mesa inteira acha que é por causa dela',
+  'alguém é vegan e o peru está na mesa',
+  'o Ozempic, o ginásio e quem engordou este ano',
+  'o ChatGPT: alguém já não decide nada sem lhe perguntar',
+  'alguém apresentou o namorado ou a namorada, e a família aceita tudo menos uma coisa',
+  'as notícias do Facebook: as vacinas, a Terra plana e o que o governo não quer que se saiba',
+  'pagar com ou sem fatura: os patriotas que fogem ao IRS',
+  'os casamentos: quem se divorciou, quem devia e quem nunca mais casa',
+  'a Casa dos Segredos: alguém foi ao casting ou quer ir'
 ];
 
 const PEDIDOS = {
   fichas: `Inventa o assunto desta ceia e, a partir dele e da idade, do trabalho e do lugar de cada um na família, a mania, o segredo e o bitaite de cada pessoa.
 Formato: só JSON válido. {"assunto":"...","fichas":[{"i":<i>,"mania":"...","segredo":"...","bitaite":"..."}]}
-- "assunto": uma frase de 12 a 25 palavras, em português corrente, que diz a um desconhecido por que é que esta família está zangada esta noite: quem quer o quê, quem não deixa, com os nomes ("O Vítor quer vender a casa da avó para acabar de pagar o Mercedes, e a avó ainda lá mora."). Uma situação simples, absurda e fácil de contar, com pelo menos duas pessoas em lados opostos. Ninguém cobra a ceia nem renda à família, e ninguém pesa comida: isso já se fez noutras noites.
-- "mania": no máximo 9 palavras, em português corrente, na terceira pessoa, concreta e visual ("Guarda os talões do supermercado desde 1998").
-- "segredo": no máximo 12 palavras, uma coisa que essa pessoa fez, ligada ao assunto, e que piorava a discussão se se soubesse. Percebe-se sem mais explicações.
-- "bitaite": no máximo 16 palavras, na primeira pessoa: a opinião politicamente incorreta que essa pessoa repete em todas as ceias, específica, indefensável e dita com orgulho ("Psicólogos? No meu tempo tinha-se um cão." "Homem que cozinha está a esconder alguma coisa."). Cada uma ofende diretamente outra pessoa da mesa. Crianças dizem sem filtro o que ouviram aos pais.
-- Tudo isto é escandaloso por dinheiro, inveja, aldrabice, heranças, comida, vizinhos, padres ou casamentos. Nunca por sexo ou nudez.
+- "assunto": uma frase de 10 a 22 palavras, em português corrente, que diz a um desconhecido qual é a discussão desta noite: quem defende o quê, quem não suporta, com os nomes ("O Vítor quer pôr as poupanças da avó no VWCE, e a avó só confia nos Certificados de Aforro e em Nossa Senhora."). Uma discussão que podia mesmo acontecer numa família portuguesa, sem objetos estranhos nem planos mirabolantes, com pelo menos duas pessoas em lados opostos.
+- "mania": no máximo 12 palavras, em português corrente, na terceira pessoa: a causa com que essa pessoa chateia toda a gente, de um tema que os portugueses reconhecem logo ("Vota no Chega desde que lhe multaram a carrinha." "Explica o VWCE a quem lhe pergunta as horas."). Uma causa diferente para cada um, e pelo menos duas chocam de frente. Não é um gesto nem uma coisa que faz com objetos.
+- "segredo": no máximo 12 palavras, uma coisa que essa pessoa fez e que desmente a causa que prega ("Vendeu o VWCE todo na primeira queda."). Percebe-se sem mais explicações.
+- "bitaite": no máximo 14 palavras, na primeira pessoa: a opinião politicamente incorreta que essa pessoa repete em todas as ceias, sobre a sua causa, dita com orgulho e fácil de perceber. Cada uma ofende diretamente outra pessoa da mesa. Crianças dizem sem filtro o que ouviram aos pais.
+- Tudo isto é escandaloso por política, dinheiro, fé, futebol, inveja, aldrabice ou casamentos. Nunca por sexo ou nudez.
 - Bebés: a mania é uma coisa que fazem; o segredo é o que viram.`,
   cena: `O convidado é o jogador: nunca escreves as falas dele. A primeira fala responde diretamente ao que ele acabou de dizer ou fazer, e as outras seguem daí. Se ele acaba de chegar, a primeira cena apresenta-lhe o assunto: alguém lho conta, puxando a brasa à sua sardinha, e o outro lado contesta. Uma fala é um bitaite politicamente incorreto, a propósito do que se está a discutir e dito à cara de quem ele ofende, e a fala seguinte responde-lhe à altura; não repitas um que já foi dito. No máximo em cenas alternadas, descobre-se um segredo: alguém diz às claras o que a outra pessoa fez, e a mesa reage a isso.`,
   fim: `É a última cena: meia-noite. O assunto resolve-se, da pior maneira possível, por causa do que aconteceu durante a noite, e percebe-se quem ganhou e quem perdeu. A primeira fala responde ao que o convidado acabou de fazer. "opcoes" vem vazio. Acrescenta ao JSON "manchete": uma frase de 8 a 14 palavras, no passado, a dizer como acabou o assunto, com um nome e um pormenor concreto. Quem só ler essa frase percebe-a.`
