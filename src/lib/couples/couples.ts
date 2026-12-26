@@ -31,8 +31,8 @@ export interface Partners { total: number; real: readonly number[]; chance: read
 
 /** A group of fewer couples has no shares. */
 export const FEWEST = 100;
-/** Hardly anybody of 65 or over works, so that age is not offered with fields of work. */
-export const agesFor = (trait: Trait): readonly Age[] => (trait === 'field' ? AGES.slice(0, 4) : AGES);
+/** Fields of work are for all ages: who is with whom comes from INE's sample, too small to split. */
+export const agesFor = (trait: Trait): readonly Age[] => (trait === 'field' ? AGES.slice(0, 1) : AGES);
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -43,9 +43,9 @@ export function partnersOf(tables: Tables, { trait, who, age, answer }: Me): Par
 }
 
 /** Each field of work: how many of its people have a partner in it, most times above chance first. */
-export function fields(tables: Tables, who: Who, age: Age): Array<{ field: number; real: number; chance: number }> {
+export function fields(tables: Tables, who: Who): Array<{ field: number; real: number; chance: number }> {
   return Array.from({ length: SIZES.field }, (_, field) => {
-    const p = partnersOf(tables, { trait: 'field', who, age, answer: field });
+    const p = partnersOf(tables, { trait: 'field', who, age: 'all', answer: field });
     return { field, real: p.real[field], chance: p.chance[field] };
   }).sort((a, b) => b.real / b.chance - a.real / a.chance);
 }
@@ -94,7 +94,7 @@ export function couplesProblem(value: unknown): string | null {
   if (f?.schema !== 1 || f.release !== POPULATION_RELEASE) return `couples: not release ${POPULATION_RELEASE}`;
   for (const trait of TRAITS) for (const who of WHO) {
     const ages = f.tables?.[trait]?.[who];
-    if (ages?.length !== AGES.length || ages.some(pair => pair.length !== 2 || pair.some(t => t.length !== SIZES[trait] ** 2))) return `couples: ${trait} by ${who} is incomplete`;
+    if (ages?.length !== agesFor(trait).length || ages.some(pair => pair.length !== 2 || pair.some(t => t.length !== SIZES[trait] ** 2))) return `couples: ${trait} by ${who} is incomplete`;
     // Every group the reader can choose has enough couples to be shown.
     for (const age of agesFor(trait)) for (let answer = 0; answer < SIZES[trait]; answer++) {
       if (partnersOf(f.tables, { trait, who, age, answer }).total < FEWEST) return `couples: too few for ${trait}.${who}.${age}.${answer}`;

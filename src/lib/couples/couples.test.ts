@@ -13,9 +13,10 @@ describe('the couples page', () => {
     for (const trait of TRAITS) {
       const n = SIZES[trait];
       const [hers, his] = WHO.map(who => tables[trait][who][0]);
-      for (const i of [0, 1]) expect(hers[i]).toEqual(his[i].map((_, k) => his[i][(k % n) * n + Math.floor(k / n)]));
+      // The fitted table of fields is rounded once from each side.
+      for (const i of [0, 1]) hers[i].forEach((x, k) => expect(Math.abs(x - his[i][(k % n) * n + Math.floor(k / n)])).toBeLessThanOrEqual(trait === 'field' ? 1 : 0));
       // The ages add up to everybody.
-      for (const who of WHO) tables[trait][who][0][0].forEach((all, k) => expect(tables[trait][who].slice(1).reduce((sum, t) => sum + t[0][k], 0)).toBe(all));
+      if (trait === 'edu') for (const who of WHO) tables[trait][who][0][0].forEach((all, k) => expect(tables[trait][who].slice(1).reduce((sum, t) => sum + t[0][k], 0)).toBe(all));
     }
     expect(tables.edu.woman[0][0].reduce((a, b) => a + b)).toBe(couples);
     expect(places.reduce((sum, p) => sum + p[2], 0)).toBe(couples);
@@ -46,7 +47,7 @@ describe('the couples page', () => {
   });
 
   it('orders the fields by how far above chance they are', async () => {
-    const list = fields((await loadCouples()).tables, 'man', 'all');
+    const list = fields((await loadCouples()).tables, 'man');
     expect(list).toHaveLength(14);
     list.slice(1).forEach((f, i) => expect(f.real / f.chance).toBeLessThanOrEqual(list[i].real / list[i].chance));
     expect(fieldsTitle([{ field: 0, real: 0.5, chance: 0.11 }], 'man', 'pt')).toContain('4 vezes');
@@ -70,7 +71,7 @@ describe('the couples page', () => {
   });
 
   it('keeps the choice in the address', () => {
-    const me = { trait: 'field', who: 'man', age: '35', answer: 11 } as const;
+    const me = { trait: 'field', who: 'man', age: 'all', answer: 11 } as const;
     expect(readMeHash(meHash(me, '1009'))).toEqual({ me, place: '1009' });
     for (const bad of ['', '#field.man.65.1', '#edu.man.all.4', '#edu.dog.all.1']) expect(readMeHash(bad)).toBeNull();
   });

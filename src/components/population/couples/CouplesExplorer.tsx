@@ -50,7 +50,7 @@ export function CouplesExplorer({ tables, places, locale }: { tables: Tables; pl
   };
 
   const partners = partnersOf(tables, me);
-  const list = fields(tables, me.who, me.trait === 'field' ? me.age : 'all');
+  const list = fields(tables, me.who);
   const all = country(places);
   const packed = place ? places.find(p => p[0] === place) : undefined;
   const chosen = packed ? readPlace(packed) : null;
@@ -63,7 +63,7 @@ export function CouplesExplorer({ tables, places, locale }: { tables: Tables; pl
         <div className="mt-3 flex flex-wrap items-center gap-x-2 text-lg text-ink sm:text-xl">
           <span>{PAGE.iam[locale]}</span>
           <InlineSelect<Who> label={PAGE.who[locale]} value={me.who} options={WHO} words={w => WHO_WORDS[w][locale]} onChange={who => choose({ who })} />
-          <InlineSelect<Age> label={PAGE.age[locale]} value={me.age} options={agesFor(me.trait)} words={a => AGE_WORDS[a][locale]} onChange={age => choose({ age })} />
+          {agesFor(me.trait).length > 1 && <InlineSelect<Age> label={PAGE.age[locale]} value={me.age} options={agesFor(me.trait)} words={a => AGE_WORDS[a][locale]} onChange={age => choose({ age })} />}
           <span>{PAGE.and[locale]}</span>
           <InlineSelect label={PAGE.answer[locale]} value={String(me.answer)} options={ANSWERS[me.trait].map((_, i) => String(i))} words={i => ANSWERS[me.trait][Number(i)].me[locale]} onChange={i => choose({ answer: Number(i) })} />
         </div>
@@ -93,7 +93,7 @@ export function CouplesExplorer({ tables, places, locale }: { tables: Tables; pl
               <li key={f.field} className="border-b border-grid">
                 <button
                   type="button" aria-pressed={on} aria-label={`${name}: ${PAGE.real[locale]} ${whole(f.real)}, ${PAGE.chance[locale].toLowerCase()} ${whole(f.chance)}, ${times(f.real / f.chance, locale)}`}
-                  onClick={() => choose({ trait: 'field', answer: f.field, age: agesFor('field').includes(me.age) ? me.age : 'all' })}
+                  onClick={() => choose({ trait: 'field', answer: f.field })}
                   className="grid min-h-11 w-full cursor-pointer grid-cols-[8rem_minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-2 text-left text-sm text-ink hover:bg-field sm:grid-cols-[11rem_minmax(0,1fr)_3rem_3rem]"
                 >
                   <span className={on ? 'font-bold' : 'font-semibold'}>{name}</span>

@@ -125,13 +125,15 @@ export const METHOD: Record<Locale, readonly string[]> = {
   pt: [
     'O INE não publica tabelas sobre os dois membros de um casal. O nosso modelo gerou uma população completa, casa a casa, que bate certo com as tabelas de cada freguesia, e estes números contam os 2,5 milhões de casais dessa população.',
     'Ao baralhar, cada pessoa fica no seu concelho e com alguém do mesmo grupo de idade do seu companheiro. Só muda o par. Os valores ao acaso são a média de todas as formas de o fazer.',
-    'A área de trabalho só conta casais em que ambos trabalham. A escolaridade compara quatro níveis: até ao 2.º ciclo, 3.º ciclo, secundário e superior.',
+    'A área de trabalho só conta casais em que ambos trabalham. O nosso modelo juntava alguns setores demasiadas ou poucas vezes, até 8 pontos na agricultura, por isso no país usamos os pares da amostra pública dos Censos, ajustados ao número de homens e mulheres de cada área.',
+    'A escolaridade compara quatro níveis: até ao 2.º ciclo, 3.º ciclo, secundário e superior. Por região, estes números ficam a menos de 2 pontos da amostra dos Censos.',
     'Contamos casais de um homem e uma mulher, casados ou não, que vivem numa casa particular.',
   ],
   en: [
     'INE publishes no tables about both members of a couple. Our model generated a full population, home by home, that matches the tables of every parish, and these figures count its 2.5 million couples.',
     'When we shuffle, everybody stays in their municipality and with somebody in the same age group as their partner. Only the match changes. The figures at random are the average of every way of doing it.',
-    'Field of work counts only couples where both work. Education compares four levels: up to 6 years, 9 years, secondary and a degree.',
+    'Field of work counts only couples where both work. Our model paired some fields too often or too seldom, by up to 8 points in farming, so for the country we use the pairs in the public Census sample, adjusted to the number of men and women in each field.',
+    'Education compares four levels: up to 6 years, 9 years, secondary and a degree. By region, these figures are within 2 points of the Census sample.',
     'We count couples of a man and a woman, married or not, who live in a private home.',
   ],
 };
