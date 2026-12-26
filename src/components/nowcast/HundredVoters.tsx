@@ -22,7 +22,7 @@ export function HundredVoters({ id, title, row, own, columnHead, locale }: { id:
   const { main, rest } = mainParts(parts);
   return (
     <section aria-labelledby={id} className="border-t border-ink pt-3">
-      <h2 id={id} className="text-lg text-ink">{title}</h2>
+      <h3 id={id} className="text-lg text-ink">{title}</h3>
       <div className="mt-3 grid grid-cols-[6.25rem_minmax(0,1fr)] items-start gap-x-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6">
         <div className="grid grid-cols-10 gap-0.5 pt-1 sm:gap-[3px]" role="img" aria-label={parts.filter(p => p.n > 0).map(p => `${groupName(p.party, locale)} ${p.n}`).join(', ')}>
           {parts.flatMap(p => Array.from({ length: p.n }, (_, i) => <i key={`${p.party}${i}`} className="block aspect-square" style={{ background: groupColour(p.party) }} />))}

@@ -3,7 +3,8 @@
  * carry a figure are rules with a fallback, so they still read right when the estimate moves.
  */
 import { aArt, art, Art, deArt, partyName, type NowcastLocale } from '@/lib/nowcast-copy';
-import { ABSTAINED, clearLosses, drawnParties, hundred, OTHERS, partyNet, pastNet, type VoteFlow, type VoteTransfers } from '@/lib/vote-transfers';
+import { electionIntlLocale } from '@/lib/election-display';
+import { ABSTAINED, clearLosses, drawnParties, hundred, leastChanged, monthSeries, OTHERS, partyNet, pastNet, pastOrigin, seriesChange, type Range3, type VoteFlow, type VoteTransfers } from '@/lib/vote-transfers';
 
 /** "no PS", "na AD". */
 export const inArt = (p: string) => `n${art(p)}`;
@@ -25,29 +26,71 @@ export function groupInList(group: string, locale: NowcastLocale): string {
   return partyName(group);
 }
 
-/** The h1: the large party that keeps the fewest of its voters, and where most of the others would go. */
+/** "outubro de 2025", or "out. 2025" on an axis. */
+export const monthText = (day: string, locale: NowcastLocale, month: 'long' | 'short' = 'long') => {
+  const date = new Date(`${day.slice(0, 10)}T12:00:00Z`);
+  const name = date.toLocaleDateString(electionIntlLocale(locale), { month, timeZone: 'UTC' });
+  return `${name}${locale === 'pt' && month === 'long' ? ' de ' : ' '}${date.getUTCFullYear()}`;
+};
+
+/** The h1: how many of its voters the large party that keeps the fewest would have today. */
 export function transfersTitle(file: VoteTransfers, locale: NowcastLocale): string {
   const year = file.run.previous.slice(0, 4);
   const pt = locale === 'pt';
   const [party] = drawnParties(file);
-  const parts = hundred(file.to[party], party);
-  const stay = parts[0].n;
-  const next = parts.find(p => p.party !== party && p.party !== OTHERS);
-  if (stay >= 90 || !next || next.n < 3) {
-    return pt ? `Quase todos os eleitores de ${year} votariam hoje no mesmo partido` : `Almost all ${year} voters would stay with the same party today`;
-  }
+  const stay = hundred(file.to[party], party)[0].n;
+  if (stay >= 90) return pt ? `Quase todos os eleitores de ${year} votariam hoje no mesmo partido` : `Almost all ${year} voters would stay with the same party today`;
   return pt
-    ? `Em cada 100 eleitores ${deArt(party)} em ${year}, ${stay} voltariam a votar ${inArt(party)} e ${next.n} escolheriam ${art(next.party)}`
-    : `Out of 100 ${partyName(party)} voters in ${year}, ${stay} would vote for ${partyName(party)} again and ${next.n} would switch to ${partyName(next.party)}`;
+    ? `Em cada 100 eleitores ${deArt(party)} em ${year}, ${stay} voltariam hoje a votar ${inArt(party)}`
+    : `Out of 100 ${partyName(party)} voters in ${year}, ${stay} would vote for ${partyName(party)} again today`;
 }
 
-/** The standfirst: what the other two large parties keep. */
+/** The standfirst: how many it had at the first survey, when the change is clear, and what the other two large parties keep. */
 export function transfersLede(file: VoteTransfers, locale: NowcastLocale): string {
   const pt = locale === 'pt';
   const [a, b] = drawnParties(file).slice(1).map(party => ({ party, stay: hundred(file.to[party], party)[0].n }));
-  return pt
-    ? `${Art(a.party)} mantém ${a.stay} em cada 100 dos seus eleitores e ${art(b.party)} mantém ${b.stay}.`
-    : `${partyName(a.party)} keeps ${a.stay} in 100 of its voters and ${partyName(b.party)} keeps ${b.stay}.`;
+  const series = monthSeries(file);
+  const kept = series?.lines[0];
+  const then = series && kept && seriesChange(kept).clear
+    ? pt ? `Em ${monthText(series.dates[0], 'pt')} eram ${kept.values[0].n}. ` : `In ${monthText(series.dates[0], 'en')} the figure was ${kept.values[0].n}. `
+    : '';
+  return then + (pt
+    ? `${Art(a.party)} mantém ${a.stay} em cada 100 dos seus eleitores e ${art(b.party)} mantém ${b.stay}. Contamos apenas quem votaria hoje.`
+    : `${partyName(a.party)} keeps ${a.stay} in 100 of its voters and ${partyName(b.party)} keeps ${b.stay}. We count only those who would vote today.`);
+}
+
+/** The heading over the months: where more of the party's voters would go than at the first survey, each beyond its margin. */
+export function monthsTitle(file: VoteTransfers, locale: NowcastLocale): string {
+  const pt = locale === 'pt';
+  const year = file.run.previous.slice(0, 4);
+  const series = monthSeries(file)!;
+  const [kept, ...others] = series.lines;
+  const { party } = series;
+  const since = monthText(series.dates[0], locale);
+  const gains = others.filter(l => seriesChange(l).clear && l.change[0] > 0).map(l => l.to);
+  if (seriesChange(kept).clear && kept.change[0] < 0 && gains.length > 0) {
+    return pt
+      ? `${Art(party)} perdeu eleitores ${andList(gains.map(p => toParty(p, 'pt')), 'e')} desde ${since}`
+      : `${partyName(party)} has lost voters to ${andList(gains.map(partyName), 'and')} since ${since}`;
+  }
+  return pt ? `Os eleitores ${deArt(party)} em ${year} ao longo dos meses` : `${partyName(party)}’s ${year} voters by month`;
+}
+
+/** The heading over a past election's voters: how many had not voted at the one before. */
+export function originTitle(file: VoteTransfers, locale: NowcastLocale): string {
+  const { party, from, to, row } = pastOrigin(file)!;
+  const n = hundred(row, ABSTAINED)[0].n;
+  return locale === 'pt'
+    ? `Em cada 100 eleitores ${deArt(party)} em ${to}, ${n} não tinham votado em ${from}`
+    : `Out of 100 ${partyName(party)} voters in ${to}, ${n} had not voted in ${from}`;
+}
+
+/** The heading over the least that must have changed: the pair of elections with the most. */
+export function leastTitle(file: VoteTransfers, locale: NowcastLocale): string {
+  const { from, to, people } = leastChanged(file).reduce((a, b) => (b.people > a.people ? b : a));
+  return locale === 'pt'
+    ? `Pelo menos ${people} em cada 100 eleitores mudaram entre ${from} e ${to}`
+    : `At least ${people} in 100 electors changed between ${from} and ${to}`;
 }
 
 /** The heading over the balances: the party that loses most and those it loses to, each beyond its margin. Which of them gains most is not said: the margins overlap. */
@@ -105,12 +148,24 @@ const andList = (items: readonly string[], and: string) => (items.length > 1 ? `
 
 const PT = {
   metaTitle: 'Quem mudou de voto desde 2025',
-  metaDescription: 'Em quem votariam hoje os eleitores de cada partido em 2025, de onde vêm os votos de hoje, as eleições anteriores e as trocas no teu concelho.',
+  metaDescription: 'Em quem votariam hoje os eleitores de cada partido em 2025 e o que mudou mês a mês. As trocas entre partidos, as eleições anteriores e o teu concelho.',
   emptyTitle: 'Quem mudou de voto',
   empty: 'Ainda não publicámos em quem votariam hoje os eleitores de cada partido.',
   emptyNext: 'Ver a estimativa de hoje',
   reading: (asOf: string, lastPoll: string) => `Estimativa de ${asOf}, com sondagens até ${lastPoll}. Sem eleições marcadas.`,
-  hundredLabel: 'Cem eleitores de cada grupo',
+  todayTitle: 'Os eleitores de cada partido hoje',
+  monthsNote: (party: string, year: string) => `Em cada 100 eleitores ${deArt(party)} em ${year} que votariam em cada mês, quantos escolheriam cada um dos três maiores partidos. A faixa de cada linha mostra a margem e inclui o resultado 9 vezes em 10.`,
+  monthsCaption: (party: string, year: string) => `Em cada 100 eleitores ${deArt(party)} em ${year}, quantos votariam em cada partido, mês a mês, com a margem`,
+  monthsTable: (party: string) => `Os eleitores ${deArt(party)} entre a primeira sondagem e hoje`,
+  difference: 'Diferença',
+  monthHead: 'Mês',
+  monthsTwin: 'Ver todos os meses em tabela',
+  electionsHead: 'Eleições',
+  originNote: (from: number) => `Entre quem não votou em ${from} estão os que ainda não tinham 18 anos.`,
+  originGroup: (party: string, to: number) => `100 eleitores ${deArt(party)} em ${to}`,
+  leastNote: 'Comparamos apenas os resultados oficiais das duas eleições em cada freguesia do continente, com a abstenção, para encontrar o mínimo de mudanças. Este mínimo inclui quem mudou de partido, deixou de votar ou passou a votar, e também quem morreu, fez 18 anos ou mudou de casa. O número real é maior porque movimentos em sentido contrário na mesma freguesia se anulam.',
+  leastCaption: 'Mínimo de eleitores que não fizeram o mesmo nas duas eleições por cada 100 inscritos no continente',
+  leastHead: 'Mínimo por 100',
   viewsLabel: 'O que mostrar',
   viewTo: (year: string) => `Para onde foram os votos de ${year}`,
   viewFrom: 'De onde vêm os votos de hoje',
@@ -121,7 +176,7 @@ const PT = {
   twinLabel: 'Ver todos os partidos em tabela',
   twinTo: (year: string) => `Em cada 100 eleitores de um partido em ${year}, quantos votariam hoje em cada um`,
   twinFrom: (year: string) => `Em cada 100 eleitores de cada partido hoje, em quem votaram em ${year}`,
-  source: (n: number, houses: string[], from: string, to: string) => `estimador.pt, com ${n} sondagens que perguntam o voto anterior (${andList(houses, 'e')}), de ${from} a ${to}. Contamos apenas quem votaria hoje. O resultado fica dentro da margem 9 em cada 10 vezes.`,
+  source: (n: number, houses: string[], from: string, to: string) => `estimador.pt, com ${n} sondagens que perguntam o voto anterior (${andList(houses, 'e')}), de ${from} a ${to}. O resultado fica dentro da margem 9 em cada 10 vezes.`,
   howLink: 'Como fazemos',
   download: 'Descarregar JSON',
   netNote: (year: string) => `Votos perdidos menos votos ganhos desde ${year}, em pontos percentuais dos votos de hoje.`,
@@ -137,21 +192,29 @@ const PT = {
   placeCaption: (a: number, b: number) => `Saldo das trocas entre os três maiores partidos e a abstenção no concelho, de ${a} para ${b}, em votos.`,
   votesHead: 'Votos',
   howTitle: 'Como estimamos',
-  how: (year: string) => [
+  how: (year: string, first?: string) => [
     `O resultado oficial de ${year} e a nossa estimativa de hoje são dois totais fixos. Várias sondagens perguntam também em quem cada pessoa votou em ${year}. Essas respostas ligam um total ao outro.`,
-    'Nas eleições passadas, a tabela nacional combina as sondagens com os resultados oficiais de cada freguesia do continente. Em cada concelho, ajustamos as ligações nacionais aos resultados oficiais das suas freguesias.',
+    ...(first ? [`As respostas de cada sondagem contam para a sua data. Por isso, os números podem mudar de mês para mês. A primeira destas sondagens é de ${monthText(first, 'pt')}. Entre a última e hoje, só mudam os totais de cada partido, porque ainda não temos uma mais recente que diga quem mudou de voto.`] : []),
+    'Nas eleições passadas usamos o mesmo método, com sondagens a ligar os resultados oficiais das duas eleições. Os resultados das freguesias não alteram a tabela nacional. Em cada concelho, ajustamos as ligações nacionais aos resultados oficiais das suas freguesias.',
   ],
   memorySummary: 'Quando as respostas escondem mudanças',
-  memory: (year: string) => `Muitas pessoas que mudaram de partido dizem nas sondagens que já tinham votado no partido de agora. Na Alemanha e nos Países Baixos, estudos que entrevistam as mesmas pessoas duas vezes mostram que isso esconde entre um quarto e metade das mudanças. Corrigimos esse efeito. Sem essa correção, mais eleitores de ${year} pareceriam ficar no mesmo partido.`,
+  memory: (year: string, hidden?: Range3) => [
+    'Muitas pessoas que mudaram de partido dizem nas sondagens que já tinham votado no que escolhem agora. Estudos em Portugal, na Alemanha, na Bélgica e na Noruega entrevistaram as mesmas pessoas mais do que uma vez e mediram quantas o fazem.',
+    ...(hidden ? [`Em conjunto, mostram que uma sondagem deixa escapar cerca de ${hidden[0]} em cada 100 pessoas que mudaram, e provavelmente entre ${hidden[1]} e ${hidden[2]}. Partimos desse valor para corrigir as respostas.`] : []),
+    `Sem essa correção, mais eleitores de ${year} pareceriam continuar no mesmo partido.`,
+  ].join(' '),
   inHundred: 'Em cada 100',
   withCorrection: 'Com correção',
   withoutCorrection: 'Sem correção',
   testsSummary: 'Como testámos',
   tests: [
-    'Inventámos 81 eleições em que sabemos a resposta certa, com sondagens do mesmo tamanho que as de hoje. As margens incluíram a resposta certa cerca de 9 em cada 10 vezes.',
+    'Inventámos 84 eleições em que sabemos a resposta certa, com sondagens do mesmo tamanho e nas mesmas datas que as verdadeiras. As margens incluíram a resposta certa cerca de 9 vezes em 10.',
     'Como o voto é secreto, em Portugal ninguém pode verificar quem mudou. Na Nova Zelândia, cada eleitor marca um partido e um deputado local no mesmo boletim. Os resultados oficiais mostram as combinações.',
     'Aplicámos o método a sete eleições na Nova Zelândia, de 2002 a 2020, com oito sondagens simuladas de 1 000 pessoas em cada uma. Em cada 100 votos, 1 a 6 acabaram no sítio errado. Supor que ninguém divide o voto erra em 20 a 27.',
-    'Nas eleições passadas, usamos também resultados por freguesia. Na Nova Zelândia, repetimos o teste com resultados de cada mesa de voto e com sondagens a esconder até 45% das mudanças. Em média, 2 em cada 100 votos acabaram no sítio errado, contra 3 só com sondagens. Em cada círculo eleitoral, o saldo entre os partidos ficou dentro da margem 9 em cada 10 vezes.',
+    'O British Election Study perguntou às mesmas pessoas em que partido tinham votado logo após as eleições gerais de 2015, 2017 e 2019. Cada um dos dois pares de eleições tinha cerca de 15 700 pessoas. Metade fez o papel das sondagens e a outra metade serviu de resposta certa. Na metade das sondagens, fizemos 15% a 45% de quem mudou recordar mal o voto anterior.',
+    'No teste britânico, cerca de 4 em cada 100 votos acabaram, em média, no lugar errado, e a resposta certa ficou dentro da margem cerca de 9 vezes em 10. Os métodos que também usaram os resultados de cada círculo uninominal, que elege um só deputado, não se saíram melhor do que as sondagens sozinhas.',
+    'Nas sete eleições da Nova Zelândia, o saldo em cada círculo uninominal entre quaisquer dois dos três maiores partidos ficou dentro da margem 9 vezes em 10.',
+    'Também testámos os números mês a mês com o British Election Study, em quatro períodos entre 2016 e 2023. O estudo perguntou às mesmas pessoas em quem tinham votado logo após as eleições de 2015, 2017 e 2019. Depois, durante um a três anos, voltou várias vezes a perguntar-lhes em quem votariam. Metade das pessoas fez o papel de 20 sondagens espalhadas por cada período, com 25% ou 45% de quem mudou de partido a lembrar-se mal do voto anterior. A outra metade serviu de resposta certa. Em 32 testes, 4 em cada 100 votos acabaram em média no lugar errado e a resposta certa ficou dentro da margem 88% das vezes. A mudança desde a primeira sondagem falhou em média por 2 pontos, contra 4 quando supusemos que nada muda entre a primeira e a última.',
   ],
   limitsSummary: 'O que não sabemos',
   limits: (year: string, polls: { n: number; houses: string[]; from: string; to: string }, small: string[], newVoters: number) => [
@@ -162,10 +225,10 @@ const PT = {
       ...(polls.houses.includes('Aximage') ? ['A Aximage já reparte os indecisos pelos partidos, em parte conforme votaram antes, pelo que as suas tabelas podem exagerar ligeiramente a fidelidade dos eleitores.'] : []),
       'Um partido perde menos do que mostramos se os seus indecisos repetirem o voto ou ficarem em casa.',
     ].join(' '),
-    'Em Portugal, nenhum estudo público mede quantas pessoas que mudaram de partido dizem que já tinham votado no partido de agora. Usamos o que se mediu na Alemanha e nos Países Baixos.',
+    'Em Portugal, só encontrámos um estudo que perguntou duas vezes às mesmas pessoas em quem tinham votado, em 2005 e 2006. O valor de que partimos junta esse estudo aos dos outros três países.',
+    'Não sabemos que parte das mudanças as sondagens escondem. No teste britânico, o erro foi de 3 em cada 100 votos quando escondiam até 30%, e de 5 quando escondiam quase metade.',
     `Quem não votou em ${year} inclui pessoas que ainda não tinham 18 anos. Nenhuma sondagem mede bem quantos dos eleitores de hoje não votaram nessas eleições. Assumimos ${newVoters} em cada 100, um valor intermédio entre as duas últimas eleições.`,
-    'A estimativa de hoje depende apenas das sondagens, porque as freguesias só têm resultados em dias de eleição.',
-    `Juntamos sondagens de ${polls.from} a ${polls.to}. Se os eleitores começarem a mudar de voto mais depressa, a estimativa leva tempo a mostrá-lo.`,
+    `Juntamos sondagens de ${polls.from} a ${polls.to} que dizem quem mudou de voto. Se os eleitores mudarem depois da última, a estimativa só o mostra quando sair outra sondagem desse tipo.`,
   ],
   methodLink: 'Ver como fazemos a estimativa',
   resumoLink: (year: string) => `Ver quem mudou de voto desde ${year}`,
@@ -173,12 +236,24 @@ const PT = {
 
 const EN: typeof PT = {
   metaTitle: 'Who has switched party since 2025',
-  metaDescription: 'How each party’s 2025 voters would vote today, where today’s votes come from, earlier elections and exchanges in each municipality.',
+  metaDescription: 'How each party’s 2025 voters would vote today and what changed month by month. Exchanges between parties, earlier elections and your municipality.',
   emptyTitle: 'Who has switched party',
   empty: 'We have not yet published how each party’s voters would vote today.',
   emptyNext: 'See today’s estimate',
   reading: (asOf, lastPoll) => `Model estimate of ${asOf}, with polls to ${lastPoll}. No election called.`,
-  hundredLabel: 'A hundred voters from each group',
+  todayTitle: 'Each party’s voters today',
+  monthsNote: (party, year) => `Out of 100 ${partyName(party)} voters in ${year} who would vote in each month, how many would choose each of the three largest parties. Each band shows the margin and holds the result 9 times in 10.`,
+  monthsCaption: (party, year) => `Out of 100 ${partyName(party)} voters in ${year}, how many would vote for each party, month by month, with the margin`,
+  monthsTable: party => `${partyName(party)}’s voters from the first poll to today`,
+  difference: 'Difference',
+  monthHead: 'Month',
+  monthsTwin: 'See every month in a table',
+  electionsHead: 'Elections',
+  originNote: from => `People who did not vote in ${from} include those who were not yet 18.`,
+  originGroup: (party, to) => `100 ${partyName(party)} voters in ${to}`,
+  leastNote: 'We compare only the official results of the two elections in each mainland parish, including abstention, to find the smallest number of changes. The figure counts people who switched party, stopped or started voting, and also those who died, turned 18 or moved house. The true number is larger because opposite moves in the same parish cancel out.',
+  leastCaption: 'Smallest number of electors who did not do the same at both elections per 100 on the mainland roll',
+  leastHead: 'Minimum per 100',
   viewsLabel: 'What to show',
   viewTo: year => `Where ${year} votes went`,
   viewFrom: 'Where today’s votes come from',
@@ -189,7 +264,7 @@ const EN: typeof PT = {
   twinLabel: 'See all parties in a table',
   twinTo: year => `Out of 100 voters for a party in ${year}, how many would vote for each party today`,
   twinFrom: year => `Out of 100 voters for each party today, how they voted in ${year}`,
-  source: (n, houses, from, to) => `estimador.pt, using ${n} polls that ask about the previous vote (${andList(houses, 'and')}), from ${from} to ${to}. We count only those who would vote today. The result lies within the margin 9 times in 10.`,
+  source: (n, houses, from, to) => `estimador.pt, using ${n} polls that ask about the previous vote (${andList(houses, 'and')}), from ${from} to ${to}. The result lies within the margin 9 times in 10.`,
   howLink: 'How we do it',
   download: 'Download JSON',
   netNote: year => `Votes lost minus votes gained since ${year}, in percentage points of today’s vote.`,
@@ -205,21 +280,29 @@ const EN: typeof PT = {
   placeCaption: (a, b) => `Balance of exchanges between the three largest parties and abstention in the municipality, from ${a} to ${b}, in votes.`,
   votesHead: 'Votes',
   howTitle: 'How we estimate it',
-  how: year => [
+  how: (year, first) => [
     `The official ${year} result and our estimate for today are two fixed totals. Several polls also ask how people voted in ${year}. Those answers link one total to the other.`,
-    'For past elections, the national table combines the polls with the official results of every mainland parish. In each municipality, we then adjust the national links to match the official results of its parishes.',
+    ...(first ? [`Each poll’s answers count for its own date, so the figures can move from month to month. The first of these polls is from ${monthText(first, 'en')}. Between the last one and today, only the party totals change, because we do not yet have a newer one that says who switched.`] : []),
+    'For past elections we use the same method, with polls linking the official results of both elections. Parish results do not change the national table. In each municipality, we adjust the national links to match the official results of its parishes.',
   ],
   memorySummary: 'When answers hide switching',
-  memory: year => `Many people who switched party tell pollsters they had voted for their present party all along. Studies in Germany and the Netherlands that interview the same people twice show this hides between a quarter and a half of switching. We correct for it. Without that correction, more ${year} voters would appear to stay with the same party.`,
+  memory: (year, hidden) => [
+    'Many people who switched party tell pollsters they had voted for their current party all along. Studies in Portugal, Germany, Belgium and Norway interviewed the same people more than once and measured how often this happens.',
+    ...(hidden ? [`Taken together, they show a poll misses about ${hidden[0]} in every 100 people who switched, and probably between ${hidden[1]} and ${hidden[2]}. We start from that figure to correct the answers.`] : []),
+    `Without that correction, more ${year} voters would seem to stay with the same party.`,
+  ].join(' '),
   inHundred: 'Out of 100',
   withCorrection: 'With correction',
   withoutCorrection: 'No correction',
   testsSummary: 'How we tested it',
   tests: [
-    'We invented 81 elections where the right answer is known, with polls of the same size as today’s. The margins held the right answer about 9 times in 10.',
+    'We invented 84 elections where we know the right answer, with polls of the same size and on the same dates as the real ones. The margins held the right answer about 9 times in 10.',
     'The vote is secret, so in Portugal nobody can check who switched. In New Zealand, each voter marks a party and a local MP on the same ballot paper. The official results show the combinations.',
     'We ran the method on seven New Zealand elections, from 2002 to 2020, with eight simulated polls of 1,000 people in each. Out of 100 votes, 1 to 6 ended up in the wrong place. Assuming nobody splits the vote gets 20 to 27 wrong.',
-    'For past elections, we also use results by parish. In New Zealand, we repeated the test with results from every polling place and with polls that hide up to 45% of the switching. On average, 2 of every 100 votes ended up in the wrong place, against 3 with polls alone. In each electorate, the balance between the parties stayed inside the margin 9 times in 10.',
+    'The British Election Study asked the same people which party they had voted for right after the 2015, 2017 and 2019 general elections. Each of the two pairs of elections had about 15,700 people. Half played the part of the polls and the other half were the right answer. In the poll half, we made 15% to 45% of those who had switched misremember their earlier vote.',
+    'In the British test, about 4 of every 100 votes ended up in the wrong place on average, and the margins held the right answer about 9 times in 10. Methods that also used each constituency’s results did no better than the polls alone.',
+    'In the seven New Zealand elections, the balance in each electorate between any two of the three largest parties stayed inside the margin 9 times in 10.',
+    'We also tested the month-by-month figures with the British Election Study, using four stretches of time between 2016 and 2023. The study asked the same people how they had voted right after the general elections of 2015, 2017 and 2019. It then asked them several times over the next one to three years how they would vote. Half the people played the part of 20 polls spread over each stretch, with 25% or 45% of switchers misremembering their earlier vote. The other half were the right answer. In 32 tests, 4 in every 100 votes ended up in the wrong place on average, and the margin held the right answer 88% of the time. The change since the first poll was wrong by 2 points on average, against 4 when we assumed nothing moves between the first poll and the last.',
   ],
   limitsSummary: 'What we do not know',
   limits: (year, polls, small, newVoters) => [
@@ -230,10 +313,10 @@ const EN: typeof PT = {
       ...(polls.houses.includes('Aximage') ? ['Aximage already distributes the undecided among the parties, partly by past vote, so its tables can slightly overstate voter loyalty.'] : []),
       'A party loses less than shown if its undecided voters vote for it again or stay at home.',
     ].join(' '),
-    'No public study in Portugal measures how many people who switched party say they had voted for their present party all along. We use what was measured in Germany and the Netherlands.',
+    'In Portugal we found only one study that asked the same people twice how they had voted, in 2005 and 2006. The figure we start from combines that study with those from the other three countries.',
+    'We do not know how much switching the polls hide. In the British test, the error was 3 of every 100 votes when they hid up to 30% of it, and 5 when they hid nearly half.',
     `People who did not vote in ${year} include those who were not yet 18. No poll gives a good measure of how many of today’s voters did not vote then. We assume ${newVoters} in every 100, a middle value between the last two elections.`,
-    'Today’s estimate rests on polls alone, because parishes only have results on election days.',
-    `We combine polls from ${polls.from} to ${polls.to}. If voters start to switch faster, the estimate takes time to show it.`,
+    `We combine polls from ${polls.from} to ${polls.to} that say who switched. If voters switch after the last one, the estimate shows it only when another such poll comes out.`,
   ],
   methodLink: 'See how the estimate works',
   resumoLink: year => `See who has switched since ${year}`,

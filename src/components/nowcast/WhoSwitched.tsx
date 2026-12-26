@@ -10,6 +10,7 @@ import { Disclosure } from '@/components/viz/Disclosure';
 import { TextLink } from '@/components/brand/TextLink';
 import { Ruler } from '@/components/instrument';
 import { PlaceTransfers, type PlaceGroup } from './PlaceTransfers';
+import { LeastBlock, MonthsBlock, OriginBlock } from './TransferHistory';
 import { TransferViews } from './TransferViews';
 import { HundredVoters } from './HundredVoters';
 import { BalanceRow, countText, GroupSwatch, people, rangeText } from './transfer-parts';
@@ -31,8 +32,9 @@ async function placeGroups(): Promise<PlaceGroup[]> {
 }
 
 /**
- * The page's body: a hundred voters of each group both ways, the balances between parties, the
- * earlier elections, the reader's município and how it is estimated. Every figure comes from the file.
+ * The page's body: the voters of the large party that keeps the fewest month by month, a hundred voters of
+ * each group both ways, the balances between parties, the earlier elections, the reader's município and how it is
+ * estimated. Every figure comes from the file, and a block whose figures it lacks is left out.
  */
 export async function WhoSwitched({ file, locale }: { file: VoteTransfers; locale: string }) {
   const loc = locale === 'en' ? 'en' : 'pt';
@@ -70,7 +72,10 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
 
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-6">
-      <section aria-label={copy.hundredLabel}>
+      <MonthsBlock file={file} locale={loc} />
+
+      <section aria-labelledby="hoje-titulo" className="border-t border-ink pt-3">
+        <h2 id="hoje-titulo" className="mb-3 text-xl text-ink">{copy.todayTitle}</h2>
         <TransferViews
           label={copy.viewsLabel}
           toLabel={copy.viewTo(year)}
@@ -121,8 +126,14 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
           </table>
         </section>
 
+        <OriginBlock file={file} locale={loc} />
+      </div>
+
+      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
+        <LeastBlock file={file} locale={loc} />
+
         {history.periods.length > 1 && (
-          <section aria-labelledby="antes-titulo" className="border-t border-ink pt-3">
+          <section aria-labelledby="antes-titulo" className="border-t border-ink pt-3 lg:row-span-2">
             <h2 id="antes-titulo" className="text-xl text-ink">{historyTitle(file, loc)}</h2>
             <p className="mt-1 text-sm text-graphite">{copy.historyNote}</p>
             <table className="mt-3 w-full border-collapse text-sm">
@@ -151,9 +162,7 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
             </table>
           </section>
         )}
-      </div>
 
-      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
         {places && place && (
           <section aria-labelledby="concelho-titulo" className="border-t border-ink pt-3">
             <h2 id="concelho-titulo" className="text-xl text-ink">{copy.placeTitle(places.from, places.to)}</h2>
@@ -162,11 +171,17 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
           </section>
         )}
 
-        <section id="como-estimamos" aria-labelledby="como-titulo" className="max-w-2xl self-start border-t border-ink pt-3">
+      </div>
+
+      <section id="como-estimamos" aria-labelledby="como-titulo" className="grid gap-x-14 border-t border-ink pt-3 lg:grid-cols-2">
+        <div>
           <h2 id="como-titulo" className="text-xl text-ink">{copy.howTitle}</h2>
-          {copy.how(year).map(p => <p key={p} className="mt-2 text-base leading-[25px] text-ink">{p}</p>)}
+          {copy.how(year, file.months?.dates[0]).map(p => <p key={p} className="mt-2 text-base leading-[25px] text-ink">{p}</p>)}
+          <p className="mt-2"><TextLink href="/eleicoes/proximas-legislativas/metodologia" locale={locale}>{copy.methodLink}</TextLink></p>
+        </div>
+        <div>
           <Disclosure summary={copy.memorySummary} className="mt-2">
-            <p className="text-base leading-[25px] text-ink">{copy.memory(year)}</p>
+            <p className="text-base leading-[25px] text-ink">{copy.memory(year, file.run.memory)}</p>
             <table className="mt-3 w-full max-w-lg border-collapse text-sm">
               <caption className="sr-only">{copy.memorySummary}</caption>
               <thead>
@@ -193,9 +208,8 @@ export async function WhoSwitched({ file, locale }: { file: VoteTransfers; local
           <Disclosure summary={copy.limitsSummary}>
             {copy.limits(year, polls, unaskedGroups(file).map(g => groupInList(g, loc)), Math.round(100 * file.run.new_voters)).map(p => <p key={p} className="mb-2 text-base leading-[25px] text-ink">{p}</p>)}
           </Disclosure>
-          <p className="mt-2"><TextLink href="/eleicoes/proximas-legislativas/metodologia" locale={locale}>{copy.methodLink}</TextLink></p>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

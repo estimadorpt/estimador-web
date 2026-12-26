@@ -23,8 +23,17 @@ export type TransferRow = Record<string, Range3>;
 export interface NetFlow { from: string; to: string; points: Range3 }
 export interface VoteFlow { from: string; to: string; votes: Range3 }
 
-/** One pair of past elections: of 100 who voted in both, and the balance between parties in votes. */
-export interface PastPair { from: number; to: number; again: Record<string, TransferRow>; net: VoteFlow[] }
+/**
+ * One pair of past elections: of 100 who voted in both, the balance between parties in votes, and of 100
+ * voters of each party at the second, what they had done at the first.
+ */
+export interface PastPair { from: number; to: number; again: Record<string, TransferRow>; net: VoteFlow[]; came?: Record<string, TransferRow> }
+
+/** The voters of the three largest parties on each date since the first survey (the last is today) and the change over it all. */
+export interface Months { dates: string[]; to: Record<string, Record<string, Range3[]>>; change: Record<string, TransferRow> }
+
+/** The fewest of 100 people on the mainland's roll who can have done something else at the second election. */
+export interface LeastChanged { from: number; to: number; people: number }
 
 export interface VoteTransfers {
   schema: 2;
@@ -38,6 +47,8 @@ export interface VoteTransfers {
     draws: number;
     /** The share of today's voters taken not to have voted last time: an assumption, no poll fixes it. */
     new_voters: number;
+    /** Of 100 who switched, how many are taken to tell the polls that they did not. */
+    memory?: Range3;
   };
   /** Today's parties, largest first. */
   parties: string[];
@@ -51,6 +62,8 @@ export interface VoteTransfers {
   net: NetFlow[];
   if_nobody_forgot: Record<string, Record<string, number>>;
   history?: PastPair[];
+  months?: Months;
+  least_changed?: LeastChanged[];
 }
 
 export interface PlaceTransfers {
@@ -112,10 +125,10 @@ export function pastNet(pair: PastPair, from: string, to: string): Range3 | null
 /** The earlier groups too small in the polls to say where their voters went. */
 export const unaskedGroups = (file: VoteTransfers) => [...file.parties, OTHERS, ABSTAINED].filter(g => !file.to[g]);
 
-/** The largest balance and the others that the same party loses, each with a margin clear of zero. */
+/** The largest balance and the others that the same party loses, each with a margin that is clear of zero as the page prints it. */
 export function clearLosses(file: VoteTransfers): NetFlow[] {
   const net = partyNet(file);
-  return net.filter(n => n.from === net[0].from && n.points[1] > 0);
+  return net.filter(n => n.from === net[0].from && n.points[1] >= 0.05);
 }
 
 /** The three largest parties today, the one that keeps the fewest of its voters first: the order the page draws them in. */
@@ -137,3 +150,37 @@ export function historyRows(file: VoteTransfers): { periods: Array<[from: number
     rows: pairs.map(([from, to]) => ({ from, to, values: tables.map(t => counts(t[from], from)[to]) })),
   };
 }
+
+export interface MonthSeries { party: string; dates: string[]; lines: Array<{ to: string; values: Part[]; change: Range3 }> }
+
+/**
+ * The large party that keeps the fewest of its voters, date by date: those who stay, then those who
+ * would choose each of the other two, the most first. Null while the file has no months.
+ */
+export function monthSeries(file: VoteTransfers): MonthSeries | null {
+  const [party, ...others] = drawnParties(file);
+  const rows = file.months?.to[party];
+  if (!file.months || !rows) return null;
+  const { dates, change } = file.months;
+  const at = dates.map((_, i) => counts(Object.fromEntries(Object.entries(rows).map(([to, values]) => [to, values[i]])), party));
+  const today = at.at(-1)!;
+  return {
+    party,
+    dates,
+    lines: [party, ...others.sort((a, b) => today[b].range[0] - today[a].range[0])].map(to => ({ to, values: at.map(c => c[to]), change: change[party][to] })),
+  };
+}
+
+/** The change a reader sees between the first figure and the last, and whether its margin stays clear of zero in the whole numbers the page prints. */
+export const seriesChange = ({ values, change }: MonthSeries['lines'][number]) =>
+  ({ n: values.at(-1)!.n - values[0].n, clear: Math.round(change[1]) > 0 || Math.round(change[2]) < 0 });
+
+/** Of the three largest parties' voters at each past election, those among whom most had not voted at the one before. */
+export function pastOrigin(file: VoteTransfers): { party: string; from: number; to: number; row: TransferRow } | null {
+  const all = (file.history ?? []).flatMap(({ from, to, came }) => file.parties.slice(0, 3).filter(p => came?.[p]).map(party => ({ party, from, to, row: came![party] })));
+  return all.length > 0 ? all.reduce((a, b) => (b.row[ABSTAINED][0] > a.row[ABSTAINED][0] ? b : a)) : null;
+}
+
+/** The least that changed between past elections in whole people, rounded down so that "at least" stays true. */
+export const leastChanged = (file: VoteTransfers): LeastChanged[] =>
+  (file.least_changed ?? []).map(l => ({ ...l, people: Math.floor(l.people) })).sort((a, b) => a.from - b.from);

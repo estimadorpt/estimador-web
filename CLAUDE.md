@@ -997,20 +997,28 @@ test pins a value.
   and share with its 90% margin and the official result as a black square (`ForecastRecord`, `src/lib/forecast-record.ts`).
   The heading counts the results within their margins; a runoff counts as one. The official figures are
   `PARLIAMENTARY_2025_SEATS` and `PRESIDENTIAL_2026_VOTES` (`src/lib/config/elections.ts`), as SGMAI prints them.
-- **Quem mudou** (`/quem-mudou`, December 2026; owner: "Build it fully"): of 100 voters of each party at the last election, whom
-  they would choose today, and the other way round (`TransferViews`), as squares in the parties' colours with the counts, the
-  balance between parties, the same moves in earlier pairs of elections, and the balances in the reader's município
-  (`PlaceTransfers`, a second file fetched near the block; it starts at the parish the homepage remembers). The body is
-  `WhoSwitched`, the figures `src/lib/vote-transfers.ts`, every word `src/lib/vote-transfers-copy.ts` (headings are rules: the
-  party that keeps the fewest, a loss only when its margin stays clear of zero and never "the largest" (the margins overlap), "ganhava e agora perde" only when every earlier pair
-  went the other way). The files, `vote_transfers.json` and `vote_transfers_places.json` beside `nowcast.json`, are written by the
-  Mac job (estimador-elections `docs/vote_transfers.md`), which publishes them since 24 December 2026 on the owner's word. **They come from unpublished ERC
-  breakdowns. Never commit them by hand, nor a figure from them in a test, a comment or a pull request.** Without the first file
-  (`loadVoteTransfers()` is null) the page says it is not published, is noindex, and is out of the tab row, the Resumo link and the
-  sitemap; without the second the município block is left out. A bad file stops the release: the loader and `validate-data` share one set of rules, `src/lib/vote-transfers-rules.mjs`.
-  Grey `#c4c4c4` is other lists with blank and null votes, `#8a8a8a` not voting; both always have their name beside them. A group with fewer than 100 people interviewed in all the
-  polls together has no row in the file (`people`), and the page names those groups. The numbers in "Como testámos" come from
-  estimador-elections `docs/vote_transfers.md` (review of 24 December 2026): change them only with new tests.
+- **Quem mudou** (`/quem-mudou`, December 2026; owner: "Build it fully", then "Build it, then show me" for the version that
+  follows the months). From top to bottom: how many of its voters the large party that keeps the fewest would have today and what
+  it kept at the first survey; those voters month by month (`MonthsBlock`, `MonthLines`: a line a party, the margin in a pale tint
+  of it, the names at the lines' ends); of 100 voters of each party at the last election, whom they would choose today, and the
+  other way round (`TransferViews`), as squares; the balance between parties; of 100 voters of a past election, how many had not
+  voted at the one before (`OriginBlock`); the least that must have changed between two elections, from the official results alone
+  (`LeastBlock`, rounded down); the same moves in earlier pairs; and the balances in the reader's município (`PlaceTransfers`, a
+  second file fetched near the block; it starts at the parish the homepage remembers). The body is `WhoSwitched` with
+  `TransferHistory.tsx`, the figures `src/lib/vote-transfers.ts`, every word `src/lib/vote-transfers-copy.ts`. Headings are rules:
+  the party that keeps the fewest, a loss or a gain only when its margin stays clear of zero as printed, never which party gains
+  "the most" (the margins overlap), "ganhava e agora perde" only when every earlier pair went the other way. `months`,
+  `least_changed`, `came` in a past pair and `run.memory` are optional in the file: without one its block or sentence is left out.
+  - **The files**, `vote_transfers.json` and `vote_transfers_places.json` beside `nowcast.json`, are written by the Mac job
+    (estimador-elections `docs/vote_transfers.md`), which publishes them since 24 December 2026 on the owner's word. **They come
+    from unpublished ERC breakdowns. Never commit them by hand, nor a figure from them in a test, a comment or a pull request.**
+    Without the first file (`loadVoteTransfers()` is null) the page says it is not published, is noindex, and is out of the tab
+    row, the Resumo link and the sitemap; without the second the município block is left out. A bad file stops the release: the
+    loader and `validate-data` share one set of rules, `src/lib/vote-transfers-rules.mjs`.
+  - Grey `#c4c4c4` is other lists with blank and null votes, `#8a8a8a` not voting; both always have their name beside them. A
+    group with fewer than 100 people interviewed in all the polls together has no row in the file (`people`), and the page names
+    those groups. The numbers in "Como testámos" come from estimador-elections `docs/vote_transfers.md`: change them only with new
+    tests. The share of switchers who misremember is calculated there from the studies (`memory_prior.py`), never picked by hand.
 - The homepage leads with it (`NowcastHero`, see "Homepage"): one hundred of the seat draws and the Resumo page's seats
   (`nowcastOverview`, `src/lib/nowcast-overview.ts`).
 
