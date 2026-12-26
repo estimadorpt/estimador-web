@@ -106,7 +106,7 @@ export async function postToXBrowser({ text, images = [], dryRun = null, env = p
     if (typed !== text.trimEnd()) throw new Error(`the X editor holds other text than the post: "${typed.slice(0, 120)}…"`);
 
     if (images.length) {
-      await composer.locator('input[type="file"]').first().setInputFiles(images.map(({ png }, i) => ({ name: `estimador-${i + 1}.png`, mimeType: 'image/png', buffer: png })));
+      await composer.locator('input[type="file"]').first().setInputFiles(images.map(({ png }, i) => ({ name: fileName(i), mimeType: 'image/png', buffer: png })));
       await composer.locator('img[alt^="Preview of "]').nth(images.length - 1).waitFor({ timeout: 60_000 });
       await describeImages(page, composer, images.map(i => i.alt));
     }
@@ -140,18 +140,30 @@ export async function postToXBrowser({ text, images = [], dryRun = null, env = p
   }
 }
 
-/** Each image's description, through X's own media editor: the first image still without one is the next in order. */
+/** The name an image is attached under: X's button to edit it carries the name. */
+const fileName = i => `estimador-${i + 1}.png`;
+
+/**
+ * Each image's description, through X's media editor. The composer's own button ("Add
+ * description", "Add descriptions" for several) opens the first image only, with no way on to
+ * the next, so each image is opened by its own Edit button (seen on X on 26 December 2026).
+ */
 async function describeImages(page, composer, alts) {
+  const editor = page.locator('[role="dialog"]').filter({ has: page.getByRole('tab', { name: 'Edit image description' }) }).last();
   for (const [i, alt] of alts.entries()) {
-    await composer.getByRole('button', { name: 'Add description', exact: true }).first().click({ timeout: 15_000 });
+    await composer.getByRole('button', { name: `Edit ${fileName(i)}`, exact: true }).click({ timeout: 15_000 });
+    await editor.getByRole('tab', { name: 'Edit image description' }).click({ timeout: 15_000 });
     // On its first use X lays a tip over the editor, which hides the field from its role: find it by label.
-    const field = page.locator('textarea[aria-label="Description"]').first();
+    const field = editor.locator('textarea[aria-label="Description"]').first();
     await field.waitFor({ timeout: 15_000 });
     // X takes a thousand characters.
     await field.fill(alt.slice(0, 1000));
-    await page.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 15_000 });
-    await composer.getByRole('button', { name: /^Image description: / }).nth(i).waitFor({ timeout: 15_000 });
+    await editor.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 15_000 });
+    await editor.waitFor({ state: 'detached', timeout: 15_000 });
   }
+  // The composer then counts them ("2 image descriptions"); with one image it may show its text instead.
+  const done = alts.length === 1 ? /^(1 image description|Image description: .*)$/s : new RegExp(`^${alts.length} image descriptions$`);
+  await composer.getByRole('button', { name: done }).first().waitFor({ timeout: 15_000 });
 }
 
 /**
