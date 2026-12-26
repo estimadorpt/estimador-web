@@ -28,7 +28,7 @@ import { inOffice } from '@/lib/popularity';
 import { governmentTitle, shortName } from '@/lib/popularity-copy';
 import { formatCount } from '@/lib/population/format';
 import { formatErrorPercent } from '@/lib/population/labels';
-import { WORDS as CROSS_WORDS } from '@/lib/crosses/copy';
+import { finding as crossFinding, WORDS as CROSS_WORDS } from '@/lib/crosses/copy';
 import { bandLabels, finding as homesFinding } from '@/lib/homes/copy';
 import { bandCuts, bandOf, FEWEST, READY, readQuestion } from '@/lib/homes/question';
 import { indexPlaces, ofRegion, regionSlug } from '@/lib/population/places';
@@ -327,10 +327,10 @@ async function homesPreview(locale: PreviewLocale, foot: string): Promise<Previe
 
 /** The pair the crosstab opens on: how many graduates live with somebody of each level of education. */
 async function crossesPreview(locale: PreviewLocale, foot: string): Promise<Preview> {
-  const pt = locale === 'pt', row = (await loadCross('education', 'partnerEducation'))[3];
-  const top = Math.round((100 * row.counts[3]) / row.total);
-  const title = pt ? `${top}% de quem tem curso superior e vive em casal vive com alguém que também tem` : `${top}% of graduates in a couple live with another graduate`;
-  return preview(POPULATION_ROUTES.crosses, title, pt ? 'A escolaridade do companheiro de quem tem curso superior.' : 'The education of graduates’ partners.',
+  const row = (await loadCross('education', 'partnerEducation'))[3];
+  const title = crossFinding('education', 'partnerEducation', [3, 3], row, null, locale).replace(/\.$/, '');
+  const label = CROSS_WORDS.partnerEducation.label[locale];
+  return preview(POPULATION_ROUTES.crosses, title, `${label[0].toUpperCase()}${label.slice(1)}.`,
     () => widePreview({ title, foot, draw: box => figures(CROSS_WORDS.partnerEducation.answers.map((a, i) => ({ name: a[locale][0], value: formatPercent(row.counts[i] / row.total, locale), color: '#111111' })), box) }));
 }
 

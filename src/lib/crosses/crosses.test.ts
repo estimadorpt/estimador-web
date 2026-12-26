@@ -87,7 +87,7 @@ describe('the words', () => {
   });
   it('say who is counted', () => {
     expect(whoIsIn('sex', 'age', 'en')).toBe('people aged 15 or over');
-    expect(whoIsIn('education', 'partnerEducation', 'pt')).toBe('pessoas de 25 ou mais anos que vivem em casal');
+    expect(whoIsIn('education', 'partnerEducation', 'pt')).toBe('pessoas com 25 ou mais anos que vivem em casal');
   });
   it('give no share of an empty group', () => expect(share({ total: 0, counts: [0] }, 0)).toBe(0));
 });

@@ -30,7 +30,7 @@ function entries(locale: Locale): Entry[] {
       kicker: CROSSES.tab[locale],
       title: CROSSES.title[locale],
       text: CROSSES.lede[locale],
-      action: pt ? 'Cruzar perguntas' : 'Cross questions',
+      action: pt ? 'Cruzar perguntas' : 'Combine questions',
       href: POPULATION_ROUTES.crosses,
     },
     {

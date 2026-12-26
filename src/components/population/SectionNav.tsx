@@ -8,7 +8,7 @@ export type PopulationPage = 'hub' | 'homes' | 'crosses' | 'parish' | 'region' |
 const ITEMS: Array<{ key: PopulationPage; href: string; pt: string; en: string }> = [
   { key: 'hub', href: POPULATION_ROUTES.hub, pt: 'Freguesias', en: 'Parishes' },
   { key: 'homes', href: POPULATION_ROUTES.homes, pt: 'Casas', en: 'Homes' },
-  { key: 'crosses', href: POPULATION_ROUTES.crosses, pt: 'Cruzar', en: 'Cross' },
+  { key: 'crosses', href: POPULATION_ROUTES.crosses, pt: 'Cruzar', en: 'Combine' },
   { key: 'quality', href: POPULATION_ROUTES.quality, pt: 'Qualidade', en: 'Quality' },
   { key: 'data', href: POPULATION_ROUTES.data, pt: 'Dados', en: 'Data' },
   { key: 'methodology', href: POPULATION_ROUTES.methodology, pt: 'Metodologia', en: 'Methodology' },
