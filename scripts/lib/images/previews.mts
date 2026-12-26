@@ -186,7 +186,7 @@ async function electionPreviews(locale: PreviewLocale): Promise<Preview[]> {
   const { replay } = await loadElectionNight();
   const finding = nightFinding(replay, 0.08);
   if (finding) {
-    const title = pt ? 'Quem está a ganhar enquanto se contam os votos' : 'Who is winning while the votes are counted';
+    const title = pt ? 'Vê quem está a ganhar enquanto se contam os votos' : 'See who is winning as the votes are counted';
     const at = countedText(finding.at, locale), n = (v: number) => `${Math.round(v)}%`;
     out.push(preview('/eleicoes/noite-eleitoral', title, `${nightTitle(finding, locale)}.`,
       () => widePreview({ title, foot: pt ? `${partyName(finding.party)} em 2025, com ${at} dos votos apurados` : `${partyName(finding.party)} in 2025, with ${at} of the vote counted`, draw: box => figures([

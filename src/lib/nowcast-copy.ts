@@ -189,8 +189,8 @@ export function governTitle(majorities: ReadonlyArray<{ parties: readonly string
   if (reach.length === 1) {
     const plural = isPluralGroup(reach[0].parties);
     return locale === 'pt'
-      ? `Sem o Chega, só ${groupName(reach[0].parties, 'pt')} ${plural ? 'teriam' : 'teria'} maioria`
-      : `Without Chega, only ${groupName(reach[0].parties, 'en')} would have a majority`;
+      ? `Sem o Chega, só ${groupName(reach[0].parties, 'pt')} ${plural ? 'juntos teriam' : 'teria'} maioria`
+      : `Without Chega, only ${groupName(reach[0].parties, 'en')}${plural ? ' together' : ''} would have a majority`;
   }
   const names = reach.map(m => groupName(m.parties, locale));
   if (locale === 'pt') {

@@ -74,13 +74,13 @@ describe('the Liga headlines', () => {
   it('say what the contenders did', () => {
     expect(roundTitle(three, [game('Famalicao', 3, 4, 'Porto'), game('Rio Ave', 2, 5, 'Benfica'), game('Sporting CP', 3, 1, 'Estoril')], 15)).toBe('Porto, Benfica e Sporting ganharam na jornada 15');
     expect(roundTitle(three, [game('Famalicao', 3, 4, 'Porto'), game('Rio Ave', 2, 2, 'Benfica'), game('Sporting CP', 0, 1, 'Estoril')], 15)).toBe('O Porto ganhou, o Benfica empatou e o Sporting perdeu');
-    expect(roundTitle(three, [game('Famalicao', 3, 4, 'Porto'), game('Benfica', 0, 1, 'Sporting CP')], 16)).toBe('O Sporting ganhou ao Benfica e o Porto ganhou');
+    expect(roundTitle(three, [game('Famalicao', 3, 4, 'Porto'), game('Benfica', 0, 1, 'Sporting CP')], 16)).toBe('O Sporting ganhou ao Benfica e o Porto também ganhou');
     expect(roundTitle(three, [], 16)).toBe('Os resultados da jornada 16');
   });
   const club = (team: string, p: number, before: number): ClubRow => ({ team, name: team, color: '#000', p, before, now: `${Math.round(100 * p)}%`, change: chanceChange(p, before) });
   it('say who moved in the title race', () => {
-    expect(titleRaceTitle([club('Porto', 0.66, 0.63), club('Benfica', 0.29, 0.31)])).toBe('O Porto sobe para 66% no título e o Benfica desce para 29%');
-    expect(titleRaceTitle([club('Porto', 0.66, 0.66), club('Benfica', 0.29, 0.29)])).toBe('O Porto continua com 66% no título');
+    expect(titleRaceTitle([club('Porto', 0.66, 0.63), club('Benfica', 0.29, 0.31)])).toBe('O Porto sobe para 66% de hipóteses de título e o Benfica desce para 29%');
+    expect(titleRaceTitle([club('Porto', 0.66, 0.66), club('Benfica', 0.29, 0.29)])).toBe('O Porto continua com 66% de hipóteses de título');
     expect(titleRaceTitle([club('Benfica', 0.5, 0.4), club('Porto', 0.45, 0.55)])).toBe('O Benfica passa a favorito ao título, com 50%');
   });
   it('put a derby before any other game, and name a round without one plainly', () => {
