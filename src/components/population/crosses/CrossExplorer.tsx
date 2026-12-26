@@ -49,7 +49,12 @@ const readIndex = () => once('index.json', async response => {
 interface Loaded { key: string; index: CrossesIndex; tables: Table[]; here: Table; named: Named | null; tooSmall: boolean }
 
 async function load({ rows, columns, place }: View): Promise<Loaded> {
-  const [index, packed, parishes] = await Promise.all([readIndex(), counts(pairFile(rows, columns)), place?.length === 6 ? counts(`${place.slice(0, 4)}.bin`) : null]);
+  // An address with a parish of no municipality shows the country, so the index is read before its file is asked for.
+  const parishFile = async () => {
+    const town = place?.length === 6 && (await readIndex()).places.some(([code]) => code === place.slice(0, 4));
+    return town ? counts(`${place.slice(0, 4)}.bin`) : null;
+  };
+  const [index, packed, parishes] = await Promise.all([readIndex(), counts(pairFile(rows, columns)), parishFile()]);
   const tables = pairTables(packed, rows, columns);
   const at = place ? index.places.findIndex(([code]) => code === place.slice(0, 4)) : -1;
   const result = { key: keyOf({ rows, columns, place }), index, tables, here: tables[at + 1], named: null as Named | null, tooSmall: false };
