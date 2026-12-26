@@ -1,66 +1,65 @@
 /**
  * Signs the X browser's profile in to @estimadorpt, once, on the owner's Mac.
- * It opens a Chrome window on X's sign-in page; the owner signs in there and
- * the window closes by itself once the page shows @estimadorpt (or after ten
- * minutes). scripts/social.mts then posts through that profile, headless.
+ * It opens an ordinary Chrome on that profile, with no script attached (X's
+ * sign-in page does nothing in a scripted window); the owner signs in there and
+ * quits that Chrome with Cmd+Q. The script then opens the profile the way the
+ * posts do, reads who is signed in and, when it is @estimadorpt, leaves the
+ * mark that switches the posts on.
  *
  *   npx tsx scripts/social-x-login.mts
- *   npx tsx scripts/social-x-login.mts --check   (headless: who is signed in)
- *   npx tsx scripts/social-x-login.mts --try shot.png
- *     (headless: writes the opening post in X's composer, saves a screenshot
- *      and stops before the button; nothing is posted)
+ *   npx tsx scripts/social-x-login.mts --check
+ *     (who is signed in; leaves the mark when it is @estimadorpt)
+ *   npx tsx scripts/social-x-login.mts --try shot.png [card.png]
+ *     (writes the opening post in X's composer, with the card when one is
+ *      named, saves a screenshot and stops before the button; nothing is posted)
+ *
+ * Each of them shows a Chrome window for some seconds.
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fitTo } from '@/lib/social/post';
 import { OPENING, openingPost } from '@/lib/social/opening';
 import { openXBrowser, postToXBrowser, SIGNED_IN_MARK, signedInAs, X_HANDLE, xProfile } from './lib/social-x-browser.mjs';
 
-async function main() {
-  if (process.argv.includes('--try')) {
-    const shot = process.argv[process.argv.indexOf('--try') + 1];
-    if (!shot || !OPENING) throw new Error('--try needs a screenshot path and an opening post');
-    const result = await postToXBrowser({ text: fitTo('x', openingPost(OPENING, Date.now())), png: null, alt: '', dryRun: shot });
-    console.log(result);
-    return;
-  }
-  const check = process.argv.includes('--check');
-  const context = await openXBrowser({ headless: check });
+/** Opens the ordinary Chrome and waits until the owner quits it. */
+function signIn() {
+  if (process.platform !== 'darwin') throw new Error('the sign-in window opens on a Mac only');
+  fs.mkdirSync(xProfile(), { recursive: true });
+  console.log(`Sign in as @${X_HANDLE} in the Chrome window that opens, then quit that Chrome with Cmd+Q.`);
+  // The two storage flags are the ones Playwright passes: without them the posts could not read the session.
+  const { status, error } = spawnSync('open', ['-W', '-n', '-a', 'Google Chrome', '--args',
+    `--user-data-dir=${xProfile()}`, '--use-mock-keychain', '--password-store=basic',
+    '--no-first-run', '--no-default-browser-check', 'https://x.com/i/flow/login'], { stdio: 'inherit' });
+  if (error || status !== 0) throw error ?? new Error(`Chrome did not open (open exited with ${status})`);
+}
+
+/** Reads the account: @estimadorpt leaves the mark, another account removes it, a page that shows none changes nothing. */
+async function check() {
+  const context = await openXBrowser();
   try {
-    const page = context.pages()[0] ?? await context.newPage();
-    if (check) {
-      const handle = await signedInAs(page);
-      console.log(handle ? `Signed in as @${handle}.` : 'Not signed in.');
-      process.exitCode = handle?.toLowerCase() === X_HANDLE ? 0 : 1;
-      return;
-    }
-    console.log(`Profile: ${xProfile()}\nSign in as @${X_HANDLE} in the window that opened.`);
-    await page.goto(`${process.env.SOCIAL_X_BASE || 'https://x.com'}/i/flow/login`, { waitUntil: 'domcontentloaded' });
-    const account = page.locator('[data-testid="SideNav_AccountSwitcher_Button"]').first();
-    const deadline = Date.now() + 10 * 60_000;
-    while (Date.now() < deadline) {
-      try {
-        await account.waitFor({ timeout: 5_000 });
-        const handle = (await account.innerText()).match(/@(\w+)/)?.[1];
-        if (handle?.toLowerCase() === X_HANDLE) {
-          // scripts/social-reword-mac.sh posts to X only once this mark exists.
-          fs.writeFileSync(path.join(xProfile(), SIGNED_IN_MARK), `${new Date().toISOString()}\n`);
-          console.log(`Signed in as @${handle}.`);
-          return;
-        }
-        if (handle) {
-          console.log(`Signed in as @${handle}: switch to @${X_HANDLE}.`);
-          await page.waitForTimeout(10_000);
-        }
-      } catch {
-        if (page.isClosed()) break;
-      }
-    }
-    console.log(`Not signed in as @${X_HANDLE}.`);
-    process.exitCode = 1;
+    const handle = await signedInAs(context.pages()[0] ?? await context.newPage());
+    const ok = handle?.toLowerCase() === X_HANDLE;
+    // scripts/social-reword-mac.sh posts to X only while this mark exists.
+    const mark = path.join(xProfile(), SIGNED_IN_MARK);
+    if (ok) fs.writeFileSync(mark, `${new Date().toISOString()}\n`);
+    else if (handle) fs.rmSync(mark, { force: true });
+    console.log(handle ? `Signed in as @${handle}.${ok ? '' : ` The posts need @${X_HANDLE}.`}` : 'Not signed in.');
+    process.exitCode = ok ? 0 : 1;
   } finally {
     await context.close();
   }
+}
+
+async function main() {
+  if (process.argv.includes('--try')) {
+    const [shot, card] = process.argv.slice(process.argv.indexOf('--try') + 1);
+    if (!shot || !OPENING) throw new Error('--try needs a screenshot path and an opening post');
+    console.log(await postToXBrowser({ text: fitTo('x', openingPost(OPENING, Date.now())), png: card ? fs.readFileSync(card) : null, alt: card ? 'Teste' : '', dryRun: shot }));
+    return;
+  }
+  if (!process.argv.includes('--check')) signIn();
+  await check();
 }
 
 main().catch(error => {

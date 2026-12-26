@@ -4,15 +4,22 @@
  * allow suspension for scripting its website). Used by scripts/social.mts when
  * SOCIAL_X_BROWSER=1.
  *
- * The browser is the Mac's own Google Chrome, run headless (no window) on a
- * profile of its own (X_PROFILE), never the owner's everyday profile: he signs
- * in to @estimadorpt there once, with scripts/social-x-login.mts, and the
- * profile keeps the session. A run that finds another account, or none,
- * refuses to post.
+ * The browser is the Mac's own Google Chrome on a profile of its own, never the
+ * owner's everyday profile: he signs in to @estimadorpt there once, with
+ * scripts/social-x-login.mts, and the profile keeps the session. A run that
+ * finds another account, or none, refuses to post.
  *
- * Env: SOCIAL_X_PROFILE (the profile folder), SOCIAL_X_CHROME (a Chrome binary
- * in place of the installed Google Chrome) and SOCIAL_X_BASE (another address
- * for x.com), both for tests.
+ * Its window is on screen for the seconds a post takes, and only then (owner,
+ * 26 Dec 2026): X answers a headless Chrome with an error page. Nothing here
+ * disguises the automation, and nothing should: if X refuses the window too,
+ * the post goes on hold.
+ *
+ * X's page has no test ids (Dec 2026): everything is found by role and label,
+ * as read on the live page signed in, in English, on 26 Dec 2026.
+ *
+ * Env, for tests: SOCIAL_X_PROFILE (the profile folder), SOCIAL_X_CHROME (a
+ * Chrome binary in place of the installed Google Chrome), SOCIAL_X_BASE
+ * (another address for x.com) and SOCIAL_X_HEADLESS=1 (no window).
  */
 
 import fs from 'node:fs';
@@ -33,29 +40,40 @@ export function xBrowserConfigured(env = process.env) {
   return env.SOCIAL_X_BROWSER === '1';
 }
 
-/** The profile's browser, headless unless a person has to see it (the sign-in). */
-export async function openXBrowser({ headless = true, env = process.env } = {}) {
+/** The profile's browser, in a window (see above). */
+export async function openXBrowser({ env = process.env } = {}) {
   const { chromium } = await import('playwright-core');
   const dir = xProfile(env);
   fs.mkdirSync(dir, { recursive: true });
   return chromium.launchPersistentContext(dir, {
     ...(env.SOCIAL_X_CHROME ? { executablePath: env.SOCIAL_X_CHROME } : { channel: 'chrome' }),
-    headless,
+    headless: env.SOCIAL_X_HEADLESS === '1',
     viewport: { width: 1280, height: 900 },
   });
 }
 
-/** The handle the X page is signed in as, or null. */
+/**
+ * The handle the X page is signed in as, or null. It is read from the menu's
+ * Profile link: the account button at the foot of the menu shows the handle
+ * only on a wide window.
+ */
 export async function signedInAs(page, env = process.env) {
   await page.goto(`${base(env)}/home`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-  const account = page.locator('[data-testid="SideNav_AccountSwitcher_Button"]').first();
+  const profile = page.locator('a[aria-label="Profile"]').first();
   try {
-    await account.waitFor({ timeout: 30_000 });
+    await profile.waitFor({ state: 'attached', timeout: 30_000 });
   } catch {
     return null;
   }
-  const handle = (await account.innerText()).match(/@(\w+)/)?.[1];
-  return handle ?? null;
+  const handle = (await profile.getAttribute('href'))?.match(/^\/(\w+)\/?$/)?.[1] ?? null;
+  if (handle) await refuseCookies(page);
+  return handle;
+}
+
+/** X's cookie banner covers the foot of the window until it is answered; the answer is no. */
+async function refuseCookies(page) {
+  const refuse = page.getByRole('button', { name: /refuse|recusar|rejeitar/i }).first();
+  await refuse.click({ timeout: 5_000 }).catch(() => {});
 }
 
 const normalise = (text) => text.replace(/\s+/g, ' ').trim();
@@ -78,42 +96,40 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
         : `the X browser is not signed in (run scripts/social-x-login.mts once)`);
     }
 
-    await page.goto(`${base(env)}/compose/post`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    const box = page.locator('[data-testid="tweetTextarea_0"]').first();
+    // X's own share address opens the composer with the text in it, over the home
+    // page, whose inline composer has the same controls: stay inside the dialog.
+    await page.goto(`${base(env)}/intent/post?text=${encodeURIComponent(text)}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    const box = page.locator('[role="dialog"] textarea[aria-multiline="true"]').first();
     await box.waitFor({ timeout: 30_000 });
-    await box.click();
-    // The editor takes a line break as Enter; typed text arrives whole with insertText.
-    const lines = text.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-      if (i > 0) await page.keyboard.press('Enter');
-      if (lines[i]) await page.keyboard.insertText(lines[i]);
-    }
-    const typed = normalise(await box.innerText());
-    if (typed !== normalise(text)) throw new Error(`the X editor holds other text than the post: "${typed.slice(0, 120)}…"`);
+    const composer = page.locator('[role="dialog"]').filter({ has: page.locator('textarea[aria-multiline="true"]') }).first();
+    const typed = (await box.inputValue()).trimEnd();
+    if (typed !== text.trimEnd()) throw new Error(`the X editor holds other text than the post: "${typed.slice(0, 120)}…"`);
 
     if (png) {
-      await page.locator('input[data-testid="fileInput"]').first().setInputFiles({ name: 'estimador.png', mimeType: 'image/png', buffer: png });
-      await page.locator('[data-testid="attachments"] img').first().waitFor({ timeout: 60_000 });
-      if (alt) await addAltText(page, alt);
+      await composer.locator('input[type="file"]').first().setInputFiles({ name: 'estimador.png', mimeType: 'image/png', buffer: png });
+      await composer.locator('img[alt^="Preview of "]').first().waitFor({ timeout: 60_000 });
+      if (alt) await addAltText(page, composer, alt);
     }
 
-    const button = page.locator('[data-testid="tweetButton"]').first();
+    const button = composer.getByRole('button', { name: 'Post', exact: true });
     await button.waitFor({ timeout: 30_000 });
+    // The button waits for the card to load; a post that is too long never enables it.
+    for (let i = 0; i < 60 && !await button.isEnabled(); i++) await page.waitForTimeout(1_000);
+    if (!await button.isEnabled()) throw new Error('X\'s post button is disabled (too long, or the card did not load)');
     if (dryRun) {
       await page.screenshot({ path: dryRun });
       return { skipped: `dry run, screenshot in ${dryRun}` };
     }
-    if (!await button.isEnabled()) throw new Error('X\'s post button is disabled (too long, or the card did not load)');
     await button.click();
     // The composer closes once X has taken the post; it stays open when X refuses it.
     try {
       await box.waitFor({ state: 'detached', timeout: 60_000 });
     } catch {
-      const toast = await page.locator('[data-testid="toast"]').first().innerText().catch(() => '');
+      const said = await page.locator('[role="alert"]').first().innerText({ timeout: 2_000 }).catch(() => '');
       // The composer can outlive a post X did take: look on the profile before calling it failed.
       const url = await findPost(page, text, env);
       if (url) return { url };
-      throw new Error(`X did not take the post${toast ? `: ${toast}` : ''}`);
+      throw new Error(`X did not take the post${said ? `: ${said}` : ''}`);
     }
     const url = await findPost(page, text, env);
     if (!url) console.log(`Posted to X; its address could not be read, so the profile's stands in.`);
@@ -125,14 +141,14 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
 }
 
 /** The card's description, through X's own media editor. */
-async function addAltText(page, alt) {
-  const edit = page.locator('[data-testid="attachments"] a[href*="/media/edit"], [data-testid="altTextLabel"]').first();
-  await edit.click({ timeout: 15_000 });
-  const field = page.locator('textarea[name="altTextInput"], [data-testid="altTextInput"]').first();
+async function addAltText(page, composer, alt) {
+  await composer.getByRole('button', { name: 'Add description' }).click({ timeout: 15_000 });
+  // On its first use X lays a tip over the editor, which hides the field from its role: find it by label.
+  const field = page.locator('textarea[aria-label="Description"]').first();
   await field.waitFor({ timeout: 15_000 });
   await field.fill(alt);
-  await page.locator('[data-testid="endEditingButton"]').first().click({ timeout: 15_000 });
-  await field.waitFor({ state: 'detached', timeout: 15_000 });
+  await page.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 15_000 });
+  await composer.getByRole('button', { name: /^Image description: / }).waitFor({ timeout: 15_000 });
 }
 
 /**
@@ -145,12 +161,13 @@ async function findPost(page, text, env) {
   const start = normalise(text.replace(/https?:\/\/\S+/g, ''));
   try {
     await page.goto(`${base(env)}/${X_HANDLE}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await page.locator('article [data-testid="tweetText"]').first().waitFor({ timeout: 30_000 });
+    await page.locator('article [lang]').first().waitFor({ timeout: 30_000 });
     for (const article of await page.locator('article').all()) {
-      const words = normalise(await article.locator('[data-testid="tweetText"]').first().innerText().catch(() => ''));
+      const words = normalise(await article.locator('[lang]').first().innerText({ timeout: 2_000 }).catch(() => ''));
       if (!start || !words.startsWith(start)) continue;
-      const href = await article.locator('a[href*="/status/"]:has(time)').first().getAttribute('href').catch(() => null);
-      if (href) return new URL(new URL(href, base(env)).pathname, 'https://x.com').href;
+      const href = await article.locator(`a[href*="/${X_HANDLE}/status/" i]`).first().getAttribute('href', { timeout: 2_000 }).catch(() => null);
+      const status = href?.match(/\/\w+\/status\/\d+/)?.[0];
+      if (status) return `https://x.com${status}`;
     }
   } catch {
     // The post went out; only its address is unknown.

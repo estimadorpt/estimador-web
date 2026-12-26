@@ -410,7 +410,7 @@ the artifact together.
   pages since 23 December 2026, the owner's pick: ink on yellow, no words, a hundred squares with
   one out of line. Yellow as a background exists only there.
   The social scheduler runs hourly on the owner's Mac (`scripts/social-reword-mac.sh`, launchd
-  `pt.estimador.social-reword`: `--tick`, then `--reword`) and posts to X through a headless Chrome there,
+  `pt.estimador.social-reword`: `--tick`, then `--reword`) and posts to X through a Chrome window there, open for the seconds a post takes (X answers a headless one with an error),
   on a profile of its own signed in to @estimadorpt (`scripts/lib/social-x-browser.mjs`,
   `scripts/social-x-login.mts`): X's API is paid and the owner chose not to pay, knowing X may suspend an
   account that scripts its website (24 December 2026: "I don't want to pay ... I'm not getting blocked for
