@@ -807,6 +807,7 @@ if (!still) setInterval(() => { frame++; drawScene(); }, 140);
 
 // ---------------------------------------------------------------- state
 let DATA = null, fam = null, lines = [], shown = 0, timer = null, playing = true;
+let pending = 0, waiting = false, run = 0;
 
 function renderLine(l) {
   const li = document.createElement('li');
@@ -822,18 +823,22 @@ function renderLine(l) {
 }
 
 function step() {
-  if (shown >= lines.length) { stop(); $('play').disabled = true; return; }
+  timer = null;
+  if (shown >= lines.length) {
+    if (pending > 0) { waiting = true; $('status').textContent = 'O modelo ainda está a escrever a cena seguinte...'; drawTable(fam, -1); return; }
+    $('play').disabled = true; drawTable(fam, -1); return;
+  }
+  waiting = false;
   const l = lines[shown++];
   $('lines').appendChild(renderLine(l));
   drawTable(fam, l.stage ? -1 : l.who);
-  if (playing) timer = setTimeout(step, Math.min(4200, 1100 + l.text.length * 32));
+  if (playing) timer = setTimeout(step, Math.min(4800, 1300 + l.text.length * 35));
 }
 function stop() { clearTimeout(timer); timer = null; }
-function play(list) {
-  stop(); lines = list; shown = 0; $('lines').innerHTML = ''; playing = true;
-  $('play').disabled = false; $('play').textContent = 'Pausa';
-  step();
-}
+function reset() { stop(); run++; lines = []; shown = 0; pending = 0; waiting = false; $('lines').innerHTML = ''; playing = true; $('play').disabled = false; $('play').textContent = 'Pausa'; }
+function play(list) { reset(); lines = list; step(); }
+// More lines arrived (a scene from the model): carry on if the player was waiting.
+function more(list) { lines.push(...list); if (waiting && playing && !timer) step(); }
 
 function showFamily() {
   const h = fam.h;
@@ -861,32 +866,82 @@ function dinner() {
 function save() { try { window.claude?.hot?.snapshot?.(() => ({ reg: $('reg').value })); } catch (e) {} }
 
 // ---------------------------------------------------------------- the model
-async function askModel() {
+// The model writes about nine tokens a second and the site's function stops
+// at 45 seconds, so a dinner is five short scenes asked for at once and played
+// in order as they arrive. A scene that fails is played by the engine instead.
+function scenes(fam) {
+  const P = fam.ppl, nm = p => `${p.name} (${p.role.replace(/^(o|a) /, '')})`;
+  const any = f => P.filter(f);
+  const opts = [];
+  const mwl = any(p => p.mwl);
+  if (mwl.length) opts.push([9, `${mwl.map(nm).join(' e ')} fala mirandês cerrado; os outros não percebem e alguém traduz tudo mal de propósito.`]);
+  const lazy = any(p => ['unemployed', 'student'].includes(p.kind) && p.age >= 19);
+  if (lazy.length) opts.push([3, `O interrogatório a ${lazy.map(nm).join(' e ')}: o curso que nunca acaba, o trabalho que não aparece, a startup.`]);
+  const work = any(p => p.kind === 'worker' && p.job);
+  if (work.length) { const w = pick(work); opts.push([3, `${nm(w)} não se cala com o trabalho de ${w.job} e transforma a ceia nisso.`]); }
+  const love = any(p => (p.age >= 27 && p.marital === '1' && p.sp == null) || p.udf || p.marital === '4');
+  if (love.length) opts.push([3, `Vida amorosa à mesa: ${love.map(nm).join(', ')}. Namoros, casamentos que não há, ex que ninguém devia mencionar.`]);
+  const over = any(p => p.over && p.age >= 15);
+  if (over.length) opts.push([4, `${over.map(p => nm(p) + ', que ' + (p.born ? 'nasceu ' : 'viveu ') + p.over.em).join('; ')}: compara tudo com lá fora.`]);
+  const pious = any(p => p.age >= 55 && p.relig === 'Catholic'), atheist = any(p => p.age >= 15 && p.age < 45 && p.relig === 'No religion');
+  if (pious.length && atheist.length) opts.push([3, `A Missa do Galo: ${pious.map(nm).join(' e ')} contra ${atheist.map(nm).join(' e ')}, que não acreditam em nada mas comem as rabanadas.`]);
+  const kids = any(p => p.age < 18);
+  if (kids.length) opts.push([2, `As crianças e adolescentes (${kids.map(nm).join(', ')}): presentes, telemóveis, TikTok, birras.`]);
+  const old = any(p => p.age >= 65);
+  if (old.length) opts.push([2, `${old.map(nm).join(' e ')} e o país: a reforma, os preços, "no meu tempo", os políticos são todos iguais.`]);
+  if (fam.h.t === '3') opts.push([2, 'A renda da casa e o preço das casas: quem paga, quem devia ter comprado, quem vive com quem.']);
+  opts.push([1, `Futebol e orgulho da terra (${REGIONS[fam.h.v]}): a rivalidade, o resto do país que não presta.`]);
+  opts.push([1, 'A bilhardice: as notícias da vizinhança e da família ausente, contadas com veneno.']);
+  const mid = [];
+  const pool = opts.map(([w, t]) => ({ w: w + rnd() * 3, t })).sort((a, b) => b.w - a.w);
+  for (const o of pool) if (mid.length < 3) mid.push(o.t);
+  return [
+    `Cena 1 de 5, a chegada: chamar para a mesa, o prato da terra (${fam.voice.dish}), quem chega atrasado e porquê, os primeiros comentários.`,
+    ...mid.map((t, k) => `Cena ${k + 2} de 5: ${t}`),
+    `Cena 5 de 5, o fim: meia-noite, o bolo-rei e a fava, os presentes, o brinde final (${fam.voice.toast}) e uma última didascália.`
+  ];
+}
+
+function askModel() {
   const pass = $('pass').value.trim();
   if (!pass) { $('status').textContent = 'Falta a palavra-passe do grupo.'; $('pass').focus(); return; }
   try { localStorage.setItem('consoada:pass', pass); } catch (e) {}
-  stop();
+  reset();
+  const mine = run;
   $('llm').disabled = true;
-  $('status').textContent = 'O modelo está a pôr a mesa e a ensaiar os sotaques. Demora uns trinta segundos.';
-  $('lines').innerHTML = '';
-  const payload = {
+  $('status').textContent = 'O modelo está a pôr a mesa e a ensaiar os sotaques. A primeira cena demora uns trinta segundos.';
+  const base = {
     pass,
     place: { freguesia: placeName(fam.h.f), municipio: fam.h.m, regiao: REGIONS[fam.h.v], voz: fam.h.v, prato: fam.voice.dish, doce: fam.voice.sweet, bebida: fam.voice.drink },
     pessoas: fam.ppl.map(p => ({ i: p.i, nome: p.name, papel: p.role, idade: p.age, sexo: p.sex === 'M' ? 'mulher' : 'homem', retrato: describe(p),
       religiao: p.relig || null, mirandes: p.mwl, sotaque_estrangeiro: p.over ? p.over.land : null }))
   };
-  try {
-    const r = await fetch('/api/consoada', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'erro ' + r.status);
-    const got = (j.lines || []).filter(l => l && typeof l.text === 'string').map(l => l.stage || l.who == null || !fam.ppl[l.who] ? { stage: true, text: l.text } : { who: l.who, text: l.text, gloss: typeof l.gloss === 'string' ? l.gloss : undefined });
-    if (!got.length) throw new Error('o modelo não respondeu nada de jeito');
-    $('status').textContent = 'Jantar escrito pelo modelo.';
-    play(got);
-  } catch (e) {
-    $('status').textContent = 'O modelo não veio jantar (' + e.message + '). Fica o jantar da casa, com sotaques de improviso.';
-    play(script(fam));
-  } finally { $('llm').disabled = false; }
+  const list = scenes(fam);
+  const got = new Array(list.length);
+  let next = 0, fails = 0, wrongPass = false;
+  pending = list.length;
+  waiting = true;
+  const engine = k => k === 0 ? OPEN(fam) : k === list.length - 1 ? CLOSE(fam) : (shuffle(BEATS.slice()).map(b => b(fam)).find(Boolean) || []);
+  const flush = () => {
+    while (next < list.length && got[next]) { const part = got[next++]; pending--; more(part); }
+    if (!pending) {
+      $('llm').disabled = false;
+      $('status').textContent = wrongPass ? 'Palavra-passe errada: ficou o jantar da casa.' : fails ? `O modelo falhou ${fails} de ${list.length} cenas; essas são da casa.` : 'Jantar escrito pelo modelo.';
+    }
+  };
+  list.forEach((cena, k) => {
+    fetch('/api/consoada', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...base, cena }) })
+      .then(async r => {
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 401) wrongPass = true;
+        if (!r.ok) throw new Error(j.error || 'erro ' + r.status);
+        const out = (j.lines || []).filter(l => l && typeof l.text === 'string').map(l => l.who == null || !fam.ppl[l.who] ? { stage: true, text: l.text } : { who: l.who, text: l.text, gloss: typeof l.gloss === 'string' ? l.gloss : undefined });
+        if (!out.length) throw new Error('vazio');
+        return out;
+      })
+      .catch(() => { fails++; return engine(k); })
+      .then(part => { if (mine !== run) return; got[k] = part; if (k === 0 && $('status').textContent.startsWith('O modelo está')) $('status').textContent = 'A ceia começou. As outras cenas ainda estão a ser escritas.'; flush(); });
+  });
 }
 
 // ---------------------------------------------------------------- start
@@ -898,7 +953,7 @@ $('play').addEventListener('click', () => {
   if (playing) { playing = false; stop(); $('play').textContent = 'Continuar'; }
   else { playing = true; $('play').textContent = 'Pausa'; step(); }
 });
-$('all').addEventListener('click', () => { stop(); playing = false; while (shown < lines.length) $('lines').appendChild(renderLine(lines[shown++])); $('play').disabled = true; drawTable(fam, -1); });
+$('all').addEventListener('click', () => { stop(); playing = false; $('play').textContent = 'Continuar'; while (shown < lines.length) $('lines').appendChild(renderLine(lines[shown++])); drawTable(fam, -1); });
 $('llm').addEventListener('click', askModel);
 try { const p = localStorage.getItem('consoada:pass'); if (p) $('pass').value = p; } catch (e) {}
 // The model button shows only where the site's function answers.

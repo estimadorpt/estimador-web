@@ -10,12 +10,15 @@
 //   CONSOADA_PASSPHRASE      what the friends type
 // GET answers 200 when the four are set (the page then shows its model button)
 // and 503 otherwise. Each instance also caps its own use, best effort and in
-// memory (a cold start or a second instance starts afresh): 20 dinners and 10
-// wrong passphrases an hour per address, 300 dinners a day in all.
+// memory (a cold start or a second instance starts afresh): 100 scenes (20
+// dinners) and 10 wrong passphrases an hour per address, 1,500 scenes a day.
+// The model writes about nine tokens a second and managed functions stop at
+// 45 seconds, so each call writes one short scene and the page asks for the
+// five scenes of a dinner at once.
 
-const HOURLY_PER_IP = 20;
+const HOURLY_PER_IP = 100; // calls: a dinner is five scenes written side by side
 const WRONG_PER_IP = 10;
-const DAILY_TOTAL = 300;
+const DAILY_TOTAL = 1500;
 const seen = new Map();
 const wrong = new Map();
 let day = '', today = 0;
@@ -35,7 +38,7 @@ Fala: escreve como as pessoas falam naquela terra, com sotaque escrito e express
 - Madeira: "ah home", "semilhas", "bilhardice", poncha, a Festa, o continente.
 - Quem tem "sotaque_estrangeiro" (nasceu ou viveu fora): mistura a língua de lá (o emigrante de França com "avec" e "ça va", o brasileiro com "você" e gerúndio, o da Venezuela com "chévere", o da América com "honey"...).
 
-Forma: 26 a 34 falas, com princípio (chegar à mesa, o prato da terra), meio (três ou quatro conflitos que sobem de tom) e fim (meia-noite, bolo-rei, presentes, brinde). Todas as pessoas falam pelo menos duas vezes; bebés e crianças pequenas fazem barulho em didascálias. Frases curtas, com piada em cada uma. Português de Portugal.
+Forma: escreves UMA cena da ceia, a que te for pedida, com 5 a 7 falas curtas (no máximo 20 palavras cada), a piada a crescer até à última. A ceia já está a decorrer: não apresentes as pessoas nem repitas cumprimentos, salvo na cena da chegada. Bebés e crianças pequenas fazem barulho em didascálias. Português de Portugal.
 
 Responde só com JSON: {"lines":[{"who":<i da pessoa, ou null para uma didascália>,"text":"...","gloss":"tradução, só para mirandês"}]}`;
 
@@ -95,6 +98,7 @@ module.exports = async function (context, req) {
   const no = allowed(ip);
   if (no) return json(context, 429, { error: no });
 
+  const scene = clean(body.cena, 400) || 'A ceia inteira, do princípio ao fim, em 7 falas.';
   const family = {
     terra: {
       freguesia: clean(body.place?.freguesia, 80), municipio: clean(body.place?.municipio, 80), regiao: clean(body.place?.regiao, 60),
@@ -115,12 +119,12 @@ module.exports = async function (context, req) {
     headers: { 'content-type': 'application/json', 'api-key': key },
     body: JSON.stringify({
       model: deployment,
-      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: 'A família desta noite:\n' + JSON.stringify(family, null, 1) }],
+      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: 'A família desta noite:\n' + JSON.stringify(family) + '\n\nA cena a escrever: ' + scene }],
       response_format: { type: 'json_object' },
-      max_completion_tokens: 4000,
+      max_completion_tokens: 600,
       ...extra
     }),
-    signal: AbortSignal.timeout(40e3)
+    signal: AbortSignal.timeout(42e3)
   });
   try {
     let r = await call({ reasoning_effort: 'low' });
@@ -139,7 +143,7 @@ module.exports = async function (context, req) {
       }
     }
     const ids = new Set(family.pessoas.map(p => p.i));
-    const lines = (parsed.lines || []).slice(0, 60).filter(l => l && typeof l.text === 'string').map(l => ({
+    const lines = (parsed.lines || []).slice(0, 12).filter(l => l && typeof l.text === 'string').map(l => ({
       who: ids.has(l.who) ? l.who : null, text: l.text.slice(0, 600), gloss: typeof l.gloss === 'string' && l.gloss ? l.gloss.slice(0, 600) : undefined
     }));
     return json(context, 200, { lines });
