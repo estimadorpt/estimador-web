@@ -81,9 +81,12 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
           app_location: "/"
-          # No api_location: the site has no functions. The prediction game
-          # keeps its picks in the reader's browser (October 2026), and an
-          # absent api_location deploys the static export alone.
+          # One managed function, api/consoada: the hidden Christmas dinner
+          # game's model call (December 2026). Its key and passphrase are the
+          # app's settings, never in the repository; without them it answers
+          # 503 and the game does not start. The prediction game keeps
+          # its picks in the reader's browser (October 2026).
+          api_location: "api"
           output_location: "out"
 
       - name: Preview not uploaded
