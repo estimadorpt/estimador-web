@@ -19,7 +19,7 @@ async function pedir(modo, extra = {}) {
   const r = await fetch('/api/consoada', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      pass: ler('consoada:pass'), modo, voz: j.v, caos: j.caos, historia: j.historia,
+      pass: ler('consoada:pass'), modo, voz: j.v, assunto: j.assunto, caos: j.caos, historia: j.historia,
       fora: j.ppl.filter(p => j.estado[p.i].fora).map(p => p.name),
       pessoas: j.ppl.map(p => ({ nome: p.name, papel: p.role, retrato: describe(p), mirandes: p.mwl, mania: p.mania, segredo: p.segredo, bitaite: p.bitaite, copos: j.estado[p.i].copos })),
       ...extra
@@ -105,6 +105,7 @@ async function comecar() {
   try { fichas = await esperar(insistir(() => pedir('fichas'))); } catch (e) { return falhou(e); }
   if (minha !== noite) return;
   for (const f of fichas.fichas) Object.assign(j.ppl[f.i], { mania: f.mania, segredo: f.segredo, bitaite: f.bitaite });
+  j.assunto = fichas.assunto;
   const chegada = insistir(() => pedir('cena', { acao: `Acaba de entrar e senta-se à mesa. É a primeira vez que vem a esta casa (${REGIONS[j.v]}).` })); chegada.catch(() => {});
   ecra = 'sala'; document.body.dataset.ecra = 'sala'; som.porta(); medir(); pintarNomes();
   for (const p of [...j.ppl].sort((a, b) => a.ordem - b.ordem)) {
@@ -112,6 +113,8 @@ async function comecar() {
     await dizer({ quem: p.i, texto: p.mania || describe(p), sub: `${p.role.replace(/^[ao] /, '')}, ${describe(p)}` });
     if (minha !== noite) return;
   }
+  if (j.assunto) await dizer({ texto: j.assunto });
+  if (minha !== noite) return;
   await jogar(chegada, minha);
 }
 

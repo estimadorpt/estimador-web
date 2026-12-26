@@ -14,17 +14,18 @@ const voices = process.argv.slice(2);
 for (const voz of voices.length ? voices : ['tripeiro']) {
   const fam = buildFamily(pick(homes.filter(h => h.v === voz)));
   const pessoas = fam.ppl.map(p => ({ nome: p.name, papel: p.role, retrato: describe(p), mirandes: p.mwl }));
-  const historia = []; let caos = 5, acao = 'Acaba de entrar e senta-se à mesa. É a primeira vez que vem a esta casa.';
+  const historia = []; let assunto = '', caos = 5, acao = 'Acaba de entrar e senta-se à mesa. É a primeira vez que vem a esta casa.';
   const ask = async modo => {
     const ctx = { log: { warn: console.log } }, t = Date.now();
-    await handler(ctx, { method: 'POST', headers: { 'x-forwarded-for': '127.0.0.1' }, body: { pass: 'local', modo, voz, caos, historia, acao, pessoas, fora: [] } });
+    await handler(ctx, { method: 'POST', headers: { 'x-forwarded-for': '127.0.0.1' }, body: { pass: 'local', modo, voz, assunto, caos, historia, acao, pessoas, fora: [] } });
     console.log(`   (${modo}: ${ctx.res.status}, ${((Date.now() - t) / 1000).toFixed(1)} s)`);
     if (ctx.res.status !== 200) throw new Error(ctx.res.body);
     return JSON.parse(ctx.res.body);
   };
   console.log(`\n================ ${voz}`);
   try {
-    for (const f of (await ask('fichas')).fichas) { Object.assign(pessoas[f.i], { mania: f.mania, segredo: f.segredo, bitaite: f.bitaite }); console.log(`${pessoas[f.i].nome}, ${pessoas[f.i].papel}, ${pessoas[f.i].retrato}\n     ${f.mania} / ${f.segredo} / «${f.bitaite}»`); }
+    const inicio = await ask('fichas'); assunto = inicio.assunto; console.log(`ASSUNTO: ${assunto}`);
+    for (const f of inicio.fichas) { Object.assign(pessoas[f.i], { mania: f.mania, segredo: f.segredo, bitaite: f.bitaite }); console.log(`${pessoas[f.i].nome}, ${pessoas[f.i].papel}, ${pessoas[f.i].retrato}\n     ${f.mania} / ${f.segredo} / «${f.bitaite}»`); }
     for (let n = 0; n < 4; n++) {
       const modo = n === 3 ? 'fim' : 'cena', r = await ask(modo);
       console.log(`\n>> ${acao}`); historia.push('[Convidado] ' + acao);

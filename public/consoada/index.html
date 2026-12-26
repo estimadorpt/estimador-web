@@ -34,7 +34,7 @@ h1{position:absolute;top:max(8vh,env(safe-area-inset-top));left:0;right:0;margin
 @keyframes s{50%{transform:translateY(4px)}}
 #vescolha,#vpessoa{height:100%;padding:8px;display:flex;flex-direction:column;gap:6px}
 #opcoes,#acoes{display:flex;flex-direction:column;gap:6px;flex:1}
-#opcoes button,#acoes button{flex:1;min-height:44px;text-align:left;padding:4px 12px;background:#24244a;border:0;font-size:23px;line-height:1;cursor:pointer}
+#opcoes button,#acoes button{flex:1 0 auto;min-height:44px;text-align:left;padding:4px 12px;background:#24244a;border:0;font-size:23px;line-height:1;cursor:pointer}
 #opcoes button:hover,#acoes button:hover,:focus-visible{outline:3px solid #ffd166;outline-offset:-3px}
 #livre{display:flex}
 #digo{flex:1;min-width:0;height:44px;background:#0b1026;border:2px solid #5a5a8c;border-right:0;padding:0 10px}
@@ -61,6 +61,8 @@ h1{position:absolute;top:max(8vh,env(safe-area-inset-top));left:0;right:0;margin
 .grande{min-height:56px;padding:0 28px;font-size:30px;background:#e63946;border:0;box-shadow:0 5px 0 #7a1f1f;cursor:pointer}
 .grande:active{transform:translateY(5px);box-shadow:none}
 #aviso{margin:0;min-height:1.3em;color:#ffd166}
+[data-ecra=sala] #caixa[data-vista=vescolha]{height:auto;min-height:216px}
+#vescolha{min-height:208px}
 [data-ecra=sala] #caixa[data-vista=vfim]{height:auto;max-height:70vh;overflow:auto}
 #vfim{padding:16px;text-align:center}
 #outra{position:sticky;bottom:12px}

@@ -59,6 +59,17 @@ describe('the Consoada function', () => {
     expect(sent[1]).not.toContain('presunto');
   });
 
+  it('starts a night only with a quarrel, and tells every scene what it is', async () => {
+    const fichas = [{ i: 0, mania: 'Conta os pratos', segredo: 's', bitaite: 'b' }];
+    vi.stubGlobal('fetch', model(JSON.stringify({ fichas })));
+    expect((await post('1.0.0.5', ask({ modo: 'fichas' }))).status).toBe(502);
+    vi.stubGlobal('fetch', model(JSON.stringify({ assunto: 'O Vítor vendeu o presépio.', fichas })));
+    expect((await post('1.0.0.5', ask({ modo: 'fichas' }))).body.assunto).toBe('O Vítor vendeu o presépio.');
+    const fetch = model(JSON.stringify(SCENE)); vi.stubGlobal('fetch', fetch);
+    await post('1.0.0.5', ask({ assunto: 'O Vítor vendeu o presépio.' }));
+    expect((fetch.mock.calls as unknown as [string, { body: string }][])[0][1].body).toContain('O Vítor vendeu o presépio.');
+  });
+
   it('refuses an incomplete request and reports a model that answers badly', async () => {
     vi.stubGlobal('fetch', model('não'));
     expect((await post('1.0.0.3', null)).status).toBe(401);
