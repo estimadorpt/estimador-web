@@ -49,6 +49,9 @@ describe('the files', () => {
   it('are about couples from both sides alike', () => {
     const t = pairTables(open(pairFile('sex', 'partnerEducation')), 'sex', 'partnerEducation')[0];
     expect(Math.abs(t[0].total - t[1].total) / t[0].total).toBeLessThan(0.02);
+    // Both work, so each couple is counted from either side.
+    const sectors = pairTables(open(pairFile('industry', 'partnerIndustry')), 'industry', 'partnerIndustry')[0];
+    sectors.forEach((r, i) => r.counts.forEach((n, j) => expect(sectors[j].counts[i]).toBe(n)));
   });
 });
 
@@ -58,6 +61,7 @@ describe('the questions', () => {
   });
   it('say nothing when one follows from the other', () => {
     expect(goTogether('job', 'transport')).toBe(false);
+    expect(goTogether('partnerIndustry', 'partnerJob')).toBe(false);
     expect(goTogether('sex', 'sex')).toBe(false);
     expect(goTogether('family', 'transport')).toBe(false);
     expect(QUESTIONS.every(q => pairs.some(([a]) => a === q))).toBe(true);
@@ -88,6 +92,7 @@ describe('the words', () => {
   it('say who is counted', () => {
     expect(whoIsIn('sex', 'age', 'en')).toBe('people aged 15 or over');
     expect(whoIsIn('education', 'partnerEducation', 'pt')).toBe('pessoas com 25 ou mais anos que vivem em casal');
+    expect(whoIsIn('industry', 'partnerIndustry', 'pt')).toBe('pessoas que trabalham e cujo companheiro também trabalha');
   });
   it('give no share of an empty group', () => expect(share({ total: 0, counts: [0] }, 0)).toBe(0));
 });

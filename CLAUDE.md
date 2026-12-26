@@ -753,8 +753,8 @@ was that its clues are census marginals, which need no synthetic population.
   address (`#kid12.any.allAway.no65.any~1009`). Shares are hidden under 100 homes and listed from 1,000. The map's
   ground is `MapGround`, shared with the election map.
 - **Cruza duas perguntas** (`/populacao/cruzar`, 26 December 2026; owner: "I want xrosstabs that wouldn't be possible with
-  INE!! Otherwise it's just useless, when we have the true data"): any two of 21 questions about the people of 15 or more in
-  private homes, five of them about who they live with, for the country, a municipality or a parish, as a table whose
+  INE!! Otherwise it's just useless, when we have the true data"): any two of 22 questions about the people of 15 or more in
+  private homes, six of them about who they live with, for the country, a municipality or a parish, as a table whose
   every figure can be tapped for its sentence and its map. The counts are `public/data/crosses/v{release}/`, written by
   `scripts/build-crosses.py` from the published parquet files (`--check` compares; rerun it at each release bump): a file for each
   pair (country and municipalities) and one for each municipality's parishes, so a view costs about 10 KB. The questions, their

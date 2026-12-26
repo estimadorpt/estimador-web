@@ -42,6 +42,7 @@ def pick(column: str, groups: list[str]) -> str:
 EDUCATION = ['1 21 22', '23', '3 4', '51 52 53 54 55']
 JOB = ['11', '12', '21', '22', '23', '24 25']
 AT_WORK = "case when p.job = '11' then {} end"
+INDUSTRY = ['A', 'B C D E', 'F', 'G', 'I', 'H J K L M N', 'O P Q', 'R S_94_96 S_95 T U']
 
 # Question, its number of answers, and the answer's number for a person `p` in home `h`. The site reads
 # them by name and order (`src/lib/crosses/questions.ts`, which has the words).
@@ -49,6 +50,7 @@ QUESTIONS: list[tuple[str, int, str]] = [
     ('family', 6, "case when k.kids > 0 and p.spouse is not null then 1 when k.kids > 0 then 2 when p.spouse is not null then 0 when p.parent then 3 when h.size = 1 then 4 else 5 end"),
     ('partnerEducation', 4, pick('s.edu', EDUCATION)),
     ('partnerJob', 4, "case s.job when '11' then 0 when '12' then 1 when '23' then 2 else case when s.job is not null then 3 end end"),
+    ('partnerIndustry', 8, f"case when s.job = '11' then {pick('s.industry', INDUSTRY)} end"),
     ('parentsEducation', 4, f"greatest({pick('a.edu', EDUCATION)}, {pick('b.edu', EDUCATION)})"),
     ('youngest', 4, 'case when m.youngest < 6 then 0 when m.youngest < 12 then 1 when m.youngest < 18 then 2 else 3 end'),
     ('sex', 2, pick('p.sex', ['M', 'H'])),
@@ -57,7 +59,7 @@ QUESTIONS: list[tuple[str, int, str]] = [
     ('education', 4, f"case when p.age >= 25 then {pick('p.edu', EDUCATION)} end"),
     ('job', 6, pick('p.job', JOB)),
     ('occupation', 10, AT_WORK.format(pick('p.occupation', list('1234567890')))),
-    ('industry', 8, AT_WORK.format(pick('p.industry', ['A', 'B C D E', 'F', 'G', 'I', 'H J K L M N', 'O P Q', 'R S_94_96 S_95 T U']))),
+    ('industry', 8, AT_WORK.format(pick('p.industry', INDUSTRY))),
     ('contract', 3, AT_WORK.format(pick('p.sitprof', ['4', '3', '1 2']))),
     ('place', 5, AT_WORK.format(pick('p.place', ['1', '2', '3', '4 5', '6']))),
     ('transport', 5, AT_WORK.format(pick('p.transport', ['01 09', '02 03 08', '04 05', '06 07 10', '11']))),
