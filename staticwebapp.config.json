@@ -1,13 +1,6 @@
 {
   "routes": [
     {
-      "route": "/consoada/*",
-      "headers": {
-        "X-Robots-Tag": "noindex, nofollow",
-        "cache-control": "no-cache"
-      }
-    },
-    {
       "route": "/_next/static/*",
       "headers": {
         "cache-control": "public, max-age=31536000, immutable"
@@ -715,8 +708,5 @@
       "rewrite": "/404.html"
     }
   },
-  "trailingSlash": "auto",
-  "platform": {
-    "apiRuntime": "node:20"
-  }
+  "trailingSlash": "auto"
 }
