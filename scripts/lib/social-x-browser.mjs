@@ -113,13 +113,13 @@ export async function postToXBrowser({ text, png, alt, dryRun = null, env = proc
 
     const button = composer.getByRole('button', { name: 'Post', exact: true });
     await button.waitFor({ timeout: 30_000 });
+    // The button waits for the card to load; a post that is too long never enables it.
+    for (let i = 0; i < 60 && !await button.isEnabled(); i++) await page.waitForTimeout(1_000);
+    if (!await button.isEnabled()) throw new Error('X\'s post button is disabled (too long, or the card did not load)');
     if (dryRun) {
       await page.screenshot({ path: dryRun });
       return { skipped: `dry run, screenshot in ${dryRun}` };
     }
-    // The button waits for the card to load; a post that is too long never enables it.
-    for (let i = 0; i < 60 && !await button.isEnabled(); i++) await page.waitForTimeout(1_000);
-    if (!await button.isEnabled()) throw new Error('X\'s post button is disabled (too long, or the card did not load)');
     await button.click();
     // The composer closes once X has taken the post; it stays open when X refuses it.
     try {
@@ -165,7 +165,7 @@ async function findPost(page, text, env) {
     for (const article of await page.locator('article').all()) {
       const words = normalise(await article.locator('[lang]').first().innerText({ timeout: 2_000 }).catch(() => ''));
       if (!start || !words.startsWith(start)) continue;
-      const href = await article.locator('a[href*="/status/"]').first().getAttribute('href', { timeout: 2_000 }).catch(() => null);
+      const href = await article.locator(`a[href*="/${X_HANDLE}/status/" i]`).first().getAttribute('href', { timeout: 2_000 }).catch(() => null);
       const status = href?.match(/\/\w+\/status\/\d+/)?.[0];
       if (status) return `https://x.com${status}`;
     }
