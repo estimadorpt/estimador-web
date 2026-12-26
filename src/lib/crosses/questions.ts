@@ -9,7 +9,7 @@ export const CROSSES_DATA = `/data/crosses/v${POPULATION_RELEASE}`;
 
 /** The questions and how many answers each has, in the files' order. */
 export const SIZES = {
-  family: 6, partnerEducation: 4, partnerJob: 4, parentsEducation: 4, youngest: 4, sex: 2, age: 7, education: 4, job: 6, occupation: 10,
+  family: 6, partnerEducation: 4, partnerJob: 4, partnerIndustry: 8, parentsEducation: 4, youngest: 4, sex: 2, age: 7, education: 4, job: 6, occupation: 10,
   industry: 8, contract: 3, place: 5, transport: 5, income: 5, marital: 4, nationality: 2, tenure: 3, rooms: 4, built: 5, access: 2,
 } as const;
 export type QuestionId = keyof typeof SIZES;
@@ -44,20 +44,21 @@ export interface Row { total: number; counts: readonly number[] }
 export type Table = readonly Row[];
 
 /** Questions about the people somebody lives with: INE publishes no table of them, so their margin in a place is the one measured on other questions. */
-const AT_HOME = new Set<QuestionId>(['family', 'partnerEducation', 'partnerJob', 'parentsEducation', 'youngest']);
+const AT_HOME = new Set<QuestionId>(['family', 'partnerEducation', 'partnerJob', 'partnerIndustry', 'parentsEducation', 'youngest']);
 export const isAboutHome = (a: QuestionId, b: QuestionId) => AT_HOME.has(a) || AT_HOME.has(b);
 
-/** Questions asked only of some people; the rest are in none of their tables. */
-export type Asked = 'couple' | 'parent' | 'worker' | 'adult';
+/** Questions asked only of some people, a 'pair' being somebody whose partner works; the rest are in none of their tables. */
+export type Asked = 'couple' | 'pair' | 'parent' | 'worker' | 'adult';
 export const ASKED: Partial<Record<QuestionId, Asked>> = {
-  partnerEducation: 'couple', partnerJob: 'couple', parentsEducation: 'parent', education: 'adult',
+  partnerEducation: 'couple', partnerJob: 'couple', partnerIndustry: 'pair', parentsEducation: 'parent', education: 'adult',
   occupation: 'worker', industry: 'worker', contract: 'worker', place: 'worker', transport: 'worker',
 };
 /** People living alone drive to work 5 points less often here than in the census sample, 8 in some regions: not offered. */
 const isTooFar = (a: QuestionId, b: QuestionId) => (a === 'family' && b === 'transport') || (a === 'transport' && b === 'family');
-/** Whether two questions say something together: what people do is one answer for everyone asked about their work. */
-export const goTogether = (a: QuestionId, b: QuestionId) =>
-  a !== b && !isTooFar(a, b) && !(a === 'job' && ASKED[b] === 'worker') && !(b === 'job' && ASKED[a] === 'worker');
+/** What people do is one answer for everyone asked about their work, and what a partner does for everyone asked about theirs. */
+const follows = (a: QuestionId, b: QuestionId) => (a === 'job' && ASKED[b] === 'worker') || (a === 'partnerJob' && ASKED[b] === 'pair');
+/** Whether two questions say something together. */
+export const goTogether = (a: QuestionId, b: QuestionId) => a !== b && !isTooFar(a, b) && !follows(a, b) && !follows(b, a);
 
 const inOrder = (a: QuestionId, b: QuestionId) => QUESTIONS.indexOf(a) < QUESTIONS.indexOf(b);
 

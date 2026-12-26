@@ -26,6 +26,14 @@ const SCHOOL_NAME = [
   { pt: 'Superior', en: 'Degree' },
 ] as const;
 
+/** Name and "works in…", in Portuguese and in English. */
+const SECTORS = [
+  ['Agricultura', 'na agricultura e pesca', 'Farming', 'in farming and fishing'], ['Indústria', 'na indústria e energia', 'Industry', 'in industry and energy'],
+  ['Construção', 'na construção', 'Construction', 'in construction'], ['Comércio', 'no comércio', 'Retail and wholesale', 'in retail and wholesale'],
+  ['Hotéis e restaurantes', 'em hotéis e restaurantes', 'Hotels and restaurants', 'in hotels and restaurants'], ['Empresas e transportes', 'em serviços às empresas e transportes', 'Business and transport', 'in business services and transport'],
+  ['Estado, ensino e saúde', 'na administração pública, no ensino ou na saúde', 'Public, schools, health', 'in public administration, education or health'], ['Outros serviços', 'noutros serviços', 'Other services', 'in other services'],
+] as const;
+
 export const WORDS: Record<QuestionId, Words> = {
   family: {
     label: { pt: 'quem vive na mesma casa', en: 'who lives in the home' },
@@ -52,6 +60,12 @@ export const WORDS: Record<QuestionId, Words> = {
       a(['Reformado', 'cujo companheiro está reformado', 'têm um companheiro reformado'], ['Retired', 'whose partner is retired', 'have a retired partner']),
       a(['Outra situação', 'cujo companheiro estuda, cuida da casa ou não pode trabalhar', 'têm um companheiro que estuda, cuida da casa ou não pode trabalhar'], ['Other', 'whose partner studies, looks after the home or cannot work', 'have a partner who studies, looks after the home or cannot work']),
     ],
+  },
+  partnerIndustry: {
+    label: { pt: 'o setor do companheiro', en: 'partner’s sector' },
+    answers: SECTORS.map(([pt, ptIn, en, enIn]) => a(
+      [pt, `cujo companheiro trabalha ${ptIn}`, `têm o companheiro a trabalhar ${ptIn}`],
+      [en, `whose partner works ${enIn}`, `have a partner working ${enIn}`])),
   },
   parentsEducation: {
     label: { pt: 'a escolaridade dos pais com quem vivem', en: 'education of parents at home' },
@@ -109,12 +123,7 @@ export const WORDS: Record<QuestionId, Words> = {
   },
   industry: {
     label: { pt: 'o setor onde trabalham', en: 'sector of work' },
-    answers: ([
-      ['Agricultura', 'na agricultura e pesca', 'Farming', 'in farming and fishing'], ['Indústria', 'na indústria e energia', 'Industry', 'in industry and energy'],
-      ['Construção', 'na construção', 'Construction', 'in construction'], ['Comércio', 'no comércio', 'Retail and wholesale', 'in retail and wholesale'],
-      ['Hotéis e restaurantes', 'em hotéis e restaurantes', 'Hotels and restaurants', 'in hotels and restaurants'], ['Empresas e transportes', 'em serviços às empresas e transportes', 'Business and transport', 'in business services and transport'],
-      ['Estado, ensino e saúde', 'na administração pública, no ensino ou na saúde', 'Public, schools, health', 'in public administration, education or health'], ['Outros serviços', 'noutros serviços', 'Other services', 'in other services'],
-    ] as const).map(([pt, ptIn, en, enIn]) => a([pt, `que trabalham ${ptIn}`, `trabalham ${ptIn}`], [en, `who work ${enIn}`, `work ${enIn}`])),
+    answers: SECTORS.map(([pt, ptIn, en, enIn]) => a([pt, `que trabalham ${ptIn}`, `trabalham ${ptIn}`], [en, `who work ${enIn}`, `work ${enIn}`])),
   },
   contract: {
     label: { pt: 'para quem trabalham', en: 'who people work for' },
@@ -198,6 +207,11 @@ const WHO: Record<string, Text> = {
   'adult+parent': { pt: 'pessoas com 25 ou mais anos que vivem com o pai ou a mãe', en: 'people aged 25 or over living with a parent' },
   'adult+worker': { pt: 'pessoas com 25 ou mais anos que trabalham', en: 'people aged 25 or over who work' },
   'couple+parent': { pt: 'pessoas que vivem em casal e com o pai ou a mãe', en: 'people living with a partner and a parent' },
+  pair: { pt: 'pessoas cujo companheiro trabalha', en: 'people whose partner works' },
+  'adult+pair': { pt: 'pessoas com 25 ou mais anos cujo companheiro trabalha', en: 'people aged 25 or over whose partner works' },
+  'couple+pair': { pt: 'pessoas cujo companheiro trabalha', en: 'people whose partner works' },
+  'pair+parent': { pt: 'pessoas que vivem com o pai ou a mãe e cujo companheiro trabalha', en: 'people living with a parent whose partner works' },
+  'pair+worker': { pt: 'pessoas que trabalham e cujo companheiro também trabalha', en: 'working people whose partner also works' },
   'couple+worker': { pt: 'pessoas que trabalham e vivem em casal', en: 'people who work and live with a partner' },
   'parent+worker': { pt: 'pessoas que trabalham e vivem com o pai ou a mãe', en: 'people who work and live with a parent' },
 };
@@ -229,7 +243,7 @@ const starting = (place: Named | null, locale: Locale) => {
 // What the row group already says is not repeated in the finding.
 const implied = (x: Asked, rows: QuestionId, r: number) =>
   (x === 'adult' && rows === 'age' && r > 0)
-  || (x === 'couple' && (rows === 'partnerEducation' || rows === 'partnerJob' || (rows === 'family' && r <= 1)))
+  || (x === 'couple' && (rows === 'partnerEducation' || rows === 'partnerJob' || rows === 'partnerIndustry' || (rows === 'family' && r <= 1)))
   || (x === 'parent' && (rows === 'parentsEducation' || (rows === 'family' && r === 3)))
   || (x === 'worker' && rows === 'job' && r === 0);
 
@@ -241,6 +255,12 @@ export function finding(rows: QuestionId, columns: QuestionId, cell: readonly [n
     .filter((x, i, all): x is Asked => x !== undefined && all.indexOf(x) === i && (x === 'adult' || x !== ASKED[rows]) && !implied(x, rows, cell[0]))
     .sort();
   const p = percent({ homes: row.counts[cell[1]], of: row.total }, locale);
+  if (extra.includes('pair')) {
+    const adult = extra.includes('adult'), both = ASKED[rows] === 'worker', named = rows === 'partnerEducation';
+    return locale === 'pt'
+      ? `${starting(place, locale)}, das pessoas ${group}${adult ? ', com 25 ou mais anos' : ''} e ${named ? '' : 'cujo companheiro '}${both ? 'também ' : ''}trabalha, ${p} ${says}.`
+      : `${starting(place, locale)}, of people${adult ? ' aged 25 or over' : ''} ${group} and ${named ? '' : 'whose partner '}${both ? 'also ' : ''}works, ${p} ${says}.`;
+  }
   if (locale === 'pt') return `${starting(place, locale)}, das pessoas ${group}${EXTRA_PT[extra.join('+')] ?? ''}, ${p} ${says}.`;
   const subject = `${extra.includes('worker') ? 'working people' : 'people'}${extra.includes('adult') ? ' aged 25 or over' : ''}`;
   const home = [extra.includes('couple') && 'a partner', extra.includes('parent') && 'a parent'].filter(Boolean).join(' and ');
@@ -257,13 +277,13 @@ export const PAGE = {
   tab: { pt: 'Cruzar', en: 'Combine' },
   title: { pt: 'Cruza duas perguntas', en: 'Combine two questions' },
   lede: {
-    pt: 'O INE não publica a maioria dos cruzamentos dos Censos, sobretudo sobre o companheiro, os pais ou os filhos com quem se vive. Estes números cruzam 21 perguntas para Portugal, os 308 concelhos e as freguesias.',
-    en: 'INE does not publish most combinations of Census questions, above all those about the partner, parents or children somebody lives with. These figures combine 21 questions for Portugal, its 308 municipalities and its parishes.',
+    pt: 'O INE não publica a maioria dos cruzamentos dos Censos, sobretudo sobre o companheiro, os pais ou os filhos com quem se vive. Estes números cruzam 22 perguntas para Portugal, os 308 concelhos e as freguesias.',
+    en: 'INE does not publish most combinations of Census questions, above all those about the partner, parents or children somebody lives with. These figures combine 22 questions for Portugal, its 308 municipalities and its parishes.',
   },
   meta: { pt: 'Estimativa do modelo para abril de 2021, a partir dos Censos', en: 'Model estimate for April 2021, based on the Census' },
   description: {
-    pt: 'Cruza 21 perguntas sobre família, trabalho, escolaridade e casa em Portugal, 308 concelhos e freguesias. São estimativas para abril de 2021.',
-    en: 'Combine 21 questions on family, work, education and housing for Portugal, 308 municipalities and parishes, using April 2021 model estimates.',
+    pt: 'Cruza 22 perguntas sobre família, trabalho, escolaridade e casa em Portugal, 308 concelhos e freguesias. São estimativas para abril de 2021.',
+    en: 'Combine 22 questions on family, work, education and housing for Portugal, 308 municipalities and parishes, using April 2021 model estimates.',
   },
   of: { pt: 'Cruzar', en: 'Combine' },
   ask: { pt: 'com', en: 'with' },
@@ -312,6 +332,7 @@ export const quote = (sentence: string, locale: Locale) =>
 /** The pairs offered ready made, the first being the one the page opens on. */
 export const READY: ReadonlyArray<{ rows: QuestionId; columns: QuestionId; cell: readonly [number, number]; words: Text }> = [
   { rows: 'education', columns: 'partnerEducation', cell: [3, 3], words: { pt: 'Quem tem curso superior vive em casal com quem também tem?', en: 'Do graduates have partners with degrees?' } },
+  { rows: 'industry', columns: 'partnerIndustry', cell: [6, 6], words: { pt: 'Quem vive em casal trabalha no mesmo setor?', en: 'Do couples work in the same sector?' } },
   { rows: 'youngest', columns: 'place', cell: [0, 0], words: { pt: 'Quem vive com crianças pequenas trabalha mais a partir de casa?', en: 'Do people living with small children work from home more?' } },
   { rows: 'job', columns: 'partnerJob', cell: [1, 0], words: { pt: 'Num casal, quando um está desempregado, o outro trabalha?', en: 'When one partner is unemployed, does the other work?' } },
   { rows: 'occupation', columns: 'tenure', cell: [8, 1], words: { pt: 'Em que profissões se vive mais em casa arrendada?', en: 'In which jobs do people most often live in rented homes?' } },
@@ -321,17 +342,17 @@ export const READY: ReadonlyArray<{ rows: QuestionId; columns: QuestionId; cell:
 
 export const METHOD: Record<Locale, readonly string[]> = {
   pt: [
-    'O INE publica tabelas para cada freguesia, quase sempre com uma pergunta de cada vez, por sexo e idade. O nosso modelo gerou uma população completa, casa a casa, que bate certo com essas tabelas. Os números resultam de contar essa população, o que permite cruzar quase todas as 21 perguntas entre si.',
+    'O INE publica tabelas para cada freguesia, quase sempre com uma pergunta de cada vez, por sexo e idade. O nosso modelo gerou uma população completa, casa a casa, que bate certo com essas tabelas. Os números resultam de contar essa população, o que permite cruzar quase todas as 22 perguntas entre si.',
     'O modelo aprendeu como as respostas andam juntas numa amostra pública dos Censos, que só indica a região. Depois ajustou cada freguesia aos totais que o INE publica para ela. Uma diferença local face à região só aparece se estiver nesses totais.',
-    'Medimos a margem em tabelas do INE que o modelo não conhecia, sobre casa própria ou arrendada por tamanho e tipo de família, profissão por setor e idade, e nacionalidade por idade. Um em cada dez valores afasta-se mais do que a margem, e os casos mais extremos passaram dos 15 pontos. No país, a margem foi medida face à amostra dos Censos. As respostas sobre o companheiro, os pais e os filhos só podem ser verificadas por região, porque o INE não as publica. Por região, quase todas ficam a menos de 3 pontos da amostra.',
+    'Medimos a margem em tabelas do INE que o modelo não conhecia, sobre casa própria ou arrendada por tamanho e tipo de família, profissão por setor e idade, e nacionalidade por idade. Um em cada dez valores afasta-se mais do que a margem, e os casos mais extremos passaram dos 15 pontos. No país, a margem foi medida face à amostra dos Censos. As respostas sobre o companheiro, os pais e os filhos só podem ser verificadas por região, porque o INE não as publica. Por região, quase todas ficam a menos de 3 pontos da amostra. No setor do companheiro, a maior diferença chegou aos 13 pontos, no Alentejo, entre quem trabalha em hotéis e restaurantes.',
     'Os números são de abril de 2021 e contam as pessoas com 15 ou mais anos em casas particulares. Quem vive em lares, prisões ou outros alojamentos coletivos fica de fora. A escolaridade só é perguntada a partir dos 25 anos. Quando uma freguesia tem menos de 500 pessoas com 15 ou mais anos, mostramos o concelho. Grupos com menos de 100 pessoas não mostram percentagem.',
-    'Companheiro inclui marido, mulher ou parceiro sem casamento, de qualquer sexo. A pergunta sobre a criança mais nova refere-se à pessoa mais nova com menos de 18 anos na casa, seja filho, irmão, neto ou outro morador.',
+    'Companheiro inclui marido, mulher ou parceiro sem casamento, de qualquer sexo. O setor do companheiro só conta pessoas que vivem em casal e cujo companheiro trabalha. A pergunta sobre a criança mais nova refere-se à pessoa mais nova com menos de 18 anos na casa, seja filho, irmão, neto ou outro morador.',
   ],
   en: [
-    'INE publishes tables for every parish, almost always one question at a time, by sex and age. Our model generated a full population, home by home, that matches those tables. These figures count that population, so almost any two of the 21 questions can be combined.',
+    'INE publishes tables for every parish, almost always one question at a time, by sex and age. Our model generated a full population, home by home, that matches those tables. These figures count that population, so almost any two of the 22 questions can be combined.',
     'The model learned how answers go together from a public Census sample that only gives the region. It then adjusted each parish to the totals INE publishes for it. Any local difference from the region only shows if it appears in those totals.',
-    'We measured the margin on INE tables the model had not seen, covering owned or rented homes by family size and type, occupation by sector and by age, and nationality by age. One figure in ten is further off than the margin, and the most extreme were over 15 points out. For Portugal as a whole, the margin was measured against the Census sample. Answers about partners, parents and children can only be checked by region, because INE does not publish them. At regional level, almost all are within 3 points of the sample.',
+    'We measured the margin on INE tables the model had not seen, covering owned or rented homes by family size and type, occupation by sector and by age, and nationality by age. One figure in ten is further off than the margin, and the most extreme were over 15 points out. For Portugal as a whole, the margin was measured against the Census sample. Answers about partners, parents and children can only be checked by region, because INE does not publish them. At regional level, almost all are within 3 points of the sample. For partner’s sector, the largest gap was 13 points, among hotel and restaurant workers in Alentejo.',
     'The figures are for April 2021 and count people aged 15 or over in private homes. People in care homes, prisons and other collective quarters are not counted. Education is asked from age 25. For parishes with fewer than 500 people aged 15 or over, we show the municipality. Groups of fewer than 100 people show no percentage.',
-    'Partner covers husbands, wives and unmarried partners of either sex. The question on the youngest under-18 counts the youngest person under 18 in the home, whether that is a son or daughter, a sibling, a grandchild or someone else.',
+    'Partner covers husbands, wives and unmarried partners of either sex. Partner’s sector only counts people living with a partner who works. The question on the youngest under-18 counts the youngest person under 18 in the home, whether that is a son or daughter, a sibling, a grandchild or someone else.',
   ],
 };

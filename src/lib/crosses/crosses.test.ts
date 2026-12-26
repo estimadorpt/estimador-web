@@ -49,6 +49,9 @@ describe('the files', () => {
   it('are about couples from both sides alike', () => {
     const t = pairTables(open(pairFile('sex', 'partnerEducation')), 'sex', 'partnerEducation')[0];
     expect(Math.abs(t[0].total - t[1].total) / t[0].total).toBeLessThan(0.02);
+    // Both work, so each couple is counted from either side.
+    const sectors = pairTables(open(pairFile('industry', 'partnerIndustry')), 'industry', 'partnerIndustry')[0];
+    sectors.forEach((r, i) => r.counts.forEach((n, j) => expect(sectors[j].counts[i]).toBe(n)));
   });
 });
 
@@ -58,6 +61,7 @@ describe('the questions', () => {
   });
   it('say nothing when one follows from the other', () => {
     expect(goTogether('job', 'transport')).toBe(false);
+    expect(goTogether('partnerIndustry', 'partnerJob')).toBe(false);
     expect(goTogether('sex', 'sex')).toBe(false);
     expect(goTogether('family', 'transport')).toBe(false);
     expect(QUESTIONS.every(q => pairs.some(([a]) => a === q))).toBe(true);
@@ -82,12 +86,19 @@ describe('the words', () => {
     }
     expect(JSON.stringify([PAGE, marginNote(true, 'pt'), marginNote(false, 'en')])).not.toMatch(/[·—]/);
   });
+  it('say that the partner works when the question is about their sector', () => {
+    const t = { total: 1000, counts: Array(8).fill(125) as number[] };
+    expect(finding('industry', 'partnerIndustry', [2, 1], t, null, 'pt')).toBe('Em Portugal, das pessoas que trabalham na construção e cujo companheiro também trabalha, 13% têm o companheiro a trabalhar na indústria e energia.');
+    expect(finding('education', 'partnerIndustry', [3, 1], t, null, 'en')).toBe('In Portugal, of people aged 25 or over with a degree and whose partner works, 13% have a partner working in industry and energy.');
+    expect(finding('partnerIndustry', 'industry', [0, 0], t, null, 'pt')).toContain('entre as que trabalham');
+  });
   it('name the parish and its municipality', () => {
     expect(finding('sex', 'nationality', [0, 0], row, { name: 'Belém', of: 'Lisboa' }, 'pt')).toContain('Belém, Lisboa,');
   });
   it('say who is counted', () => {
     expect(whoIsIn('sex', 'age', 'en')).toBe('people aged 15 or over');
     expect(whoIsIn('education', 'partnerEducation', 'pt')).toBe('pessoas com 25 ou mais anos que vivem em casal');
+    expect(whoIsIn('industry', 'partnerIndustry', 'pt')).toBe('pessoas que trabalham e cujo companheiro também trabalha');
   });
   it('give no share of an empty group', () => expect(share({ total: 0, counts: [0] }, 0)).toBe(0));
 });
