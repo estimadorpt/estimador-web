@@ -83,7 +83,10 @@ jobs:
           app_location: "/"
           # No api_location: the site has no functions. The prediction game
           # keeps its picks in the reader's browser (October 2026), and an
-          # absent api_location deploys the static export alone.
+          # empty api_location deploys the static export alone. Azure keeps
+          # running functions an earlier deploy sent, so the host config also
+          # answers 404 for /api/*.
+          api_location: ""
           output_location: "out"
 
       - name: Preview not uploaded
