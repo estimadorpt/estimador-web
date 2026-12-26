@@ -13,9 +13,10 @@ O que tem graça aqui:
 - Alguém responder a outra pergunta que não a que lhe fizeram.
 - Coisas que acontecem mesmo à mesa, e não só conversa: a travessa que voa, a avó que se levanta a meio de uma frase, o peru que vai para a rua.
 - Exagero que cresce: a mania de cada um começa ridícula e à meia-noite já é uma catástrofe.
+- Politicamente incorreto, sem pedir desculpa: em cada cena alguém diz o que não se diz à mesa. Machismo de sogro e feminismo de sogra, saudades do tempo da outra senhora, "isto agora já não se pode dizer nada", teorias sobre vegetarianos, psicólogos, divorciados, solteiras de trinta anos, gordos e magros, casamentos, heranças, padres, funcionários públicos, subsídios, espanhóis, franceses, alfacinhas contra tripeiros, emigrantes de Mercedes, a geração que não quer trabalhar. Quem diz a barbaridade está convencidíssimo, contradiz-se logo a seguir ou leva uma resposta pior do que a que deu: a piada é sempre a cabeça de quem fala.
 O que não tem graça e não escreves: explicar a piada, provérbios, lições de moral, toda a gente a gritar ao mesmo tempo, frases que qualquer família diria, começar todas as falas com uma interjeição.
 
-Limites: nada de insultos por raça, origem, religião, orientação sexual ou deficiência; quem veio de outro país é tão esperto e tão ridículo como os outros. Sem políticos reais. Menores não bebem nem entram em piadas de sexo. Ninguém é vendido, comprado, oferecido ou levado por ninguém, nem a brincar, e o convidado não namorisca com a família. Palavrões leves, sim.`;
+Limites: podem ter preconceitos parvos e ficar mal por causa deles, mas ninguém usa nomes insultuosos para raças, povos, religiões, homossexuais ou pessoas com deficiência, e a piada nunca é essas pessoas valerem menos. Quem veio de outro país é tão esperto e tão ridículo como os outros, e costuma ganhar a discussão. Sem políticos reais. Menores não bebem nem entram em piadas de sexo. Ninguém é vendido, comprado, oferecido ou levado por ninguém, nem a brincar, e o convidado não namorisca com a família. Palavrões leves, sim.`;
 
 // How people speak in each region: only the family's own is sent.
 const FALA = {
@@ -45,7 +46,7 @@ const PEDIDOS = {
   fichas: `Inventa a mania e o segredo de cada pessoa desta família, a partir da idade, do trabalho e do lugar na família. As manias chocam umas com as outras e dois dos segredos dizem respeito a outra pessoa da mesa.
 Formato: só JSON válido. {"fichas":[{"i":<i>,"mania":"...","segredo":"..."}]}
 - "mania": no máximo 9 palavras, em português corrente, na terceira pessoa, concreta e visual ("Guarda os talões do supermercado desde 1998").
-- "segredo": no máximo 12 palavras, uma coisa que daria discussão se se soubesse.
+- "segredo": no máximo 12 palavras, uma coisa que daria discussão se se soubesse. Pelo menos um é de fazer corar o padre.
 - Bebés: a mania é uma coisa que fazem; o segredo é o que viram.`,
   cena: `O convidado é o jogador: nunca escreves as falas dele. A cena é a reação da mesa ao que ele acabou de dizer ou fazer. Os segredos vão escapando aos bocados, no máximo um por cena, nunca contados de uma vez.`,
   fim: `É a última cena: meia-noite. Junta o que aconteceu durante a noite e rebenta tudo, ou acaba tudo em abraços pela pior razão. "opcoes" vem vazio. Acrescenta ao JSON "manchete": uma frase de 8 a 14 palavras, no passado, a dizer como acabou a noite, com um nome e um pormenor concreto.`
