@@ -48,10 +48,32 @@ const FORMA = `Formato: só JSON válido, sem mais nada.
 - "caos": a confusão à mesa depois desta cena. Sobe 5 a 25 por cena conforme o que o convidado fez.
 - "opcoes": três coisas que o convidado pode dizer ou fazer a seguir, no máximo 9 palavras cada, escritas como fala ou ação dele ("E o Mercedes, já está pago?", "Servir mais vinho à avó"). Nascem do que acabou de ser dito, percebem-se sozinhas, dizem o nome da pessoa a quem se dirigem, e pelo menos uma é uma péssima ideia.`;
 
+// Left alone the model always picks a quarrel about who pays for the dinner, so
+// each night is dealt a subject.
+const TEMAS = [
+  'um namoro, um casamento ou uma separação que alguém da mesa não aceita',
+  'um animal de estimação, ou um animal de criação que era para ser a ceia',
+  'a receita do bacalhau, ou alguém que deixou de comer carne',
+  'a Missa do Galo, o padre, uma promessa a Fátima ou um batizado',
+  'uma guerra com os vizinhos do lado',
+  'um carro, um trator, uma mota ou um barco que alguém estragou ou não devia ter comprado',
+  'alguém que quer ir viver para fora, ou que voltou de lá com a mania',
+  'uma prenda horrível, ou uma prenda que já tinha sido oferecida antes',
+  'um negócio disparatado que alguém abriu ou vai abrir',
+  'o grupo de WhatsApp da família e o que lá foi parar por engano',
+  'um familiar que já morreu: a campa, o retrato da parede ou o que ele deixou dito',
+  'uma obra em casa, uma marquise ou um anexo sem licença',
+  'a festa da terra, a banda, o rancho ou o clube de futebol',
+  'a casa da família: quem fica com ela e quem a quer vender',
+  'um curso, um emprego ou um despedimento que alguém escondeu',
+  'uma mentira que a família contou à terra toda e que agora tem de manter',
+  'o lugar à mesa, o presépio ou outra tradição que alguém quis mudar este ano'
+];
+
 const PEDIDOS = {
   fichas: `Inventa o assunto desta ceia e, a partir dele e da idade, do trabalho e do lugar de cada um na família, a mania, o segredo e o bitaite de cada pessoa.
 Formato: só JSON válido. {"assunto":"...","fichas":[{"i":<i>,"mania":"...","segredo":"...","bitaite":"..."}]}
-- "assunto": uma frase de 12 a 25 palavras, em português corrente, que diz a um desconhecido por que é que esta família está zangada esta noite: quem quer o quê, quem não deixa, com os nomes ("O Vítor quer vender a casa da avó para acabar de pagar o Mercedes, e a avó ainda lá mora."). Uma situação simples, absurda e fácil de contar, com pelo menos duas pessoas em lados opostos.
+- "assunto": uma frase de 12 a 25 palavras, em português corrente, que diz a um desconhecido por que é que esta família está zangada esta noite: quem quer o quê, quem não deixa, com os nomes ("O Vítor quer vender a casa da avó para acabar de pagar o Mercedes, e a avó ainda lá mora."). Uma situação simples, absurda e fácil de contar, com pelo menos duas pessoas em lados opostos. Ninguém cobra a ceia nem renda à família, e ninguém pesa comida: isso já se fez noutras noites.
 - "mania": no máximo 9 palavras, em português corrente, na terceira pessoa, concreta e visual ("Guarda os talões do supermercado desde 1998").
 - "segredo": no máximo 12 palavras, uma coisa que essa pessoa fez, ligada ao assunto, e que piorava a discussão se se soubesse. Percebe-se sem mais explicações.
 - "bitaite": no máximo 16 palavras, na primeira pessoa: a opinião politicamente incorreta que essa pessoa repete em todas as ceias, específica, indefensável e dita com orgulho ("Psicólogos? No meu tempo tinha-se um cão." "Homem que cozinha está a esconder alguma coisa."). Cada uma ofende diretamente outra pessoa da mesa. Crianças dizem sem filtro o que ouviram aos pais.
@@ -70,6 +92,7 @@ function mensagens(modo, jogo, manso = false) {
   const system = modo === 'fichas' ? `${TOM}\n\n${PEDIDOS.fichas}`
     : `${TOM}\n\nComo se fala nesta casa. ${FALA[jogo.voz] || ''} O sotaque é de caricatura e vê-se na ortografia: forte nos velhos, com duas ou três marcas por fala, e leve nos outros, com uma ou duas. Uma fala com sotaque lê-se à primeira: se a grafia atrapalha, tira marcas. Percebe-se logo de que região é a casa sem ninguém o dizer. Quem viveu fora mistura palavras de lá, com conta. O sotaque nunca substitui a piada.\n\n${PEDIDOS[modo]}\n\n${FORMA}`;
   let user = 'A família: ' + JSON.stringify(jogo.pessoas);
+  if (modo === 'fichas') user += `\n\nEsta noite o assunto é sobre: ${TEMAS[Math.floor(Math.random() * TEMAS.length)]}.`;
   if (jogo.assunto) user += `\n\nO assunto da noite: ${jogo.assunto}`;
   if (modo !== 'fichas') {
     if (jogo.fora.length) user += `\nFora da mesa: ${jogo.fora.join(', ')}`;
