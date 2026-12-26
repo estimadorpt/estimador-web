@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T12:30:48.420Z",
+  "generatedAt": "2026-12-26T13:09:44.582Z",
   "files": {
     "pt": "og-image-pt-9f43a279.png",
     "en": "og-image-en-925af160.png"
@@ -9,12 +9,14 @@
       "/": "og-image-pt-9f43a279.png",
       "/desporto/liga": "og-image-liga-pt-12dc3700.png",
       "/populacao": "og-image-populacao-pt-34d8d644.png",
+      "/populacao/casas": "og-image-casas-pt-430fcf7f.png",
       "/eleicoes/simulador": "og-image-simulador-pt-9f00c655.png"
     },
     "en": {
       "/": "og-image-en-925af160.png",
       "/desporto/liga": "og-image-liga-en-652280ee.png",
       "/populacao": "og-image-populacao-en-e51872e4.png",
+      "/populacao/casas": "og-image-casas-en-1562d679.png",
       "/eleicoes/simulador": "og-image-simulador-en-037c6616.png"
     }
   },
@@ -22,10 +24,12 @@
     "og-image-pt-9f43a279.png": "estimador.pt. Dados e modelos sobre Portugal. Estimativa de legislativas a cada sondagem, previsões da Liga Portugal e população sintética das 3 092 freguesias.",
     "og-image-liga-pt-12dc3700.png": "Liga Portugal 2026-27, previsão de 22 dez. 2026, 23:04: o Porto é campeão em quase 7 de cada 10 simulações. Probabilidade de título: Porto 66%, Benfica 29%, Sporting 4,6%.",
     "og-image-populacao-pt-34d8d644.png": "População sintética, versão 1.2.0 de 11 de dezembro de 2026: as 3 092 freguesias de Portugal nos Censos 2021.",
+    "og-image-casas-pt-430fcf7f.png": "Em 426 mil casas com crianças, todos os adultos trabalham fora e ninguém tem 65 ou mais anos. Estimativa do estimador.pt para 2021.",
     "og-image-simulador-pt-9f00c655.png": "Simulador de mandatos, a partir da eleição de 18 de maio de 2025: muda o voto de 2025 e vê o parlamento que daria.",
     "og-image-en-925af160.png": "estimador.pt. Data and models on Portugal. A live parliamentary election estimate, Liga Portugal forecasts after every matchday and a synthetic population for all 3,092 parishes.",
     "og-image-liga-en-652280ee.png": "Liga Portugal 2026-27, forecast of 22 Dec 2026, 23:04: Porto win the title in nearly 7 out of 10 simulations. Title probability: Porto 66%, Benfica 29%, Sporting 4.6%.",
     "og-image-populacao-en-e51872e4.png": "Synthetic population, version 1.2.0, dated 11 December 2026: the 3,092 parishes of Portugal in the 2021 Census.",
+    "og-image-casas-en-1562d679.png": "In 426,000 homes with children, every adult works away from home and nobody is 65 or over. estimador.pt estimate for 2021.",
     "og-image-simulador-en-037c6616.png": "Seat simulator based on the 18 May 2025 election: change the 2025 vote and see the parliament it would give."
   },
   "size": {

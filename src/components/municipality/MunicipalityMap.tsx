@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { ChoiceGroup } from '@/components/brand/Choice';
 import { TextLink } from '@/components/brand/TextLink';
 import { Square } from '@/components/viz/Square';
-import { BRAND } from '@/lib/brand';
 import { formatElectionProbability } from '@/lib/election-display';
 import { wonWords } from '@/lib/municipalities/copy';
 import type { HubRow } from '@/lib/municipalities/hub';

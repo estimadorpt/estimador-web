@@ -82,6 +82,17 @@ const COPY = {
       { label: 'Freguesias', value: parishes, note: 'INE, Censos 2021' },
     ],
     populationFooter: (version) => `Versão ${version}, CC BY-NC 4.0; dados do INE, CC BY 4.0`,
+    homesSection: 'Em quantas casas?',
+    homesAside: 'estimativa para 2021',
+    homesStatement: (homes) => `Em ${homes} casas com crianças, todos os adultos trabalham fora e ninguém tem 65 ou mais anos`,
+    homesCaveat: 'Estimativa do modelo a partir dos Censos 2021, sem margem.',
+    homesRegister: (homes, share) => [
+      { label: 'Casas com crianças até 11 anos', value: homes },
+      { label: 'Destas, nesta situação', value: share },
+      { label: 'Concelhos no mapa', value: '308' },
+    ],
+    homesFooter: 'População sintética do estimador.pt',
+    homesAlt: (statement) => `${statement}. Estimativa do estimador.pt para 2021.`,
     simulatorSection: 'Simulador de mandatos',
     simulatorAside: (date) => `eleição de ${date}`,
     simulatorStatement: 'Muda o voto de 2025 e vê o parlamento que daria',
@@ -130,6 +141,17 @@ const COPY = {
       { label: 'Parishes', value: parishes, note: 'INE, 2021 Census' },
     ],
     populationFooter: (version) => `Version ${version}, CC BY-NC 4.0; INE data, CC BY 4.0`,
+    homesSection: 'How many homes?',
+    homesAside: 'estimate for 2021',
+    homesStatement: (homes) => `In ${homes} homes with children, every adult works away from home and nobody is 65 or over`,
+    homesCaveat: 'Model estimate based on the 2021 Census, with no margin.',
+    homesRegister: (homes, share) => [
+      { label: 'Homes with children under 12', value: homes },
+      { label: 'Of these, in this situation', value: share },
+      { label: 'Municipalities on the map', value: '308' },
+    ],
+    homesFooter: 'estimador.pt synthetic population',
+    homesAlt: (statement) => `${statement}. estimador.pt estimate for 2021.`,
     simulatorSection: 'Seat simulator',
     simulatorAside: (date) => `election of ${date}`,
     simulatorStatement: 'Change the 2025 vote and see the parliament it would give',
@@ -149,6 +171,7 @@ const SITE_PATH = {
   liga: '/desporto/liga',
   economy: '/economia',
   population: '/populacao',
+  homes: '/populacao/casas',
   simulator: '/eleicoes/simulador',
 };
 
@@ -404,6 +427,45 @@ function populationCard(meta, locale) {
 }
 
 /**
+ * The homes page's card: the question the page opens on (src/lib/homes/question.ts, READY.school), answered
+ * from the file the page reads.
+ */
+function homesCard(file, locale) {
+  const copy = COPY[locale];
+  const has = (kind, fact) => (kind >> file.facts.indexOf(fact)) & 1;
+  let homes = 0;
+  let of = 0;
+  for (const [, , steps, counts] of file.places) {
+    let at = -1;
+    steps.forEach((step, i) => {
+      at += step;
+      const kind = file.kinds[at];
+      if (!has(kind, 'kid12')) return;
+      of += counts[i];
+      if (has(kind, 'allAway') && !has(kind, 'old65')) homes += counts[i];
+    });
+  }
+  const thousands = n => (locale === 'pt' ? `${Math.round(n / 1000)}\u00a0mil` : `${Math.round(n / 1000)},000`);
+  const statement = copy.homesStatement(thousands(homes));
+  const node = populationLayout({
+    head: { title: copy.homesSection, aside: copy.homesAside },
+    statement,
+    caveat: copy.homesCaveat,
+    lines: 3,
+    register: copy.homesRegister(thousands(of), `${Math.round((100 * homes) / of)}%`),
+    footerLeft: copy.homesFooter,
+    footerRight: printedUrl(locale, SITE_PATH.homes),
+  });
+  return { node, alt: copy.homesAlt(statement) };
+}
+
+/** The homes page's counts (scripts/build-homes.py) for the release on the site, or null. */
+function homesData(population) {
+  const file = path.join(ROOT_DIR, 'public', 'data', 'homes', `homes-v${population?.release_version}.json`);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+/**
  * The simulator page's card: what the reader does there, the no-margin sign beside the words
  * that say it is a scenario on the 2025 result, and what it works on (seats, circles and, when
  * the group file is there, the groups of voters), all read from the files the page reads.
@@ -549,6 +611,7 @@ async function main() {
   const liga = latestLigaMatchday();
   const economy = economyDashboard();
   const population = populationMeta();
+  const homes = homesData(population);
   const simulator = simulatorData();
   const economyIsPublished = economyPublished();
   const manifestPath = path.join(PUBLIC_DIR, 'og-manifest.json');
@@ -575,6 +638,7 @@ async function main() {
       liga ? [SITE_PATH.liga, ligaCard(liga, locale), `og-image-liga-${locale}`] : null,
       economy ? [SITE_PATH.economy, economyCard(economy, locale, economyIsPublished), `og-image-economia-${locale}`] : null,
       population ? [SITE_PATH.population, populationCard(population, locale), `og-image-populacao-${locale}`] : null,
+      homes ? [SITE_PATH.homes, homesCard(homes, locale), `og-image-casas-${locale}`] : null,
       simulator ? [SITE_PATH.simulator, simulatorCard(simulator, locale), `og-image-simulador-${locale}`] : null,
     ].filter(Boolean);
 

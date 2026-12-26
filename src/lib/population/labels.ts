@@ -921,10 +921,6 @@ export const HONESTY = {
     pt: 'As pessoas e os agregados foram inventados por um modelo. Nenhum existe na realidade.',
     en: 'The people and households were invented by a model. None of them is real.',
   },
-  singleRun: {
-    pt: 'O modelo correu uma única vez, sem margem de erro. Não dá para ordenar freguesias nem comparar diferenças pequenas.',
-    en: 'The model ran once, with no margin of error. You cannot rank parishes or read much into small differences.',
-  },
   positioning: {
     pt: 'Pelo que sabemos, é a primeira população sintética aberta para todas as freguesias do país.',
     en: 'As far as we know, this is the first open synthetic population covering every parish in Portugal.',

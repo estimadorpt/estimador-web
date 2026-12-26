@@ -3,6 +3,7 @@ import { Header } from '@/components/Header';
 import { PageHero } from '@/components/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { TextLink } from '@/components/brand/TextLink';
+import { NoMargin } from '@/components/instrument';
 import { HomesExplorer } from '@/components/population/homes/HomesExplorer';
 import { PopulationSectionNav } from '@/components/population/SectionNav';
 import { Disclosure } from '@/components/viz/Disclosure';
@@ -43,7 +44,7 @@ export default async function HomesPage({ params }: { params: Promise<{ locale: 
           eyebrow={locale === 'pt' ? 'População' : 'Population'}
           title={PAGE.title[locale]}
           lede={PAGE.lede[locale]}
-          meta={<span>{PAGE.meta[locale]}</span>}
+          meta={<NoMargin locale={locale}>{PAGE.meta[locale]}</NoMargin>}
         />
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-2">
           <HomesExplorer opening={opening.map(p => [p.code, p.name, p.homes, p.of] as const)} locale={locale} />

@@ -266,10 +266,10 @@ export function ligaCard({ head, finding, standfirst, rows, footerLeft, footerRi
  * and the release's own caveat before any figure, then its counts as a
  * register. Every figure is a release count; nothing is computed.
  */
-export function populationCard({ head, statement, caveat, register, footerLeft, footerRight }) {
+export function populationCard({ head, statement, caveat, register, lines = 2, footerLeft, footerRight }) {
   return shell({ head, footerLeft, footerRight },
     h('div', { display: 'flex', flexDirection: 'column', marginTop: 22 },
-      headline(statement, { lines: 2, size: 56 }),
+      headline(statement, { lines, size: 56 }),
       h('div', { display: 'flex', alignItems: 'flex-start', marginTop: 16 },
         h('div', { display: 'flex', marginTop: 4 }, tickGlyph(34, 20)),
         clampedText(caveat, { fontSize: 19, lines: 2, color: COLOR.muted, lineHeight: 1.35, marginLeft: 12, flexShrink: 1 }))),
