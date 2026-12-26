@@ -82,11 +82,12 @@ export function optionName(list: string, locale: Locale): string {
 const inList = (items: string[], and: string) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`);
 
 /** "entre os 25 e os 44 anos", "até aos 34 anos", "a partir dos 65 anos". */
-function runWords(from: string, to: string, first: string, locale: Locale): string {
+function runWords(from: string, to: string, first: string, locale: Locale, voters = false): string {
   const [start] = ends(from);
   const [, end] = ends(to);
   if (end == null) return locale === 'pt' ? `a partir dos ${start} anos` : `among voters aged ${start} or over`;
   if (from === first && to !== first) return locale === 'pt' ? `até aos ${end} anos` : `among voters aged up to ${end}`;
+  if (locale === 'pt' && voters) return `entre os eleitores dos ${start} aos ${end} anos`;
   return locale === 'pt' ? `entre os ${start} e os ${end} anos` : `among voters aged ${start} to ${end}`;
 }
 
@@ -107,7 +108,7 @@ export function ageRuns(v: VoterGroups): Run[] {
 
 const winnerOf = (v: VoterGroups) => readGroup(v, { sex: ALL, band: ALL, edu: ALL }).parties[0].list;
 
-/** The ages each party other than the country's winner clearly led: "O Chega ganhou entre os 25 e os 44 anos e o PS a partir dos 65 anos". */
+/** The ages each party other than the country's winner clearly led: "O Chega ganhou entre os eleitores dos 25 aos 44 anos e o PS a partir dos 65 anos". */
 export function pageTitle(v: VoterGroups, locale: Locale): string {
   const pt = locale === 'pt';
   const winner = winnerOf(v);
@@ -115,7 +116,7 @@ export function pageTitle(v: VoterGroups, locale: Locale): string {
   if (others.length === 0) return pt ? 'Quem votou em quem nas legislativas de 2025' : 'Who voted for whom in the 2025 election';
   const and = pt ? 'e' : 'and';
   const said = Array.from(new Set(others.map(r => r.list))).map((list, i) => {
-    const ages = inList(others.filter(r => r.list === list).map(r => runWords(r.from, r.to, v.bands[0], locale)), and);
+    const ages = inList(others.filter(r => r.list === list).map(r => runWords(r.from, r.to, v.bands[0], locale, true)), and);
     if (pt) return `${i === 0 ? `${Art(list)} ganhou` : art(list)} ${ages}`;
     return `${partyName(list)} ${i === 0 ? 'won ' : ''}${ages}`;
   });

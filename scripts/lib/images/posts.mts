@@ -155,7 +155,7 @@ const round: Drawing<'round'> = ({ clubs, clubsNote, games }, box) => {
   out += text(box.x, box.y + 190, clubsNote, { ...LABEL, maxWidth: box.width });
   const head = box.y + 256, top = head + 18, step = (box.bottom - top) / Math.max(9, games.length);
   const middle = box.x + 406;
-  out += text(box.x, head, 'Resultados', LABEL) + text(right(box), head, 'hipótese que dávamos', { ...LABEL, anchor: 'end' }) + headRule(box, head + 16);
+  out += text(box.x, head, 'Resultados', LABEL) + text(right(box), head, 'probabilidade que dávamos', { ...LABEL, anchor: 'end' }) + headRule(box, head + 16);
   games.forEach((g, i) => {
     const base = top + i * step + step / 2 + 14, won = g.homeGoals - g.awayGoals;
     out += text(middle - 66, base, g.home, { size: 38, weight: won > 0 ? 700 : 400, anchor: 'end', maxWidth: 340 })

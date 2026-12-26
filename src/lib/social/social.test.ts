@@ -5,6 +5,7 @@ import { loadLegislativeNowcast } from '@/lib/utils/data-loader';
 import { pollOutlet } from '@/lib/nowcast-polls';
 import { loadNowcastFigures, loadNowcastImages } from '@/lib/utils/social-loader';
 import type { UpcomingFixture } from '@/lib/utils/football-data-loader';
+import { kickoffInWords } from '@/lib/football-format';
 import type { LigaPrediction } from '@/types/football';
 import { afterRoundPost, duelPosts, duelRace, roundPreviewPost, titleMoves } from './liga';
 import { newPolls, nowcastPost, pollKey, pollSentence } from './nowcast';
@@ -224,9 +225,17 @@ describe('the posts before games', async () => {
     expect(lisbonClock(Date.parse(p.notBefore)).minutes).toBe(9 * 60);
     expect(Date.parse(p.expiresAt)).toBeGreaterThan(Date.parse(p.notBefore));
     for (const net of ['x', 'bluesky'] as const) VOICE(fitTo(net, p));
-    expect(fitTo('x', p)).toMatch(/A jornada \d+ começa hoje às \d\d:\d\d com o .+ – .+\./);
+    expect(fitTo('x', p)).toMatch(/A jornada( \d+)? começa hoje às \d\d:\d\d com o .+ – .+\./);
     expect(p.images).toHaveLength(1);
     expect(p.images[0].kind).toBe('fixtures');
+  });
+
+  it('say the day of a game to come in words, never abbreviated', () => {
+    expect(kickoffInWords('2026-12-29T20:45:00Z')).toBe('na terça-feira às 20:45');
+    expect(kickoffInWords('2026-12-29T20:45:00Z', { date: true })).toBe('na terça-feira, 29 de dezembro, às 20:45');
+    expect(kickoffInWords('2027-01-03T18:00:00Z')).toBe('no domingo às 18:00');
+    const p = roundPreviewPost({ prediction, upcoming });
+    if (p) expect(p.paragraphs.map(x => x.text).join(' ')).not.toMatch(/\b(dom|seg|ter|qua|qui|sex|sáb|dez|jan)\./);
   });
 
   it('wait for the round before to end', () => {

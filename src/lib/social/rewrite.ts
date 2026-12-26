@@ -22,6 +22,8 @@ export const VOICE = [
   'Sem elogios à nossa honestidade ou transparência, sem aforismos, sem frases sobre o próprio post.',
   'A incerteza é um intervalo ou uma percentagem, não prosa hesitante.',
   'A estimativa das legislativas é uma estimativa, nunca "média das sondagens"; nela não se diz "simulações".',
+  'Uma percentagem de ser campeão diz-se sempre "de hipóteses de título" ("tem 39% de hipóteses de título"), nunca "39% no título".',
+  'Os dias escrevem-se por extenso e com preposição ("na terça-feira às 20:45"), nunca abreviados.',
   'Os clubes levam artigo ("o Porto", "do Benfica", "ao Sporting").',
 ];
 

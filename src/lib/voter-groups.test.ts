@@ -164,7 +164,7 @@ describe('its words', () => {
 
   it('says which ages other parties than the winner led', () => {
     expect(ageRuns(v).map(r => `${r.list} ${r.from} ${r.to}`)).toEqual(['AD 18-24 18-24', 'CH 25-34 35-44', 'AD 45-54 65+']);
-    expect(pageTitle(v, 'pt')).toBe('O Chega ganhou entre os 25 e os 44 anos');
+    expect(pageTitle(v, 'pt')).toBe('O Chega ganhou entre os eleitores dos 25 aos 44 anos');
     expect(pageTitle(v, 'en')).toBe('Chega won among voters aged 25 to 44');
     expect(pageLede(v, 'pt')).toBe('A AD, que venceu as eleições de 2025, ficou à frente entre os 18 e os 24 anos e a partir dos 45 anos. Escolhe um grupo para ver como votou.');
   });

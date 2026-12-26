@@ -35,7 +35,7 @@ describe('nowcast headings', () => {
 
   it('names who can govern without Chega, with fallbacks', () => {
     const m = (reach: number[]) => [['AD', 'IL'], ['PS', 'L', 'CDU', 'BE', 'PAN'], ['PS', 'AD']].map((parties, i) => ({ parties, reach: reach[i] }));
-    expect(governTitle(m([0, 0, 0.99]), 'pt')).toBe('Sem o Chega, só PS e AD teriam maioria');
+    expect(governTitle(m([0, 0, 0.99]), 'pt')).toBe('Sem o Chega, só PS e AD juntos teriam maioria');
     expect(governTitle(m([0, 0, 0.3]), 'pt')).toBe('Sem o Chega, nenhuma soma chega aos 116 deputados');
     expect(governTitle(m([0.6, 0, 0.99]), 'pt')).toBe('Sem o Chega, haveria maioria com AD e IL ou com PS e AD');
     expect(majoritiesTitle(m([0, 0, 0.99]), 'pt')).toBe('PS e AD juntos chegam quase sempre aos 116 deputados; AD e IL quase nunca lá chegam, e a esquerda também não');
