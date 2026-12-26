@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANSWERS, fieldsTitle, finding, placeNote } from './copy';
+import { ANSWERS, METHOD, fieldsTitle, finding, placeNote } from './copy';
 import { AGES, OPENING, SIZES, TRAITS, WHO, agesFor, country, fields, hundred, meHash, partnersOf, readMeHash, readPlace, squares, type PackedPlace } from './couples';
 import { loadCouples } from '@/lib/utils/population-data-loader';
 
@@ -13,8 +13,7 @@ describe('the couples page', () => {
     for (const trait of TRAITS) {
       const n = SIZES[trait];
       const [hers, his] = WHO.map(who => tables[trait][who][0]);
-      // The fitted table of fields is rounded once from each side.
-      for (const i of [0, 1]) hers[i].forEach((x, k) => expect(Math.abs(x - his[i][(k % n) * n + Math.floor(k / n)])).toBeLessThanOrEqual(trait === 'field' ? 1 : 0));
+      for (const i of [0, 1]) hers[i].forEach((x, k) => expect(x).toBe(his[i][(k % n) * n + Math.floor(k / n)]));
       // The ages add up to everybody.
       if (trait === 'edu') for (const who of WHO) tables[trait][who][0][0].forEach((all, k) => expect(tables[trait][who].slice(1).reduce((sum, t) => sum + t[0][k], 0)).toBe(all));
     }
@@ -51,7 +50,14 @@ describe('the couples page', () => {
     expect(list).toHaveLength(14);
     for (const f of list) expect(hundred(partnersOf((await loadCouples()).tables, { trait: 'field', who: 'man', age: 'all', answer: f.field }).real)[f.field]).toBe(f.of100[0]);
     list.slice(1).forEach((f, i) => expect(f.real / f.chance).toBeLessThanOrEqual(list[i].real / list[i].chance));
-    expect(fieldsTitle([{ field: 0, real: 0.5, chance: 0.11 }], 'man', 'pt')).toContain('4 vezes');
+  });
+
+  it('says how far the fields of work are from the census sample', async () => {
+    const { tables, places } = await loadCouples();
+    // The method note quotes these: a new release must rewrite it.
+    expect(fields(tables, 'woman').find(f => f.field === 0)?.of100[0]).toBe(61);
+    expect(METHOD.pt.join()).toContain('61% no modelo e 53% na amostra');
+    expect(fieldsTitle(country(places), 'pt')).toBe('26 em cada 100 casais em que ambos trabalham são da mesma área. Ao acaso, seriam 11.');
   });
 
   it('writes the finding from any choice', () => {

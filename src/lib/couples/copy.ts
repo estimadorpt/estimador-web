@@ -72,14 +72,12 @@ export function finding(me: Me, partners: Partners, locale: Locale): string {
   return `Of every 100 ${PEOPLE[me.who].en}${age} ${answer} ${group}, ${real} ${match}. At random, ${chance} would.`;
 }
 
-/** The largest leap over chance among the fields of work, as the heading of their list. */
-export function fieldsTitle(list: ReadonlyArray<{ field: number; real: number; chance: number }>, who: Who, locale: Locale): string {
-  const top = list[0];
-  const times = Math.floor(top.real / top.chance);
-  const where = FIELDS[top.field].of[locale];
+/** How many couples share a field of work, over all fields: the heading of the list. */
+export function fieldsTitle(all: Place, locale: Locale): string {
+  const [real, chance] = [all.sameField, all.sameFieldChance].map(share => Math.round(100 * share));
   return locale === 'pt'
-    ? `Há ${times} vezes mais ${PEOPLE[who].pt} ${where} a viver com alguém da mesma área do que ao acaso`
-    : `${who === 'woman' ? 'Women' : 'Men'} ${where} live with someone in the same field ${times} times as often as at random`;
+    ? `${real} em cada 100 casais em que ambos trabalham são da mesma área. Ao acaso, seriam ${chance}.`
+    : `In ${real} of every 100 couples where both work, they work in the same field. At random it would be ${chance}.`;
 }
 
 /** What is measured in a municipality. */
@@ -109,15 +107,15 @@ export function placeNote(place: Place, all: Place, locale: Locale): string | nu
 
 export const PAGE = {
   tab: { pt: 'Casais', en: 'Couples' },
-  title: { pt: 'Quem vive com quem em Portugal', en: 'Who lives with whom in Portugal' },
+  title: { pt: 'Os casais em Portugal', en: 'Couples in Portugal' },
   lede: {
     pt: 'Nos 2,5 milhões de casais do país, ter a mesma escolaridade ou trabalhar na mesma área é mais comum do que seria ao acaso.',
     en: 'Among the country’s 2.5 million couples, having the same education or working in the same field is more common than it would be at random.',
   },
   meta: { pt: 'Estimativa do modelo para abril de 2021, com base nos Censos', en: 'Model estimate for April 2021, from the Census' },
   description: {
-    pt: 'Quem vive com quem nos 2,5 milhões de casais em Portugal, por escolaridade e área de trabalho, em comparação com pares ao acaso.',
-    en: 'Who lives with whom among Portugal’s 2.5 million couples, by education and field of work, compared with random pairing.',
+    pt: 'Os 2,5 milhões de casais em Portugal, por escolaridade e área de trabalho, no país e em cada concelho.',
+    en: 'Portugal’s 2.5 million couples by education and field of work, in the country and in each municipality.',
   },
   iam: { pt: 'Sou', en: 'I am' }, and: { pt: 'e', en: 'and' },
   who: { pt: 'Mulher ou homem', en: 'Woman or man' }, age: { pt: 'Idade', en: 'Age' }, answer: { pt: 'Escolaridade ou área de trabalho', en: 'Education or field of work' },
@@ -131,6 +129,7 @@ export const PAGE = {
     pt: 'Em cada área, nos casais em que ambos trabalham, quantas pessoas em 100 vivem com alguém da mesma área e quantas vezes mais isso acontece do que ao acaso.',
     en: 'In each field, among couples where both work, the share with a partner in the same field and how many times as often as at random.',
   },
+  fieldsOpen: { pt: 'Ver as 14 áreas de trabalho', en: 'See the 14 fields of work' },
   place: { pt: 'Os casais do teu concelho', en: 'Couples in your municipality' },
   search: { pt: 'Procurar concelho ou freguesia', en: 'Find a municipality or parish' },
   portugal: { pt: 'Portugal', en: 'Portugal' },
@@ -144,14 +143,14 @@ export const METHOD: Record<Locale, readonly string[]> = {
   pt: [
     'O INE não publica tabelas sobre os dois membros de um casal. O modelo gerou uma população completa para abril de 2021, casa a casa. Os totais de cada freguesia seguem de perto as tabelas que o INE publica. Contamos os 2,5 milhões de casais dessa população. Cada casal é formado por um homem e uma mulher, casados ou não, a viver numa casa particular.',
     'Ao baralhar, todos ficam no seu concelho e com alguém do mesmo grupo de idade da pessoa com quem vivem. Só muda quem vive com quem. Os valores ao acaso são a média de todas as formas de o fazer.',
-    'A área de trabalho só conta casais em que ambos trabalham. Em algumas áreas, o modelo juntava pessoas vezes a mais ou vezes a menos, até 8 pontos na agricultura. Por isso, no país, os pares por área vêm da amostra pública dos Censos, ajustados ao número de homens e mulheres em cada área. Os números por concelho vêm do modelo.',
+    'A área de trabalho só conta casais em que ambos trabalham. No total, a percentagem de casais na mesma área é igual à da amostra pública dos Censos (26%). Área a área, há diferenças de até 8 pontos. A maior é a das mulheres que trabalham na agricultura ou na pesca: 61% no modelo e 53% na amostra.',
     'Os quatro níveis de escolaridade são até ao 2.º ciclo, 3.º ciclo, secundário e superior. Por região, a diferença para a amostra dos Censos não passa de 2 pontos.',
     'Partilhar a escolaridade ou a área de trabalho não explica por que razão duas pessoas vivem juntas.',
   ],
   en: [
     'INE publishes no tables about both members of a couple. Our model generated a full population for April 2021, home by home. Its totals closely follow the tables INE publishes for each parish. The figures count the 2.5 million couples in that population. Each couple is a man and a woman, married or not, living in a private home.',
     'When couples are shuffled, everybody stays in their municipality and with somebody in the same age group as their partner. Only the pairing changes. The figures at random are the average of every way of doing it.',
-    'Field of work counts only couples where both work. The model paired some fields too often or too seldom, by up to 8 points in farming. For the country, who lives with whom by field comes from the public Census sample, adjusted to the number of men and women in each field. The municipality figures come from the model.',
+    'Field of work counts only couples where both work. Overall, the share of couples in the same field is the same as in the public Census sample (26%). Single fields differ by up to 8 points. The largest gap is for women in farming or fishing: 61% in the model and 53% in the sample.',
     'The four levels of education are up to 6 years, 9 years, secondary and a degree. By region, these figures are within 2 points of the Census sample.',
     'Sharing a level of education or a field of work does not explain why two people live together.',
   ],

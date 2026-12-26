@@ -8,6 +8,7 @@ import { ShareLink } from '@/components/brand/ShareLink';
 import { ChannelHead } from '@/components/instrument';
 import { ParishSearch } from '@/components/population/ParishSearch';
 import { ChartTable } from '@/components/viz/ChartTable';
+import { Disclosure } from '@/components/viz/Disclosure';
 import { AGE_WORDS, ANSWERS, MEASURES, PAGE, TRAIT_WORDS, WHO_WORDS, fieldsTitle, finding, placeNote } from '@/lib/couples/copy';
 import {
   FEWEST, OPENING, SIZES, TRAITS, WHO, agesFor, country, fields, hundred, meHash, partnersOf, readMeHash, readPlace, squares,
@@ -23,8 +24,8 @@ const whole = (share: number) => `${Math.round(100 * share)}%`;
 
 /**
  * Who people like the reader live with, as a hundred squares, and who they would live with if every couple
- * in the country were paired again at random: a button moves the squares from one to the other. Then the
- * fields of work, and the couples of one municipality.
+ * in the country were paired again at random: a button moves the squares from one to the other. Beside it the couples of one
+ * municipality, and the fields of work, folded.
  */
 export function CouplesExplorer({ tables, places, locale }: { tables: Tables; places: readonly PackedPlace[]; locale: Locale }) {
   const [me, setMe] = useState<Me>(OPENING);
@@ -57,7 +58,7 @@ export function CouplesExplorer({ tables, places, locale }: { tables: Tables; pl
   const says = finding(me, partners, locale);
 
   return (
-    <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+    <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
       <section aria-label={PAGE.title[locale]} className="min-w-0 border-t border-ink pt-3">
         <ChoiceGroup<Trait> label={PAGE.trait[locale]} value={me.trait} options={TRAITS.map(t => ({ value: t, label: TRAIT_WORDS[t][locale] }))} onChange={trait => choose({ trait })} />
         <div className="mt-3 flex flex-wrap items-center gap-x-2 text-lg text-ink sm:text-xl">
@@ -81,41 +82,45 @@ export function CouplesExplorer({ tables, places, locale }: { tables: Tables; pl
         />
       </section>
 
-      <section aria-labelledby="areas" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <ChannelHead id="areas" title={fieldsTitle(list, me.who, locale)} />
-        <p className="mt-2 text-sm text-graphite">{PAGE.fieldsNote[locale]}</p>
-        <Key locale={locale} />
-        <ul className="mt-1">
-          {list.map(f => {
-            const on = me.trait === 'field' && me.answer === f.field;
-            const name = ANSWERS.field[f.field].name[locale];
-            return (
-              <li key={f.field} className="border-b border-grid">
-                <button
-                  type="button" aria-pressed={on} aria-label={`${name}: ${PAGE.real[locale]} ${f.of100[0]}%, ${PAGE.chance[locale].toLowerCase()} ${f.of100[1]}%, ${times(f.real / f.chance, locale)}`}
-                  onClick={() => choose({ trait: 'field', answer: f.field })}
-                  className="grid min-h-11 w-full cursor-pointer grid-cols-[8rem_minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-2 text-left text-sm text-ink hover:bg-field sm:grid-cols-[11rem_minmax(0,1fr)_3rem_3rem]"
-                >
-                  <span className={on ? 'font-bold' : 'font-semibold'}>{name}</span>
-                  <Gap real={f.real} chance={f.chance} />
-                  <span className="tnum text-right text-base font-bold">{f.of100[0]}%</span>
-                    <span className="tnum text-right text-graphite">{times(f.real / f.chance, locale)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <div className="min-w-0 space-y-10">
+        <section aria-labelledby="concelho">
+          <ChannelHead id="concelho" title={PAGE.place[locale]} />
+          <ParishSearch
+            className="mt-3" locale={locale} label={PAGE.search[locale]} placeholder={locale === 'pt' ? 'Concelho ou freguesia' : 'Municipality or parish'}
+            onChoose={parish => choose({}, parish.code.slice(0, 4))} onChooseMunicipality={code => choose({}, code)}
+          />
+          <PlaceTable place={chosen} all={all} locale={locale} />
+          <p aria-live="polite" className="mt-3 min-h-[3rem] text-base text-ink">{chosen && placeNote(chosen, all, locale)}</p>
+        </section>
 
-      <section aria-labelledby="concelho" className="min-w-0">
-        <ChannelHead id="concelho" title={PAGE.place[locale]} />
-        <ParishSearch
-          className="mt-3" locale={locale} label={PAGE.search[locale]} placeholder={locale === 'pt' ? 'Concelho ou freguesia' : 'Municipality or parish'}
-          onChoose={parish => choose({}, parish.code.slice(0, 4))} onChooseMunicipality={code => choose({}, code)}
-        />
-        <PlaceTable place={chosen} all={all} locale={locale} />
-        <p aria-live="polite" className="mt-3 min-h-[3rem] text-base text-ink">{chosen && placeNote(chosen, all, locale)}</p>
-      </section>
+        <section aria-labelledby="areas">
+          <ChannelHead id="areas" title={fieldsTitle(all, locale)} />
+          <Disclosure summary={PAGE.fieldsOpen[locale]}>
+            <p className="mt-2 text-sm text-graphite">{PAGE.fieldsNote[locale]}</p>
+            <Key locale={locale} />
+            <ul className="mt-1">
+              {list.map(f => {
+                const on = me.trait === 'field' && me.answer === f.field;
+                const name = ANSWERS.field[f.field].name[locale];
+                return (
+                  <li key={f.field} className="border-b border-grid">
+                    <button
+                      type="button" aria-pressed={on} aria-label={`${name}: ${PAGE.real[locale]} ${f.of100[0]}%, ${PAGE.chance[locale].toLowerCase()} ${f.of100[1]}%, ${times(f.real / f.chance, locale)}`}
+                      onClick={() => choose({ trait: 'field', answer: f.field })}
+                      className="grid min-h-11 w-full cursor-pointer grid-cols-[8rem_minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-2 text-left text-sm text-ink hover:bg-field sm:grid-cols-[11rem_minmax(0,1fr)_3rem_3rem]"
+                    >
+                      <span className={on ? 'font-bold' : 'font-semibold'}>{name}</span>
+                      <Gap real={f.real} chance={f.chance} />
+                      <span className="tnum text-right text-base font-bold">{f.of100[0]}%</span>
+                        <span className="tnum text-right text-graphite">{times(f.real / f.chance, locale)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Disclosure>
+        </section>
+      </div>
     </div>
   );
 }

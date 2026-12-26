@@ -16,10 +16,9 @@ the women. What is written is the average over all such pairings, calculated and
 `tables[question][sex][age]` are two square tables, the couples as they are and the average at random: the
 person's answer by the partner's, row by row. Fields of work count only couples where both work, and only for all ages.
 
-The release pairs some fields up to 8 points too often or too seldom (farming 61% against 53% in INE's public
-sample, checked 26 December 2026), so the national table of fields takes from the release how many men and
-women work in each, which are fitted to INE's tables, and from the sample who is with whom: `SAMPLE`, couples of the
-sample by her field and his, rounded to five. Education needs nothing: it is within a point. `places` has, for each
+Every figure is the model's own. Against INE's public sample (26 December 2026) education is within a point and
+so is the share of couples in the same field (26.0% against 26.3%), but single fields miss by up to 8 points (women in farming
+61% against 53%). `places` has, for each
 municipality: code, name, couples, those with the same level of education (and at random), those where the woman
 has more, couples where both work and those of them in the same field (and at random).
 """
@@ -41,21 +40,11 @@ EDUCATION = ['1 21 22', '23', '3 4', '51 52 53 54 55']
 FIELDS = ['A', 'B C D E', 'F', 'G', 'H', 'I', 'J', 'K L', 'M', 'N', 'O', 'P', 'Q', 'R S_94_96 S_95 T U']
 # The youngest age of each group a reader can choose; the first group is everybody.
 AGES = [15, 35, 50, 65]
-SAMPLE = ROOT / 'data/build-only/couples/sample-fields.json'
 
 
 def pick(column: str, groups: list[str]) -> str:
     cases = ' '.join(f"when {column} in ({', '.join(repr(c) for c in g.split())}) then {i}" for i, g in enumerate(groups))
     return f'case {cases} end'
-
-
-def paired(seen: np.ndarray, sample: np.ndarray) -> np.ndarray:
-    """The table with `seen`'s totals and the sample's pattern: iterative proportional fitting."""
-    table = np.maximum(sample, 0.5).astype(float)
-    for _ in range(500):
-        table *= (seen.sum(1) / table.sum(1))[:, None]
-        table *= seen.sum(0) / table.sum(0)
-    return table
 
 
 def build(folder: Path) -> dict:
@@ -108,9 +97,6 @@ def build(folder: Path) -> dict:
             inside = np.ones(cells, bool) if age is None else of_cell == age
             seen = np.bincount(mine[real] * (n + 1) + theirs[real], minlength=(n + 1) ** 2).reshape(n + 1, n + 1)
             chance = np.einsum('ki,kj->ij', a[inside] / size[inside, None], b[inside])
-            if question == 'field':
-                hers = np.array(json.loads(SAMPLE.read_text())['couples'])
-                seen = np.rint(paired(seen[:n, :n], hers if who == 'woman' else hers.T)).astype(int)
             out.append([[int(x) for x in t[:n, :n].reshape(-1)] for t in (seen, np.rint(chance))])
         return out
 
