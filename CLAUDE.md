@@ -181,6 +181,7 @@ the paths below omit it.
 /populacao/                        → Synthetic population (see "Population section")
 /populacao/casas/                  → How many homes: a question about households, by municipality
 /populacao/cruzar/                 → Any two questions crossed, for the country, a municipality or a parish
+/populacao/casais/                 → Who lives with whom: couples against the same people paired at random
 /desporto/liga/                    → Liga Portugal forecast (+ /jogadores, /jogo-previsoes, /modelo, /dados, /2025-26, /{club}, /jogo/{slug}, /jogador/{slug})
 /desporto/liga/metodologia/        → Liga Portugal methodology
 /economia/                         → Economy (in preparation; noindex while unpublished)
@@ -762,6 +763,15 @@ was that its clues are census marginals, which need no synthetic population.
   because the population misses it by 5 to 8 points), the words `src/lib/crosses/copy.ts`. The margin of each row (`margin`) was
   measured: against INE's tables outside the fit for places, against the census sample for the country; change it only with
   a new test. Groups under 100 people have no shares and parishes under 500 people show their municipality.
+- **Quem vive com quem** (`/populacao/casais`): the reader says who they are and sees the hundred partners of people like
+  them, by education or field of work, then shuffles every couple in the country: the squares move to where a random match
+  would put them and turn hollow. The random match keeps municipality and age group and is the average of all pairings,
+  calculated, not drawn. The counts are `data/build-only/couples/` (`scripts/build-couples.py`, `--check`; rerun at each release
+  bump), logic `src/lib/couples/couples.ts`, words `copy.ts`. **Fields of work take who is with whom from INE's public sample**
+  (`sample-fields.json`, a table rounded to five, fitted to the release's totals): the release missed some fields by up to 8
+  points (26 December 2026), so there is no age there. Education by age was within a point and a half. Not shown because they
+  missed too: foreigners' partners by region, and age gaps from 65. Never use `occupation_code` for couples: it is drawn without
+  regard to the partner.
 - **Parish shell + rewrite**: one exported shell per locale
   (`generateStaticParams` → `[{ code: '_' }]`); `staticwebapp.config.json` rewrites
   every `/{locale}/populacao/freguesia/*` to it (except the shell's own `_/index.txt`
