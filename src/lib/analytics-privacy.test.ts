@@ -59,7 +59,7 @@ describe('analytics publication boundary', () => {
     expect(shared?.properties.$current_url).toBe('https://estimador.pt/pt/populacao/consulta/');
     expect(JSON.stringify(shared)).not.toContain('q1_402e2d1cf720842a2b20');
     expect(analyticsPath('/pt/populacao/v/1.0.1/q/q1_402e2d1cf720842a2b20')).toBe('/pt/populacao/consulta/');
-    for (const surface of ['misteriosa', 'qualidade', 'dados', 'metodologia', 'consulta', 'miniatura']) {
+    for (const surface of ['qualidade', 'dados', 'metodologia', 'consulta', 'miniatura']) {
       expect(analyticsPath(`/pt/populacao/${surface}/?dia=12`)).toBe(`/pt/populacao/${surface}/`);
     }
     expect(analyticsPath('/pt/populacao/')).toBe('/pt/populacao/');

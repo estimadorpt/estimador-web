@@ -13,12 +13,10 @@ import { homeLiga } from "@/lib/home-liga";
 import { DEFAULT_PARISH, districtSentences, parishFacts } from "@/lib/home-parish";
 import { districtRows } from "@/lib/nowcast-districts";
 import { formatCount } from "@/lib/population/format";
-import { CLUE_ORDER } from "@/lib/population/game";
 import { getArticlesBySection, getMDXArticlesByLocale } from "@/lib/mdx-articles";
 import { ALL_ELECTIONS } from "@/lib/config/elections";
 import { homepageConfig, resolveHomepageLayout } from "@/lib/config/homepage";
 import { LigaBlock } from "@/components/home/LigaBlock";
-import { MysteryBlock } from "@/components/home/MysteryBlock";
 import { ParishBlock } from "@/components/home/ParishBlock";
 import { EconomyPanel } from "@/components/home/EconomyPanel";
 import { ElectionsPanel, type ElectionSnapshot } from "@/components/home/ElectionsPanel";
@@ -76,8 +74,8 @@ const MORE = [
 /**
  * The homepage: one thing to do with each model, each in the form that suits it. In nowcast
  * mode (the shipped setting, src/lib/config/homepage.ts) the live legislative estimate leads
- * as one hundred possible results; then a parish on the map, a football club's season line
- * and today's mystery parish, side by side from 1200px. Without the estimate's files the
+ * as one hundred possible results; then a parish on the map and a football club's season line,
+ * side by side from 900px. Without the estimate's files the
  * blocks stand under the masthead with the elections channel after them; in election mode the
  * configured election leads instead, and on an election's two days the live night does. The economy appears only once it publishes. Every
  * number on the page comes from the loaders; nothing is typed in.
@@ -120,7 +118,6 @@ export default async function HomePage({
   const lead = layout.nowcast && live && hundred ? { nowcast: live, hundred, record: await loadLastForecastRecord() } : null;
 
   const liga = homeLiga(history, upcoming, locale);
-  const recipes = populationMeta ? Object.fromEntries(CLUE_ORDER.flat().map(r => [r, populationMeta.recipes[r]])) : null;
   const districts = live ? districtSentences(districtRows(live.districtForecast, live.contestedSeats), lang) : {};
 
   const economyArticle = getArticlesBySection('economics', locale)[0] ?? null;
@@ -150,10 +147,10 @@ export default async function HomePage({
           </div>
         )}
 
-        {/* One column with a rule over each block on a phone, two with the game across the
-            page from 900px, three from 1200px. Blocks side by side share five rows
-            (HOME_BLOCK), so they end on one line; the drawings' row takes the slack. */}
-        <div className="mt-5 grid border-ink min-[900px]:mt-7 min-[900px]:grid-cols-2 min-[900px]:gap-x-10 min-[900px]:grid-rows-[auto_auto_1fr_auto_auto] min-[900px]:border-t min-[1200px]:grid-cols-3 [&>*]:border-ink [&>*]:pb-5 [&>*]:pt-4 max-[899.98px]:[&>*]:border-t min-[900px]:[&>*]:pt-5 min-[900px]:max-[1199.98px]:[&>*:last-child]:col-span-2 min-[900px]:max-[1199.98px]:[&>*:last-child]:border-t">
+        {/* One column with a rule over each block on a phone, two from 900px. Blocks side by
+            side share five rows (HOME_BLOCK), so they end on one line; the drawings' row
+            takes the slack. */}
+        <div className="mt-5 grid border-ink min-[900px]:mt-7 min-[900px]:grid-cols-2 min-[900px]:gap-x-10 min-[900px]:grid-rows-[auto_auto_1fr_auto_auto] min-[900px]:border-t [&>*]:border-ink [&>*]:pb-5 [&>*]:pt-4 max-[899.98px]:[&>*]:border-t min-[900px]:[&>*]:pt-5">
           {parish?.place && populationMeta && (
             <ParishBlock
               locale={lang}
@@ -168,7 +165,6 @@ export default async function HomePage({
               <p className="mt-2 text-base text-graphite">{t('footballUnavailable')}</p>
             </section>
           )}
-          {recipes && <MysteryBlock locale={lang} recipes={recipes} />}
         </div>
 
         {!lead && !current && !layout.night && (

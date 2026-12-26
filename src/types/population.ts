@@ -378,7 +378,7 @@ export interface PopulationPlaces {
 export interface GameIndex {
   schema: string;
   release_version: string;
-  /** Day 0 (Europe/Lisbon calendar date) of Freguesia Misteriosa. */
+  /** Day 0 (Europe/Lisbon calendar date) of Freguesia misteriosa. The site retired the game on 26 Dec 2026 and no longer reads the deck; the release still carries it. */
   epoch: string;
   candidates: number;
   chunk_size: number;

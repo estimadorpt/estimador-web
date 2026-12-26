@@ -64,7 +64,6 @@ const ROUTE_HINTS: Record<string, { changeFrequency: Frequency; priority: number
   '/metodologia': { changeFrequency: 'monthly', priority: 0.5 },
   '/privacidade': { changeFrequency: 'yearly', priority: 0.3 },
   '/populacao': { changeFrequency: 'monthly', priority: 0.9 },
-  '/populacao/misteriosa': { changeFrequency: 'daily', priority: 0.7 },
   '/populacao/qualidade': { changeFrequency: 'monthly', priority: 0.6 },
   '/populacao/dados': { changeFrequency: 'monthly', priority: 0.6 },
   '/populacao/metodologia': { changeFrequency: 'monthly', priority: 0.5 },
@@ -166,7 +165,6 @@ function contentDates({ liga, players }: { liga?: Date; players?: Date }): Recor
     // /sobre lists every section's status (the forecast, the release, the nowcast).
     '/sobre': newestDate(liga, population, nowcastDate()),
     '/populacao': population,
-    '/populacao/misteriosa': population,
     '/populacao/qualidade': population,
     '/populacao/dados': population,
     '/populacao/metodologia': population,

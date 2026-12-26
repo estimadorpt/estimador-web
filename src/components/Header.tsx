@@ -60,7 +60,6 @@ export function Header() {
     home: t('nav.home'),
     population: t('nav.population'),
     populationSearch: t('nav.populationSearch'),
-    populationGame: t('nav.populationGame'),
     populationData: t('nav.populationData'),
     populationQuality: t('nav.populationQuality'),
     populationMethodology: t('nav.populationMethodology'),

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { lisbonDate } from '@/lib/population/game';
+import { lisbonDate } from '@/lib/population/lisbon-date';
 import { siteTitle } from '@/lib/site-title';
 import { ChevronDown } from 'lucide-react';
 import { Link } from '@/i18n/routing';

@@ -72,7 +72,7 @@ export default async function NotFound() {
         <style dangerouslySetInnerHTML={{ __html: NOT_FOUND_LANGUAGE_CSS }} />
       </head>
       <body className="antialiased">
-        {/* A locale-less section address (/populacao/misteriosa) goes on to /pt/…
+        {/* A locale-less section address (/populacao/dados) goes on to /pt/…
             before anything paints; src/lib/locale-redirect.ts. */}
         <script dangerouslySetInnerHTML={{ __html: LOCALE_REDIRECT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: titleFromPath(englishTitle) }} />

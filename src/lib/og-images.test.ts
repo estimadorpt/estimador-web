@@ -64,7 +64,7 @@ describe('og card resolution', () => {
     for (const route of ['/desporto/liga/jogo/benfica-vitoria', '/desporto/liga/porto', '/desporto/liga/simulador/', 'desporto/liga/jogo-previsoes']) {
       expect(resolveOgImageFile(sections, 'pt', route), route).toBe('og-image-liga-pt-cccc3333.png');
     }
-    for (const route of ['/populacao/misteriosa', '/populacao/regiao/lisboa', '/populacao/freguesia/_', '/populacao/dados']) {
+    for (const route of ['/populacao/qualidade', '/populacao/regiao/lisboa', '/populacao/freguesia/_', '/populacao/dados']) {
       expect(resolveOgImageFile(sections, 'pt', route), route).toBe('og-image-populacao-pt-dddd4444.png');
     }
     // Not a prefix by segment, an archived season, the imagined miniature, the root.
