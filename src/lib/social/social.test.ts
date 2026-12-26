@@ -89,6 +89,13 @@ describe('the scheduler', () => {
     expect(plan({ candidates: [c], ledger: [{ ...due, approved: true, hold: true }], now: t, mode: 'approve', evaluated: everything })[0]).toMatchObject({ type: 'wait', reason: 'on hold' });
   });
 
+  it('posts in the minute the draft prints, not an hour later for a few seconds', () => {
+    const c = candidate(post('a'));
+    const due = entry('a', { hash: c.hash, postAt: at('2026-12-24T15:40:05Z') });
+    const run = (now: string) => plan({ candidates: [c], ledger: [due], now: at(now), mode: 'veto', evaluated: everything });
+    expect(run('2026-12-24T15:40:02Z')[0]).toMatchObject({ type: 'publish' });
+    expect(run('2026-12-24T15:39:59Z')).toEqual([]);
+  });
   it('waits outside posting hours, too close to the last post, and posts one a run', () => {
     const a = candidate(post('a'));
     const b = candidate(post('b'));

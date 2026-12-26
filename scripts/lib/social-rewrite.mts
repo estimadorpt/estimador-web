@@ -1,5 +1,5 @@
 /**
- * The language-model half of src/lib/social/rewrite.ts, run on the owner's Mac
+ * The language-model half of src/lib/social/rewrite.ts and headlines.ts, run on the owner's Mac
  * by Gemini Neon through the Antigravity CLI (`agy`): one call rewrites a post,
  * the pure checks test it (figures, names, voice, length), a second call checks
  * that every figure stays with its club, party or poll. Any failure leaves the
@@ -17,6 +17,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { SocialPost } from '@/lib/social/post';
+import {
+  checkHeadline, chooseHeadlines, HEADLINES_SCHEMA, headlinesRequest, VERIFY_HEADLINES_SCHEMA, verifyHeadlinesRequest,
+  type HeadlineOption,
+} from '@/lib/social/headlines';
 import { checkRewrite, jsonIn, REWRITE_SCHEMA, rewriteRequest, VERIFY_SCHEMA, verifyRequest } from '@/lib/social/rewrite';
 
 export const rewriteModel = () => process.env.SOCIAL_LLM_MODEL || 'gemini-4-neon-xhigh';
@@ -72,4 +76,43 @@ export async function rewritePost(post: SocialPost, { recent, entities }: { rece
     return { paragraphs: null, note: `the model call failed (${(error as Error).message.split('\n')[0]})` };
   }
   return { paragraphs: null, note: `the rewrite failed its checks (${problems.join('; ')})` };
+}
+
+/**
+ * A headline for each image, not like the recent ones, or null with the reason. The model offers
+ * several for each; those that pass the checks and fit the image (`fits`) go to a second call that
+ * says which are true. An image left with none keeps the rule's own headline.
+ */
+export async function writeHeadlines(post: SocialPost, { recent, entities, fits }: { recent: string[]; entities: Iterable<string>; fits: (image: number, title: string) => boolean }): Promise<{ titles: string[] | null; note: string }> {
+  const names = [...entities];
+  if (!post.images.length) return { titles: null, note: 'no images' };
+  if (!names.length) return { titles: null, note: 'no club, party or pollster names were loaded' };
+  const good: HeadlineOption[] = [];
+  let problems: string[] = [];
+  const missing = () => post.images.some((_, i) => !good.some(o => o.image === i));
+  try {
+    for (let attempt = 0; attempt < 2 && missing(); attempt++) {
+      const answer = await ask(headlinesRequest(post, recent, problems), HEADLINES_SCHEMA) as { images?: unknown } | null;
+      problems = [];
+      const lists = Array.isArray(answer?.images) ? answer!.images as unknown[] : [];
+      const options: HeadlineOption[] = [];
+      post.images.forEach((_, image) => {
+        for (const title of Array.isArray(lists[image]) ? (lists[image] as unknown[]).map(t => String(t).trim()) : []) {
+          const wrong = checkHeadline(post, image, title, recent, names);
+          if (!wrong.length && !fits(image, title)) wrong.push('it does not fit the image');
+          if (wrong.length) problems.push(`"${title}": ${wrong.join(', ')}`);
+          else options.push({ image, title });
+        }
+      });
+      if (!options.length) { problems.push('no headline passed'); continue; }
+      const verdict = await ask(verifyHeadlinesRequest(post, options), VERIFY_HEADLINES_SCHEMA) as { true?: unknown; problems?: unknown } | null;
+      const passed = new Set(Array.isArray(verdict?.true) ? (verdict!.true as unknown[]).map(Number) : []);
+      good.push(...options.filter((_, n) => passed.has(n + 1)));
+      if (Array.isArray(verdict?.problems)) problems.push(...(verdict!.problems as unknown[]).map(String));
+    }
+  } catch (error) {
+    if (!good.length) return { titles: null, note: `the model call failed (${(error as Error).message.split('\n')[0]})` };
+  }
+  if (!good.length) return { titles: null, note: `no headline passed (${problems.join('; ')})` };
+  return { titles: chooseHeadlines(post, good, names), note: `written by ${rewriteModel()}` };
 }

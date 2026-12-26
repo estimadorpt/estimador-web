@@ -59,6 +59,8 @@ export interface LedgerEntry {
   approved: boolean;
   /** The reworded paragraphs the draft shows (rewrite.ts), when a model rewrote it. */
   words?: string[];
+  /** The headlines on the draft's images, the rules' own or a model's (headlines.ts). */
+  titles?: string[];
 }
 
 export interface Candidate {
@@ -141,7 +143,8 @@ export function plan({ candidates, ledger, now, mode, evaluated }: {
       }
       continue;
     }
-    const due = entry.postAt !== undefined && entry.postAt <= now;
+    // To the minute the draft prints: the hourly run that drafted it at 13:40:05 posts it at 15:40:02.
+    const due = entry.postAt !== undefined && Math.floor(entry.postAt / 60_000) * 60_000 <= now;
     if (!due) continue;
     // `hold` stops a post in every mode (a failed publish sets it, so no network is retried hourly).
     const allowed = !entry.hold && (mode !== 'approve' || entry.approved);
