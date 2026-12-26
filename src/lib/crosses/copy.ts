@@ -268,7 +268,7 @@ export const quote = (sentence: string, locale: Locale) =>
 /** The pairs offered ready made, the first being the one the page opens on. */
 export const READY: ReadonlyArray<{ rows: QuestionId; columns: QuestionId; cell: readonly [number, number]; words: Text }> = [
   { rows: 'education', columns: 'partnerEducation', cell: [3, 3], words: { pt: 'Quem tem curso superior vive com quem também tem?', en: 'Do graduates live with graduates?' } },
-  { rows: 'youngest', columns: 'place', cell: [0, 0], words: { pt: 'Quem tem crianças pequenas trabalha mais em casa?', en: 'Do parents of small children work from home more?' } },
+  { rows: 'youngest', columns: 'place', cell: [0, 0], words: { pt: 'Quem tem crianças pequenas em casa trabalha mais a partir de casa?', en: 'Do people with small children at home work from home more?' } },
   { rows: 'job', columns: 'partnerJob', cell: [1, 0], words: { pt: 'Quando um está desempregado, o outro trabalha?', en: 'When one is unemployed, does the other work?' } },
   { rows: 'occupation', columns: 'tenure', cell: [8, 1], words: { pt: 'Que profissões vivem em casas arrendadas?', en: 'Which occupations live in rented homes?' } },
   { rows: 'age', columns: 'family', cell: [1, 3], words: { pt: 'Com quem se vive em cada idade?', en: 'Who do people live with at each age?' } },
