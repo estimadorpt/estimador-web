@@ -57,7 +57,7 @@ export function transferProblems(file) {
   if (!file.parties.slice(0, 3).every(p => Number.isFinite(file.if_nobody_forgot?.[p]?.[p]))) problems.push('if_nobody_forgot: a party has no figure');
   if (file.run.memory !== undefined && !isRange(file.run.memory)) problems.push('run: the share who forget is outside its range');
   if (file.months !== undefined) problems.push(...monthProblems(file, now));
-  if (file.least_changed !== undefined && !(Array.isArray(file.least_changed) && file.least_changed.length > 0 && file.least_changed.every(l => Number.isInteger(l?.from) && Number.isInteger(l?.to) && l.people > 0 && l.people < 100))) problems.push('least_changed: a pair without its years or its figure');
+  if (file.least_changed !== undefined && !(Array.isArray(file.least_changed) && file.least_changed.length > 0 && file.least_changed.every(l => Number.isInteger(l?.from) && Number.isInteger(l?.to) && l.people >= 1 && l.people < 100))) problems.push('least_changed: a pair without its years or its figure');
   if (!Array.isArray(file.history ?? [])) return [...problems, 'history: not a list'];
   for (const pair of file.history ?? []) {
     if (!isObject(pair) || !Number.isInteger(pair.from) || !Number.isInteger(pair.to)) return [...problems, 'history: a pair without its years'];

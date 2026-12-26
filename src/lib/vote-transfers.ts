@@ -171,9 +171,9 @@ export function monthSeries(file: VoteTransfers): MonthSeries | null {
   };
 }
 
-/** The change a reader sees between the first figure and the last, and whether its margin stays clear of zero. */
+/** The change a reader sees between the first figure and the last, and whether its margin stays clear of zero in the whole numbers the page prints. */
 export const seriesChange = ({ values, change }: MonthSeries['lines'][number]) =>
-  ({ n: values.at(-1)!.n - values[0].n, clear: change[1] > 0 || change[2] < 0 });
+  ({ n: values.at(-1)!.n - values[0].n, clear: Math.round(change[1]) > 0 || Math.round(change[2]) < 0 });
 
 /** Of the three largest parties' voters at each past election, those among whom most had not voted at the one before. */
 export function pastOrigin(file: VoteTransfers): { party: string; from: number; to: number; row: TransferRow } | null {

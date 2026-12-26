@@ -74,6 +74,7 @@ describe('the vote-transfer file', () => {
     expect(transferProblems({ ...whole, months: { ...m, change: { AD: m.change.AD, PS: m.change.PS } } })).toEqual(['months: a change is missing or outside its range']);
     expect(transferProblems({ ...whole, months: null as never })).toEqual(['months: dates missing or out of order']);
     expect(transferProblems({ ...whole, least_changed: [] })[0]).toContain('least_changed');
+    expect(transferProblems({ ...whole, least_changed: [{ from: 2025, to: 2029, people: 0.6 }] })[0]).toContain('least_changed'); // would print "at least 0"
     expect(transferProblems({ ...whole, run: { ...whole.run, memory: [30, 40, 45] } })[0]).toContain('forget');
     expect(transferProblems({ ...whole, history: [{ ...pair, came: { AD: came.AD, PS: came.PS } }] })[0]).toContain('where they came from');
   });
@@ -169,6 +170,8 @@ describe('the words over the figures', () => {
     const both = months()!;
     both.change.AD.CH = [5, 1, 9];
     expect(monthsTitle(fixture({ months: both }), 'en')).toContain('PS and Chega');
+    both.change.AD.CH = [5, 0.3, 9]; // the page prints +0
+    expect(monthsTitle(fixture({ months: both }), 'en')).not.toContain('Chega');
     const still = monthsTitle(fixture({ months: months(62, [-2, -9, 5]) }), 'pt');
     expect(still).toContain('AD');
     expect(still).not.toMatch(/PS|perd/);
