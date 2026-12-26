@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
-Writes `public/data/crosses/v<release>/`, the counts behind /populacao/cruzar: how many people of 15 or
-more in private homes give each pair of answers to the page's questions, in the country, in each
-municipality and in each parish.
+Writes `public/data/crosses/v<release>/`, what /populacao/cruzar counts: every person of 15 or more in a
+private home of the release, as their answers to the page's questions and the parish they live in.
 
     python3 scripts/build-crosses.py <folder with the release's parquet files> [--check]
 
@@ -10,13 +9,20 @@ The folder holds `persons.parquet` and `households.parquet` as published on GitH
 the release's `pt-synthpop-v…-` prefix). Needs duckdb and numpy. Deterministic, and `--check` compares
 instead of writing.
 
-`index.json` has the questions, how many answers each has and the places. `<i>-<j>.bin` is one pair of
-questions, i before j in the index's order, for the country and then the 308 municipalities;
-`<municipality>.bin` every pair, one after another, for each of its parishes. A table is the answers of
-i by the answers of j, row by row. A `.bin` is gzip over 32-bit counts sorted by byte (all the low bytes
-first), so that it compresses. A person who is not asked a question (a retired person's occupation) is
-in none of its tables. Parishes with fewer than `FEWEST` people of 15 or more are left out: hardly any of
-their groups is large enough to have a share on the page.
+`index.json` has the questions, how many answers each has, and the places in the order of the people:
+each municipality with its people, and its parishes with theirs. `<question>.bin` is one question, an
+answer for each person in the same order, so any questions read together are any crosstab, in any
+place. An answer takes 1, 2 or 4 bits, the first person in the lowest; the number after the last answer
+is a person who was not asked (a retired person's occupation). Within a parish the people are sorted by
+their answers, which makes the files a sixth smaller and says nothing about anyone.
+
+`<questions>.bin` with a "-" are tables already counted, for the country and then the 308 municipalities:
+each pair of questions, and the page's examples (`READY`), so that those open at once. A table is the
+answers of the first question by those of the next, row by row, in 32-bit counts sorted by byte (all
+the low bytes first). Every `.bin` is gzip.
+
+A municipality's parishes with fewer than `FEWEST` people of 15 or more come last, without a name: hardly
+any of their groups is large enough to have a share on the page.
 """
 from __future__ import annotations
 
@@ -24,6 +30,7 @@ import argparse
 import gzip
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import duckdb
@@ -71,8 +78,22 @@ QUESTIONS: list[tuple[str, int, str]] = [
     ('built', 5, pick('h.built', ['21 22', '23 24', '25 26', '27 28', '29 30'])),
     ('access', 2, pick('h.access', ['1', '2'])),
 ]
+NAMES = [name for name, _, _ in QUESTIONS]
+SIZE = {name: size for name, size, _ in QUESTIONS}
 FEWEST = 500
-PAIRS = [(i, j) for i in range(len(QUESTIONS)) for j in range(i + 1, len(QUESTIONS))]
+NOBODY = 255
+# The examples of `src/lib/crosses/copy.ts` with more than two questions.
+READY = [
+    ('sex', 'education', 'partnerEducation'),
+    ('youngest', 'sex', 'job'),
+    ('age', 'education', 'family'),
+    ('nationality', 'education', 'occupation'),
+    ('age', 'family', 'tenure'),
+    ('occupation', 'sex', 'place'),
+]
+PAIRS = [(a, b) for i, a in enumerate(NAMES) for b in NAMES[i + 1:]]
+# People are sorted by these first: they put those who are not asked a question side by side.
+FIRST = ['job', 'family', 'partnerJob', 'age', 'sex', 'education']
 
 
 def source(folder: Path, name: str) -> str:
@@ -82,9 +103,23 @@ def source(folder: Path, name: str) -> str:
     return str(found[0])
 
 
-def pack(tables: np.ndarray) -> bytes:
-    """Counts of places by cells as bytes: the low byte of every count, then the next, gzipped."""
-    return gzip.compress(tables.astype('<u4').reshape(-1).view('u1').reshape(-1, 4).T.tobytes(), 9, mtime=0)
+def squeeze(data: bytes) -> bytes:
+    return gzip.compress(data, 9, mtime=0)
+
+
+def pack_table(table: np.ndarray) -> bytes:
+    """Counts as bytes: the low byte of every count, then the next."""
+    return squeeze(table.astype('<u4').reshape(-1).view('u1').reshape(-1, 4).T.tobytes())
+
+
+def pack_column(column: np.ndarray, size: int) -> bytes:
+    """Answers of 1, 2 or 4 bits; `size` itself is somebody who was not asked."""
+    codes = np.where(column == NOBODY, size, column).astype(np.uint8)
+    most = int(codes.max())
+    bits = 1 if most < 2 else 2 if most < 4 else 4
+    each = 8 // bits
+    codes = np.pad(codes, (0, -len(codes) % each)).reshape(-1, each)
+    return squeeze(np.bitwise_or.reduce(codes << (np.arange(each, dtype=np.uint8) * bits), axis=1).astype(np.uint8).tobytes())
 
 
 def build(folder: Path) -> dict[str, bytes]:
@@ -130,36 +165,45 @@ def build(folder: Path) -> dict[str, bytes]:
     named = db.execute('select freguesia, any_value(freguesia_name), any_value(town), any_value(town_name) from p group by 1 order by 1').fetchall()
     codes = [row[0] for row in named]
     where = np.searchsorted(np.array(codes), np.asarray(data['freguesia']).astype(str))
-    columns = []
-    for name, size, _ in QUESTIONS:
-        column = np.ma.filled(np.ma.asarray(data[name]), 255).astype(np.int64)
-        if set(np.unique(column)) - {255} != set(range(size)):
+    answered = {}
+    for name, size in SIZE.items():
+        column = np.ma.filled(np.ma.asarray(data[name]), NOBODY).astype(np.uint8)
+        if set(np.unique(column)) - {NOBODY} != set(range(size)):
             raise SystemExit(f'{name}: the release does not have its {size} answers')
-        columns.append(column)
-    blocks = []
-    for i, j in PAIRS:
-        cells = QUESTIONS[i][1] * QUESTIONS[j][1]
-        both = (columns[i] < 255) & (columns[j] < 255)
-        at = where[both] * cells + columns[i][both] * QUESTIONS[j][1] + columns[j][both]
-        blocks.append(np.bincount(at, minlength=len(codes) * cells).reshape(len(codes), cells))
-    towns: dict[str, tuple[str, list[int]]] = {}
-    for row, (_, _, town, town_name) in enumerate(named):
-        towns.setdefault(town, (town_name.replace('(R.A.A.)', '(Açores)').replace('(R.A.M.)', '(Madeira)'), []))[1].append(row)
-    files = {}
-    for (i, j), block in zip(PAIRS, blocks):
-        sums = [block.sum(axis=0), *(block[rows].sum(axis=0) for _, rows in towns.values())]
-        files[f'{i}-{j}.bin'] = pack(np.stack(sums))
-    parishes = np.concatenate(blocks, axis=1)
+        answered[name] = column
+    # The places in the files' order: municipality by municipality, its small parishes last.
     people = np.bincount(where, minlength=len(codes))
-    towns = {town: (name, [row for row in rows if people[row] >= FEWEST]) for town, (name, rows) in towns.items()}
-    for town, (_, rows) in towns.items():
-        files[f'{town}.bin'] = pack(parishes[rows])
+    order = sorted(range(len(codes)), key=lambda i: (named[i][2], people[i] < FEWEST, codes[i]))
+    rank = np.empty(len(codes), dtype=np.int64)
+    rank[order] = np.arange(len(codes))
+    by = [*FIRST, *(name for name in NAMES if name not in FIRST)]
+    sort = np.lexsort([*(answered[name] for name in reversed(by)), rank[where]])
+    answered = {name: column[sort] for name, column in answered.items()}
     # The site's names of the parishes: the release writes them in capitals.
     names = {row[0]: row[1] for row in json.loads((ROOT / f'public/data/population/v{release}/places.json').read_text())['parishes']}
+    places: dict[str, list] = {}
+    for i in order:
+        code, _, town, town_name = named[i]
+        place = places.setdefault(town, [town, town_name.replace('(R.A.A.)', '(Açores)').replace('(R.A.M.)', '(Madeira)'), 0, []])
+        place[2] += int(people[i])
+        if people[i] >= FEWEST:
+            place[3].append([code, names[code], int(people[i])])
+    town_of = np.repeat(np.arange(len(places)), [place[2] for place in places.values()])
+
+    def table(questions: tuple[str, ...]) -> bytes:
+        at, asked, cells = town_of.astype(np.int64), np.ones(len(sort), dtype=bool), 1
+        for name in questions:
+            at, asked, cells = at * SIZE[name] + answered[name], asked & (answered[name] != NOBODY), cells * SIZE[name]
+        towns = np.bincount(at[asked], minlength=len(places) * cells).reshape(len(places), cells)
+        return pack_table(np.concatenate([towns.sum(axis=0)[None], towns]))
+
+    with ThreadPoolExecutor() as pool:
+        files = dict(zip([f'{name}.bin' for name in NAMES], pool.map(lambda name: pack_column(answered[name], SIZE[name]), NAMES)))
+        ready = [*PAIRS, *READY]
+        files |= zip(['-'.join(q) + '.bin' for q in ready], pool.map(table, ready))
     index = {
-        'schema': 1, 'release': release, 'people': len(where),
-        'questions': [[name, size] for name, size, _ in QUESTIONS],
-        'places': [[town, name, [[codes[r], names[codes[r]]] for r in rows]] for town, (name, rows) in towns.items()],
+        'schema': 2, 'release': release, 'people': len(sort), 'questions': [[name, size] for name, size in SIZE.items()],
+        'ready': ['-'.join(q) for q in READY], 'places': list(places.values()),
     }
     files['index.json'] = (json.dumps(index, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
     return files
@@ -179,6 +223,9 @@ def main() -> None:
         same = there.keys() == files.keys() and all(plain(n, there[n]) == plain(n, files[n]) for n in files)
         raise SystemExit(0 if same else f'{out.relative_to(ROOT)} is not what the release gives')
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob('*'):
+        if old.name not in files:
+            old.unlink()
     for name, data in files.items():
         (out / name).write_bytes(data)
     print(f'{out.relative_to(ROOT)}: {len(files)} files, {sum(map(len, files.values())) / 1e6:.1f} MB')
