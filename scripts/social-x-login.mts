@@ -9,9 +9,9 @@
  *   npx tsx scripts/social-x-login.mts
  *   npx tsx scripts/social-x-login.mts --check
  *     (who is signed in; leaves the mark when it is @estimadorpt)
- *   npx tsx scripts/social-x-login.mts --try shot.png
- *     (writes the opening post in X's composer, saves a screenshot and stops
- *      before the button; nothing is posted)
+ *   npx tsx scripts/social-x-login.mts --try shot.png [card.png]
+ *     (writes the opening post in X's composer, with the card when one is
+ *      named, saves a screenshot and stops before the button; nothing is posted)
  *
  * Each of them shows a Chrome window for some seconds.
  */
@@ -24,6 +24,7 @@ import { openXBrowser, postToXBrowser, SIGNED_IN_MARK, signedInAs, X_HANDLE, xPr
 
 /** Opens the ordinary Chrome and waits until the owner quits it. */
 function signIn() {
+  if (process.platform !== 'darwin') throw new Error('the sign-in window opens on a Mac only');
   fs.mkdirSync(xProfile(), { recursive: true });
   console.log(`Sign in as @${X_HANDLE} in the Chrome window that opens, then quit that Chrome with Cmd+Q.`);
   // The two storage flags are the ones Playwright passes: without them the posts could not read the session.
@@ -52,9 +53,9 @@ async function check() {
 
 async function main() {
   if (process.argv.includes('--try')) {
-    const shot = process.argv[process.argv.indexOf('--try') + 1];
+    const [shot, card] = process.argv.slice(process.argv.indexOf('--try') + 1);
     if (!shot || !OPENING) throw new Error('--try needs a screenshot path and an opening post');
-    console.log(await postToXBrowser({ text: fitTo('x', openingPost(OPENING, Date.now())), png: null, alt: '', dryRun: shot }));
+    console.log(await postToXBrowser({ text: fitTo('x', openingPost(OPENING, Date.now())), png: card ? fs.readFileSync(card) : null, alt: card ? 'Teste' : '', dryRun: shot }));
     return;
   }
   if (!process.argv.includes('--check')) signIn();
