@@ -128,7 +128,7 @@ const ofThe = (n: number, homes: string) => {
 };
 
 /** "Em Leiria", "No Porto", "Na Calheta (Açores)", "In Porto"; the Lagoa in the Azores takes an article, the other does not. */
-function inPlace(name: string, locale: Locale): string {
+export function inPlace(name: string, locale: Locale): string {
   if (locale === 'en') return `In ${name}`;
   const article = name === 'Lagoa (Açores)' ? 'na' : name === 'Lagoa' ? 'em' : WITH_ARTICLE[name.replace(/ \(.*\)$/, '')] ?? 'em';
   return `${article.charAt(0).toUpperCase()}${article.slice(1)} ${name}`;

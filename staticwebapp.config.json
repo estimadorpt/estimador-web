@@ -417,6 +417,11 @@
       "statusCode": 301
     },
     {
+      "route": "/populacao/cruzar",
+      "redirect": "/pt/populacao/cruzar/",
+      "statusCode": 301
+    },
+    {
       "route": "/populacao/dados",
       "redirect": "/pt/populacao/dados/",
       "statusCode": 301
@@ -696,6 +701,7 @@
     ".json": "application/json",
     ".txt": "text/plain",
     ".wasm": "application/wasm",
+    ".bin": "application/octet-stream",
     ".parquet": "application/vnd.apache.parquet",
     ".xml": "application/xml",
     ".avif": "image/avif"

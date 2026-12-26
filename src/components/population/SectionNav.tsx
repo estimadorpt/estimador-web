@@ -3,11 +3,12 @@
 import { Link } from '@/i18n/routing';
 import { POPULATION_ROUTES } from '@/lib/config/population';
 
-export type PopulationPage = 'hub' | 'homes' | 'parish' | 'region' | 'quality' | 'data' | 'methodology';
+export type PopulationPage = 'hub' | 'homes' | 'crosses' | 'parish' | 'region' | 'quality' | 'data' | 'methodology';
 
 const ITEMS: Array<{ key: PopulationPage; href: string; pt: string; en: string }> = [
   { key: 'hub', href: POPULATION_ROUTES.hub, pt: 'Freguesias', en: 'Parishes' },
   { key: 'homes', href: POPULATION_ROUTES.homes, pt: 'Casas', en: 'Homes' },
+  { key: 'crosses', href: POPULATION_ROUTES.crosses, pt: 'Cruzar', en: 'Cross' },
   { key: 'quality', href: POPULATION_ROUTES.quality, pt: 'Qualidade', en: 'Quality' },
   { key: 'data', href: POPULATION_ROUTES.data, pt: 'Dados', en: 'Data' },
   { key: 'methodology', href: POPULATION_ROUTES.methodology, pt: 'Metodologia', en: 'Methodology' },

@@ -6,7 +6,9 @@
  */
 import { promises as fs } from 'fs';
 import path from 'path';
+import { gunzipSync } from 'zlib';
 import { POPULATION_DATA_DIR } from '@/lib/config/population';
+import { CROSSES_DATA, indexProblem, pairFile, pairTables, unpack, type QuestionId, type Table } from '@/lib/crosses/questions';
 import { HOMES_DATA, homesProblem, type HomesFile } from '@/lib/homes/question';
 import { assertPublishable } from '@/lib/population/contract';
 import type {
@@ -46,4 +48,12 @@ export async function loadHomes(): Promise<HomesFile> {
   const problem = homesProblem(file);
   if (problem) throw new Error(`${HOMES_DATA}: ${problem}`);
   return file;
+}
+
+/** A pair of questions in the whole country, which /populacao/cruzar opens on. A bad file stops the build. */
+export async function loadCross(rows: QuestionId, columns: QuestionId): Promise<Table> {
+  const folder = path.join(process.cwd(), 'public', CROSSES_DATA);
+  const problem = indexProblem(JSON.parse(await fs.readFile(path.join(folder, 'index.json'), 'utf8')));
+  if (problem) throw new Error(`${CROSSES_DATA}: ${problem}`);
+  return pairTables(unpack(gunzipSync(await fs.readFile(path.join(folder, pairFile(rows, columns))))), rows, columns)[0];
 }

@@ -28,6 +28,7 @@ import { inOffice } from '@/lib/popularity';
 import { governmentTitle, shortName } from '@/lib/popularity-copy';
 import { formatCount } from '@/lib/population/format';
 import { formatErrorPercent } from '@/lib/population/labels';
+import { WORDS as CROSS_WORDS } from '@/lib/crosses/copy';
 import { bandLabels, finding as homesFinding } from '@/lib/homes/copy';
 import { bandCuts, bandOf, FEWEST, READY, readQuestion } from '@/lib/homes/question';
 import { indexPlaces, ofRegion, regionSlug } from '@/lib/population/places';
@@ -38,7 +39,7 @@ import { loadElectionNight, loadForecastData, loadLegislativeNowcast, loadNowcas
 import { loadLigaData, loadLigaHistorical, loadLigaPlayersDetail, loadPlayedFixtures, loadSeasonReview, loadUpcomingFixtures } from '@/lib/utils/football-data-loader';
 import { loadForecastRecord } from '@/lib/utils/forecast-record-loader';
 import { loadNowcastHundred } from '@/lib/utils/home-loader';
-import { loadHomes, loadPopulationMeta, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
+import { loadCross, loadHomes, loadPopulationMeta, loadPopulationPlaces } from '@/lib/utils/population-data-loader';
 import { loadHubRows, loadNowcastFigures, pollDots } from '@/lib/utils/social-loader';
 import { drawnParties, hundred as hundredVoters } from '@/lib/vote-transfers';
 import { groupName, transfersTitle } from '@/lib/vote-transfers-copy';
@@ -324,6 +325,15 @@ async function homesPreview(locale: PreviewLocale, foot: string): Promise<Previe
       draw: () => municipalityMap(Object.fromEntries(answer.places.filter(p => p.of >= FEWEST).map(p => [p.code, ink(bandOf(p, cuts))])), 790, 24, 500) }));
 }
 
+/** The pair the crosstab opens on: how many graduates live with somebody of each level of education. */
+async function crossesPreview(locale: PreviewLocale, foot: string): Promise<Preview> {
+  const pt = locale === 'pt', row = (await loadCross('education', 'partnerEducation'))[3];
+  const top = Math.round((100 * row.counts[3]) / row.total);
+  const title = pt ? `${top}% de quem tem curso superior e vive em casal vive com alguém que também tem` : `${top}% of graduates in a couple live with another graduate`;
+  return preview(POPULATION_ROUTES.crosses, title, pt ? 'A escolaridade do companheiro de quem tem curso superior.' : 'The education of graduates’ partners.',
+    () => widePreview({ title, foot, draw: box => figures(CROSS_WORDS.partnerEducation.answers.map((a, i) => ({ name: a[locale][0], value: formatPercent(row.counts[i] / row.total, locale), color: '#111111' })), box) }));
+}
+
 async function populationPreviews(locale: PreviewLocale): Promise<Preview[]> {
   const pt = locale === 'pt';
   const [data, meta] = await Promise.all([loadPopulationPlaces(), loadPopulationMeta()]);
@@ -343,7 +353,7 @@ async function populationPreviews(locale: PreviewLocale): Promise<Preview[]> {
     out.push(preview(POPULATION_ROUTES.region(regionSlug(region.name)), title, pt ? 'Mapa com um quadrado por freguesia.' : 'Map with one square for each parish.',
       () => sidePreview({ title, foot, split: 620, draw: box => regionMap(own, box) })));
   }
-  out.push(await homesPreview(locale, foot));
+  out.push(await homesPreview(locale, foot), await crossesPreview(locale, foot));
   const files = pt ? `${n(meta.counts.persons)} pessoas sintéticas para descarregar` : `${n(meta.counts.persons)} synthetic people to download`;
   out.push(preview(POPULATION_ROUTES.data, files, pt ? `Versão ${POPULATION_RELEASE}, uso não comercial.` : `Release ${POPULATION_RELEASE}, non-commercial use.`,
     () => widePreview({ title: files, foot: pt ? `Versão ${POPULATION_RELEASE}, a partir dos Censos 2021` : `Release ${POPULATION_RELEASE}, from the 2021 Census`, draw: box => figures([

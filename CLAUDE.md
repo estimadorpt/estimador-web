@@ -180,6 +180,7 @@ the paths below omit it.
 /                                  → Hub homepage (section summaries)
 /populacao/                        → Synthetic population (see "Population section")
 /populacao/casas/                  → How many homes: a question about households, by municipality
+/populacao/cruzar/                 → Any two questions crossed, for the country, a municipality or a parish
 /desporto/liga/                    → Liga Portugal forecast (+ /jogadores, /jogo-previsoes, /modelo, /dados, /2025-26, /{club}, /jogo/{slug}, /jogador/{slug})
 /desporto/liga/metodologia/        → Liga Portugal methodology
 /economia/                         → Economy (in preparation; noindex while unpublished)
@@ -749,6 +750,16 @@ was that its clues are census marginals, which need no synthetic population.
   glued from the same words as the choices, so a new choice must read well in `finding`. The question lives in the
   address (`#kid12.any.allAway.no65.any~1009`). Shares are hidden under 100 homes and listed from 1,000. The map's
   ground is `MapGround`, shared with the election map.
+- **Cruza duas perguntas** (`/populacao/cruzar`, 26 December 2026; owner: "I want xrosstabs that wouldn't be possible with
+  INE!! Otherwise it's just useless, when we have the true data"): any two of 21 questions about the people of 15 or more in
+  private homes, five of them about who they live with, for the country, a municipality or a parish, as a table whose
+  every figure can be tapped for its sentence and its map. The counts are `public/data/crosses/v{release}/`, written by
+  `scripts/build-crosses.py` from the published parquet files (`--check` compares; rerun it at each release bump): a file for each
+  pair (country and municipalities) and one for each municipality's parishes, so a view costs about 10 KB. The questions, their
+  order and the pairs left out are `src/lib/crosses/questions.ts` (`goTogether`; who one lives with and transport is out,
+  because the population misses it by 5 to 8 points), the words `src/lib/crosses/copy.ts`. The margin of each row (`margin`) was
+  measured: against INE's tables outside the fit for places, against the census sample for the country; change it only with
+  a new test. Groups under 100 people have no shares and parishes under 500 people show their municipality.
 - **Parish shell + rewrite**: one exported shell per locale
   (`generateStaticParams` → `[{ code: '_' }]`); `staticwebapp.config.json` rewrites
   every `/{locale}/populacao/freguesia/*` to it (except the shell's own `_/index.txt`
