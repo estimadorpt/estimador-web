@@ -4,9 +4,10 @@
  "run": {
   "id": "ACCEPTED_legislative_nowcast_rw_v1_nobias_20261222_0530",
   "code": "24f7de40869f05e6022afe58439d47f8e3b016e6",
-  "export_code": "4178556218ffc1dabd6771608a971b488a04cfc8",
+  "export_code": "743cc653409d727d2edba514377e1fd5ab51606b",
   "model": "random walk (src/models/poll_rw_model.py)",
   "bias_form": "none",
+  "house_reference": "all",
   "as_of": "2026-12-22",
   "last_poll": "2026-12-18",
   "target": "2026-12-18",
@@ -24,7 +25,7 @@
    "n_values": 11902,
    "passes_gate": true
   },
-  "exported_at": "2026-12-24T21:03:55Z"
+  "exported_at": "2026-12-27T23:42:35Z"
  },
  "parties": [
   "PS",
