@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "generated_at": "2026-12-25T20:30:18Z",
+  "generated_at": "2026-12-27T17:34:37Z",
   "n_matchdays": 34,
   "matchdays": [
     {
@@ -2130,8 +2130,8 @@
           "p_home": 0.487,
           "p_draw": 0.2875,
           "p_away": 0.2255,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 4,
+          "away_goals": 0,
           "published_at": "2026-12-19T20:04:04.219301+00:00",
           "probs_source": "md15.json"
         },
@@ -2269,11 +2269,13 @@
           "kickoff": "2027-01-02T20:30:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-02T20:30:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.7454,
+          "p_draw": 0.1708,
+          "p_away": 0.0838,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-nacional-vs-gil-vicente",
@@ -2282,11 +2284,13 @@
           "kickoff": "2027-01-10T15:30:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-10T15:30:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.3091,
+          "p_draw": 0.2886,
+          "p_away": 0.4023,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-alverca-vs-maritimo",
@@ -2295,11 +2299,13 @@
           "kickoff": "2027-01-10T15:30:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-10T15:30:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.5327,
+          "p_draw": 0.2527,
+          "p_away": 0.2147,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-rio-ave-vs-moreirense",
@@ -2308,11 +2314,13 @@
           "kickoff": "2027-01-10T18:00:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-10T18:00:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.4195,
+          "p_draw": 0.2751,
+          "p_away": 0.3054,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-arouca-vs-benfica",
@@ -2321,11 +2329,13 @@
           "kickoff": "2027-01-10T18:00:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-10T18:00:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.1112,
+          "p_draw": 0.1735,
+          "p_away": 0.7153,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-academico-viseu-vs-casa-pia",
@@ -2334,11 +2344,13 @@
           "kickoff": "2027-01-10T18:00:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-10T18:00:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.3935,
+          "p_draw": 0.2836,
+          "p_away": 0.3228,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-sc-braga-vs-porto",
@@ -2347,11 +2359,13 @@
           "kickoff": "2027-01-10T20:30:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-10T20:30:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.2472,
+          "p_draw": 0.2531,
+          "p_away": 0.4997,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-famalicao-vs-vitoria-sc",
@@ -2360,11 +2374,13 @@
           "kickoff": "2027-01-11T18:45:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-11T18:45:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.3904,
+          "p_draw": 0.2855,
+          "p_away": 0.3241,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         },
         {
           "id": "md17-estrela-amadora-vs-estoril",
@@ -2373,11 +2389,13 @@
           "kickoff": "2027-01-11T20:15:00Z",
           "kickoff_confirmed": true,
           "locks_at": "2027-01-11T20:15:00Z",
-          "p_home": null,
-          "p_draw": null,
-          "p_away": null,
+          "p_home": 0.3183,
+          "p_draw": 0.2705,
+          "p_away": 0.4112,
           "home_goals": null,
-          "away_goals": null
+          "away_goals": null,
+          "published_at": "2026-12-27T17:33:59.620297+00:00",
+          "probs_source": "md16.json"
         }
       ]
     },

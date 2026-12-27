@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-22",
+  "snapshot_date": "2026-12-27",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 19,
-  "n_injuries": 13,
+  "n_out": 18,
+  "n_injuries": 12,
   "n_suspensions": 6,
   "teams": [
     {
@@ -46,21 +46,21 @@
     },
     {
       "team": "Santa Clara",
-      "as_of": "2026-12-20",
-      "opponent": "Vitoria SC",
-      "n_out": 2,
-      "value_out_eur": 1900000,
+      "as_of": "2026-12-27",
+      "opponent": "Estrela Amadora",
+      "n_out": 1,
+      "value_out_eur": 1500000,
       "squad_value_eur": 28680000,
-      "share_of_squad": 0.0662
+      "share_of_squad": 0.0523
     },
     {
       "team": "Estrela Amadora",
-      "as_of": "2026-12-20",
-      "opponent": "Maritimo",
+      "as_of": "2026-12-27",
+      "opponent": "Santa Clara",
       "n_out": 3,
-      "value_out_eur": 1800000,
+      "value_out_eur": 1200000,
       "squad_value_eur": 19300000,
-      "share_of_squad": 0.0933
+      "share_of_squad": 0.0622
     },
     {
       "team": "Famalicao",
@@ -191,13 +191,13 @@
       "market_value_eur": 18000000
     },
     {
-      "player": "Abraham Marcus",
+      "player": "Eddy Doué",
       "team": "Estrela Amadora",
-      "kind": "injury",
+      "kind": "suspension",
       "position": "Midfielder",
-      "reason": null,
-      "expected_return": "2027-01-10",
-      "market_value_eur": 1000000
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-27",
+      "market_value_eur": 400000
     },
     {
       "player": "Jefferson Encada",
@@ -297,15 +297,6 @@
       "reason": null,
       "expected_return": "2027-01-10",
       "market_value_eur": null
-    },
-    {
-      "player": "Pedro Pacheco",
-      "team": "Santa Clara",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Red card suspension",
-      "expected_return": "2026-12-20",
-      "market_value_eur": 400000
     },
     {
       "player": "Lucas Soares",
