@@ -4,9 +4,9 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 16,
+  "n_out": 15,
   "n_injuries": 11,
-  "n_suspensions": 5,
+  "n_suspensions": 4,
   "teams": [
     {
       "team": "Benfica",
@@ -72,15 +72,6 @@
       "share_of_squad": 0.0175
     },
     {
-      "team": "Gil Vicente",
-      "as_of": "2026-12-19",
-      "opponent": "Alverca",
-      "n_out": 1,
-      "value_out_eur": 700000,
-      "squad_value_eur": 28300000,
-      "share_of_squad": 0.0247
-    },
-    {
       "team": "Academico Viseu",
       "as_of": "2026-12-22",
       "opponent": "SC Braga",
@@ -100,8 +91,8 @@
     },
     {
       "team": "Arouca",
-      "as_of": "2026-12-19",
-      "opponent": "Casa Pia",
+      "as_of": "2026-12-28",
+      "opponent": "Gil Vicente",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 27480000,
@@ -123,6 +114,15 @@
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 42250000,
+      "share_of_squad": 0.0
+    },
+    {
+      "team": "Gil Vicente",
+      "as_of": "2026-12-28",
+      "opponent": "Arouca",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 28300000,
       "share_of_squad": 0.0
     },
     {
@@ -225,15 +225,6 @@
       "reason": "Ankle injury",
       "expected_return": "2027-01-20",
       "market_value_eur": 1000000
-    },
-    {
-      "player": "Ricardo Esgaio",
-      "team": "Gil Vicente",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-19",
-      "market_value_eur": 700000
     },
     {
       "player": "Santiago Giménez",
