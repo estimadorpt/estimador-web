@@ -145,8 +145,8 @@
     },
     {
       "team": "Nacional",
-      "as_of": "2026-12-20",
-      "opponent": "Moreirense",
+      "as_of": "2026-12-28",
+      "opponent": "Porto",
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 17330000,
@@ -154,8 +154,8 @@
     },
     {
       "team": "Porto",
-      "as_of": "2026-12-21",
-      "opponent": "Famalicao",
+      "as_of": "2026-12-28",
+      "opponent": "Nacional",
       "n_out": 1,
       "value_out_eur": 0,
       "squad_value_eur": 467100000,

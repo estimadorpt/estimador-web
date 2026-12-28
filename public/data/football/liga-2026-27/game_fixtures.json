@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "generated_at": "2026-12-28T21:04:39Z",
+  "generated_at": "2026-12-28T23:04:36Z",
   "n_matchdays": 34,
   "matchdays": [
     {
@@ -2175,8 +2175,8 @@
           "p_home": 0.8324,
           "p_draw": 0.1188,
           "p_away": 0.0488,
-          "home_goals": null,
-          "away_goals": null,
+          "home_goals": 3,
+          "away_goals": 1,
           "published_at": "2026-12-19T20:04:04.219301+00:00",
           "probs_source": "md15.json"
         },
