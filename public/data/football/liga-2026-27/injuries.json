@@ -1,12 +1,12 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-27",
+  "snapshot_date": "2026-12-28",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 18,
-  "n_injuries": 12,
-  "n_suspensions": 6,
+  "n_out": 16,
+  "n_injuries": 11,
+  "n_suspensions": 5,
   "teams": [
     {
       "team": "Benfica",
@@ -18,15 +18,6 @@
       "share_of_squad": 0.0467
     },
     {
-      "team": "SC Braga",
-      "as_of": "2026-12-22",
-      "opponent": "Academico Viseu",
-      "n_out": 4,
-      "value_out_eur": 14000000,
-      "squad_value_eur": 155000000,
-      "share_of_squad": 0.0903
-    },
-    {
       "team": "Vitoria SC",
       "as_of": "2026-12-20",
       "opponent": "Santa Clara",
@@ -34,6 +25,15 @@
       "value_out_eur": 4500000,
       "squad_value_eur": 46000000,
       "share_of_squad": 0.0978
+    },
+    {
+      "team": "SC Braga",
+      "as_of": "2026-12-28",
+      "opponent": "Maritimo",
+      "n_out": 3,
+      "value_out_eur": 4000000,
+      "squad_value_eur": 155000000,
+      "share_of_squad": 0.0258
     },
     {
       "team": "Rio Ave",
@@ -127,9 +127,9 @@
     },
     {
       "team": "Maritimo",
-      "as_of": "2026-12-20",
-      "opponent": "Estrela Amadora",
-      "n_out": 1,
+      "as_of": "2026-12-28",
+      "opponent": "SC Braga",
+      "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 15700000,
       "share_of_squad": 0.0
@@ -236,15 +236,6 @@
       "market_value_eur": 700000
     },
     {
-      "player": "Rodrigo Andrade",
-      "team": "Maritimo",
-      "kind": "suspension",
-      "position": "Midfielder",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-20",
-      "market_value_eur": null
-    },
-    {
       "player": "Santiago Giménez",
       "team": "Porto",
       "kind": "injury",
@@ -270,15 +261,6 @@
       "reason": null,
       "expected_return": "2027-01-20",
       "market_value_eur": null
-    },
-    {
-      "player": "Gustaf Lagerbielke",
-      "team": "SC Braga",
-      "kind": "injury",
-      "position": "Defender",
-      "reason": "Muscle injury",
-      "expected_return": "2027-01-10",
-      "market_value_eur": 10000000
     },
     {
       "player": "Jonas Wind",
