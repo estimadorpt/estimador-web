@@ -4,19 +4,10 @@
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 15,
-  "n_injuries": 11,
-  "n_suspensions": 4,
+  "n_out": 13,
+  "n_injuries": 10,
+  "n_suspensions": 3,
   "teams": [
-    {
-      "team": "Benfica",
-      "as_of": "2026-12-21",
-      "opponent": "Rio Ave",
-      "n_out": 1,
-      "value_out_eur": 18000000,
-      "squad_value_eur": 385550000,
-      "share_of_squad": 0.0467
-    },
     {
       "team": "Vitoria SC",
       "as_of": "2026-12-20",
@@ -99,6 +90,15 @@
       "share_of_squad": 0.0
     },
     {
+      "team": "Benfica",
+      "as_of": "2026-12-29",
+      "opponent": "Sporting CP",
+      "n_out": 0,
+      "value_out_eur": 0,
+      "squad_value_eur": 385550000,
+      "share_of_squad": 0.0
+    },
+    {
       "team": "Casa Pia",
       "as_of": "2026-12-29",
       "opponent": "Famalicao",
@@ -163,9 +163,9 @@
     },
     {
       "team": "Sporting CP",
-      "as_of": "2026-12-22",
-      "opponent": "Estoril",
-      "n_out": 1,
+      "as_of": "2026-12-29",
+      "opponent": "Benfica",
+      "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 446700000,
       "share_of_squad": 0.0
@@ -180,15 +180,6 @@
       "reason": "Yellow card accumulation",
       "expected_return": "2026-12-22",
       "market_value_eur": 75000
-    },
-    {
-      "player": "Leandro Barreiro",
-      "team": "Benfica",
-      "kind": "injury",
-      "position": "Midfielder",
-      "reason": "Cruciate ligament injury",
-      "expected_return": "2027-07-20",
-      "market_value_eur": 18000000
     },
     {
       "player": "Eddy Doué",
@@ -279,15 +270,6 @@
       "reason": "Muscle injury",
       "expected_return": "2027-01-10",
       "market_value_eur": 1500000
-    },
-    {
-      "player": "Maximiliano Araújo",
-      "team": "Sporting CP",
-      "kind": "suspension",
-      "position": "Defender",
-      "reason": "Yellow card accumulation",
-      "expected_return": "2026-12-22",
-      "market_value_eur": null
     },
     {
       "player": "Matija Mitrović",
