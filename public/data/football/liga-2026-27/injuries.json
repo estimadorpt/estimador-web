@@ -1,12 +1,12 @@
 {
   "season": "2026-27",
-  "snapshot_date": "2026-12-29",
+  "snapshot_date": "2026-12-30",
   "stale": false,
   "source": "sofascore",
   "basis": "last_game",
-  "n_out": 13,
+  "n_out": 15,
   "n_injuries": 10,
-  "n_suspensions": 3,
+  "n_suspensions": 5,
   "teams": [
     {
       "team": "Vitoria SC",
@@ -54,6 +54,15 @@
       "share_of_squad": 0.0622
     },
     {
+      "team": "Estoril",
+      "as_of": "2026-12-30",
+      "opponent": "Alverca",
+      "n_out": 1,
+      "value_out_eur": 1000000,
+      "squad_value_eur": 42250000,
+      "share_of_squad": 0.0237
+    },
+    {
       "team": "Famalicao",
       "as_of": "2026-12-29",
       "opponent": "Casa Pia",
@@ -63,6 +72,15 @@
       "share_of_squad": 0.0175
     },
     {
+      "team": "Alverca",
+      "as_of": "2026-12-30",
+      "opponent": "Estoril",
+      "n_out": 1,
+      "value_out_eur": 600000,
+      "squad_value_eur": 35680000,
+      "share_of_squad": 0.0168
+    },
+    {
       "team": "Academico Viseu",
       "as_of": "2026-12-22",
       "opponent": "SC Braga",
@@ -70,15 +88,6 @@
       "value_out_eur": 75000,
       "squad_value_eur": 15330000,
       "share_of_squad": 0.0049
-    },
-    {
-      "team": "Alverca",
-      "as_of": "2026-12-19",
-      "opponent": "Gil Vicente",
-      "n_out": 0,
-      "value_out_eur": 0,
-      "squad_value_eur": 35680000,
-      "share_of_squad": 0.0
     },
     {
       "team": "Arouca",
@@ -105,15 +114,6 @@
       "n_out": 0,
       "value_out_eur": 0,
       "squad_value_eur": 22150000,
-      "share_of_squad": 0.0
-    },
-    {
-      "team": "Estoril",
-      "as_of": "2026-12-22",
-      "opponent": "Sporting CP",
-      "n_out": 0,
-      "value_out_eur": 0,
-      "squad_value_eur": 42250000,
       "share_of_squad": 0.0
     },
     {
@@ -180,6 +180,24 @@
       "reason": "Yellow card accumulation",
       "expected_return": "2026-12-22",
       "market_value_eur": 75000
+    },
+    {
+      "player": "Davy Gui",
+      "team": "Alverca",
+      "kind": "suspension",
+      "position": "Midfielder",
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-30",
+      "market_value_eur": 600000
+    },
+    {
+      "player": "Ferro",
+      "team": "Estoril",
+      "kind": "suspension",
+      "position": "Defender",
+      "reason": "Yellow card accumulation",
+      "expected_return": "2026-12-30",
+      "market_value_eur": 1000000
     },
     {
       "player": "Eddy Doué",
